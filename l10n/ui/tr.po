@@ -607,7 +607,7 @@ msgstr "{sprint}, dayanıklılık yettiği sürece kahramanın daha hızlı koş
 msgid "{toggle_settings} opens the settings: controls, camera, display, sound and more."
 msgstr "{toggle_settings} ayarları açar: kontroller, kamera, görüntü, ses ve daha fazlası."
 
-#: gdscript/ui/travel_prompt.gd
+#: gdscript/main.gd
 msgid "Teleport to %s"
 msgstr "Işınlan: %s"
 
@@ -990,6 +990,10 @@ msgstr "FSR 1.0"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FSR 2.2"
 msgstr "FSR 2.2"
+
+#: shared/world/levels/world/brazier/brazier_lever.tscn
+msgid "Pull the lever"
+msgstr "Kolu çek"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Blend shadow cascades"

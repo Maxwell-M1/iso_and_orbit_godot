@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bq8htjo3vxv02"]
+
+[ext_resource type="Shader" uid="uid://bjl1ncm84yhca" path="res://shared/world/shaders/fieldstone.gdshader" id="1_hk8g5"]
+[ext_resource type="Texture2D" uid="uid://bwtv15x7e7cek" path="res://shared/world/textures/lichen_granite.webp" id="2_5f0u6"]
+[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="3_j85o8"]
+
+[resource]
+resource_name = "lichen granite"
+render_priority = 0
+shader = ExtResource("1_hk8g5")
+shader_parameter/stone_albedo = ExtResource("2_5f0u6")
+shader_parameter/stone_relief = ExtResource("3_j85o8")
+shader_parameter/tiles_per_meter = 0.72
+shader_parameter/relief_strength = 0.18

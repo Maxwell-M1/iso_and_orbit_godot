@@ -7,22 +7,22 @@
 [ext_resource type="Script" uid="uid://bkx1pl1u185h3" path="res://gdscript/demo/hud.gd" id="7_hud"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ui_screens/fps_counter.tscn" id="8_fps"]
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
-[ext_resource type="PackedScene" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
+[ext_resource type="PackedScene" uid="uid://e4su21ibhgny" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
+[ext_resource type="PackedScene" uid="uid://5opq6tu7ypa1" path="res://gdscript/ui/action_prompt.tscn" id="11_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ground_character/stamina_bar.tscn" id="12_stamina_bar"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/points_of_interest/discovery_toast.tscn" id="13_toast"]
 [ext_resource type="Script" uid="uid://c87pp147hwgur" path="res://addons/iso_orbit/ground_character/character_monitor.gd" id="15_monitor"]
-[ext_resource type="PackedScene" path="res://gdscript/ui/travel_prompt.tscn" id="16_prompt"]
 [ext_resource type="Script" uid="uid://bq47hmsbveofc" path="res://gdscript/demo/image_settings_applier.gd" id="16_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="18_action_texts"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
 
-[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "travel_prompt", "subtitles")]
+[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles")]
 script = ExtResource("1_main")
 levels = NodePath("Levels")
 hero = NodePath("Hero")
 hud = NodePath("Hud")
-travel_prompt = NodePath("Hud/TravelPrompt")
+action_prompt = NodePath("Hud/ActionPrompt")
 subtitles = NodePath("Hud/Subtitles")
 
 [node name="Levels" type="Node3D" parent="." unique_id=412706328 node_paths=PackedStringArray("initial_level", "loading_screen")]
@@ -126,7 +126,7 @@ character = NodePath("../../../Hero/Character")
 [node name="StaminaBar" parent="Hud" unique_id=301746729 node_paths=PackedStringArray("stamina") instance=ExtResource("12_stamina_bar")]
 stamina = NodePath("../../Hero/Character/Stamina")
 
-[node name="TravelPrompt" parent="Hud" unique_id=413280102 instance=ExtResource("16_prompt")]
+[node name="ActionPrompt" parent="Hud" unique_id=413280102 instance=ExtResource("11_chbht")]
 
 [node name="ActionTexts" type="Node" parent="Hud" unique_id=338964639]
 script = ExtResource("18_action_texts")

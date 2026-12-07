@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b1may60to2e2j"]
+
+[ext_resource type="Shader" uid="uid://dwexp4p1u4ks7" path="res://shared/world/shaders/flowing_water.gdshader" id="1_uyr8w"]
+[ext_resource type="Texture2D" uid="uid://pbmgkyle6qhl" path="res://shared/world/textures/noise_detail.webp" id="2_iclj4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uyr8w")
+shader_parameter/noise_texture = ExtResource("2_iclj4")
+shader_parameter/water_color = Color(0.32, 0.55, 0.55, 1)
+shader_parameter/glint_color = Color(0.77, 0.87, 0.82, 1)
+shader_parameter/flow_speed = 0.6

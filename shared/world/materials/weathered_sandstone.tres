@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b5id85g2i6q41"]
+
+[ext_resource type="Shader" uid="uid://gb1wqttbj7pk" path="res://shared/world/shaders/rock.gdshader" id="1_wts6n"]
+[ext_resource type="Texture2D" uid="uid://cw6lufce7r4tt" path="res://shared/world/textures/boulder_detail.webp" id="2_vmdw1"]
+[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="3_gentj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wts6n")
+shader_parameter/rock_detail = ExtResource("2_vmdw1")
+shader_parameter/rock_normal = ExtResource("3_gentj")
+shader_parameter/rock_color = Color(0.76, 0.65, 0.49, 1)
+shader_parameter/rock_dark_color = Color(0.55, 0.44, 0.32, 1)
+shader_parameter/vein_color = Color(0.76, 0.67, 0.54, 1)
+shader_parameter/lichen_color = Color(0.64, 0.62, 0.34, 1)
+shader_parameter/moss_color = Color(0.26, 0.35, 0.17, 1)
+shader_parameter/lichen_amount = 0.24
+shader_parameter/moss_amount = 0.19
+shader_parameter/roughness = 0.88

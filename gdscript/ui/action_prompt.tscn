@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://5opq6tu7ypa1"]
+
+[ext_resource type="Script" uid="uid://bddqmh8qkyv37" path="res://gdscript/ui/action_prompt.gd" id="1_3rrqb"]
+
+[node name="ActionPrompt" type="Control" unique_id=1170680208]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_3rrqb")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1782054546]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Key" type="Label" parent="Row" unique_id=1448575889]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyBadge"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="Row" unique_id=600620182]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"TravelButton"

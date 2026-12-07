@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dwmwlpdqva46a"]
+
+[ext_resource type="Texture2D" uid="uid://b0r3wneyp2b15" path="res://shared/world/props/teleport_pad/waypoint_marble.webp" id="1_u7obo"]
+
+[resource]
+resource_name = "Silver-veined marble"
+albedo_texture = ExtResource("1_u7obo")
+roughness = 0.49
+texture_filter = 5

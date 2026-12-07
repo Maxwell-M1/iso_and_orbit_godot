@@ -156,6 +156,9 @@ func _check_blocking() -> void:
 	_expect(speeches[0] == 1 and subtitles.visible
 			and caption.text == "Рыцарь: Дай пройти. Ты знаешь, кто мой отец?",
 			"after 2.5 seconds the knight asks the exact Russian question")
+	var stamina_bar: StaminaBar = _main.get_node("Hud/StaminaBar")
+	_expect(subtitles.get_global_rect().end.y < stamina_bar.get_global_rect().position.y,
+			"the spoken line leaves room for the stamina bar")
 	_expect(spoken_at[0] >= 2.5 and spoken_at[0] <= 2.5 + DT + 0.0001,
 			"speech starts on the first physics tick reaching the 2.5-second threshold")
 	await _ticks(120)

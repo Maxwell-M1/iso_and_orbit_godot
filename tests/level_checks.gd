@@ -185,7 +185,7 @@ class HeldCleanupScreen extends LoadingScreen:
 
 
 var _loading: LoadingScreen
-var _prompt: TravelPrompt
+var _prompt: ActionPrompt
 # The set of levels of the last checks, with the island in it.
 var _set: LevelSet
 
@@ -193,7 +193,7 @@ var _set: LevelSet
 func setup(tree: SceneTree, main: Node3D) -> void:
 	super(tree, main)
 	_loading = main.get_node("LoadingScreen")
-	_prompt = main.get_node("Hud/TravelPrompt")
+	_prompt = main.get_node("Hud/ActionPrompt")
 
 
 func _checks() -> Array[Callable]:
@@ -718,9 +718,9 @@ func _check_departing_portal_offer() -> void:
 	portal.position = level.to_local(_player.global_position)
 	level.add_child(portal)
 	await _ticks(3)
-	var was_offered := _prompt.get_portal() == portal and portal.has_traveller()
+	var was_offered := _prompt.get_offer() == portal and portal.has_traveller()
 	level.remove_child(portal)
-	_expect(was_offered and _prompt.get_portal() != portal,
+	_expect(was_offered and _prompt.get_offer() != portal,
 			"a departing occupied portal dismisses its offer without retaining stale subscriptions")
 	portal.free()
 	await _teleport(original)
@@ -1305,13 +1305,13 @@ func _check_prompt() -> void:
 	var hidden_before := not _prompt.visible
 	var run := await _run_until_arrived(pad.global_position, 5.0)
 	await _ticks(2)
-	var shown := _prompt.visible and _prompt.get_portal() == pad
+	var shown := _prompt.visible and _prompt.get_offer() == pad
 	var key := (_prompt.get_node("%Key") as Label).text
 	var text := (_prompt.get_node("%Button") as Button).text
 	var focus := (_prompt.get_node("%Button") as Button).focus_mode
 	await _run_until_arrived(pad.global_position + Vector3(0, 0, 3.5), 5.0)
 	await _ticks(2)
-	var hidden_after := not _prompt.visible and _prompt.get_portal() == null
+	var hidden_after := not _prompt.visible and _prompt.get_offer() == null
 	print(("hidden before %s; on the pad (arrived %s): shown %s, key \"%s\", \"%s\", focus mode %d; walked away: " +
 			"hidden %s") % [hidden_before, run.arrived, shown, key, text, focus, hidden_after])
 	_expect(hidden_before and shown and key == "E" and text == "Teleport to Lonely Isle",
@@ -1542,7 +1542,7 @@ func _check_portals_side_by_side() -> void:
 	for spot: Vector3 in [Vector3(-0.6, 0, 0), Vector3(0.8, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 3.5)]:
 		await _teleport(pad.global_position + spot)
 		await _ticks(2)
-		var offered := _prompt.get_portal()
+		var offered := _prompt.get_offer()
 		offers.append("pad" if offered == pad else "added" if offered == added else "none" if offered == null else "?")
 	added.queue_free()
 	await _ticks(2)
@@ -1564,7 +1564,7 @@ func _check_failed_change() -> void:
 	var on_failed := func(_path: String, error: Error) -> void: failures.append(error)
 	_levels.level_change_failed.connect(on_failed)
 	_tree.call(&"expect_error", "could not be loaded")
-	var result := _levels.change_level("res://gdscript/ui/travel_prompt.tscn")
+	var result := _levels.change_level("res://gdscript/ui/action_prompt.tscn")
 	await _wait_for_change()
 	await _ticks(2)
 	_levels.level_change_failed.disconnect(on_failed)
@@ -1573,12 +1573,12 @@ func _check_failed_change() -> void:
 	print(("%s; failed with %s, the error reported %s; the level kept %s, paused %s, controls %s, interface %s, " +
 			"screen open %s; the offer %s") % [error_string(result), failures.map(error_string), missed.is_empty(),
 			_levels.get_current_level() == level, _tree.paused, _hero.controls_enabled, hud.visible,
-			_loading.is_open(), _prompt.get_portal() == pad])
+			_loading.is_open(), _prompt.get_offer() == pad])
 	_expect(result == OK and failures == [ERR_INVALID_DATA] and missed.is_empty(),
 			"the change starts and fails with ERR_INVALID_DATA and an error")
 	_expect(_levels.get_current_level() == level and not _tree.paused and _hero.controls_enabled and hud.visible
 			and not _loading.is_open(), "the level stays; the game runs, the controls and the interface are back")
-	_expect(_prompt.visible and _prompt.get_portal() == pad, "the hero still on the pad gets the offer back")
+	_expect(_prompt.visible and _prompt.get_offer() == pad, "the hero still on the pad gets the offer back")
 	await _teleport(pad.global_position + Vector3(0, 0, 3.5))
 
 
@@ -1783,7 +1783,7 @@ func _check_level_set() -> void:
 	var files := [LevelSet.file_of(ResourceUID.id_to_text(ResourceLoader.get_resource_uid(ISLAND))),
 			LevelSet.file_of("res://shared/world/levels/../levels/world/./world.tscn")]
 	_tree.call(&"expect_error", "could not be added")
-	var not_a_level := _set.add_level("res://gdscript/ui/travel_prompt.tscn")
+	var not_a_level := _set.add_level("res://gdscript/ui/action_prompt.tscn")
 	# The island loads in the background. Without a window the frames run much faster than a level loads, and a busy
 	# machine slows the load down: wait by real time, as _wait_for_change() does.
 	var start := Time.get_ticks_msec()

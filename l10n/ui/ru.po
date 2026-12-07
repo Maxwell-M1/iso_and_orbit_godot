@@ -607,7 +607,7 @@ msgstr "{sprint} ускоряет бег, пока хватает сил."
 msgid "{toggle_settings} opens the settings: controls, camera, display, sound and more."
 msgstr "{toggle_settings} — настройки: управление, камера, изображение, звук и не только."
 
-#: gdscript/ui/travel_prompt.gd
+#: gdscript/main.gd
 msgid "Teleport to %s"
 msgstr "Телепорт: %s"
 
@@ -990,6 +990,10 @@ msgstr "FSR 1.0"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FSR 2.2"
 msgstr "FSR 2.2"
+
+#: shared/world/levels/world/brazier/brazier_lever.tscn
+msgid "Pull the lever"
+msgstr "Потянуть рычаг"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Blend shadow cascades"

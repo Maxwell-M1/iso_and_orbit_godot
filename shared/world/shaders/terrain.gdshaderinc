@@ -130,10 +130,10 @@ vec2 closest_on_segment(vec2 p, vec2 a, vec2 b) {
 
 // Grass grass with the ROADS roads on top: a ragged edge at two scales, grass tufts at the edge, dirt on the road
 // (dirt_at). road is ground_road_mask(p).
-Ground with_roads(vec2 p, Ground grass, vec4 road) {
+Ground with_roads_and_trail(vec2 p, Ground grass, vec4 road, vec2 trail_offset) {
 	// The nearest road: distance to its axis and the direction away from it.
-	float to_axis = 1e6;
-	vec2 closest = p;
+	float to_axis = length(trail_offset);
+	vec2 closest = p - trail_offset;
 	for (int i = 0; i < ROADS.length(); i++) {
 		vec2 point = closest_on_segment(p, ROADS[i].xy, ROADS[i].zw);
 		float distance_to = length(p - point);
@@ -158,4 +158,8 @@ Ground with_roads(vec2 p, Ground grass, vec4 road) {
 	result.ao = mix(dirt.ao, grass.ao, grassy);
 	result.edge_noise = grass.edge_noise;
 	return result;
+}
+
+Ground with_roads(vec2 p, Ground grass, vec4 road) {
+	return with_roads_and_trail(p, grass, road, vec2(1e6));
 }

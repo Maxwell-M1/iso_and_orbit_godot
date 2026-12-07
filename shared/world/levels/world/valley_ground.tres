@@ -1,0 +1,38 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dtxphitclocu8"]
+
+[ext_resource type="Shader" uid="uid://b3eb7xbibtw1p" path="res://shared/world/shaders/ground_grid.gdshader" id="1_g16wp"]
+[ext_resource type="Texture2D" uid="uid://cm6fdfbpejrk4" path="res://shared/world/textures/dirt_detail.webp" id="2_vek4h"]
+[ext_resource type="Texture2D" uid="uid://b3imsf0hynn6g" path="res://shared/world/textures/dirt_normal.webp" id="3_se0pm"]
+[ext_resource type="Texture2D" uid="uid://bnkbhna8q33mo" path="res://shared/world/textures/dirt_pebbles.webp" id="4_vujha"]
+[ext_resource type="Texture2D" uid="uid://cc0hfbdv7b0ck" path="res://shared/world/textures/grass_albedo.webp" id="5_xwqvg"]
+[ext_resource type="Texture2D" uid="uid://dta3bo67qqvx0" path="res://shared/world/textures/grass_flowers.webp" id="6_jvypi"]
+[ext_resource type="Texture2D" uid="uid://du5ns6at2cmb3" path="res://shared/world/textures/grass_normal.webp" id="7_qe33p"]
+[ext_resource type="Texture2D" uid="uid://ccm5vh2osdcvx" path="res://shared/world/textures/ground_mask_road.webp" id="8_gxtsm"]
+[ext_resource type="Texture2D" uid="uid://cw2or2bsmaopc" path="res://shared/world/textures/ground_mask_tint.webp" id="9_l1knx"]
+[ext_resource type="Texture2D" uid="uid://cd2q188w0s564" path="res://shared/world/levels/world/pilgrim_trail.webp" id="10_tqhii"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_g16wp")
+shader_parameter/grass_albedo = ExtResource("5_xwqvg")
+shader_parameter/grass_normal = ExtResource("7_qe33p")
+shader_parameter/grass_flowers = ExtResource("6_jvypi")
+shader_parameter/dirt_pebbles = ExtResource("4_vujha")
+shader_parameter/dirt_detail = ExtResource("2_vek4h")
+shader_parameter/dirt_normal = ExtResource("3_se0pm")
+shader_parameter/ground_mask_tint = ExtResource("9_l1knx")
+shader_parameter/ground_mask_road = ExtResource("8_gxtsm")
+shader_parameter/road_color = Color(0.56, 0.46, 0.32, 1)
+shader_parameter/road_edge_color = Color(0.42, 0.37, 0.25, 1)
+shader_parameter/road_half_width = 0.95
+shader_parameter/grass_color = Color(0.34, 0.47, 0.25, 1)
+shader_parameter/grass_dark_color = Color(0.24, 0.37, 0.2, 1)
+shader_parameter/grass_dry_color = Color(0.5, 0.5, 0.29, 1)
+shader_parameter/roughness = 0.95
+shader_parameter/roads = true
+shader_parameter/trail_paint = ExtResource("10_tqhii")
+shader_parameter/grid_strength = 0.0
+shader_parameter/line_color = Color(0.2, 0.24, 0.17, 1)
+shader_parameter/cell_size = 1.0
+shader_parameter/major_every = 5.0
+shader_parameter/line_half_width = 0.02

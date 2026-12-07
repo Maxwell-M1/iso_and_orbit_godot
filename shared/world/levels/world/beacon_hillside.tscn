@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://cl5avie6q6m85"]
+
+[ext_resource type="PackedScene" uid="uid://bm58wqeuxl1qr" path="res://shared/world/levels/world/beacon_ridge.glb" id="1_ufvbc"]
+[ext_resource type="Material" path="res://shared/world/levels/world/mountain/mountain.tres" id="2_48134"]
+
+[node name="BeaconHillside" type="Node3D" unique_id=1187739754]
+
+[node name="Ridge" parent="." unique_id=1407400957 instance=ExtResource("1_ufvbc")]
+
+[node name="Hillside" parent="Ridge" index="0" unique_id=861428039]
+material_override = ExtResource("2_48134")
+
+[editable path="Ridge"]

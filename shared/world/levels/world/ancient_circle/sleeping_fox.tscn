@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://c6vo5i4bxktx7"]
+
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_v61ah"]
+[ext_resource type="PackedScene" uid="uid://cetwyp3bxdhjf" path="res://shared/world/levels/world/ancient_circle/sleeping_fox.glb" id="2_c7cwo"]
+[ext_resource type="Material" path="res://shared/world/levels/world/ancient_circle/fox_eyelids.tres" id="3_w4c66"]
+[ext_resource type="Material" uid="uid://gqoc1u7hfbqx" path="res://shared/world/materials/aged_bronze.tres" id="4_f0cwj"]
+[ext_resource type="Material" uid="uid://b5id85g2i6q41" path="res://shared/world/materials/weathered_sandstone.tres" id="5_w3lq0"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_v61ah"]
+points = PackedVector3Array(-0.111028194, 0.43193355, -0.876, -0.57318795, 0.26391983, -0.73503053, -0.5851539, 0.44495156, -0.7490932, -0.55710256, 0.6229322, -0.70107436, -0.08101529, 0.6359502, -0.8101456, 0.39683747, 0.5779793, -0.7261127, 0.5068848, 0.3419262, -0.72902817, 0.034916997, 0.2529359, -0.8571355, -0.52002776, 0.06590368, -0.6240728, -0.7571887, 0.06498835, -0.41210416, -0.9041147, 0.24296898, -0.3940971, -0.9200039, 0.34396026, -0.40009946, -0.8750826, 0.60594773, -0.37403208, -0.15516484, 1.0359489, -0.1941331, -0.6261519, 0.79694635, -0.4181065, 0.43489313, 1.0339148, -0.20510888, 0.7148175, 0.5799117, -0.45103368, 0.5049232, 0.2819213, -0.7211394, 0.7518923, 0.230968, -0.48413235, 0.4219463, 0.036918268, -0.5621629, -0.044136643, 0.046986885, -0.7000454, 0.18498158, 0, -0.4340556, -0.85311234, 0.039969362, 0.04493189, -0.95511705, 0.15591103, -0.062081456, -1.002, 0.41698316, 0.011833191, -0.9431511, 0.5879463, -0.082146466, -0.77700114, 0.75799406, -0.20407987, -0.15300703, 1.0349319, -0.16103446, 0.43587387, 1.039, -0.17201018, 0.43587387, 1.039, -0.1881308, 0.9739486, 0.4529861, 0.043902874, 0.93785465, 0.3329763, -0.20013547, 0.6769581, 0.029900745, -0.29600155, 0.97885275, 0.17991298, 0.12690681, 0.7928903, 0.040986393, 0.41793495, -0.7101096, 0.014950372, 0.7648708, -0.761112, 0.022984926, 0.7499506, -0.77503955, 0.039969362, 0.7569819, -0.91706145, 0.53394186, 0.19293267, -0.77915895, 0.730941, -0.013033688, 0.1379025, 0.29595634, 0.8519905, 0.43293142, 1.0309654, -0.1471433, 0.91882694, 0.40396515, 0.3999279, 1.002, 0.33795977, 0.041844964, 0.8609588, 0.049936276, 0.27490753, 0.89685667, 0.27490377, 0.49493653, 0.8788097, 0.16191152, 0.4839608, 0.5759342, 0.046986885, 0.6539131, -0.73404145, 0.018916797, 0.7648708, 0.07081473, 0.14492707, 0.86399525, -0.7571887, 0.02593432, 0.7638418, -0.7530693, 0.040986393, 0.77190214, -0.75503093, 0.05095331, 0.7679576, 0.058848858, 0.18794754, 0.876, 0.6159514, 0.3389768, 0.74086136, 0.7079518, 0.2719544, 0.7089632, 0.60594714, 0.13292609, 0.73297256)
+
+[node name="SleepingFox" type="StaticBody3D" unique_id=778016264]
+script = ExtResource("1_v61ah")
+
+[node name="Model" parent="." unique_id=885127267 instance=ExtResource("2_c7cwo")]
+
+[node name="ClosedEyelids" parent="Model" index="0" unique_id=327850590]
+material_override = ExtResource("3_w4c66")
+
+[node name="PolishedNose" parent="Model" index="1" unique_id=1642357566]
+material_override = ExtResource("4_f0cwj")
+
+[node name="SandstoneFox" parent="Model" index="2" unique_id=1364897307]
+material_override = ExtResource("5_w3lq0")
+
+[node name="CarvedStone" type="CollisionShape3D" parent="." unique_id=624404288]
+shape = SubResource("ConvexPolygonShape3D_v61ah")
+
+[editable path="Model"]

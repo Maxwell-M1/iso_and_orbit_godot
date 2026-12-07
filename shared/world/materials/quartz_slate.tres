@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dqp6r3ndfmmao"]
+
+[ext_resource type="Shader" uid="uid://bjl1ncm84yhca" path="res://shared/world/shaders/fieldstone.gdshader" id="1_riev3"]
+[ext_resource type="Texture2D" uid="uid://dnuwnrdoiegpg" path="res://shared/world/textures/quartz_slate.webp" id="2_vuten"]
+[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="3_n2sg4"]
+
+[resource]
+resource_name = "quartz slate"
+render_priority = 0
+shader = ExtResource("1_riev3")
+shader_parameter/stone_albedo = ExtResource("2_vuten")
+shader_parameter/stone_relief = ExtResource("3_n2sg4")
+shader_parameter/tiles_per_meter = 0.72
+shader_parameter/relief_strength = 0.18

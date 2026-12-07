@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://yobp58ssnkg3"]
+
+[ext_resource type="Texture2D" uid="uid://s3jhqnbyh25p" path="res://shared/world/textures/hammered_metal.webp" id="1_5r7wg"]
+
+[resource]
+albedo_color = Color(0.39607844, 0.41960785, 0.45490196, 1)
+albedo_texture = ExtResource("1_5r7wg")
+metallic = 0.68
+roughness = 0.57

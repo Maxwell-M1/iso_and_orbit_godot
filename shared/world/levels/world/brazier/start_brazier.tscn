@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://bawni0qr57mgb"]
+
+[ext_resource type="Script" uid="uid://m5p2uptp1056" path="res://gdscript/things/brazier.gd" id="1_8od77"]
+[ext_resource type="PackedScene" uid="uid://dll5wxhpg3l72" path="res://shared/world/levels/world/brazier/start_brazier.glb" id="2_f4jjc"]
+[ext_resource type="Material" uid="uid://gqoc1u7hfbqx" path="res://shared/world/materials/aged_bronze.tres" id="3_b4sqs"]
+[ext_resource type="Material" path="res://shared/world/materials/rock.tres" id="4_bxan3"]
+[ext_resource type="Material" uid="uid://yobp58ssnkg3" path="res://shared/world/materials/forged_iron.tres" id="5_jo00h"]
+[ext_resource type="PackedScene" uid="uid://bkr8oyphcughs" path="res://shared/world/props/signal_fire/signal_fire.tscn" id="6_rtxvg"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_f5mvp"]
+height = 0.3
+radius = 1.23
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_u5xrb"]
+height = 0.748
+radius = 0.804
+
+[sub_resource type="Animation" id="Animation_8od77"]
+length = 1.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fire/Model/BeaconFire:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.66, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.18, 0.035, 0.18), Vector3(0.46, 0.15, 0.46), Vector3(0.86, 0.67, 0.86), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Fire/Model/BeaconFire:transparency")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.52, 0.9, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 0.84, 0.29, 0.03, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Fire/Model/EmberSeams:transparency")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.45, 0.8, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 0.74, 0.26, 0.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Fire/Model/EmberSeams:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.8, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.065, 0), Vector3(0, -0.012, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Fire/Glow:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.48, 0.85, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.07, 0.44, 1.02, 1.2]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Fire/Model/BeaconFire:visible")
+tracks/5/interp = 0
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.001, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [false, true, true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Fire/Model/EmberSeams:visible")
+tracks/6/interp = 0
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.001, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [false, true, true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Fire/Glow:visible")
+tracks/7/interp = 0
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.001, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [false, true, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_f4jjc"]
+_data = {
+&"ignite": SubResource("Animation_8od77")
+}
+
+[node name="Brazier" type="StaticBody3D" unique_id=1014619059 node_paths=PackedStringArray("flames", "light", "embers", "ignition_player")]
+script = ExtResource("1_8od77")
+flames = NodePath("Fire/Model/BeaconFire")
+light = NodePath("Fire/Glow")
+embers = NodePath("Fire/Model/EmberSeams")
+ignition_player = NodePath("Ignition")
+
+[node name="Model" parent="." unique_id=1613539046 instance=ExtResource("2_f4jjc")]
+
+[node name="Bronzework" parent="Model" index="0" unique_id=1213144002]
+material_override = ExtResource("3_b4sqs")
+
+[node name="Hearthstones" parent="Model" index="1" unique_id=1014624762]
+material_override = ExtResource("4_bxan3")
+
+[node name="Ironwork" parent="Model" index="2" unique_id=40428476]
+material_override = ExtResource("5_jo00h")
+
+[node name="Fire" parent="." unique_id=744815382 instance=ExtResource("6_rtxvg")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0.748, 0)
+
+[node name="HearthCollision" type="CollisionShape3D" parent="." unique_id=1479134832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, 0)
+shape = SubResource("CylinderShape3D_f5mvp")
+
+[node name="BowlCollision" type="CollisionShape3D" parent="." unique_id=1332344583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.623, 0)
+shape = SubResource("CylinderShape3D_u5xrb")
+
+[node name="Ignition" type="AnimationPlayer" parent="." unique_id=2147414356]
+libraries/ = SubResource("AnimationLibrary_f4jjc")
+
+[editable path="Model"]

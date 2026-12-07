@@ -2,6 +2,10 @@
 .godot/
 /android/
 
+# Editable Blender sources and numbered backups
+*.blend
+*.blend[0-9]*
+
 # Crash logs of the .NET build
 mono_crash.*.json
 

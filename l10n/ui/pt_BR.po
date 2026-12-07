@@ -607,7 +607,7 @@ msgstr "{sprint} faz o herói correr mais rápido enquanto o fôlego durar."
 msgid "{toggle_settings} opens the settings: controls, camera, display, sound and more."
 msgstr "{toggle_settings} abre as configurações: controles, câmera, exibição, som e mais."
 
-#: gdscript/ui/travel_prompt.gd
+#: gdscript/main.gd
 msgid "Teleport to %s"
 msgstr "Teletransporte: %s"
 
@@ -990,6 +990,10 @@ msgstr "FSR 1.0"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FSR 2.2"
 msgstr "FSR 2.2"
+
+#: shared/world/levels/world/brazier/brazier_lever.tscn
+msgid "Pull the lever"
+msgstr "Puxar a alavanca"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Blend shadow cascades"

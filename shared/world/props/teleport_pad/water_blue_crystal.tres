@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ddk54dwapu74w"]
+
+[resource]
+resource_name = "Pale aquamarine"
+transparency = 1
+albedo_color = Color(0.62, 0.87, 0.98, 0.7)
+metallic = 0.27
+metallic_specular = 0.87
+roughness = 0.095
+rim_enabled = true
+rim = 0.16
+rim_tint = 0.25
+clearcoat_enabled = true
+clearcoat = 0.8
+clearcoat_roughness = 0.08
+refraction_enabled = true
+refraction_scale = 0.055

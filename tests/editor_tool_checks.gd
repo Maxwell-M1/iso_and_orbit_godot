@@ -5,9 +5,9 @@ extends Node3D
 ## .godot/editor_tool_checks/results.json. The fixtures go only into that folder, which every run clears: no scene of
 ## the project and no player preference is written.
 
-const PILLAR := preload("res://shared/world/props/stone_pillar.tscn")
+const PILLAR := preload("res://shared/world/props/barrel/barrel.tscn")
 const KNIGHT := preload("res://gdscript/npc/knight_patrol.tscn")
-const PAD := preload("res://shared/world/props/teleport_pad.tscn")
+const PAD := preload("res://shared/world/props/teleport_pad/teleport_pad.tscn")
 const OUT := "res://.godot/editor_tool_checks/"
 
 ## Run all the checks. Only in the editor.
@@ -368,28 +368,28 @@ func _check_saved_source() -> void:
 	add_child(prop)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.ORANGE
-	prop.dimensions.y = 6.4
+	prop.dimensions.y = 1.8
 	prop.surface_material = material
 	_save(prop, OUT + "source.tscn")
-	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 6.4),
+	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 1.8),
 		"post-save restores the resized preview")
 	prop.free()
 	prop = _load_prop(OUT + "source.tscn")
 	prop.surface_material = null
-	_expect(prop.get_node("MeshInstance3D").material_override == null,
+	_expect(prop.get_node("Body").material_override == null,
 		"reopen and clear Surface Material restores authored materials")
-	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 6.4), "reopen applies Dimensions once")
+	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 1.8), "reopen applies Dimensions once")
 	_save(prop, OUT + "source_cleared.tscn")
 	prop.free()
 	prop = _load_prop(OUT + "source_cleared.tscn")
-	_expect(prop.get_node("MeshInstance3D").material_override == null
-		and is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 6.4),
+	_expect(prop.get_node("Body").material_override == null
+		and is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 1.8),
 		"a second save/reopen preserves the cleared material and size")
 	prop.free()
 
 
 func _check_inheritance() -> void:
-	var base_text := FileAccess.get_file_as_string("res://shared/world/props/stone_pillar.tscn")
+	var base_text := FileAccess.get_file_as_string("res://shared/world/props/barrel/barrel.tscn")
 	# A copy under another path, without the uid of the prop's scene: that would lead back to the prop itself.
 	var header := base_text.get_slice("\n", 0)
 	base_text = RegEx.create_from_string(' uid="[^"]*"').sub(header, "") + base_text.substr(header.length())
@@ -406,20 +406,20 @@ func _check_inheritance() -> void:
 		"an unchanged inheritor does not freeze the base shape")
 	prop.free()
 	file = FileAccess.open(OUT + "base.tscn", FileAccess.WRITE)
-	file.store_string(base_text.replace("height = 3.2", "height = 5.0"))
+	file.store_string(base_text.replace("height = 0.9", "height = 1.5"))
 	file.close()
 	prop = _load_prop(OUT + "variant.tscn")
-	var mesh := prop.get_node("MeshInstance3D") as MeshInstance3D
-	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 5.0)
-		and is_equal_approx(mesh.mesh.height * mesh.scale.y, 5.0),
+	var mesh := prop.get_node("Body") as MeshInstance3D
+	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 1.5)
+		and is_equal_approx(mesh.mesh.height * mesh.scale.y, 1.5),
 		"editing the base changes both inherited visual and collision")
-	prop.dimensions.y = 8.0
+	prop.dimensions.y = 2.4
 	_save(prop, OUT + "variant.tscn")
 	_expect(not FileAccess.get_file_as_string(OUT + "variant.tscn").contains("shape ="),
 		"a resized inheritor stores Dimensions without a computed shape override")
 	prop.free()
 	prop = _load_prop(OUT + "variant.tscn")
-	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 8.0),
+	_expect(is_equal_approx(prop.get_node("CollisionShape3D").shape.height, 2.4),
 		"a resized inheritor reopens with matching collision")
 	prop.free()
 

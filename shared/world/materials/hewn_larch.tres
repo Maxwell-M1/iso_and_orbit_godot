@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b1irpuwx6nmb4"]
+
+[ext_resource type="Texture2D" uid="uid://tkh3fgavnu5" path="res://shared/world/textures/hewn_larch.webp" id="1_1bcwh"]
+
+[resource]
+albedo_texture = ExtResource("1_1bcwh")
+roughness = 0.89

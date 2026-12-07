@@ -6,6 +6,7 @@ extends "res://tests/check_suite.gd"
 
 ## Strings that scripts translate with tr(): they cannot be found in the scenes.
 const SCRIPT_STRINGS: Array[String] = [
+	"Teleport to %s", "Pull the lever",
 	"Speed: %.1f m/s", "Speed: %.1f m/s · %.1f m",
 	" (%d Hz)",
 	# UpdatesPage: release information and request state.
@@ -73,8 +74,8 @@ func _check_every_string_translated() -> void:
 		_add(strings, place.title, place)
 	var toast: DiscoveryToast = _main.get_node("Hud/DiscoveryToast")
 	_add(strings, toast.text_format, toast)
-	var prompt: TravelPrompt = _main.get_node("Hud/TravelPrompt")
-	_add(strings, prompt.text_format, prompt)
+	var prompt: ActionPrompt = _main.get_node("Hud/ActionPrompt")
+	_add(strings, "Teleport to %s", prompt)
 	var loading: LoadingScreen = _main.get_node("LoadingScreen")
 	for tip in loading.tips:
 		_add(strings, tip, loading)
@@ -355,10 +356,10 @@ func _check_rebound_interface() -> void:
 	extra.text = "Close"
 	extra.tooltip_text = "{jump} — jump"
 	screen.add_child(extra)
-	var prompt: TravelPrompt = _main.get_node("Hud/TravelPrompt")
+	var prompt: ActionPrompt = _main.get_node("Hud/ActionPrompt")
 	var portal := LevelPortal.new()
 	portal.title = "Lonely Isle"
-	prompt.show_for(portal)
+	prompt.show_for(portal, "Teleport to %s", [portal.title])
 	var badge: Label = prompt.get_node("%Key")
 	var loading: LoadingScreen = _main.get_node("LoadingScreen")
 	var tips := loading.tips

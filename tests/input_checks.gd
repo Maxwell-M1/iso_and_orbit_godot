@@ -311,6 +311,9 @@ func _check_look_around() -> void:
 			PointClickMoveInput.HoldMode.keys()[mode], look.camera, look.during, look.after])
 	var ramp := await _look_around(Vector3.FORWARD, Vector3(8, 0, 2), Vector2(-480, 0), Vector2.ZERO,
 			Vector3(10, 0, 18))
+	# The path beside the ramp can turn on its own. Compare it with the same run at a fixed camera angle.
+	var ramp_control := await _look_around(Vector3.FORWARD, Vector3(8, 0, 2), Vector2.ZERO, Vector2.ZERO,
+			Vector3(10, 0, 18))
 	input.hold_mode = PointClickMoveInput.HoldMode.STEER
 	var nudged := await _look_around(Vector3.FORWARD, Vector3(6, 0, 0), Vector2(-360, 0), Vector2(40, 0))
 	var far := await _look_around(Vector3.RIGHT, Vector3(14, 0, 0), Vector2(720, 0))
@@ -326,7 +329,10 @@ func _check_look_around() -> void:
 			"keep_aim_on_camera_turn off: %.1f deg") % ["; ".join(report), ramp.camera, ramp.during, ramp.after,
 		ramp.rise, nudged.nudge, far.camera, far.during, far.after, steered.during, curled.during])
 	_expect(kept, "RMB over a run after the cursor only turns the camera: the run keeps its course, in both modes")
-	_expect(ramp.during < 2.0 and ramp.after < 5.0 and ramp.rise < 0.05,
+	print("beside the ramp without a camera turn: the run %.2f deg, after RMB %.2f deg" %
+			[ramp_control.during, ramp_control.after])
+	_expect(ramp.camera > 110.0 and absf(ramp.during - ramp_control.during) < 2.0
+			and absf(ramp.after - ramp_control.after) < 5.0 and ramp.rise < 0.05,
 			"FOLLOW_POINT: the point under the cursor seen from another side does not send the run onto the ramp")
 	_expect(nudged.nudge > 2.0 and nudged.nudge < 30.0, "after RMB the mouse steers on from where the run aimed")
 	_expect(far.camera > 170.0 and far.during < 2.0 and far.after < 2.0,
@@ -907,7 +913,7 @@ func _check_cancel() -> void:
 func _check_missing_actions() -> void:
 	print("\n== missing input actions: nothing reads them, nothing is reported")
 	var ui_root: UiRoot = _main.get_node(^"UiRoot")
-	var prompt: Node = _main.get_node(^"Hud/TravelPrompt")
+	var prompt: Node = _main.get_node(^"Hud/ActionPrompt")
 	var renamed := {
 		_input: [&"move_action", &"camera_steer_action", &"move_forward_action", &"move_back_action",
 			&"move_left_action", &"move_right_action"],

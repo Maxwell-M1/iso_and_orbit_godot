@@ -1,7 +1,7 @@
 extends "res://tests/check_suite.gd"
 ## Regression checks for authored settings, scene contracts, the start level and whole props.
 
-const PROP := preload("res://shared/world/props/stone_pillar.tscn")
+const PROP := preload("res://shared/world/props/barrel/barrel.tscn")
 
 
 func _checks() -> Array[Callable]:
@@ -233,7 +233,7 @@ func _check_prop_editing() -> void:
 	var other := PROP.instantiate() as StaticProp
 	_tree.root.add_child(prop)
 	_tree.root.add_child(other)
-	var mesh := prop.get_node("MeshInstance3D") as MeshInstance3D
+	var mesh := prop.get_node("Body") as MeshInstance3D
 	var shape := prop.get_node("CollisionShape3D") as CollisionShape3D
 	var before_mesh := mesh.global_position
 	var before_shape := shape.global_position
@@ -241,14 +241,14 @@ func _check_prop_editing() -> void:
 	_expect((mesh.global_position - before_mesh).is_equal_approx(Vector3(2, 1, 3))
 		and (shape.global_position - before_shape).is_equal_approx(Vector3(2, 1, 3)),
 		"moving the root moves its visible geometry and physical geometry together")
-	_expect(other.dimensions == Vector3.ZERO and is_equal_approx(other.get_node("CollisionShape3D").shape.height, 3.2),
+	_expect(other.dimensions == Vector3.ZERO and is_equal_approx(other.get_node("CollisionShape3D").shape.height, 0.9),
 		"a prop of the size of its parts keeps Dimensions at 0: nothing computed is written into it")
-	prop.dimensions = Vector3(0, 4.2, 0)
+	prop.dimensions = Vector3(0, 1.8, 0)
 	var mesh_height: float = mesh.mesh.height * mesh.basis.y.length()
-	_expect(is_equal_approx(mesh_height, 4.2) and is_equal_approx(shape.shape.height, 4.2)
-		and is_equal_approx(shape.shape.radius, 0.5) and is_equal_approx(mesh.basis.x.length(), 1.0),
-		"Dimensions changes the visible pillar height and collider height together, 0 keeps the width of the parts")
-	_expect(is_equal_approx(other.get_node("CollisionShape3D").shape.height, 3.2),
+	_expect(is_equal_approx(mesh_height, 1.8) and is_equal_approx(shape.shape.height, 1.8)
+		and is_equal_approx(shape.shape.radius, 0.4) and is_equal_approx(mesh.basis.x.length(), 1.0),
+		"Dimensions changes the visible prop height and collider height together, 0 keeps the width of the parts")
+	_expect(is_equal_approx(other.get_node("CollisionShape3D").shape.height, 0.9),
 		"resizing an instance does not change a sibling's shape")
 	var material := StandardMaterial3D.new()
 	prop.surface_material = material
@@ -296,7 +296,7 @@ func _check_prop_additions() -> void:
 	added_shape.position.x = 4.0
 	prop.add_child(added_shape)
 	prop.dimensions = prop.get_natural_size() * 2.0
-	var original := prop.get_node("MeshInstance3D") as MeshInstance3D
+	var original := prop.get_node("Body") as MeshInstance3D
 	_expect(original.scale.is_equal_approx(added_mesh.scale), "old and newly added visuals use the same resize ratio")
 	_expect(is_equal_approx(added_shape.shape.get_debug_mesh().get_aabb().size.y,
 			added_mesh.mesh.height * added_mesh.scale.y),

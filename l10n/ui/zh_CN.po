@@ -607,7 +607,7 @@ msgstr "按住 {sprint}，英雄会在体力耗尽前跑得更快。"
 msgid "{toggle_settings} opens the settings: controls, camera, display, sound and more."
 msgstr "按 {toggle_settings} 打开设置：操作、相机、显示、声音等。"
 
-#: gdscript/ui/travel_prompt.gd
+#: gdscript/main.gd
 msgid "Teleport to %s"
 msgstr "传送至%s"
 
@@ -990,6 +990,10 @@ msgstr "FSR 1.0"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FSR 2.2"
 msgstr "FSR 2.2"
+
+#: shared/world/levels/world/brazier/brazier_lever.tscn
+msgid "Pull the lever"
+msgstr "拉动拉杆"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Blend shadow cascades"
