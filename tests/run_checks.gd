@@ -36,6 +36,7 @@ const SUITES := [
 	preload("res://tests/things_checks.gd"),
 	preload("res://tests/patrol_checks.gd"),
 	preload("res://tests/editor_authoring_checks.gd"),
+	preload("res://tests/resource_checks.gd"),
 ]
 ## Suites of optional packages: loaded when their files are present, after the ordinary suites.
 const OPTIONAL_SUITES := [
