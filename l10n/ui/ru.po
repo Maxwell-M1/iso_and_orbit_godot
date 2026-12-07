@@ -1078,3 +1078,179 @@ msgstr "Сервер остановлен"
 #: addons/iso_orbit/network/ui/net_connection_overlay.gd
 msgid "The connection failed"
 msgstr "Ошибка соединения"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network demo"
+msgstr "Сетевое демо"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Address"
+msgstr "Адрес"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Port"
+msgstr "Порт"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Name"
+msgstr "Имя"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Local test"
+msgstr "Локальный тест"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Join"
+msgstr "Подключиться"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Server"
+msgstr "Сервер"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Host"
+msgstr "Хост"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Return to the game"
+msgstr "Вернуться в игру"
+
+#: gdscript/network/net_launcher.gd
+msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
+msgstr "Запускает сервер без окна и игру второго игрока справа, а это окно становится игрой первого игрока. Играйте в одном окне и наблюдайте в другом: {watch_player} передаёт камеру следующему игроку."
+
+#: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
+msgid "Wanderer"
+msgstr "Странник"
+
+#: gdscript/network/net_client.gd
+msgid "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms"
+msgstr "%s на %s · игроки: %d на уровне, %d всего · туда и обратно ≈ %s мс"
+
+#: gdscript/network/net_client.gd
+msgid "%s · watching %s ({watch_player})"
+msgstr "%s · наблюдение: %s ({watch_player})"
+
+#: gdscript/network/net_client.gd
+msgid "Could not load the level the server plays"
+msgstr "Не удалось загрузить уровень, на котором идёт игра"
+
+#: gdscript/network/net_server.gd
+msgid "Server on port %d · players: %s"
+msgstr "Сервер на порту %d · игроки: %s"
+
+#: gdscript/network/net_server.gd
+msgid "none"
+msgstr "нет"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Network"
+msgstr "Сеть"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypt network connections (DTLS)"
+msgstr "Шифровать сетевые подключения (DTLS)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+msgstr "Шифрует игровой трафик и токен сессии в общей сети с помощью локального самоподписанного сертификата. Изменение вступает в силу при следующем подключении или запуске сервера. Подробности и настройка боевого сертификата описаны в разделе документации о сети."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Set up encryption"
+msgstr "Настроить шифрование"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Recreate certificate"
+msgstr "Пересоздать сертификат"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Certificate created. New connections and servers will use DTLS encryption."
+msgstr "Сертификат создан. Новые подключения и серверы будут использовать шифрование DTLS."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled. Certificate is ready for new connections and servers."
+msgstr "Шифрование включено. Сертификат готов для новых подключений и серверов."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off."
+msgstr "Шифрование включено, но файл сертификата отсутствует или не читается. Настройте его ниже или выключите шифрование."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. A certificate is already saved and can be turned on at any time."
+msgstr "Шифрование выключено. Сертификат уже сохранён — его можно включить в любой момент."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. No certificate has been created yet."
+msgstr "Шифрование выключено. Сертификат ещё не создан."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Could not set up encryption (%s). Try again here, or see the networking section of the documentation."
+msgstr "Не удалось настроить шифрование (%s). Попробуйте снова здесь или обратитесь к разделу документации о сети."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network settings"
+msgstr "Настройки сети"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network encryption"
+msgstr "Шифрование сети"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+msgstr "Настроить шифрование сети (DTLS) сейчас? Оно защищает игровой трафик и токен сессии в общей сети. Вы сможете изменить это позже на вкладке «Сеть» в Настройках."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Yes, set up"
+msgstr "Да, настроить"
+
+#: gdscript/network/net_launcher.tscn
+msgid "No"
+msgstr "Нет"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Could not set up encryption"
+msgstr "Не удалось настроить шифрование"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Open Network settings"
+msgstr "Открыть настройки сети"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on"
+msgstr "Шифрование (DTLS): вкл."
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on (certificate missing)"
+msgstr "Шифрование (DTLS): вкл. (нет сертификата)"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): off"
+msgstr "Шифрование (DTLS): выкл."
+
+#: gdscript/network/net_launcher.gd
+msgid "Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the Network tab in Settings; details are described in the networking section of the documentation."
+msgstr "Не удалось настроить шифрование сети (%s). Демо продолжит работу без шифрования. Вы можете повторить попытку на вкладке «Сеть» в Настройках; подробности описаны в разделе документации о сети."
+
+#: gdscript/network/demo_net_tls.gd
+msgid "key generation failed"
+msgstr "не удалось создать ключ"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate generation failed"
+msgstr "не удалось создать сертификат"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot save certificate: %s"
+msgstr "не удалось сохранить сертификат: %s"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate verification failed"
+msgstr "не удалось проверить сертификат"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate file is missing or unreadable"
+msgstr "файл сертификата отсутствует или не читается"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot load trusted certificate: %s"
+msgstr "не удалось загрузить доверенный сертификат: %s"

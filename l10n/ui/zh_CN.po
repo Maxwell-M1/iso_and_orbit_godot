@@ -1078,3 +1078,179 @@ msgstr "服务器已停止"
 #: addons/iso_orbit/network/ui/net_connection_overlay.gd
 msgid "The connection failed"
 msgstr "连接失败"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network demo"
+msgstr "网络演示"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Address"
+msgstr "地址"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Port"
+msgstr "端口"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Name"
+msgstr "名称"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Local test"
+msgstr "本地测试"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Join"
+msgstr "加入"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Server"
+msgstr "服务器"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Host"
+msgstr "主机"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Return to the game"
+msgstr "返回游戏"
+
+#: gdscript/network/net_launcher.gd
+msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
+msgstr "启动一个无窗口的服务器，并在右侧打开第二位玩家的游戏；此窗口成为第一位玩家的游戏。在一个窗口中游玩，在另一个窗口中观看：{watch_player} 将镜头切换到下一位玩家。"
+
+#: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
+msgid "Wanderer"
+msgstr "旅人"
+
+#: gdscript/network/net_client.gd
+msgid "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms"
+msgstr "%s @ %s · 玩家：本关卡 %d 人，共 %d 人 · 往返 ≈ %s 毫秒"
+
+#: gdscript/network/net_client.gd
+msgid "%s · watching %s ({watch_player})"
+msgstr "%s · 正在观看 %s（{watch_player}）"
+
+#: gdscript/network/net_client.gd
+msgid "Could not load the level the server plays"
+msgstr "无法加载服务器正在运行的关卡"
+
+#: gdscript/network/net_server.gd
+msgid "Server on port %d · players: %s"
+msgstr "服务器端口 %d · 玩家：%s"
+
+#: gdscript/network/net_server.gd
+msgid "none"
+msgstr "无"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Network"
+msgstr "网络"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypt network connections (DTLS)"
+msgstr "加密网络连接（DTLS）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+msgstr "使用本地自签名证书加密共享网络中的游戏流量与会话令牌。更改将在下次连接或启动服务器时生效。详情与正式环境证书配置见文档中的网络章节。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Set up encryption"
+msgstr "配置加密"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Recreate certificate"
+msgstr "重新生成证书"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Certificate created. New connections and servers will use DTLS encryption."
+msgstr "证书已创建。新的连接与服务器将使用 DTLS 加密。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled. Certificate is ready for new connections and servers."
+msgstr "加密已启用。证书已就绪，可用于新的连接与服务器。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off."
+msgstr "加密已启用，但证书文件缺失或无法读取。请在下方重新配置，或关闭加密。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. A certificate is already saved and can be turned on at any time."
+msgstr "加密已关闭。本地已保存证书，可随时开启。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. No certificate has been created yet."
+msgstr "加密已关闭。尚未创建证书。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Could not set up encryption (%s). Try again here, or see the networking section of the documentation."
+msgstr "无法配置加密（%s）。可在此重试，或参阅文档中的网络章节。"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network settings"
+msgstr "网络设置"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network encryption"
+msgstr "网络加密"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+msgstr "现在配置网络加密（DTLS）吗？它可以保护共享网络中的游戏流量与会话令牌。你也可以稍后在“设置”的“网络”标签页中更改。"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Yes, set up"
+msgstr "是，立即配置"
+
+#: gdscript/network/net_launcher.tscn
+msgid "No"
+msgstr "否"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Could not set up encryption"
+msgstr "无法配置加密"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Open Network settings"
+msgstr "打开网络设置"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on"
+msgstr "加密（DTLS）：已开启"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on (certificate missing)"
+msgstr "加密（DTLS）：已开启（缺少证书）"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): off"
+msgstr "加密（DTLS）：已关闭"
+
+#: gdscript/network/net_launcher.gd
+msgid "Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the Network tab in Settings; details are described in the networking section of the documentation."
+msgstr "无法配置网络加密（%s）。演示将在不加密的情况下继续运行。你可以在“设置”的“网络”标签页中重试；详情请参阅文档中的网络章节。"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "key generation failed"
+msgstr "密钥生成失败"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate generation failed"
+msgstr "证书生成失败"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot save certificate: %s"
+msgstr "无法保存证书：%s"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate verification failed"
+msgstr "证书校验失败"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate file is missing or unreadable"
+msgstr "证书文件缺失或无法读取"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot load trusted certificate: %s"
+msgstr "无法加载受信任证书：%s"

@@ -1078,3 +1078,179 @@ msgstr "サーバーが停止しました"
 #: addons/iso_orbit/network/ui/net_connection_overlay.gd
 msgid "The connection failed"
 msgstr "接続エラーが発生しました"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network demo"
+msgstr "ネットワークデモ"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Address"
+msgstr "アドレス"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Port"
+msgstr "ポート"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Name"
+msgstr "名前"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Local test"
+msgstr "ローカルテスト"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Join"
+msgstr "参加"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Server"
+msgstr "サーバー"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Host"
+msgstr "ホスト"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Return to the game"
+msgstr "ゲームに復帰"
+
+#: gdscript/network/net_launcher.gd
+msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
+msgstr "ウィンドウのないサーバーと、右側に2人目のプレイヤーのゲームを起動します。このウィンドウは1人目のプレイヤーのゲームになります。一方のウィンドウでプレイし、もう一方で観察できます。{watch_player}でカメラを次のプレイヤーに切り替えます。"
+
+#: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
+msgid "Wanderer"
+msgstr "旅人"
+
+#: gdscript/network/net_client.gd
+msgid "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms"
+msgstr "%s・%s・プレイヤー：レベル内 %d 人、合計 %d 人・往復 ≈ %s ms"
+
+#: gdscript/network/net_client.gd
+msgid "%s · watching %s ({watch_player})"
+msgstr "%s・%sを観察中（{watch_player}）"
+
+#: gdscript/network/net_client.gd
+msgid "Could not load the level the server plays"
+msgstr "サーバーで進行中のレベルを読み込めませんでした"
+
+#: gdscript/network/net_server.gd
+msgid "Server on port %d · players: %s"
+msgstr "サーバー（ポート %d）・プレイヤー：%s"
+
+#: gdscript/network/net_server.gd
+msgid "none"
+msgstr "なし"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Network"
+msgstr "ネットワーク"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypt network connections (DTLS)"
+msgstr "ネットワーク接続を暗号化（DTLS）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+msgstr "ローカルの自己署名証明書を使って、共有ネットワーク上のゲーム通信とセッショントークンを暗号化します。変更は次回の接続またはサーバー起動時から反映されます。詳細や本番用証明書の設定は、ドキュメントのネットワークに関するセクションを参照してください。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Set up encryption"
+msgstr "暗号化をセットアップ"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Recreate certificate"
+msgstr "証明書を再作成"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Certificate created. New connections and servers will use DTLS encryption."
+msgstr "証明書を作成しました。新しい接続とサーバーでDTLS暗号化が使われます。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled. Certificate is ready for new connections and servers."
+msgstr "暗号化は有効です。新しい接続とサーバーで証明書を使用できます。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off."
+msgstr "暗号化は有効ですが、証明書ファイルが見つからないか読み込めません。下で再作成するか、暗号化を無効にしてください。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. A certificate is already saved and can be turned on at any time."
+msgstr "暗号化は無効です。保存済みの証明書があるため、いつでも有効にできます。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. No certificate has been created yet."
+msgstr "暗号化は無効です。証明書はまだ作成されていません。"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Could not set up encryption (%s). Try again here, or see the networking section of the documentation."
+msgstr "暗号化をセットアップできませんでした（%s）。ここで再試行するか、ドキュメントのネットワークに関するセクションを参照してください。"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network settings"
+msgstr "ネットワーク設定"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network encryption"
+msgstr "ネットワーク暗号化"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+msgstr "今すぐネットワーク暗号化（DTLS）をセットアップしますか？共有ネットワーク上のゲーム通信とセッショントークンを保護します。あとから設定の「ネットワーク」タブで変更できます。"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Yes, set up"
+msgstr "はい、セットアップする"
+
+#: gdscript/network/net_launcher.tscn
+msgid "No"
+msgstr "いいえ"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Could not set up encryption"
+msgstr "暗号化をセットアップできませんでした"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Open Network settings"
+msgstr "ネットワーク設定を開く"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on"
+msgstr "暗号化（DTLS）：オン"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on (certificate missing)"
+msgstr "暗号化（DTLS）：オン（証明書なし）"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): off"
+msgstr "暗号化（DTLS）：オフ"
+
+#: gdscript/network/net_launcher.gd
+msgid "Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the Network tab in Settings; details are described in the networking section of the documentation."
+msgstr "ネットワーク暗号化をセットアップできませんでした（%s）。デモは暗号化なしで続行します。設定の「ネットワーク」タブから再試行できます。詳細はドキュメントのネットワークに関するセクションを参照してください。"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "key generation failed"
+msgstr "鍵の生成に失敗しました"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate generation failed"
+msgstr "証明書の生成に失敗しました"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot save certificate: %s"
+msgstr "証明書を保存できません：%s"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate verification failed"
+msgstr "証明書の検証に失敗しました"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate file is missing or unreadable"
+msgstr "証明書ファイルが見つからないか読み込めません"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot load trusted certificate: %s"
+msgstr "信頼済み証明書を読み込めません：%s"

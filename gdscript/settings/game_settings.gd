@@ -173,6 +173,10 @@ const PATH_LINE := &"interface/path_line"
 const CHARACTER_STATE := &"interface/character_state"
 ## Check GitHub and the Store at startup, and immediately when this option is enabled. Off until the player opts in.
 const AUTO_UPDATE_CHECK := &"updates/automatic_check"
+## Encrypt network demo ENet traffic with DTLS. Off until the player enables it on first launch or in Network settings.
+const NETWORK_DTLS := &"network/dtls_enabled"
+## Whether the network demo has already asked the player about setting up DTLS encryption on first launch.
+const NETWORK_DTLS_PROMPTED := &"network/dtls_prompted"
 
 ## Default values; their type is the type of the setting.
 const DEFAULTS := {
@@ -253,7 +257,13 @@ const DEFAULTS := {
 	PATH_LINE: false,
 	CHARACTER_STATE: false,
 	AUTO_UPDATE_CHECK: false,
+	NETWORK_DTLS: false,
+	NETWORK_DTLS_PROMPTED: false,
 }
+
+## Keys preserved across [method reset_to_defaults] so one-time prompts do not reappear after resetting
+## gameplay options.
+const _KEEP_ON_RESET: Array[StringName] = [NETWORK_DTLS_PROMPTED]
 
 ## Keys that no longer exist: they are removed from the file on load.
 const _OBSOLETE_KEYS: Array[StringName] = [&"gameplay/camera_keys", &"gameplay/camera_strafe", &"gameplay/side_keys"]
@@ -371,6 +381,8 @@ func set_scene_defaults(values: Dictionary) -> void:
 
 func reset_to_defaults() -> void:
 	for key: StringName in DEFAULTS:
+		if key in _KEEP_ON_RESET:
+			continue
 		set_value(key, _scene_defaults.get(key, DEFAULTS[key]))
 
 

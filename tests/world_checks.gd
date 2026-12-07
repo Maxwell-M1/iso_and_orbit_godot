@@ -1,6 +1,7 @@
 extends "res://tests/check_suite.gd"
 ## World: the mountain with a trail and "Windswept Peak", places (camp, hamlet, ruins) discovered with a message, places
-## added during the game, characters standing at the places and not letting anyone through, a line of hero mage
+## added during the game, a place of another world announced only by a caption that listens to every world, characters
+## standing at the places and not letting anyone through, a line of hero mage
 ## options with a free walkway along it; paths climb exactly the stairs the character steps onto.
 
 
@@ -9,6 +10,7 @@ func _checks() -> Array[Callable]:
 		_check_mountain,
 		_check_places,
 		_check_places_added_later,
+		_check_places_in_another_world,
 		_check_route.bind("around the well at the hamlet", Vector3(-24.5, 0, 20), Vector3(-30.5, 0, 20), 15.0),
 		_check_characters_at_places,
 		_check_mage_options,
@@ -148,6 +150,43 @@ func _check_places_added_later() -> void:
 	known.queue_free()
 	unwatched.queue_free()
 	await _wait_until(func() -> bool: return toast.modulate.a == 0.0, 600)
+
+
+## A place in another 3D world of the same tree, as a server's level beside a player's game in one process, is not
+## announced by the caption over this world; a caption with own_world_only off announces it, as before.
+func _check_places_in_another_world() -> void:
+	print("\n== a place in another world: this world's caption stays silent; with own_world_only off it announces")
+	var toast: DiscoveryToast = _main.get_node("Hud/DiscoveryToast")
+	await _wait_until(func() -> bool: return toast.modulate.a == 0.0, 600)
+	var every_world := DiscoveryToast.new()
+	every_world.own_world_only = false
+	_main.get_node("Hud").add_child(every_world)
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	view.size = Vector2i(8, 8)
+	_main.add_child(view)
+	var root := Node3D.new()
+	view.add_child(root)
+	var place := _add_place(root, "Far Shore", Vector3.ZERO)
+	# Not a static body: with Jolt, areas do not see those by default.
+	var visitor := CharacterBody3D.new()
+	visitor.collision_layer = 2
+	visitor.add_to_group(&"player")
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	visitor.add_child(shape)
+	root.add_child(visitor)
+	await _wait_until(func() -> bool: return place.is_discovered(), 30)
+	await _frames(45)
+	print("discovered %s; this world's caption \"%s\" %.2f; every world's \"%s\" %.2f" % [place.is_discovered(),
+			toast.text, toast.modulate.a, every_world.text, every_world.modulate.a])
+	_expect(place.is_discovered() and toast.modulate.a == 0.0,
+			"the caption over this world does not announce a place of another world")
+	_expect(every_world.text == "Discovered: Far Shore" and every_world.modulate.a > 0.9,
+			"a caption with own_world_only off announces it")
+	every_world.queue_free()
+	view.queue_free()
+	await _frames(2)
 
 
 ## A place of interest with a sphere of radius 1.5 m at [param at], added under [param level].

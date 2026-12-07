@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bbw732emxe0cl"]
+
+[ext_resource type="Script" uid="uid://cwnd8ql4kciee" path="res://gdscript/network/net_host.gd" id="1_yd3g8"]
+[ext_resource type="PackedScene" uid="uid://cofbvbsei13kd" path="res://gdscript/network/net_server.tscn" id="2_narbn"]
+[ext_resource type="PackedScene" uid="uid://drfv8c011rexf" path="res://gdscript/network/net_client.tscn" id="3_2v3c5"]
+
+[node name="NetHost" type="Node3D" unique_id=1765188435 node_paths=PackedStringArray("server", "client")]
+script = ExtResource("1_yd3g8")
+server = NodePath("Server")
+client = NodePath("Client")
+
+[node name="Server" parent="." unique_id=346857249 instance=ExtResource("2_narbn")]
+
+[node name="Client" parent="." unique_id=1261690021 instance=ExtResource("3_2v3c5")]

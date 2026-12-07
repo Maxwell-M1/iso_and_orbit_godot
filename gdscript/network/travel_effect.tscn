@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bgyvqem6x524j"]
+
+[ext_resource type="Script" uid="uid://oyqf5sowcduv" path="res://gdscript/network/travel_effect.gd" id="1_5v5u8"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_110wc"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.45, 0.85, 1, 0.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4ho5l"]
+top_radius = 0.45
+bottom_radius = 0.45
+height = 2.4
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sore4"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.7, 0.95, 1, 0.8)
+
+[sub_resource type="TorusMesh" id="TorusMesh_4u7sg"]
+inner_radius = 0.45
+outer_radius = 0.6
+rings = 32
+ring_segments = 8
+
+[node name="TravelEffect" type="Node3D" unique_id=1102248569 node_paths=PackedStringArray("column", "ring")]
+script = ExtResource("1_5v5u8")
+column = NodePath("Column")
+ring = NodePath("Ring")
+
+[node name="Column" type="MeshInstance3D" parent="." unique_id=1450636615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_110wc")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_4ho5l")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=642697680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_sore4")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_4u7sg")

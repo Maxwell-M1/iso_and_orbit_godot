@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="6_action_texts"]
 [ext_resource type="Script" uid="uid://b3sxekfy06l0w" path="res://gdscript/ui/settings/updates_page.gd" id="6_wke1o"]
 [ext_resource type="Texture2D" uid="uid://dcs08jkqy4q2g" path="res://gdscript/ui/settings/update_available.svg" id="7_g2a4b"]
+[ext_resource type="Script" uid="uid://bpfp72wby53by" path="res://gdscript/ui/settings/network_page.gd" id="8_g2a4b"]
 
 [node name="SettingsScreen" type="Control" unique_id=384895692 node_paths=PackedStringArray("initial_focus")]
 layout_mode = 3
@@ -1848,6 +1849,53 @@ custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Checks at startup and immediately when enabled. Automatic checking is off by default."
+autowrap_mode = 3
+
+[node name="Network" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=970266399]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+script = ExtResource("8_g2a4b")
+metadata/_tab_index = 9
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Network" unique_id=13537447]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Network/Page" unique_id=1767403308]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="NetworkDtls" type="CheckButton" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=276830626]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Encrypt network connections (DTLS)"
+
+[node name="NetworkStatus" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1996307904]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Encryption is disabled. No certificate has been created yet."
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1077212261]
+layout_mode = 2
+
+[node name="SetupNetworkEncryption" type="Button" parent="Center/Window/Layout/Tabs/Network/Page/List/Actions" unique_id=108394255]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+text = "Set up encryption"
+
+[node name="NetworkHint" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1265566192]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Window/Layout" unique_id=1143365279]

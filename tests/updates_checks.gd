@@ -113,7 +113,8 @@ func _check_page() -> void:
 		var tabs := screen.find_child("Tabs") as TabContainer
 		var page := screen.find_child("Updates") as ScrollContainer
 		var index := tabs.get_tab_idx_from_control(page)
-		_expect(index == 8 and tabs.get_tab_count() == 9, "Updates is a separate last settings tab, the ninth")
+		_expect(index == 8 and tabs.get_tab_count() == 10 and not tabs.is_tab_hidden(index),
+				"Updates is a separate visible settings tab, the ninth")
 		_expect(tabs.current_tab != index and tabs.get_tab_icon(index) != null,
 				"the availability badge appears on the tab while another page is selected")
 		_expect((screen.find_child("NewVersion") as Label).text == tr("Version %s is available") % "1.3.0"

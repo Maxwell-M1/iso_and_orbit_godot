@@ -1,0 +1,231 @@
+[gd_scene format=3 uid="uid://b6oycmp37u7av"]
+
+[ext_resource type="Script" uid="uid://b8ico0gll4x57" path="res://gdscript/network/net_launcher.gd" id="1_j6xrb"]
+[ext_resource type="Script" uid="uid://sbxg5wavonpl" path="res://addons/iso_orbit/ui_screens/ui_root.gd" id="2_4xudt"]
+
+[node name="NetLauncher" type="Control" unique_id=308696818 node_paths=PackedStringArray("address", "port", "player_name", "local_test_help", "local_test_button", "join_button", "host_button", "server_button", "return_button", "encryption_status", "network_settings_button", "ui_root", "prompt_overlay", "prompt_yes_button", "prompt_no_button", "error_overlay", "error_message", "error_settings_button", "error_ok_button")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j6xrb")
+address = NodePath("Center/Panel/Margin/Content/Fields/Address")
+port = NodePath("Center/Panel/Margin/Content/Fields/Port")
+player_name = NodePath("Center/Panel/Margin/Content/Fields/Name")
+local_test_help = NodePath("Center/Panel/Margin/Content/LocalTestHelp")
+local_test_button = NodePath("Center/Panel/Margin/Content/LocalTest")
+join_button = NodePath("Center/Panel/Margin/Content/Join")
+host_button = NodePath("Center/Panel/Margin/Content/Host")
+server_button = NodePath("Center/Panel/Margin/Content/Server")
+return_button = NodePath("Center/Panel/Margin/Content/Return")
+encryption_status = NodePath("Center/Panel/Margin/Content/EncryptionStatus")
+network_settings_button = NodePath("Center/Panel/Margin/Content/NetworkSettings")
+ui_root = NodePath("UiRoot")
+prompt_overlay = NodePath("DtlsPrompt")
+prompt_yes_button = NodePath("DtlsPrompt/Center/Panel/Content/Buttons/Yes")
+prompt_no_button = NodePath("DtlsPrompt/Center/Panel/Content/Buttons/No")
+error_overlay = NodePath("DtlsError")
+error_message = NodePath("DtlsError/Center/Panel/Content/Message")
+error_settings_button = NodePath("DtlsError/Center/Panel/Content/Buttons/OpenSettings")
+error_ok_button = NodePath("DtlsError/Center/Panel/Content/Buttons/Ok")
+
+[node name="Center" type="CenterContainer" parent="." unique_id=560487746]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1744771739]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=413566784]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=46670296]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Content" unique_id=429081945]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Network demo"
+horizontal_alignment = 1
+
+[node name="Fields" type="GridContainer" parent="Center/Panel/Margin/Content" unique_id=2118158376]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="AddressLabel" type="Label" parent="Center/Panel/Margin/Content/Fields" unique_id=124286409]
+layout_mode = 2
+text = "Address"
+
+[node name="Address" type="LineEdit" parent="Center/Panel/Margin/Content/Fields" unique_id=2013333442]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "127.0.0.1"
+
+[node name="PortLabel" type="Label" parent="Center/Panel/Margin/Content/Fields" unique_id=65185913]
+layout_mode = 2
+text = "Port"
+
+[node name="Port" type="SpinBox" parent="Center/Panel/Margin/Content/Fields" unique_id=1554530249]
+layout_mode = 2
+min_value = 1.0
+max_value = 65535.0
+value = 7777.0
+
+[node name="NameLabel" type="Label" parent="Center/Panel/Margin/Content/Fields" unique_id=398385585]
+layout_mode = 2
+text = "Name"
+
+[node name="Name" type="LineEdit" parent="Center/Panel/Margin/Content/Fields" unique_id=966316460]
+layout_mode = 2
+max_length = 24
+
+[node name="LocalTest" type="Button" parent="Center/Panel/Margin/Content" unique_id=953835692]
+layout_mode = 2
+text = "Local test"
+
+[node name="LocalTestHelp" type="Label" parent="Center/Panel/Margin/Content" unique_id=366987848]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Join" type="Button" parent="Center/Panel/Margin/Content" unique_id=1610795586]
+layout_mode = 2
+text = "Join"
+
+[node name="Host" type="Button" parent="Center/Panel/Margin/Content" unique_id=1679028483]
+layout_mode = 2
+text = "Host"
+
+[node name="Server" type="Button" parent="Center/Panel/Margin/Content" unique_id=1696187593]
+layout_mode = 2
+text = "Server"
+
+[node name="Return" type="Button" parent="Center/Panel/Margin/Content" unique_id=239139526]
+layout_mode = 2
+text = "Return to the game"
+
+[node name="EncryptionStatus" type="Label" parent="Center/Panel/Margin/Content" unique_id=483834630]
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Encryption (DTLS): off"
+horizontal_alignment = 1
+
+[node name="NetworkSettings" type="Button" parent="Center/Panel/Margin/Content" unique_id=1735837909]
+layout_mode = 2
+text = "Network settings"
+
+[node name="UiRoot" type="CanvasLayer" parent="." unique_id=1730082354]
+script = ExtResource("2_4xudt")
+pause_game = false
+
+[node name="DtlsPrompt" type="ColorRect" parent="." unique_id=821399989]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="DtlsPrompt" unique_id=2037145989]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="DtlsPrompt/Center" unique_id=1298878500]
+layout_mode = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Content" type="VBoxContainer" parent="DtlsPrompt/Center/Panel" unique_id=1158264574]
+layout_mode = 2
+theme_type_variation = &"WindowLayout"
+
+[node name="Title" type="Label" parent="DtlsPrompt/Center/Panel/Content" unique_id=549298706]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Network encryption"
+
+[node name="Message" type="Label" parent="DtlsPrompt/Center/Panel/Content" unique_id=171451812]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+text = "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="DtlsPrompt/Center/Panel/Content" unique_id=183151462]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="No" type="Button" parent="DtlsPrompt/Center/Panel/Content/Buttons" unique_id=1065617624]
+layout_mode = 2
+text = "No"
+
+[node name="Yes" type="Button" parent="DtlsPrompt/Center/Panel/Content/Buttons" unique_id=742759024]
+layout_mode = 2
+text = "Yes, set up"
+
+[node name="DtlsError" type="ColorRect" parent="." unique_id=470397553]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="DtlsError" unique_id=831405009]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="DtlsError/Center" unique_id=92387837]
+layout_mode = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Content" type="VBoxContainer" parent="DtlsError/Center/Panel" unique_id=929874501]
+layout_mode = 2
+theme_type_variation = &"WindowLayout"
+
+[node name="Title" type="Label" parent="DtlsError/Center/Panel/Content" unique_id=773713284]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Could not set up encryption"
+
+[node name="Message" type="Label" parent="DtlsError/Center/Panel/Content" unique_id=371444610]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="DtlsError/Center/Panel/Content" unique_id=2715568]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="OpenSettings" type="Button" parent="DtlsError/Center/Panel/Content/Buttons" unique_id=38430025]
+layout_mode = 2
+text = "Open Network settings"
+
+[node name="Ok" type="Button" parent="DtlsError/Center/Panel/Content/Buttons" unique_id=128016034]
+layout_mode = 2
+text = "OK"

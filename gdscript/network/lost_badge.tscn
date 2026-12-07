@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bbd75wes7ps01"]
+
+[ext_resource type="Texture2D" uid="uid://cjn8j8fqcqg0e" path="res://gdscript/network/lost_badge.svg" id="1_4h7iq"]
+
+[node name="LostBadge" type="Sprite3D" unique_id=665079225]
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+render_priority = 10
+texture = ExtResource("1_4h7iq")

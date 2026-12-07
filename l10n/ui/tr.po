@@ -1078,3 +1078,179 @@ msgstr "Sunucu durduruldu"
 #: addons/iso_orbit/network/ui/net_connection_overlay.gd
 msgid "The connection failed"
 msgstr "Bağlantı hatası"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network demo"
+msgstr "Ağ demosu"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Address"
+msgstr "Adres"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Port"
+msgstr "Port"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Name"
+msgstr "Ad"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Local test"
+msgstr "Yerel test"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Join"
+msgstr "Katıl"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Server"
+msgstr "Sunucu"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Host"
+msgstr "Oyun kur"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Return to the game"
+msgstr "Oyuna dön"
+
+#: gdscript/network/net_launcher.gd
+msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
+msgstr "Pencere olmadan bir sunucu ve sağda ikinci oyuncunun oyununu başlatır; bu pencere birinci oyuncunun oyunu olur. Bir pencerede oynayıp diğerinde izleyin: {watch_player} kamerayı sıradaki oyuncuya geçirir."
+
+#: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
+msgid "Wanderer"
+msgstr "Gezgin"
+
+#: gdscript/network/net_client.gd
+msgid "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms"
+msgstr "%s, %s üzerinde · oyuncular: seviyede %d, toplam %d · gidiş-dönüş ≈ %s ms"
+
+#: gdscript/network/net_client.gd
+msgid "%s · watching %s ({watch_player})"
+msgstr "%s · izlenen: %s ({watch_player})"
+
+#: gdscript/network/net_client.gd
+msgid "Could not load the level the server plays"
+msgstr "Sunucunun oynattığı seviye yüklenemedi"
+
+#: gdscript/network/net_server.gd
+msgid "Server on port %d · players: %s"
+msgstr "%d numaralı porttaki sunucu · oyuncular: %s"
+
+#: gdscript/network/net_server.gd
+msgid "none"
+msgstr "yok"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Network"
+msgstr "Ağ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypt network connections (DTLS)"
+msgstr "Ağ bağlantılarını şifrele (DTLS)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+msgstr "Paylaşılan ağlarda oyun trafiğini ve oturum belirteçlerini yerel kendinden imzalı bir sertifikayla şifreler. Değişiklikler bir sonraki ağ bağlantısında veya sunucu başlatıldığında geçerli olur. Ayrıntılar ve üretim sertifikası kurulumu belgelerin ağ bölümünde açıklanmıştır."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Set up encryption"
+msgstr "Şifrelemeyi kur"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Recreate certificate"
+msgstr "Sertifikayı yeniden oluştur"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Certificate created. New connections and servers will use DTLS encryption."
+msgstr "Sertifika oluşturuldu. Yeni bağlantılar ve sunucular DTLS şifrelemesi kullanacak."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled. Certificate is ready for new connections and servers."
+msgstr "Şifreleme açık. Sertifika yeni bağlantılar ve sunucular için hazır."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off."
+msgstr "Şifreleme açık, ancak sertifika dosyası eksik veya okunamıyor. Aşağıdan yeniden kurun ya da şifrelemeyi kapatın."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. A certificate is already saved and can be turned on at any time."
+msgstr "Şifreleme kapalı. Kayıtlı bir sertifika zaten var ve istediğiniz zaman açabilirsiniz."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. No certificate has been created yet."
+msgstr "Şifreleme kapalı. Henüz bir sertifika oluşturulmadı."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Could not set up encryption (%s). Try again here, or see the networking section of the documentation."
+msgstr "Şifreleme kurulamadı (%s). Buradan yeniden deneyin veya belgelerin ağ bölümüne bakın."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network settings"
+msgstr "Ağ ayarları"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network encryption"
+msgstr "Ağ şifrelemesi"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+msgstr "Ağ şifrelemesini (DTLS) şimdi kurmak ister misiniz? Paylaşılan ağlarda oyun trafiğini ve oturum belirtecinizi korur. Bunu daha sonra Ayarlar penceresindeki Ağ sekmesinden değiştirebilirsiniz."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Yes, set up"
+msgstr "Evet, kur"
+
+#: gdscript/network/net_launcher.tscn
+msgid "No"
+msgstr "Hayır"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Could not set up encryption"
+msgstr "Şifreleme kurulamadı"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Open Network settings"
+msgstr "Ağ ayarlarını aç"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on"
+msgstr "Şifreleme (DTLS): açık"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on (certificate missing)"
+msgstr "Şifreleme (DTLS): açık (sertifika eksik)"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): off"
+msgstr "Şifreleme (DTLS): kapalı"
+
+#: gdscript/network/net_launcher.gd
+msgid "Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the Network tab in Settings; details are described in the networking section of the documentation."
+msgstr "Ağ şifrelemesi kurulamadı (%s). Demo şifreleme olmadan devam edecek. Ayarlar penceresindeki Ağ sekmesinden yeniden deneyebilirsiniz; ayrıntılar belgelerin ağ bölümünde açıklanmıştır."
+
+#: gdscript/network/demo_net_tls.gd
+msgid "key generation failed"
+msgstr "anahtar oluşturulamadı"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate generation failed"
+msgstr "sertifika oluşturulamadı"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot save certificate: %s"
+msgstr "sertifika kaydedilemedi: %s"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate verification failed"
+msgstr "sertifika doğrulanamadı"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate file is missing or unreadable"
+msgstr "sertifika dosyası eksik veya okunamıyor"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot load trusted certificate: %s"
+msgstr "güvenilen sertifika yüklenemedi: %s"

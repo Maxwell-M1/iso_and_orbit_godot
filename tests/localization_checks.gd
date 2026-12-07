@@ -31,6 +31,27 @@ const SCRIPT_STRINGS: Array[String] = [
 	InputNames.UNBOUND,
 	InputNames.LEFT_KEY,
 	InputNames.RIGHT_KEY,
+	# The network demo: the launcher's help and default name, the status lines of a player's game and of the server, and
+	# the line a game shows when it cannot follow its player's level.
+	"Starts a server without a window and a second player's game on the right; this window becomes the first player's "
+			+ "game. Play in one window and watch in the other: {watch_player} hands the camera to the next player.",
+	"Wanderer", "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms",
+	"%s · watching %s ({watch_player})", "Could not load the level the server plays", "Server on port %d · players: %s",
+	"none",
+	# NetworkPage and DemoNetTls: DTLS status, setup actions and error messages.
+	"Set up encryption", "Recreate certificate",
+	"Certificate created. New connections and servers will use DTLS encryption.",
+	"Encryption is enabled. Certificate is ready for new connections and servers.",
+	"Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off.",
+	"Encryption is disabled. A certificate is already saved and can be turned on at any time.",
+	"Encryption is disabled. No certificate has been created yet.",
+	"Could not set up encryption (%s). Try again here, or see the networking section of the documentation.",
+	"Encryption (DTLS): on", "Encryption (DTLS): on (certificate missing)", "Encryption (DTLS): off",
+	"Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the "
+			+ "Network tab in Settings; details are described in the networking section of the documentation.",
+	"key generation failed", "certificate generation failed", "cannot save certificate: %s",
+	"certificate verification failed", "certificate file is missing or unreadable",
+	"cannot load trusted certificate: %s",
 ]
 
 ## Optional scenes, each with its catalog entries: the texts of its nodes and those its script shows from its exported
@@ -42,6 +63,13 @@ const OPTIONAL_SCENES := {
 		"Could not come back to the game", "The time to come back has run out",
 		"Another game on this computer plays as this player", "The server runs another version of the game",
 		"The server is full", "Could not connect to the server", "The server has stopped", "The connection failed",
+	],
+	"res://gdscript/network/net_launcher.tscn": [
+		"Network demo", "Address", "Port", "Name", "Local test", "Join", "Host", "Server", "Return to the game",
+		"Network settings", "Network encryption",
+		"Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. "
+				+ "You can change this later on the Network tab in Settings.",
+		"Yes, set up", "No", "Could not set up encryption", "Open Network settings", "OK",
 	],
 }
 

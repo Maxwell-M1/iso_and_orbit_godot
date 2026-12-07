@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://drfv8c011rexf"]
+
+[ext_resource type="Script" uid="uid://oypa1jj1gptw" path="res://gdscript/network/net_client.gd" id="1_5in0b"]
+[ext_resource type="PackedScene" uid="uid://4qncb4aiqhwd" path="res://gdscript/main.tscn" id="2_d5byi"]
+[ext_resource type="Script" uid="uid://bp4fej3va681r" path="res://addons/iso_orbit/network/session/net_session.gd" id="3_h3lp6"]
+[ext_resource type="Script" uid="uid://cifnsryavyf4l" path="res://addons/iso_orbit/adapter_levels_to_network/net_levels.gd" id="4_p2ya1"]
+[ext_resource type="Script" uid="uid://dixgecr1qk0oc" path="res://gdscript/network/demo_travel_policy.gd" id="5_5ucwh"]
+[ext_resource type="Script" uid="uid://dn0gt71f8b3qd" path="res://gdscript/network/demo_use_policy.gd" id="6_oeckw"]
+[ext_resource type="Script" uid="uid://c3p0dpkau26yy" path="res://gdscript/network/demo_lost_badges.gd" id="7_si5yh"]
+[ext_resource type="PackedScene" uid="uid://bbd75wes7ps01" path="res://gdscript/network/lost_badge.tscn" id="8_t2ble"]
+[ext_resource type="PackedScene" uid="uid://cdn78to3i2rbv" path="res://addons/iso_orbit/network/ui/net_connection_overlay.tscn" id="9_unte2"]
+
+[sub_resource type="SystemFont" id="SystemFont_ddqkd"]
+font_names = PackedStringArray("Consolas", "DejaVu Sans Mono", "monospace")
+
+[node name="NetClient" type="Node3D" unique_id=1261690021 node_paths=PackedStringArray("session", "net_levels", "uses", "overlay", "status", "badges", "effects")]
+script = ExtResource("1_5in0b")
+game_scene = ExtResource("2_d5byi")
+session = NodePath("Session")
+net_levels = NodePath("NetLevels")
+uses = NodePath("Uses")
+overlay = NodePath("Overlay")
+status = NodePath("StatusLayer/Panel/Status")
+badges = NodePath("Badges")
+effects = NodePath("Effects")
+
+[node name="Session" type="Node" parent="." unique_id=2086560200]
+script = ExtResource("3_h3lp6")
+
+[node name="NetLevels" type="Node" parent="." unique_id=1639486380 node_paths=PackedStringArray("session")]
+script = ExtResource("4_p2ya1")
+session = NodePath("../Session")
+
+[node name="Travels" type="Node" parent="." unique_id=1308536050 node_paths=PackedStringArray("session", "net_levels")]
+script = ExtResource("5_5ucwh")
+session = NodePath("../Session")
+net_levels = NodePath("../NetLevels")
+
+[node name="Uses" type="Node" parent="." unique_id=1956899130 node_paths=PackedStringArray("session", "net_levels")]
+script = ExtResource("6_oeckw")
+session = NodePath("../Session")
+net_levels = NodePath("../NetLevels")
+
+[node name="Badges" type="Node3D" parent="." unique_id=1031528510 node_paths=PackedStringArray("session")]
+script = ExtResource("7_si5yh")
+badge = ExtResource("8_t2ble")
+session = NodePath("../Session")
+
+[node name="Effects" type="Node3D" parent="." unique_id=858548615]
+
+[node name="Overlay" parent="." unique_id=388119156 instance=ExtResource("9_unte2")]
+
+[node name="StatusLayer" type="CanvasLayer" parent="." unique_id=1879344703]
+layer = 2
+
+[node name="Panel" type="PanelContainer" parent="StatusLayer" unique_id=2005639421]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="StatusLayer/Panel" unique_id=923231381]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_ddqkd")
+theme_override_font_sizes/font_size = 20

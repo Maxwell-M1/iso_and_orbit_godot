@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://cofbvbsei13kd"]
+
+[ext_resource type="Script" uid="uid://bpkquxqt8kwfd" path="res://gdscript/network/net_server.gd" id="1_1cmjf"]
+[ext_resource type="Script" uid="uid://bp4fej3va681r" path="res://addons/iso_orbit/network/session/net_session.gd" id="2_s0k7f"]
+[ext_resource type="Script" uid="uid://bkok5d21k8bqw" path="res://addons/iso_orbit/levels/level_set.gd" id="3_iwq3r"]
+[ext_resource type="Script" uid="uid://cifnsryavyf4l" path="res://addons/iso_orbit/adapter_levels_to_network/net_levels.gd" id="4_kx757"]
+[ext_resource type="Script" uid="uid://dixgecr1qk0oc" path="res://gdscript/network/demo_travel_policy.gd" id="5_xds18"]
+[ext_resource type="Script" uid="uid://dn0gt71f8b3qd" path="res://gdscript/network/demo_use_policy.gd" id="6_a52gg"]
+
+[sub_resource type="SystemFont" id="SystemFont_fg8ho"]
+font_names = PackedStringArray("Consolas", "DejaVu Sans Mono", "monospace")
+
+[node name="NetServer" type="Node3D" unique_id=346857249 node_paths=PackedStringArray("session", "level_set", "net_levels", "status")]
+script = ExtResource("1_1cmjf")
+session = NodePath("Session")
+level_set = NodePath("Levels")
+net_levels = NodePath("NetLevels")
+status = NodePath("Overlay/Panel/Status")
+
+[node name="Session" type="Node" parent="." unique_id=1827464095]
+script = ExtResource("2_s0k7f")
+
+[node name="Levels" type="Node" parent="." unique_id=1519218792]
+script = ExtResource("3_iwq3r")
+initial_level = "res://shared/world/levels/world/world.tscn"
+
+[node name="NetLevels" type="Node" parent="." unique_id=2002365461 node_paths=PackedStringArray("session", "level_set")]
+script = ExtResource("4_kx757")
+session = NodePath("../Session")
+level_set = NodePath("../Levels")
+
+[node name="Travels" type="Node" parent="." unique_id=1303736277 node_paths=PackedStringArray("session", "net_levels")]
+script = ExtResource("5_xds18")
+session = NodePath("../Session")
+net_levels = NodePath("../NetLevels")
+
+[node name="Uses" type="Node" parent="." unique_id=2139591027 node_paths=PackedStringArray("session", "net_levels")]
+script = ExtResource("6_a52gg")
+session = NodePath("../Session")
+net_levels = NodePath("../NetLevels")
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1704547533]
+
+[node name="Panel" type="PanelContainer" parent="Overlay" unique_id=111742494]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Overlay/Panel" unique_id=339057553]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_fg8ho")
+theme_override_font_sizes/font_size = 20

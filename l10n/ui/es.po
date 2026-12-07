@@ -1078,3 +1078,179 @@ msgstr "El servidor se ha detenido"
 #: addons/iso_orbit/network/ui/net_connection_overlay.gd
 msgid "The connection failed"
 msgstr "Error de conexión"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network demo"
+msgstr "Demo en red"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Address"
+msgstr "Dirección"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Port"
+msgstr "Puerto"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Name"
+msgstr "Nombre"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Local test"
+msgstr "Prueba local"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Join"
+msgstr "Unirse"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Server"
+msgstr "Servidor"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Host"
+msgstr "Crear partida"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Return to the game"
+msgstr "Volver a la partida"
+
+#: gdscript/network/net_launcher.gd
+msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
+msgstr "Inicia un servidor sin ventana y la partida de un segundo jugador a la derecha; esta ventana pasa a ser la partida del primer jugador. Juega en una ventana y observa en la otra: {watch_player} pasa la cámara al siguiente jugador."
+
+#: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
+msgid "Wanderer"
+msgstr "Viajero"
+
+#: gdscript/network/net_client.gd
+msgid "%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms"
+msgstr "%s en %s · jugadores: %d en el nivel, %d en total · ida y vuelta ≈ %s ms"
+
+#: gdscript/network/net_client.gd
+msgid "%s · watching %s ({watch_player})"
+msgstr "%s · observando a %s ({watch_player})"
+
+#: gdscript/network/net_client.gd
+msgid "Could not load the level the server plays"
+msgstr "No se pudo cargar el nivel en el que juega el servidor"
+
+#: gdscript/network/net_server.gd
+msgid "Server on port %d · players: %s"
+msgstr "Servidor en el puerto %d · jugadores: %s"
+
+#: gdscript/network/net_server.gd
+msgid "none"
+msgstr "ninguno"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Network"
+msgstr "Red"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypt network connections (DTLS)"
+msgstr "Cifrar conexiones de red (DTLS)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+msgstr "Cifra el tráfico del juego y los tokens de sesión en redes compartidas con un certificado autofirmado local. Los cambios se aplican en la próxima conexión o al iniciar el servidor. Los detalles y la configuración de certificados de producción se describen en la sección de red de la documentación."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Set up encryption"
+msgstr "Configurar cifrado"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Recreate certificate"
+msgstr "Recrear certificado"
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Certificate created. New connections and servers will use DTLS encryption."
+msgstr "Certificado creado. Las nuevas conexiones y servidores usarán cifrado DTLS."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled. Certificate is ready for new connections and servers."
+msgstr "El cifrado está activado. El certificado está listo para nuevas conexiones y servidores."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is enabled, but the certificate file is missing or unreadable. Set it up below or turn encryption off."
+msgstr "El cifrado está activado, pero falta el archivo del certificado o no se puede leer. Configúralo abajo o desactiva el cifrado."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. A certificate is already saved and can be turned on at any time."
+msgstr "El cifrado está desactivado. Ya hay un certificado guardado y puede activarse en cualquier momento."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Encryption is disabled. No certificate has been created yet."
+msgstr "El cifrado está desactivado. Todavía no se ha creado ningún certificado."
+
+#: gdscript/ui/settings/network_page.gd
+msgid "Could not set up encryption (%s). Try again here, or see the networking section of the documentation."
+msgstr "No se pudo configurar el cifrado (%s). Vuelve a intentarlo aquí o consulta la sección de red de la documentación."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network settings"
+msgstr "Configuración de red"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Network encryption"
+msgstr "Cifrado de red"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. You can change this later on the Network tab in Settings."
+msgstr "¿Configurar ahora el cifrado de red (DTLS)? Protege el tráfico del juego y tu token de sesión en redes compartidas. Puedes cambiarlo más adelante en la pestaña Red de Configuración."
+
+#: gdscript/network/net_launcher.tscn
+msgid "Yes, set up"
+msgstr "Sí, configurar"
+
+#: gdscript/network/net_launcher.tscn
+msgid "No"
+msgstr "No"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Could not set up encryption"
+msgstr "No se pudo configurar el cifrado"
+
+#: gdscript/network/net_launcher.tscn
+msgid "Open Network settings"
+msgstr "Abrir configuración de red"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on"
+msgstr "Cifrado (DTLS): activado"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): on (certificate missing)"
+msgstr "Cifrado (DTLS): activado (falta el certificado)"
+
+#: gdscript/network/net_launcher.gd
+msgid "Encryption (DTLS): off"
+msgstr "Cifrado (DTLS): desactivado"
+
+#: gdscript/network/net_launcher.gd
+msgid "Network encryption could not be set up (%s). The demo will continue without encryption. You can try again on the Network tab in Settings; details are described in the networking section of the documentation."
+msgstr "No se pudo configurar el cifrado de red (%s). La demo continuará sin cifrado. Puedes volver a intentarlo en la pestaña Red de Configuración; los detalles se describen en la sección de red de la documentación."
+
+#: gdscript/network/demo_net_tls.gd
+msgid "key generation failed"
+msgstr "error al generar la clave"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate generation failed"
+msgstr "error al generar el certificado"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot save certificate: %s"
+msgstr "no se puede guardar el certificado: %s"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate verification failed"
+msgstr "error al verificar el certificado"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "certificate file is missing or unreadable"
+msgstr "falta el archivo del certificado o no se puede leer"
+
+#: gdscript/network/demo_net_tls.gd
+msgid "cannot load trusted certificate: %s"
+msgstr "no se puede cargar el certificado de confianza: %s"

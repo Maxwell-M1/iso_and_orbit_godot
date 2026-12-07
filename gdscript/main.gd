@@ -29,6 +29,14 @@ extends Node3D
 		subtitles = value
 		update_configuration_warnings()
 
+## What using a zone the player confirmed does: the one place where the player's "use" becomes an action. Empty: the
+## hero uses the zone at once ([method UseZone.use]). A game over the network sets its own, which asks the server
+## ([DemoUsePolicy]).
+var use_action := Callable()
+## Whether the game puts the hero at the spawn point of each new level. Off when something else places it: over the
+## network the server does.
+var places_hero := true
+
 # The places found in this session: the scene file of the level and the path of the place in it.
 var _found_places := {}
 # The areas the hero can use, with the most recently entered one at the end.
@@ -77,6 +85,8 @@ func _on_action_confirmed(source: Node) -> void:
 		return
 	if source is LevelPortal:
 		(source as LevelPortal).travel()
+	elif source is UseZone and use_action.is_valid():
+		use_action.call(source)
 	elif source is UseZone:
 		(source as UseZone).use(hero.character)
 
@@ -94,7 +104,8 @@ func _on_level_loaded(level: Node3D, spawn: Node3D) -> void:
 	_watch_places(level)
 	_watch_patrols(level)
 	_watch_uses(level)
-	hero.place_at(spawn)
+	if places_hero:
+		hero.place_at(spawn)
 	hud.visible = true
 
 

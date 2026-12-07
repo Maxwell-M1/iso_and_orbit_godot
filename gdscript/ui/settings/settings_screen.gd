@@ -1,6 +1,7 @@
 class_name DemoSettingsScreen
 extends UiScreen
-## The settings window (F10): controls, character, camera, display, graphics, image, interface, sound and updates.
+## The settings window (F10): controls, character, camera, display, graphics, image, interface, sound, updates and
+## network.
 ##
 ## Each control is bound to its setting by itself ([SettingCheckButton], [SettingOptionButton], [SettingSlider],
 ## [SettingLanguageButton]), so the window only shows the dependencies between them and the hints. A new setting is a
@@ -110,6 +111,15 @@ func _screen_closed() -> void:
 ## The UI root supplies its checker to the Updates tab each time this window opens.
 func setup_updates(checker: UpdateChecker) -> void:
 	_updates.setup(checker)
+
+
+## Selects the visible tab whose node name is [param tab_name], if present.
+func select_tab(tab_name: StringName) -> void:
+	for index in _tabs.get_tab_count():
+		if _tabs.get_tab_control(index).name == tab_name and not _tabs.is_tab_hidden(index):
+			_tabs.current_tab = index
+			_update_image_preview()
+			return
 
 
 ## The selected page and each page's scroll positions, for the UI root to keep between window instances.

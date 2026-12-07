@@ -51,7 +51,11 @@ const OPTIONAL_SUITES := [
 	"res://tests/net_prediction_checks.gd",
 	"res://tests/net_choice_checks.gd",
 	"res://tests/net_levels_checks.gd",
+	"res://tests/net_travel_checks.gd",
+	"res://tests/net_travel_random_checks.gd",
 	"res://tests/net_overlay_checks.gd",
+	"res://tests/net_demo_objects_checks.gd",
+	"res://tests/net_demo_checks.gd",
 ]
 const PackageChecks := preload("res://tests/package_checks.gd")
 const CheckSuite := preload("res://tests/check_suite.gd")
