@@ -1,0 +1,8 @@
+{
+  "id": "network",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Network play with one server as the authority: transports, sessions with players who join, leave and come back, and the server's world of networked objects.",
+  "godot": "4.7",
+  "dependencies": []
+}

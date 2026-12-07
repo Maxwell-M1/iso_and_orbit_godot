@@ -2,7 +2,8 @@ extends SceneTree
 ## Windowless checks of the demo: running and navigation, the world and the characters in it, the hero look, sprint and
 ## jump, what the character reports, stairs and slopes, mouse and keys, the camera and its arm, the settings window,
 ## interface languages, levels and the teleport. The check suites are [code]tests/*_checks.gd[/code] (the base is
-## [code]tests/check_suite.gd[/code]); they run in the order of [constant SUITES] on the same main scene.
+## [code]tests/check_suite.gd[/code]); they run in the order of [constant SUITES] on the same main scene, followed by
+## the available [constant OPTIONAL_SUITES].
 ##
 ## Run from the project folder (never saves the player's settings, exit code 1 on failure):
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
@@ -35,6 +36,10 @@ const SUITES := [
 	preload("res://tests/things_checks.gd"),
 	preload("res://tests/patrol_checks.gd"),
 	preload("res://tests/editor_authoring_checks.gd"),
+]
+## Suites of optional packages: loaded when their files are present, after the ordinary suites.
+const OPTIONAL_SUITES := [
+	"res://tests/net_transport_checks.gd",
 ]
 const PackageChecks := preload("res://tests/package_checks.gd")
 const CheckSuite := preload("res://tests/check_suite.gd")
@@ -131,7 +136,14 @@ func _run() -> void:
 	for i in 10:
 		await physics_frame
 
-	for script: GDScript in SUITES:
+	var suites := SUITES.duplicate()
+	for path: String in OPTIONAL_SUITES:
+		if ResourceLoader.exists(path):
+			suites.append(load(path))
+	for script: GDScript in suites:
+		if script == null or not script.can_instantiate():
+			_failures += 1
+			continue
 		var suite_name := script.resource_path.get_file().get_basename()
 		if not filters.is_empty() and not Array(filters).any(func(part: String) -> bool: return part in suite_name):
 			continue
