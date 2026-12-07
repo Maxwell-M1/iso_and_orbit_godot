@@ -1254,3 +1254,11 @@ msgstr "arquivo de certificado ausente ou ilegível"
 #: gdscript/network/demo_net_tls.gd
 msgid "cannot load trusted certificate: %s"
 msgstr "não foi possível carregar o certificado confiável: %s"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "Choose language"
+msgstr "Escolher idioma"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "You can change this later in Settings."
+msgstr "Você pode alterar isso depois em Configurações."

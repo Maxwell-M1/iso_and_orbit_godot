@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" uid="uid://b8ico0gll4x57" path="res://gdscript/network/net_launcher.gd" id="1_j6xrb"]
 [ext_resource type="Script" uid="uid://sbxg5wavonpl" path="res://addons/iso_orbit/ui_screens/ui_root.gd" id="2_4xudt"]
+[ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="3_mauca"]
 
-[node name="NetLauncher" type="Control" unique_id=308696818 node_paths=PackedStringArray("address", "port", "player_name", "local_test_help", "local_test_button", "join_button", "host_button", "server_button", "return_button", "encryption_status", "network_settings_button", "ui_root", "prompt_overlay", "prompt_yes_button", "prompt_no_button", "error_overlay", "error_message", "error_settings_button", "error_ok_button")]
+[node name="NetLauncher" type="Control" unique_id=308696818 node_paths=PackedStringArray("address", "port", "player_name", "local_test_help", "local_test_button", "join_button", "host_button", "server_button", "return_button", "encryption_status", "network_settings_button", "ui_root", "language_prompt", "prompt_overlay", "prompt_yes_button", "prompt_no_button", "error_overlay", "error_message", "error_settings_button", "error_ok_button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,6 +24,7 @@ return_button = NodePath("Center/Panel/Margin/Content/Return")
 encryption_status = NodePath("Center/Panel/Margin/Content/EncryptionStatus")
 network_settings_button = NodePath("Center/Panel/Margin/Content/NetworkSettings")
 ui_root = NodePath("UiRoot")
+language_prompt = NodePath("LanguagePrompt")
 prompt_overlay = NodePath("DtlsPrompt")
 prompt_yes_button = NodePath("DtlsPrompt/Center/Panel/Content/Buttons/Yes")
 prompt_no_button = NodePath("DtlsPrompt/Center/Panel/Content/Buttons/No")
@@ -229,3 +231,7 @@ text = "Open Network settings"
 [node name="Ok" type="Button" parent="DtlsError/Center/Panel/Content/Buttons" unique_id=128016034]
 layout_mode = 2
 text = "OK"
+
+[node name="LanguagePrompt" parent="." unique_id=727017849 instance=ExtResource("3_mauca")]
+auto_show = false
+pause_tree = false

@@ -1254,3 +1254,11 @@ msgstr "証明書ファイルが見つからないか読み込めません"
 #: gdscript/network/demo_net_tls.gd
 msgid "cannot load trusted certificate: %s"
 msgstr "信頼済み証明書を読み込めません：%s"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "Choose language"
+msgstr "言語を選択"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "You can change this later in Settings."
+msgstr "あとから設定で変更できます。"

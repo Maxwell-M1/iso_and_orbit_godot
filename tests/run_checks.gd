@@ -142,6 +142,8 @@ func _run() -> void:
 		return
 
 	settings.reset_to_defaults()
+	# Core checks skip the first-run language prompt; localization_checks exercises first-run behavior explicitly.
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, true)
 	_main = load("res://gdscript/main.tscn").instantiate()
 	root.add_child(_main)
 	# Core checks use stationary fixtures; the patrol suite explicitly starts and exercises the moving NPCs.

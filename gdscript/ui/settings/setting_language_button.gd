@@ -11,15 +11,7 @@ extends OptionButton
 
 ## Language names in the languages themselves. For a language missing from the list, the name comes from
 ## [method TranslationServer.get_locale_name].
-const NATIVE_NAMES := {
-	"en": "English",
-	"es": "Español",
-	"ja": "日本語",
-	"pt_BR": "Português (Brasil)",
-	"ru": "Русский",
-	"tr": "Türkçe",
-	"zh_CN": "简体中文",
-}
+const NATIVE_NAMES := GameSettings.LOCALE_NAMES
 
 ## The setting key, for example [code]interface/language[/code] (see [GameSettings]).
 @export var key: StringName:
@@ -36,7 +28,7 @@ func _ready() -> void:
 	get_popup().auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	clear()
 	for locale: String in get_locales():
-		add_item(NATIVE_NAMES.get(locale, TranslationServer.get_locale_name(locale)))
+		add_item(get_native_name(locale))
 		set_item_metadata(item_count - 1, locale)
 	_show(Settings.get_value(key))
 	item_selected.connect(_on_item_selected)
@@ -45,14 +37,12 @@ func _ready() -> void:
 
 ## The language codes in the list: first the language of the scenes, then the translations in alphabetical order.
 static func get_locales() -> PackedStringArray:
-	var source: String = ProjectSettings.get_setting("internationalization/locale/fallback", "en")
-	var locales := PackedStringArray([source])
-	var translated := TranslationServer.get_loaded_locales()
-	translated.sort()
-	for locale: String in translated:
-		if not locale in locales:
-			locales.append(locale)
-	return locales
+	return GameSettings.get_locales()
+
+
+## The display name of [param locale] in that language itself.
+static func get_native_name(locale: String) -> String:
+	return GameSettings.get_native_locale_name(locale)
 
 
 func _show(locale: String) -> void:
@@ -64,6 +54,7 @@ func _show(locale: String) -> void:
 
 
 func _on_item_selected(index: int) -> void:
+	Settings.set_value(GameSettings.LANGUAGE_CHOSEN, true)
 	Settings.set_value(key, get_item_metadata(index))
 
 

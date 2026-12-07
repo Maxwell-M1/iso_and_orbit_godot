@@ -1254,3 +1254,11 @@ msgstr "证书文件缺失或无法读取"
 #: gdscript/network/demo_net_tls.gd
 msgid "cannot load trusted certificate: %s"
 msgstr "无法加载受信任证书：%s"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "Choose language"
+msgstr "选择语言"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "You can change this later in Settings."
+msgstr "你也可以稍后在“设置”中更改。"

@@ -70,6 +70,7 @@ const OPTIONAL_SCENES := {
 		"Set up network encryption (DTLS) now? It protects game traffic and your session token on shared networks. "
 				+ "You can change this later on the Network tab in Settings.",
 		"Yes, set up", "No", "Could not set up encryption", "Open Network settings", "OK",
+		"Choose language", "You can change this later in Settings.",
 	],
 }
 
@@ -91,6 +92,7 @@ func _checks() -> Array[Callable]:
 		_check_rebound_interface,
 		_check_translation_scope,
 		_check_action_placeholders,
+		_check_language_prompt,
 	]
 
 
@@ -667,3 +669,204 @@ static func _select(button: OptionButton, locale: String) -> void:
 			button.select(index)
 			button.item_selected.emit(index)
 			return
+
+
+## The language prompt of the first start: the system locale found on each platform, the prompt put into any scene,
+## the boot, main and launcher scenes, and Reset all.
+func _check_language_prompt() -> void:
+	print("\n== first-run language prompt")
+	var locales := GameSettings.get_locales()
+	var os_cases := {
+		"ru_RU": "ru",
+		"en_US": "en",
+		"pt_BR": "pt_BR",
+		"zh_CN": "zh_CN",
+		"zh_Hans_CN": "zh_CN",
+		"zh-Hans": "zh_CN",
+		"ja_JP": "ja",
+		"tr_TR": "tr",
+		"es_ES": "es",
+		"ru_RU.UTF-8": "ru",
+		"pt_BR.UTF-8": "pt_BR",
+		"tr_TR.UTF-8@euro": "tr",
+		"C": "en",
+		"POSIX": "en",
+		"": "en",
+		"fr_FR.UTF-8": "en",
+	}
+	var detection_ok := true
+	for raw_os: String in os_cases:
+		if LanguagePrompt.detect_system_locale(locales, "en", raw_os) != os_cases[raw_os]:
+			detection_ok = false
+			break
+	_expect(detection_ok, "system locale mapping matches Windows, macOS and Linux locales cleanly")
+
+	var settings: GameSettings = _tree.root.get_node(^"Settings")
+	var prev_lang: String = settings.get_value(GameSettings.LANGUAGE)
+	var prev_chosen: bool = settings.get_value(GameSettings.LANGUAGE_CHOSEN)
+	var prev_dtls: bool = settings.get_value(GameSettings.NETWORK_DTLS)
+	var prev_dtls_prompted: bool = settings.get_value(GameSettings.NETWORK_DTLS_PROMPTED)
+	var prompt_scene := load("res://gdscript/ui/language_prompt.tscn") as PackedScene
+	_expect(prompt_scene != null, "language_prompt.tscn loads as a reusable scene")
+	if prompt_scene == null:
+		return
+
+	# 1. A scene of its own holds the prompt: turned off, the prompt does not open; turned on, it opens and pauses the
+	# game, a language is chosen in it, and the choice is remembered.
+	settings.set_value(GameSettings.LANGUAGE, "en")
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, false)
+	var host_disabled := Node.new()
+	var prompt_disabled := prompt_scene.instantiate() as LanguagePrompt
+	prompt_disabled.enabled = false
+	host_disabled.add_child(prompt_disabled)
+	_tree.root.add_child(host_disabled)
+	await _frames(1)
+	_expect(not prompt_disabled.is_open() and not _tree.paused, "a disabled LanguagePrompt stays closed on entry")
+	host_disabled.free()
+
+	var box := Node.new()
+	var prompt := prompt_scene.instantiate() as LanguagePrompt
+	var picked := []
+	prompt.completed.connect(func(locale: String) -> void: picked.append(locale))
+	box.add_child(prompt)
+	_tree.root.add_child(box)
+	await _frames(1)
+	var buttons := prompt.get_language_buttons()
+	var button_locales := buttons.map(func(btn: Button) -> String: return str(btn.get_meta(&"locale", "")))
+	_expect(prompt.is_open() and _tree.paused and button_locales == Array(locales),
+			"drop-in LanguagePrompt opens on first launch, pauses the tree and lists every loaded locale")
+	var ru_btn := buttons[button_locales.find("ru")]
+	ru_btn.pressed.emit()
+	await _frames(1)
+	_expect(not prompt.is_open() and not _tree.paused and picked == ["ru"]
+			and settings.get_value(GameSettings.LANGUAGE) == "ru"
+			and settings.get_value(GameSettings.LANGUAGE_CHOSEN),
+			"choosing Russian applies the locale, marks it chosen, unpauses and emits completed")
+	box.free()
+
+	# 2. Later starts and Reset all keep LANGUAGE_CHOSEN; a language chosen in the settings window marks it too.
+	var second_box := Node.new()
+	var second_prompt := prompt_scene.instantiate() as LanguagePrompt
+	second_box.add_child(second_prompt)
+	_tree.root.add_child(second_box)
+	await _frames(1)
+	_expect(not second_prompt.is_open(), "subsequent launches do not show LanguagePrompt after a choice")
+	second_box.free()
+	settings.reset_to_defaults()
+	_expect(settings.get_value(GameSettings.LANGUAGE) == "en"
+			and settings.get_value(GameSettings.LANGUAGE_CHOSEN),
+			"Reset all resets the language to English while preserving the one-time prompt flag")
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, false)
+	var screen := await _open_settings()
+	_select(screen.find_child("Language") as OptionButton, "ru")
+	await _frames(1)
+	_expect(settings.get_value(GameSettings.LANGUAGE_CHOSEN) and settings.get_value(GameSettings.LANGUAGE) == "ru",
+			"selecting a language in Settings also marks the first-run choice complete")
+	await _close_settings()
+
+	# 3. At the first start the boot scene waits for the prompt before it goes on; once a language is chosen, it no
+	# longer opens the prompt.
+	settings.set_value(GameSettings.LANGUAGE, "en")
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, false)
+	var boot := (load("res://gdscript/boot.tscn") as PackedScene).instantiate() as DemoBoot
+	var boot_prompt := boot.language_prompt
+	_expect(boot_prompt != null and boot_prompt.prompt_if_needed() and boot_prompt.is_open(),
+			"boot.tscn exposes and opens LanguagePrompt on first launch before switching scenes")
+	if boot_prompt != null:
+		boot_prompt.choose("ru")
+		_expect(not boot_prompt.is_open() and settings.get_value(GameSettings.LANGUAGE) == "ru"
+				and not boot_prompt.prompt_if_needed(),
+				"after picking a language in boot.tscn, subsequent checks skip the prompt")
+	boot.free()
+
+	# 4. main.tscn started on its own opens its LanguagePrompt child at the first start, and not afterwards.
+	settings.set_value(GameSettings.LANGUAGE, "en")
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, false)
+	var main_first := (load("res://gdscript/main.tscn") as PackedScene).instantiate()
+	_tree.root.add_child(main_first)
+	await _frames(1)
+	var main_prompt := main_first.get_node_or_null(^"LanguagePrompt") as LanguagePrompt
+	_expect(main_prompt != null and main_prompt.is_open() and _tree.paused,
+			"standalone main.tscn shows LanguagePrompt on first launch and pauses")
+	if main_prompt != null:
+		main_prompt.choose("ru")
+		await _frames(1)
+		_expect(not main_prompt.is_open() and not _tree.paused,
+				"picking a language on standalone main.tscn closes the prompt and unpauses")
+	main_first.free()
+	var main_second := (load("res://gdscript/main.tscn") as PackedScene).instantiate()
+	_tree.root.add_child(main_second)
+	await _frames(1)
+	var main_second_prompt := main_second.get_node_or_null(^"LanguagePrompt") as LanguagePrompt
+	_expect(main_second_prompt != null and not main_second_prompt.is_open() and not _tree.paused,
+			"subsequent standalone main.tscn launches keep LanguagePrompt closed")
+	main_second.free()
+
+	# 5. The network launcher shows its LanguagePrompt before its DtlsPrompt, and neither when it opens again.
+	var launcher_path := "res://gdscript/network/net_launcher.tscn"
+	if ResourceLoader.exists(launcher_path):
+		settings.set_value(GameSettings.LANGUAGE, "en")
+		settings.set_value(GameSettings.LANGUAGE_CHOSEN, false)
+		settings.set_value(GameSettings.NETWORK_DTLS, false)
+		settings.set_value(GameSettings.NETWORK_DTLS_PROMPTED, false)
+		var launcher_scene := load(launcher_path) as PackedScene
+		var first_launcher := launcher_scene.instantiate()
+		_tree.root.add_child(first_launcher)
+		await _frames(1)
+		var first_lang := first_launcher.get(&"language_prompt") as LanguagePrompt
+		var first_dtls := first_launcher.get(&"prompt_overlay") as Control
+		_expect(first_lang != null and first_lang.is_open() and not first_dtls.visible,
+				"network launcher asks for language before showing the DTLS encryption prompt")
+		first_lang.choose("ru")
+		await _frames(1)
+		var dtls_title := first_dtls.get_node(^"Center/Panel/Content/Title") as Label
+		var enc_label := first_launcher.get(&"encryption_status") as Label
+		_expect(not first_lang.is_open() and first_dtls.visible and enc_label != null
+				and TranslationServer.get_locale() == "ru"
+				and enc_label.text == TranslationServer.translate("Encryption (DTLS): off")
+				and dtls_title.atr(dtls_title.text) == TranslationServer.translate("Network encryption"),
+				"after language selection, DtlsPrompt opens already translated into the chosen language")
+		(first_launcher.get(&"prompt_no_button") as Button).pressed.emit()
+		await _frames(1)
+		first_launcher.free()
+		var second_launcher := launcher_scene.instantiate()
+		_tree.root.add_child(second_launcher)
+		await _frames(1)
+		var second_lang := second_launcher.get(&"language_prompt") as LanguagePrompt
+		var second_dtls := second_launcher.get(&"prompt_overlay") as Control
+		_expect(not second_lang.is_open() and not second_dtls.visible,
+				"after answering both prompts, reopening the network launcher shows neither")
+		second_launcher.free()
+
+	# 6. The choice stays on disk through a save, a reload and Reset all.
+	var cfg_path := fixture_path("lang-prompt-settings.cfg")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
+	var saved := GameSettings.new()
+	saved.path = cfg_path
+	saved.set_value(GameSettings.LANGUAGE_CHOSEN, true)
+	saved.set_value(GameSettings.LANGUAGE, "ru")
+	saved.save()
+	var restored := GameSettings.new()
+	restored.path = cfg_path
+	restored.persistent = false
+	_expect(restored.get_value(GameSettings.LANGUAGE) == "ru"
+			and restored.get_value(GameSettings.LANGUAGE_CHOSEN),
+			"chosen language and prompt completion persist across GameSettings reload from disk")
+	saved.reset_to_defaults()
+	saved.save()
+	var after_reset := GameSettings.new()
+	after_reset.path = cfg_path
+	after_reset.persistent = false
+	_expect(after_reset.get_value(GameSettings.LANGUAGE) == "en"
+			and after_reset.get_value(GameSettings.LANGUAGE_CHOSEN),
+			"saved prompt completion survives Reset all across disk reload")
+	saved.free()
+	restored.free()
+	after_reset.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
+
+	settings.set_value(GameSettings.LANGUAGE, prev_lang)
+	settings.set_value(GameSettings.LANGUAGE_CHOSEN, prev_chosen)
+	settings.set_value(GameSettings.NETWORK_DTLS, prev_dtls)
+	settings.set_value(GameSettings.NETWORK_DTLS_PROMPTED, prev_dtls_prompted)
+	await _frames(2)

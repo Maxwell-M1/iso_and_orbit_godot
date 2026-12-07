@@ -12,9 +12,14 @@ extends Node
 @export_file("*.tscn") var host_scene := "res://gdscript/network/net_host.tscn"
 ## The game without the network.
 @export_file("*.tscn") var game_scene := "res://gdscript/main.tscn"
+## Optional first-run language prompt shown before switching into the game.
+@export var language_prompt: LanguagePrompt
 
 
 func _ready() -> void:
+	if language_prompt != null and language_prompt.prompt_if_needed():
+		language_prompt.completed.connect(_on_language_chosen, CONNECT_ONE_SHOT)
+		return
 	# The tree is still adding this scene: the change waits for the end of the frame.
 	_start.call_deferred()
 
@@ -35,6 +40,10 @@ func make_start_scene() -> Node:
 
 func _start() -> void:
 	get_tree().change_scene_to_node(make_start_scene())
+
+
+func _on_language_chosen(_locale: String) -> void:
+	_start.call_deferred()
 
 
 static func _has_global_class(class_title: StringName) -> bool:

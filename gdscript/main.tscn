@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/points_of_interest/discovery_toast.tscn" id="13_toast"]
 [ext_resource type="Script" uid="uid://c87pp147hwgur" path="res://addons/iso_orbit/ground_character/character_monitor.gd" id="15_monitor"]
 [ext_resource type="Script" uid="uid://bq47hmsbveofc" path="res://gdscript/demo/image_settings_applier.gd" id="16_chbht"]
+[ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="17_2lfxh"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="18_action_texts"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
@@ -151,3 +152,5 @@ tips = PackedStringArray("Hold {move_to_cursor} and the hero runs after the curs
 [node name="ImageSettings" type="Node" parent="." unique_id=121850047 node_paths=PackedStringArray("levels")]
 script = ExtResource("16_chbht")
 levels = NodePath("../Levels")
+
+[node name="LanguagePrompt" parent="." unique_id=727017849 instance=ExtResource("17_2lfxh")]

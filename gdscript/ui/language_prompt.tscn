@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://ds7di6shf46ei"]
+
+[ext_resource type="Script" uid="uid://d1u1ltps5qf7a" path="res://gdscript/ui/language_prompt.gd" id="1_abb8n"]
+
+[node name="LanguagePrompt" type="CanvasLayer" unique_id=727017849 node_paths=PackedStringArray("backdrop", "languages_container")]
+layer = 20
+script = ExtResource("1_abb8n")
+backdrop = NodePath("Backdrop")
+languages_container = NodePath("Backdrop/Center/Panel/Content/Languages")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=734477134]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="Backdrop" unique_id=840132819]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Backdrop/Center" unique_id=1023672484]
+layout_mode = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Content" type="VBoxContainer" parent="Backdrop/Center/Panel" unique_id=894681769]
+layout_mode = 2
+theme_type_variation = &"WindowLayout"
+
+[node name="Title" type="Label" parent="Backdrop/Center/Panel/Content" unique_id=2069039940]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Choose language"
+horizontal_alignment = 1
+
+[node name="Languages" type="VBoxContainer" parent="Backdrop/Center/Panel/Content" unique_id=606628449]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Backdrop/Center/Panel/Content" unique_id=948187694]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "You can change this later in Settings."
+horizontal_alignment = 1
+autowrap_mode = 3

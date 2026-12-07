@@ -160,6 +160,18 @@ const FPS_COUNTER := &"interface/fps_counter"
 ## Interface language: the language code ([code]en[/code], [code]ru[/code]) for [method TranslationServer.set_locale].
 ## English is the language of the scenes and scripts themselves; the others are translations from [code]l10n/ui/[/code].
 const LANGUAGE := &"interface/language"
+## Whether the player has already chosen an interface language on first launch (or changed it manually).
+const LANGUAGE_CHOSEN := &"interface/language_chosen"
+## Display names of the interface locales in the languages themselves.
+const LOCALE_NAMES := {
+	"en": "English",
+	"es": "Español",
+	"ja": "日本語",
+	"pt_BR": "Português (Brasil)",
+	"ru": "Русский",
+	"tr": "Türkçe",
+	"zh_CN": "简体中文",
+}
 ## Overall sound volume in percent (the Master bus).
 const SOUND_VOLUME := &"sound/volume"
 const SOUND_FOOTSTEPS := &"sound/footsteps"
@@ -249,6 +261,7 @@ const DEFAULTS := {
 	UI_SCALE: 75.0,
 	FPS_COUNTER: true,
 	LANGUAGE: "en",
+	LANGUAGE_CHOSEN: false,
 	SOUND_VOLUME: 100.0,
 	SOUND_FOOTSTEPS: true,
 	SOUND_JUMP: true,
@@ -263,7 +276,7 @@ const DEFAULTS := {
 
 ## Keys preserved across [method reset_to_defaults] so one-time prompts do not reappear after resetting
 ## gameplay options.
-const _KEEP_ON_RESET: Array[StringName] = [NETWORK_DTLS_PROMPTED]
+const _KEEP_ON_RESET: Array[StringName] = [LANGUAGE_CHOSEN, NETWORK_DTLS_PROMPTED]
 
 ## Keys that no longer exist: they are removed from the file on load.
 const _OBSOLETE_KEYS: Array[StringName] = [&"gameplay/camera_keys", &"gameplay/camera_strafe", &"gameplay/side_keys"]
@@ -515,3 +528,20 @@ static func _section(key: StringName) -> String:
 
 static func _name(key: StringName) -> String:
 	return String(key).get_slice("/", 1)
+
+
+## Interface language codes: the fallback scene language first, then loaded translations in alphabetical order.
+static func get_locales() -> PackedStringArray:
+	var source: String = ProjectSettings.get_setting("internationalization/locale/fallback", "en")
+	var locales := PackedStringArray([source])
+	var translated := TranslationServer.get_loaded_locales()
+	translated.sort()
+	for locale: String in translated:
+		if not locale in locales:
+			locales.append(locale)
+	return locales
+
+
+## The display name of [param locale] in that language itself.
+static func get_native_locale_name(locale: String) -> String:
+	return LOCALE_NAMES.get(locale, TranslationServer.get_locale_name(locale))

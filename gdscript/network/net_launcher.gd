@@ -52,6 +52,8 @@ static var _command_line_read := false
 @export var network_settings_button: Button
 ## Hosts modal windows (such as the settings window) over the launcher.
 @export var ui_root: UiRoot
+## Optional first-run language prompt shown before the encryption prompt.
+@export var language_prompt: LanguagePrompt
 ## First-run modal asking whether to set up DTLS encryption.
 @export var prompt_overlay: Control
 @export var prompt_yes_button: Button
@@ -63,6 +65,7 @@ static var _command_line_read := false
 @export var error_ok_button: Button
 
 var _last_tls_error := ""
+var _default_player_name := ""
 
 
 func _ready() -> void:
@@ -72,7 +75,8 @@ func _ready() -> void:
 		push_error("DemoNetLauncher: assign the fields and the buttons in the Inspector.")
 		return
 	if player_name.text.strip_edges().is_empty():
-		player_name.text = tr(DemoNetClient.DEFAULT_NAME)
+		_default_player_name = tr(DemoNetClient.DEFAULT_NAME)
+		player_name.text = _default_player_name
 	local_test_help.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	encryption_status.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	error_message.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -99,13 +103,18 @@ func _ready() -> void:
 		if OS.get_cmdline_user_args().has("--local-test"):
 			auto_local = true
 			start_local_test.call_deferred()
-	if not auto_local and not Settings.get_value(GameSettings.NETWORK_DTLS_PROMPTED):
-		prompt_overlay.visible = true
-		prompt_yes_button.grab_focus()
+	if not auto_local:
+		if language_prompt != null and language_prompt.prompt_if_needed():
+			language_prompt.completed.connect(_on_language_chosen, CONNECT_ONE_SHOT)
+		else:
+			_show_dtls_prompt_if_needed()
 
 
 func _notification(what: int) -> void:
 	if not Engine.is_editor_hint() and what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _has_nodes():
+		if not _default_player_name.is_empty() and player_name.text == _default_player_name:
+			_default_player_name = tr(DemoNetClient.DEFAULT_NAME)
+			player_name.text = _default_player_name
 		_show_help()
 		_show_encryption_status()
 		if error_overlay.visible:
@@ -205,6 +214,16 @@ func _on_prompt_no_pressed() -> void:
 	prompt_overlay.visible = false
 	_show_encryption_status()
 	local_test_button.grab_focus()
+
+
+func _on_language_chosen(_locale: String) -> void:
+	_show_dtls_prompt_if_needed()
+
+
+func _show_dtls_prompt_if_needed() -> void:
+	if not Settings.get_value(GameSettings.NETWORK_DTLS_PROMPTED):
+		prompt_overlay.visible = true
+		prompt_yes_button.grab_focus()
 
 
 func _on_error_settings_pressed() -> void:

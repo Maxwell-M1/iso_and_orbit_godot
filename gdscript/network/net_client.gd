@@ -177,6 +177,9 @@ func _build_game() -> void:
 	if _game != null or game_scene == null:
 		return
 	_game = game_scene.instantiate() as Node3D
+	var language_prompt := _game.get_node_or_null(^"LanguagePrompt") as LanguagePrompt
+	if language_prompt != null:
+		language_prompt.pause_tree = false
 	_levels = _game.get(&"levels") as LevelHost
 	var built_in: Node3D = _levels.initial_level
 	if built_in == null:

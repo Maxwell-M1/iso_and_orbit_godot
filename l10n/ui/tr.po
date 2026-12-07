@@ -1254,3 +1254,11 @@ msgstr "sertifika dosyası eksik veya okunamıyor"
 #: gdscript/network/demo_net_tls.gd
 msgid "cannot load trusted certificate: %s"
 msgstr "güvenilen sertifika yüklenemedi: %s"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "Choose language"
+msgstr "Dil seçin"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "You can change this later in Settings."
+msgstr "Bunu daha sonra Ayarlar'dan değiştirebilirsiniz."

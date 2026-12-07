@@ -1254,3 +1254,11 @@ msgstr "файл сертификата отсутствует или не чи�
 #: gdscript/network/demo_net_tls.gd
 msgid "cannot load trusted certificate: %s"
 msgstr "не удалось загрузить доверенный сертификат: %s"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "Choose language"
+msgstr "Выберите язык"
+
+#: gdscript/ui/language_prompt.tscn
+msgid "You can change this later in Settings."
+msgstr "Вы сможете изменить это позже в Настройках."
