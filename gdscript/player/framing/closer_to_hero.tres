@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OrbitCameraFraming" format=3 uid="uid://bxri80fx60ffw"]
+
+[ext_resource type="Script" uid="uid://ckdl2dp8itxuo" path="res://addons/iso_orbit/orbit_camera/orbit_camera_framing.gd" id="1_2rv6k"]
+
+[sub_resource type="Curve" id="Curve_2rv6k"]
+_limits = [1.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 4), 0.0, 10.0, 0, 0, Vector2(1, 14), 10.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_2dhw6"]
+_limits = [-90.0, 0.0, 0.0, 1.0]
+_data = [Vector2(0, -18), 0.0, 0.0, 0, 0, Vector2(0.25, -18), 0.0, 0.0, 0, 0, Vector2(0.5, -33), -120.0, -30.0, 0, 0, Vector2(1, -48), -30.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+resource_name = "Closer to the hero"
+script = ExtResource("1_2rv6k")
+pitch_curve = SubResource("Curve_2dhw6")
+distance_curve = SubResource("Curve_2rv6k")

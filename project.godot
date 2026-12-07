@@ -30,6 +30,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="IsoOrbitCameraTemplate"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/iso_orbit/orbit_camera/plugin.cfg")
+
 [gui]
 
 theme/custom="res://shared/ui/ui_theme.tres"

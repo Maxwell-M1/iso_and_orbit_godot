@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://b4dvboy65enti"]
+
+[ext_resource type="Environment" uid="uid://gfgmbd2xhyok" path="res://shared/world/lighting/world_environment_vibrant.tres" id="1_f143c"]
+[ext_resource type="Material" uid="uid://dmx6sdici15dr" path="res://gdscript/player/framing_stand/stand_ground.tres" id="2_doaj1"]
+[ext_resource type="PackedScene" uid="uid://cc2hfsdjvfl8q" path="res://gdscript/player/playable_hero.tscn" id="3_g04ee"]
+[ext_resource type="PackedScene" uid="uid://b647w3uw44rpr" path="res://shared/world/props/barrel/barrel.tscn" id="4_tbjx8"]
+[ext_resource type="PackedScene" path="res://shared/world/props/trees/bush.tscn" id="5_mi6uh"]
+[ext_resource type="PackedScene" uid="uid://by6tfe3hwkqu7" path="res://shared/characters/models/ranger.tscn" id="6_egp51"]
+[ext_resource type="PackedScene" uid="uid://denomudv5ryq3" path="res://shared/world/props/tent/tent.tscn" id="7_ujiy0"]
+[ext_resource type="PackedScene" uid="uid://b74soh5mibbqu" path="res://shared/characters/models/dwarf.tscn" id="8_jrx4u"]
+[ext_resource type="PackedScene" uid="uid://c1xhiuvc6y3nb" path="res://shared/world/props/well/well.tscn" id="9_pudxw"]
+[ext_resource type="PackedScene" uid="uid://b3nvkwhp7vino" path="res://shared/characters/models/rogue.tscn" id="10_l8w05"]
+[ext_resource type="PackedScene" uid="uid://d10rnns5b0xu7" path="res://shared/world/props/stones/bookstone.tscn" id="11_52x0a"]
+[ext_resource type="PackedScene" uid="uid://co24w23yyoiqj" path="res://shared/world/props/house/house.tscn" id="12_xthqo"]
+[ext_resource type="PackedScene" uid="uid://wnlmmawvx8bh" path="res://shared/characters/models/mage.tscn" id="13_fl5cd"]
+[ext_resource type="PackedScene" uid="uid://dmxwqt5yrpbnu" path="res://shared/world/props/trees/oak.tscn" id="14_epjq8"]
+[ext_resource type="PackedScene" uid="uid://crcoui8b5p38v" path="res://shared/world/props/trees/pine.tscn" id="15_x6k5b"]
+[ext_resource type="PackedScene" uid="uid://bsati2bdyc6ks" path="res://shared/world/props/trees/oak_autumn.tscn" id="16_ob22u"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8kyxq"]
+size = Vector3(240, 1, 240)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2jaqn"]
+size = Vector2(240, 240)
+
+[node name="FramingStand" type="Node3D" unique_id=465506596]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1451828800]
+environment = ExtResource("1_f143c")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=931835203]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.5
+shadow_enabled = true
+shadow_blur = 1.25
+directional_shadow_max_distance = 70.0
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=50374580]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=936808979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_8kyxq")
+
+[node name="Surface" type="MeshInstance3D" parent="Ground" unique_id=442245240]
+material_override = ExtResource("2_doaj1")
+mesh = SubResource("PlaneMesh_2jaqn")
+
+[node name="Hero" parent="." unique_id=1246813154 instance=ExtResource("3_g04ee")]
+
+[node name="CameraRig" parent="Hero" index="3" unique_id=752601905]
+start_yaw = 0.0
+
+[node name="Scenery" type="Node3D" parent="." unique_id=242903698]
+
+[node name="Barrel3m" parent="Scenery" unique_id=641392847 instance=ExtResource("4_tbjx8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -3)
+
+[node name="Bush4m" parent="Scenery" unique_id=42458350 instance=ExtResource("5_mi6uh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -3.5)
+
+[node name="Ranger6m" parent="Scenery" unique_id=177619 instance=ExtResource("6_egp51")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -6)
+
+[node name="Tent10m" parent="Scenery" unique_id=2069475644 instance=ExtResource("7_ujiy0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -10)
+
+[node name="Dwarf10m" parent="Scenery" unique_id=848889890 instance=ExtResource("8_jrx4u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -10)
+
+[node name="Well15m" parent="Scenery" unique_id=1098179088 instance=ExtResource("9_pudxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -15)
+
+[node name="Rogue20m" parent="Scenery" unique_id=1273818931 instance=ExtResource("10_l8w05")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -20)
+
+[node name="Barrel20m" parent="Scenery" unique_id=1025639197 instance=ExtResource("4_tbjx8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -20)
+
+[node name="Stone25m" parent="Scenery" unique_id=665450757 instance=ExtResource("11_52x0a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -25)
+
+[node name="House30m" parent="Scenery" unique_id=1718765230 instance=ExtResource("12_xthqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -30)
+
+[node name="Mage30m" parent="Scenery" unique_id=2053094571 instance=ExtResource("13_fl5cd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -30)
+
+[node name="Oak40m" parent="Scenery" unique_id=1637599641 instance=ExtResource("14_epjq8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -40)
+
+[node name="Pine40m" parent="Scenery" unique_id=1551456918 instance=ExtResource("15_x6k5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -40)
+
+[node name="Tent50m" parent="Scenery" unique_id=673861653 instance=ExtResource("7_ujiy0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -50)
+
+[node name="House60m" parent="Scenery" unique_id=501058463 instance=ExtResource("12_xthqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -60)
+
+[node name="OakAutumn60m" parent="Scenery" unique_id=1010784441 instance=ExtResource("16_ob22u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -60)
+
+[node name="Pine80m" parent="Scenery" unique_id=68125734 instance=ExtResource("15_x6k5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -80)
+
+[node name="Oak80m" parent="Scenery" unique_id=711739028 instance=ExtResource("14_epjq8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -80)
+
+[node name="Pine100mLeft" parent="Scenery" unique_id=1171759867 instance=ExtResource("15_x6k5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -100)
+
+[node name="Pine100m" parent="Scenery" unique_id=817557020 instance=ExtResource("15_x6k5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -100)
+
+[node name="Pine100mRight" parent="Scenery" unique_id=1812061642 instance=ExtResource("15_x6k5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -100)
+
+[node name="Marks" type="Node3D" parent="." unique_id=426718216]
+
+[node name="Mark5m" type="Label3D" parent="Marks" unique_id=1397211609]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.292, -5)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "5 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark10m" type="Label3D" parent="Marks" unique_id=217231116]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.356, -10)
+pixel_size = 0.008
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "10 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark20m" type="Label3D" parent="Marks" unique_id=1205485276]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -20)
+pixel_size = 0.01
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "20 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark30m" type="Label3D" parent="Marks" unique_id=1875667788]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.484, -30)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "30 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark40m" type="Label3D" parent="Marks" unique_id=616202598]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, -40)
+pixel_size = 0.015
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "40 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark60m" type="Label3D" parent="Marks" unique_id=653433318]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.74, -60)
+pixel_size = 0.02
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "60 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark80m" type="Label3D" parent="Marks" unique_id=2023219325]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.9, -80)
+pixel_size = 0.025
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "80 m"
+font_size = 64
+outline_size = 16
+
+[node name="Mark100m" type="Label3D" parent="Marks" unique_id=1079800747]
+auto_translate_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -100)
+pixel_size = 0.03
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "100 m"
+font_size = 64
+outline_size = 16
+
+[editable path="Hero"]

@@ -65,6 +65,12 @@ const CAMERA_KEEP_AIM := &"camera/keep_aim"
 const CAMERA_KEEP_OUT := &"camera/keep_out_of_geometry"
 ## The camera moves closer if an obstacle hides the character (CameraArm.pull_in_on_occlusion).
 const CAMERA_PULL_IN := &"camera/pull_in_on_occlusion"
+## The framing profile of the camera (OrbitCameraRig.framing): the file name of a profile in
+## [constant CAMERA_FRAMING_FOLDER]; empty, the camera's own settings. A name whose file is gone gives way to the
+## default.
+const CAMERA_FRAMING := &"camera/framing"
+## The folder of the framing profiles the settings window offers: every profile file in it is on the list.
+const CAMERA_FRAMING_FOLDER := "res://gdscript/player/framing/"
 ## The window takes the whole screen. Inside the editor (the Game tab or its floating window) the window mode does not
 ## change.
 const FULLSCREEN := &"display/fullscreen"
@@ -222,6 +228,7 @@ const DEFAULTS := {
 	CAMERA_KEEP_AIM: true,
 	CAMERA_KEEP_OUT: true,
 	CAMERA_PULL_IN: false,
+	CAMERA_FRAMING: "",
 	FULLSCREEN: false,
 	MAX_FPS: 0,  # 0 means no limit
 	VSYNC: false,
@@ -368,6 +375,9 @@ func _bound_value(key: StringName, value: Variant) -> Variant:
 	var default: Variant = _scene_defaults.get(key, DEFAULTS[key])
 	if key == IMAGE_LIGHTING_PRESET:
 		return value if value in [0, 1] else default
+	if key == CAMERA_FRAMING:
+		# A profile removed from the folder since it was chosen gives way to the default.
+		return value if value == "" or value in get_camera_framings() else default
 	if GRAPHICS_CHOICES.has(key):
 		return value if value in GRAPHICS_CHOICES[key] else default
 	if not IMAGE_RANGES.has(key) and not GRAPHICS_RANGES.has(key):
@@ -540,6 +550,25 @@ static func get_locales() -> PackedStringArray:
 		if not locale in locales:
 			locales.append(locale)
 	return locales
+
+
+## The file names of the framing profiles in [constant CAMERA_FRAMING_FOLDER], in alphabetical order. The list is the
+## folder's as the editor shows it, also in an exported game, where the files are stored under other names.
+static func get_camera_framings() -> PackedStringArray:
+	var names := PackedStringArray()
+	for file_name: String in ResourceLoader.list_directory(CAMERA_FRAMING_FOLDER):
+		if file_name.get_extension() in ["tres", "res"]:
+			names.append(file_name)
+	names.sort()
+	return names
+
+
+## The framing profile with the file name [param file_name] in [constant CAMERA_FRAMING_FOLDER]; [code]null[/code]
+## for an empty name.
+static func load_camera_framing(file_name: String) -> OrbitCameraFraming:
+	if file_name.is_empty():
+		return null
+	return load(CAMERA_FRAMING_FOLDER + file_name) as OrbitCameraFraming
 
 
 ## The display name of [param locale] in that language itself.

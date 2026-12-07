@@ -188,6 +188,26 @@ msgid "Camera"
 msgstr "相机"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera profile"
+msgstr "摄像机配置"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "How the camera tilts and how far away it stays at each height."
+msgstr "摄像机在每个高度的倾斜角度和距离。"
+
+#: gdscript/ui/settings/setting_framing_button.gd
+msgid "Standard"
+msgstr "标准"
+
+#: gdscript/player/framing/far_view.tres
+msgid "Far view"
+msgstr "远景视野"
+
+#: gdscript/player/framing/closer_to_hero.tres
+msgid "Closer to the hero"
+msgstr "更靠近英雄"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "{camera_rotate} tilts the camera up and down"
 msgstr "{camera_rotate}可上下倾斜相机"
 

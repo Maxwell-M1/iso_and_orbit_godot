@@ -147,6 +147,9 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.CAMERA_PULL_IN:
 			if _camera_arm != null:
 				_camera_arm.pull_in_on_occlusion = value
+		GameSettings.CAMERA_FRAMING:
+			if _camera_rig != null:
+				_camera_rig.framing = GameSettings.load_camera_framing(value)
 		GameSettings.CAMERA_FOLLOW:
 			if _camera_rig != null:
 				_camera_rig.follow_movement = value
@@ -263,7 +266,8 @@ func _capture_scene_defaults() -> Dictionary:
 			GameSettings.CAMERA_ALIGN_PITCH_TIME: _camera_rig.follow_pitch_time,
 			GameSettings.CAMERA_ALIGN_HEIGHT: _camera_rig.follow_zoom,
 			GameSettings.CAMERA_ALIGN_HEIGHT_LEVEL: _camera_rig.follow_zoom_level * 100.0,
-			GameSettings.CAMERA_ALIGN_HEIGHT_TIME: _camera_rig.follow_zoom_time})
+			GameSettings.CAMERA_ALIGN_HEIGHT_TIME: _camera_rig.follow_zoom_time,
+			GameSettings.CAMERA_FRAMING: _framing_name(_camera_rig.framing)})
 	if _camera_arm != null:
 		values[GameSettings.CAMERA_KEEP_OUT] = _camera_arm.keep_out_of_geometry
 		values[GameSettings.CAMERA_PULL_IN] = _camera_arm.pull_in_on_occlusion
@@ -276,6 +280,19 @@ func _capture_scene_defaults() -> Dictionary:
 		if pair[1] != null:
 			values[pair[0]] = pair[1].visible
 	return values
+
+
+## The setting for the scene's framing profile [param framing]: its file name, empty without a profile. The settings
+## window offers only the profiles of [constant GameSettings.CAMERA_FRAMING_FOLDER]: a profile from elsewhere is
+## reported, and the settings give the camera its own settings instead.
+static func _framing_name(framing: OrbitCameraFraming) -> String:
+	if framing == null:
+		return ""
+	if framing.resource_path.get_base_dir() + "/" != GameSettings.CAMERA_FRAMING_FOLDER:
+		push_warning("The hero's camera has a framing profile outside %s, which the settings window does not offer: %s"
+				% [GameSettings.CAMERA_FRAMING_FOLDER, framing.resource_path])
+		return ""
+	return framing.resource_path.get_file()
 
 
 ## Keep a usable threshold even when the scene represents the disabled mode with zero.

@@ -7,7 +7,7 @@ extends Node3D
 ##   [member mouse_pitch] also changes its pitch. The cursor is hidden meanwhile and then returns to where it was.
 ## - The wheel lowers the camera closer to the target or raises it higher and farther: the distance and the pitch
 ##   change together, and below the middle the camera flattens out faster so that what lies ahead is visible
-##   ([member flatten_start_zoom]).
+##   ([member flatten_start_zoom]). A [member framing] profile sets both as curves over the height instead.
 ## - The follow: while the target runs, the camera on its own turns behind it ([member follow_movement]), brings its
 ##   pitch to [member follow_pitch_angle] ([member follow_pitch]) and its height (the zoom) to
 ##   [member follow_zoom_level] ([member follow_zoom]), each in its own time. Every one of these moves starts and ends
@@ -151,6 +151,18 @@ class _FollowSpring:
 @export_group("Framing")
 ## Where the camera looks: at this height above the target's origin (on a character, roughly the chest).
 @export_range(0.0, 5.0, 0.05, "suffix:m") var focus_height := 1.2
+## The pitch and the distance as curves over the zoom ([OrbitCameraFraming]). Each curve of the profile replaces the
+## settings below for its part: the pitch curve replaces [member near_pitch], [member far_pitch],
+## [member flatten_start_zoom] and [member flatten_end_zoom], the distance curve replaces [member near_distance] and
+## [member far_distance]. Empty: the settings below frame the camera, also when a game removes the profile while
+## playing.
+@export var framing: OrbitCameraFraming:
+	set(value):
+		framing = value
+		if is_node_ready() and not Engine.is_editor_hint():
+			# The pitch of the wheel changes with the profile: the pitch offset must not take the camera beyond the
+			# limits at the new one.
+			_set_target_pitch_offset(_target_pitch_offset)
 ## The distance to the target when the camera is lowered all the way.
 @export_range(1.0, 50.0, 0.1, "suffix:m") var near_distance := 5.0:
 	set(value):
@@ -316,6 +328,8 @@ var _framing_target := false
 var _preview_camera: Camera3D
 var _camera_transform := Transform3D.IDENTITY
 var _preview_arm: CameraArm
+# The zoom the editor shows the camera at instead of start_zoom (set_editor_preview_zoom); negative: start_zoom.
+var _editor_preview_zoom := -1.0
 
 
 func _ready() -> void:
@@ -718,7 +732,7 @@ func _apply_transform() -> void:
 	# The default Node3D rotation order is YXZ: pitch first, then rotation around the vertical. In the world's axes, like
 	# the position: the rig may be under a turned node.
 	global_rotation = Vector3(pitch, _yaw, 0.0)
-	var distance := lerpf(near_distance, far_distance, _zoom)
+	var distance := get_zoom_distance(_zoom)
 	if arm != null:
 		# The arm is a child of the node and updates after it in the same frame.
 		arm.length = distance
@@ -728,12 +742,35 @@ func _apply_transform() -> void:
 
 ## The pitch for the zoom [param zoom], without the mouse offset and the adjustment.
 func _get_base_pitch(zoom: float) -> float:
+	if framing != null and framing.pitch_curve != null:
+		return framing.get_pitch(zoom)
 	if zoom >= flatten_start_zoom or flatten_start_zoom <= flatten_end_zoom:
 		return lerpf(near_pitch, far_pitch, zoom)
 	# The share squared: right below flatten_start_zoom the camera flattens out quickly, and it approaches near_pitch
 	# smoothly.
 	var share := clampf(inverse_lerp(flatten_end_zoom, flatten_start_zoom, zoom), 0.0, 1.0)
 	return lerpf(near_pitch, lerpf(near_pitch, far_pitch, flatten_start_zoom), share * share)
+
+
+## The pitch that the wheel gives at the zoom [param zoom] (0 lowered, 1 raised), in radians: from the [member framing]
+## profile or from the settings, before the mouse pitch, the adjustment and the limits.
+func get_zoom_pitch(zoom: float) -> float:
+	return _get_base_pitch(zoom)
+
+
+## The distance to the target at the zoom [param zoom] (0 lowered, 1 raised): from the [member framing] profile or
+## from the settings.
+func get_zoom_distance(zoom: float) -> float:
+	if framing != null and framing.distance_curve != null:
+		return framing.get_distance(zoom)
+	return lerpf(near_distance, far_distance, zoom)
+
+
+## Editor only: show the camera in the editor at the zoom [param zoom] (0 lowered, 1 raised) instead of
+## [member start_zoom], for example while a framing profile is tuned; a negative zoom shows [member start_zoom] again.
+## Nothing of it is saved, and the game starts at [member start_zoom] as always.
+func set_editor_preview_zoom(zoom: float) -> void:
+	_editor_preview_zoom = zoom if zoom < 0.0 else clampf(zoom, 0.0, 1.0)
 
 
 func _find_child(is_wanted: Callable) -> Node:
@@ -786,23 +823,25 @@ static func _is_camera_holder(node: Node) -> bool:
 
 
 # In the editor, every frame: the rig and its camera where the game starts them (start_zoom, start_yaw, the target's
-# position). Only what is elsewhere is written: a rig or camera moved by hand comes back at once.
+# position), or at the zoom of set_editor_preview_zoom(). Only what is elsewhere is written: a rig or camera moved by
+# hand comes back at once.
 func _preview_in_editor() -> void:
 	if not is_inside_tree():
 		return
 	if not _authored_transform_known:
 		_authored_transform = transform
 		_authored_transform_known = true
-	var framing := is_instance_valid(target) and target.is_inside_tree()
-	if framing != _framing_target:
-		_framing_target = framing
-		if framing:
+	var has_target := is_instance_valid(target) and target.is_inside_tree()
+	if has_target != _framing_target:
+		_framing_target = has_target
+		if has_target:
 			# From now on the preview sets the position: the one placed by hand is kept for saving.
 			_authored_transform.origin = transform.origin
 		else:
 			transform.origin = _authored_transform.origin
+	var zoom := _editor_preview_zoom if _editor_preview_zoom >= 0.0 else start_zoom
 	var placed := global_transform
-	var pitch := clampf(_get_base_pitch(start_zoom), min_pitch, max_pitch)
+	var pitch := clampf(_get_base_pitch(zoom), min_pitch, max_pitch)
 	var turn := Basis.from_euler(Vector3(pitch, start_yaw, 0.0))
 	var local_turn := turn
 	var parent := get_parent_node_3d()
@@ -810,11 +849,11 @@ func _preview_in_editor() -> void:
 		local_turn = parent.global_basis.inverse() * turn
 	# The preview turns in world axes while preserving the rig's scale in its parent's axes.
 	placed.basis = turn * Basis.from_scale(_get_kept_scale() / local_turn.get_scale())
-	if framing:
+	if has_target:
 		placed.origin = target.global_position + Vector3.UP * focus_height
 	if not placed.is_equal_approx(global_transform):
 		global_transform = placed
-	var distance := lerpf(near_distance, far_distance, start_zoom)
+	var distance := get_zoom_distance(zoom)
 	var holder := arm if arm != null else _find_child(func(child: Node) -> bool: return child is CameraArm) as CameraArm
 	if holder != null and not (holder.get_script() as Script).is_tool():
 		# The arm's script does not run in the editor (it extends CameraArm without @tool): the rig places the camera.

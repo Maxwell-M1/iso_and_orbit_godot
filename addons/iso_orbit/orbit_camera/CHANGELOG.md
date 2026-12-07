@@ -2,6 +2,13 @@
 
 ## 2.0.0
 
+- Added framing profiles: an `OrbitCameraFraming` resource holds the pitch and the distance as curves over the zoom,
+  and `OrbitCameraRig.framing` uses them in place of the rig's pitch and distance settings. Clearing it, also while
+  playing, brings those settings back.
+- Added `OrbitCameraRig.get_zoom_pitch()`, `get_zoom_distance()`, and `set_editor_preview_zoom()`.
+- Added the editor plugin **Iso & Orbit – Camera**: a framing editor in the rig's **Inspector** with pitch, distance,
+  and ground-in-view graphs along the camera's path from the top down, a side view, undoable point editing, and a
+  slider that moves the editor's camera preview along the path.
 - Added `OrbitCameraRig.get_turn_speed_warning(target_turn_speed)` for validating sharp-turn thresholds against a
   target's turn speed in radians per second.
 - Added `OrbitCameraRig.rotating_changed`, emitted when the player starts or stops rotating the camera.

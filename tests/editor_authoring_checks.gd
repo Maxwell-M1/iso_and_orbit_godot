@@ -2,12 +2,127 @@ extends "res://tests/check_suite.gd"
 ## Regression checks for authored settings, scene contracts, the start level and whole props.
 
 const PROP := preload("res://shared/world/props/barrel/barrel.tscn")
+const FramingPanel := preload("res://addons/iso_orbit/orbit_camera/editor/framing_panel.gd")
 
 
 func _checks() -> Array[Callable]:
 	return [_check_contracts, _check_initial_level, _check_settings_path, _check_scene_settings,
 		_check_follow_exception, _check_settings_sharing, _check_prop_editing, _check_prop_additions,
-		_check_animated_prop, _check_prop_areas, _check_camera_defaults, _check_camera_preview_scale]
+		_check_animated_prop, _check_prop_areas, _check_camera_defaults, _check_camera_preview_scale,
+		_check_framing_editor]
+
+
+## The framing editor of the orbit camera: the panel shows the rig's pitch and distance and how far ahead its camera
+## sees the ground. Dragging a point of a profile's curve moves it along the path, never past its neighbors, and up
+## and down (an end point only up and down) and gives it smooth tangents, while the other points keep theirs; a double
+## click adds a point, a right click removes one (two stay); every change reports the points before and after, which
+## undo puts back. The slider shows the camera in the editor at its height, and the panel leaving gives the start back.
+func _check_framing_editor() -> void:
+	var rig := OrbitCameraRig.new()
+	var view := Camera3D.new()
+	view.fov = 45.0
+	rig.add_child(view)
+	rig.camera = view
+	rig.process_mode = Node.PROCESS_MODE_DISABLED
+	rig.framing = OrbitCameraFraming.new()
+	_tree.root.add_child(rig)
+	var panel := FramingPanel.new()
+	panel.setup(rig, null, 1.0)
+	_tree.root.add_child(panel)
+	panel.size = Vector2(420.0, panel.get_combined_minimum_size().y)
+	await _frames(2)
+
+	var pose := panel.get_pose(0.5)
+	var down := deg_to_rad(38.5)
+	var height := rig.focus_height + 12.5 * sin(down)
+	var ahead := height / tan(down - deg_to_rad(22.5)) - 12.5 * cos(down)
+	print("the panel at zoom 0.5: pitch %.2f deg, distance %.2f m, ground in view up to %.2f m ahead (%.2f expected)"
+			% [rad_to_deg(pose.pitch), pose.distance, pose.ahead, ahead])
+	_expect(absf(rad_to_deg(pose.pitch) + 38.5) < 0.01 and absf(pose.distance - 12.5) < 0.001
+			and absf(pose.ahead - ahead) < 0.001 and is_inf(panel.get_pose(0.2).ahead),
+			"the panel shows the rig's pitch and distance and how far ahead its camera sees the ground")
+
+	var graph := panel._pitch_graph
+	var curve := rig.framing.pitch_curve
+	var edits: Array = []
+	graph.curve_edited.connect(func(edited: Curve, before: Array, after: Array) -> void:
+		edits.append([edited, before, after]))
+	var original: Array = curve.get(&"_data")
+	_drag(graph, graph._point_position(2), Vector2(graph._x_of(0.6), graph._y_of(-45.0)))
+	var moved := curve.get_point_position(2)
+	var smooth := is_equal_approx(curve.get_point_left_tangent(2), curve.get_point_right_tangent(2))
+	var others_kept := (curve.get_point_right_tangent(1) == 0.0 and is_equal_approx(curve.get_point_left_tangent(3),
+			-33.0))
+	var reported: bool = (edits.size() == 1 and edits[0][0] == curve and edits[0][1] == original
+			and edits[0][2] == curve.get(&"_data"))
+	_drag(graph, graph._point_position(2), Vector2(graph._x_of(0.1), graph._y_of(-45.0)))
+	var held_off := curve.get_point_position(2).x
+	_drag(graph, graph._point_position(3), Vector2(graph._x_of(0.8), graph._y_of(-60.0)))
+	var end_point := curve.get_point_position(3)
+	print(("dragged: the bend to %s with tangents %.1f/%.1f, past its neighbor at 0.2 held at %.3f; the top end to %s")
+			% [moved, curve.get_point_left_tangent(1), curve.get_point_right_tangent(1), held_off, end_point])
+	_expect(moved.is_equal_approx(Vector2(0.6, -45.0)) and smooth and others_kept,
+			"a dragged point moves along the path and up and down and gets smooth tangents; the others keep theirs")
+	_expect(is_equal_approx(held_off, 0.21), "a dragged point never passes its neighbor")
+	_expect(end_point.is_equal_approx(Vector2(1.0, -60.0)), "an end point moves only up and down")
+	_expect(reported, "a drag reports the points before and after it, once")
+
+	_click(graph, Vector2(graph._x_of(0.9), graph._y_of(-50.0)), MOUSE_BUTTON_LEFT, true)
+	var added := curve.point_count == 5 and curve.get_point_position(4).is_equal_approx(Vector2(1.0, -60.0))
+	for index in 4:
+		_click(graph, graph._point_position(1), MOUSE_BUTTON_RIGHT, false)
+	print("a double click: %d points; right clicks on four points: %d points left" % [5 if added else -1,
+		curve.point_count])
+	_expect(added, "a double click adds a point at its place on the path")
+	_expect(curve.point_count == 2, "a right click removes a point, and two stay at least")
+	curve.set(&"_data", edits[0][1])
+	_expect(curve.get(&"_data") == original, "the points reported before the first change bring the curve back")
+
+	panel._path.value = 0.8
+	rig._preview_in_editor()
+	var previewed := view.position.z
+	var previewed_pitch := rad_to_deg(rig.global_rotation.x)
+	panel.free()
+	rig._preview_in_editor()
+	var started := view.position.z
+	print("the slider at 0.8 from the top: the camera %.2f m away at %.1f deg; the panel gone: %.2f m" % [previewed,
+		previewed_pitch, started])
+	_expect(is_equal_approx(previewed, rig.get_zoom_distance(0.2))
+			and is_equal_approx(previewed_pitch, rad_to_deg(rig.get_zoom_pitch(0.2))),
+			"the slider shows the camera in the editor at its height on the path")
+	_expect(is_equal_approx(started, rig.get_zoom_distance(rig.start_zoom)),
+			"without the panel the editor shows the camera where the game starts it")
+	rig.free()
+
+
+## Drags with the left button in [param control] from [param from] to [param to].
+func _drag(control: Control, from: Vector2, to: Vector2) -> void:
+	_click(control, from, MOUSE_BUTTON_LEFT, false, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = to
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	control._gui_input(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = to
+	control._gui_input(release)
+
+
+## A press of [param button] in [param control] at [param at]: a double click if [param double]; released at once
+## unless [param held].
+func _click(control: Control, at: Vector2, button: MouseButton, double: bool, held := false) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = button
+	press.position = at
+	press.pressed = true
+	press.double_click = double
+	control._gui_input(press)
+	if held:
+		return
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	release.double_click = false
+	control._gui_input(release)
 
 
 ## Editing an arm's points changes neither another arm nor the default of a future arm.

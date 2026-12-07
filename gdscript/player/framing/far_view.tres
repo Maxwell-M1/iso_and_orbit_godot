@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OrbitCameraFraming" format=3 uid="uid://8r2nhkwcopgr"]
+
+[ext_resource type="Script" uid="uid://ckdl2dp8itxuo" path="res://addons/iso_orbit/orbit_camera/orbit_camera_framing.gd" id="1_dhmp4"]
+
+[sub_resource type="Curve" id="Curve_dhmp4"]
+_limits = [1.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 5), 15.0, 15.0, 0, 0, Vector2(1, 20), 15.0, 15.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_cddcm"]
+_limits = [-90.0, 0.0, 0.0, 1.0]
+_data = [Vector2(0, -20), 0.0, 0.0, 0, 0, Vector2(0.2, -20), 0.0, 0.0, 0, 0, Vector2(0.5, -31), -73.333336, -22.0, 0, 0, Vector2(1, -42), -22.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+resource_name = "Far view"
+script = ExtResource("1_dhmp4")
+pitch_curve = SubResource("Curve_cddcm")
+distance_curve = SubResource("Curve_dhmp4")

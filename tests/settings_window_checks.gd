@@ -472,6 +472,28 @@ func _check_settings_window() -> void:
 			"UI scale changes when the dragged slider is released, the label at once")
 	_expect(is_equal_approx(scale_at_once, 1.0), "UI scale changes at once from the keyboard")
 
+	# The framing profiles: the camera's own settings first, then the profiles of the folder by file name.
+	var framing := screen.find_child("Framing") as OptionButton
+	var framing_items := PackedStringArray()
+	for item in framing.item_count:
+		framing_items.append(framing.get_item_text(item))
+	var far_view := framing_items.find("Far view")
+	framing.select(far_view)
+	framing.item_selected.emit(far_view)
+	var far_view_used := (_rig.framing != null
+			and _rig.framing.resource_path == GameSettings.CAMERA_FRAMING_FOLDER + "far_view.tres")
+	settings.set_value(GameSettings.CAMERA_FRAMING, "removed.tres")
+	var removed_gives_way: bool = (_rig.framing == null and framing.selected == 0
+			and settings.get_value(GameSettings.CAMERA_FRAMING) == "")
+	framing.select(far_view)
+	framing.item_selected.emit(far_view)
+	print("camera profiles %s; \"Far view\" chosen: given to the camera %s; a profile whose file is gone: %s" % [
+		framing_items, far_view_used, "the camera's own settings" if removed_gives_way else "kept"])
+	_expect(framing_items == PackedStringArray(["Standard", "Closer to the hero", "Far view"]),
+			"the camera profiles: the camera's own settings, then the profiles of the folder")
+	_expect(far_view_used, "a chosen profile frames the camera at once")
+	_expect(removed_gives_way, "a profile whose file is gone gives the camera its own settings")
+
 	(screen.find_child("Reset") as Button).pressed.emit()
 	await _frames(1)
 	var keys_default: int = GameSettings.DEFAULTS[GameSettings.CAMERA_KEYS_MODE]
@@ -490,6 +512,7 @@ func _check_settings_window() -> void:
 			and not _rig.follow_zoom and not height_level.editable and not height_time.editable
 			and is_equal_approx(_rig.follow_zoom_level, GameSettings.DEFAULTS[GameSettings.CAMERA_ALIGN_HEIGHT_LEVEL] / 100.0)
 			and is_equal_approx(_rig.follow_zoom_time, GameSettings.DEFAULTS[GameSettings.CAMERA_ALIGN_HEIGHT_TIME])
+			and _rig.framing == null and framing.selected == 0
 			and is_equal_approx(_tree.root.content_scale_factor, expected_scale)
 			and _player.can_jump and _player.can_sprint and jump_help.visible and sprint_help.visible
 			and is_equal_approx(_mover.settings.sprint_speed_multiplier, 1.5) and sprint_bonus.editable

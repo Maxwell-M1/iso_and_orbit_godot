@@ -4,8 +4,8 @@ extends "res://tests/check_suite.gd"
 ## steady on the stairs, not fooled by a teleport) and its pauses (while RMB is held, after that until the stop or a new
 ## run, also after looking around on a run, and set_follow_paused), clicks that do not interrupt it, the cursor left in
 ## place while a press may still be a click and keeping its aim in a hold while the camera turns, rotation and zoom with
-## the mouse (RMB pitch only with the setting), aligning the pitch and the height on the run, gliding up the stairs, the
-## follow and its wait while time stands still, a turned hero.
+## the mouse (RMB pitch only with the setting), framing profiles, aligning the pitch and the height on the run, gliding
+## up the stairs, the follow and its wait while time stands still, a turned hero.
 
 
 func _checks() -> Array[Callable]:
@@ -25,6 +25,7 @@ func _checks() -> Array[Callable]:
 		_check_camera_waits_after_rotate,
 		_check_look_around_waits,
 		_check_camera,
+		_check_framing_profile,
 		_check_camera_pitch_follow,
 		_check_camera_zoom_follow,
 		_check_height_follow,
@@ -1140,6 +1141,101 @@ func _check_camera() -> void:
 			"by default dragging right by 100 px turns the view by 25 degrees and up does not tilt it")
 	_expect(absf(tilted.y - 10.0) < 0.5, "with mouse pitch on dragging up by 40 px lowers the camera by 10 degrees")
 	_expect(absf(pitch_back) < 0.01, "turning mouse pitch off returns the camera to the pitch of the wheel")
+
+
+## A framing profile: the curves a profile is made with frame exactly as the rig's own settings, the bend at
+## flatten_start_zoom included; the curves set the pitch and the distance over the zoom, the whole domain of a curve
+## spanning the zoom; an empty curve leaves its part to the settings, also after saving and loading; removing the
+## profile while playing gives the settings back, and a new profile keeps the mouse pitch within the limits.
+func _check_framing_profile() -> void:
+	print("\n== framing profile")
+	var worst_pitch := 0.0
+	var worst_distance := 0.0
+	# Near and far pitch, flatten_start_zoom and flatten_end_zoom: the demo's, others, a bend at the top, no bend.
+	for settings: Array in [[-22.0, -55.0, 0.5, 0.2], [-30.0, -70.0, 0.6, 0.1], [-15.0, -60.0, 1.0, 0.0],
+			[-25.0, -50.0, 0.3, 0.4]]:
+		var plain := OrbitCameraRig.new()
+		plain.near_pitch = deg_to_rad(settings[0])
+		plain.far_pitch = deg_to_rad(settings[1])
+		plain.flatten_start_zoom = settings[2]
+		plain.flatten_end_zoom = settings[3]
+		var profiled := OrbitCameraRig.new()
+		profiled.framing = OrbitCameraFraming.new()
+		profiled.framing.pitch_curve = OrbitCameraFraming.make_pitch_curve(settings[0], settings[1], settings[2],
+				settings[3])
+		for step in 1001:
+			var zoom := step / 1000.0
+			worst_pitch = maxf(worst_pitch,
+					absf(rad_to_deg(profiled.get_zoom_pitch(zoom) - plain.get_zoom_pitch(zoom))))
+			worst_distance = maxf(worst_distance,
+					absf(profiled.get_zoom_distance(zoom) - plain.get_zoom_distance(zoom)))
+		plain.free()
+		profiled.free()
+	print(("curves made from four sets of settings, against the settings: pitch off by up to %.6f deg, " +
+			"distance by up to %.6f m") % [worst_pitch, worst_distance])
+	_expect(worst_pitch < 0.001 and worst_distance < 0.0001,
+			"the curves of a profile made from the settings frame exactly as the settings, also a new profile")
+
+	var zoom_before := _rig.get_zoom()
+	var profile := OrbitCameraFraming.new()
+	var pitch_curve := Curve.new()
+	pitch_curve.min_value = -90.0
+	pitch_curve.max_value = 0.0
+	pitch_curve.max_domain = 10.0
+	# A straight line from -20 to -60 degrees over a domain of 10: -4 degrees per unit.
+	pitch_curve.add_point(Vector2(0.0, -20.0), -4.0, -4.0)
+	pitch_curve.add_point(Vector2(10.0, -60.0), -4.0, -4.0)
+	profile.pitch_curve = pitch_curve
+	profile.distance_curve = null
+	_rig.framing = profile
+	await _zoom_to(0.25)
+	await _settle_camera()
+	var curve_pitch := _camera_pitch()
+	var settings_distance := _camera.position.z
+	profile.distance_curve = OrbitCameraFraming.make_distance_curve(6.0, 26.0)
+	await _settle_camera()
+	var curve_distance := _camera.position.z
+	_rig.framing = null
+	await _settle_camera()
+	var back_pitch := _camera_pitch()
+	var back_distance := _camera.position.z
+	var expected_back := -rad_to_deg(_rig.get_zoom_pitch(0.25))
+	print(("at zoom 0.25 with a pitch curve over a domain of 10: pitch %.2f deg, distance without a distance curve " +
+			"%.2f m, with one from 6 to 26 m %.2f m; the profile removed: pitch %.2f deg (the settings give %.2f), " +
+			"distance %.2f m") % [curve_pitch, settings_distance, curve_distance, back_pitch, expected_back,
+		back_distance])
+	_expect(absf(curve_pitch - 30.0) < 0.05, "the pitch curve sets the pitch, its whole domain spanning the zoom")
+	_expect(absf(settings_distance - lerpf(_rig.near_distance, _rig.far_distance, 0.25)) < 0.01,
+			"without a distance curve the distance comes from the settings")
+	_expect(absf(curve_distance - 11.0) < 0.01, "the distance curve sets the distance")
+	_expect(absf(back_pitch - expected_back) < 0.05
+			and absf(back_distance - lerpf(_rig.near_distance, _rig.far_distance, 0.25)) < 0.01,
+			"removing the profile while playing gives the settings back")
+
+	# The mouse pitch at the lower limit, then a profile that looks down steeper: the offset stays within the limits.
+	_rig.mouse_pitch = true
+	_rig._set_target_pitch_offset(-PI)
+	var steep := OrbitCameraFraming.new()
+	steep.pitch_curve = OrbitCameraFraming.make_pitch_curve(-70.0, -70.0, 0.5, 0.2)
+	_rig.framing = steep
+	var offset := rad_to_deg(_rig._target_pitch_offset)
+	var lowest := rad_to_deg(_rig.min_pitch) + 70.0
+	print("mouse pitch at the lower limit, then a profile at -70 deg: offset %.2f deg (the limit allows %.2f)" % [
+		offset, lowest])
+	_expect(absf(offset - lowest) < 0.01, "a new profile keeps the mouse pitch within the limits")
+	_rig.framing = null
+	_rig.mouse_pitch = false
+
+	var emptied := OrbitCameraFraming.new()
+	emptied.distance_curve = null
+	var path := fixture_path("framing.tres")
+	var saved := ResourceSaver.save(emptied, path) == OK
+	var loaded := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as OrbitCameraFraming
+	_expect(saved and loaded != null and loaded.distance_curve == null and loaded.pitch_curve != null
+			and is_equal_approx(loaded.get_pitch(0.35), emptied.get_pitch(0.35)),
+			"an emptied curve stays empty after saving and loading, the other one stays as it was")
+	await _zoom_to(zoom_before)
+	await _settle_camera()
 
 
 ## Drags the mouse with RMB held by [param motion] (in two events per frame) and waits until the camera settles.

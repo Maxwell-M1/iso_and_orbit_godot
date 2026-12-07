@@ -188,6 +188,26 @@ msgid "Camera"
 msgstr "Câmera"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera profile"
+msgstr "Perfil da câmera"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "How the camera tilts and how far away it stays at each height."
+msgstr "Quanto a câmera se inclina e a que distância fica em cada altura."
+
+#: gdscript/ui/settings/setting_framing_button.gd
+msgid "Standard"
+msgstr "Padrão"
+
+#: gdscript/player/framing/far_view.tres
+msgid "Far view"
+msgstr "Visão distante"
+
+#: gdscript/player/framing/closer_to_hero.tres
+msgid "Closer to the hero"
+msgstr "Mais perto do herói"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "{camera_rotate} tilts the camera up and down"
 msgstr "{camera_rotate} inclina a câmera na vertical"
 

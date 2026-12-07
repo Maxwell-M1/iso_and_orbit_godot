@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://brcyv0y6cw5pp" path="res://gdscript/ui/settings/setting_check_button.gd" id="2_check"]
 [ext_resource type="Script" uid="uid://cxhf2su68xstx" path="res://gdscript/ui/settings/setting_option_button.gd" id="3_option"]
 [ext_resource type="Script" uid="uid://b4ctkjfjpifij" path="res://gdscript/ui/settings/setting_slider.gd" id="4_slider"]
+[ext_resource type="Script" uid="uid://dtnbeja0qq8g1" path="res://gdscript/ui/settings/setting_framing_button.gd" id="5_3e35o"]
 [ext_resource type="Script" uid="uid://cda01lqluddgm" path="res://gdscript/ui/settings/setting_language_button.gd" id="5_language"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="6_action_texts"]
 [ext_resource type="Script" uid="uid://b3sxekfy06l0w" path="res://gdscript/ui/settings/updates_page.gd" id="6_wke1o"]
@@ -438,6 +439,25 @@ theme_type_variation = &"TabPage"
 [node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page" unique_id=1278833676]
 layout_mode = 2
 theme_type_variation = &"SettingsList"
+
+[node name="FramingRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=827211454]
+layout_mode = 2
+
+[node name="FramingLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FramingRow" unique_id=560199169]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camera profile"
+
+[node name="Framing" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/FramingRow" unique_id=170091340]
+layout_mode = 2
+script = ExtResource("5_3e35o")
+
+[node name="FramingHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1181528371]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "How the camera tilts and how far away it stays at each height."
+autowrap_mode = 3
 
 [node name="MousePitch" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=670524662]
 layout_mode = 2
