@@ -377,79 +377,79 @@ msgstr "Restablecer todo"
 msgid "Close"
 msgstr "Cerrar"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "1 · Storm Mage"
 msgstr "1 · Mago de tormenta"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "2 · Chronomancer"
 msgstr "2 · Cronomante"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "3 · Hooded Mystic"
 msgstr "3 · Místico encapuchado"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "4 · Stargazer"
 msgstr "4 · Astrólogo"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "5 · Pyromancer"
 msgstr "5 · Piromante"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "6 · Cryomancer"
 msgstr "6 · Criomante"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "7 · Druid"
 msgstr "7 · Druida"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "8 · Necromancer"
 msgstr "8 · Nigromante"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "9 · Archmage"
 msgstr "9 · Archimago"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "10 · Battle Mage"
 msgstr "10 · Mago de batalla"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Knight"
 msgstr "Caballero"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ranger"
 msgstr "Explorador"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Wizard"
 msgstr "Mago"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Dwarf"
 msgstr "Enano"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Rogue"
 msgstr "Pícaro"
 
-#: shared/world/mountain/mountain.tscn
+#: shared/world/levels/world/mountain/mountain.tscn
 msgid "Windswept Peak"
 msgstr "Cumbre de los Vientos"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Travelers' Camp"
 msgstr "Campamento de Viajeros"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Farmstead by the Well"
 msgstr "Granja del Pozo"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ancient Circle"
 msgstr "Círculo Antiguo"
 
@@ -601,15 +601,15 @@ msgstr "{toggle_settings} abre la configuración: controles, cámara, pantalla, 
 msgid "Teleport to %s"
 msgstr "Teletransporte: %s"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Lonely Isle"
 msgstr "Isla Solitaria"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Green Vale"
 msgstr "Valle Verde"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Hermit's Camp"
 msgstr "Campamento del Ermitaño"
 

@@ -377,79 +377,79 @@ msgstr "全部重置"
 msgid "Close"
 msgstr "关闭"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "1 · Storm Mage"
 msgstr "1 · 风暴法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "2 · Chronomancer"
 msgstr "2 · 时空法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "3 · Hooded Mystic"
 msgstr "3 · 兜帽秘术师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "4 · Stargazer"
 msgstr "4 · 观星者"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "5 · Pyromancer"
 msgstr "5 · 火焰法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "6 · Cryomancer"
 msgstr "6 · 冰霜法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "7 · Druid"
 msgstr "7 · 德鲁伊"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "8 · Necromancer"
 msgstr "8 · 死灵法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "9 · Archmage"
 msgstr "9 · 大法师"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "10 · Battle Mage"
 msgstr "10 · 战斗法师"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Knight"
 msgstr "骑士"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ranger"
 msgstr "游侠"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Wizard"
 msgstr "巫师"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Dwarf"
 msgstr "矮人"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Rogue"
 msgstr "盗贼"
 
-#: shared/world/mountain/mountain.tscn
+#: shared/world/levels/world/mountain/mountain.tscn
 msgid "Windswept Peak"
 msgstr "风啸峰"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Travelers' Camp"
 msgstr "旅人营地"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Farmstead by the Well"
 msgstr "井边农庄"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ancient Circle"
 msgstr "远古石环"
 
@@ -601,15 +601,15 @@ msgstr "按 {toggle_settings} 打开设置：操作、相机、显示、声音�
 msgid "Teleport to %s"
 msgstr "传送至%s"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Lonely Isle"
 msgstr "孤岛"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Green Vale"
 msgstr "翠谷"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Hermit's Camp"
 msgstr "隐士营地"
 

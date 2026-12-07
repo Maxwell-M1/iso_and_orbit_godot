@@ -252,7 +252,7 @@ func _check_prop_additions() -> void:
 
 func _check_animated_prop() -> void:
 	print("\n== a resized mountain preserves the crystal's animation rest pose")
-	var mountain := (load("res://shared/world/mountain/mountain.tscn") as PackedScene).instantiate() as StaticProp
+	var mountain := (load("res://shared/world/levels/world/mountain/mountain.tscn") as PackedScene).instantiate() as StaticProp
 	mountain.dimensions.y = mountain.get_natural_size().y * 2.0
 	_tree.root.add_child(mountain)
 	var crystal := mountain.get_node("Shrine/CrystalAnchor/Crystal") as MeshInstance3D

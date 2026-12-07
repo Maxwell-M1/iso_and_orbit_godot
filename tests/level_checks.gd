@@ -10,8 +10,8 @@ extends "res://tests/check_suite.gd"
 ## nothing to wait for and the navigation ready at once, a change in slow motion, the controls given back as they were,
 ## and a wrong level file that keeps the level.
 
-const MEADOW := "res://shared/world/world.tscn"
-const ISLAND := "res://shared/world/island/island.tscn"
+const MEADOW := "res://shared/world/levels/world/world.tscn"
+const ISLAND := "res://shared/world/levels/island/island.tscn"
 
 var _loading: LoadingScreen
 var _prompt: TravelPrompt

@@ -5,8 +5,8 @@ extends "res://tests/check_suite.gd"
 ## Additional copies use external transformed curves, their handles, and script-defined routes without demo input.
 ## A route's points lie on the line the editor draws, whatever its Bake Interval.
 
-const MEADOW := "res://shared/world/world.tscn"
-const ISLAND := "res://shared/world/island/island.tscn"
+const MEADOW := "res://shared/world/levels/world/world.tscn"
+const ISLAND := "res://shared/world/levels/island/island.tscn"
 
 
 func _checks() -> Array[Callable]:

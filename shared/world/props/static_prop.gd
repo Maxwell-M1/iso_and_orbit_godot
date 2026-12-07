@@ -9,6 +9,7 @@ extends StaticBody3D
 
 ## The object's size along its own axes: its visible parts and its collision are stretched to it together. 0 on an
 ## axis keeps the size of the parts along it ([method get_natural_size]): the default, (0, 0, 0), is the object as made.
+## Interaction areas keep their own reach and do not contribute to the solid object's size.
 @export_custom(PROPERTY_HINT_RANGE, "0,1000,0.01,or_greater,suffix:m") var dimensions := Vector3.ZERO:
 	set(value):
 		dimensions = value
@@ -105,7 +106,7 @@ func _authored_bounds() -> AABB:
 		var local_bounds := AABB()
 		if node is MeshInstance3D and node.mesh != null:
 			local_bounds = node.mesh.get_aabb()
-		elif node is CollisionShape3D and node.shape != null:
+		elif node is CollisionShape3D and _is_solid_shape(node) and node.shape != null:
 			local_bounds = node.shape.get_debug_mesh().get_aabb()
 		else:
 			continue
@@ -133,7 +134,7 @@ func _capture_layout() -> void:
 			if node is MeshInstance3D:
 				_materials.append({"node": node, "material": node.material_override,
 					"applied": node.material_override, "mesh": node.mesh})
-		elif node is CollisionShape3D:
+		elif node is CollisionShape3D and _is_solid_shape(node):
 			_collisions.append({"node": node, "transform": _relative_transform(node), "shape": node.shape,
 				"applied": _relative_transform(node), "applied_shape": node.shape})
 	_initialized = true
@@ -171,7 +172,7 @@ func _refresh_layout(keep_ratio: bool) -> void:
 			if not known and not new_branches.has(branch):
 				new_branches[branch] = true
 				additions.append({"node": branch, "transform": inverse_resize * _relative_transform(branch)})
-		elif node is CollisionShape3D and node.shape != null:
+		elif node is CollisionShape3D and _is_solid_shape(node) and node.shape != null:
 			var current := _relative_transform(node)
 			var normalize := current.basis.inverse() * inverse_resize.basis * current.basis
 			additions.append({"node": node, "transform": Transform3D(current.basis, current.origin / _resize_ratio),
@@ -379,12 +380,16 @@ func _is_scaled() -> bool:
 	return not transform.basis.get_scale().is_equal_approx(Vector3.ONE)
 
 
+static func _is_solid_shape(node: Node) -> bool:
+	return node is CollisionShape3D and node.get_parent() is PhysicsBody3D
+
+
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if dimensions.x < 0.0 or dimensions.y < 0.0 or dimensions.z < 0.0:
 		warnings.append("Dimensions must not be negative: 0 keeps the size of the parts.")
 	if _is_scaled():
 		warnings.append("Resize the object with Dimensions, not with the scale of its root.")
-	if find_children("*", "CollisionShape3D", true, false).is_empty():
+	if not find_children("*", "CollisionShape3D", true, false).any(_is_solid_shape):
 		warnings.append("Add the object's collision shapes below its physics bodies.")
 	return warnings

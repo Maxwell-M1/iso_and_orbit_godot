@@ -377,79 +377,79 @@ msgstr "Tümünü sıfırla"
 msgid "Close"
 msgstr "Kapat"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "1 · Storm Mage"
 msgstr "1 · Fırtına Büyücüsü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "2 · Chronomancer"
 msgstr "2 · Zaman Büyücüsü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "3 · Hooded Mystic"
 msgstr "3 · Kukuletalı Mistik"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "4 · Stargazer"
 msgstr "4 · Yıldız Gözcüsü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "5 · Pyromancer"
 msgstr "5 · Ateş Büyücüsü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "6 · Cryomancer"
 msgstr "6 · Buz Büyücüsü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "7 · Druid"
 msgstr "7 · Druid"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "8 · Necromancer"
 msgstr "8 · Ölü Çağıran"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "9 · Archmage"
 msgstr "9 · Başbüyücü"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "10 · Battle Mage"
 msgstr "10 · Savaş Büyücüsü"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Knight"
 msgstr "Şövalye"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ranger"
 msgstr "Korucu"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Wizard"
 msgstr "Büyücü"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Dwarf"
 msgstr "Cüce"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Rogue"
 msgstr "Haydut"
 
-#: shared/world/mountain/mountain.tscn
+#: shared/world/levels/world/mountain/mountain.tscn
 msgid "Windswept Peak"
 msgstr "Rüzgârlı Doruk"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Travelers' Camp"
 msgstr "Yolcular Kampı"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Farmstead by the Well"
 msgstr "Kuyu Başındaki Çiftlik"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ancient Circle"
 msgstr "Kadim Çember"
 
@@ -601,15 +601,15 @@ msgstr "{toggle_settings} ayarları açar: kontroller, kamera, görüntü, ses v
 msgid "Teleport to %s"
 msgstr "Işınlan: %s"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Lonely Isle"
 msgstr "Issız Ada"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Green Vale"
 msgstr "Yeşil Vadi"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Hermit's Camp"
 msgstr "Münzevinin Kampı"
 

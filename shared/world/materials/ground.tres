@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shared/world/ground_grid.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://shared/world/shaders/ground_grid.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://cc0hfbdv7b0ck" path="res://shared/world/textures/grass_albedo.webp" id="tex_grass_albedo"]
 [ext_resource type="Texture2D" uid="uid://du5ns6at2cmb3" path="res://shared/world/textures/grass_normal.webp" id="tex_grass_normal"]
 [ext_resource type="Texture2D" uid="uid://dta3bo67qqvx0" path="res://shared/world/textures/grass_flowers.webp" id="tex_grass_flowers"]

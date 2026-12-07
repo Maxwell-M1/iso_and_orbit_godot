@@ -377,79 +377,79 @@ msgstr "すべてリセット"
 msgid "Close"
 msgstr "閉じる"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "1 · Storm Mage"
 msgstr "1 · 嵐の魔導士"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "2 · Chronomancer"
 msgstr "2 · 時の魔導士"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "3 · Hooded Mystic"
 msgstr "3 · フードの秘術師"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "4 · Stargazer"
 msgstr "4 · 星読み"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "5 · Pyromancer"
 msgstr "5 · 炎の魔導士"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "6 · Cryomancer"
 msgstr "6 · 氷の魔導士"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "7 · Druid"
 msgstr "7 · ドルイド"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "8 · Necromancer"
 msgstr "8 · 死霊術師"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "9 · Archmage"
 msgstr "9 · 大魔導士"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "10 · Battle Mage"
 msgstr "10 · 戦闘魔導士"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Knight"
 msgstr "騎士"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ranger"
 msgstr "レンジャー"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Wizard"
 msgstr "魔法使い"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Dwarf"
 msgstr "ドワーフ"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Rogue"
 msgstr "盗賊"
 
-#: shared/world/mountain/mountain.tscn
+#: shared/world/levels/world/mountain/mountain.tscn
 msgid "Windswept Peak"
 msgstr "吹きさらしの峰"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Travelers' Camp"
 msgstr "旅人の野営地"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Farmstead by the Well"
 msgstr "井戸のそばの農家"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ancient Circle"
 msgstr "古代の円環"
 
@@ -601,15 +601,15 @@ msgstr "{toggle_settings}で設定を開きます：操作、カメラ、表示�
 msgid "Teleport to %s"
 msgstr "%sへテレポート"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Lonely Isle"
 msgstr "孤島"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Green Vale"
 msgstr "緑の谷"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Hermit's Camp"
 msgstr "隠者の野営地"
 

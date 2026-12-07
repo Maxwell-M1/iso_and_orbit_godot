@@ -377,79 +377,79 @@ msgstr "Сбросить всё"
 msgid "Close"
 msgstr "Закрыть"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "1 · Storm Mage"
 msgstr "1 · Грозовой маг"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "2 · Chronomancer"
 msgstr "2 · Хрономант"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "3 · Hooded Mystic"
 msgstr "3 · Таинственный"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "4 · Stargazer"
 msgstr "4 · Звездочёт"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "5 · Pyromancer"
 msgstr "5 · Пиромант"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "6 · Cryomancer"
 msgstr "6 · Криомант"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "7 · Druid"
 msgstr "7 · Друид"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "8 · Necromancer"
 msgstr "8 · Некромант"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "9 · Archmage"
 msgstr "9 · Архимаг"
 
-#: gdscript/ui/settings/settings_screen.tscn shared/world/world.tscn
+#: gdscript/ui/settings/settings_screen.tscn shared/world/levels/world/world.tscn
 msgid "10 · Battle Mage"
 msgstr "10 · Боевой маг"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Knight"
 msgstr "Рыцарь"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ranger"
 msgstr "Следопыт"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Wizard"
 msgstr "Волшебник"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Dwarf"
 msgstr "Гном"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Rogue"
 msgstr "Разбойник"
 
-#: shared/world/mountain/mountain.tscn
+#: shared/world/levels/world/mountain/mountain.tscn
 msgid "Windswept Peak"
 msgstr "Вершина ветров"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Travelers' Camp"
 msgstr "Лагерь путников"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Farmstead by the Well"
 msgstr "Хутор у колодца"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Ancient Circle"
 msgstr "Древний круг"
 
@@ -601,15 +601,15 @@ msgstr "{toggle_settings} — настройки: управление, каме
 msgid "Teleport to %s"
 msgstr "Телепорт: %s"
 
-#: shared/world/world.tscn
+#: shared/world/levels/world/world.tscn
 msgid "Lonely Isle"
 msgstr "Одинокий остров"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Green Vale"
 msgstr "Зелёная долина"
 
-#: shared/world/island/island.tscn
+#: shared/world/levels/island/island.tscn
 msgid "Hermit's Camp"
 msgstr "Лагерь отшельника"
 

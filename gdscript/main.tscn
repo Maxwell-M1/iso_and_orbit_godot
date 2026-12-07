@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://di7mefvb2xbl2" path="res://gdscript/main.gd" id="1_main"]
 [ext_resource type="Script" uid="uid://dd8g5rpcrqdcr" path="res://addons/iso_orbit/levels/level_host.gd" id="2_levels"]
-[ext_resource type="PackedScene" uid="uid://cg6tw5ia2xed4" path="res://shared/world/world.tscn" id="3_world"]
+[ext_resource type="PackedScene" uid="uid://cg6tw5ia2xed4" path="res://shared/world/levels/world/world.tscn" id="3_world"]
 [ext_resource type="PackedScene" uid="uid://cc2hfsdjvfl8q" path="res://gdscript/player/playable_hero.tscn" id="4_hero"]
 [ext_resource type="Script" uid="uid://bkx1pl1u185h3" path="res://gdscript/demo/hud.gd" id="7_hud"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ui_screens/fps_counter.tscn" id="8_fps"]
