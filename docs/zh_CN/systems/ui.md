@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # 界面
 
 [← 文档目录](../index.md)
@@ -51,6 +51,7 @@
   - `SettingOptionButton`：按 **Inspector**（检查器）中每个选项的 item ID 映射整数枚举（允许自由调整选项排列顺序）。
   - `SettingSlider`：带格式化 `value_label`（`value_format`）、可选 `zero_text`（如“立即”）的数值滑块，以及适用于会触发布局重排滑块的 `apply_on_release`。其上下限和步长取自它的 `Range` 属性。
   - `SettingLanguageButton`：根据已加载翻译填充的界面语言选择器。
+  - `SettingFramingButton`：相机配置选择器，选项来自 `GameSettings.CAMERA_FRAMING_FOLDER`（`gdscript/player/framing/`）中的 `OrbitCameraFraming` 资源。
 - 当父级功能关闭时，依赖项会自动变灰并禁用（`_update_dependent_rows()`、`_update_render_controls()` 和 `GameSettings.supports_render_setting()`）：未选**侧移**时的后退减速、关闭跳跃时的跳跃高度、关闭冲刺时的冲刺子项、关闭疲劳时的体力持续时间、对应跟随开关关闭时的相机跟随用时与倾角/高度目标、悬浮时的脚步声、对应开关关闭时的辉光/雾/阴影/SSAO/体积雾子项、启用 FSR 2.2 时的 TAA、双线性缩放时的 FSR 锐度，以及当前渲染器不支持的效果。
 - `DemoUiRoot` 会在多次打开之间记住当前选项卡及各选项卡的滚动偏移（`get_view_state()` / `restore_view_state()`），并将焦点放在首个可见行而不跳动滚动条。**图形**与**画面**选项卡会隐藏深色背景遮罩，便于直接观察实时画面变化。
 - 每个页面都位于 `ScrollContainer` 内（`TabContainer` 的 `custom_minimum_size.y = 440`），确保较长的选项卡（**相机**、**角色**）在 100% 缩放下也能在屏幕内滚动。

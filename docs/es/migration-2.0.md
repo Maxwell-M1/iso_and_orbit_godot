@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 0959cacf3850 -->
+<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
 # Migración de 1.3.0 a 2.0.0
 
 [← Índice de documentación](index.md)
@@ -135,6 +135,13 @@ En `gdscript/player/playable_hero.tscn`, `PlayableHero._ready()` conecta ahora t
 script propio del héroe ya conecta esos manejadores, conserva solo una conexión por señal.
 `PlayerInput.hold_started → ClickMarker.fade_out` y `PlayerInput.run_requested → CameraRig.end_follow_wait` permanecen
 en la escena.
+
+`NavigationPathView` ahora extiende `Node3D` en lugar de `MeshInstance3D` y dibuja su línea con un hijo interno, de modo
+que el **Inspector** (Inspector) muestra solo sus propios ajustes, **Mover** y **Color**. Una vista de ruta guardada con
+1.3.0 sigue siendo un nodo `MeshInstance3D` y muestra dos advertencias: falta una malla y se pide el tipo `Node3D`. Haz
+clic derecho en el nodo en el panel **Scene** (Escena), elige **Change Type...** (Cambiar Tipo...) y selecciona
+`Node3D`; se conservan el script, **Mover**, **Color** y las referencias al nodo. El `playable_hero.tscn` de la demo ya
+está convertido.
 
 El aviso de viaje de la demo se generalizó en `ActionPrompt`:
 

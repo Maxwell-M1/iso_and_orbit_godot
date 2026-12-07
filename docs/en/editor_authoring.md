@@ -37,6 +37,12 @@ they behave as read-only previews in the editor: manual moves snap back, `Camera
 and saving preserves the scene's original values so previews never appear in diffs. A rig with no `target` keeps its
 authored editor position and previews yaw only.
 
+To shape how the mouse wheel lowers and raises the camera, use the framing editor above **Framing** in the rig's
+**Inspector**: its **Path from the top** slider moves this preview along the camera's path while you edit the pitch and
+distance curves of a framing profile (see [The framing editor](systems/camera.md#the-framing-editor)). The framing
+stand `gdscript/player/framing_stand/framing_stand.tscn` places objects of known size along the camera's view for
+this, and **Cinematic Preview** in the 3D viewport's **Perspective** menu shows the view through the camera.
+
 ## Settings from the settings window
 
 In the demo, `SettingsApplier` applies saved `user://settings.cfg` preferences over authored scene values, while scene

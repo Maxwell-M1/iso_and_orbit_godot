@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 97dca2a21bf5 -->
+<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -58,6 +58,7 @@ aparezca en la pestaña **Personaje**.
 
 | Ajuste | Clave | Predeterminado | Se aplica a |
 |---|---|---|---|
+| **Perfil de cámara**: Estándar / Más cerca del héroe / Vista lejana | `camera/framing` | Estándar | `OrbitCameraRig.framing`: el perfil de `gdscript/player/framing/` (Estándar lo vacía y deja los ajustes propios de inclinación y distancia del rig) |
 | **Clic der. inclina la cámara arriba/abajo** | `camera/mouse_pitch` | Desactivado | `OrbitCameraRig.mouse_pitch` |
 | **Girar la cámara siguiendo la carrera** | `camera/follow` | Desactivado | `OrbitCameraRig.follow_movement` |
 | **Girar en** 0…10 s ("al instante" en 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (en script: 1,5 s) |
@@ -72,6 +73,12 @@ aparezca en la pestaña **Personaje**.
 | **El cursor mantiene la mira al girar la cámara** | `camera/keep_aim` | Activado | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **La cámara se detiene en obstáculos detrás** | `camera/keep_out_of_geometry` | Activado | `CameraArm.keep_out_of_geometry` |
 | **Acercarse si el personaje queda oculto** | `camera/pull_in_on_occlusion` | Desactivado | `CameraArm.pull_in_on_occlusion` |
+
+**Perfil de cámara** muestra cada [perfil de encuadre](systems/camera.md#perfiles-de-encuadre) de
+`gdscript/player/framing/` con su nombre de recurso (o con su nombre de archivo si no lo tiene), de modo que un archivo
+`.tres` añadido ahí aparece en la lista. El ajuste guarda el nombre del archivo; si un perfil guardado ya no existe, se
+vuelve al valor predeterminado. El predeterminado es Estándar, o el perfil de esa carpeta asignado a
+`CameraRig.framing` en la escena del héroe.
 
 ## Pantalla
 

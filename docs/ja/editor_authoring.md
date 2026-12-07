@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
+<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
 # エディターでのシーン編集
 
 [← ドキュメント目次](index.md)
@@ -22,6 +22,8 @@
 `Hero/CameraRig`は起動時のカメラ視点を3Dビューポート上にリアルタイムでプレビューします。`target`から`focus_height`だけ上の位置に置かれ、`start_yaw`の向きへ回転し、`start_zoom`に応じたピッチ角と距離になり、`CameraArm`がその距離に`Camera3D`を配置します。**Inspector**（インスペクター）でこれらのプロパティを編集すると、開始ショットの構図が即座に反映されます。
 
 リグのTransform、`Camera3D`のTransform、およびリグ配下にあるアームの`length`は実行時に毎フレーム駆動されるため、エディター上では読み取り専用プレビューとして振る舞います。手動で動かしても元に戻り、リグ配下の`CameraArm.length`は読み取り専用となり、シーン保存時には元の値が維持されるためプレビューが差分に現れません。`target`が未設定のリグはエディター上の配置位置を維持し、ヨー角だけをプレビューします。
+
+マウスホイールでカメラが下がったり上がったりする動きを調整するには、リグの**Inspector**（インスペクター）で**Framing**の上にあるフレーミングエディターを使います。その**Path from the top**（上からの経路）スライダーは、フレーミングプロファイルのピッチ角と距離のカーブを編集している間、このプレビューをカメラの経路に沿って動かします（[フレーミングエディター](systems/camera.md#フレーミングエディター)を参照）。このためにフレーミング検証シーン`gdscript/player/framing_stand/framing_stand.tscn`がカメラの視線に沿って既知のサイズの物体を配置しており、3Dビューポートの**Perspective**（透視投影）メニューにある**Cinematic Preview**（シネマティックプレビュー）でカメラから見た映像を確認できます。
 
 ## 設定ウィンドウからの設定
 

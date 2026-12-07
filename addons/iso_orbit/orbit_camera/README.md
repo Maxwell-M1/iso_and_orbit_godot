@@ -5,8 +5,9 @@
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 An orbit camera for isometric and top-down games. Follows any `Node3D` target, orbits with RMB + mouse, and zooms with
-the mouse wheel along a linked distance/pitch curve. Supports independent automatic yaw follow, pitch alignment, and
-zoom alignment while running, plus obstacle collision, optional occlusion pull-in, and close-range target fading.
+the mouse wheel along a linked distance/pitch curve, or along the curves of a framing profile shaped in the
+**Inspector**. Supports independent automatic yaw follow, pitch alignment, and zoom alignment while running, plus
+obstacle collision, optional occlusion pull-in, and close-range target fading.
 
 Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
 
@@ -14,6 +15,8 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—req
 |---|---|---|
 | `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Target tracking, RMB orbit (`rotating_changed`), mouse wheel zoom, and optional automatic follow |
 | `camera_arm.gd` | `CameraArm` (`Node3D`) | Camera placement, geometry avoidance, optional occlusion pull-in, and close-range fade (`get_fade()`) |
+| `orbit_camera_framing.gd` | `OrbitCameraFraming` (`Resource`) | Framing profile: pitch and distance curves over the zoom for `OrbitCameraRig.framing` |
+| `editor/`, `plugin.cfg` | — | Editor plugin **Iso & Orbit – Camera**: the framing editor in the rig's **Inspector** |
 
 ## Setup
 
@@ -45,6 +48,14 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—req
    Interpolation** (enable **Advanced Settings** in the top-right corner first) and turn it on. The rig tracks
    `target.get_global_transform_interpolated()` in `_process()` and disables its own physics interpolation (inherited
    by arm and camera).
+6. Optionally, enable **Iso & Orbit – Camera** under **Project → Project Settings → Plugins** to get the framing
+   editor above **Framing** in the rig's **Inspector**. Assign a new `OrbitCameraFraming` there and reshape its pitch
+   and distance curves while a slider moves the editor's camera along its path. Profiles work in the game without the
+   plugin. To see the view itself, turn on **Cinematic Preview** in the 3D viewport's **Perspective** menu, and tune
+   the profile in a scene where the target stands in a real level: right-click the instance that holds the rig in
+   the **Scene** dock, choose **Editable Children**, and select its rig (turn it off again before saving). The demo
+   repository has a framing stand with objects of known size from 3 m to 100 m ahead (see
+   [Camera](../../../docs/en/systems/camera.md#the-framing-editor)).
 
 Script defaults configure manual orbit (all three follow switches off). For the demo hero's tuned follow parameters,
 set `follow_time = 1.1 s`, `follow_pitch_angle = −22°`, `follow_pitch_time = 1.1 s`, `follow_zoom_level = 0.55`,
@@ -67,14 +78,15 @@ needed.
 ## Checks and scope
 
 In the demo repository, run `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` (command in
-`docs/en/testing.md`), covering orbit, `rotating_changed`, follow, zoom, collision, occlusion pull-in, `get_fade()`,
-runtime `fade_target` cleanup, input ordering, and non-destructive editor previews.
+`docs/en/testing.md`), covering orbit, `rotating_changed`, follow, zoom, framing profiles, collision, occlusion pull-in,
+`get_fade()`, runtime `fade_target` cleanup, input ordering, non-destructive editor previews, and the framing editor.
 
 `OrbitCameraRig` requires a `Node3D` target and unscaled ancestors; `CameraArm` queries physics colliders (visual
 meshes without collision shapes do not block it).
 
-For the full zoom curve, properties, and occlusion details, see [Camera](../../../docs/en/systems/camera.md); for
-transferring the hero, see [Integration](../../../docs/en/integration.md#taking-the-demos-hero-into-your-project) and
+For the full zoom curve, framing profiles, properties, and occlusion details, see
+[Camera](../../../docs/en/systems/camera.md); for transferring the hero, see
+[Integration](../../../docs/en/integration.md#taking-the-demos-hero-into-your-project) and
 [Project setup](../../../docs/en/project-setup.md).
 
 ---

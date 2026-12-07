@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # Arquitetura
 
 > Esta é uma tradução do [original em inglês](../en/architecture.md).
@@ -137,7 +137,7 @@ snake_case de seu `class_name` (por exemplo, `OrbitCameraRig` → `addons/iso_or
 | | `MoverState` (`RefCounted`) | Instantâneo do controlador de deslocamento mutável por tick, incluindo o caminho, para replays e rede |
 | | `PointClickMoveInput` (`Node`) | BEM, BDM e BDM + WASD → comandos do controlador; ocultação do cursor, acompanhamento da mira, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker` (`Node3D`) | Anel no chão (`click_marker.tscn`) com suporte a alinhamento à inclinação (`show_at(point, normal)`) |
-| | `NavigationPathView` (`MeshInstance3D`) | Renderiza o caminho de navegação restante do controlador de deslocamento |
+| | `NavigationPathView` (`Node3D`) | Renderiza o caminho de navegação restante do controlador de deslocamento |
 | | `PatrolController` (`Node`) | Conduz um personagem por uma `Path3D` do nível, relatando `state_changed`, `get_blocker()`, `cycle_completed` e `blocked_long_enough` |
 | `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Gravidade, pulo, corrida rápida, degraus, `move_and_slide()`, giro visual, sinais e consultas de estado, consultas de superfície/normal/ângulo do chão |
 | | `GroundSurface` (`RefCounted`) | Detecção de chão caminhável (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |

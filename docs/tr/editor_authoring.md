@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
+<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
 # Editörde sahne düzenleme
 
 [← Belge dizini](index.md)
@@ -44,6 +44,14 @@ sürdüğü için bunlar editörde salt okunur önizlemeler gibi davranır: elle
 altında `CameraArm.length` salt okunurdur ve kaydetme işlemi sahnenin özgün değerlerini korur; böylece önizlemeler
 farklarda asla görünmez. `target` atanmamış bir düzenek, sahnede yazılmış editör konumunu korur ve yalnızca yatay açıyı
 önizler.
+
+Fare tekerleğinin kamerayı nasıl alçaltıp yükselttiğini biçimlendirmek için düzeneğin **Inspector** (Denetleyici)
+panelinde **Framing** alanının üstündeki kadraj editörünü kullanın: siz bir kadraj profilinin pitch ve mesafe
+eğrilerini düzenlerken editörün **Path from the top** (tepeden itibaren yol) kaydırıcısı bu önizlemeyi kameranın yolu
+boyunca hareket ettirir (bkz. [Kadraj editörü](systems/camera.md#kadraj-editörü)). Kadraj deneme sahnesi
+`gdscript/player/framing_stand/framing_stand.tscn` bunun için kameranın görüş doğrultusu boyunca bilinen boyutlarda
+nesneler yerleştirir; 3B görünüm alanının **Perspective** (Bakış Açılı) menüsündeki **Cinematic Preview** (Sinema
+Özellikli Önizleme) ise görüntüyü kameranın gözünden gösterir.
 
 ## Ayarlar penceresinden gelen ayarlar
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # Interfaz
 
 [← Índice de documentación](../index.md)
@@ -94,6 +94,8 @@ automáticamente si falta el módulo opcional de red; tabla completa en [Configu
     instante") y `apply_on_release` para deslizadores que redimensionan el diseño. Sus límites y su paso son sus
     propiedades de `Range`.
   - `SettingLanguageButton`: selector de idioma de interfaz poblado desde las traducciones cargadas.
+  - `SettingFramingButton`: selector de perfil de cámara poblado desde los recursos `OrbitCameraFraming` de
+    `GameSettings.CAMERA_FRAMING_FOLDER` (`gdscript/player/framing/`).
 - Los controles dependientes se atenúan y desactivan automáticamente cuando su función padre está desactivada
   (`_update_dependent_rows()`, `_update_render_controls()` y `GameSettings.supports_render_setting()`): retroceso más
   lento sin **Lateral**, altura del salto sin salto, subopciones de esprint sin esprint, duración de resistencia sin

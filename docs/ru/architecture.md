@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -133,7 +133,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `MoverState` (`RefCounted`) | Изменяемый за тик снимок контроллера перемещения вместе с путём для перепрогонов и сети |
 | | `PointClickMoveInput` (`Node`) | ЛКМ, ПКМ и ПКМ + WASD → команды контроллеру; скрытие курсора, удержание цели, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker` (`Node3D`) | Кольцо на земле (`click_marker.tscn`) с поддержкой выравнивания по уклону (`show_at(point, normal)`) |
-| | `NavigationPathView` (`MeshInstance3D`) | Рисует оставшийся навигационный путь контроллера |
+| | `NavigationPathView` (`Node3D`) | Рисует оставшийся навигационный путь контроллера |
 | | `PatrolController` (`Node`) | Водит персонажа по маршруту `Path3D` уровня, сообщая `state_changed`, `get_blocker()`, `cycle_completed` и `blocked_long_enough` |
 | `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Гравитация, прыжок, ускоренный бег, лестницы, `move_and_slide()`, поворот модели, сигналы и запросы состояния, запросы поверхности/нормали/уклона |
 | | `GroundSurface` (`RefCounted`) | Попадание луча в проходимую поверхность (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |

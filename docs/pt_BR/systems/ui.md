@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # Interface (UI)
 
 [← Índice da documentação](../index.md)
@@ -93,6 +93,8 @@ quando o módulo de rede opcional está ausente; tabela completa em [Configuraç
     "imediato") e `apply_on_release` para controles deslizantes que redimensionam o layout. Seus limites e passo são
     suas propriedades de `Range`.
   - `SettingLanguageButton`: seletor de idioma da interface preenchido pelas traduções carregadas.
+  - `SettingFramingButton`: seletor do perfil da câmera preenchido pelos recursos `OrbitCameraFraming` em
+    `GameSettings.CAMERA_FRAMING_FOLDER` (`gdscript/player/framing/`).
 - Controles dependentes escurecem e ficam desabilitados automaticamente quando o recurso pai está desligado
   (`_update_dependent_rows()`, `_update_render_controls()` e `GameSettings.supports_render_setting()`): redução no recuo
   sem **Lateral**, altura do pulo sem pulo, subopções de corrida rápida (sprint) sem corrida rápida, duração do fôlego

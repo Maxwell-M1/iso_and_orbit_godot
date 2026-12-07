@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # 架构
 
 [← 文档目录](index.md)
@@ -108,7 +108,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `MoverState`（`RefCounted`） | 包含路径在内的物理刻可变移动控制器快照，用于重放与网络同步 |
 | | `PointClickMoveInput`（`Node`） | 将左键、右键和右键 + WASD 转为移动控制器命令；光标隐藏、瞄准跟踪、`hold_started`/`hold_ended`/`is_holding()`、`get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker`（`Node3D`） | 支持贴合坡度的地面圆环（`click_marker.tscn`，`show_at(point, normal)`） |
-| | `NavigationPathView`（`MeshInstance3D`） | 绘制移动控制器剩余的导航路径 |
+| | `NavigationPathView`（`Node3D`） | 绘制移动控制器剩余的导航路径 |
 | | `PatrolController`（`Node`） | 沿关卡 `Path3D` 驱动角色巡逻，报告 `state_changed`、`get_blocker()`、`cycle_completed` 和 `blocked_long_enough` |
 | `ground_character` | `GroundCharacter`（`CharacterBody3D`） | 重力、跳跃、冲刺、台阶、`move_and_slide()`、视觉转向、状态信号／查询、地面表面／法线／坡度查询 |
 | | `GroundSurface`（`RefCounted`） | 可站立地面射线命中结果（`position`、`height`、`normal`、`collider`、`get_slope_angle()`） |

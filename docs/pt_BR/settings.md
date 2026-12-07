@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 97dca2a21bf5 -->
+<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -57,6 +57,7 @@ na aba **Personagem**.
 
 | Configuração | Chave | Padrão | Aplicado a |
 |---|---|---|---|
+| **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
 | **BDM inclina a câmera na vertical** | `camera/mouse_pitch` | Desligado | `OrbitCameraRig.mouse_pitch` |
 | **Virar a câmera para seguir a corrida** | `camera/follow` | Desligado | `OrbitCameraRig.follow_movement` |
 | **Virar em** 0…10 s ("imediato" em 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (padrão do script: 1,5 s) |
@@ -71,6 +72,12 @@ na aba **Personagem**.
 | **O cursor mantém a mira enquanto a câmera gira** | `camera/keep_aim` | Ligado | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **A câmera para em obstáculos atrás dela** | `camera/keep_out_of_geometry` | Ligado | `CameraArm.keep_out_of_geometry` |
 | **Aproximar se o personagem for encoberto** | `camera/pull_in_on_occlusion` | Desligado | `CameraArm.pull_in_on_occlusion` |
+
+**Perfil da câmera** lista cada [perfil de enquadramento](systems/camera.md#perfis-de-enquadramento) em
+`gdscript/player/framing/` pelo nome do recurso (ou pelo nome do arquivo, se não houver um), de modo que um arquivo
+`.tres` adicionado ali aparece na lista. A configuração guarda o nome do arquivo; um perfil salvo que deixou de existir
+volta ao valor padrão. O valor padrão é a opção Padrão, ou o perfil daquela pasta atribuído a `CameraRig.framing` na
+cena do herói.
 
 ## Exibição
 

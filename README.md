@@ -78,7 +78,8 @@ Full input modes and combinations: [Controls](docs/en/controls.md).
 **Camera**
 
 - Orbit with RMB, zoom with the mouse wheel. Distance and pitch follow a linked curve that levels out smoothly up close
-  so the ground ahead stays visible.
+  so the ground ahead stays visible. Framing profiles replace it with curves of your own, shaped in an **Inspector**
+  editor that moves the editor's camera along its path and shows how much ground ahead stays in view.
 - Optional automatic follow for yaw, pitch, and zoom—each on an independent spring with frame-rate-independent timing
   and guards against toward-camera runs and sharp turnarounds.
 - While the camera rotates during an LMB hold, the hidden cursor tracks the same ground point

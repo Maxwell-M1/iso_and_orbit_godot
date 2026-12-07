@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
+<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
 # Kamera
 
 [← Belge dizini](../index.md)
@@ -80,8 +80,9 @@ tersine çevirir. Fare tekerleğini yukarı kaydırmak kamerayı alçaltıp yak�
 uzaklaştırır. Dokunmatik yüzeyler veya yüksek çözünürlüklü tekerlekler `zoom_step` değerinin kesirleriyle adım atabilir.
 
 Yakınlaştırma `0` (en yakın) ile `1` (en uzak) arasında normalize edilmiştir ve `zoom_step` (varsayılan `0.1`)
-adımlarıyla değişir. Kol uzunluğu `near_distance` (5 m) ile `far_distance` (20 m) arasında doğrusal ara değerleme
-yaparken, taban pitch yakında hızla yataylaşan iki parçalı bir eğri izler:
+adımlarıyla değişir. [Kadraj profili](#kadraj-profilleri) yokken kol uzunluğu `near_distance` (5 m) ile
+`far_distance` (20 m) arasında doğrusal ara değerleme yaparken, taban pitch yakında hızla yataylaşan iki parçalı bir
+eğri izler:
 
 | Yakınlaştırma | Mesafe | Taban pitch |
 |---:|---:|---:|
@@ -96,6 +97,64 @@ Yakınlaştırma `0.2` ile `0.5` arasındayken kamera alçaldıkça pitch hızla
 aralığına kırpılan bir sapma ekler. `mouse_pitch` devre dışı bırakıldığında, `follow_pitch` etkin olarak bir pitch
 hedefi tutmadığı sürece sapması sıfırlanır. `rotation_sharpness` ve `zoom_sharpness` elle fare ve fare tekerleği
 girdisini yumuşatır (`0` girdiyi anında uygular).
+
+### Kadraj profilleri
+
+Bir `OrbitCameraFraming` kaynağı, yakınlaştırmaya göre iki `Curve` kaynağı tutar: `pitch_curve` (derece; negatif değer
+aşağı bakar, −90° tam aşağı bakar) ve `distance_curve` (nişan noktasından kameraya metre). Kaynağı düzeneğin `framing`
+özelliğine atadığınızda her eğri kendi kısmında düzeneğin kendi ayarlarının yerini alır: `pitch_curve`, `near_pitch`,
+`far_pitch`, `flatten_start_zoom` ve `flatten_end_zoom` değerlerinin; `distance_curve` ise `near_distance` ve
+`far_distance` değerlerinin yerine geçer. Boş bir eğri kendi kısmını bu ayarlara bırakır ve `framing` değerini
+temizlemek (oyun sırasında da) düzeneğin kendi eğrisini geri getirir. `min_pitch`, `max_pitch`, fare pitch'i ve takip
+bir profilin üzerinde de çalışmaya devam eder.
+
+Bir eğrinin **Min Domain** ve **Max Domain** değerleri ne olursa olsun, eğrinin tüm tanım aralığı `0` (en alçak) ile
+`1` (en yüksek) arasındaki yakınlaştırmayı kapsar. Yeni bir profil, düzeneğin betik varsayılanlarına karşılık gelen
+eğrilerle başlar; bu yüzden siz onu yeniden biçimlendirene kadar kamerayı tam olarak profilsiz bir düzenek gibi
+kadrajlar. Profil bir kaynak dosyasıdır: birkaç düzenek onu paylaşabilir ve bir oyun, oyun sırasında profilleri
+değiştirebilir (demonun **Kamera profili** ayarı bunu yapar, bkz. [Ayarlar](../settings.md#kamera)). Koddan
+`OrbitCameraFraming.make_pitch_curve(near_pitch, far_pitch, flatten_start_zoom, flatten_end_zoom)` (açılar derece
+cinsinden) ve `make_distance_curve(near_distance, far_distance)`, verilen düzenek ayarlarıyla eşleşen eğriler oluşturur.
+
+### Kadraj editörü
+
+Paketin editör eklentisi **Iso & Orbit – Camera** (Iso & Orbit – Kamera), düzeneğin **Inspector** (Denetleyici)
+panelinde **Framing** alanının üstüne bir kadraj editörü ekler. Eklentiyi **Project → Project Settings → Plugins**
+(Proje → Proje Ayarları → Eklentiler) altında etkinleştirin (demoda açıktır); oyunlar eklentiye profiller için değil,
+yalnızca bu editör için ihtiyaç duyar. Editörün grafikleri, fare tekerleğini yukarı kaydırdığınızda kameranın izlediği
+yol boyunca tepeden (solda, yakınlaştırma `1`) aşağıya (sağda, yakınlaştırma `0`) uzanır:
+
+- **Path from the top** (tepeden itibaren yol), kamerayı editörün 3B görünüm alanında bu yol boyunca hareket ettirir;
+  böylece her yükseklikte gerçek pitch'i ve görüntüyü görürsünüz. Bu önizlemeden hiçbir şey kaydedilmez ve oyun yine
+  `start_zoom` değerinde başlar. Kaydırıcının hemen altındaki yan görünüm kamerayı, zemine kadar inen görüş çerçevesini
+  ve tüm yolunu çizer.
+- **Pitch** (dikey kamera açısı) ve **Distance to the aim point** (nişan noktasına mesafe), profilin eğrilerini
+  gösterir; karşılaştırma için düzeneğin kendi ayarları kesikli çizilir. Pitch grafiği `min_pitch` ve `max_pitch`
+  dışında kalan pitch değerlerini gölgeler ve ufkun görüntünün üst kenarına girdiği pitch değerini (kameranın dikey
+  görüş alanının yarısı) işaretler.
+- **Ground in view ahead** (ileride görünen zemin), görüntünün üst kenarının zemine hedefin ne kadar ilerisinde
+  değdiğini gösterir (üst kenarın ufkun üzerine çıktığı yerler gölgelidir).
+
+Bir noktayı taşımak için sürükleyin (uç noktalar yalnızca yukarı ve aşağı hareket eder, diğerleri komşularının arasında
+kalır); nokta eklemek için boş bir yere Sol tuşla çift tıklayın; bir noktayı kaldırmak için ona Sağ tuşla tıklayın (en
+az iki nokta kalır). Her düzenleme tek bir **Undo** (Geri al) adımıdır (Ctrl+Z) ve sahneyi kaydettiğinizde profilin
+`.tres` dosyasına yazılır. Profil yokken panel düzeneğin kendi ayarlarını gösterir: profil oluşturmak için boş
+**Framing** alanına tıklayın, **New OrbitCameraFraming** seçeneğini seçin ve profili aynı alanın menüsündeki
+**Save As...** (Farklı Kaydet...) komutuyla bir dosyaya kaydedin.
+
+Kaydırıcıyı hareket ettirirken kameranın ne gördüğünü görmek için 3B görünüm alanının sol üstündeki **Perspective**
+(Bakış Açılı) menüsünde **Cinematic Preview** (Sinema Özellikli Önizleme) seçeneğini açın. Bir profili bilinen
+boyutlardaki nesnelerin yanında, şu iki yerden birinde değerlendirin:
+
+- **Kadraj deneme sahnesi** `gdscript/player/framing_stand/framing_stand.tscn`: 1 m ızgaralı (her 10 m'de bir daha
+  kalın çizgi) çimenin üzerinde kahraman; 3 m'den 100 m'ye kadar ileride demonun karakterleri, variller, çadırlar, bir
+  kuyu, evler ve ağaçlar; ayrıca mesafeyi gösteren tabelalar. Sahnedeki `Hero` için **Editable Children**
+  (Düzenlenebilir Alt-ögeler) zaten açıktır: `Hero/CameraRig` düğümünü seçin. Orada atanan bir profil ne kahraman
+  sahnesini ne de demonun varsayılan profilini değiştirir.
+- **Gerçek bir seviye**: `gdscript/main.tscn` sahnesini açın, **Scene** (Sahne) panelinde `Hero` düğümüne sağ
+  tıklayın, **Editable Children** (Düzenlenebilir Alt-ögeler) seçeneğini etkinleştirin ve `Hero/CameraRig` düğümünü
+  seçin. `main.tscn` olduğu gibi kalsın diye sahneyi kaydetmeden önce **Editable Children** (Düzenlenebilir Alt-ögeler)
+  seçeneğini yeniden kapatın.
 
 ## Takip kipi
 
@@ -171,6 +230,7 @@ ve hareket geçmişini sıfırlamak için `snap()` çağırın.
 | **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | **Input Map** (Girdi Haritası) eylemleri; eksik eylemler başlangıçta bir kez hata yazar |
 | **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0,25°/piksel, `false`, `false`, `0.1` | Sağ tuş yörünge duyarlılığı, dikey fare pitch anahtarı, pitch ters çevirme, fare tekerleği adımı |
 | **Framing** | `focus_height` | 1,2 m | `target` başlangıç noktasının üzerindeki nişan noktası yüksekliği |
+| **Framing** | `framing` | — | İsteğe bağlı `OrbitCameraFraming` profili; eğrileri aşağıdaki pitch ve mesafe ayarlarının yerini alır |
 | **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | `0` ve `1` yakınlaştırmadaki kol uzunlukları |
 | **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | `0` ve `1` yakınlaştırmadaki taban pitch değerleri |
 | **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Pitch'in hızla yataylaştığı yakınlaştırma aralığı |
@@ -196,6 +256,11 @@ ve hareket geçmişini sıfırlamak için `snap()` çağırın.
 - `get_turn_speed_warning(target_turn_speed)`: hedefin saniyede radyan cinsinden dönüş hızını alır; koruma açıkken ve
   `sharp_turn_speed` bu hızdan düşük değilse (hedefin dönüşleri artık keskin sayılmazdı) bir uyarı metni, aksi hâlde
   boş bir dize döndürür. `PlayableHero` bunu bir kurulum uyarısı olarak bildirir.
+- `get_zoom_pitch(zoom)` ve `get_zoom_distance(zoom)`: fare tekerleğinin `0` ile `1` arasındaki bir yakınlaştırmada
+  verdiği taban pitch (radyan) ve mesafe (metre); `framing` profilinden veya düzeneğin ayarlarından, fare pitch'i,
+  takip ve pitch sınırları uygulanmadan önce hesaplanır.
+- `set_editor_preview_zoom(zoom)`: yalnızca editörde, düzeneği `start_zoom` yerine bu yakınlaştırmada gösterir (negatif
+  bir değer `start_zoom` değerine döndürür); kadraj editörünün **Path from the top** kaydırıcısı bunu kullanır.
 - Sorgular: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
 
 Düzenek bir `CameraArm` veya `Camera3D` alt düğümü (ya da açık `arm`/`camera` başvurusu) gerektirir ve ikisi de yoksa
@@ -262,8 +327,9 @@ yakın mesafe soluklaşma saydamlığını (`0` ile `fade_transparency` arasınd
 
 Otomatik test kapsamı `tests/camera_checks.gd` ve `tests/camera_arm_checks.gd` içindedir; takip zamanlamasını, kameraya
 doğru ve keskin dönüş korumalarını, dönüş sonrası beklemeyi, `rotating_changed` sinyalini, pitch/yakınlaştırma
-hizalamasını, dikey merdiven yumuşatmasını, engel kaçınmasını, öne çekmeyi, yoksayılan grupları, `get_fade()` sorgusunu
-ve çalışma zamanında `fade_target` değiştirmeyi sınar.
+hizalamasını, kadraj profillerini, dikey merdiven yumuşatmasını, engel kaçınmasını, öne çekmeyi, yoksayılan grupları,
+`get_fade()` sorgusunu ve çalışma zamanında `fade_target` değiştirmeyi sınar. `tests/editor_authoring_checks.gd` kadraj
+editörünü kapsar.
 
 ---
 

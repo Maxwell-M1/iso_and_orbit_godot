@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
 # Movimiento por clic
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -25,7 +25,7 @@ Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Instantánea mutable por tick del controlador de desplazamiento, incluida la ruta; serialización binaria con o sin la ruta |
 | `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | Clic izq., Clic der. y Clic der. + WASD → órdenes del controlador de desplazamiento; emite `hold_started`, `hold_ended` (cada `hold_started` recibe su `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; expone `is_holding()`, `get_hold_steer()` (qué guía una pulsación mantenida: el cursor, la cámara o mirar alrededor) y `cancel()` |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Anillo marcador en el destino del suelo (`show_at(point, normal = Vector3.UP)` admite alineación con la pendiente) |
-| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Línea de depuración opcional que visualiza la ruta de navegación restante |
+| `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Línea de depuración opcional que visualiza la ruta de navegación restante |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Conduce un personaje por un `Path3D` del nivel con `waypoint_wait`, `cycle_wait` y detección frontal de bloqueadores (`state_changed`, `get_blocker()`, `blocked_long_enough`) |
 
 Independiente: no requiere ningún otro addon. Para un cuerpo listo para usar con gravedad, salto, escaleras, esprint y

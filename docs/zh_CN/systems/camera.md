@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
+<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
 # 相机
 
 [← 文档目录](../index.md)
@@ -42,7 +42,7 @@ PlayableHero (可操控英雄场景中的静止根节点)
 
 按住 `camera_rotate`（默认为右键）并移动鼠标即可环绕相机。环绕期间会捕获光标，松开按键、暂停游戏或窗口失去焦点时会把光标恢复到原位。当 `mouse_pitch` 为 `false` 时，鼠标垂直移动会被忽略，俯仰角完全跟随鼠标滚轮的缩放曲线变化；启用 `mouse_pitch` 后即可用鼠标上下移动调节俯仰角，`invert_pitch` 用于反转该轴方向。向上滚动鼠标滚轮会压低并拉近相机；向下滚动会抬高并拉远相机。触控板或高分辨率滚轮可以按 `zoom_step` 的小数步进缩放。
 
-缩放值归一化在 `0`（最近）到 `1`（最远）之间，步长为 `zoom_step`（默认为 `0.1`）。相机臂长在 `near_distance`（5 米）和 `far_distance`（20 米）之间线性插值，而基础俯仰角遵循一段在近处快速放平的双段曲线：
+缩放值归一化在 `0`（最近）到 `1`（最远）之间，步长为 `zoom_step`（默认为 `0.1`）。未使用[取景配置](#取景配置)时，相机臂长在 `near_distance`（5 米）和 `far_distance`（20 米）之间线性插值，而基础俯仰角遵循一段在近处快速放平的双段曲线：
 
 | 缩放 | 距离 | 基础俯仰角 |
 |---:|---:|---:|
@@ -53,6 +53,27 @@ PlayableHero (可操控英雄场景中的静止根节点)
 | `1` | 20 米 | −55° |
 
 在缩放 `0.2` 到 `0.5` 之间，俯仰角随相机降低而迅速放平，便于看清更远处的前方地形；低于 `0.2` 时则只改变距离。鼠标俯仰调节和俯仰跟随会在该曲线基础上叠加偏移，并钳制在 `[min_pitch, max_pitch]`（−80° 到 −8°）范围内。关闭 `mouse_pitch` 会清除鼠标俯仰偏移，除非 `follow_pitch` 正在主动维持俯仰目标。`rotation_sharpness` 和 `zoom_sharpness` 用于平滑手动鼠标和鼠标滚轮输入（`0` 表示立即生效）。
+
+### 取景配置
+
+`OrbitCameraFraming` 资源包含两条以缩放为横轴的 `Curve` 资源：`pitch_curve`（单位为度；负值表示向下看，−90° 表示垂直向下看）和 `distance_curve`（从瞄准点到相机的距离，单位为米）。将它赋给支架的 `framing` 属性后，每条曲线都会替换支架中负责相应部分的自身设置：`pitch_curve` 替换 `near_pitch`、`far_pitch`、`flatten_start_zoom` 和 `flatten_end_zoom`，`distance_curve` 替换 `near_distance` 和 `far_distance`。空曲线会把相应部分留给这些设置处理；清空 `framing`（游戏运行时也可以）会恢复支架自身的曲线。使用配置时，`min_pitch`、`max_pitch`、鼠标俯仰调节和跟随仍会在其基础上照常生效。
+
+无论 **Min Domain** 和 **Max Domain** 取何值，曲线的整个定义域都对应从 `0`（最低）到 `1`（最高）的缩放范围。新建的配置以支架脚本默认值对应的曲线为起点，因此在你调整曲线形状之前，它的取景效果与未使用配置的支架完全相同。配置是一个资源文件：多个支架可以共用同一个配置，游戏也可以在运行时切换配置（演示的**摄像机配置**设置就是这样做的，见[设置](../settings.md#相机)）。在代码中，`OrbitCameraFraming.make_pitch_curve(near_pitch, far_pitch, flatten_start_zoom, flatten_end_zoom)`（角度单位为度）和 `make_distance_curve(near_distance, far_distance)` 可以生成与给定支架设置相符的曲线。
+
+### 取景编辑器
+
+本包的编辑器插件 **Iso & Orbit – Camera**（Iso & Orbit – 相机）会在支架 **Inspector**（检查器）中的 **Framing** 上方添加取景编辑器。请在 **Project → Project Settings → Plugins**（项目 → 项目设置 → 插件）中启用它（演示已启用）；游戏只有在使用此编辑器时才需要该插件，配置本身并不依赖它。编辑器中的图表沿相机路径从顶部（左侧，缩放 `1`）向下（右侧，缩放 `0`）排列，与向上滚动鼠标滚轮时相机的移动方向一致：
+
+- **Path from the top**（自上而下的路径）会让相机在编辑器的 3D 视口中沿这条路径移动，使你能看到每个高度上的真实俯仰角和画面。此预览不会保存任何内容，游戏仍从 `start_zoom` 开始。滑块正下方的侧视图会绘制相机、相机画面延伸到地面的范围，以及相机的完整路径。
+- **Pitch**（俯仰角）和 **Distance to the aim point**（到瞄准点的距离）显示配置的曲线，并以虚线显示支架自身的设置以便比较。俯仰角图表会为超出 `min_pitch` 和 `max_pitch` 的俯仰角加上阴影，并标出地平线开始进入画面顶部时的俯仰角（相机垂直视场角的一半）。
+- **Ground in view ahead**（前方可见地面）显示画面上边缘在目标前方多远处与地面相交（上边缘高出地平线的部分以阴影表示）。
+
+拖动点即可移动它（端点只能上下移动，其他点保持在相邻点之间）；左键双击空白处可添加点；右键点击某个点可删除它（至少保留两个点）。每次编辑都是一个 **Undo**（撤销）步骤（Ctrl+Z），并会在你保存场景时写入配置的 `.tres` 文件。没有配置时，面板显示支架自身的设置：要创建配置，请点击空的 **Framing** 字段，选择 **New OrbitCameraFraming**，然后通过同一字段菜单中的 **Save As...**（另存为...）将它保存为文件。
+
+若要在移动滑块时看到相机所见的画面，请在 3D 视口左上角的 **Perspective**（透视）菜单中开启 **Cinematic Preview**（效果预览）。请在已知尺寸的物体旁评估配置，可在以下两个地方之一进行：
+
+- **取景测试台** `gdscript/player/framing_stand/framing_stand.tscn`：草地上的英雄和 1 米网格（每 10 米一条较粗的线），前方 3 米到 100 米处摆放着演示中的角色、木桶、帐篷、一口井、房屋和树木，以及标注距离的标牌。其中的 `Hero` 已开启 **Editable Children**（子节点可编辑）：选中 `Hero/CameraRig` 即可。在这里指定的配置既不会改变英雄场景，也不会改变演示的默认配置。
+- **真实关卡**：打开 `gdscript/main.tscn`，在 **Scene**（场景）面板右键点击 `Hero`，选择 **Editable Children**（子节点可编辑），然后选中 `Hero/CameraRig`。保存场景前请再次关闭 **Editable Children**（子节点可编辑），使 `main.tscn` 保持原样。
 
 ## 跟随模式
 
@@ -93,6 +114,7 @@ PlayableHero (可操控英雄场景中的静止根节点)
 | **Input** | `rotate_action`、`zoom_in_action`、`zoom_out_action` | `camera_rotate`、`camera_zoom_in`、`camera_zoom_out` | **Input Map**（输入映射）动作；缺失动作在启动时记录一次错误 |
 | **Input** | `mouse_sensitivity`、`mouse_pitch`、`invert_pitch`、`zoom_step` | 0.25°/px、`false`、`false`、`0.1` | 右键环绕灵敏度、鼠标垂直俯仰开关、俯仰反转、鼠标滚轮步长 |
 | **Framing** | `focus_height` | 1.2 米 | 瞄准点高于 `target` 原点的高度 |
+| **Framing** | `framing` | — | 可选的 `OrbitCameraFraming` 取景配置；其曲线会替换下方的俯仰角与距离设置 |
 | **Framing** | `near_distance`、`far_distance` | 5 米、20 米 | 缩放为 `0` 和 `1` 时的相机臂长 |
 | **Framing** | `near_pitch`、`far_pitch` | −22°、−55° | 缩放为 `0` 和 `1` 时的基础俯仰角 |
 | **Framing** | `flatten_start_zoom`、`flatten_end_zoom` | `0.5`、`0.2` | 俯仰角快速放平的缩放区间 |
@@ -110,6 +132,8 @@ PlayableHero (可操控英雄场景中的静止根节点)
 - `end_follow_wait()`：清除环绕后的等待状态，使跟随在收到新的移动命令时恢复。
 - `end_rotation()`：取消当前进行中的右键环绕（如同松开右键）并恢复光标。游戏暂停时会自动调用；在运行中的多人会话之上弹出覆盖窗口时需显式调用。
 - `get_turn_speed_warning(target_turn_speed)`：接收目标以弧度每秒表示的转向速度；当防护开启且 `sharp_turn_speed` 不低于该速度时（目标的转向将不再被视为急转弯），返回警告文本，否则返回空字符串。`PlayableHero` 会将其作为配置警告报告。
+- `get_zoom_pitch(zoom)` 和 `get_zoom_distance(zoom)`：返回鼠标滚轮在 `0` 到 `1` 之间某个缩放值下给出的基础俯仰角（弧度）和距离（米），取自 `framing` 或支架自身的设置，尚未计入鼠标俯仰调节、跟随和俯仰角限制。
+- `set_editor_preview_zoom(zoom)`：仅在编辑器中生效，以该缩放值而非 `start_zoom` 显示支架（负值会恢复为 `start_zoom`）；取景编辑器的 **Path from the top** 滑块使用此方法。
 - 查询方法：`get_zoom()`、`is_rotating()`、`is_follow_paused()`、`is_follow_waiting()`、`is_target_turning_sharply()`。
 
 支架必须有一个 `CameraArm` 或 `Camera3D` 子节点（或显式指定 `arm`/`camera` 引用），调试构建中两者都缺失会触发断言。由于支架直接写入全局旋转，即使静止父根节点（例如 `PlayableHero`）带有旋转，`start_yaw`、`look_along()` 和水平偏航跟随也始终在世界坐标系下生效。
@@ -141,7 +165,7 @@ PlayableHero (可操控英雄场景中的静止根节点)
 
 `CameraArm` 的方法与查询：`snap()` 立即重算碰撞并定位相机，不等待回伸延迟；`get_current_length()` 返回避开障碍物后的实际臂长；`is_pulled_in_by_occlusion()` 报告当前是否因目标被遮挡而拉近了相机臂；`get_fade()` 返回当前的近距淡出透明度（`0` 到 `fade_transparency`）。
 
-自动化测试位于 `tests/camera_checks.gd` 和 `tests/camera_arm_checks.gd`，覆盖跟随计时、朝相机与急转保护、环绕后等待、`rotating_changed`、俯仰/缩放对齐、楼梯垂直平滑、障碍物避让、遮挡拉近、忽略分组、`get_fade()` 以及运行时切换 `fade_target`。
+自动化测试位于 `tests/camera_checks.gd` 和 `tests/camera_arm_checks.gd`，覆盖跟随计时、朝相机与急转保护、环绕后等待、`rotating_changed`、俯仰/缩放对齐、取景配置、楼梯垂直平滑、障碍物避让、遮挡拉近、忽略分组、`get_fade()` 以及运行时切换 `fade_target`。`tests/editor_authoring_checks.gd` 覆盖取景编辑器。
 
 ---
 

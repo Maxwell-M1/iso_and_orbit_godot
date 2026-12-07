@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -135,7 +135,7 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | | `MoverState` (`RefCounted`) | Yeniden oynatmalar ve ağ için yol dahil adım bazında değişen hareket yönlendiricisi anlık görüntüsü |
 | | `PointClickMoveInput` (`Node`) | Sol tuş, Sağ tuş ve Sağ tuş + WASD → hareket yönlendiricisi komutları; imleç gizleme, hedef takibi, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker` (`Node3D`) | Eğime hizalanmayı (`show_at(point, normal)`) destekleyen zemin halkası (`click_marker.tscn`) |
-| | `NavigationPathView` (`MeshInstance3D`) | Hareket yönlendiricisinin kalan navigasyon yolunu çizer |
+| | `NavigationPathView` (`Node3D`) | Hareket yönlendiricisinin kalan navigasyon yolunu çizer |
 | | `PatrolController` (`Node`) | Karakteri seviyedeki bir `Path3D` boyunca yürütür; `state_changed`, `get_blocker()`, `cycle_completed` ve `blocked_long_enough` bildirir |
 | `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Yerçekimi, zıplama, hızlı koşu, basamaklar, `move_and_slide()`, görsel dönüş, durum sinyalleri/sorguları, zemin yüzeyi/normali/açısı sorguları |
 | | `GroundSurface` (`RefCounted`) | Üzerinde durulabilir zemin ışın teması (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |

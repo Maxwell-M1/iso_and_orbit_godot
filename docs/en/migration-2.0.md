@@ -125,6 +125,12 @@ safe across scene saves). If your custom hero script already wires those handler
 `PlayerInput.hold_started → ClickMarker.fade_out` and `PlayerInput.run_requested → CameraRig.end_follow_wait` remain in
 the scene.
 
+`NavigationPathView` now extends `Node3D` instead of `MeshInstance3D` and draws its line with an internal child, so the
+**Inspector** shows only its own settings, **Mover** and **Color**. A path view saved with 1.3.0 is still a
+`MeshInstance3D` node and shows two warnings: a missing mesh and a request for the `Node3D` type. Right-click the node
+in the **Scene** dock, choose **Change Type...**, and pick `Node3D`; the script, **Mover**, **Color**, and references
+to the node are kept. The demo's `playable_hero.tscn` is already converted.
+
 The demo's travel prompt was generalized into `ActionPrompt`:
 
 | 1.3.0 demo | 2.0.0 demo |

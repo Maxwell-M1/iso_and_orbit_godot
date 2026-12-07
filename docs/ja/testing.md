@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 92ac327b25a7 -->
+<!-- translation of docs/en/testing.md @ e4783f3c9508 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -49,9 +49,9 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `replay_checks.gd` | 外部からの決定論的`MANUAL`シミュレーション、コマンド記録・リプレイ、0.1 mm以内のスナップショット保存・復元、床接触ペアの整合、復元された状態とリプレイされたティックの後の`LedgeGuard`（復元時はシグナルなし、その後は最後に通知された内容からの変化だけ）、`CharacterHover`ティックコンポーネント、バイナリシリアライズ（`FULL`／`OWNER`／`VISIBLE`、破損バッファ拒否）、`REPLICA`スナップショット再生（地面傾斜クエリを含む）、およびキャラクターの配下に置いた`CharacterMonitor`が1回だけ接続すること |
 | `drive_checks.gd` | 独自の`CharacterDrive`実装、ダッシュ／ブレンドのスケーリング、テレポートリセット、リークのない移動ソース状態解放、`NavigationMoverDrive`の警告、旧`GroundCharacter.mover`移行診断 |
 | `input_checks.gd` | 左ボタンクリックと左ボタン長押し、左ボタン／右ボタンの押下順、`STEER`と`FOLLOW_POINT`モード、`hold_ended`／`is_holding()`（2つのティックの間に解除と新しい押下が来た場合も含む）、長押しの種類ごとの`get_hold_steer()`／`hold_steer_changed`、右ボタン + WASDのキーモード、カーソル捕捉・非表示、`cancel()`、傾斜追従`ClickMarker`、不足している**Input Map**（インプットマップ）アクション |
-| `camera_checks.gd` | 右ボタン回転（`rotating_changed`）、マウスホイールズーム、複数フレームレート／物理ティックレートでの追従、急旋回およびカメラ方向走行のガード、手動回転後の待機、追従を中断しない左ボタンクリック、ピッチ角／ズーム／高さ調整、`snap()` |
+| `camera_checks.gd` | 右ボタン回転（`rotating_changed`）、マウスホイールズーム、複数フレームレート／物理ティックレートでの追従、急旋回およびカメラ方向走行のガード、手動回転後の待機、追従を中断しない左ボタンクリック、ピッチ角／ズーム／高さ調整、フレーミングプロファイル（リグの設定と一致するカーブ、任意のカーブ定義域、プレイ中の解除、保存された空のカーブ）、`snap()` |
 | `camera_arm_checks.gd` | 壁・障害物からの離隔、衝突マスク、`ignored_groups`、任意の遮蔽時接近、`get_fade()`、実行時の`fade_target`透過解除（フェード中に`fade_target`を切り替えると、新しいターゲットは即座に透過し、古いターゲットは不透明に戻る） |
-| `settings_window_checks.gd` | 一時停止／フォーカスのライフサイクル、全設定タブ、`SettingsApplier`のプロパティ反映、依存コントロールのロック、UIスケール、**すべてリセット**、閉じたときの保存 |
+| `settings_window_checks.gd` | 一時停止／フォーカスのライフサイクル、全設定タブ、`SettingsApplier`のプロパティ反映、カメラプロファイルの一覧（なくなったプロファイルを含む）、依存コントロールのロック、UIスケール、**すべてリセット**、閉じたときの保存 |
 | `image_settings_checks.gd` | クラシック（1.3.0）と現在の設定プリセット、環境リソースの個別複製、一時停止中の手動調整、ロックされたコントロール、タブ／スクロール位置の記憶、リセット、永続化、不正値処理、レベル移動 |
 | `graphics_settings_checks.gd` | プロジェクト／ビューポート基準のデフォルト値、全ビューポート／RenderingServer／太陽コントロール、FSR／TAA／スーパーサンプリングのロック、影のカスケードブレンドとフェード開始、リセット、レベル移動 |
 | `localization_checks.gd` | 全`.po`ファイルの翻訳網羅率、`{action}`トークンの保持、リアルタイム言語切り替え、全12アクションのキー変更後フォーマット、開いているツールチップ／ウィンドウ／ローディングヒント、ネットワークUIカタログ |
@@ -60,7 +60,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `level_load_leak_checks.gd` | 隔離されたGodot子プロセス（`tests/level_load_probe.gd`）を起動して`LevelSet`と`LevelHost`で各デモレベルを読み込み、終了エラー・警告・シェーダーincludeリークを検出（[既知の問題](known-issues.md#プロジェクトファイル)） |
 | `things_checks.gd` | レバーとかがり火（E、修飾キー、左ボタンクリック、操作距離、`user_group`、レプリカ直接状態）、その固体ボディ（インスタンスごとに移動・サイズ変更でき、手動移動をふさぐ）、8方向からレバーに近づいたときに振動せず台座の外側で止まること、カプセルが通れる余裕を残すナビゲーション経路、かがり火の周りと、レバーの周りを東から西へ、およびもう一方の対角線に沿って回る作成済みルート、レバー＋ポータルの優先度付きアクションプロンプト、孤島を周回する帆船 |
 | `patrol_checks.gd` | 騎士とレンジャーの巡回、カーブの**Bake Interval**サンプリング、ウェイポイント／周回待機、前方ブロッカー検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor`のブロッカー注視旋回、スクリプト提供ルート、参照欠落警告 |
-| `editor_authoring_checks.gd` | 共有／差し替えられた`LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、構成警告、`StaticProp`の全体サイズ変更／マテリアル／アニメーションアンカー、カメラ追従角度トグル |
+| `editor_authoring_checks.gd` | 共有／差し替えられた`LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、構成警告、`StaticProp`の全体サイズ変更／マテリアル／アニメーションアンカー、カメラ追従角度トグル、フレーミングエディター（ビューのジオメトリ、ドラッグ、ポイントの追加と削除、元に戻すためのデータ、プレビュースライダー） |
 | `resource_checks.gd` | `shared/`が[shared/README.ja.md](../../shared/README.ja.md)に適合していること：テスト以外の何からも使われないアセットがないこと、オーバーライドに隠されたメッシュマテリアルがないこと、`.glb`モデルに埋め込まれた画像がないこと、参照が`levels/` → `props/` → `materials/` → `textures/`および`shaders/`の方向だけであること、[既知の問題](known-issues.md#プロジェクトファイル)で挙げたもの以外に`shared/`から`gdscript/`への参照がないこと、`.webp`テクスチャが2のべき乗の寸法でサイズ上限内にあり、VRAM圧縮、ミップマップ、正しい法線マップのインポートを使っていること、`shared/world/materials/`の`.tres`ファイルが30個以下であること。プロジェクト全体で、シーンとリソースが既知のメタデータキーだけを持つこと |
 
 これらのスイートに含まれる回帰チェックでは、`StaticProp`の`dimensions`から独立した単体プレハブのインタラクションエリア、ホスト終了時のナビゲーションコールバック即時切断、遷移途中のキャンセルと保持ホストの再利用、読み込み途中で解放されたレベルホストやレベルセットがローダーから読み込みを引き取ること、ポータルのホスト間移動、マップ変更後のツリー外`NavigationMover`再構築、回転・オフセット済みスポーン予約（明示的に指定した将来の基底の場合も含む）、リプレイとシリアライズをまたぐ同優先度落下上書きの順序、追加されたフレームのうちに削除された使用エリア、およびツリー外`UiRoot`の一時停止・フォーカスクリーンアップも検証しています。

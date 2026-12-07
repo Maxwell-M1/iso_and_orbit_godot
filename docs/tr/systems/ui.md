@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # Arayüz
 
 [← Belge dizini](../index.md)
@@ -93,6 +93,8 @@ bağlı ağ modülü yokken otomatik olarak gizlenir; tam tablo için [Ayarlar](
     yerleşimi yeniden boyutlandıran kaydırıcılar için `apply_on_release` içeren sayısal aralık. Sınırları ve adımı
     kendi `Range` özellikleridir.
   - `SettingLanguageButton`: yüklü çevirilerden doldurulan arayüz dili seçicisi.
+  - `SettingFramingButton`: `GameSettings.CAMERA_FRAMING_FOLDER` (`gdscript/player/framing/`) içindeki
+    `OrbitCameraFraming` kaynaklarından doldurulan kamera profili seçicisi.
 - Bağımlı denetimler, üst özellikleri kapalıyken otomatik olarak soluklaşır ve devre dışı kalır
   (`_update_dependent_rows()`, `_update_render_controls()` ve `GameSettings.supports_render_setting()`): **Yana adım**
   olmadan geri yavaşlama, zıplama olmadan zıplama yüksekliği, hızlı koşu (sprint) olmadan hızlı koşu alt seçenekleri,

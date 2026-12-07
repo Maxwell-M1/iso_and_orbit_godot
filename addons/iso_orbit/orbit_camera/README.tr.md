@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
 # Yörünge Kamerası
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -8,9 +8,10 @@
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
 İzometrik ve yukarıdan bakışlı oyunlar için bir yörünge kamerası. Herhangi bir `Node3D` hedefini izler, Sağ tuş + fare
-ile yörüngede döner ve fare tekerleği ile bağlı bir mesafe/dikey kamera açısı (pitch) eğrisi boyunca yakınlaşır.
-Koşarken bağımsız otomatik yatay dönüş takibi, pitch hizalaması ve yakınlaştırma hizalaması ile engel çarpışması, isteğe
-bağlı kapanmada öne çekme ve yakın mesafe hedef soluklaşması sunar.
+ile yörüngede döner ve fare tekerleği ile bağlı bir mesafe/dikey kamera açısı (pitch) eğrisi boyunca ya da
+**Inspector** (Denetleyici) içinde biçimlendirilen bir kadraj profilinin eğrileri boyunca yakınlaşır. Koşarken bağımsız
+otomatik yatay dönüş takibi, pitch hizalaması ve yakınlaştırma hizalaması ile engel çarpışması, isteğe bağlı kapanmada
+öne çekme ve yakın mesafe hedef soluklaşması sunar.
 
 Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
 
@@ -18,6 +19,8 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Ba�
 |---|---|---|
 | `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Hedef takibi, Sağ tuş yörüngesi (`rotating_changed`), fare tekerleği yakınlaştırması ve isteğe bağlı otomatik takip |
 | `camera_arm.gd` | `CameraArm` (`Node3D`) | Kamera yerleşimi, geometriden kaçınma, isteğe bağlı kapanmada öne çekme ve yakın mesafe soluklaşması (`get_fade()`) |
+| `orbit_camera_framing.gd` | `OrbitCameraFraming` (`Resource`) | Kadraj profili: `OrbitCameraRig.framing` için yakınlaştırmaya göre pitch ve mesafe eğrileri |
+| `editor/`, `plugin.cfg` | — | **Iso & Orbit – Camera** (Iso & Orbit – Kamera) editör eklentisi: düzeneğin **Inspector** (Denetleyici) panelindeki kadraj editörü |
 
 ## Kurulum
 
@@ -54,6 +57,16 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Ba�
    sağ üst köşeden **Advanced Settings** (Gelişmiş Ayarlar) anahtarını açın) ve etkinleştirin. Düzenek `_process()`
    içinde `target.get_global_transform_interpolated()` izler ve kendi fizik ara değerlemesini kapatır (kol ve kamera
    bunu devralır).
+6. İsteğe bağlı olarak, düzeneğin **Inspector** (Denetleyici) panelinde **Framing** alanının üstündeki kadraj
+   editörünü almak için **Project → Project Settings → Plugins** (Proje → Proje Ayarları → Eklentiler) altında
+   **Iso & Orbit – Camera** eklentisini etkinleştirin. Orada yeni bir `OrbitCameraFraming` atayın ve bir kaydırıcı
+   kamerayı editörde yolu boyunca hareket ettirirken pitch ve mesafe eğrilerini yeniden biçimlendirin. Profiller oyunda
+   eklenti olmadan da çalışır. Görüntünün kendisini görmek için 3B görünüm alanının **Perspective** (Bakış Açılı)
+   menüsünde **Cinematic Preview** (Sinema Özellikli Önizleme) seçeneğini açın ve profili, hedefin gerçek bir seviyede
+   durduğu bir sahnede ayarlayın: **Scene** (Sahne) panelinde düzeneği barındıran örneğe sağ tıklayın, **Editable
+   Children** (Düzenlenebilir Alt-ögeler) seçeneğini etkinleştirin ve örneğin düzeneğini seçin (kaydetmeden önce bu
+   seçeneği yeniden kapatın). Demo deposunda 3 m'den 100 m'ye kadar ileride bilinen boyutlarda nesneler bulunan bir
+   kadraj deneme sahnesi vardır (bkz. [Kamera](../../../docs/tr/systems/camera.md#kadraj-editörü)).
 
 Betik varsayılanları elle yörünge dönüşünü yapılandırır (üç takip anahtarı da kapalıdır). Demo kahramanının ayarlanmış
 takip parametreleri için `follow_time = 1.1 s`, `follow_pitch_angle = −22°`, `follow_pitch_time = 1.1 s`,
@@ -77,15 +90,16 @@ Duraklatma etkin Sağ tuş yörüngesini sonlandırır ve imleci serbest bırak�
 ## Denetimler ve kapsam
 
 Demo deposunda `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` çalıştırın (komut `docs/tr/testing.md`
-içindedir); yörüngeyi, `rotating_changed` sinyalini, takibi, yakınlaştırmayı, çarpışmayı, kapanmada öne çekmeyi,
-`get_fade()` sorgusunu, çalışma zamanı `fade_target` temizliğini, girdi sıralamasını ve bozmayan editör önizlemelerini
-kapsar.
+içindedir); yörüngeyi, `rotating_changed` sinyalini, takibi, yakınlaştırmayı, kadraj profillerini, çarpışmayı,
+kapanmada öne çekmeyi, `get_fade()` sorgusunu, çalışma zamanı `fade_target` temizliğini, girdi sıralamasını, bozmayan
+editör önizlemelerini ve kadraj editörünü kapsar.
 
 `OrbitCameraRig` bir `Node3D` hedefi ve ölçeklenmemiş üst düğümler gerektirir; `CameraArm` fizik çarpıştırıcılarını
 sorgular (çarpışma şekli olmayan görsel örgüler onu engellemez).
 
-Tam yakınlaştırma eğrisi, özellikler ve kapanma ayrıntıları için [Kamera](../../../docs/tr/systems/camera.md); kahramanı
-aktarmak için [Entegrasyon](../../../docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) ve
+Tam yakınlaştırma eğrisi, kadraj profilleri, özellikler ve kapanma ayrıntıları için
+[Kamera](../../../docs/tr/systems/camera.md); kahramanı aktarmak için
+[Entegrasyon](../../../docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) ve
 [Proje yapılandırması](../../../docs/tr/project-setup.md) sayfalarına bakın.
 
 ---

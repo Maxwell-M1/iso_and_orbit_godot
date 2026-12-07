@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
+<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
 # 在编辑器中编辑场景
 
 [← 文档目录](index.md)
@@ -22,6 +22,8 @@
 `Hero/CameraRig` 会在 3D 视口中实时预览启动时的相机视角：定位在 `target` 上方 `focus_height` 处，按 `start_yaw` 旋转，并根据 `start_zoom` 设定相机俯仰角（pitch）与距离，同时由 `CameraArm` 将 `Camera3D` 放置在该距离处。在 **Inspector**（检查器）中编辑这些属性即可立刻构图。
 
 由于游戏运行时每帧都会驱动相机支架的变换、`Camera3D` 的变换以及相机臂的 `length`（在支架下时），它们在编辑器中表现为只读预览：手动移动会自动弹回，支架下的 `CameraArm.length` 为只读，保存场景时会保留场景原有数值，使预览绝不会出现在差异中。未设置 `target` 的相机支架会保持你在编辑器中摆放的位置，并仅预览偏航角。
+
+若要调整鼠标滚轮压低和抬高相机的方式，请使用支架 **Inspector**（检查器）中 **Framing** 上方的取景编辑器：在你编辑取景配置的俯仰角与距离曲线时，它的 **Path from the top**（自上而下的路径）滑块会让这一预览沿相机的路径移动（见[取景编辑器](systems/camera.md#取景编辑器)）。为此，取景测试台 `gdscript/player/framing_stand/framing_stand.tscn` 沿相机视线摆放了已知尺寸的物体，而 3D 视口 **Perspective**（透视）菜单中的 **Cinematic Preview**（效果预览）会显示透过相机看到的画面。
 
 ## 来自设置窗口的设置
 

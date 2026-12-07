@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 1962ae3947e9 -->
+<!-- translation of README.md @ 91ef98e8d8eb -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -85,7 +85,10 @@ Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
 **Kamera**
 
 - Sağ tuşla yörünge dönüşü, fare tekerleğiyle yakınlaştırma. Mesafe ve dikey kamera açısı (pitch) birbirine bağlı bir
-  eğriyi izler; yaklaştıkça açı yumuşakça yataylaşır, böylece ilerideki zemin görünür kalır.
+  eğriyi izler; yaklaştıkça açı yumuşakça yataylaşır, böylece ilerideki zemin görünür kalır. Kadraj profilleri bu
+  eğrinin yerine kendi eğrilerinizi koyar; onları **Inspector** (Denetleyici) içindeki bir editörde biçimlendirirsiniz.
+  Bu editör, editördeki kamerayı yolu boyunca hareket ettirir ve ilerideki zeminin ne kadarının görünür kaldığını
+  gösterir.
 - Yatay açı, pitch ve yakınlaştırma için isteğe bağlı otomatik takip — her biri kare hızından bağımsız zamanlamalı ayrı
   bir yay üzerindedir; kameraya doğru koşulara ve keskin dönüşlere karşı korumalıdır.
 - Sol tuş basılıyken kamera döndüğünde gizli imleç aynı zemin noktasını izler (`keep_aim_on_camera_turn`), böylece

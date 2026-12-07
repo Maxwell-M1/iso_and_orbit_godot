@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 97dca2a21bf5 -->
+<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -43,6 +43,7 @@
 
 | 设置项 | 键名 | 默认值 | 作用目标 |
 |---|---|---|---|
+| **摄像机配置**：标准 / 更靠近英雄 / 远景视野 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
 | **右键可上下倾斜相机** | `camera/mouse_pitch` | 关 | `OrbitCameraRig.mouse_pitch` |
 | **相机随奔跑方向转动** | `camera/follow` | 关 | `OrbitCameraRig.follow_movement` |
 | **转动用时** 0…10 秒（0 时显示“立即”） | `camera/follow_time` | 1.1 秒 | `OrbitCameraRig.follow_time`（脚本默认值：1.5 秒） |
@@ -57,6 +58,8 @@
 | **相机转动时光标保持瞄准** | `camera/keep_aim` | 开 | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **相机遇到后方障碍物时停下** | `camera/keep_out_of_geometry` | 开 | `CameraArm.keep_out_of_geometry` |
 | **角色被遮挡时拉近** | `camera/pull_in_on_occlusion` | 关 | `CameraArm.pull_in_on_occlusion` |
+
+**摄像机配置**会以资源名称（没有资源名称时以文件名）列出 `gdscript/player/framing/` 中的每个[取景配置](systems/camera.md#取景配置)，因此添加到该文件夹的 `.tres` 文件会出现在列表中。该设置保存的是文件名；已保存的配置若已不存在，则回退为默认值。默认值为标准，或者英雄场景中赋给 `CameraRig.framing` 的、来自该文件夹的配置。
 
 ## 显示
 

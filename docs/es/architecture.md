@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -136,7 +136,7 @@ snake_case de su `class_name` (por ejemplo, `OrbitCameraRig` → `addons/iso_orb
 | | `MoverState` (`RefCounted`) | Instantánea mutable por tick del controlador de desplazamiento, incluida la ruta, para repeticiones y red |
 | | `PointClickMoveInput` (`Node`) | Clic izq., Clic der. y Clic der. + WASD → órdenes del controlador de desplazamiento; ocultación de cursor, seguimiento de mira, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker` (`Node3D`) | Anillo en el suelo (`click_marker.tscn`) compatible con alineación a la pendiente (`show_at(point, normal)`) |
-| | `NavigationPathView` (`MeshInstance3D`) | Renderiza la ruta de navegación restante del controlador de desplazamiento |
+| | `NavigationPathView` (`Node3D`) | Renderiza la ruta de navegación restante del controlador de desplazamiento |
 | | `PatrolController` (`Node`) | Dirige a un personaje por una ruta `Path3D` del nivel, informando `state_changed`, `get_blocker()`, `cycle_completed` y `blocked_long_enough` |
 | `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Gravedad, salto, esprint, escaleras, `move_and_slide()`, giro visual, señales/consultas de estado, consultas de superficie/normal/ángulo del suelo |
 | | `GroundSurface` (`RefCounted`) | Impacto de rayo en suelo transitable (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |

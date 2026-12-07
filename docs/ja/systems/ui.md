@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # UI
 
 [← ドキュメント目次](../index.md)
@@ -51,6 +51,7 @@
   - `SettingOptionButton`：各選択肢の**Inspector**（インスペクター）項目IDへ対応付けた整数列挙（項目の並べ替えが可能）。
   - `SettingSlider`：書式付き`value_label`（`value_format`）、任意の`zero_text`（「即時」など）、およびレイアウトサイズを変えるスライダー向けの`apply_on_release`を備えた数値範囲。範囲と刻みは自身の`Range`プロパティで決まる。
   - `SettingLanguageButton`：読み込み済み翻訳から構築されるUI言語セレクター。
+  - `SettingFramingButton`：`GameSettings.CAMERA_FRAMING_FOLDER`（`gdscript/player/framing/`）内の`OrbitCameraFraming`リソースから構築されるカメラプロファイルセレクター。
 - 親機能がオフのときは従属コントロールが自動で暗くなり無効化されます（`_update_dependent_rows()`、`_update_render_controls()`、`GameSettings.supports_render_setting()`）：**横移動**なしの後退減速、ジャンプなしのジャンプの高さ、ダッシュなしのダッシュ下位項目、疲労なしのスタミナ持続時間、スイッチなしのカメラ追従時間およびピッチ角・高さ目標、浮遊中の足音、無効時のグロー/霧/影/SSAO/ボリュームフォグの下位項目、FSR 2.2有効時のTAA、バイリニア時のFSRシャープネス、および現在のレンダラーで非対応の効果。
 - `DemoUiRoot`は開閉をまたいで選択中タブと各タブのスクロール位置を保持し（`get_view_state()` / `restore_view_state()`）、スクロール位置を飛ばさずに最初の表示行へフォーカスします。**グラフィックス**と**映像**ではリアルタイムの見た目変化が見やすいよう暗い背景幕を非表示にします。
 - 各ページは`ScrollContainer`内に収まっており（`TabContainer`の`custom_minimum_size.y = 440`）、項目の多いタブ（**カメラ**、**キャラクター**）も100%スケールで画面内でスクロールします。

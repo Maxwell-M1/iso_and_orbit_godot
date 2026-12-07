@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 97dca2a21bf5 -->
+<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -57,6 +57,7 @@
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
 |---|---|---|---|
+| **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
 | **ПКМ наклоняет камеру вверх-вниз** | `camera/mouse_pitch` | Выкл. | `OrbitCameraRig.mouse_pitch` |
 | **Поворачивать камеру за бегом** | `camera/follow` | Выкл. | `OrbitCameraRig.follow_movement` |
 | **Доворачивать за** 0…10 с («сразу» при 0) | `camera/follow_time` | 1,1 с | `OrbitCameraRig.follow_time` (в скрипте: 1,5 с) |
@@ -71,6 +72,11 @@
 | **Курсор держит цель, пока камера поворачивается** | `camera/keep_aim` | Вкл. | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **Камера упирается в препятствия за спиной** | `camera/keep_out_of_geometry` | Вкл. | `CameraArm.keep_out_of_geometry` |
 | **Приближаться, если персонажа закрыло** | `camera/pull_in_on_occlusion` | Выкл. | `CameraArm.pull_in_on_occlusion` |
+
+**Профиль камеры** перечисляет все [профили кадрирования](systems/camera.md#профили-кадрирования) из
+`gdscript/player/framing/` под их именем ресурса (а без него — под именем файла), поэтому добавленный туда файл `.tres`
+сразу появляется в списке. Настройка хранит имя файла; если сохранённый профиль пропал, берётся значение по умолчанию.
+По умолчанию это «Стандартный» или профиль из этой папки, назначенный `CameraRig.framing` в сцене героя.
 
 ## Экран
 

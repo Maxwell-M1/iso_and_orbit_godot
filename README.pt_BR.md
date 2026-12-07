@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 1962ae3947e9 -->
+<!-- translation of README.md @ 91ef98e8d8eb -->
 # Iso & Orbit - Template de câmera e controlador de personagem
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -85,7 +85,9 @@ Modos de entrada e combinações completos: [Controles](docs/pt_BR/controls.md).
 **Câmera**
 
 - Órbita com BDM e zoom com a roda do mouse. A distância e a inclinação vertical da câmera (pitch) seguem uma curva
-  vinculada que nivela suavemente de perto para manter o chão à frente visível.
+  vinculada que nivela suavemente de perto para manter o chão à frente visível. Perfis de enquadramento a substituem
+  por curvas próprias, moldadas em um editor no **Inspector** (Inspetor) que move a câmera do editor ao longo do seu
+  trajeto e mostra quanto do chão à frente continua à vista.
 - Acompanhamento automático opcional para rotação horizontal, pitch e zoom — cada um em uma mola independente com
   temporização independente da taxa de quadros e proteções contra corridas em direção à câmera e meias-voltas bruscas.
 - Enquanto a câmera gira com BEM segurado, o cursor oculto acompanha o mesmo ponto no chão (`keep_aim_on_camera_turn`)

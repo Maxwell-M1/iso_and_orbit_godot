@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
 # 轨道相机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -7,7 +7,7 @@
 
 > 本文是[英文原文](README.md)的翻译。两者不一致时，以英文版为准。
 
-适用于等距视角与俯视角游戏的轨道相机。跟随任意 `Node3D` 目标，使用右键 + 鼠标环绕旋转，并通过鼠标滚轮沿距离/相机俯仰角（pitch）联动曲线缩放。支持奔跑时各自独立的自动偏航跟随、俯仰角对齐与缩放对齐，并提供障碍物碰撞避让、可选遮挡拉近及近距目标淡出。
+适用于等距视角与俯视角游戏的轨道相机。跟随任意 `Node3D` 目标，使用右键 + 鼠标环绕旋转，并通过鼠标滚轮沿距离/相机俯仰角（pitch）联动曲线缩放，或沿在 **Inspector**（检查器）中调整的取景配置曲线缩放。支持奔跑时各自独立的自动偏航跟随、俯仰角对齐与缩放对齐，并提供障碍物碰撞避让、可选遮挡拉近及近距目标淡出。
 
 属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
 
@@ -15,6 +15,8 @@
 |---|---|---|
 | `orbit_camera_rig.gd` | `OrbitCameraRig`（`Node3D`） | 目标追踪、右键环绕（`rotating_changed`）、鼠标滚轮缩放及可选自动跟随 |
 | `camera_arm.gd` | `CameraArm`（`Node3D`） | 相机定位、几何体避让、可选遮挡拉近及近距淡出（`get_fade()`） |
+| `orbit_camera_framing.gd` | `OrbitCameraFraming`（`Resource`） | 取景配置：随缩放变化的俯仰角与距离曲线，供 `OrbitCameraRig.framing` 使用 |
+| `editor/`、`plugin.cfg` | — | 编辑器插件 **Iso & Orbit – Camera**（Iso & Orbit – 相机）：支架 **Inspector**（检查器）中的取景编辑器 |
 
 ## 配置步骤
 
@@ -33,6 +35,7 @@
    支架和相机臂会自动查找各自的首个直接 `CameraArm` / `Camera3D` 子节点（也可显式指定 `arm`/`camera`）。请将 `Camera3D` 的局部变换保持为单位变换，因为运行时由 `CameraArm` 控制它；在编辑器中，支架会预览启动取景（`start_zoom`、`start_yaw`）而不把预览变换写入保存的场景。在 **Inspector**（检查器）中启用 **Camera3D → Current**（演示项目取景采用 45° FOV 与 300 米远裁剪面）。
 4. 将实体世界几何体放在物理层 1（`CameraArm.collision_mask` 默认覆盖层 1 和层 3，即 `0b101`，其中层 3 用于屋顶等仅阻挡相机的物体）。将角色排除在该掩码之外，或给需要忽略的刚体/道具根节点添加 `camera_ignore` 分组。可选：指定 `CameraArm.fade_target` 以在近距离淡出模型根节点（运行时重新赋值 `fade_target` 会自动还原前一个目标的透明度；即使不设置 `fade_target`，`get_fade()` 也会返回当前淡出值）。
 5. 如果 `target` 在物理刻（physics tick）中移动，请打开 **Project → Project Settings → General → Physics → Common → Physics Interpolation**（项目 → 项目设置 → 常规 → 物理 → 通用 → 物理插值，先启用右上角的 **Advanced Settings**（高级设置））并将其开启。支架会在 `_process()` 中追踪 `target.get_global_transform_interpolated()`，并关闭自身的物理插值（由相机臂和相机继承）。
+6. 可选：在 **Project → Project Settings → Plugins**（项目 → 项目设置 → 插件）中启用 **Iso & Orbit – Camera**，即可在支架 **Inspector**（检查器）中的 **Framing** 上方使用取景编辑器。在那里指定一个新的 `OrbitCameraFraming`，然后调整它的俯仰角与距离曲线，同时用滑块让编辑器中的相机沿其路径移动。游戏中的取景配置不需要此插件也能生效。若要看到画面本身，请在 3D 视口的 **Perspective**（透视）菜单中开启 **Cinematic Preview**（效果预览），并在目标位于真实关卡中的场景里调整配置：在 **Scene**（场景）面板右键点击包含支架的实例，选择 **Editable Children**（子节点可编辑），然后选中其中的支架（保存前请再次关闭该选项）。演示仓库提供了一个取景测试台，在前方 3 米到 100 米处摆放了已知尺寸的物体（见[相机](../../../docs/zh_CN/systems/camera.md#取景编辑器)）。
 
 脚本默认值配置为纯手动环绕（三项跟随开关全关）。若要套用演示项目英雄的调优跟随参数，可设置 `follow_time = 1.1 s`、`follow_pitch_angle = −22°`、`follow_pitch_time = 1.1 s`、`follow_zoom_level = 0.55`、`follow_zoom_time = 1.5 s`、`follow_wait_after_rotate = true` 及 `height_follow_time = 0.15 s`，再按需开启 `follow_movement`、`follow_pitch` 和/或 `follow_zoom`。角度在 **Inspector**（检查器）中以度数显示，在 GDScript 中以弧度（`deg_to_rad()`）读写。
 
@@ -42,11 +45,11 @@
 
 ## 检查与适用范围
 
-在演示仓库中运行 `tests/run_checks.gd -- camera_checks camera_arm editor_authoring`（命令格式见 `docs/zh_CN/testing.md`），覆盖环绕、`rotating_changed`、跟随、缩放、碰撞、遮挡拉近、`get_fade()`、运行时 `fade_target` 清理、输入顺序以及无损编辑器预览。
+在演示仓库中运行 `tests/run_checks.gd -- camera_checks camera_arm editor_authoring`（命令格式见 `docs/zh_CN/testing.md`），覆盖环绕、`rotating_changed`、跟随、缩放、取景配置、碰撞、遮挡拉近、`get_fade()`、运行时 `fade_target` 清理、输入顺序、无损编辑器预览以及取景编辑器。
 
 `OrbitCameraRig` 需要一个 `Node3D` 目标和未缩放的祖先节点；`CameraArm` 检测的是物理碰撞体（不带碰撞形状的视觉网格不会阻挡相机）。
 
-完整的缩放曲线、属性与遮挡细节见[相机](../../../docs/zh_CN/systems/camera.md)；迁移英雄见[在你的项目中使用](../../../docs/zh_CN/integration.md#将演示中的英雄迁移到你的项目)与[项目配置](../../../docs/zh_CN/project-setup.md)。
+完整的缩放曲线、取景配置、属性与遮挡细节见[相机](../../../docs/zh_CN/systems/camera.md)；迁移英雄见[在你的项目中使用](../../../docs/zh_CN/integration.md#将演示中的英雄迁移到你的项目)与[项目配置](../../../docs/zh_CN/project-setup.md)。
 
 ---
 

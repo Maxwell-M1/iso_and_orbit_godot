@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
 # Cámara orbital
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -9,9 +9,10 @@
 > Si hay diferencias, la versión en inglés es la correcta.
 
 Una cámara orbital para juegos isométricos y cenitales. Sigue a cualquier objetivo `Node3D`, orbita con Clic der. +
-ratón y hace zoom con la rueda del ratón siguiendo una curva enlazada de distancia e inclinación vertical (pitch).
-Admite seguimiento automático independiente del giro horizontal, alineación de pitch y alineación de zoom al correr,
-además de colisión con obstáculos, acercamiento opcional por oclusión y desvanecimiento del objetivo a corta distancia.
+ratón y hace zoom con la rueda del ratón siguiendo una curva enlazada de distancia e inclinación vertical (pitch), o las
+curvas de un perfil de encuadre moldeado en el **Inspector** (Inspector). Admite seguimiento automático independiente
+del giro horizontal, alineación de pitch y alineación de zoom al correr, además de colisión con obstáculos,
+acercamiento opcional por oclusión y desvanecimiento del objetivo a corta distancia.
 
 Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independiente: no requiere ningún otro addon.
 
@@ -19,6 +20,8 @@ Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independ
 |---|---|---|
 | `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Seguimiento del objetivo, órbita con Clic der. (`rotating_changed`), zoom con la rueda del ratón y seguimiento automático opcional |
 | `camera_arm.gd` | `CameraArm` (`Node3D`) | Colocación de cámara, evasión de geometría, acercamiento opcional por oclusión y desvanecimiento cercano (`get_fade()`) |
+| `orbit_camera_framing.gd` | `OrbitCameraFraming` (`Resource`) | Perfil de encuadre: curvas de pitch y distancia a lo largo del zoom para `OrbitCameraRig.framing` |
+| `editor/`, `plugin.cfg` | — | Plugin del editor **Iso & Orbit – Camera** (Iso & Orbit – Cámara): el editor de encuadre en el **Inspector** (Inspector) del rig |
 
 ## Configuración
 
@@ -54,6 +57,16 @@ Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independ
    (activa primero **Advanced Settings** (Ajustes Avanzados) en la esquina superior derecha) y actívalo. El rig sigue
    `target.get_global_transform_interpolated()` en `_process()` y desactiva su propia interpolación de física (heredada
    por brazo y cámara).
+6. Opcionalmente, activa el plugin **Iso & Orbit – Camera** en **Project → Project Settings → Plugins** (Proyecto →
+   Configuración del Proyecto → Plugins) para tener el editor de encuadre encima de **Framing** en el **Inspector**
+   (Inspector) del rig. Asigna ahí un nuevo `OrbitCameraFraming` y remodela sus curvas de pitch y distancia mientras un
+   deslizador mueve la cámara del editor a lo largo de su trayectoria. Los perfiles funcionan en el juego sin el plugin.
+   Para ver la propia vista, activa **Cinematic Preview** (Vista Previa Cinemática) en el menú **Perspective**
+   (Perspectiva) del viewport 3D y ajusta el perfil en una escena donde el objetivo esté en un nivel real: haz clic
+   derecho en la instancia que contiene el rig en el panel **Scene** (Escena), elige **Editable Children** (Hijos
+   Editables) y selecciona su rig (desactívalo de nuevo antes de guardar). El repositorio de la demo tiene un banco de
+   pruebas de encuadre con objetos de tamaño conocido desde 3 m hasta 100 m por delante (consulta
+   [Cámara](../../../docs/es/systems/camera.md#el-editor-de-encuadre)).
 
 Los valores por defecto del script configuran órbita manual (los tres interruptores de seguimiento desactivados). Para
 los parámetros de seguimiento afinados del héroe de la demo, establece `follow_time = 1.1 s`,
@@ -77,13 +90,14 @@ cuando empieza o termina la órbita con ratón. Puedes omitir `CameraArm` y colo
 ## Pruebas y alcance
 
 En el repositorio de la demo, ejecuta `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` (comando en
-`docs/es/testing.md`), cubriendo órbita, `rotating_changed`, seguimiento, zoom, colisión, acercamiento por oclusión,
-`get_fade()`, limpieza de `fade_target` en ejecución, orden de entrada y vistas previas no destructivas en el editor.
+`docs/es/testing.md`), cubriendo órbita, `rotating_changed`, seguimiento, zoom, perfiles de encuadre, colisión,
+acercamiento por oclusión, `get_fade()`, limpieza de `fade_target` en ejecución, orden de entrada, vistas previas no
+destructivas en el editor y el editor de encuadre.
 
 `OrbitCameraRig` requiere un objetivo `Node3D` y ancestros sin escala; `CameraArm` consulta colisionadores físicos (las
 mallas visuales sin formas de colisión no lo bloquean).
 
-Para la curva completa de zoom, propiedades y detalles de oclusión, consulta
+Para la curva completa de zoom, perfiles de encuadre, propiedades y detalles de oclusión, consulta
 [Cámara](../../../docs/es/systems/camera.md); para transferir el héroe, consulta
 [Integración](../../../docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) y
 [Preparación del proyecto](../../../docs/es/project-setup.md).

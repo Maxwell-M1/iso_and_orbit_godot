@@ -70,9 +70,9 @@ and pitch follows the mouse wheel zoom curve. Enable `mouse_pitch` to adjust pit
 `invert_pitch` reverses that axis. Scrolling the mouse wheel up lowers and zooms in the camera; scrolling down raises
 and zooms it out. Trackpads or high-resolution wheels can step by a fraction of `zoom_step`.
 
-Zoom is normalized from `0` (nearest) to `1` (farthest), stepping by `zoom_step` (`0.1` by default). Arm length
-interpolates linearly between `near_distance` (5 m) and `far_distance` (20 m), while base pitch follows a two-segment
-curve that flattens rapidly up close:
+Zoom is normalized from `0` (nearest) to `1` (farthest), stepping by `zoom_step` (`0.1` by default). Without a
+[framing profile](#framing-profiles), arm length interpolates linearly between `near_distance` (5 m) and
+`far_distance` (20 m), while base pitch follows a two-segment curve that flattens rapidly up close:
 
 | Zoom | Distance | Base pitch |
 |---:|---:|---:|
@@ -86,6 +86,55 @@ Between zoom `0.2` and `0.5`, pitch flattens quickly as the camera lowers so you
 only distance changes. Mouse pitch and follow pitch add an offset to this curve, clamped to `[min_pitch, max_pitch]`
 (−80° to −8°). Disabling `mouse_pitch` clears its offset unless `follow_pitch` is actively holding a pitch target.
 `rotation_sharpness` and `zoom_sharpness` smooth manual mouse and mouse wheel input (`0` applies input immediately).
+
+### Framing profiles
+
+An `OrbitCameraFraming` resource holds two `Curve` resources over the zoom: `pitch_curve` (degrees; negative looks
+down, −90° looks straight down) and `distance_curve` (meters from the aim point to the camera). Assign it to the rig's
+`framing` property, and each curve replaces the rig's own settings for its part: `pitch_curve` replaces `near_pitch`,
+`far_pitch`, `flatten_start_zoom`, and `flatten_end_zoom`, and `distance_curve` replaces `near_distance` and
+`far_distance`. An empty curve leaves its part to those settings, and clearing `framing` (also while playing) brings
+the rig's own curve back. `min_pitch`, `max_pitch`, mouse pitch, and follow keep working on top of a profile.
+
+A curve's whole domain spans the zoom from `0` (lowest) to `1` (highest), whatever its **Min Domain** and
+**Max Domain** are. A new profile starts with the curves of the rig's script defaults, so it frames the camera exactly
+like a rig without a profile until you reshape it. A profile is a resource file: several rigs can share it, and a game
+can swap profiles while playing (the demo's **Camera profile** setting does, see [Settings](../settings.md#camera)).
+From code, `OrbitCameraFraming.make_pitch_curve(near_pitch, far_pitch, flatten_start_zoom, flatten_end_zoom)` (angles
+in degrees) and `make_distance_curve(near_distance, far_distance)` build curves that match given rig settings.
+
+### The framing editor
+
+The package's editor plugin, **Iso & Orbit – Camera**, adds a framing editor above **Framing** in the rig's
+**Inspector**. Enable it under **Project → Project Settings → Plugins** (the demo has it on); games need the plugin
+only for this editor, not for profiles. Its graphs run along the camera's path from the top (left, zoom `1`) down
+(right, zoom `0`), as scrolling the mouse wheel up moves the camera:
+
+- **Path from the top** moves the camera along that path in the editor's 3D viewport, so you see the real pitch and
+  view at every height. Nothing of this preview is saved, and the game still starts at `start_zoom`. The side view
+  right under the slider draws the camera, its frame down to the ground, and its whole path.
+- **Pitch** and **Distance to the aim point** show the profile's curves, with the rig's own settings
+  dashed for comparison. The pitch graph shades the pitch beyond `min_pitch` and `max_pitch` and marks the pitch at
+  which the horizon enters the top of the frame (half the camera's vertical field of view).
+- **Ground in view ahead** shows how far ahead of the target the top edge of the frame meets the ground
+  (shaded where it rises over the horizon).
+
+Drag a point to move it (end points move only up and down, others stay between their neighbors); LMB double-click an
+empty spot to add a point; RMB click a point to remove it (at least two stay). Each edit is one **Undo** step (Ctrl+Z)
+and is written to the profile's `.tres` file when you save the scene. Without a profile, the panel shows the rig's own
+settings: to make one, click the empty **Framing** field, choose **New OrbitCameraFraming**, and store it in a file
+with **Save As...** from the same field's menu.
+
+To see what the camera sees while you move the slider, turn on **Cinematic Preview** in the **Perspective** menu at
+the top left of the 3D viewport. Judge a profile next to objects of known size, in one of two places:
+
+- **The framing stand** `gdscript/player/framing_stand/framing_stand.tscn`: the hero on grass with a 1 m grid (a
+  thicker line every 10 m), the demo's characters, barrels, tents, a well, houses, and trees from 3 m to 100 m ahead,
+  and signs with the distance. Its `Hero` already has **Editable Children** on: select `Hero/CameraRig`. A profile
+  assigned there changes neither the hero scene nor the demo's default profile.
+- **A real level**: open `gdscript/main.tscn`, right-click `Hero` in the **Scene** dock, choose
+  **Editable Children**, and select `Hero/CameraRig`. Turn **Editable Children** off again before you save the scene,
+  so that `main.tscn` stays as it was.
 
 ## Follow mode
 
@@ -156,6 +205,7 @@ and reset motion history.
 | **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | **Input Map** actions; missing actions log one error at startup |
 | **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0.25°/px, `false`, `false`, `0.1` | RMB orbit sensitivity, vertical mouse pitch toggle, pitch inversion, mouse wheel step |
 | **Framing** | `focus_height` | 1.2 m | Aim point height above `target` origin |
+| **Framing** | `framing` | — | Optional `OrbitCameraFraming` profile; its curves replace the pitch and distance settings below |
 | **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | Arm lengths at zoom `0` and `1` |
 | **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | Base pitches at zoom `0` and `1` |
 | **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Zoom interval where pitch flattens rapidly |
@@ -180,6 +230,11 @@ Signals and methods on `OrbitCameraRig`:
   text when the guard is on and `sharp_turn_speed` is not below that speed (the target's turns would no longer count as
   sharp); otherwise an empty string.
   `PlayableHero` reports it as a setup warning.
+- `get_zoom_pitch(zoom)` and `get_zoom_distance(zoom)`: the base pitch (radians) and the distance (meters) that the
+  mouse wheel gives at a zoom from `0` to `1`, from `framing` or the rig's settings, before mouse pitch, follow, and
+  the pitch limits.
+- `set_editor_preview_zoom(zoom)`: in the editor only, shows the rig at that zoom instead of `start_zoom` (a negative
+  value returns to `start_zoom`); the framing editor's **Path from the top** slider uses it.
 - Queries: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
 
 The rig requires a `CameraArm` or `Camera3D` child (or explicit `arm`/`camera` reference) and asserts in debug builds
@@ -240,8 +295,9 @@ occlusion is currently pulling the arm inward; `get_fade()` returns the current 
 `fade_transparency`).
 
 Automated coverage lives in `tests/camera_checks.gd` and `tests/camera_arm_checks.gd`, exercising follow timing,
-toward-camera and sharp-turn guards, post-orbit wait, `rotating_changed`, pitch/zoom alignment, vertical stair
-smoothing, obstacle avoidance, pull-in, ignored groups, `get_fade()`, and runtime `fade_target` switching.
+toward-camera and sharp-turn guards, post-orbit wait, `rotating_changed`, pitch/zoom alignment, framing profiles,
+vertical stair smoothing, obstacle avoidance, pull-in, ignored groups, `get_fade()`, and runtime `fade_target`
+switching. `tests/editor_authoring_checks.gd` covers the framing editor.
 
 ---
 

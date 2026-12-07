@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 1962ae3947e9 -->
+<!-- translation of README.md @ 91ef98e8d8eb -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -61,7 +61,7 @@
 
 **相机**
 
-- 右键环绕旋转，鼠标滚轮缩放。距离与相机俯仰角（pitch）遵循联动曲线，拉近时平滑放平俯仰角，确保前方地面始终可见。
+- 右键环绕旋转，鼠标滚轮缩放。距离与相机俯仰角（pitch）遵循联动曲线，拉近时平滑放平俯仰角，确保前方地面始终可见。取景配置可用你自己的曲线替换这条曲线：这些曲线在 **Inspector**（检查器）中的一个编辑器里调整，它会让编辑器中的相机沿相机路径移动，并显示前方仍有多远的地面留在视野中。
 - 可选的偏航角、俯仰角和缩放自动跟随——每项均由独立弹簧驱动，耗时与帧率无关，并针对朝相机奔跑和急转弯做了防护。
 - 按住左键奔跑期间相机旋转时，隐藏光标会锁定在同一个地面点上（`keep_aim_on_camera_turn`），使英雄保持直线路线而不会绕圈。
 - `CameraArm`：遇到相机后方的墙壁、山体和屋顶时自动停下，可选择在角色被遮挡时拉近，并在近距离时淡化角色（`get_fade()`）。`OrbitCameraRig` 会报告鼠标环绕旋转的开始和结束（`rotating_changed`）。

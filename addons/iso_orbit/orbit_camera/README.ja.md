@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
 # オービットカメラ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -7,7 +7,7 @@
 
 > これは[英語の原文](README.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-アイソメトリックやトップダウンゲーム向けのオービットカメラです。任意の`Node3D`ターゲットを追従し、右ボタン＋マウスでオービット回転し、距離とカメラのピッチ角（pitch）が連動した曲線に沿ってマウスホイールでズームします。走行中の独立した自動ヨー追従、ピッチ角の調整、ズームの調整に加え、障害物衝突、任意の遮蔽時引き寄せ、近距離でのターゲットフェードをサポートします。
+アイソメトリックやトップダウンゲーム向けのオービットカメラです。任意の`Node3D`ターゲットを追従し、右ボタン＋マウスでオービット回転し、距離とカメラのピッチ角（pitch）が連動した曲線に沿って、または**Inspector**（インスペクター）で形を整えたフレーミングプロファイルのカーブに沿って、マウスホイールでズームします。走行中の独立した自動ヨー追従、ピッチ角の調整、ズームの調整に加え、障害物衝突、任意の遮蔽時引き寄せ、近距離でのターゲットフェードをサポートします。
 
 Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。単体で動作し、他のアドオンは不要です。
 
@@ -15,6 +15,8 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 |---|---|---|
 | `orbit_camera_rig.gd` | `OrbitCameraRig`（`Node3D`） | ターゲット追従、右ボタンオービット（`rotating_changed`）、マウスホイールズーム、任意の自動追従 |
 | `camera_arm.gd` | `CameraArm`（`Node3D`） | カメラ配置、ジオメトリ回避、任意の遮蔽時引き寄せ、近距離フェード（`get_fade()`） |
+| `orbit_camera_framing.gd` | `OrbitCameraFraming`（`Resource`） | フレーミングプロファイル：`OrbitCameraRig.framing`用の、ズームに対するピッチ角と距離のカーブ |
+| `editor/`、`plugin.cfg` | — | エディタープラグイン**Iso & Orbit – Camera**：リグの**Inspector**（インスペクター）にあるフレーミングエディター |
 
 ## セットアップ
 
@@ -33,6 +35,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
    リグとアームは最初の直接の子`CameraArm`および`Camera3D`を自動検出します（または`arm` / `camera`を明示的に指定します）。`CameraArm`が実行時に制御するため`Camera3D`のローカルトランスフォームは初期状態のままにしておきます。エディター上ではリグが起動時の画角（`start_zoom`、`start_yaw`）をプレビューしますが、プレビュー用トランスフォームは保存シーンへ書き込まれません。**Inspector → Camera3D → Current**（インスペクター → Camera3D → Current）を有効にしてください（デモの画角はFOV 45°、遠方クリップ面300 mです）。
 4. 固体のワールドジオメトリを物理レイヤー1に配置します（`CameraArm.collision_mask`のデフォルトはレイヤー1と3の`0b101`で、レイヤー3は屋根などのカメラ専用ブロッカー用）。キャラクターはこのマスクから外すか、無視したいボディや小道具のルートへ`camera_ignore`グループを付けます。近距離でモデルルートをフェードしたい場合は任意で`CameraArm.fade_target`を指定します（実行時に`fade_target`を差し替えると前のターゲットの透明度が自動で元に戻り、`fade_target`未設定でも`get_fade()`が現在のフェード値を返します）。
 5. `target`が物理ティックで動く場合は、**Project → Project Settings → General → Physics → Common → Physics Interpolation**（プロジェクト → プロジェクト設定 → 一般 → 物理 → 一般 → 物理補間。まず右上の**Advanced Settings**（高度な設定）を有効化）を開いてオンにします。リグは`_process()`で`target.get_global_transform_interpolated()`を追従し、自身の物理補間を無効にします（アームとカメラへ継承されます）。
+6. 必要に応じて**Project → Project Settings → Plugins**（プロジェクト → プロジェクト設定 → プラグイン）で**Iso & Orbit – Camera**を有効にすると、リグの**Inspector**（インスペクター）で**Framing**の上にフレーミングエディターが表示されます。そこで新しい`OrbitCameraFraming`を割り当て、スライダーでエディターのカメラを経路に沿って動かしながら、そのピッチ角と距離のカーブを調整します。プロファイルはプラグインなしでもゲーム内で機能します。視点そのものを確認するには、3Dビューポートの**Perspective**（透視投影）メニューで**Cinematic Preview**（シネマティックプレビュー）をオンにし、ターゲットが実際のレベル内に立っているシーンでプロファイルを調整してください。**Scene**（シーン）ドックでリグを含むインスタンスを右クリックし、**Editable Children**（編集可能な子）を選んで、そのリグを選択します（保存前に再びオフにしてください）。デモリポジトリには、3 mから100 m先まで既知のサイズの物体を並べたフレーミング検証シーンがあります（[カメラ](../../../docs/ja/systems/camera.md#フレーミングエディター)を参照）。
 
 スクリプトのデフォルトは手動オービット構成（3つの追従スイッチはすべてオフ）です。デモヒーロー向けに調整された追従パラメーターを使うには、`follow_time = 1.1 s`、`follow_pitch_angle = −22°`、`follow_pitch_time = 1.1 s`、`follow_zoom_level = 0.55`、`follow_zoom_time = 1.5 s`、`follow_wait_after_rotate = true`、`height_follow_time = 0.15 s`を設定し、必要に応じて`follow_movement`、`follow_pitch`、`follow_zoom`を有効にしてください。角度は**Inspector**（インスペクター）では度表示、GDScriptではラジアン（`deg_to_rad()`）です。
 
@@ -42,11 +45,11 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 
 ## テストと範囲
 
-デモリポジトリでは`tests/run_checks.gd -- camera_checks camera_arm editor_authoring`を実行します（コマンドは`docs/ja/testing.md`を参照）。オービット、`rotating_changed`、追従、ズーム、衝突、遮蔽引き寄せ、`get_fade()`、実行時の`fade_target`クリーンアップ、入力順、および非破壊のエディタープレビューを網羅しています。
+デモリポジトリでは`tests/run_checks.gd -- camera_checks camera_arm editor_authoring`を実行します（コマンドは`docs/ja/testing.md`を参照）。オービット、`rotating_changed`、追従、ズーム、フレーミングプロファイル、衝突、遮蔽引き寄せ、`get_fade()`、実行時の`fade_target`クリーンアップ、入力順、非破壊のエディタープレビュー、およびフレーミングエディターを網羅しています。
 
 `OrbitCameraRig`には`Node3D`ターゲットとスケール未変更の祖先ノードが必要です。`CameraArm`は物理コライダーを検査するため、衝突形状のない表示メッシュでは遮られません。
 
-ズーム曲線の詳細、全プロパティ、遮蔽の仕組みは[カメラ](../../../docs/ja/systems/camera.md)、ヒーローの移植は[組み込み](../../../docs/ja/integration.md#デモのヒーローを自分のプロジェクトへ移植する)と[プロジェクトのセットアップ](../../../docs/ja/project-setup.md)を参照してください。
+ズーム曲線の詳細、フレーミングプロファイル、全プロパティ、遮蔽の仕組みは[カメラ](../../../docs/ja/systems/camera.md)、ヒーローの移植は[組み込み](../../../docs/ja/integration.md#デモのヒーローを自分のプロジェクトへ移植する)と[プロジェクトのセットアップ](../../../docs/ja/project-setup.md)を参照してください。
 
 ---
 

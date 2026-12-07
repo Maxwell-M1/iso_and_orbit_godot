@@ -21,7 +21,7 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Tick-mutable mover snapshot, path included; binary serialization with or without the path |
 | `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | LMB, RMB, and RMB + WASD → mover commands; emits `hold_started`, `hold_ended` (every `hold_started` gets its `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; exposes `is_holding()`, `get_hold_steer()` (what steers a hold: the cursor, the camera or looking around) and `cancel()` |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Ground destination ring (`show_at(point, normal = Vector3.UP)` supports slope alignment) |
-| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Optional debug line visualizing the remaining navigation path |
+| `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Optional debug line visualizing the remaining navigation path |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Walks a character along a level `Path3D` with `waypoint_wait`, `cycle_wait`, forward blocker detection (`state_changed`, `get_blocker()`, `blocked_long_enough`) |
 
 Standalone—requires no other addon. For a ready-made body with gravity, jumping, stairs, sprinting, and ledge

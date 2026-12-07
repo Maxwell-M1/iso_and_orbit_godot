@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
+<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
 # Editando cenas no editor
 
 > Esta é uma tradução do [original em inglês](../en/editor_authoring.md).
@@ -44,6 +44,14 @@ suporte) a cada quadro, eles se comportam como pré-visualizações somente leit
 à posição calculada, `CameraArm.length` é somente leitura sob um suporte, e salvar preserva os valores originais da cena
 para que pré-visualizações nunca entrem nos diffs. Um suporte sem `target` mantém a posição definida no editor e
 pré-visualiza apenas a rotação horizontal.
+
+Para definir como a roda do mouse abaixa e eleva a câmera, use o editor de enquadramento acima de **Framing** no
+**Inspector** (Inspetor) do suporte: seu controle deslizante **Path from the top** (Trajeto a partir do topo) move esta
+pré-visualização ao longo do trajeto da câmera enquanto você edita as curvas de pitch e distância de um perfil de
+enquadramento (veja [O editor de enquadramento](systems/camera.md#o-editor-de-enquadramento)). O cenário de
+enquadramento `gdscript/player/framing_stand/framing_stand.tscn` posiciona objetos de tamanho conhecido ao longo da
+visão da câmera para isso, e **Cinematic Preview** (Visualização Cinemática) no menu **Perspective** (Perspectiva) da
+viewport 3D mostra a visão pela câmera.
 
 ## Configurações vindas da janela de configurações
 

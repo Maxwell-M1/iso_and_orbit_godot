@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 0959cacf3850 -->
+<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
 # 从 1.3.0 迁移到 2.0.0
 
 [← 文档目录](index.md)
@@ -99,6 +99,8 @@ hero.mover.stop()
 ## 4. 检查场景连接与复制的演示文件
 
 在 `gdscript/player/playable_hero.tscn` 中，`PlayableHero._ready()` 现在改为在代码中连接三个标记信号：`PlayerInput.destination_picked`（查询 `character.get_ground_surface()` 使 `ClickMarker.show_at(point, normal)` 贴合斜坡）、`NavigationMover.arrived` 和 `NavigationMover.destination_cancelled`（防止保存场景时丢失移动控制器连接）。如果你的自定义英雄脚本已经连接了这些处理函数，请确保每个信号只保留一条连接。`PlayerInput.hold_started → ClickMarker.fade_out` 和 `PlayerInput.run_requested → CameraRig.end_follow_wait` 仍保留在场景中。
+
+`NavigationPathView` 现在继承 `Node3D` 而非 `MeshInstance3D`，并通过一个内部子节点绘制路径线，因此 **Inspector**（检查器）中只显示它自己的设置：**Mover** 和 **Color**。用 1.3.0 保存的路径视图仍是 `MeshInstance3D` 节点，并会显示两条警告：缺少网格，以及要求改用 `Node3D` 类型。请在 **Scene**（场景）面板右键点击该节点，选择 **Change Type...**（更改类型...），然后选择 `Node3D`；脚本、**Mover**、**Color** 以及对该节点的引用都会保留。演示中的 `playable_hero.tscn` 已完成转换。
 
 演示的旅行提示已通用化为 `ActionPrompt`：
 

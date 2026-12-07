@@ -175,9 +175,9 @@ o herói transferido em um nível de teste mínimo primeiro; só então substitu
 
 3. **Monte um nível de teste sob `NavigationRegion3D`.** Crie uma nova cena 3D (raiz `Node3D` chamada `Game`), adicione
    um filho `NavigationRegion3D` e coloque estes filhos sob `NavigationRegion3D`:
-   - `Ground`: um `StaticBody3D` com camada de colisão 1 (**CollisionObject3D → Collision → Layer** no **Inspector** /
-     Inspetor), uma `CollisionShape3D` usando `BoxShape3D` de 20 × 1 × 20 m e uma `MeshInstance3D` com `BoxMesh`
-     equivalente, posicionado em `(0, -0.5, 0)` para que o topo caminhável fique em Y = 0.
+   - `Ground`: um `StaticBody3D` com camada de colisão 1 (**Inspector → CollisionObject3D → Collision → Layer**), uma
+     `CollisionShape3D` usando `BoxShape3D` de 20 × 1 × 20 m e uma `MeshInstance3D` com `BoxMesh` equivalente,
+     posicionado em `(0, -0.5, 0)` para que o topo caminhável fique em Y = 0.
    - `Obstacle`: um `StaticBody3D` na camada de colisão 1 com `BoxShape3D` e `BoxMesh` de 2 × 2 × 2 m, posicionado em
      `(0, 1, -4)` para bloquear o caminho reto de `(0, 0, 4)` até `(0, 0, -8)`.
    - Degrau de teste opcional: um `StaticBody3D` na camada 1 com uma caixa de 3 × 0,2 × 3 m em `(5, 0.1, 0)`.

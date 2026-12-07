@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 1962ae3947e9 -->
+<!-- translation of README.md @ 91ef98e8d8eb -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -86,7 +86,9 @@ Todos los modos de entrada y combinaciones: [Controles](docs/es/controls.md).
 **Cámara**
 
 - Orbita con Clic der. y hace zoom con la rueda del ratón. La distancia y la inclinación vertical (pitch) siguen una
-  curva enlazada que se nivela suavemente de cerca para mantener visible el suelo por delante.
+  curva enlazada que se nivela suavemente de cerca para mantener visible el suelo por delante. Los perfiles de encuadre
+  la sustituyen por curvas propias, moldeadas en un editor del **Inspector** (Inspector) que mueve la cámara del editor
+  a lo largo de su trayectoria y muestra cuánto suelo por delante queda a la vista.
 - Seguimiento automático opcional para guiñada (yaw), pitch y zoom, cada uno con su propio resorte independiente con
   temporización independiente de los FPS y protecciones contra carreras hacia la cámara y giros bruscos.
 - Mientras la cámara gira durante una pulsación mantenida con Clic izq., el cursor oculto sigue el mismo punto del suelo

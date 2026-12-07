@@ -50,6 +50,7 @@ on the **Character** tab.
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
+| **Camera profile**: Standard / Closer to the hero / Far view | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
 | **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
 | **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
 | **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |
@@ -64,6 +65,11 @@ on the **Character** tab.
 | **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | On | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | On | `CameraArm.keep_out_of_geometry` |
 | **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | Off | `CameraArm.pull_in_on_occlusion` |
+
+**Camera profile** lists every [framing profile](systems/camera.md#framing-profiles) in `gdscript/player/framing/`
+under its resource name (or its file name without one), so a `.tres` file added there shows up in the list. The setting
+stores the file name; a saved profile that is gone falls back to the default. The default is Standard, or the profile
+from that folder assigned to `CameraRig.framing` in the hero scene.
 
 ## Display
 

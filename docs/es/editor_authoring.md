@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
+<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
 # Edición de escenas en el editor
 
 [← Índice de documentación](index.md)
@@ -44,6 +44,14 @@ soporte) en cada fotograma, se comportan como vistas previas de solo lectura en 
 vuelven atrás, `CameraArm.length` es de solo lectura bajo un soporte y al guardar se conservan los valores originales de
 la escena para que las vistas previas nunca aparezcan en los diffs. Un soporte sin `target` conserva su posición editada
 y previsualiza únicamente la guiñada (yaw).
+
+Para ajustar cómo la rueda del ratón baja y sube la cámara, usa el editor de encuadre situado encima de **Framing** en
+el **Inspector** (Inspector) del soporte: su deslizador **Path from the top** (trayectoria desde arriba) mueve esta
+vista previa a lo largo de la trayectoria de la cámara mientras editas las curvas de pitch y distancia de un perfil de
+encuadre (consulta [El editor de encuadre](systems/camera.md#el-editor-de-encuadre)). Para ello, el banco de pruebas de
+encuadre `gdscript/player/framing_stand/framing_stand.tscn` coloca objetos de tamaño conocido a lo largo de la vista de
+la cámara, y **Cinematic Preview** (Vista Previa Cinemática) en el menú **Perspective** (Perspectiva) del viewport 3D
+muestra la vista a través de la cámara.
 
 ## Ajustes de la ventana de configuración
 

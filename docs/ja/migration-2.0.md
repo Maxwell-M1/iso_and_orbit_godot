@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 0959cacf3850 -->
+<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
 # 1.3.0から2.0.0への移行
 
 [← ドキュメント目次](index.md)
@@ -99,6 +99,8 @@ hero.mover.stop()
 ## 4. シーン接続とコピー済みデモファイルを確認する
 
 `gdscript/player/playable_hero.tscn`では、`PlayableHero._ready()`がマーカー用の3つのシグナルをコードで接続するようになりました：`PlayerInput.destination_picked`（`ClickMarker.show_at(point, normal)`が斜面に合うよう`character.get_ground_surface()`を取得）、`NavigationMover.arrived`、`NavigationMover.destination_cancelled`（シーン保存時に移動コントローラーの接続が落ちないようにするため）。カスタムのヒーロースクリプトですでに同じハンドラーを接続している場合は、1シグナル1接続だけを残してください。`PlayerInput.hold_started → ClickMarker.fade_out`と`PlayerInput.run_requested → CameraRig.end_follow_wait`はシーン内に残っています。
+
+`NavigationPathView`は`MeshInstance3D`ではなく`Node3D`を継承するようになり、線を内部の子ノードで描画するため、**Inspector**（インスペクター）には自身の設定である**Mover**と**Color**だけが表示されます。1.3.0で保存された経路線ノードは`MeshInstance3D`ノードのままで、メッシュがないことと`Node3D`型が必要であることを示す2つの警告が表示されます。**Scene**（シーン）ドックでそのノードを右クリックし、**Change Type...**（型を変更...）を選んで`Node3D`を指定してください。スクリプト、**Mover**、**Color**、およびノードへの参照は保持されます。デモの`playable_hero.tscn`はすでに変換済みです。
 
 デモの移動プロンプトは`ActionPrompt`へ汎用化されました：
 

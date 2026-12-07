@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
 # クリック移動
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -21,7 +21,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 | `mover_state.gd` | `MoverState`（`RefCounted`） | 経路を含む、ティックごとに変化する移動コントローラーのスナップショット。経路の有無を選べるバイナリシリアライズに対応 |
 | `point_click_move_input.gd` | `PointClickMoveInput`（`Node`） | 左ボタン、右ボタン、右ボタン＋WASD → 移動コントローラーへのコマンド。`hold_started`、`hold_ended`（すべての`hold_started`に対応する`hold_ended`が届く）、`hold_steer_changed`、`destination_picked`、`run_requested`を発火し、`is_holding()`、`get_hold_steer()`（長押しを何が導いているか：カーソル、カメラ、または見回し）、`cancel()`を公開 |
 | `click_marker.gd`、`click_marker.tscn` | `ClickMarker`（`Node3D`） | 地面の目的地リング（`show_at(point, normal = Vector3.UP)`で斜面への整列に対応） |
-| `navigation_path_view.gd` | `NavigationPathView`（`MeshInstance3D`） | 残りのナビゲーション経路を可視化する任意のデバッグ線 |
+| `navigation_path_view.gd` | `NavigationPathView`（`Node3D`） | 残りのナビゲーション経路を可視化する任意のデバッグ線 |
 | `patrol_controller.gd` | `PatrolController`（`Node`） | `waypoint_wait`、`cycle_wait`、前方妨害者検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）付きでレベルの`Path3D`に沿ってキャラクターを歩かせる |
 
 単体で動作し、他のアドオンは不要です。重力、ジャンプ、階段、ダッシュ、段差保護を備えた完成済みボディが必要な場合は、`addons/iso_orbit/ground_character/`と`addons/iso_orbit/adapter_click_to_move_to_ground_character/`（`NavigationMoverDrive`）を追加してください。

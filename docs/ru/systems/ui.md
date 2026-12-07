@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
 # Интерфейс
 
 [← Оглавление документации](../index.md)
@@ -92,6 +92,8 @@
     нуля `zero_text` (например, «сразу») и флагом `apply_on_release` для ползунков, меняющих масштаб раскладки. Пределы
     и шаг ползунка задают его свойства `Range`.
   - `SettingLanguageButton`: выбор языка интерфейса из загруженных переводов.
+  - `SettingFramingButton`: выбор профиля камеры из ресурсов `OrbitCameraFraming` в папке
+    `GameSettings.CAMERA_FRAMING_FOLDER` (`gdscript/player/framing/`).
 - Зависимые элементы автоматически приглушаются и отключаются, когда выключена родительская функция
   (`_update_dependent_rows()`, `_update_render_controls()` и `GameSettings.supports_render_setting()`): замедление назад
   без режима **Боком**, высота прыжка без прыжка, поднастройки ускоренного бега (спринта) без него, длительность сил без

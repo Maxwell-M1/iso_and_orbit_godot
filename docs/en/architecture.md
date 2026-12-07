@@ -126,7 +126,7 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | | `MoverState` (`RefCounted`) | Tick-mutable mover snapshot including path for replays and networking |
 | | `PointClickMoveInput` (`Node`) | LMB, RMB, and RMB + WASD → mover commands; cursor hiding, aim tracking, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
 | | `ClickMarker` (`Node3D`) | Ground ring (`click_marker.tscn`) supporting slope alignment (`show_at(point, normal)`) |
-| | `NavigationPathView` (`MeshInstance3D`) | Renders the mover's remaining navigation path |
+| | `NavigationPathView` (`Node3D`) | Renders the mover's remaining navigation path |
 | | `PatrolController` (`Node`) | Drives a character along a level `Path3D`, reporting `state_changed`, `get_blocker()`, `cycle_completed`, and `blocked_long_enough` |
 | `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Gravity, jump, sprint, stairs, `move_and_slide()`, visual turning, state signals/queries, ground surface/normal/angle queries |
 | | `GroundSurface` (`RefCounted`) | Standable ground ray hit (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |

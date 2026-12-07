@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
+<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -108,7 +108,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `MoverState`（`RefCounted`） | リプレイとネットワーク向けの経路を含むティック可変スナップショット |
 | | `PointClickMoveInput`（`Node`） | 左ボタン、右ボタン、右ボタン + WASD → 移動コントローラーのコマンド。カーソル非表示、狙い追跡、`hold_started`／`hold_ended`／`is_holding()`、`get_hold_steer()`／`hold_steer_changed` |
 | | `ClickMarker`（`Node3D`） | 傾斜合わせ（`show_at(point, normal)`）対応の地面リング（`click_marker.tscn`） |
-| | `NavigationPathView`（`MeshInstance3D`） | 移動コントローラーの残りナビゲーション経路を描画 |
+| | `NavigationPathView`（`Node3D`） | 移動コントローラーの残りナビゲーション経路を描画 |
 | | `PatrolController`（`Node`） | レベル上の`Path3D`に沿ってキャラクターを駆動し、`state_changed`、`get_blocker()`、`cycle_completed`、`blocked_long_enough`を通知 |
 | `ground_character` | `GroundCharacter`（`CharacterBody3D`） | 重力、ジャンプ、ダッシュ、階段、`move_and_slide()`、見た目の旋回、状態シグナル／クエリ、地面の表面・法線・傾斜クエリ |
 | | `GroundSurface`（`RefCounted`） | 歩行可能な地面ヒット情報（`position`、`height`、`normal`、`collider`、`get_slope_angle()`） |

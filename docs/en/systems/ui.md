@@ -84,6 +84,8 @@ the optional network module is absent; full table in [Settings](../settings.md))
   - `SettingSlider`: numeric range with formatted `value_label` (`value_format`), optional `zero_text` (such as
     "instant"), and `apply_on_release` for layout-resizing sliders. Its limits and step are its `Range` properties.
   - `SettingLanguageButton`: interface locale selector populated from loaded translations.
+  - `SettingFramingButton`: camera profile selector populated from the `OrbitCameraFraming` resources in
+    `GameSettings.CAMERA_FRAMING_FOLDER` (`gdscript/player/framing/`).
 - Dependent controls dim and disable automatically when their parent feature is off (`_update_dependent_rows()`,
   `_update_render_controls()`, and `GameSettings.supports_render_setting()`): backward slowdown without **Sidestep**,
   jump height without jump, sprint sub-options without sprint, stamina duration without fatigue, camera follow times

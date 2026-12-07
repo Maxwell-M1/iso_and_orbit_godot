@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
+<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
 # Câmera
 
 [← Índice da documentação](../index.md)
@@ -79,9 +79,10 @@ movimento vertical do mouse; `invert_pitch` inverte esse eixo. Rolar a roda do m
 câmera; rolar para baixo eleva e afasta a câmera. Trackpads ou rodas de alta resolução podem avançar por uma fração de
 `zoom_step`.
 
-O zoom é normalizado de `0` (mais perto) a `1` (mais longe), avançando em passos de `zoom_step` (`0.1` por padrão). O
-comprimento do braço interpola linearmente entre `near_distance` (5 m) e `far_distance` (20 m), enquanto o pitch base
-segue uma curva de dois segmentos que achata rapidamente de perto:
+O zoom é normalizado de `0` (mais perto) a `1` (mais longe), avançando em passos de `zoom_step` (`0.1` por padrão). Sem
+um [perfil de enquadramento](#perfis-de-enquadramento), o comprimento do braço interpola linearmente entre
+`near_distance` (5 m) e `far_distance` (20 m), enquanto o pitch base segue uma curva de dois segmentos que achata
+rapidamente de perto:
 
 | Zoom | Distância | Pitch base |
 |---:|---:|---:|
@@ -96,6 +97,62 @@ abaixo de `0.2`, apenas a distância muda. O pitch pelo mouse e o acompanhamento
 essa curva, limitado a `[min_pitch, max_pitch]` (de −80° a −8°). Desativar `mouse_pitch` zera esse deslocamento, a menos
 que `follow_pitch` esteja mantendo ativamente um alvo de pitch. `rotation_sharpness` e `zoom_sharpness` suavizam a
 entrada manual do mouse e da roda do mouse (`0` aplica a entrada imediatamente).
+
+### Perfis de enquadramento
+
+Um recurso `OrbitCameraFraming` contém dois recursos `Curve` ao longo do zoom: `pitch_curve` (graus; valores negativos
+olham para baixo, −90° olha diretamente para baixo) e `distance_curve` (metros do ponto de mira até a câmera).
+Atribua-o à propriedade `framing` do rig, e cada curva substitui as configurações próprias do rig na sua parte:
+`pitch_curve` substitui `near_pitch`, `far_pitch`, `flatten_start_zoom` e `flatten_end_zoom`, e `distance_curve`
+substitui `near_distance` e `far_distance`. Uma curva vazia deixa a sua parte com essas configurações, e limpar
+`framing` (também durante o jogo) traz de volta a curva própria do rig. `min_pitch`, `max_pitch`, o pitch pelo mouse e
+o acompanhamento continuam funcionando sobre um perfil.
+
+Todo o domínio de uma curva abrange o zoom de `0` (mais baixo) a `1` (mais alto), sejam quais forem seus
+**Min Domain** e **Max Domain**. Um novo perfil começa com as curvas dos padrões do script do rig, portanto enquadra a
+câmera exatamente como um rig sem perfil até que você o remodele. Um perfil é um arquivo de recurso: vários rigs podem
+compartilhá-lo, e um jogo pode trocar de perfil durante a partida (a configuração **Perfil da câmera** da demo faz
+isso, veja [Configurações](../settings.md#câmera)). Por código,
+`OrbitCameraFraming.make_pitch_curve(near_pitch, far_pitch, flatten_start_zoom, flatten_end_zoom)` (ângulos em graus) e
+`make_distance_curve(near_distance, far_distance)` constroem curvas que correspondem às configurações dadas do rig.
+
+### O editor de enquadramento
+
+O plugin de editor do pacote, **Iso & Orbit – Camera** (Iso & Orbit – Câmera), adiciona um editor de enquadramento
+acima de **Framing** no **Inspector** (Inspetor) do rig. Ative-o em **Project → Project Settings → Plugins** (Projeto →
+Configurações do Projeto → Plugins) (a demo o mantém ativado); os jogos precisam do plugin apenas para esse editor, não
+para os perfis. Seus gráficos percorrem o trajeto da câmera de cima (à esquerda, zoom `1`) para baixo (à direita, zoom
+`0`), no mesmo sentido em que rolar a roda do mouse para cima move a câmera:
+
+- **Path from the top** (Trajeto a partir do topo) move a câmera ao longo desse trajeto na viewport 3D do editor, para
+  que você veja o pitch e a visão reais em cada altura. Nada dessa prévia é salvo, e o jogo continua começando em
+  `start_zoom`. A vista lateral logo abaixo do controle deslizante desenha a câmera, seu quadro até o chão e todo o seu
+  trajeto.
+- **Pitch** (Inclinação) e **Distance to the aim point** (Distância ao ponto de mira) mostram as curvas do perfil, com
+  as configurações próprias do rig tracejadas para comparação. O gráfico de pitch sombreia o pitch além de `min_pitch`
+  e `max_pitch` e marca o pitch em que o horizonte entra no topo do quadro (metade do campo de visão vertical da
+  câmera).
+- **Ground in view ahead** (Chão visível à frente) mostra a que distância à frente do alvo a borda superior do quadro
+  encontra o chão (sombreado onde ela sobe acima do horizonte).
+
+Arraste um ponto para movê-lo (os pontos das extremidades só se movem para cima e para baixo, os demais ficam entre
+seus vizinhos); dê um clique duplo com BEM em um espaço vazio para adicionar um ponto; clique com BDM em um ponto para
+removê-lo (pelo menos dois permanecem). Cada edição é um passo de **Undo** (Desfazer, Ctrl+Z) e é gravada no arquivo
+`.tres` do perfil quando você salva a cena. Sem perfil, o painel mostra as configurações próprias do rig: para criar
+um, clique no campo vazio **Framing**, escolha **New OrbitCameraFraming** e guarde-o em um arquivo com **Save As...**
+(Salvar Como...) no menu do mesmo campo.
+
+Para ver o que a câmera vê enquanto move o controle deslizante, ative **Cinematic Preview** (Visualização Cinemática)
+no menu **Perspective** (Perspectiva), no canto superior esquerdo da viewport 3D. Avalie um perfil ao lado de objetos
+de tamanho conhecido, em um de dois lugares:
+
+- **O cenário de enquadramento** `gdscript/player/framing_stand/framing_stand.tscn`: o herói sobre grama com uma grade
+  de 1 m (uma linha mais grossa a cada 10 m), os personagens da demo, barris, tendas, um poço, casas e árvores de 3 m a
+  100 m à frente, e placas com a distância. Seu `Hero` já tem **Editable Children** (Filhos Editáveis) ativado:
+  selecione `Hero/CameraRig`. Um perfil atribuído ali não altera nem a cena do herói nem o perfil padrão da demo.
+- **Um nível real**: abra `gdscript/main.tscn`, clique com BDM em `Hero` no painel **Scene** (Cena), escolha
+  **Editable Children** (Filhos Editáveis) e selecione `Hero/CameraRig`. Desative **Editable Children** (Filhos
+  Editáveis) novamente antes de salvar a cena, para que `main.tscn` permaneça como estava.
 
 ## Modo de acompanhamento
 
@@ -171,6 +228,7 @@ volta a avançar. Após uma mudança manual de posição ou um teletransporte cu
 | **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | Ações de **Input Map** (Mapa de Entrada); ações ausentes registram um erro na inicialização |
 | **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0,25°/px, `false`, `false`, `0.1` | Sensibilidade de órbita com BDM, alternância de pitch vertical pelo mouse, inversão de pitch, passo da roda do mouse |
 | **Framing** | `focus_height` | 1,2 m | Altura do ponto de mira acima da origem de `target` |
+| **Framing** | `framing` | — | Perfil `OrbitCameraFraming` opcional; suas curvas substituem as configurações de pitch e distância abaixo |
 | **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | Comprimentos do braço no zoom `0` e `1` |
 | **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | Pitches base no zoom `0` e `1` |
 | **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Intervalo de zoom em que o pitch achata rapidamente |
@@ -196,6 +254,11 @@ Sinais e métodos em `OrbitCameraRig`:
   um texto de aviso quando a proteção está ativa e `sharp_turn_speed` não está abaixo dessa velocidade (os giros do alvo
   deixariam de contar como bruscos); caso contrário, uma string vazia. `PlayableHero` o informa como aviso de
   configuração.
+- `get_zoom_pitch(zoom)` e `get_zoom_distance(zoom)`: o pitch base (radianos) e a distância (metros) que a roda do
+  mouse dá em um zoom de `0` a `1`, a partir de `framing` ou das configurações do rig, antes do pitch pelo mouse, do
+  acompanhamento e dos limites de pitch.
+- `set_editor_preview_zoom(zoom)`: apenas no editor, mostra o rig nesse zoom em vez de `start_zoom` (um valor negativo
+  volta a `start_zoom`); o controle deslizante **Path from the top** do editor de enquadramento o usa.
 - Consultas: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
 
 O rig requer um filho `CameraArm` ou `Camera3D` (ou referência explícita em `arm`/`camera`) e dispara asserção em builds
@@ -260,8 +323,9 @@ oclusão do alvo está puxando o braço no momento; `get_fade()` retorna a trans
 
 A cobertura automatizada fica em `tests/camera_checks.gd` e `tests/camera_arm_checks.gd`, exercitando tempos de
 acompanhamento, proteções de corrida em direção à câmera e curva fechada, espera pós-órbita, `rotating_changed`,
-alinhamento de pitch/zoom, suavização vertical em escadas, desvio de obstáculos, aproximação por oclusão, grupos
-ignorados, `get_fade()` e troca de `fade_target` em tempo de execução.
+alinhamento de pitch/zoom, perfis de enquadramento, suavização vertical em escadas, desvio de obstáculos, aproximação
+por oclusão, grupos ignorados, `get_fade()` e troca de `fade_target` em tempo de execução.
+`tests/editor_authoring_checks.gd` cobre o editor de enquadramento.
 
 ---
 

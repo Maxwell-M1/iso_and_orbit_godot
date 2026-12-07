@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
 # Tıklayarak Hareket
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -24,7 +24,7 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Adımla değişen hareket yönlendiricisi anlık görüntüsü (yol dâhil); yollu veya yolsuz ikili serileştirme |
 | `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | Sol tuş, Sağ tuş ve Sağ tuş + WASD → hareket yönlendiricisi komutları; `hold_started`, `hold_ended` (her `hold_started` kendi `hold_ended` sinyalini alır), `hold_steer_changed`, `destination_picked`, `run_requested` yayar; `is_holding()`, `get_hold_steer()` (basılı tutmayı neyin yönlendirdiği: imleç, kamera veya etrafa bakma) ve `cancel()` sunar |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Zemin hedef halkası (`show_at(point, normal = Vector3.UP)` eğim hizalamasını destekler) |
-| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Kalan navigasyon yolunu görselleştiren isteğe bağlı hata ayıklama çizgisi |
+| `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Kalan navigasyon yolunu görselleştiren isteğe bağlı hata ayıklama çizgisi |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Bir karakteri seviyedeki `Path3D` boyunca `waypoint_wait`, `cycle_wait` ve ileri engel algılamasıyla (`state_changed`, `get_blocker()`, `blocked_long_enough`) yürütür |
 
 Bağımsızdır — başka eklenti gerektirmez. Yerçekimi, zıplama, merdivenler, hızlı koşu ve kenar koruması içeren hazır bir

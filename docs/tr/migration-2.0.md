@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 0959cacf3850 -->
+<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
 # 1.3.0 sürümünden 2.0.0 sürümüne geçiş
 
 [← Belge dizini](index.md)
@@ -133,6 +133,13 @@ ve temel hızı `get_run_speed()` ile bildirir.
 kayıtları boyunca hareket yönlendiricisi bağlantılarını güvende tutar). Özel kahraman betiğiniz bu işleyicileri zaten
 bağlıyorsa her sinyal için yalnızca tek bir bağlantı bırakın. `PlayerInput.hold_started → ClickMarker.fade_out` ve
 `PlayerInput.run_requested → CameraRig.end_follow_wait` bağlantıları sahnede kalır.
+
+`NavigationPathView` artık `MeshInstance3D` yerine `Node3D` sınıfından türer ve çizgisini bir iç alt düğümle çizer;
+böylece **Inspector** (Denetleyici) yalnızca kendi ayarlarını, **Mover** ve **Color** özelliklerini gösterir. 1.3.0 ile
+kaydedilmiş bir yol görünümü hâlâ bir `MeshInstance3D` düğümüdür ve iki uyarı gösterir: örgü (mesh) eksiktir ve
+`Node3D` türü istenmektedir. **Scene** (Sahne) panelinde düğüme sağ tıklayın, **Change Type...** (Türü Değiştir...)
+komutunu seçin ve `Node3D` türünü belirleyin; betik, **Mover**, **Color** ve düğüme yapılan başvurular korunur. Demonun
+`playable_hero.tscn` sahnesi zaten dönüştürülmüştür.
 
 Demonun yolculuk istemi `ActionPrompt` olarak genelleştirildi:
 
