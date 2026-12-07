@@ -40,6 +40,12 @@ const SUITES := [
 ## Suites of optional packages: loaded when their files are present, after the ordinary suites.
 const OPTIONAL_SUITES := [
 	"res://tests/net_transport_checks.gd",
+	"res://tests/net_session_checks.gd",
+	"res://tests/net_enet_checks.gd",
+	"res://tests/net_world_checks.gd",
+	"res://tests/net_world_random_checks.gd",
+	"res://tests/net_stream_checks.gd",
+	"res://tests/net_stream_random_checks.gd",
 ]
 const PackageChecks := preload("res://tests/package_checks.gd")
 const CheckSuite := preload("res://tests/check_suite.gd")
