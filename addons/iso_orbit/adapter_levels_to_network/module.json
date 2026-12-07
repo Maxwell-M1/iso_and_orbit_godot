@@ -1,0 +1,8 @@
+{
+  "id": "adapter_levels_to_network",
+  "kind": "adapter",
+  "version": "2.0.0",
+  "description": "Plays the levels of a game over the network: on the server each level of a set is a space of the world, loaded once for all who need it, and objects travel between them; a player's game follows the level of its player.",
+  "godot": "4.7",
+  "dependencies": ["levels", "network"]
+}
