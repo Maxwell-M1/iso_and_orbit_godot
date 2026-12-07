@@ -1,69 +1,83 @@
-<!-- translation of docs/en/index.md @ fa07b3336a5f -->
+<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
 # Belgeler
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · **Türkçe** · [简体中文](../zh_CN/index.md)
 
 > Bu, [İngilizce orijinalin](../en/index.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Godot 4.7 için izometrik ve yukarıdan bakışlı RPG'lere yönelik, tıklayarak hareket eden bir karakter kontrolcüsü ve
-bir yörünge kamerası; iki demo seviyesiyle birlikte. Genel bakış için [README](../../README.tr.md) ile başlayın.
+Godot 4.7 için izometrik ve yukarıdan bakışlı RPG'lere yönelik tıklayarak hareket eden karakter kontrolcüsü ve yörünge
+kamerası çatısı; iki seviyeli tek oyunculu ve ağ demosuyla birlikte gelir. Genel bakış için
+[README](../../README.tr.md) ile başlayın.
 
-Orijinal belgeler İngilizcedir. Çeviriler onu izler ve geride kalabilir; aralarında fark olduğunda İngilizce sayfa
-doğrudur.
+İngilizce belgeler önce güncellenir ve geriden gelebilecek çeviriler için başvuru kaynağı işlevi görür.
 
 ## İlk çalışan kurulum
 
-1. Varsayılan kontrolleri denemek için [demoyu çalıştırın](getting-started.md).
-2. [Kahramanı](integration.md#demonun-kahramanını-projenize-aktarma) kendi projenizde küçük bir seviyeye aktarın.
-   Karakteri değiştirmeden önce dosya listesi, Input Map ve navigasyon adımlarını izleyin.
-3. [Yapılandırma seçin](configurations.md): elle döndürülen kamera, yol izleyen fare hareketi veya kamera takibiyle
+1. Varsayılan kontrolleri ve demo seviyelerini denemek için [demoyu çalıştırın](getting-started.md).
+2. [Demonun kahramanını](integration.md#demonun-kahramanını-projenize-aktarma) projenizde en küçük bir test seviyesine
+   aktarın. Karakteri özelleştirmeden önce dosya kopyalama, **Input Map** (Girdi Haritası) ve navigasyon örgüsü
+   adımlarını tamamlayın.
+3. [Bir yapılandırma seçin](configurations.md): elle yörünge döndürme, yol kılavuzlu fare hareketi veya kamera takibiyle
    keşif.
-4. Özellikleri [hareket](systems/locomotion.md), [girdi](systems/input.md) ve [kamera](systems/camera.md)
-   başvurularıyla ayarlayın. [Karakterler](systems/characters.md) model değişimini ve animasyon eklemeyi açıklar.
+4. Tekil özellikleri ince ayarlamak için [Hareket](systems/locomotion.md), [Girdi](systems/input.md) ve
+   [Kamera](systems/camera.md) başvurularını; modeli değiştirmek veya görsel efekt bağlamak için
+   [Karakterler](systems/characters.md) sayfasını kullanın.
 
 ## Belge menüsü
 
-Bir sayfa seçin. Eklenti kurulum kılavuzları sistem başvurularından sonra gelir.
+Aşağıdan bir konu seçin. Bağımsız eklenti kurulum kılavuzları sistem başvurularının ardından gelir.
 
 ### Başlangıç
 
-- [Başlarken](getting-started.md): gereksinimler, projeyi açma, demoda neler olduğu.
-- [Kontroller](controls.md): tüm girdiler, tıklama ile basılı tutma farkı, sağ tuşla kullanılan tuşlar, kamera.
-- [Ayarlar](settings.md): ayarlar penceresindeki her seçenek, anahtarı, varsayılan değeri ve neyi değiştirdiği.
-- [Kahraman yapılandırmaları](configurations.md): değerlerin kaynağı, kesin düğüm yolları, üç uyumlu düzen ve
-  sonucun nasıl denetleneceği.
-- [Editörde sahne düzenleme](editor_authoring.md): bağlantılar ve uyarılar, kameranın başlangıç görüntüsü, katı dekor
-  nesneleri ve boyutları, devriye rotaları, editörün kendi denetimleri.
+- [Başlarken](getting-started.md): gereksinimler, demoyu açma ve çalıştırma (tek oyunculu ve ağ) ile test paketini
+  çalıştırma.
+- [Kontroller](controls.md): tam fare ve klavye başvurusu, Sol tuşla tıklama ve basılı tutma farkı, Sağ tuş + WASD
+  modları, kamera kontrolleri ve eylem istemleri.
+- [Ayarlar](settings.md): oyun içi **Ayarlar (F10)** penceresindeki her seçenek, kayıt anahtarı, varsayılan değeri ve
+  kontrol ettiği düğüm özelliği.
+- [Yapılandırmalar](configurations.md): betik varsayılanları, sahne geçersiz kılmaları ve kayıtlı ayarların nasıl
+  etkileştiği, tam düğüm yolları ve üç hazır kurulum.
+- [Editörde sahne düzenleme](editor_authoring.md): düğüm başvuruları, yapılandırma uyarıları, editör kamera önizlemesi,
+  yeniden boyutlandırılabilir katı dekor nesneleri, devriye rotaları ve editör içi denetimler.
 
 ### Kod
 
-- [Mimari](architecture.md): ana sahne, verinin bir fizik tikinde nasıl aktığı, bileşenler ve neden bu şekilde
-  ayrıldıkları.
-- [Kendi projenizde kullanma](integration.md): eklentiler ve her birinin ihtiyaçları, tek başına kamera, tıklayarak
-  hareket, kendi gövdeniz, NPC'ler.
-- [Proje yapılandırması](project-setup.md): bileşenlerin beklediği fizik katmanları, girdi eylemleri, gruplar ve
-  proje ayarları.
+- [1.3.0 sürümünden 2.0.0 sürümüne geçiş](migration-2.0.md): `NavigationMoverDrive` ekleme, kopyalanan sahneleri ve kodu
+  güncelleme ve yeni 2.0.0 API'lerini benimseme.
+- [Mimari](architecture.md): sahne hiyerarşisi, bir fizik adımı (physics tick) boyunca veri akışı, paket sınırları ve
+  tasarım gerekçeleri.
+- [Kendi projenizde kullanma](integration.md): eklenti bağımlılık tablosu, tek başına kamera, hazır gövde, tam kahraman
+  aktarımı, özel gövdeler ve NPC'ler.
+- [Proje kurulumu](project-setup.md): bileşenlerin beklediği fizik katmanları, **Input Map** (Girdi Haritası) eylemleri,
+  düğüm grupları, otomatik yüklemeler ve **Project Settings** (Proje Ayarları).
 
 ### Sistemler
 
-- [Hareket](systems/locomotion.md): `LocomotionSettings`, `GroundMotion`, `NavigationMover`, devriyeler
-  (`PatrolController`), `GroundCharacter`, karakterin animasyonlar ve arayüz için bildirdikleri, `CharacterMonitor`,
-  basamaklar ve eğimler, depar ve dayanıklılık, zıplama, düşüş (`FallSettings`) ve kenar koruması.
-- [Kamera](systems/camera.md): `OrbitCameraRig` (yörünge, yakınlaştırma eğrisi, takip) ve `CameraArm` (engeller,
-  yaklaşma, saydamlaşma).
-- [Girdi](systems/input.md): `PointClickMoveInput` (tıklama, basılı tutma, tuşlar, imleç) ve `CharacterActionInput`.
-- [Karakterler](systems/characters.md): modeller ve ekipman, kahraman görünümleri, el sallanması, siluet.
-- [Ses](systems/audio.md): karakter sesleri ve nasıl sentezlendikleri.
-- [Arayüz](systems/ui.md): pencereler, ayarlar sistemi ve penceresi, HUD, tema, çeviriler.
-- [Dünya ve navigasyon](systems/world-and-navigation.md): seviye, yerler, yüzeyler ve pişirilmiş dokular, dağ,
-  navigasyon örgüsü ve onu yeniden pişirme.
-- [Seviyeler](systems/levels.md): oyun kabuğu, seviye sunucusu, yükleme ekranı, portallar, doğuş noktaları,
-  oynanabilir kahraman ve ada.
+- [Hareket](systems/locomotion.md): `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `PatrolController`,
+  `CharacterDrive`, `GroundCharacter`, durum sinyalleri ve sorguları (zemin yüzeyleri ve `CharacterMonitor` dahil),
+  merdivenler, eğimler, zıplama, `FallSettings`, dayanıklılık, `LedgeGuard` ile yeniden oynatmalar/ağ kopyaları
+  (network replicas).
+- [Kamera](systems/camera.md): `OrbitCameraRig` (Sağ tuşla yörünge dönüşü, fare tekerleği yakınlaştırma eğrisi, otomatik
+  takip) ve `CameraArm` (çarpışma, görüş engeli yaklaşması, yakın mesafe saydamlaşması).
+- [Girdi](systems/input.md): `PointClickMoveInput` (Sol tuşla tıklama/basılı tutma, Sağ tuşla etrafa bakma,
+  Sağ tuş + WASD, imleç yönetimi) ve `CharacterActionInput`.
+- [Karakterler](systems/characters.md): bağımsız modeller ve ekipman, on kahraman görünümü (`CharacterAppearance`),
+  `HandSway`, `CharacterHover` ve `OccludedSilhouette`.
+- [Ses](systems/audio.md): `CharacterSounds` ve sentezlenmiş ses varlıkları.
+- [Arayüz](systems/ui.md): `UiRoot` pencere yığını, ayarlar penceresi, HUD bileşenleri, tema çeşitlemeleri ve çeviriler.
+- [Dünya ve navigasyon](systems/world-and-navigation.md): demo seviyeleri, yerler ve NPC'ler, yüzey materyalleri ve
+  fırınlanmış dokular, dağ ve navigasyon örgüsünü fırınlama.
+- [Seviyeler](systems/levels.md): oyun kabuğu, `LevelHost`, `LoadingScreen`, `LevelPortal`, `SpawnPoint`, `PlayableHero`
+  ve Issız Ada.
 
 ### Eklenti kurulum kılavuzları
 
-- [Tıklayarak hareket](../../addons/iso_orbit/click_to_move/README.tr.md)
+- [Tıklayarak hareket bileşenleri](../../addons/iso_orbit/click_to_move/README.tr.md)
 - [Yerde hareket eden karakter](../../addons/iso_orbit/ground_character/README.tr.md)
+- [Tıklayarak hareket → yer karakteri](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.tr.md)
+- [Ağ oyunu](../../addons/iso_orbit/network/README.tr.md)
+- [Yerde hareket eden karakter → ağ](../../addons/iso_orbit/adapter_ground_character_to_network/README.tr.md)
+- [Seviyeler → ağ](../../addons/iso_orbit/adapter_levels_to_network/README.tr.md)
 - [Yörünge kamerası](../../addons/iso_orbit/orbit_camera/README.tr.md)
 - [Engellerin arkasında siluet](../../addons/iso_orbit/occluded_silhouette/README.tr.md)
 - [İlgi noktaları](../../addons/iso_orbit/points_of_interest/README.tr.md)
@@ -72,11 +86,11 @@ Bir sayfa seçin. Eklenti kurulum kılavuzları sistem başvurularından sonra g
 
 ### Bakım
 
-- [Testler](testing.md): testleri çalıştırma, her test paketinin neyi kapsadığı, denetim yazma.
-- [Bilinen sorunlar](known-issues.md): sınırlamalar ve motor tuhaflıkları, bunlarla ilgili ne yapılacağı.
-- [Sözlük](glossary.md): kodda ve belgelerde kullanılan terimler.
-- [Yol haritası](roadmap.md): planlanan çalışmalar.
+- [Testler](testing.md): penceresiz test paketini çalıştırma, paketlere göre kapsam ve yeni denetimler yazma.
+- [Bilinen sorunlar](known-issues.md): mevcut sınırlamalar, motor tuhaflıkları ve geçici çözümler.
+- [Sözlük](glossary.md): kod ve belgeler boyunca kullanılan kanonik terimler.
+- [Yol haritası](roadmap.md): planlanan gelecek çalışmalar.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

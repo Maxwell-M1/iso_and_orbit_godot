@@ -1,41 +1,41 @@
-<!-- translation of docs/en/systems/audio.md @ b72cbc1a1884 -->
+<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
 # オーディオ
 
 [← ドキュメント目次](../index.md)
 
 > これは[英語の原文](../../en/systems/audio.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-`GroundCharacter`は、自身に起きたことをシグナルで通知します。サウンドが使うのは`stepped(sprinting)`、`jumped`、`landed(impact_speed)`、`sprint_changed(sprinting)`です（シグナルの一覧：[ロコモーション](locomotion.md#キャラクターが報告すること)）。サウンド、足元の土ぼこり、アニメーションはこれらに接続し、キャラクター自身はそれらについて何も知りません。デモではサウンドを接続しています。歩数を数えないとき（`steps_enabled`がオフ、またはヒーローが浮遊中）は、`footsteps_enabled`に関係なく足音が出ません。浮遊中のヒーローはジャンプからゆっくり降りて2 m/sで接地します。これは`landing_min_speed`未満なので`landed`は出ず、着地音もありません。
+`GroundCharacter`は離散的な移動イベントごとにシグナルを発火します（`stepped(sprinting)`、`jumped`、`landed(impact_speed)`、`sprint_changed(sprinting)`。[キャラクターが報告すること](locomotion.md#キャラクターが報告すること)を参照）。オーディオ、VFX、アニメーションはこれらのシグナルに接続し、`GroundCharacter`自体はそれらから疎結合のまま保たれます。歩数が無効化または抑制されている場合（`steps_enabled`が`false`、または`CharacterHover`で浮遊中）、`footsteps_enabled`の設定に関わらず足音は鳴りません。浮遊中のヒーローが2 m/秒で降下して着地する場合は`landing_min_speed`（2.5 m/秒）を下回るため、`landed`ではなく`touched_floor`のみが発火し、着地音は鳴りません。
 
 ## CharacterSounds
 
-`CharacterSounds`（`Hero/Character/Sounds`）は、キャラクターの子である`Node3D`です。その子は`AudioStreamPlayer3D`ノードなので、音はキャラクターの位置から聞こえ、NPCでも同じように機能します。このノードがなくても、キャラクターは音が出ないだけで、まったく同じように動作します。
+`CharacterSounds`（`Hero/Character/Sounds`）は`GroundCharacter`の子ノード（`Node3D`）で、配下に`AudioStreamPlayer3D`ノードを持つため、キャラクターの位置から立体音響として再生され、NPCやネットワークレプリカでも同じように動作します。`CharacterSounds`を削除してもキャラクターの物理挙動やゲームプレイは変わらず、無音になるだけです。
 
-| サウンド | 再生ノード | 再生される内容 |
+| サウンド | 子ノード | 挙動 |
 |---|---|---|
-| 足音 | `Footsteps` | 4種類のバリエーションを持つ`AudioStreamRandomizer`。ピッチ（±8%）と音量がランダムで、同時に最大3つ。ダッシュ中は少し高く（`sprint_step_pitch` 1.08）、大きく（+2 dB）なる。ステップは距離に従うので、間隔は自然に速くなる |
-| ジャンプ | `Jump` | 足で蹴る音と服がこすれる音 |
-| 着地 | `Land` | 重いドスンという音。落下が速いほど大きい：`land_full_speed`（10 m/s）から最大音量になり、`min_land_volume`（30%）より小さくはならない |
-| ダッシュ開始 | `SprintStart` | ダッシュの開始時の蹴る音と、高まっていく風の音 |
-| ダッシュ中 | `SprintLoop` | 速い呼吸と風の音の2秒のループ。`sprint_loop_fade`（0.25秒）でフェードイン・フェードアウトする |
+| 足音 | `Footsteps` | `AudioStreamRandomizer`が4種類のバリエーションをピッチ・音量±8%のランダム化付きで再生（同時発音最大3ボイス）。ダッシュ中はピッチ（`sprint_step_pitch = 1.08`）と音量（`+2 dB`）を上げ、歩数が距離基準なのでテンポも自然に速くなる |
+| ジャンプ | `Jump` | 地面の蹴り出しと衣擦れの音 |
+| 着地 | `Land` | 落下速度に応じた衝撃音。`land_full_speed`（10 m/秒）で最大音量になり、下限は`min_land_volume`（`0.3` / 30%） |
+| ダッシュ開始 | `SprintStart` | ダッシュ開始時の蹴り出しと風切り音 |
+| ダッシュ中 | `SprintLoop` | 2秒の速い呼吸と風切りのループ音。`sprint_loop_fade`（0.25秒）でフェードイン・フェードアウトする |
 
 | プロパティ | デフォルト | 意味 |
 |---|---|---|
-| `character` | 親 | どのキャラクターのシグナルで再生するか |
-| `footsteps`、`jump`、`land`、`sprint_start`、`sprint_loop` | — | 再生ノード |
-| `footsteps_enabled`、`jump_enabled`、`sprint_enabled` | オン（デモでは`sprint_enabled`がオフ） | サウンドのグループ。ジャンプのグループはジャンプと着地、ダッシュのグループは開始とループを含む |
-| `sprint_step_pitch`、`sprint_step_volume_db` | 1.08、+2 dB | ダッシュ中の足音 |
-| `land_full_speed`、`min_land_volume` | 10 m/s、0.3 | 着地音の音量カーブ |
-| `sprint_loop_fade` | 0.25秒 | ダッシュのループ音のフェード |
+| `character` | 親ノード | 再生トリガーとなるシグナルを発する`GroundCharacter` |
+| `footsteps`、`jump`、`land`、`sprint_start`、`sprint_loop` | — | 子ノード`AudioStreamPlayer3D`への参照 |
+| `footsteps_enabled`、`jump_enabled`、`sprint_enabled` | `true`（`player.tscn`では`sprint_enabled = false`） | カテゴリ別のサウンド切り替え（`jump_enabled`はジャンプと着地、`sprint_enabled`は開始とループを制御） |
+| `sprint_step_pitch`、`sprint_step_volume_db` | `1.08`、`+2 dB` | ダッシュ中の足音のピッチ倍率と音量オフセット |
+| `land_full_speed`、`min_land_volume` | 10 m/秒、`0.3` | 着地音が最大音量に達する落下速度と、最小音量の割合 |
+| `sprint_loop_fade` | 0.25秒 | `SprintLoop`のフェードイン・フェードアウト時間 |
 
-音量は`gdscript/player/player.tscn`の各再生ノードで設定されています。実行中のゲームでは、リモートツリー（Remote）から調整できます。例外は`Land`で、その音量は着地のたびに落下速度から設定されます（`land_full_speed`、`min_land_volume`）。グループは設定 → サウンドで切り替えます。デモでは設定と`player.tscn`の両方でダッシュ音がデフォルトでオフです。設定システムなしでも、ダッシュ固有の音は出ません。そこにある全体の音量は`Master`バスの音量です。パーセントは振幅の割合で（50%で6 dB小さくなる）、0でバスがミュートされます。
+基本音量は`gdscript/player/player.tscn`内の各`AudioStreamPlayer3D`ノードに設定されており、エディターの**Scene → Remote**（シーン → リモート）から実行中にライブ調整できます。唯一の例外は`Land`で、着地ごとに`impact_speed`、`land_full_speed`、`min_land_volume`から音量が算出されます。デモではサウンドグループとマスター音量が**設定（F10）→ サウンド**にまとめられており、`sprint_enabled`は`player.tscn`でも保存デフォルト値でも`false`です。マスター音量は`Master`オーディオバスを線形振幅パーセンテージで制御します（50%＝−6 dB、0%でバスをミュート）。
 
 ## サウンドそのもの
 
-`shared/audio/character/`のファイルはスクリプトで合成しました。ドスンという音はピッチが下がっていくサイン波、ザクッという音や風の音はバンドパスフィルターを通したノイズです。ダッシュのループ音はWAV内に`smpl`チャンクを持っており、インポート時のデフォルトのループモード「WAVから検出」（Detect From WAV）により、インポート設定に手を加えなくてもループします。ループのつなぎ目は終わりから始まりへクロスフェードしているので、プチッというノイズは出ません。
+`shared/audio/character/`にある`.wav`アセットは手続き的に合成されたものです（下降ピッチのサイン波による衝撃音、バンドパスフィルターをかけたノイズによる足音と風切り音）。`SprintLoop`にはクロスフェード済みの継ぎ目とともに`smpl`ループチャンクが埋め込まれているため、Godotデフォルトの**Detect From WAV**インポートのループモードでクリックノイズなく再生されます。
 
-実際に録音したサウンドに置き換えることもできます。同じ名前のファイルをこのフォルダーに置いてください。
+録音済みオーディオに差し替えるには、同じファイル名の`.wav`または`.ogg`ファイルを`shared/audio/character/`へ配置してください（または`player.tscn`内の各`AudioStreamPlayer3D`ノードのストリームを差し替えます）。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*

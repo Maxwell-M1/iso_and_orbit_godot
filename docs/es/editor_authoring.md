@@ -1,132 +1,144 @@
-<!-- translation of docs/en/editor_authoring.md @ a4a7c741507e -->
+<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
 # Edición de escenas en el editor
 
 [← Índice de documentación](index.md)
 
-> Esta es una traducción del [original en inglés](../en/editor_authoring.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/editor_authoring.md). Si hay diferencias, la versión en inglés
+> es la correcta.
 
-Las escenas de la demo están pensadas para editarse en el editor. Los nodos se enlazan en el Inspector; los
-componentes comprueban su configuración y muestran una advertencia en el panel Escena mientras falta algo o algo está
-mal; y lo que el juego prepara al inicio (la vista de la cámara, el modelo de un personaje y el nombre sobre su
-cabeza, el título del letrero de un portal, el tamaño de un objeto) también se ve en el editor. Estas vistas previas
-nunca se guardan: una escena guardada contiene lo que tú estableciste, así que su diff solo muestra tus cambios.
+Las escenas del proyecto están pensadas para editarse directamente en el editor de Godot. Los componentes se enlazan con
+nodos hermanos mediante propiedades del **Inspector** (Inspector), informan configuraciones no válidas como advertencias
+de configuración en vivo en el panel **Scene** (Escena) y muestran vistas previas del encuadre inicial, modelos de
+personaje, letreros de portal y tamaños de objetos sólidos directamente en el viewport 3D. Las vistas previas del editor
+nunca se guardan en los archivos `.tscn`, así que nunca aparecen en los diffs de git.
 
-## Referencias y advertencias
+## Enlaces y advertencias
 
-Un componente que trabaja con otros nodos tiene referencias a ellos como propiedades: `PlayableHero.character`,
-`GroundCharacter.mover`, `OccludedSilhouette.target`, etc. Establécelas en el Inspector arrastrando un nodo al campo.
-Mientras una referencia que el componente necesita está vacía, o un nodo está donde no puede funcionar (un
-`NavigationMover` que no está bajo el cuerpo que mueve, un `LevelPortal` sin escena de destino, una acción de entrada
-que falta en el mapa de entrada), el panel Escena muestra un signo de advertencia junto al nodo; pasa el puntero sobre
-él para ver el motivo. Las advertencias siguen tus ediciones: aparecen y desaparecen a medida que cambias una
-propiedad, agregas o quitas un hijo, editas la curva de un recorrido, el `max_drop` de una protección de bordes o los
-ajustes de caída de un personaje. No hace falta volver a abrir la escena.
+Los componentes se conectan con nodos colaboradores mediante propiedades exportadas (`PlayableHero.character`,
+`GroundCharacter.drive`, `OccludedSilhouette.target`, etc.): arrastra un nodo desde el panel **Scene** (Escena) al campo
+del **Inspector** (Inspector) para enlazarlo. Siempre que una referencia obligatoria esté vacía, un nodo esté en un
+lugar equivocado (como un `NavigationMover` que no cuelgue directamente de su cuerpo o un `LevelPortal` sin
+`target_level`) o falte una acción de **Input Map** (Mapa de Entrada), aparece un icono de advertencia junto al nodo en
+el panel **Scene** (Escena); pasa el cursor por encima para leer la causa. Las advertencias se actualizan en vivo al
+editar propiedades, cambiar padres de nodos, editar curvas de patrulla o ajustar `LedgeGuard.max_drop` y `FallSettings`,
+sin recargar la escena.
 
-Los componentes se comprueban a sí mismos en el editor porque sus scripts son scripts de herramienta (tool). En el
-editor solo comprueban y muestran vistas previas: allí no se ejecutan la entrada, la física ni los temporizadores, y
-nada de lo que calculan se escribe en la escena. En el juego funcionan como siempre.
+Como estos scripts de componente son scripts `@tool`, ejecutan validación y vistas previas en el editor sin ejecutar
+entrada de juego, física ni temporizadores, y sin alterar los datos guardados de la escena.
 
 ## El nivel inicial
 
-`gdscript/main.tscn` contiene el host de niveles, `Levels`, con el nivel inicial, `World`, como hijo, y
-`Levels.initial_level` lo indica. Sin él, el host empieza en su primer hijo `Node3D`; con varios hijos 3D y ninguno
-indicado, muestra una advertencia. Consulta [Niveles](systems/levels.md).
+`gdscript/main.tscn` contiene `Levels` (`LevelHost`) con `World` como hijo y `Levels.initial_level` establecido en
+`World`. Si `initial_level` está vacío, `LevelHost` elige su primer hijo `Node3D`; si existen varios hijos 3D con
+`initial_level` vacío, aparece una advertencia de configuración en el panel **Scene** (Escena) (consulta
+[Niveles](systems/levels.md)).
 
 ## La cámara en el editor
 
-`Hero/CameraRig` muestra la vista con la que empieza el juego: el rig se sitúa en el objetivo, `focus_height` por
-encima de él, girado según `start_yaw`, con la inclinación y la distancia que fija `start_zoom`, y el brazo muestra la
-cámara a esa distancia. Cambia estas propiedades para encuadrar el inicio; la vista 3D las sigue al instante.
+`Hero/CameraRig` previsualiza en vivo la vista inicial de cámara en el viewport 3D: colocada `focus_height` por encima
+de `target`, rotada a `start_yaw` y con pitch/distancia según `start_zoom`, mientras `CameraArm` coloca `Camera3D` a esa
+distancia. Edita esas propiedades en el **Inspector** (Inspector) para encuadrar tu toma inicial al instante.
 
-El juego establece en cada fotograma la transformación del rig, la de la cámara y, bajo un rig, la `length` del brazo,
-así que en el editor también son vistas previas: un rig o una cámara movidos a mano vuelven adonde los pone el juego,
-y bajo un rig la `length` del brazo es de solo lectura. Al guardar se conservan los valores con los que se cargó la
-escena, así que la vista previa nunca aparece en un diff, y la escena que coloca al héroe nunca recibe una copia de la
-posición de su cámara. Un rig sin objetivo es distinto: el juego no lo mueve, así que su posición es tuya y se guarda
-tal como la estableces; solo su giro es una vista previa.
+Como el juego dirige la transformación del soporte, la transformación de `Camera3D` y `length` del brazo (bajo un
+soporte) en cada fotograma, se comportan como vistas previas de solo lectura en el editor: los movimientos manuales
+vuelven atrás, `CameraArm.length` es de solo lectura bajo un soporte y al guardar se conservan los valores originales de
+la escena para que las vistas previas nunca aparezcan en los diffs. Un soporte sin `target` conserva su posición editada
+y previsualiza únicamente la guiñada (yaw).
 
 ## Ajustes de la ventana de configuración
 
-`SettingsApplier` aplica la configuración guardada del jugador (F10) por encima de los valores establecidos en la
-escena. Los valores de la escena también son los valores por defecto: una opción que el jugador no ha cambiado
-conserva el valor de la escena, y **Restablecer todo** vuelve a ellos. Desactiva `SettingsApplier.use_saved_settings`
-para ejecutar los nodos de la escena exactamente como están establecidos mientras los ajustas en el Inspector; la
-ventana de configuración entonces no los toca y solo cambia los ajustes del motor (pantalla completa, frecuencia de
-fotogramas, V-Sync, interpolación de física, escala de la interfaz, idioma, volumen). Consulta
-[Configuración](settings.md).
+En la demo, `SettingsApplier` aplica las preferencias guardadas de `user://settings.cfg` sobre los valores editados de
+escena, mientras que los valores de escena actúan como base predeterminada para las claves no tocadas y **Restablecer
+todo**. Al ajustar nodos del héroe en el **Inspector** (Inspector), desactiva `SettingsApplier.use_saved_settings` (y
+`DemoImageSettings.use_saved_settings` para la iluminación del nivel) para que los ajustes guardados del usuario no
+sobrescriban tus cambios de escena al iniciar. `GameSettings` sigue aplicando las preferencias de motor y renderizado
+(consulta [Configuración](settings.md)).
 
 ## Objetos sólidos
 
-Un objeto sólido es una escena con una raíz `StaticProp`, un `StaticBody3D` con `shared/world/props/static_prop.gd`.
-Sus partes visibles y sus formas de colisión son hijos de la raíz, agrupados, así que un clic en la vista 3D
-selecciona el objeto entero.
+Un objeto sólido es una escena cuya raíz es `StaticProp` (`StaticBody3D` que ejecuta
+`shared/world/props/static_prop.gd`). Sus mallas visibles y nodos `CollisionShape3D` son hijos agrupados para que un
+Clic izq. en el viewport 3D seleccione el objeto entero:
 
-- **Muévelo** por la raíz.
-- **Redimensiónalo** con `dimensions`, en metros a lo largo de los propios ejes del objeto: las partes visibles y la
-  colisión cambian a la vez. 0 en un eje conserva el tamaño de las partes a lo largo de él, así que un objeto nuevo, en
-  `(0, 0, 0)`, tiene el tamaño con el que se hizo, y para hacer más alto un pilar basta con cambiar su altura. No
-  escales la raíz, pues entonces muestra una advertencia; tampoco escales sus hijos, y una malla agrandada o reducida
-  necesita que su forma de colisión cambie con ella.
-- **Cambia su color** con `surface_material`: sustituye el material de todas sus partes visibles; vacío, conservan el
-  suyo.
+- **Moverlo** arrastrando su raíz `StaticProp`.
+- **Redimensionarlo** mediante `dimensions` en el **Inspector** (Inspector) (metros a lo largo de los ejes locales),
+  escalando juntas las mallas y formas de colisión. Dejar un eje en `0` conserva su tamaño original (por ejemplo, sube
+  solo Y para alargar una columna). No escales la raíz ni los nodos hijos: escalar la raíz muestra una advertencia de
+  configuración.
+- **Recolorearlo** mediante `surface_material`, que sobrescribe todos los materiales de mallas hijas (déjalo vacío para
+  conservar los materiales originales).
 
-Los objetos que comparten los niveles son escenas de `shared/world/props/`: `stone_pillar.tscn`, `solid_box.tscn` (los
-muros, las cajas, la plataforma y su rampa), `grove_tree.tscn`, `rock.tscn` y los objetos sólidos del bosque, el
-campamento y la granja (un arbusto no tiene colisión y no es un `StaticProp`). Una instancia establece sus propias
-`dimensions` y `surface_material`; edita la escena del objeto para cambiar todas sus instancias. Una parte que se usa
-una sola vez está directamente en su nivel con una raíz `StaticProp` propia: el suelo del prado, la escalera de la
-plataforma, los setos del laberinto, las figuras de los lugares, los diez aspectos del héroe, el suelo de la isla y
-las paredes de su borde. Los setos conservan el tamaño de sus mallas: sus hojas necesitan una malla subdividida en
-celdas de unos 25 cm, así que un seto de otro tamaño recibe una malla de ese tamaño, no `dimensions`.
+Las áreas de interacción (`UseZone`, `LevelPortal`, `PointOfInterest`) conservan su propio alcance editado: sus formas
+no cuentan para el tamaño natural del objeto, y `dimensions` no las redimensiona. Colócalas fuera de ramas visuales
+móviles. La palanca y el brasero de la demo siguen el mismo contrato de objeto completo: sus formas sólidas pertenecen a
+sus propios prefabs, y el nivel solo define su ubicación y `Lever.brazier`.
 
-Edita las partes como de costumbre: mueve un hijo, cambia una malla o una forma, agrega una parte. El objeto toma el
-cambio como su nueva forma: en los ejes donde `dimensions` es 0 toma el nuevo tamaño de las partes, y en los demás
-conserva su estiramiento. Un objeto nuevo no se agrupa solo: selecciona su raíz y pulsa el botón Group de la barra de
-herramientas de la vista 3D. Al guardar se conservan las partes tal como las hiciste; el redimensionado es una vista
-previa que se aplica de nuevo al abrir la escena y al iniciar el juego. Una forma redimensionada es una copia propia,
-así que redimensionar una instancia nunca cambia otra. Una forma redonda o girada que se estira de forma desigual se
-convierte en una forma convexa estirada del mismo modo.
+Las escenas de objetos sólidos compartidos están en `shared/world/props/`: `solid_box.tscn` (muros, cajas, plataforma,
+rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
+`trees/grove_tree.tscn` (además de árboles de bosque y arbusto en `trees/`), `stones/*.tscn`,
+`signal_fire/signal_fire.tscn` y `teleport_pad/teleport_pad.tscn` (solo el arbusto no tiene colisión ni es un
+`StaticProp`). `dimensions` y `surface_material` por instancia anulan una colocación; editar la propia escena del objeto
+actualiza todas sus instancias. La geometría exclusiva de un nivel vive dentro de su carpeta de nivel
+(`shared/world/levels/world/` e `island/`). Los bloques del laberinto de setos conservan tamaños de malla fijos porque
+su shader de follaje requiere subdivisiones de vértices de 25 cm en lugar del estirado de `dimensions`.
 
-Pon las partes móviles bajo un `Node3D` simple: un nodo que se anima a sí mismo no debe ser el nodo que el objeto
-redimensiona. En la montaña, el objeto redimensiona y coloca `CrystalAnchor`, y su hijo `Crystal` gira y sube y baja.
+Editar partes hijas dentro de un `StaticProp` actualiza automáticamente sus límites naturales (los ejes con
+`dimensions = 0` adoptan el nuevo tamaño; los ejes distintos de cero conservan su tamaño objetivo). Al crear un nuevo
+`StaticProp`, selecciona su raíz y haz clic en el botón **Group Selected Node(s)** (Agrupar Nodo(s) Seleccionado(s)) en
+la **barra de herramientas del viewport 3D** para que los clics en el viewport seleccionen todo el objeto. Redimensionar
+crea copias de forma por instancia al cargar/iniciar sin ensuciar la escena guardada; las esferas y cápsulas estiradas
+de forma no uniforme se convierten en formas convexas estiradas.
 
-Después de cambiar la colisión de un objeto (al moverlo, redimensionarlo o editarlo), vuelve a hornear la malla de
-navegación; consulta [Mundo y navegación](systems/world-and-navigation.md#volver-a-hornear-la-malla-de-navegación).
+Mantén las partes animadas bajo un ancla `Node3D` simple para que `StaticProp` redimensione el ancla en lugar de un nodo
+animado (por ejemplo, `CrystalAnchor/Crystal` en Cumbre de los Vientos y `HandleAnchor/Handle` en la palanca).
+
+Siempre que añadas, muevas, redimensiones o borres un objeto sólido con colisión, vuelve a hornear la malla de
+navegación (consulta
+[Volver a hornear la malla de navegación](systems/world-and-navigation.md#reprocesar-la-malla-de-navegación)).
 
 ## Patrullas
 
-El caballero del prado sigue un recorrido. Abre `shared/world/world.tscn` y selecciona `Routes/KnightPatrol`, un
-`Path3D`: edita su curva en la vista 3D con las herramientas de curvas, y el caballero recorre la línea dibujada allí,
-girando con suavidad en sus curvas. Para redondear una esquina, activa **Select Control Points** en la barra de
-herramientas y arrastra desde el punto con Shift para sacar sus tiradores. Mantén la línea apartada de los setos
-aproximadamente el ancho del caballero: a lo largo de ella no busca cómo rodearlos. El caballero
-(`NavigationRegion3D/Characters/Knight`, una instancia de `gdscript/npc/knight_patrol.tscn`) se refiere a él en
-**Route**. Desde su sitio junto a la casa camina hasta el primer punto del recorrido, y después del último vuelve por el
-camino más corto: esos dos caminos no forman parte de la línea dibujada. El recorrido pertenece al nivel, así que el
-mismo personaje puede seguir otro recorrido en otro nivel. El explorador de la isla (`island_patrol.tscn`) sigue
-`Routes/IslandPatrol` en la isla. Un recorrido sin puntos, o uno dentro del personaje, muestra una advertencia en la
-raíz del personaje, `Knight`.
+Para editar la patrulla del Caballero en Valle Verde, abre `shared/world/levels/world/world.tscn` y selecciona
+`Routes/KnightPatrol` (`Path3D`) en el panel **Scene** (Escena). Edita su curva en el viewport 3D usando las
+herramientas de curvas de Godot: para redondear una esquina, haz clic en **Select Control Points** (Seleccionar Puntos
+de Control) en la **barra de herramientas del viewport 3D** y arrastra con Shift desde un punto para sacar manejadores
+Bézier. Mantén la curva separada de los setos aproximadamente el ancho del personaje, ya que la patrulla dirige
+directamente a lo largo de la curva sin búsqueda de rutas. `NavigationRegion3D/Characters/Knight`
+(`gdscript/npc/knight_patrol.tscn`) referencia la curva mediante su propiedad **Route**; las aproximaciones desde su
+punto de descanso hasta el punto 0 y de vuelta usan búsqueda de rutas de navegación. En Isla Solitaria,
+`island_patrol.tscn` sigue `Routes/IslandPatrol`. Una ruta vacía o un `Path3D` colocado dentro del personaje muestra
+una advertencia de configuración en la raíz de la patrulla.
 
-En el editor, un personaje que patrulla muestra su modelo y el nombre sobre su cabeza; ninguno de los dos se guarda en
-la escena. Su raíz establece **Model Scene**, **Speaker Name** (sobre la cabeza y en los subtítulos) y **Blocked Line**
-(lo que dice cuando alguien le ha cerrado el paso el tiempo suficiente). Su marcha se ajusta en
-`Character/PatrolController` (activa **Editable Children**): **Cycle Wait**, la espera en el punto de partida tras una
-ronda (10 s); **Waypoint Wait**, la parada en cada punto de la curva; **Blocked Delay**, cuánto tiempo debe alguien
-cerrarle el paso antes de la frase (2.5 s para el caballero); **Blocking Distance** y **Blocking Angle**, la zona
-delante de él donde alguien lo detiene: 1 m por delante, abriéndose 25° hacia cada lado, como el haz de una linterna. A
-sus lados y detrás de él nadie lo detiene. Consulta
-[Locomoción](systems/locomotion.md#patrolcontroller-seguir-un-recorrido).
+En el editor, `PatrolActor` previsualiza su modelo y su nombre encima sin escribirlos en la escena. Configura **Model
+Scene**, **Speaker Name** y **Blocked Line** en la raíz en el **Inspector** (Inspector). Para ajustar el comportamiento
+de patrulla, haz clic derecho en la instancia en el panel **Scene** (Escena), activa **Editable Children** (Hijos
+Editables), selecciona `Character/PatrolController` y edita **Cycle Wait** (10 s), **Waypoint Wait**, **Blocked Delay**
+(2,5 s para el Caballero), **Blocking Distance** (1 m) y **Blocking Angle** (25°); consulta
+[PatrolController](systems/locomotion.md#patrolcontroller-recorrer-una-ruta).
 
-## Comprobar la parte del editor
+## Palanca, brasero y bote
 
-`tests/run_checks.gd` comprueba el juego, pero no puede ejecutar el editor. La parte del editor, es decir, las
-advertencias que siguen a las ediciones, las vistas previas y lo que se guarda en las escenas, tiene sus propias
-comprobaciones: abre `tests/editor_tool_checks.tscn` y pulsa **Run Checks** en el Inspector. El resultado aparece
-allí, en **Status** y **Results**, y en `.godot/editor_tool_checks/results.json`; la salida recibe la línea de estado.
-Las comprobaciones guardan sus escenas solo en esa carpeta, que se vacía en cada ejecución: no se escribe ninguna
-escena del proyecto ni la configuración del jugador. Consulta [Pruebas](testing.md#comprobaciones-en-el-editor).
+Los prefabs de la palanca y el brasero son `shared/world/levels/world/brazier/brazier_lever.tscn` y
+`start_brazier.tscn`; sus scripts, `UseZone` y el bote (`boat.tscn`) viven en `gdscript/things/`. En Valle Verde,
+`Things/Lever.brazier` apunta a `Things/Brazier`. El `UseZone` de la palanca establece el texto del aviso de acción y el
+`user_group` permitido, mientras que su `CollisionShape3D` define el alcance de interacción. Ajusta los valores
+iniciales `on` y `lit` en el **Inspector** (Inspector) (la animación del mango y los cambios de llama/luz se ejecutan en
+tiempo de ejecución sin modificar el prefab en el editor).
+
+En Isla Solitaria, `Things/Boat.route` apunta a `Routes/BoatRoute` (`Path3D`). Mantén la curva cerrada para un bucle
+continuo; configura `speed` (m/s) y `progress` inicial (m a lo largo de la curva). Su hijo `Sailing` avanza el progreso
+durante el juego; el bote es solo visual y no tiene colisión.
+
+## Comprobar las herramientas del editor
+
+La suite headless `tests/run_checks.gd` ejercita solo la jugabilidad; el comportamiento `@tool` del editor tiene su
+propia escena de pruebas dentro del editor. Abre `tests/editor_tool_checks.tscn` en Godot, selecciona su raíz en el
+panel **Scene** (Escena) y haz clic en **Run Checks** en el **Inspector** (Inspector). Los resultados aparecen en
+**Status** y **Results** (no se guardan en la escena), en **Output** (Salida) y en
+`.godot/editor_tool_checks/results.json`. Las escenas temporales se escriben solo dentro de
+`.godot/editor_tool_checks/` (se borran en cada ejecución), dejando intactas todas las escenas del proyecto y los
+ajustes del usuario (consulta [Comprobaciones en el editor](testing.md#comprobaciones-en-el-editor)).
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

@@ -1,84 +1,94 @@
-<!-- translation of docs/en/project-setup.md @ 2f3486026502 -->
+<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
 # 项目配置
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/project-setup.md)的翻译。两者不一致时，以英文版为准。
 
-组件对 `project.godot` 和场景的要求。将组件移到其他项目时，请复制它们用到的那部分配置。
+框架各组件对 `project.godot` 和你的场景提出的全部要求。将独立插件移入其他项目时，只需复制你所用插件对应的配置项。
 
-使用装配好的英雄时，请先按照[迁移步骤](integration.md#将演示中的英雄迁移到你的项目)操作。它需要移动／相机／冲刺／跳跃动作、匹配的导航设置和碰撞层。演示的自动加载、UI 主题、翻译、显示设置和关卡系统都是可选的。
+若要迁移组装好的英雄，请先按[将演示中的英雄迁移到你的项目](integration.md#将演示中的英雄迁移到你的项目)操作。它需要移动、相机、冲刺和跳跃的 **Input Map**（输入映射）动作、匹配的导航设置以及对齐的物理层。演示的自动加载、UI 主题、翻译、显示设置和关卡系统均为可选项。
 
 ## 物理层
 
-| 层 | 名称 | 包含什么 | 谁读取它 |
+可在 **Project → Project Settings → General → Layer Names → 3D Physics**（项目 → 项目设置 → 常规 → 层名称 → 3D 物理）下配置可选的层名称（运行时碰撞仅取决于层号）：
+
+| 层 | 名称 | 所在对象 | 读取方 |
 |---|---|---|---|
-| 1 | `world` | 地面、墙、道具、山、站在关卡中的 NPC | 点击射线（`PointClickMoveInput.ground_mask`）、玩家和巡逻角色的身体、玩家的 `LedgeGuard`（`floor_mask` 为 0 时沿用身体掩码）、`CameraArm.collision_mask`、导航网格烘焙 |
-| 2 | `characters` | 玩家的身体和巡逻角色（`collision_layer = 2`） | `PointOfInterest` 和 `LevelPortal` 区域（`collision_mask = 2`）；英雄和巡逻角色的身体，因此它们会互相阻挡，英雄的 `LedgeGuard` 也通过英雄的掩码读取此层；相机臂忽略此层 |
-| 3 | `camera` | 只阻挡相机的物体，例如 `shared/world/props/house.tscn` 中的 `RoofCameraBlocker` | 仅 `CameraArm.collision_mask` |
-| 4 | `bounds` | 关卡边缘的隐形墙，例如孤岛上的 `Edge` | 玩家和巡逻角色的身体（`collision_mask` 包含第 1、2 和 4 层）、玩家的 `LedgeGuard`；按需供导航网格烘焙使用（如孤岛） |
+| 1 | `world` | 地面、墙体、道具、山体以及关卡中的静止 NPC | 左键点击射线（`PointClickMoveInput.ground_mask`）、玩家与巡逻角色身体、`LedgeGuard`（其 `floor_mask = 0` 继承身体的遮罩）、`CameraArm.collision_mask`，以及导航网格烘焙 |
+| 2 | `characters` | 玩家身体与巡逻角色（`collision_layer = 2`） | `PointOfInterest` 和 `LevelPortal` 区域（`collision_mask = 2`）；玩家与巡逻角色身体（使彼此相互阻挡，并通过身体遮罩间接供 `LedgeGuard` 使用）；被 `CameraArm` 忽略 |
+| 3 | `camera` | 仅阻挡相机的碰撞体，例如 `shared/world/props/house/house.tscn` 中的 `RoofCameraBlocker` | 仅 `CameraArm.collision_mask` |
+| 4 | `bounds` | 隐形关卡边界墙，例如孤岛的 `Edge` | 玩家与巡逻角色身体（`collision_mask` = 第 1、2、4 层）、`LedgeGuard`，以及显式启用时的导航网格烘焙（孤岛） |
 
-`CameraArm.collision_mask` 默认为第 1 和第 3 层（`0b101`）。第 2 层上的角色永远不会推动相机。第 3 层上的物体会阻挡相机，但点击、导航和角色都看不到它，因此可以让相机不进入屋顶，同时又不让任何人寻路走上屋顶。第 4 层的物体则相反：它挡住角色，但点击和相机可以穿过，因此点击隐形墙后方的地面或水面不会命中墙。
+`CameraArm.collision_mask` 默认包含第 1 层和第 3 层（`0b101`），因此第 2 层的角色永远不会顶撞相机。位于第 3 层的物体会挡住相机，但对左键点击、导航烘焙和角色完全不可见（适合阻挡相机进入屋顶内部，同时不让屋顶变为可行走表面）。第 4 层的作用相反：它阻挡角色，但左键点击和 `CameraArm` 会穿透它，因此点击隐形边界外的地面或水面时绝不会误点中边界墙。
 
-导航层 1 名为 `ground`；`NavigationMover.navigation_layers` 默认使用它。
-
-物理层与导航层相互独立：碰撞体的物理层决定哪些射线和身体会命中它；导航区域的导航层决定移动器能查询哪些路径。代码中的掩码是位字段：第 1、2 和 4 层为 `1 | 2 | 8 = 11`，第 1 与第 3 层为 `1 | 4 = 5`。在检查器中，请勾选对应编号的方框。
+第 1 导航层命名为 `ground`（**General → Layer Names → 3D Navigation**（常规 → 层名称 → 3D 导航）），`NavigationMover.navigation_layers` 默认使用该层。物理层与导航层相互独立：碰撞体的物理层决定射线检测和身体碰撞，而 `NavigationRegion3D` 的导航层决定 `NavigationMover` 可以在哪些区域寻路。在代码中，遮罩是位掩码：第 1、2、4 层等于 `1 | 2 | 8 = 11`，第 1、3 层等于 `1 | 4 = 5`。在 **Inspector**（检查器）中直接勾选对应编号的复选框即可。
 
 ## 输入动作
 
-| 动作 | 默认绑定 | 使用者 |
+在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中添加以下动作，字母键请使用物理键位事件：
+
+| 动作 | 默认绑定 | 使用方 |
 |---|---|---|
-| `move_to_cursor` | 鼠标左键 | `PointClickMoveInput.move_action` |
-| `camera_rotate` | 鼠标右键 | `OrbitCameraRig.rotate_action`、`PointClickMoveInput.camera_steer_action` |
-| `camera_zoom_in` | 滚轮向上 | `OrbitCameraRig.zoom_in_action` |
-| `camera_zoom_out` | 滚轮向下 | `OrbitCameraRig.zoom_out_action` |
-| `move_forward`、`move_back`、`move_left`、`move_right` | W、S、A、D | `PointClickMoveInput`，需按住右键 |
+| `move_to_cursor` | 左键 | `PointClickMoveInput.move_action` |
+| `camera_rotate` | 右键 | `OrbitCameraRig.rotate_action`、`PointClickMoveInput.camera_steer_action` |
+| `camera_zoom_in` | 鼠标滚轮向上 | `OrbitCameraRig.zoom_in_action` |
+| `camera_zoom_out` | 鼠标滚轮向下 | `OrbitCameraRig.zoom_out_action` |
+| `move_forward`、`move_back`、`move_left`、`move_right` | W、S、A、D | `PointClickMoveInput`（按住右键时生效） |
 | `sprint` | Shift | `CharacterActionInput.sprint_action` |
-| `jump` | 空格 | `CharacterActionInput.jump_action` |
+| `jump` | Space（空格） | `CharacterActionInput.jump_action` |
 | `toggle_settings` | F10 | `UiRoot.settings_action` |
-| `interact` | E | `TravelPrompt.action`：确认演示传送台上的旅行提示 |
-| `ui_cancel` | Esc（内置） | `UiRoot`：关闭最上层窗口 |
+| `interact` | E | `ActionPrompt.action`：确认当前显示的操作提示（演示中的传送台或可交互对象） |
+| `ui_cancel` | Esc（内置） | `UiRoot`：关闭最顶层窗口 |
+| `watch_player` | Tab | 网络演示 `DemoNetClient`：在当前关卡的其他玩家间切换视角并切回 |
 
-请在**项目 → 项目设置 → 输入映射**中添加这些动作，字母键使用物理按键事件。单独使用英雄需要前七行（共十个动作）；`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的界面与旅行功能。也可以把此项目 `project.godot` 中 `[input]` 节所需条目合并到你的项目，但不要替换整个项目文件。
+独立可操控英雄需要前七行（共 10 个动作）。`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的演示 UI 与交互框架，`watch_player` 属于网络演示。你也可以从本仓库的 `project.godot` 中复制 `[input]` 节内所需的条目到自己的项目中——切勿直接覆盖整个项目文件。
 
-按键按物理位置绑定，因此任何键盘布局中的移动键仍位于美式键盘 WASD 的位置。每个组件都通过导出属性接收动作名称，因此你可以改用自己的动作。缺少动作时，使用它的组件会在启动时报告一次（窗口根节点和演示旅行提示也一样），随后不再读取该动作：对应按键不起作用，不会持续报错，已有的移动键仍能行走。
+字母键按物理键位绑定，使 WASD 在不同键盘布局下保持相同的物理键群位置。每个组件都将动作名暴露为导出属性，因此你也可以改为绑定自己的动作名称。如果配置的动作在 **Input Map**（输入映射）中缺失，对应组件（以及 `UiRoot` 和 `ActionPrompt`）会在启动时记录一条错误，此后跳过读取该动作：该绑定不会生效且不会刷屏报错，其余已存在的移动按键仍照常工作。
 
-HUD、设置界面和加载提示会从这些动作生成按键名称。如果运行中修改 `InputMap`，且使用这些文字组件，请调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")`。演示没有游戏内重新绑定菜单，也不会保存按键绑定；见[文本中的按键名称](systems/ui.md#文本中的按键名称)。
+HUD、设置窗口和加载提示都会从这些动作动态生成按键标签。如果在运行时修改了 `InputMap`，请调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")` 刷新这些标签。演示项目不包含游戏内改键菜单（见[文本中的按键名称](systems/ui.md#文本中的按键名称)）。
 
 ## 分组
 
 | 分组 | 含义 |
 |---|---|
-| `player` | 玩家的身体。`PointOfInterest`（`player_group`）和 `LevelPortal`（`traveller_group`）只对该分组中的身体作出反应。在 `playable_hero.tscn` 中设置于 `Character` 上 |
-| `camera_ignore` | 相机臂会穿过的物体（`CameraArm.ignored_groups`）。对属于该分组的节点之下的所有内容都生效，因此只需在道具场景的根节点或关卡中的文件夹节点上设置一次。演示中没有使用 |
-| `points_of_interest` | 由每个 `PointOfInterest` 自行加入；`DiscoveryToast` 和演示的游戏框架通过它查找地点 |
-| `level_portals`、`spawn_points` | 由每个 `LevelPortal` 和 `SpawnPoint` 自行加入；`LevelHost` 通过它们查找当前关卡中的传送门和出生点 |
+| `player` | 玩家角色身体。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）和演示的 `UseZone`（`user_group`）均按此过滤。在 `gdscript/player/playable_hero.tscn` 中分配给 `Character` |
+| `camera_ignore` | 被 `CameraArm` 忽略的物体（`CameraArm.ignored_groups`）。递归作用于所有后代节点，因此只需设置在道具根节点或关卡文件夹节点上（演示中未使用） |
+| `points_of_interest` | 由每个 `PointOfInterest` 自动加入；`DiscoveryToast` 和演示框架据此发现地点 |
+| `level_portals`、`spawn_points` | 由每个 `LevelPortal` 和 `SpawnPoint` 自动加入；`LevelHost` 据此发现关卡传送门与出生点 |
+| `demo_use_zones` | 由演示中的每个 `UseZone` 自动加入；演示框架据此发现当前关卡中的可交互区域 |
 
 ## 自动加载
 
-`Settings` → `res://gdscript/settings/game_settings.gd`。只有设置窗口、其控件和 `gdscript/demo/settings_applier.gd` 需要它。组件不依赖它也能工作。见[设置](settings.md)。
+在 **Project → Project Settings → Globals → Autoload**（项目 → 项目设置 → 全局 → 自动加载）下配置：
+
+- `Settings` → `res://gdscript/settings/game_settings.gd`：供演示设置窗口及其控件（`gdscript/ui/settings/`）、`DemoUiRoot`（`gdscript/ui/demo_ui_root.gd`，用于可选开启的更新检查）以及设置和画面应用器（`gdscript/demo/settings_applier.gd`、`image_settings_applier.gd`）使用。插件的 `UiRoot`、更新检查器、其他可复用插件和独立可操控英雄都不依赖它（见[设置](settings.md)）。
+- `ShaderIncludes` → `res://shared/world/shaders/shader_includes.gd`（无全局 `class_name`）：在启动时保持世界着色器包含文件已加载，避免后台加载关卡时触发 Godot 4.7 的多线程 include 加载器泄漏（见[已知问题](known-issues.md#项目文件)）。代码中没有任何地方引用它；带有后台关卡加载的自定义项目也可以用相同方式预加载自身的 `.gdshaderinc` 文件。
 
 ## 其他项目设置
 
+在 **Project → Project Settings → General**（项目 → 项目设置 → 常规）下配置（打开对话框右上角的 **Advanced Settings**（高级设置）开关才能看到 `physics/common/physics_interpolation`）：
+
 | 设置 | 值 | 说明 |
 |---|---|---|
-| `application/run/main_scene` | `res://gdscript/main.tscn` | 演示 |
-| `physics/3d/physics_engine` | Jolt Physics | 内置于引擎；相机臂和测试均用它验证过 |
-| `navigation/3d/default_cell_height` | 0.025 | 与网格的 `cell_height` 匹配。演示用精细的竖向单元处理台阶；新建的网格与地图也须保持一致。见[世界与导航](systems/world-and-navigation.md) |
-| `display/window/stretch/mode` | `canvas_items` | 界面缩放设置通过 `content_scale_factor` 缩放所有 2D 内容，不影响 3D 视图 |
-| `display/window/stretch/aspect` | `expand` | 支持任意窗口比例 |
-| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | 所有窗口和 HUD 元素的外观 |
-| `internationalization/locale/translations` | `res://l10n/ui/*.po` | 界面翻译；见 [UI](systems/ui.md) |
-| `rendering/rendering_device/driver.windows` | `d3d12` | 在 Windows 上使用 Direct3D 12 |
-| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | 5（Ultra） | 柔和阴影；`world.tscn` 中的太阳还设置了 `shadow_blur = 1.25` 和 70 米的阴影距离 |
-| `rendering/anti_aliasing/quality/msaa_3d` | 2（4×） | 多重采样抗锯齿 |
+| `application/run/main_scene` | `res://gdscript/boot.tscn` | 演示启动入口：通过本地会话启动单人游戏，若缺少网络模块则回退到 `res://gdscript/main.tscn` |
+| `physics/3d/physics_engine` | `Jolt Physics` | 内置于 Godot 4.7；`CameraArm` 与测试套件均基于它验证 |
+| `physics/common/physics_interpolation` | `true`（**Advanced Settings**（高级设置）） | 在物理刻（physics tick）之间按显示帧率平滑物理体；运行时可在**设置（F10）→ 显示**中开关 |
+| `navigation/3d/default_cell_height` | `0.025` | 必须与各 `NavigationMesh` 的 **Cells → Cell Height** 匹配以支持台阶；见[世界与导航](systems/world-and-navigation.md) |
+| `display/window/stretch/mode` | `canvas_items` | 界面缩放通过 `content_scale_factor` 缩放 2D 内容而不缩放 3D 视口 |
+| `display/window/stretch/aspect` | `expand` | 支持任意窗口宽高比 |
+| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | 演示窗口与 HUD 控件使用的主题 |
+| `internationalization/locale/translations` | `res://l10n/ui/*.po` | 界面翻译；见[UI](systems/ui.md) |
+| `rendering/rendering_device/driver.windows` | `d3d12` | Windows 平台的 Direct3D 12 后端 |
+| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | `5`（`Ultra`） | 柔和阴影；`shared/world/levels/world/world.tscn` 中的太阳光还设置了 `shadow_blur = 1.25` 与 70 米距离 |
+| `rendering/anti_aliasing/quality/msaa_3d` | `2`（`4×`） | 多重采样抗锯齿 |
 
-物理以默认的每秒 60 帧运行。物理插值在 `project.godot` 中是开启的（`physics/common/physics_interpolation`），在运行时通过设置切换（设置 → 显示）。
+物理模拟以默认的每秒 60 个物理刻运行（`physics/common/physics_ticks_per_second`）。
 
 ## 保存的数据
 
-设置保存在项目用户数据文件夹中的 `user://settings.cfg`（在编辑器中：项目 → 打开用户数据文件夹（Project → Open User Data Folder））。删除该文件即可恢复默认值，也可以使用设置窗口中的**全部重置**。
+演示设置保存在项目用户数据文件夹中的 `user://settings.cfg`（可在编辑器中通过 **Project → Open User Data Folder**（项目 → 打开 “用户数据” 文件夹）打开该目录）。删除该文件或在**设置（F10）**中点击**全部重置**即可恢复默认设置。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

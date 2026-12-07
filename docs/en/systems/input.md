@@ -2,240 +2,252 @@
 
 [← Documentation index](../index.md)
 
-Two nodes turn player input into commands. Neither moves anything itself.
+Two nodes translate player input into movement and action commands. Neither moves the body itself.
 
-- `PointClickMoveInput`: the mouse, and WASD with the right button held → `NavigationMover.move_to()`, `steer()`
-  and `stop()`.
-- `CharacterActionInput`: sprint and jump keys → `GroundCharacter.sprint_requested` and `jump()`.
+- `PointClickMoveInput`: LMB, RMB, and RMB + WASD → `NavigationMover.move_to()`, `steer()`, and `stop()`.
+- `CharacterActionInput`: Shift and Space → `GroundCharacter.sprint_requested` and `jump()`.
 
-Both live in the playable hero scene (`playable_hero.tscn`), not in the character scene, so the same character can
-be driven by AI instead. For the player's view of the controls, see [Controls](../controls.md). For a copy of the
-assembled hero, follow [Using it in your project](../integration.md#taking-the-demos-hero-into-your-project); for
-suggested combinations, see [Configurations](../configurations.md).
+Both live in the playable hero scene (`gdscript/player/playable_hero.tscn`), not in `player.tscn`, so the same
+character scene can be driven by AI instead. For the player-facing overview, see [Controls](../controls.md). To copy
+the assembled hero into another project, follow
+[Transfer the demo's hero](../integration.md#taking-the-demos-hero-into-your-project); for preset combinations, see
+[Configurations](../configurations.md).
 
 ## PointClickMoveInput
 
 | Input | Command |
 |---|---|
-| Click on the ground | `move_to(point)`: a ray from the camera on `ground_mask` finds the point |
-| Left button held | `steer()` toward the cursor, or `move_to()` the point under it, depending on `hold_mode` |
-| Right button, then left, or both within `hold_delay` | `steer()` where the camera looks; A and D veer diagonally forward (`keys_with_camera_steer`) |
-| Left button held, then right | No new command: the hold keeps steering by its aim while the right button orbits the camera (`look_around_while_held`) |
-| Right button and WASD | `steer()` relative to the camera, sidestepping or turning (`keys_with_camera`); `stop()` on release |
+| LMB click on the ground | `move_to(point)`: casts a physics ray from the camera against `ground_mask` |
+| Hold LMB | `steer()` toward the cursor, or `move_to()` the ground point under it, depending on `hold_mode` |
+| Hold RMB, then LMB (or both within `hold_delay`) | `steer()` along the camera's forward direction; A and D veer diagonally forward (`keys_with_camera_steer`) |
+| Hold LMB, then RMB | No new command: LMB hold keeps steering along its aim while RMB orbits the camera (`look_around_while_held`) |
+| RMB + WASD | `steer()` relative to the camera in `SIDESTEP` or `TURN` mode (`keys_with_camera`); `stop()` on release |
 
-Who drives the character in a tick is decided in one place, `_physics_process`: a held left button first, else the
-keys with the right button. So releasing the left button while the right button and W are held does not stop the
-character: the keys take over at once.
+Command priority for each physics tick is resolved in one place (`_physics_process()`): an active LMB hold takes
+precedence, otherwise RMB + WASD drives the character. As a result, releasing LMB while RMB and W are still held does
+not stop the character—RMB + W takes over immediately.
 
-The other way round, when the right button is released during a run with both buttons, the run keeps the course
-where the camera looked (`keep_camera_course`). The cursor takes over when the mouse moves (more than 8 px, and not
-in the first `cursor_takeover_delay`, 0.2 s, while the hand may still be turning the camera), and it starts from a
-point 4 m ahead of the character along the run. Until then, releasing the left button stops the character on its
-course, as if both buttons had been released together, however long the gap between them. People rarely release
-two buttons at the same instant. With `keep_camera_course` off, the cursor takes over as soon as the right button is
-released, using its position from before the orbit; this can turn the character sharply.
+Conversely, releasing RMB during an LMB + RMB run preserves the camera's forward course (`keep_camera_course`). The
+cursor takes over once the mouse moves more than 8 px after `cursor_takeover_delay` (0.2 s, preventing accidental
+takeover while the hand finishes orbiting), starting from an aim point 4 m ahead of the character along its course.
+Until then, releasing LMB brakes smoothly along that course, so releasing LMB and RMB in either order stops without
+snapping toward an old cursor position. When `keep_camera_course` is `false`, the cursor takes over immediately
+on RMB release from its pre-orbit screen position, which can turn the character sharply.
 
 ### Looking around on the run
 
-The right button pressed while a hold already runs after the cursor only orbits the camera
-(`look_around_while_held`, on): the player is running where they want and wants to look around, not to hand the
-run to the camera. Without the setting the character turned at once to where the camera looked, and with the camera
-follow off that is rarely the way it runs. The order decides, caught at the moment the right button goes down:
+Pressing RMB while an LMB hold is already steering toward the cursor only orbits the camera (`look_around_while_held`
+is `true` by default): the player wants to look around, not hand movement over to the camera. When disabled, pressing
+RMB turns the character immediately toward the camera's forward direction; with automatic camera follow off, that is
+rarely where the player wants to run. Press order is captured at the instant RMB is pressed:
 
-- during a hold that steers by the cursor: looking around;
-- before the left press becomes a hold (`hold_delay`, 0.2 s), so both buttons pressed together, or the right button
-  first: the run goes where the camera looks, as before;
-- during a hold that still keeps the camera's course after the right button was released (`keep_camera_course`):
-  the run goes where the camera looks again. Once the mouse has moved and the cursor steers, the next press looks
-  around.
+- **During cursor steering (LMB held past `hold_delay`):** Look-around mode—RMB only orbits the camera.
+- **Before LMB becomes a hold (within `hold_delay`, 0.2 s) or RMB pressed first:** Camera-steered run along the camera's
+  forward direction.
+- **During an LMB hold still keeping the camera's course after RMB release (`keep_camera_course`):** Resumes
+  camera-steered running. Once the mouse moves and cursor steering takes over, the next RMB press enters look-around
+  mode instead.
 
-It relies on `camera_steer_action` turning the camera, as `OrbitCameraRig.rotate_action` does (both are
-`camera_rotate`): while the button is held the mouse does not move the aim. With a different action, or a camera that
-does not turn with it, turn `look_around_while_held` off. While looking around the keys do nothing: the hold drives
-the run, as without the right button.
+This behavior assumes `camera_steer_action` orbits the camera via `OrbitCameraRig.rotate_action` (both default to
+`camera_rotate`), so mouse movement during RMB does not move the cursor aim. If you use a different action or a camera
+that does not orbit on `camera_steer_action`, set `look_around_while_held` to `false`. While looking around, WASD have
+no effect because the LMB hold remains in control.
 
-While looking around, the aim does not follow the mouse: the aim is the ground point relative to the character's feet
-that also keeps the course when the camera turns on its own (`keep_aim_on_camera_turn`). The mouse turns the camera,
-and in `STEER` mode the character runs toward the aim. After the right button is released, the cursor returns to
-that spot and mouse movement steers again. If a large orbit puts the aim off screen, the component brings it closer
-along the same direction to avoid a sudden turn at the window edge.
+During look-around, steering does not follow raw mouse motion: it tracks the ground aim point relative to the
+character's feet (the same mechanism used by `keep_aim_on_camera_turn`). In `STEER` mode, the character runs toward
+that ground point while the mouse orbits the camera. When RMB is released, the hidden cursor returns to that spot and
+mouse movement resumes steering. If a wide orbit moves the aim point off screen, the component pulls it closer along
+the same heading to prevent a sudden turn at the window edge.
 
-In `FOLLOW_POINT` mode the point the run goes to stays where it was relative to the character's feet while looking
-around and after it until the mouse moves (more than 8 px after `cursor_takeover_delay`, as with
-`keep_camera_course`), so the character runs on the same way and does not arrive. The point under the cursor is not
-the same when seen from another side, even with the cursor over the same spot of ground: the ray from the camera can
-hit a slope or a platform in front of it. A hold that has reached its point (the cursor at the feet) has no point to
-keep, so looking around leaves it there. After the release the cursor aims at the same point as seen from the new
-camera angle, unless something now hides it.
+In `FOLLOW_POINT` mode, the destination stays fixed relative to the character's feet during look-around and afterward
+until the mouse moves (more than 8 px after `cursor_takeover_delay`, matching `keep_camera_course`), so the character
+keeps its heading instead of arriving early. Re-raycasting from a new camera angle over the same ground area could hit
+an intervening ramp or platform instead. If the hold had already reached the feet, there is no offset to preserve and
+the character stays put. After RMB release, the cursor aims at the preserved point from the new angle unless an
+obstacle now hides it.
 
-When the left button is released while the right one still turns the camera, the hidden cursor appears over the spot
-it aimed at once the camera lets it go, not where the camera puts it back (where the hidden cursor happened to be when
-the right button was pressed).
+If LMB is released while RMB is still orbiting the camera, the hidden cursor reappears over its preserved aim point
+once RMB is released—not where the camera rig restored it from before the orbit.
 
-With `keep_aim_on_camera_turn` off, the cursor stays in place on the screen, and the orbit turns the run with it
-(90° for a 90° orbit), as the camera's own turn does. To go from looking around to the run where the camera looks
-without a stop, press the left button again with the right one held: a press with the right button down runs after
-the camera at once. Off (`look_around_while_held`), the right button steers the run in any order.
+When `keep_aim_on_camera_turn` is `false`, the cursor stays fixed on screen and orbiting turns the run with the camera
+(a 90° orbit turns the run 90°), just like automatic camera follow. To switch from look-around to camera-steered
+running without stopping, release and press LMB again while keeping RMB held. When `look_around_while_held` is `false`,
+holding both LMB and RMB steers along the camera view regardless of press order.
 
 ### Click or hold
 
-A press becomes a hold after `hold_delay` (0.2 s). Until then the character keeps doing what it was doing (standing,
-or running where it was running), and there is no marker and no path to the pressed point.
+An LMB press (`move_action`) becomes a hold after `hold_delay` (0.2 s). Until that delay expires, the character keeps
+its current state (standing or continuing its current movement), and neither the click marker nor a new path appears.
 
-- **Released earlier: a click.** The character runs along a path to the point where the button was pressed. The
-  point is taken at the moment of the press, even if the mouse moved afterwards. The marker appears
-  (`destination_picked`). It fades when the character arrives or the run is abandoned for the keys or a hold.
-- **Held longer: a hold.** The character runs after the cursor at once (`hold_started`) and does not turn toward the
-  pressed point first. Otherwise it would start along the path to that point, and a path around obstacles can lead
-  somewhere else entirely than the cursor.
+- **Released before `hold_delay` (click):** The character runs along a navigation path to the ground point sampled at
+  the moment LMB was pressed, even if the cursor moved afterward. `destination_picked(point)` fires, showing the click
+  marker until the character arrives or a hold or movement keys cancel the path.
+- **Held past `hold_delay` (hold):** `hold_started` fires and the character follows the cursor immediately, without
+  first turning toward the press point. Sampling a path on press would start turning the character around nearby
+  obstacles, which can point away from the cursor.
 
-The cost is that a click acts on release, about 0.1 s later than on press. Meanwhile the cursor stays where the mouse
-put it, also while the camera turns behind the run, and the camera goes on following: a click neither moves the cursor
-nor stops a turn of the camera under way. A press that becomes a hold aims from where the cursor is at that moment.
-`hold_pending_changed(true)` reports such a press, and the template needs nothing from it. Do not connect it to
-`OrbitCameraRig.set_follow_paused()`, as the template did before 1.3.0: every click would stop the camera's turn, and
-the turn would start over.
+Because click detection waits for LMB release, a click starts about 0.1 s later than on press. During `hold_delay`, the
+cursor stays where the mouse moved it and automatic camera follow continues uninterrupted. When the press becomes a
+hold, steering starts from the current cursor position. `hold_pending_changed(true)` reports this waiting window and
+`hold_pending_changed(false)` ends it; the playable hero scene does not connect to this signal. Do not connect
+`hold_pending_changed` to `OrbitCameraRig.set_follow_paused()` (as versions before 1.3.0 did): every click would pause
+and restart an active camera follow turn.
 
-If the right button is already held when the left one is pressed, there is no click: the character runs after the
-camera at once.
+If RMB (`camera_steer_action`) is already held when LMB is pressed, click detection is skipped and the character
+immediately steers in the camera's forward direction.
 
 ### Hold modes
 
-`hold_mode` (Settings → Controls → **Held LMB**):
+`hold_mode` (**Settings (F10) → Controls → Held LMB**):
 
-- `STEER` (default): straight toward the cursor, without a path. The character slides along obstacles and runs up
-  the ramp wherever you point it. Within `steer_dead_zone` (0.5 m) of the character the direction does not change:
-  so close, it is too sensitive to the cursor. On release the character stops smoothly.
-- `FOLLOW_POINT`: to the point under the cursor along a navigation path. The path is rebuilt while the point moves,
-  so near height changes it can jump from one route to another. On release the character runs on to the last point
-  and the marker shows it (`destination_picked`); with `stop_on_release` it brakes where it is. That setting affects
-  holds only: a short click still runs to its picked point. An empty path uses a straight run and a partial path may
-  end short of the requested point, as explained in [Locomotion](locomotion.md#navigationmover).
+- `STEER` (default): Steers directly toward the cursor without pathfinding. The character slides along obstacles and
+  runs up ramps toward the cursor. Inside `steer_dead_zone` (0.5 m around the character), the steering direction is
+  locked to avoid jitter from small cursor movements. Releasing LMB brakes smoothly to a stop.
+- `FOLLOW_POINT`: Follows a navigation path to the ground point under the cursor. The path rebuilds as the cursor
+  moves, so near elevation changes (such as a ramp or platform edge) the route can switch between alternate paths.
+  Releasing LMB lets the character finish running to the last sampled point and emits `destination_picked(point)`. When
+  `stop_on_release` is `true`, releasing LMB brakes in place instead; short LMB clicks still run to their picked point.
+  If no path is found, the mover falls back to straight movement, and a partial path can stop short of the requested
+  point (see [Locomotion](locomotion.md#navigationmover)).
 
-### Keys with the right button
+### Keys with RMB
 
-The keys work only while the right button is held: the camera turns with the mouse and the cursor is captured.
-Without it WASD do nothing. Each mode is `OFF` or one of two variants, set separately for the right button alone
-(`keys_with_camera`) and for both buttons (`keys_with_camera_steer`).
+The movement keys (WASD by default) are active only while RMB (`camera_steer_action`) is held, when the camera orbits
+with the mouse and the cursor is captured. Without RMB, WASD have no effect. Select `OFF`, `SIDESTEP`, or `TURN`
+separately for RMB alone (`keys_with_camera`) and for LMB + RMB together (`keys_with_camera_steer`) in **Inspector →
+Keys**.
 
-| | `SIDESTEP` | `TURN` |
+| Input | `SIDESTEP` | `TURN` |
 |---|---|---|
-| RMB + W | forward, where the camera looks | the same |
-| RMB + A / D | sideways, facing forward | turns left / right and goes there |
-| RMB + S | backward, facing forward, slower | turns around and walks toward the camera |
-| Two keys (W + A, S + D…) | diagonally, facing forward | diagonally, facing the way it goes |
-| LMB + RMB + A / D | diagonally forward, facing forward | diagonally forward, facing the way it goes |
+| RMB + W | Forward along the camera view | Forward along the camera view |
+| RMB + A / D | Sideways, facing camera forward | Turns left / right and moves there |
+| RMB + S | Backward, facing camera forward (slower) | Turns around and runs toward the camera |
+| Two keys (W + A, S + D, etc.) | Diagonally, facing camera forward | Diagonally, facing movement direction |
+| LMB + RMB + A / D | Diagonally forward, facing camera forward | Diagonally forward, facing movement direction |
 
-The script default is `SIDESTEP` for both; the demo sets `TURN` for both, in its settings and in `playable_hero.tscn`.
-`keys_with_camera_steer = OFF` disables A/D while both buttons are held, but the two buttons still run where the
-camera looks. To disable that command too requires changing `camera_steer_action`, which also affects look-around
-and the right-button keys.
+Both properties default to `SIDESTEP` in the script; the demo and `playable_hero.tscn` override both to `TURN`. Setting
+`keys_with_camera_steer` to `OFF` disables A and D during LMB + RMB movement, while LMB + RMB still steers along the
+camera view. Disabling LMB + RMB steering itself requires clearing `camera_steer_action`, which also disables
+look-around and RMB + WASD movement.
 
-Diagonal movement is as fast as straight movement. Backward movement is slower: `NavigationMover` scales the speed by
-how much the movement opposes the facing, see [Locomotion](locomotion.md#navigationmover). The facing is passed as
-the second argument of `steer(direction, facing)`: when sidestepping, it is the camera's forward direction. After a
-stop the character keeps facing where it faced; a click or a hold turns it to face the way it runs again.
+Diagonal movement uses full running speed. Backward movement is slower: `NavigationMover` scales speed by how far the
+movement direction opposes the facing vector (see [Locomotion](locomotion.md#navigationmover)). In `SIDESTEP` mode,
+`PointClickMoveInput` passes the camera's forward direction as the `facing` argument of `steer(direction, facing)`.
+After stopping, the character keeps that facing until an LMB click or hold turns it along the new run direction.
 
-Release the keys or the right button and the character stops smoothly. The right button alone, with no keys, does
-not interrupt a run to a clicked point, so you can turn the camera on the run. The keys interrupt it, and the
-marker fades. The keys are the actions `move_forward`, `move_back`, `move_left`, `move_right`, bound by physical
-position.
+Releasing the movement keys or RMB brakes the character smoothly. Holding RMB alone (without movement keys) does not
+cancel a click-to-move path, so you can orbit the camera while running to a clicked point. Pressing any movement key
+with RMB cancels that path and fades the click marker. The movement keys read the `move_forward`, `move_back`,
+`move_left`, and `move_right` actions from **Project → Project Settings → Input Map**, bound by physical key position
+(see [Project setup](../project-setup.md#input-actions)).
 
-### The cursor while the button is held
+### Cursor behavior during LMB hold
 
-**Hidden** (`hide_cursor_while_held`, on by default). On the run the cursor would only flicker, especially while the
-camera turns and the cursor moves with the world. It hides as soon as a press becomes a hold (a short click does not
-touch it) and reappears on release where you aimed. The component keeps its hidden cursor within the game window;
-on macOS it uses `MOUSE_MODE_HIDDEN`, and elsewhere `MOUSE_MODE_CONFINED_HIDDEN`, to avoid aim drift caused by the
-platform's cursor movement. While the right button orbits the camera, the camera captures the cursor; release it
-with the left one still held and the cursor is hidden again. Pausing or switching windows shows it at once.
-`is_cursor_hidden()` reports whether this component hid it.
+**Hidden cursor (`hide_cursor_while_held`, `true` by default):** Hides the cursor once an LMB press crosses
+`hold_delay` (short clicks leave it visible) and restores it at the aim position on release. On macOS it uses
+`MOUSE_MODE_HIDDEN`; on other platforms it uses `MOUSE_MODE_CONFINED_HIDDEN` to prevent platform pointer drift. While
+RMB orbits the camera, `OrbitCameraRig` captures the cursor; releasing RMB with LMB still held hides it again. Pausing
+or losing window focus restores the cursor immediately. `is_cursor_hidden()` reports whether this component currently
+hides it.
 
-**Keeps its aim** (`keep_aim_on_camera_turn`, on by default). While the left button is held, the running direction comes
-from the cursor, a point on the screen. If the camera turns while the cursor stays still on the screen, a different spot
-of ground is under the cursor, the character turns after it, the camera turns after the character, and the character
-runs in circles. So once the press has become a hold, the component moves the aim with the world: the character keeps
-running where you pointed while the camera eases behind it. Moving the mouse still steers. The same aim keeps the course
-while the right button orbits the camera to look around on the run. Before that, while the press may still be a click,
-the cursor stays where it is.
+**Aim tracking (`keep_aim_on_camera_turn`, `true` by default):** While LMB is held, steering direction comes from the
+cursor's screen position. If the camera turns while the cursor stays stationary on screen, a different ground spot
+moves under the cursor, causing the character and camera to chase each other in circles. Once an LMB press becomes a
+hold, this option moves the aim point with the world so the character holds a steady course while the camera rotates
+(both during automatic follow and during RMB look-around). Moving the mouse still steers normally. During `hold_delay`,
+before a hold starts, the cursor is left untouched.
 
-Off, the cursor steers like a car: hold it to the right of the character and the character veers right until the
-cursor is straight ahead. Where the system cannot move the cursor (Wayland, for example), the running direction still
-holds, but the cursor stays put.
+When `keep_aim_on_camera_turn` is `false`, steering behaves like a steering wheel: holding the cursor to the right
+curves the character right until the cursor sits straight ahead. On platforms that disallow cursor warping (such as
+Wayland), the running heading is still preserved while the visible cursor remains in place.
 
-The cursor is corrected in `_process` after the camera has settled for the frame: the component's
-`process_priority` is 1, the camera's 0. The input reads the `Camera3D` directly and knows nothing about the camera
-rig.
+Cursor adjustment runs in `_process()` after the camera has updated for the rendered frame (`process_priority = 1` vs.
+the camera rig's `0`). `PointClickMoveInput` reads `Camera3D` directly and has no dependency on `OrbitCameraRig`.
 
 ### Properties
 
-| Property | Default | Meaning |
+| Group | Property | Default | Meaning |
+|---|---|---|---|
+| | `mover` | — | `NavigationMover` to command (required) |
+| | `camera` | — | `Camera3D` for raycasts and view directions; if empty, uses the viewport's current camera |
+| | `move_action` | `move_to_cursor` | LMB click and hold action |
+| | `hold_mode` | `STEER` | Behavior while LMB is held (`STEER` or `FOLLOW_POINT`) |
+| | `keep_aim_on_camera_turn` | `true` | Keep aim over the same ground point while the camera rotates |
+| | `hide_cursor_while_held` | `true` | Hide the system cursor during an active LMB hold |
+| | `camera_steer_action` | `camera_rotate` | Action paired with LMB for camera-steered running, look-around, and RMB + WASD. Clearing it disables all three |
+| | `look_around_while_held` | `true` | Pressing RMB during cursor steering only orbits the camera while keeping course; `false` steers along the camera view in any order |
+| | `keep_camera_course` | `true` | After releasing RMB during LMB + RMB, hold the camera course until the mouse moves, then resume steering ahead of the character; `false` hands over immediately from the prior cursor position |
+| | `cursor_takeover_delay` | 0.2 s | Minimum time after RMB release before mouse motion takes over a `keep_camera_course` run |
+| | `ground_mask` | layer 1 | Physics layers hit by LMB click raycasts. Exclude the characters layer (layer 2) and invisible bounds (layer 4) |
+| | `hold_delay` | 0.2 s | Duration before an LMB press becomes a hold |
+| | `steer_dead_zone` | 0.5 m | `STEER`: radius around the character inside which steering direction stays locked |
+| | `stop_on_release` | `false` | `FOLLOW_POINT`: brake immediately on LMB release instead of finishing the path to the last point |
+| | `ray_length` | 1000 m | Maximum camera raycast length |
+| **Keys** | `keys_with_camera` | `SIDESTEP` (`TURN` in the demo) | RMB + WASD mode (`OFF`, `SIDESTEP`, or `TURN`) |
+| **Keys** | `keys_with_camera_steer` | `SIDESTEP` (`TURN` in the demo) | LMB + RMB + A/D mode (`OFF`, `SIDESTEP`, or `TURN`) |
+| **Keys** | `move_forward_action` … `move_right_action` | `move_forward` … `move_right` | Movement key **Input Map** actions |
+
+`ground_mask` filters physical colliders for LMB raycasts, whereas `NavigationMover.navigation_layers` filters
+walkable navigation regions—they are independent masks. Always exclude characters and invisible bounds from
+`ground_mask` so clicks land on the ground instead of blocking volumes.
+
+The table lists script defaults, noting the demo's `TURN` overrides. In the demo, `SettingsApplier` applies saved
+`user://settings.cfg` values at startup to `hold_mode`, `hide_cursor_while_held`, both key modes,
+`look_around_while_held`, and `keep_aim_on_camera_turn`. A standalone copy of `playable_hero.tscn` without
+`SettingsApplier` uses its authored scene values.
+
+### Signals, queries, and cancellation
+
+| Member | Kind | Meaning |
 |---|---|---|
-| `mover` | — | The `NavigationMover` to command; required |
-| `camera` | — | Camera for rays and directions; if empty, the viewport's current camera |
-| `move_action` | `move_to_cursor` | Click and hold |
-| `hold_mode` | `STEER` | See above |
-| `keep_aim_on_camera_turn` | on | See above |
-| `hide_cursor_while_held` | on | See above |
-| `camera_steer_action` | `camera_rotate` | With it held, a hold runs where the camera looks (pressed first or before the press becomes a hold, see `look_around_while_held`). Empty turns off running where the camera looks, looking around and the keys, which work only with it held |
-| `look_around_while_held` | on | Pressed during a hold that runs after the cursor, the camera button only turns the camera, and the run keeps its course. Off: both buttons run where the camera looks in any order |
-| `keep_camera_course` | on | After the camera button is released during a hold, keep the camera's course until the mouse moves; then the cursor, put ahead of the character along the run, steers. Off: the cursor takes over at once from where it was |
-| `cursor_takeover_delay` | 0.2 s | With `keep_camera_course`: mouse movement this soon after the camera button is released does not take the run over yet |
-| `ground_mask` | layer 1 | Physics layers you can click on. Must not include the characters' layer, nor the invisible walls (layer 4, `bounds`) |
-| `hold_delay` | 0.2 s | When a press becomes a hold |
-| `steer_dead_zone` | 0.5 m | `STEER`: no direction change with the cursor this close to the character |
-| `stop_on_release` | off | `FOLLOW_POINT`: brake to a stop on release instead of running on to the last point |
-| `ray_length` | 1000 m | Length of the ray from the camera |
-| `keys_with_camera` | `SIDESTEP` (`TURN` in the demo) | RMB + WASD mode |
-| `keys_with_camera_steer` | `SIDESTEP` (`TURN` in the demo) | LMB + RMB + A/D mode |
-| `move_forward_action` … `move_right_action` | `move_forward` … `move_right` | The keys |
+| `destination_picked(point)` | Signal | Emitted when an LMB click selects a ground point, or on LMB release in `FOLLOW_POINT` mode (when `stop_on_release` is `false`) |
+| `hold_started` | Signal | Emitted when an LMB press crosses `hold_delay` (or starts immediately with RMB held) |
+| `hold_ended` | Signal | Emitted when an active hold ends: on LMB release, through `cancel()`, or when a new LMB press arrives before the release was seen (a release and a press between two physics ticks). Every `hold_started` gets its `hold_ended` |
+| `hold_pending_changed(pending)` | Signal | Emitted with `true` when LMB is pressed and waiting on `hold_delay`, and with `false` when resolved as a click, a hold, or cancelled |
+| `run_requested` | Signal | Emitted when player input starts a new movement command: a click to a new point, a new hold, or RMB + WASD starting movement from rest. Not emitted for a click on the current destination or when RMB + WASD takes over a released hold. In `playable_hero.tscn`, connected to `CameraRig.end_follow_wait()` (see [Camera](camera.md#follow-mode)) |
+| `hold_steer_changed(steer)` | Signal | Emitted when what steers the held run changes (`get_hold_steer()`): a hold starts or ends, RMB is pressed or released during it, or the cursor takes over the camera's course. Comes after `hold_started` and after `hold_ended` |
+| `is_holding()` | Query | Returns `true` while an LMB hold is active (between `hold_started` and `hold_ended`) |
+| `get_hold_steer()` | Query | What steers the held run now (`HoldSteer`): `NONE` (no hold, also while the press waits on `hold_delay`), `CURSOR` (the run follows the cursor), `CAMERA` (RMB held first or pressed before the hold, or during it with `look_around_while_held` off; after an RMB release, until the mouse takes over the camera's course), `LOOK_AROUND` (RMB pressed during a run after the cursor only turns the camera). The run itself is steered by the same answer |
+| `is_cursor_hidden()` | Query | Returns `true` while this component currently hides the system cursor |
 
-`ground_mask` selects physical surfaces for the click ray. `NavigationMover.navigation_layers` selects walkable
-navigation regions for the route; they are separate masks. Keep the character and invisible walls out of the click
-mask, or the ray can pick them instead of the ground.
+Calling `cancel()` resets any active press or hold handled by `PointClickMoveInput`:
 
-The table shows component defaults, with the hero scene's `TURN` overrides called out. In the demo,
-`SettingsApplier` applies saved values at startup to `hold_mode`, cursor hiding, both key modes, looking around and
-aim keeping. A copied `playable_hero.tscn` without that settings system keeps its scene values.
+- A pending LMB press inside `hold_delay` is discarded and does not emit `destination_picked(point)` on release.
+- Active LMB hold steering (including `FOLLOW_POINT`, without running on to the last point) and RMB + WASD steering
+  brake smoothly to a stop, emitting `hold_ended` if a hold was active.
+- If the component hid the cursor, the cursor reappears at the last aim position.
+- An LMB that remains held is ignored until pressed again; RMB + WASD keys are polled every physics tick and resume as
+  soon as controls remain enabled.
+- An already-running click-to-move path belongs to `NavigationMover` and continues until `NavigationMover.stop()` or
+  `NavigationMover.halt()` is called. `PlayableHero` calls `cancel()` automatically before teleporting and when
+  `controls_enabled` is set to `false`.
 
-Signals: `destination_picked(point)`, `hold_started`, `hold_pending_changed(pending)`, and `run_requested`: the
-player sent the character on a new run, with a click to a new point, a press that became a hold, or the keys with the
-right button that started a walk. It does not fire for a click at the point the character is already running to, nor
-when the keys carry on a hold that has just ended. In `playable_hero.tscn` it ends the camera's wait after an orbit
-(`CameraRig.end_follow_wait()`, see [Camera](camera.md#follow-mode)).
-
-`cancel()` forgets the press under way: a click not yet released does not run to its point, a run that the held button
-or the keys with the right button drive stops smoothly (also in `FOLLOW_POINT` mode: it does not run on to the last
-point), and a hidden cursor appears where the aim was. A button that stays held counts only from its next press; the
-keys with the right button are read every tick and walk again at once. A run to a clicked point belongs to the mover and
-goes on (`NavigationMover.halt()` stops it too). The playable hero calls it before a teleport and when its controls are
-taken away.
-
-The component checks at startup that its input actions exist and reports a missing one as an error. A missing action
-is not read afterwards: its keys or buttons do nothing, and the engine reports nothing more. Without some of the
-movement keys, the others still walk. `CharacterActionInput` and the camera rig do the same.
+At startup, `PointClickMoveInput` checks that every configured action exists in **Input Map** and logs an error once
+for each missing action. Missing actions are skipped afterward so no further errors occur; if only some movement keys
+are missing, the remaining keys continue to work. `CharacterActionInput` and `OrbitCameraRig` follow the same rule.
 
 ## CharacterActionInput
 
 | Property | Default | Meaning |
 |---|---|---|
-| `character` | — | The `GroundCharacter` to command |
+| `character` | — | `GroundCharacter` to command |
 | `sprint_action` | `sprint` | Shift |
 | `jump_action` | `jump` | Space |
-| `sprint_mode` | `HOLD` | `HOLD`: sprint while the key is held. `TOGGLE`: a press turns sprinting on, the next one off; it also turns off by itself when the character is exhausted and does not come back after rest |
+| `sprint_mode` | `HOLD` | `HOLD`: sprint while Shift is held. `TOGGLE`: press once to enable sprint, again to disable; also turns off automatically on exhaustion and stays off after stamina recovers |
 
-The component only passes input on; the character decides whether there is stamina for a sprint and whether it can
-jump now. It runs in the physics tick before the character (`process_physics_priority = -1`), so a press and a
-release reach the character without an extra tick of delay. `is_sprint_toggled()` tells the `TOGGLE` state.
+`CharacterActionInput` forwards requests only; `GroundCharacter` decides whether stamina allows sprinting and whether
+jumping is permitted. It runs one physics priority earlier than `GroundCharacter` (`process_physics_priority = -1`), so
+presses and releases reach the body without an extra tick of latency. `is_sprint_toggled()` returns the current
+`TOGGLE` state.
 
 ### Shift does not stick
 
-In `HOLD` mode the sprint request is read every physics tick, so releasing Shift normally ends it immediately.
-Sometimes a release never reaches an embedded Game tab or is intercepted by the system. When every key bound to
-`sprint_action` is a modifier (Shift, Ctrl, Alt or Meta), `CharacterActionInput` also checks the modifiers carried by
-later mouse and keyboard events and releases a stale sprint press. It reads the current bindings, so rebinding during
-play is covered. For non-modifier sprint bindings, only the regular action state is available.
+In `HOLD` mode, sprint state is read every physics tick, so releasing Shift normally ends sprinting immediately.
+Occasionally, a key-release event is lost inside the editor's embedded **Game** tab or intercepted by the OS. When
+every key bound to `sprint_action` is a modifier (Shift, Ctrl, Alt, or Meta), `CharacterActionInput` cross-checks
+modifier flags on subsequent mouse and keyboard events to clear any stuck sprint state. Current bindings are queried
+dynamically, so runtime rebinding is covered; non-modifier sprint keys rely on standard action polling.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

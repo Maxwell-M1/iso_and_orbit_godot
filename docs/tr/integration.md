@@ -1,182 +1,231 @@
-<!-- translation of docs/en/integration.md @ 8543b901c9a7 -->
+<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/integration.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Demonun hareketini ve kamerasını başka bir projeye taşımak istiyorsanız hazır kahramanla başlayın. Zaten bir karakter
-kontrolcünüz varsa veya yalnızca kamera gerekiyorsa ayrı bileşenleri kullanın. Betikler sıradan GDScript sınıflarıdır
-(`class_name`); etkinleştirilecek bir editör eklentisi veya zorunlu `Settings` otomatik yüklemesi yoktur.
+Demonun hareket ve kamera sistemini başka bir projede istiyorsanız birleştirilmiş oynanabilir kahramanla başlayın. Zaten
+kendi karakter kontrolcünüz varsa veya yalnızca kameraya ihtiyacınız varsa tek tek eklentileri alın. Tüm paketler düz
+GDScript sınıflarıdır (`class_name`): etkinleştirilmesi gereken editör eklentisi yoktur ve `Settings` otomatik yüklemesi
+gerekmez.
 
-| İstediğiniz | Nereden başlamalı |
+| Hedef | Buradan başlayın |
 |---|---|
-| Çalışan kahraman, girdi ve kamera | [Demonun kahramanını aktarın](#demonun-kahramanını-projenize-aktarma), sonra [yapılandırma seçin](configurations.md) |
-| Var olan karaktere kamera | [Kamera tek başına](#kamera-tek-başına) |
-| Projenin hareket sistemi, kendi modeliniz | [Hazır gövde](#hazır-gövdeyle-tıklayarak-hareket), sonra [model değişimi](systems/characters.md) |
-| Kendi kontrolcünüz veya yapay zekânız için yol izleme | [Kendi gövdeniz](#kendi-gövdeniz) ve [hareket düğümüne komut verme](#hareket-düğümüne-komut-verme) |
+| Girdi ve kamerayla eksiksiz kahraman | [Demonun kahramanını aktarma](#demonun-kahramanını-projenize-aktarma), ardından [bir yapılandırma seçin](configurations.md) |
+| Mevcut bir karakter için yörünge kamerası | [Tek başına kamera](#tek-başına-kamera) |
+| Kendi karakter modelinizle proje hareketi | [Hazır gövdeyle tıklayarak hareket](#hazır-gövdeyle-tıklayarak-hareket), ardından [kendi modelinizi kullanın](systems/characters.md#oynanabilir-kahramanda-kendi-modelinizi-kullanma) |
+| Özel bir kontrolcü veya yapay zekâ için navigasyon hareketi | [Kendi gövdeniz](#kendi-gövdeniz) ve [Hareket yönlendiricisine komut verme](#hareket-yönlendiricisine-komut-verme) |
 
-Aşağıdaki dosya yolları `project.godot` dosyasının bulunduğu proje köküne göredir. Godot içindeki `res://` yolu da
-aynı konumu belirtir. İlk çalışan kuruluma kadar sağlanan klasör düzenini koruyun.
+Aşağıdaki dosya yolları proje köküne (`project.godot` yanına) göredir; Godot içinde `res://` aynı köke karşılık gelir.
+İlk çalışan kurulumunuz boyunca sağlanan klasör yollarını koruyun.
 
 ## Eklentiler
 
 | Eklenti | Sınıflar | Gereksinimler |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`, `CameraArm` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` girdi eylemleri; kol için fizik katmanları |
-| `click_to_move` | `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView`, `PatrolController` | Dünyada pişirilmiş bir `NavigationRegion3D` (yoksa karakter noktaya düz koşar). Girdi için: herhangi bir `Camera3D` ve `move_to_cursor`, `camera_rotate`, `move_forward`, `move_back`, `move_left`, `move_right` eylemleri |
-| `ground_character` | `GroundCharacter`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `StaminaBar` | `click_to_move`. Tuşlar için `sprint` ve `jump` eylemleri. Sesler için kendi dosyalarınız veya `shared/audio/character/`. El sallanması ve değiştirilebilir modeller için −Z yönüne bakan, el düğümü bulunan modeller |
-| `occluded_silhouette` | `OccludedSilhouette`, gölgelendiricileri ve malzemeleriyle | Hiçbir şey: her modelde çalışır |
-| `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Oyuncunun gövdesi `player` grubunda ve alanların gördüğü bir fizik katmanında |
-| `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Yerleşik `ui_cancel`; `UiRoot` pencereyi tuşla açacaksa `toggle_settings` eylemi. Tuş adları sizin Input Map'inizden okunur |
-| `levels` | `LevelHost`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Motor dışında gereksinim yok. Yolcunun gövdesi `player` grubunda ve portalların gördüğü fizik katmanında olmalı |
+| `orbit_camera` | `OrbitCameraRig`, `CameraArm` | **Input Map** (Girdi Haritası) eylemleri `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`; `CameraArm` için fizik katmanları |
+| `click_to_move` | `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `MoverState`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView`, `PatrolController` | Seviyede fırınlanmış bir `NavigationRegion3D` (olmazsa hareket yönlendiricisi düz çizgi hareketine düşer). Oyuncu girdisi için: herhangi bir `Camera3D` ile `move_to_cursor`, `camera_rotate`, `move_forward`, `move_back`, `move_left`, `move_right` eylemleri |
+| `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | Bir `CharacterDrive` (aşağıdaki bağdaştırıcıdan `NavigationMoverDrive` veya özel bir hareket kaynağı). Tuşlar için: `sprint` ve `jump` eylemleri. Ses için: kendi dosyalarınız veya `shared/audio/character/`. `HandSway` ve `CharacterAppearance` için: −Z yönüne bakan ve el soketi olan modeller |
+| `occluded_silhouette` | `OccludedSilhouette` (gölgelendiriciler ve materyallerle) | Yok — herhangi bir 3B modelde çalışır |
+| `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Alanların gördüğü bir fizik katmanında ve `player` grubunda yer alan oyuncu gövdesi |
+| `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Yerleşik `ui_cancel`; pencereyi tuşla açmak için `toggle_settings`. Tuş biçimlendirme **Input Map** (Girdi Haritası) verisini okur |
+| `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Yalnızca motor. Portalların gördüğü bir fizik katmanında ve `player` grubunda yer alan yolcu gövdesi |
+| `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Yalnızca motor. `NetSession` sahne ağacında yer almalıdır (fizik adımlarında çalışır); sunucu ve istemciler aynı fizik adım (physics tick) hızını, türleri, şemaları ve komutları paylaşmalıdır. İstemciler dünyanın duyurduğu seviyeleri yükler ve tanımlar (`describe_space()`) |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: `NavigationMover` ile `GroundCharacter` düğümlerini bağlar |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: `GroundCharacter` durumunu ağ kopyalarına (network replicas) eşler ve oyuncu girdisini aktarır/öngörür |
+| `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: sunucudaki `LevelSet` seviyelerini dünya uzayları olarak sunar ve istemci `LevelHost` geçişlerini eşzamanlar (oyun yolculuk kuralları oyun kodunda kalır, örn. `gdscript/network/demo_travel_policy.gd`) |
 
-Her eklenti klasöründe kurulumunu anlatan bir `README.md` ve `LICENSE` dosyasının bir kopyası bulunur. Bir eklentiyi
-bütün olarak alın: içindeki sınıflar birbirine türüyle başvurur ve kullanmadığınız bir dosya zarar vermez. Klasörleri
-`res://addons/iso_orbit/<addon>/` konumunda tutun: içlerindeki sahneler ve malzemeler dosyalarına bu yollarla
-başvurur. Bir eklentiyi başka bir yere koymak için onu editörün DosyaSistemi (FileSystem) panelinde taşıyın; panel
-başvuruları günceller.
+Her eklenti klasörü kendi `README.md`, `module.json` ve `LICENSE` dosyalarını içerir. Bağımsız eklentiler birbirine asla
+bağımlı değildir — yalnızca `adapter_<one>_to_<other>` paketleri adlarındaki iki eklentiye bağımlıdır. Her eklenti
+klasörünü bütün olarak kopyalayın: içindeki sınıflar birbirine tür üzerinden başvurur ve kullanılmayan dosyaların
+maliyeti yoktur. Pakete dahil sahneler ve materyaller kardeş varlıklara yol üzerinden başvurduğu için klasörleri
+`res://addons/iso_orbit/<addon>/` altında tutun; bir eklentiyi daha sonra taşımak için Godot'nun iç yolları yeniden
+yazması adına **FileSystem** (DosyaSistemi) panelinde taşıyın.
 
-HUD öğeleri (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) görünümlerini demonun teması `shared/ui/ui_theme.tres`
-içindeki aynı adlı tema türü varyasyonlarından alır; bunlar olmadan varsayılan temayı kullanırlar.
+HUD bileşenleri (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) `shared/ui/ui_theme.tres` içindeki eşleşen
+`theme_type_variation` girdilerini arar ve dosya yoksa Godot'nun varsayılan temasına düşer.
 
-Demoya özgü olduğu için eklentilerde bulunmayanlar: ayar sistemi (`gdscript/settings/game_settings.gd` ve
-`gdscript/ui/settings/` içindeki pencere; bkz. [Ayarlar](#ayarlar)), bu pencereyle kurulmuş bir `UiRoot` içeren
-`gdscript/ui/ui_root.tscn`, demo karakterini kullanan oynanabilir kahraman
-(`gdscript/player/playable_hero.tscn`; bkz. [Oynanabilir kahraman](#oynanabilir-kahraman)), yolculuk teklifi
-(`gdscript/ui/travel_prompt.tscn`), oyun kabuğu `gdscript/main.gd` ve demoyu birleştiren `gdscript/demo/hud.gd` ile
-`settings_applier.gd`.
+Demoya özgü dosyalar demoyu bir araya getirdiği için `addons/` dışında yer alır: `gdscript/settings/game_settings.gd`,
+`gdscript/ui/settings/` (bkz. [Ayarlar](#ayarlar)), `gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn`
+(bkz. [Oynanabilir kahraman](#oynanabilir-kahraman)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`,
+`gdscript/demo/hud.gd` ve `gdscript/demo/settings_applier.gd`.
 
-## Kamera tek başına
+Örnek etkileşimli nesneler kol ve mangal (betikleri `gdscript/things/` içinde, prefabrikleri
+`shared/world/levels/world/brazier/` içinde) ile teknedir (`gdscript/things/boat.tscn`). `UseZone`, alana giren
+gövdeleri bildirir ve kabuk gövdenin hâlâ uygun olduğunu onayladığında `used` sinyali yayar; kabuk en son girilen portal
+veya `UseZone` nesnesine öncelik verip bunu `ActionPrompt.show_for(source, text, arguments)` yöntemine aktarır; bu
+yöntem dil değişikliklerinde metni yeniden çevirir ve E veya Sol tuşla tıklama üzerine `confirmed(source)` yayar.
+Bunları örnek olarak kopyalayın — hiçbir eklenti bunlara bağımlı değildir.
 
-Kamera herhangi bir `Node3D` hedefiyle çalışır ve yalnızca `addons/iso_orbit/orbit_camera/` gerektirir.
+## Tek başına kamera
 
-1. Sahneye, hedefin içine değil yanına, `orbit_camera_rig.gd` betikli bir `Node3D` ekleyin.
-2. Ona `camera_arm.gd` betikli bir alt `Node3D` ekleyin, onun altına da bir `Camera3D` ekleyin.
-3. Düzeneğin `target` özelliğine hareket eden gövdeyi, `arm` özelliğine kol düğümünü atayın. Kameranın **Current**
-   özelliğini açın. Yakından saydamlaşacak model kökünü kolun `fade_target` özelliğine atayın veya boş bırakın.
-4. [Proje yapılandırması](project-setup.md) sayfasındaki girdi eylemlerini ve kol için fizik katmanlarını ekleyin.
+Herhangi bir `Node3D` hedefiyle çalışır ve yalnızca `addons/iso_orbit/orbit_camera/` gerektirir.
 
-Kol uzunlukları ile çarpışma yarıçapları anlamlı kalsın diye düzeneği, kolu, kamerayı ve üst düğümlerini `(1, 1, 1)`
-ölçeğinde tutun. Kameranın yerel dönüşümünü varsayılan bırakın: kol onu çalışma sırasında yerleştirir. Görüntüyü
-değiştirmek için düğüm ölçeğini değil, kadraj özelliklerini kullanın.
+1. Hedefin alt ögesi değil kardeşi olarak `orbit_camera_rig.gd` ekli bir `Node3D` ekleyin.
+2. Alt öge olarak `camera_arm.gd` ekli bir `Node3D` ekleyin ve kolun altına bir `Camera3D` ekleyin.
+3. **Inspector** (Denetleyici) panelinde düzeneğin `target` özelliğini hareket eden gövdeye, `arm` özelliğini ise kol
+   düğümüne atayın. Kamerada **Inspector → Camera3D → Current** seçeneğini açın. İsteğe bağlı olarak kolun `fade_target`
+   özelliğini yakın mesafede saydamlaşacak model köküne atayın (veya boş bırakın).
+4. [Proje kurulumu](project-setup.md) sayfasından kamera **Input Map** (Girdi Haritası) eylemlerini ve fizik
+   katmanlarını ekleyin.
 
-Kol olmadan düzeneğin alt düğümü olan bir `Camera3D` de çalışır: kamera bu durumda yakınlaştırmanın belirlediği
-mesafede kalır ve duvarların içinden geçer. Düzenek `_process` içinde hedefin enterpole edilmiş konumundan
-güncellenir; bu yüzden hedef fizik tiklerinde hareket ediyorsa projede fizik enterpolasyonunu açın. Ayrıntılar:
-[Kamera](systems/camera.md).
+Düzeneğin, kolun, kameranın ve tüm üst düğümlerinin **Transform → Scale** değerini `(1, 1, 1)` olarak koruyun ve
+`Camera3D` yerel dönüşümünü birim dönüşümde bırakın (`CameraArm` çalışma zamanında sürer). Kadrajı düğüm ölçeği yerine
+düzenek özellikleriyle ayarlayın.
+
+Engel çarpışmasına ihtiyacınız yoksa `CameraArm` düğümünü atlayıp `Camera3D` düğümünü doğrudan `OrbitCameraRig` altına
+yerleştirebilirsiniz. Düzenek `_process()` içinde `target.get_global_transform_interpolated()` kullandığından hedef
+fizik adımlarında hareket ediyorsa **Project → Project Settings → General → Physics → Common → Physics Interpolation**
+(Proje → Proje Ayarları → Genel → Fizik → Ortak → Fizik Ara Değerleme) seçeneğini (**Advanced Settings** (Gelişmiş
+Ayarlar) altında) etkinleştirin. Ayrıntılar: [Kamera](systems/camera.md).
 
 ## Hazır gövdeyle tıklayarak hareket
 
-`addons/iso_orbit/click_to_move/` ve `addons/iso_orbit/ground_character/` klasörlerini kopyalayın.
+`addons/iso_orbit/click_to_move/`, `addons/iso_orbit/ground_character/` ve
+`addons/iso_orbit/adapter_click_to_move_to_ground_character/` klasörlerini kopyalayın.
 
-1. Seviyeniz için bir navigasyon örgüsü pişirin (`NavigationRegion3D` → **NavigationMesh Pişir** (Bake
-   NavigationMesh)). Ajan yarıçapı ve azami tırmanma değeri karakterinize uymalıdır, bkz.
-   [Dünya ve navigasyon](systems/world-and-navigation.md).
-2. `ground_character.gd` betikli bir `CharacterBody3D` oluşturun: bir çarpışma şekli, modeli içeren (−Z yönüne
-   bakan) bir `Visual` düğümü ve şu alt düğümler: `NavigationMover` (`navigation_mover.gd` betikli bir `Node`),
-   isteğe bağlı olarak `LedgeGuard` ve `Stamina`. Gövdenin `mover`, `visual`, `ledge_guard` ve `stamina`
-   özelliklerini ayarlayın.
-3. Hareketlendiriciye bir `LocomotionSettings` kaynağı verin ya da varsayılanlar için boş bırakın.
-4. Sahnenin herhangi bir yerine `point_click_move_input.gd` betikli bir `Node` ekleyin ve `mover` ile `camera`
-   özelliklerini ayarlayın.
-5. Depar ve zıplama için isteğe bağlı olarak, `character` özelliği gövdeye ayarlanmış `character_action_input.gd`
-   ekleyin.
+1. Seviyeniz için bir `NavigationMesh` fırınlayın: **Scene** (Sahne) panelinde `NavigationRegion3D` düğümünü seçin ve
+   ajan yarıçapı ile tırmanma değerlerini karakterinize uydurarak 3B görünüm alanı araç çubuğunda **Bake
+   NavigationMesh** (NavigationMesh'i Fırınla) düğmesine tıklayın (bkz.
+   [Fizik katmanları ve navigasyon](systems/world-and-navigation.md#fizik-katmanları-ve-navigasyon)).
+2. `ground_character.gd` ekli bir `CharacterBody3D`, bir `CollisionShape3D`, −Z yönüne bakan modelinizi tutan bir
+   `Visual` düğümü ve şu alt düğümleri oluşturun: `NavigationMover` (`navigation_mover.gd` ekli `Node`), `Drive`
+   (`navigation_mover_drive.gd` ekli `Node`, `mover` özelliği `NavigationMover` olarak atanmış) ve isteğe bağlı
+   `LedgeGuard` ile `Stamina`. **Inspector** (Denetleyici) panelinde `GroundCharacter` üzerindeki `drive`, `visual`,
+   `ledge_guard` ve `stamina` özelliklerini atayın.
+3. `NavigationMover.settings` özelliğine bir `LocomotionSettings` kaynağı atayın veya betik varsayılanları için boş
+   bırakın.
+4. Sahnede herhangi bir yere `point_click_move_input.gd` ekli bir `Node` ekleyin ve `mover` ile `camera` özelliklerini
+   atayın.
+5. Hızlı koşu (sprint) ve zıplama için isteğe bağlı olarak `character_action_input.gd` ekli bir `Node` ekleyin ve
+   `character` özelliğini atayın.
 
-`gdscript/player/player.tscn` bu kurulumun kendisidir; ek olarak sesler, el sallanması, süzülme (`Visual/Hover`,
-varsayılan olarak kapalı, daha yavaş düşüşle), değiştirilebilir model ve siluet içerir. Onu örnekleyip gerekmeyenleri
-çıkarabilirsiniz. `GroundCharacter`, `LedgeGuard` ve `CharacterHover` kurulum hataları oyun başlarken uyarı olarak
-yazdırılır.
+`gdscript/player/player.tscn` tam olarak bu birleşimi ve ek olarak `CharacterSounds`, `HandSway`, `CharacterHover`
+(varsayılan kapalı, `player_floating_fall.tres` ile), `CharacterAppearance` ve `OccludedSilhouette` bileşenlerini sunar.
+Bunu örnekleyin ve ihtiyacınız olmayan parçaları kaldırın. Kurulum hataları başlangıç uyarıları yazar; eksik `drive`
+veya `Drive.mover` ise **Scene** (Sahne) panelinde canlı yapılandırma uyarısı gösterir.
 
 ## Oynanabilir kahraman
 
-`gdscript/player/playable_hero.tscn` oyuncunun kontrol ettiği hazır kahramandır: `player` grubundaki `Character`
-olarak `player.tscn`, `PointClickMoveInput`, `CharacterActionInput`, kolu ve kamerasıyla kamera düzeneği, tıklama
-işareti ve yol çizgisi, ayarları ve bağlantılarıyla birlikte. Oyun sahnenize seviyelerin yanına, seviyenin içine
-değil, bir kez ekleyin. `playable_hero.gd` yalnızca eklenti sınıflarını kullanır:
+`gdscript/player/playable_hero.tscn` eksiksiz oyuncu kontrollü kahramanı paketler: `Character` (`player.tscn`, `player`
+grubunda), `PointClickMoveInput`, `CharacterActionInput`, `OrbitCameraRig` + `CameraArm` + `Camera3D`, `ClickMarker` ve
+`NavigationPathView`, sahne ve betik bağlantıları önceden kurulmuş hâlde. Ana sahnenizde seviyelerinizin içine değil
+kardeşi olarak bir kez örnekleyin. Betiği (`playable_hero.gd`) yalnızca eklenti sınıflarını kullanır:
 
-- `place_at(marker)` ve `teleport(position, facing)` kahramanı anında başka yere koyar: sürmekte olan basış unutulur,
-  karakter sarsıntısız yerleşir (`GroundCharacter.teleport()`), kamera kahramanın baktığı yöne çevrilip yerine oturur.
-  Demodaki başlangıç gibi kameranın açısını korumak için `turn_camera` değerini false yapın.
-- `controls_enabled = false`, hareket girdisini, deparı ve zıplamayı kapatır. Kamera kontrol edilebilir kalır;
-  önceden tıklanan hedefe koşu sürer. Frenlemek için ayrıca `character.mover.stop()`, yatay hareketi hemen kesmek
-  için `halt()` çağırın. Sahne ağacını duraklatmak ayrı bir işlemdir.
-- Parçalar türü belirtilmiş özelliklerdir: `character`, `input`, `actions`, `camera_rig`, `camera_arm`, `camera`,
-  `click_marker`, `path_view` ve karakterin `sounds`, `appearance`, `hover`, `silhouette` alanları.
+- `place_at(marker, turn_camera = true)` ve `teleport(place, facing = Vector3.ZERO, turn_camera = true)` etkin fare
+  girdisini iptal eder, karakteri sarsıntısız taşır (`GroundCharacter.teleport()`), isteğe bağlı olarak kamera yatay
+  açısını hizalar ve kamerayı anında oturtur. `turn_camera = false` geçirmek (demo başlangıcındaki gibi) mevcut kamera
+  yatay açısını korur.
+- `controls_enabled = false` yapmak etkin fare girdisini iptal eder; kamera yörünge dönüşünü açık bırakıp mevcut
+  tıklayarak hareket yolunun bitmesine izin verirken hareket, hızlı koşu ve zıplama girdilerini kapatır (frenlemek için
+  `hero.mover.stop()`, anında durmak için `hero.mover.halt()` çağırın). Sahne ağacı duraklatması bundan ayrıdır.
+- Tür güvenli düğüm başvuruları: `character`, `mover`, `input`, `actions`, `camera_rig`, `camera_arm`, `camera`,
+  `click_marker`, `path_view` ile `sounds`, `appearance`, `hover` ve `silhouette`.
 
-Kendi modeliniz için `player.tscn` yerine kendi karakterinizin konduğu bir sahne kopyası oluşturun veya parçaları elle
-birleştirin. Kamera için önemli bağlantı: `PointClickMoveInput.run_requested` → `OrbitCameraRig.end_follow_wait`
-(kamera, elle döndürmeden sonra yeni koşuyu bekler). Diğer dört bağlantı tıklama işaretini gösterip gizler; bkz.
-[Mimari](architecture.md#sahnede-kurulan-bağlantılar). Şablonun 1.3.0 öncesinde yaptığı gibi `hold_pending_changed`
-sinyalini `set_follow_paused` yöntemine bağlamayın: her tıklama kameranın dönüşünü durdururdu. Kameranın
-`sharp_turn_speed` değerini karakter dönüş hızının yarısında veya altında tutun; bunu yalnızca `PlayableHero` denetleyip
-uyarır.
+Kendi modelinizi kullanmak için `playable_hero.tscn` sahnesini çoğaltıp `Character` düğümünü değiştirin veya düğümleri
+elle bir araya getirin. Kamera takibi için gereken tek sinyal bağlantısı `PointClickMoveInput.run_requested` →
+`OrbitCameraRig.end_follow_wait` bağlantısıdır (böylece dönüş sonrası bekleme yeni bir hareket komutunda biter). Kalan
+bağlantılar `ClickMarker` işaretçisini gösterir, eğime hizalar ve gizler (örneklenen `Character` sahnesinin içinden
+kaynaklanan bağlantılar, kahraman sahnesi kaydedilirken kaybolmasın diye `playable_hero.gd` içinde kurulur; bkz.
+[Sahnede kurulan bağlantılar](architecture.md#sahnede-kurulan-bağlantılar)). `hold_pending_changed` sinyalini
+`set_follow_paused()` işlevine bağlamayın (1.3.0 öncesi sürümlerde olduğu gibi). `CameraRig.sharp_turn_speed` değerini
+`LocomotionSettings.turn_speed` değerinin yarısı veya altında tutun (`turn_speed` değerinden düşük olmadığında
+`PlayableHero` başlangıçta uyarır).
 
 ## Demonun kahramanını projenize aktarma
 
-Test edilen demoyla aynı kurulum için Godot 4.7.2, Jolt Physics ve Forward+ kullanın. Küçük bir test seviyesiyle
-başlayın; kendi modellerinizi, seviyelerinizi ve ayarlarınızı kopyalanan kahraman orada çalıştıktan sonra ekleyin.
+Test edilen demo kurulumuyla eşleşmek için Jolt Physics ve Forward+ işleyicisiyle Godot 4.7.2 kullanın. Aktarılan
+kahramanı önce en küçük bir test seviyesinde doğrulayın, ardından kendi modellerinizi, seviyelerinizi ve ayarlarınızı
+yerleştirin.
 
-1. **Dosyaları aynı yollara kopyalayın.** Klasör düzenini koruyarak projenize şunları alın:
-   - `addons/iso_orbit/click_to_move/`, `ground_character/`, `orbit_camera/` ve `occluded_silhouette/`;
-   - `gdscript/player/`: kahraman, karakter, kahraman betiği ve karakter ayar kaynakları;
-   - `shared/characters/`: on model, asaları, kitapları ve malzemeleri;
-   - `shared/audio/character/`: ayak sesleri, zıplama, iniş ve depar sesleri;
-   - `shared/world/materials/wood.tres` ve `dark_wood.tres`: Druid ve Battle Mage karakterlerinin ahşap parçaları
-     bunlardan yapılır. Dünya malzemeleriyle birlikte dururlar; yalnız `shared/characters/` kopyası bunları kaçırır.
+1. **Gerekli klasörleri özgün yollarıyla kopyalayın.** Bu klasörleri yeniden adlandırmadan projenizin köküne
+   (`project.godot` yanına) kopyalayın:
+   - `addons/iso_orbit/click_to_move/`, `addons/iso_orbit/ground_character/`,
+     `addons/iso_orbit/adapter_click_to_move_to_ground_character/`, `addons/iso_orbit/orbit_camera/` ve
+     `addons/iso_orbit/occluded_silhouette/`;
+   - `gdscript/player/`: oynanabilir kahraman sahnesi, karakter sahnesi, kahraman betiği ve karakter ayar kaynakları;
+   - `shared/characters/`: on kahraman modeli, asaları ve kitapları ile tüm karakter materyalleri (`materials/` ve
+     `materials/looks/`, dış materyal bağımlılığı olmadan kendi kendine yeterli);
+   - `shared/audio/character/`: ayak sesi, zıplama, iniş ve hızlı koşu sesleri.
 
-   Bu dosyaların yanındaki `.uid` ve `.import` dosyalarını da alın: sahneler betikleri ve sesleri bu kimliklerle ve
-   yollarla bulur. `.godot/` klasörünü almayın; editör dosyaları kendisi içe aktarır. Sahneler dosyalara bu
-   yollardan başvurur. Başka konum kullanacaksanız önce kopyalayıp sonra editörün FileSystem panelinde taşıyın;
-   başvuruları günceller.
-2. **Projeyi ayarlayın** (Project Settings); bkz. [Proje yapılandırması](project-setup.md):
-   - `move_to_cursor`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`, `move_forward`, `move_back`, `move_left`,
-     `move_right`, `sprint` ve `jump` girdi eylemleri. Eksik eylemi kullanan bileşen başlangıçta bir kez bildirir;
-     ilgili tuş veya düğme çalışmaz.
-   - `navigation/3d/default_cell_height` = 0.025: sonraki adımdaki navigasyon örgüsüyle eşleşir. Harita ve ona
-     atanmış bütün örgüler aynı hücre boyutlarını kullanmalıdır.
-   - Fizik enterpolasyonu açık (`physics/common/physics_interpolation`): kamera karakterin enterpolasyonlu konumunu
-     izler. Kahraman Jolt Physics (`physics/3d/physics_engine`) ile denetlenmiştir.
-   - Fizik katmanları: kahraman gövdesi 2. katmanda, 1, 2 ve 4 ile çarpışır; tıklama zemini 1. katmanda arar; kamera
-     kolu 1 ve 3'te durur. Adları değil, sayıları önemlidir: zemini ve duvarları 1. katmana koyun veya sahne
-     kopyanızdaki maskeleri değiştirin.
-3. **Test seviyesi oluşturun.** Bir `NavigationRegion3D` altında `StaticBody3D` zemin kurun: görünür `BoxMesh` ve
-   `BoxShape3D` çarpışması 20 × 1 × 20 m olsun; merkezleri `(0, -0.5, 0)`, üst yüzey Y = 0. `(0, 1, -4)`
-   merkezli 2 × 2 × 2 m kutu engel ekleyin; örgü ve çarpışma şekli eşleşsin, katman 1 olsun. Engel,
-   `(0, 0, 4)` konumundaki Spawn'dan `(0, 0, -8)` hedefine doğrudan yolu kapatır. Bir ışık ve isterseniz
-   `(5, 0.1, 0)` merkezli 3 × 0.2 × 3 m basamak ekleyin. Tek başına görünür örgü çarpışma sağlamaz.
-4. **Navigasyon örgüsü oluşturup pişirin.** Bölgeyi seçin, yeni `NavigationMesh` atayın ve şunları ayarlayın:
+   Sahnelerin betikleri, materyalleri ve sesleri hem UID hem de yol üzerinden çözebilmesi için kardeş `.uid` ve
+   `.import` dosyalarını dahil edin. `.godot/` klasörünü kopyalamayın: editörünüz önbelleği otomatik yeniden üretir.
+   Daha sonra farklı bir klasör düzeni isterseniz önce dosyaları özgün yollarına kopyalayın, projeyi açın ve Godot'nun
+   iç başvuruları güncellemesi için **FileSystem** (DosyaSistemi) panelinde taşıyın.
 
-   | Özellik | Test seviyesi değeri | Gerekçe |
+2. **Proje Ayarlarını yapılandırın.** **Project → Project Settings** (Proje → Proje Ayarları) penceresini açın ve
+   aşağıdaki öğeleri yapılandırın (tam eylem atamaları ve katman başvurusu için bkz.
+   [Proje kurulumu](project-setup.md)):
+   - **Input Map** (Girdi Haritası) sekmesi: `move_to_cursor`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`,
+     `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` ve `jump` eylemlerini ekleyin (WASD için fiziksel
+     tuş olayları kullanın). Eksik herhangi bir eylem başlangıçta bir hata günlüğe yazar ve o atamayı etkisiz bırakır.
+   - **General → Navigation → 3D → Default Cell Height** (Genel → Gezinti → 3B → Varsayılan Hücre Yüksekliği)
+     (`navigation/3d/default_cell_height`): 4. Adımdaki navigasyon örgüsü hücre yüksekliğiyle eşleşmesi için `0.025`
+     yapın. Navigasyon haritası ve ona atanan her `NavigationMesh` aynı hücre boyutunu ve hücre yüksekliğini
+     kullanmalıdır.
+   - **General → Physics → Common → Physics Interpolation** (Genel → Fizik → Ortak → Fizik Ara Değerleme)
+     (`physics/common/physics_interpolation`): kameranın karakterin ara değerlenmiş konumunu akıcı izlemesi için
+     pencerenin sağ üst köşesinde **Advanced Settings** (Gelişmiş Ayarlar) anahtarını açıp bu seçeneği etkinleştirin.
+   - **General → Physics → 3D → Physics Engine** (Genel → Fizik → 3B → Fizik Motoru) (`physics/3d/physics_engine`):
+     `Jolt Physics` seçin (test edilen arka uç; bu seçeneği değiştirmek editörü yeniden başlatır).
+   - **Fizik katmanları** (isteğe bağlı olarak **General → Layer Names → 3D Physics** (Genel → Katman İsimleri → 3B
+     Fizik) altında adlandırın): önemli olan adlar değil katman numaralarıdır. `Character` katman 2'de yaşar ve katman
+     1, 2 ve 4 ile çarpışır; Sol tuşla tıklama ışınları katman 1'i okur; `CameraArm` katman 1 ve 3 ile çarpışır. Seviye
+     zeminlerini ve duvarlarını katman 1'e yerleştirin veya `playable_hero.tscn` kopyanızda bu maskeleri uyarlayın.
+
+3. **`NavigationRegion3D` altında bir test seviyesi kurun.** Yeni bir 3B sahne (`Game` adlı `Node3D` kökü) oluşturun,
+   bir `NavigationRegion3D` alt düğümü ekleyin ve `NavigationRegion3D` altına şu alt düğümleri yerleştirin:
+   - `Ground`: çarpışma katmanı 1 olan (**Inspector → CollisionObject3D → Collision → Layer**), 20 × 1 × 20 m boyutunda
+     `BoxShape3D` içeren `CollisionShape3D` ve eşleşen `BoxMesh` içeren `MeshInstance3D` düğümlerine sahip bir
+     `StaticBody3D`; yürünebilir üst yüzeyin Y = 0 hizasında olması için `(0, -0.5, 0)` konumuna yerleştirin.
+   - `Obstacle`: çarpışma katmanı 1 üzerinde, eşleşen 2 × 2 × 2 m `BoxShape3D` ve `BoxMesh` ile `(0, 1, -4)` konumuna
+     yerleştirilmiş bir `StaticBody3D`; böylece `(0, 0, 4)` ile `(0, 0, -8)` arasındaki düz yolu keser.
+   - İsteğe bağlı test basamağı: katman 1 üzerinde `(5, 0.1, 0)` konumunda 3 × 0,2 × 3 m'lik bir kutu içeren
+     `StaticBody3D`.
+
+   `Game` düğümüne bir `DirectionalLight3D` ekleyin. Tek başına bir `MeshInstance3D` fizik çarpışması sağlamaz.
+
+4. **Navigasyon örgüsünü oluşturun ve fırınlayın.** **Scene** (Sahne) panelinde `NavigationRegion3D` düğümünü seçin.
+   **Inspector** (Denetleyici) → **NavigationRegion3D → Navigation Mesh** alanında **New NavigationMesh** (Yeni
+   NavigationMesh) seçin, yeni kaynağa tıklayıp genişletin ve şu özellikleri ayarlayın:
+
+   | Denetleyici grubu → özellik | Test seviyesi değeri | Neden |
    |---|---|---|
-   | Parsed Geometry Type | Static Colliders | Gövdeyi engelleyen geometriyi pişirir |
-   | Geometry Collision Mask | katman 1 | Kahramanı değil, zeminle engeli içerir |
-   | Agent Radius | 0.5 m | 0.35 m yarıçaplı kapsül çevresinde boşluk |
-   | Agent Height | 1.8 m | En azından kapsülün tüm yüksekliği; en alçak tavanı kontrol edin |
-   | `filter_walkable_low_height_spans` | `true` | Agent Height değerinden az boşluğu olan zeminleri çıkarır |
-   | Agent Max Climb | 0.3 m | `Character.max_step_height` ile eşleşir |
-   | Agent Max Slope | 40° | Gövdenin 45° zemin sınırının altında |
-   | Cell Height / Cell Size | 0.025 m / 0.25 m | İnce dikey basamaklar; navigasyon haritasının ayarıyla eşleşmeli |
+   | **Geometry → Parsed Geometry Type** | `Static Colliders` | Gövdeyi engelleyen aynı çarpışma geometrisini fırınlar |
+   | **Geometry → Collision Mask** | Katman 1 | Zemini ve engeli dahil eder, katman 2'deki kahramanı dışlar |
+   | **Agents → Radius** | `0.5 m` | Kahramanın 0,35 m kapsül yarıçapı etrafında boşluk |
+   | **Agents → Height** | `1.8 m` | En az tam kapsül yüksekliği; en alçak tavanınıza göre doğrulayın |
+   | **Agents → Max Climb** | `0.3 m` | `GroundCharacter.max_step_height` ile eşleşir |
+   | **Agents → Max Slope** | `40°` | Gövdenin 45° `floor_max_angle` sınırının altında kalır |
+   | **Cells → Cell Height** / **Cell Size** | `0.025 m` / `0.25 m` | İnce basamak çözünürlüğü için `default_cell_height` ile eşleşir |
+   | **Filters → Walkable Low Height Spans** | **Açık** (`true`) | **Agents → Height** değerinden az boşluğa sahip zemin alanlarını dışlar |
 
-   Zemini ve engeli **bölgenin altında** tutup **Bake NavigationMesh** düğmesine basın ve sahneyi kaydedin.
-   Demodaki mevcut örgüler 1.75 m etmen yüksekliği kullanır; alçak yükseklik filtresi kapalıdır. Tavanlı yeni
-   seviyede çarpışmanın tam yüksekliğini kullanıp filtreyi açın. Navigasyon fizik çarpışmasının yerini almaz.
-   Kullanılabilir yol yoksa bu hareket düğümü hedefe doğrudan gitmeye dönebilir; bu durumda duvarların çevresinden
-   rota bulamaz. Ayrıntılar: [Dünya ve navigasyon](systems/world-and-navigation.md#fizik-katmanları-ve-navigasyon).
-5. **Kahramanı bölgenin yanına örnekleyin** ve adını `Hero` koyun. `(0, 0, 4)` noktasına `Spawn` adlı `Marker3D`
-   ekleyin. Kahraman kökünün ölçeğini `(1, 1, 1)` ve kamerasını geçerli tutun. Sahne şu kadar küçük olabilir:
+   `Ground` ve `Obstacle` düğümlerinin `NavigationRegion3D` altında olduğunu doğrulayın, ardından 3B görünüm alanı araç
+   çubuğundaki (`NavigationRegion3D` seçiliyken 3B editörün üstünde) **Bake NavigationMesh** (NavigationMesh'i Fırınla)
+   düğmesine tıklayın ve sahneyi kaydedin. Demonun önceden fırınlanmış seviyeleri **Walkable Low Height Spans** kapalı
+   hâlde 1,75 m ajan yüksekliği kullanır; tavanlı yeni seviyeler için tam 1,8 m yüksekliği kullanın ve filtreyi açık
+   tutun. Navigasyon örgüleri yalnızca yol planlar ve fizik çarpışmalarının yerini almaz: geçerli bir yol olmadan
+   `NavigationMover` düz çizgi hareketine düşer ve duvarların etrafından dolaşamaz (bkz.
+   [Fizik katmanları ve navigasyon](systems/world-and-navigation.md#fizik-katmanları-ve-navigasyon)).
+
+5. **Kahramanı örnekleyin ve bir doğuş işaretçisi ekleyin.** **Scene** (Sahne) panelinde
+   `gdscript/player/playable_hero.tscn` sahnesini `NavigationRegion3D` düğümünün kardeşi olarak örnekleyin ve `Hero`
+   adını verin. `(0, 0, 4)` konumuna `Spawn` adlı bir `Marker3D` ekleyin. `Hero` düğümünün **Transform → Scale**
+   değerini `(1, 1, 1)` olarak koruyun ve `Hero/CameraRig/CameraArm/Camera3D` üzerinde **Inspector → Camera3D →
+   Current** seçeneğinin açık olduğunu doğrulayın. En küçük sahne ağacınız şöyle görünmelidir:
 
    ```text
    Game (Node3D)
    ├── NavigationRegion3D
-   │   ├── Ground (çarpışma ve örgü içeren StaticBody3D)
-   │   └── Obstacle (çarpışma ve örgü içeren StaticBody3D)
+   │   ├── Ground (StaticBody3D, CollisionShape3D ve MeshInstance3D ile)
+   │   └── Obstacle (StaticBody3D, CollisionShape3D ve MeshInstance3D ile)
    ├── Hero (playable_hero.tscn örneği)
    ├── Spawn (Marker3D)
    └── DirectionalLight3D
    ```
 
-   Şu betiği `Game` düğümüne ekleyip sahneyi çalıştırın:
+   Bu betiği `Game` düğümüne bağlayın ve sahneyi çalıştırın:
 
    ```gdscript
    extends Node3D
@@ -188,69 +237,73 @@ başlayın; kendi modellerinizi, seviyelerinizi ve ayarlarınızı kopyalanan ka
        hero.place_at($Spawn, false)
    ```
 
-   `false` kameranın ilk 45° dönüş açısını korur; kamerayı işaretçinin −Z yönüne çevirmek için değeri çıkarın.
-   Başlangıçtan sonra **karakteri kahraman API'siyle** yerleştirin veya ışınlayın. `Hero` kökü sabit bir kaptır;
-   hareket eden gövdeyi izlemez. Oyuncunun güncel konumu `hero.character.global_position` ile alınır.
-6. **Özelleştirmeden önce sonucu deneyin.** Engelin ötesindeki `(0, 0, -8)` yakınına tıklayın: kahraman çevresinden
-   dolaşıp durmalıdır. Hedefi görmek için gerekirse uzaklaşın. Sol fare tuşunu basılı tutun: doğrudan yönlendirmeli,
-   bırakınca durmalıdır. Sağ tuşla kamera dönüşünü, tekerlekle yakınlaştırmayı, sağ tuş + WASD'yi, Shift'i ve
-   Space'i deneyin. Sağlanan hareket kaynağıyla normal hız 5.5 m/s, depar 8.25 m/s, zıplama yüksekliği 1 m'dir;
-   0.2 m basamak için zıplamak gerekmez. Hata ayıklayıcıda eksik eylem, kaynak veya kurulum uyarısını kontrol edin.
+   `false` geçirmek kameranın başlangıçtaki 45° yatay açısını korur; kamerayı `Spawn` düğümünün −Z yönünün arkasına
+   hizalamak için bu parametreyi atlayın (veya `true` geçirin). Karakteri her zaman `PlayableHero.place_at()` veya
+   `PlayableHero.teleport()` ile taşıyın ya da ışınlayın. `Hero` kök düğümü durağan bir kapsayıcıdır ve gövdeyi izlemez;
+   oyuncunun dünya konumunu `hero.character.global_position` üzerinden okuyun.
 
-Kopyalanan sahne, ayar sistemi olmadan demonun varsayılan davranışını kullanır: iki tuş modu da `TURN`; kamera
-takibi, eğim/yükseklik hizalaması ve süzülme kapalıdır; depar sesleri kapalıdır. İlk model Necromancer'dır.
-Kesin düğüm yolları, varsayılan değer türleri ve iki kullanışlı çeşit için [Yapılandırmalar](configurations.md)
-sayfasına bakın.
+6. **Özelleştirmeden önce her kontrolü doğrulayın.** Engelin arkasında `(0, 0, -8)` yakınına zemine Sol tuşla tıklayın:
+   kahraman engelin etrafından dolaşıp tıklanan noktada durmalıdır (gerekirse uzaklaşmak için fare tekerleğini aşağı
+   kaydırın). Sol tuşu basılı tutun: kahraman doğrudan imlece doğru yönlenmeli ve bırakıldığında frenlemelidir.
+   Sağ tuşla yörünge dönüşünü, fare tekerleği yakınlaştırmasını, Sağ tuş + WASD, Shift ve Space (Boşluk) kontrollerini
+   test edin. Sağlanan `LocomotionSettings` ile temel hız 5,5 m/sn, hızlı koşu hızı 8,25 m/sn, zıplama yüksekliği
+   1 m'dir ve isteğe bağlı 0,2 m'lik basamak zıplamadan çıkılır. Eksik eylemler, eksik kaynaklar veya kurulum uyarıları
+   için **Debugger** (Hata Ayıklayıcı) ve **Output** (Çıktı) panellerini denetleyin.
 
-### Aktarma sorunlarını giderme
+Demonun ayarlar sistemi olmadan kopyalanan kahraman sahnesi kendi yazılmış varsayılanlarını kullanır: iki Sağ tuş tuş
+modu için de `TURN`, kamera takibi ve dikey açı (pitch)/yükseklik hizalaması kapalı, süzülme kapalı, hızlı koşu sesleri
+kapalı ve görünüm 8 (Ölü Çağıran). Tam düğüm yolları, varsayılan katmanlar ve hazır kontrol ön ayarları için bkz.
+[Yapılandırmalar](configurations.md).
 
-| Belirti | Önce neyi kontrol etmeli |
+### Aktarım sorunlarını giderme
+
+| Belirti | İlk denetlenecek yer |
 |---|---|
-| Global sınıf veya kaynak eksik | Dört eklenti klasörünü ve listelenen varlıkları özgün yollarına kopyalayın; editörün içe aktarmayı bitirmesini bekleyin. İki ahşap malzemesini de alın |
-| Kahraman zeminden düşüyor | Zeminde 1. katmanda çarpışma şekli olmalı; yalnızca MeshInstance3D görseldir |
-| Tıklama çalışmıyor | Input Map eylemi, etkin kamera, `PlayerInput.camera`, ışının `ground_mask` değeri; üstteki bir Control fare girdisini tüketebilir |
-| Kahraman duvarın çevresinden dolaşmıyor | Bölgenin altındaki çarpışmaları pişirin, bölge ve hareket düğümünün navigasyon katmanlarını kontrol edip oluşan örgüyü inceleyin |
-| Yol, çıkılamayan bir basamağın üzerinden geçiyor | Çıkılabilir yüksekliği `max_step_height` ile eşleştirip küçük dikey hücrelerle yeniden pişirin; gerçek geometriyi deneyin |
-| Sahne düzenlemeleri başlangıçta kayboluyor | Kopyalanmış `SettingsApplier` onları kaydedilmiş ayarlarla değiştirebilir: `use_saved_settings` özelliğini kapatın ya da onu hiç almayın, çünkü tek başına kahraman onu gerektirmez |
-| Hareket değişince kamera beklenmedik biçimde dönüyor | Karakterin `turn_speed` ve kameranın `sharp_turn_speed` değerlerini karşılaştırın; bkz. [Yapılandırmalar](configurations.md#yapılandırmayı-bozmadan-ince-ayar) |
+| Eksik küresel sınıf veya kaynak | Beş eklenti klasörünün ve varlık klasörlerinin tamamının özgün yollarına kopyalandığını doğrulayın ve Godot'nun içe aktarmayı bitirmesini bekleyin |
+| Kahraman zeminden aşağı düşüyor | Zemin `StaticBody3D` düğümünün fizik katmanı 1 üzerinde bir `CollisionShape3D` içerdiğini doğrulayın; tek başına `MeshInstance3D` yalnızca görseldir |
+| Sol tuşla tıklamalar hiçbir şey yapmıyor | **Input Map** (Girdi Haritası) içinde `move_to_cursor`, **Camera3D → Current**, `PlayerInput.camera` ve `PointClickMoveInput.ground_mask` ayarlarını denetleyin; görünür bir `Control` düğümünün fare girdisini kesmediğinden emin olun |
+| Kahraman duvarın etrafından dolaşmak yerine içine yürüyor | Çarpıştırıcıların `NavigationRegion3D` alt düğümü olduğunu doğrulayın, bölge ve `NavigationMover` üzerindeki navigasyon katmanlarını denetleyin ve 3B görünüm alanında fırınlanmış örgüyü inceleyin |
+| Yol, kahramanın çıkamadığı bir basamaktan geçiyor | **Agents → Max Climb** değerini `GroundCharacter.max_step_height` ile eşleştirin, ince **Cells → Cell Height** kullanın, yeniden fırınlayın ve gerçek çarpışma geometrisini test edin |
+| Sahne değişiklikleri başlangıçta kayboluyor | Kopyalanan bir `SettingsApplier` özellikleri `user://settings.cfg` dosyasından eziyor olabilir: `use_saved_settings` seçeneğini kapatın veya tek başına kahramanın gerektirmediği `SettingsApplier` düğümünü kaldırın |
+| Hareket düzenlendikten sonra kamera beklenmedik biçimde dönüyor | `LocomotionSettings.turn_speed` ile `OrbitCameraRig.sharp_turn_speed` değerlerini karşılaştırın (`sharp_turn_speed` değerini `turn_speed` değerinin yarısı veya altında tutun); bkz. [Kurulumu bozmadan ince ayar yapma](configurations.md#kurulumu-bozmadan-ince-ayar-yapma) |
 
-Bilmekte yarar var:
+Notlar:
 
-- Eklentiler ve `playable_hero.gd`, global sınıf adları tanımlar (`GroundCharacter`, `NavigationMover`,
-  `OrbitCameraRig`, `PlayableHero` ve [yukarıdaki tablodakiler](#eklentiler)). Projenizde aynı adlı sınıf varsa
-  çakışır: ikisinden birini yeniden adlandırın.
-- Karakterin dönüş hızını (`LocomotionSettings` içindeki `turn_speed`) değiştirirken
-  `CameraRig.sharp_turn_speed` değerini bunun yarısında veya altında tutun. Aksi halde kamera, kameraya doğru
-  yön değişimini yana doğru koşu sanıp dönebilir. Eşik dönüş hızının altına düşmezse kahraman başlangıçta uyarır.
-- `Settings` otomatik yüklemesi ve ayarlar penceresi gerekmez. HUD kahramana dahil değildir: dayanıklılık çubuğu
-  ve yer bildirimi demonun `main.tscn` sahnesinde eklenir; tema notu için bkz. [Eklentiler](#eklentiler).
-- Modeller ve sesler de kod gibi projenin MIT lisansı kapsamındadır.
+- Eklentiler ve `playable_hero.gd` küresel `class_name` türleri (`GroundCharacter`, `NavigationMover`, `OrbitCameraRig`,
+  `PlayableHero` ve [Eklentiler](#eklentiler) bölümünde listelenen sınıflar) kaydeder. Projeniz zaten aynı adda bir
+  sınıf tanımlıyorsa ikisinden birini yeniden adlandırın.
+- `LocomotionSettings.turn_speed` değerini değiştirirken `CameraRig.sharp_turn_speed` değerini `turn_speed` değerinin
+  yarısı veya altında tutun; aksi hâlde kameraya doğru tersine dönüş yan dönüş olarak yanlış sınıflandırılabilir.
+  `sharp_turn_speed` kesinlikle `turn_speed` değerinden düşük değilse `PlayableHero` başlangıçta uyarı günlüğe yazar.
+- Ne `Settings` otomatik yüklemesi ne de ayarlar penceresi gereklidir. HUD (`StaminaBar`, `DiscoveryToast`),
+  `playable_hero.tscn` parçası değildir: demo bunu `gdscript/main.tscn` içinde ekler (bkz. [Eklentiler](#eklentiler)
+  bölümündeki tema notu).
+- Tüm karakter modelleri ve ses dosyaları kodla birlikte projenin MIT lisansı altındadır.
 
 ## Seviyeler
 
-`addons/iso_orbit/levels/` klasörünü kopyalayın. Ana sahnede başlangıç seviyesini çocuğu olarak tutan bir
-`LevelHost` (başka 3B çocukları da varsa başlangıç seviyesini `initial_level` alanında belirtin), yanında kahraman ve
-`loading_screen.tscn` bulunur. Ana betiğiniz sunucunun sinyallerini bağlar: `level_change_started` geldiğinde
-kontrolleri kapatın; `level_loaded(level, spawn)` geldiğinde kahramanı `spawn` noktasına koyun;
-`level_change_finished` geldiğinde kontrolleri açın. `level_change_failed` geldiğinde de açın (seviye yerinde kalır
-ve `level_change_finished` gelmez). `portal_entered` ve `portal_exited` ile yolculuk teklifini gösterip gizleyin.
-`gdscript/main.gd` tam olarak bunu yapar. Her seviyede `default` adlı bir `SpawnPoint` gerekir; portallar hedef
-sahne yolunu taşıyan `LevelPortal` alanlarıdır.
+`addons/iso_orbit/levels/` klasörünü kopyalayın. Ana sahnenize başlangıç seviyeniz alt düğümü olacak biçimde bir
+`LevelHost` (sunucunun birden çok 3B alt ögesi varsa `initial_level` ayarlayın), kardeşi olarak oynanabilir
+kahramanınızı ve `loading_screen.tscn` sahnesini yerleştirin. Ana betiğinizde `LevelHost` sinyallerini bağlayın:
+`level_change_started` üzerinde kontrolleri kapatın, `level_loaded(level, spawn)` üzerinde kahramanı `spawn` noktasına
+yerleştirin, `level_change_finished` ve `level_change_failed` üzerinde kontrolleri geri açın (başarısızlıkta önceki
+seviye kalır ve `level_change_finished` tetiklenmez) ve `portal_entered` / `portal_exited` üzerinde eylem isteminizi
+gösterip gizleyin (`gdscript/main.gd` bu örüntüyü uygular). Her seviye `spawn_name = &"default"` olan bir `SpawnPoint`
+gerektirir; portallar hedef seviye sahne yollarına işaret eden `LevelPortal` alanlarıdır.
 
-Kendi seviye sisteminizle yalnızca oynanabilir kahramanı alıp seviyeler hazır olduğunda `place_at()` çağırın; kendi
-karakterinizde aynı etki için `GroundCharacter.teleport()` kullanın. Ayrıntılar, varsayılanlar ve ayar birleşimleri:
-[Seviyeler](systems/levels.md).
+Kendi seviye yükleyicinizle yalnızca `PlayableHero` alın ve seviye yüklendiğinde `place_at()` (veya özel bir kahramanla
+`GroundCharacter.teleport()`) çağırın. Ayrıntılar: [Seviyeler](systems/levels.md).
 
 ## Kendi gövdeniz
 
-Kendi karakter kontrolcünüzü korumak için yalnızca `addons/iso_orbit/click_to_move/` klasörünü alın. Sözleşme
-kısadır:
+Kendi karakter kontrolcünüzü korumak için yalnızca `addons/iso_orbit/click_to_move/` klasörünü kopyalayın. Sözleşme
+oldukça yalındır:
 
-- `NavigationMover`, gövdenin (herhangi bir `Node3D`) doğrudan alt düğümü olmalıdır. Gövdenin konumunu ve gövdenin
-  dünyasındaki navigasyon haritasını okur.
-- Gövde her fizik tikinde bir kez, `move_and_slide()` öncesinde `mover.compute_velocity(delta)` çağırır ve sonucun X
-  ve Z bileşenlerini uygular. Hareketlendirici gövdeyi asla hareket ettirmez.
-- Dikey hız gövdeye kalır: yerçekimi, zıplamalar, geri itme.
+- `NavigationMover` düğümünü gövdenizin (`Node3D` veya `CharacterBody3D`) doğrudan alt düğümü olarak yerleştirin; gövde
+  konumunu ve 3B dünya navigasyon haritasını otomatik olarak okur.
+- Her fizik adımında `move_and_slide()` öncesinde `mover.compute_velocity(delta)` çağırıp X ve Z bileşenlerini
+  uygulayın; `NavigationMover` gövdeyi kendisi asla hareket ettirmez.
+- Dikey hızı (yerçekimi, zıplamalar, geri itme) kendi gövde betiğinizde tutun.
 
 ```gdscript
 extends CharacterBody3D
@@ -267,54 +320,59 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 ```
 
-Bu küçük gövdeye kendi çarpışma şekli, zemin ve görüntülemek için kamera gerekir; `Visual` altına model ekleyin.
-Hareket yönüne bakması için o düğümün −Z yönünü dünya uzayındaki `mover.get_facing()` yönüne döndürün. Kendi gövde
-uygulamanızı tutmanız gerekmiyorsa `GroundCharacter`, döndürülmüş üst düğümde bile görsel yönü zaten yönetir.
+Kendi `CollisionShape3D` düğümünüzü, zemini, kamerayı ve −Z yönüne bakan bir `Visual` alt düğümünü ekleyin (harekete
+dönmek için −Z yönünü dünya uzayında `mover.get_facing()` yönüne çevirin; bunu kendiniz yazmak istemiyorsanız
+`GroundCharacter` döndürülmüş üst düğümleri ve yumuşak görsel dönüşü otomatik yönetir).
 
-`LedgeGuard` isteğe bağlıdır ve `addons/iso_orbit/ground_character/` gerektirir: gövdeye çocuk olarak ekleyip
-`move_and_slide()` öncesi `velocity = ledge_guard.constrain(velocity, delta)` uygulayın. Depar için
-`mover.sprinting = true` ayarlayın; hız sınırı `LocomotionSettings.sprint_speed_multiplier` katına çıkar.
-`GroundCharacter` içindeki diğer işlevler (zıplama, dayanıklılık, basamaklar, durum ve sinyaller, modelin yumuşak
-dönüşü) artık size kalır.
+`LedgeGuard` isteğe bağlıdır (`addons/iso_orbit/ground_character/`): gövdenizin alt düğümü olarak ekleyin ve
+`move_and_slide()` öncesinde `velocity = ledge_guard.constrain(velocity, delta)` çağırın. Hızlı koşu için hız sınırını
+`LocomotionSettings.sprint_speed_multiplier` oranında yükseltmek üzere `mover.sprinting = true` yapın. Zıplama,
+dayanıklılık, basamaklar, durum sinyalleri ve görsel yumuşatma sizin kontrolünüzde kalır.
 
-## Hareket düğümüne komut verme
+## Hareket yönlendiricisine komut verme
 
-Bir karakteri her şey yönetebilir: oyuncu girdisi, yapay zekâ, bir ara sahne veya ağ kodu.
+Oyuncu girdisi, yapay zekâ, ara sahneler veya ağ katmanları `NavigationMover` düğümünü aynı yöntemlerle sürebilir:
 
 | Çağrı | Etki |
 |---|---|
-| `move_to(point)` | Küresel bir noktaya navigasyon yolunu izler. Erişilemeyen hedef, en yakın erişilebilir yol noktasında bitebilir; boş yol doğrudan harekete döner. Yeni hedef eskisine `retarget_tolerance` (0.1 m) değerinden yakınsa yolu yeniden kurmaz |
-| `steer(direction, facing = Vector3.ZERO)` | Aksi söylenene kadar yolsuz olarak bir yöne koşar; `facing` verilirse hareket ederken o yöne bakar (yana adım) |
-| `stop()` | Karakterin bulunduğu yerde yumuşakça frenler |
-| `halt()` | Anında durur, örneğin bir ışınlanmadan sonra |
-| `face(direction)` | Duran karakteri hemen döndürür; örneğin doğuş noktasında |
+| `move_to(point)` | Küresel bir noktaya navigasyon yolu boyunca ilerler (ulaşılamayan bir nokta en yakın ulaşılabilir yerde bitebilir; boş bir yol düz harekete düşer). Mevcut hedeften `retarget_tolerance` (0,1 m) içinde kalan hedefler yolu yeniden kurmaz |
+| `steer(direction, facing = Vector3.ZERO)` | Başka bir komut gelene kadar yol bulma olmadan yatay bir yönde doğrudan ilerler; `facing` geçirmek hareket ederken o yöne bakmayı sağlar (yana adım/geri yürüme) |
+| `stop()` | Yumuşakça frenleyerek durur |
+| `halt()` | Yatay hızı anında durdurur (örneğin sersemletmede) |
+| `face(direction)` | Duran bir karakterin gidiş ve bakış yönünü anında çevirir (örneğin doğuşta) |
 
-Karakterin tamamını başka yere koymak için `GroundCharacter.teleport(position, facing)` çağırın: hareket düğümünü
-anında durdurur, karakteri ve modelini döndürür, izleyenler için gövdeyi sarsıntısız taşır.
+Tüm karakteri hız sıçramaları olmadan yer değiştirmek için `GroundCharacter.teleport(position, facing)` çağırın: hareket
+kaynağını hemen sıfırlar (`CharacterDrive.reset()`; bir `NavigationMoverDrive` için bu `NavigationMover.reset()`
+demektir), gövde ile modeli çevirir ve enterpolasyonu oturtur. Her hareket komutu
+`NavigationMover.command_given(command, first, second)` sinyali yayar ve `apply_command()` aracılığıyla yeniden
+oynatılabilir (bkz.
+[Dışarıdan sürme ve yeniden oynatmalar](systems/locomotion.md#dışarıdan-sürme-ve-yeniden-oynatmalar)).
 
 Sinyaller: `destination_changed(point)`, `path_changed`, `arrived`, `destination_cancelled` (`steer()` veya `stop()`
-yüzünden noktadan vazgeçildi). Sorgular: `is_moving()`, `is_steering()`, `has_destination()`, `get_destination()`,
-`get_speed()`, `get_heading()`, `get_facing()`, `get_remaining_path()`. Ayrıntılar: [Hareket](systems/locomotion.md).
+nedeniyle bırakıldı), `command_given(command, first, second)`. Sorgular: `is_moving()`, `is_steering()`,
+`has_destination()`, `get_destination()`, `get_distance_left()`, `get_speed()`, `get_heading()`, `get_facing()`,
+`get_remaining_path()`. Ayrıntılar: [Hareket](systems/locomotion.md).
 
 ## Bir NPC
 
-`player.tscn` sahnesini (ya da hareketlendiricisi olan kendi gövde sahnenizi) örnekleyin ve yalnızca oyuncuya özgü
-`Silhouette` ve `Appearance` düğümlerini kaldırın. Girdi düğümlerini eklemeyin: yapay zekânızdan
-`NavigationMover.move_to()` çağırın ve `arrived` sinyalini dinleyin. Demonun karakter modellerinden birini kullanmak
-için onu `Visual/Hover` altına `Model` adıyla koyun. NPC'yi editörde döndürmek ilk bakış yönünü belirler; daha sonra
-`GroundCharacter.teleport(position, facing)` veya `NavigationMover.face()` döndürür. Demo seviyesinde duran NPC'ler
-karakter değil, statik gövdelerdir; bkz.
-[Dünya ve navigasyon](systems/world-and-navigation.md).
+`gdscript/player/player.tscn` sahnesini (veya `NavigationMover` ve `NavigationMoverDrive` içeren kendi gövde sahnenizi)
+örnekleyin, yalnızca oyuncuya özgü `Silhouette` ve `Appearance` düğümlerini kaldırın ve tüm girdi düğümlerini dışarıda
+bırakın: yapay zekâdan `NavigationMover.move_to()` çağırın (veya `PatrolController` ekleyin) ve `arrived` sinyaline
+bağlanın. Herhangi bir demo karakter modelini `Visual/Hover` altına `Model` olarak yerleştirin. NPC'yi editörde
+döndürmek başlangıç bakış yönünü belirler; çalışma zamanında `GroundCharacter.teleport()` veya `NavigationMover.face()`
+kullanın. Durağan demo yer işareti NPC'lerinin hareketli karakter değil `StaticBody3D` dekor nesneleri olduğunu
+unutmayın (bkz. [Yerler ve NPC'ler](systems/world-and-navigation.md#yerler-ve-npcler)).
 
 ## Ayarlar
 
-Bileşenler ayarları hiçbir zaman okumaz: her biri kendi dışa aktarılmış özelliklerini okur. Bunları ayarlar
-menünüzde sunmak için bir ayar değiştiğinde özellikleri kendi kodunuzdan ayarlayın.
-`gdscript/demo/settings_applier.gd` bir örnektir: tek bir `match` her ayar anahtarını bir düğüm özelliğine eşler.
-Demonun ayarlar sistemini de yeniden kullanmak için `gdscript/settings/game_settings.gd` dosyasını kopyalayın, onu
-`Settings` otomatik yüklemesi olarak kaydedin, anahtarlarını ve `DEFAULTS` içeriğini kendinizinkilerle değiştirin ve
-arayüz öğelerini `gdscript/ui/settings/` içinden alın; bkz. [Arayüz](systems/ui.md#ayarlar).
+Çatı bileşenleri asla `Settings` okumaz — her biri kendi dışa aktarılmış özelliklerini okur. Bir ayar değiştiğinde
+özellikleri yazarak seçenekleri kendi menünüzde sunun (`gdscript/demo/settings_applier.gd`, anahtarları düğüm
+özelliklerine eşleyen tek bir `match` gösterir). Demonun ayarlar sistemini de yeniden kullanmak için
+`gdscript/settings/game_settings.gd` dosyasını kopyalayın, **Project → Project Settings → Globals → Autoload** (Proje →
+Proje Ayarları → Geneller → Otomatik yükleme) altında `Settings` olarak kaydedin, anahtarlarını ve `DEFAULTS` sözlüğünü
+değiştirin ve `gdscript/ui/settings/` içindeki bağlı kontrolleri yeniden kullanın (bkz.
+[Arayüz: Ayarlar](systems/ui.md#ayarlar)).
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

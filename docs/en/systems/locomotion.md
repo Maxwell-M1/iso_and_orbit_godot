@@ -2,331 +2,377 @@
 
 [← Documentation index](../index.md)
 
-How a character runs, stops, turns, sprints, jumps, climbs stairs and keeps away from drops. For the assembled hero and
-the files needed to reuse it, start with
-[Using it in your project](../integration.md#taking-the-demos-hero-into-your-project).
-For ready-made control choices, see [Configurations](../configurations.md). Four classes divide the work:
+How a character runs, stops, turns, sprints, jumps, climbs stairs, avoids drops, patrols routes, and runs under replays
+or multiplayer. To transfer the assembled hero into your project, start with
+[Transfer the demo's hero](../integration.md#taking-the-demos-hero-into-your-project); for preset movement and camera
+setups, see [Configurations](../configurations.md). Five classes divide the work across three addons: pathfinding and
+motion math in `click_to_move`, the physical body in `ground_character`, and the bridge between them in
+`adapter_click_to_move_to_ground_character`.
 
-| Class | Kind | Job |
+| Class | Kind | Responsibility |
 |---|---|---|
-| `LocomotionSettings` | Resource | Speed, acceleration, braking, turning |
-| `GroundMotion` | RefCounted | The math: desired direction and distance left → horizontal velocity |
-| `NavigationMover` | Node, child of the body | Paths and commands; returns a velocity, never moves the body |
-| `GroundCharacter` | CharacterBody3D | Gravity, jump, sprint, `move_and_slide()`, turning the model |
+| `LocomotionSettings` | `Resource` | Base speed, acceleration, braking, turn rate, sprint and backward multipliers |
+| `GroundMotion` | `RefCounted` | Pure math: desired direction and remaining distance → horizontal velocity |
+| `NavigationMover` | `Node` (child of body) | Navigation paths and movement commands; returns horizontal velocity without moving the body |
+| `NavigationMoverDrive` | `Node` (child of body) | `CharacterDrive` adapter over `NavigationMover`: forwards velocity, facing, sprint, and commands to the body |
+| `GroundCharacter` | `CharacterBody3D` | Gravity, jump, sprint, stairs, `move_and_slide()`, model turning, and state reporting; queries its `CharacterDrive` |
 
-Two helpers plug into the body: `Stamina` (the sprint reserve) and `LedgeGuard` (no walking off drops). A
-`FallSettings` resource tells it how to fall. `CharacterMonitor` shows what the body reports as text.
-`CharacterHover` makes the model float above the ground, see
-[Characters](characters.md#characterhover-floating-above-the-ground).
+Two optional components attach to `GroundCharacter`: `Stamina` (sprint resource) and `LedgeGuard` (drop prevention). A
+`FallSettings` resource configures downward gravity and terminal fall speed. `CharacterMonitor` renders live character
+state and recent events as text. `CharacterHover` floats the visual model above the ground (see
+[CharacterHover: floating above the ground](characters.md#characterhover-floating-above-the-ground)).
 
 ## How running feels
 
-- **Constant acceleration and braking.** Speed changes at a fixed rate, from `acceleration_time` and `stop_time`.
-- **An exact stop.** Near the target the speed is limited to `√(2 · braking · distance left)`: the character starts
-  braking exactly where it can still stop at the point, and never overshoots it.
-- **No reset on a new target.** A new click while braking keeps the current speed; the character accelerates again
-  from there.
-- **Limited turn rate.** On the run the direction turns at `turn_speed`. While the direction has not caught up,
-  `turn_slowdown` takes off some speed, so a sharp turn is a tight arc, not a wide drift.
-- **Instant turn from a standstill.** Below `pivot_speed` the character turns at once, so a start in any direction
-  has no arc and no delay.
-- **Hard braking when needed.** If the stop point is set right in front of a running character, it may brake up to
-  `max_braking_multiplier` times harder than usual.
+- **Constant acceleration and braking:** Speed changes linearly according to `acceleration_time` and `stop_time`.
+- **Exact stops without overshoot:** Near a destination, speed is capped at `√(2 · braking · distance_left)`, so the
+  character begins braking at the exact point needed to stop on target.
+- **No speed reset on retargeting:** Clicking a new destination while braking preserves current speed and accelerates
+  smoothly from it.
+- **Bounded turn rate:** While running, heading rotates at `turn_speed` while `turn_slowdown` trims speed until the
+  heading catches up, creating tight arcs rather than wide drifts.
+- **Instant pivot from rest:** Below `pivot_speed`, the character turns immediately so starting in any direction has no
+  lag or arc.
+- **Emergency braking:** If a new destination is placed right in front of a running character, braking can increase up
+  to `max_braking_multiplier`× to stop in time.
 
 ## LocomotionSettings
 
-These are the `LocomotionSettings` script defaults and the values in the shipped
-`gdscript/player/player_locomotion.tres`. That separate resource lets the demo's settings change this hero's sprint
-and backward speed without changing other characters.
+The table lists script defaults, which match `gdscript/player/player_locomotion.tres`. Keeping the hero's resource
+separate lets the demo's settings adjust player sprint and backward speed without affecting other characters.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `max_speed` | 5.5 m/s | Running speed |
-| `acceleration_time` | 0.18 s | From standstill to `max_speed` |
-| `stop_time` | 0.22 s | From `max_speed` to a stop; the braking distance is `max_speed × stop_time / 2` (about 0.61 m) |
-| `turn_speed` | 720 °/s | How fast the running direction turns. Keep the camera's `sharp_turn_speed` at half of it or lower (see [Camera](camera.md#follow-mode)) |
-| `turn_slowdown` | 0.75 | Speed lost while the direction catches up: 0 keeps the speed (wide arc), 1 brakes to zero for a turn of 90° or more |
-| `pivot_speed` | 1 m/s | Below this the character turns instantly |
-| `max_braking_multiplier` | 3 | How much harder than usual the character may brake for a point right in front of it |
-| `sprint_speed_multiplier` | 1.5 | Multiplier of base speed while sprinting (8.25 m/s with defaults); acceleration and braking stay the same |
-| `backward_speed_multiplier` | 0.7 | Share of the speed left when moving backward (facing against the movement) |
+| `max_speed` | 5.5 m/s | Base running speed |
+| `acceleration_time` | 0.18 s | Time from standstill to `max_speed` |
+| `stop_time` | 0.22 s | Time from `max_speed` to rest; braking distance is `max_speed × stop_time / 2` (~0.61 m) |
+| `turn_speed` | 720°/s | Heading turn rate. Keep `OrbitCameraRig.sharp_turn_speed` at half of this or lower (see [Follow mode](camera.md#follow-mode)) |
+| `turn_slowdown` | `0.75` | Speed reduction while turning: `0` keeps full speed (wide arc), `1` brakes to zero for turns of 90° or more |
+| `pivot_speed` | 1 m/s | Speed below which the character pivots instantly |
+| `max_braking_multiplier` | `3` | Maximum extra braking factor for stopping at a close target ahead |
+| `sprint_speed_multiplier` | `1.5` | Base speed multiplier while sprinting (8.25 m/s default); acceleration and braking rates stay unchanged |
+| `backward_speed_multiplier` | `0.7` | Speed factor when moving directly backward (facing opposite to motion) |
 
-Because sprint raises only the speed limit, it takes longer and farther to stop from full sprint: about 1.36 m at
-8.25 m/s with the default braking rate, versus about 0.61 m at 5.5 m/s. A clicked point very close ahead can invoke
-`max_braking_multiplier` to stop sooner.
+Because sprinting raises only the speed cap, stopping from a full sprint covers more ground (~1.36 m at 8.25 m/s vs.
+~0.61 m at 5.5 m/s). Clicking very close ahead can engage `max_braking_multiplier` to stop sooner.
 
-The demo's `SettingsApplier` changes `sprint_speed_multiplier` and `backward_speed_multiplier` at startup and when the
-player changes a setting; saved settings can override the values above. The addon itself has no settings system. To
-tune a running demo, use Scene dock → Remote → `Hero/Character/NavigationMover` → `settings`. The code reads the
-resource fields every tick, but Remote inspector edits are not saved: copy the result into the `.tres` file. Use a
-separate resource per character when runtime changes should not affect others: assign another resource, or use
-**Make Unique** in the editor. Replacing `mover.settings` during play takes effect at once.
-
-One resource can be shared by several characters, for example all NPCs of one kind.
+In the demo, `SettingsApplier` updates `sprint_speed_multiplier` and `backward_speed_multiplier` from saved settings.
+To tune values live while running the demo in the editor, open the **Scene** dock, switch to the **Remote** tab, select
+`Hero/Character/NavigationMover`, and edit `settings` in the **Inspector**. `NavigationMover` reads resource fields
+every physics tick, but **Remote** edits are not saved—copy tuned values back into your `.tres` file. To give each
+character independent runtime tuning, assign a separate `.tres` file or click **Make Unique** in the **Inspector**.
+Reassigning `mover.settings` at runtime takes effect on the next tick; one `.tres` resource can also be shared by all
+NPCs of the same type.
 
 ## NavigationMover
 
-A child of the body (any `Node3D`, usually a `CharacterBody3D`). Two modes:
+Must be a direct child of the moving body (any `Node3D`, typically a `CharacterBody3D`). Supports two movement modes:
 
-- `move_to(point)`: to a point along a navigation path, around obstacles, with an exact stop at the path's end. The
-  path comes from `NavigationServer3D` for the body's world. With an empty path result, including a world without a
-  navigation mesh, the mover runs straight at the requested point.
-- `steer(direction, facing = Vector3.ZERO)`: in a direction, without a path, until `stop()`, `halt()` or
-  `move_to()`. Obstacles are handled by the body sliding along them. With `facing`, the character looks that way
-  while moving: sidestepping and backing up. The facing stays after `stop()`; `move_to()`, `steer()` without it,
-  `halt()` and `face()` clear it.
+- `move_to(point)`: follows a `NavigationServer3D` path around obstacles and stops precisely at path end. If the path
+  result is empty (including worlds without a baked `NavigationMesh`), the mover falls back to direct straight-line
+  movement toward `point`.
+- `steer(direction, facing = Vector3.ZERO)`: runs directly in a world horizontal direction without pathfinding until
+  `stop()`, `halt()`, or `move_to()` is called; obstacle sliding relies on physics collisions. Passing a non-zero
+  `facing` makes the character face that direction while moving (sidestepping or backing up). That facing persists
+  after `stop()` and is cleared by `move_to()`, `steer()` without `facing`, `halt()`, or `face()`.
 
-The body calls `compute_velocity(delta)` once per physics tick, before `move_and_slide()`. `stop()` brakes smoothly,
-`halt()` stops at once (a teleport), and `face(direction)` turns a standing character without a run, at a spawn point
-for example: the mover's heading and facing change at once, and a `GroundCharacter` turns its model after them at
-`visual_turn_speed` (only `GroundCharacter.teleport(position, facing)` turns the model at once too). A run under way
-turns back to where it goes.
+The body calls `compute_velocity(delta)` once per physics tick before `move_and_slide()`. `stop()` brakes smoothly,
+`halt()` stops immediately (for example, on stun), and `face(direction)` turns a standing character's heading and
+facing immediately (a `GroundCharacter` then rotates its model at `visual_turn_speed`; only
+`GroundCharacter.teleport(position, facing)` snaps the model immediately too). `reset(facing)` performs an immediate
+stop and facing reset as part of `GroundCharacter.teleport()`.
+
+A body may leave and re-enter the scene tree with its `NavigationMover`: while detached, the mover releases its global
+navigation map subscription while retaining its destination, then re-subscribes on re-entry and rebuilds the path
+against the current world's navigation map on the next velocity tick.
+
+Every movement command (`move_to()`, `steer()`, `stop()`, `halt()`, `face()`) emits
+`command_given(command, first, second)` with its name and up to two vectors (`steer` carries direction and facing;
+`move_to` and `face` carry one vector; `stop` and `halt` carry none; unused vectors are `Vector3.ZERO`, and `COMMANDS`
+lists the arities). `apply_command(command, first, second)` replays a command (`reset()` is not a command).
+`capture_state(into)` and `restore_state(from)` snapshot and restore full tick state—including the active path—through
+`MoverState` (see [Driving from outside and replays](#driving-from-outside-and-replays)).
 
 | Property | Default | Meaning |
 |---|---|---|
-| `settings` | — | `LocomotionSettings`; the mover creates one with script defaults at `_ready()` if empty |
-| `use_navigation` | on | Search a path; off, or no navigation in the world: run straight to the point |
-| `navigation_layers` | 1 | Navigation layers the path may use |
-| `waypoint_radius` | 0.4 m | A path point counts as passed closer than this; larger cuts corners earlier |
-| `arrive_distance` | 0.005 m | Closer than this to the end the character stops at once. Braking itself brings it to the point, so the threshold is tiny |
-| `retarget_tolerance` | 0.1 m | A new point closer than this to the current one does not rebuild the path. A held button sends a point every tick |
-| `max_path_deviation` | 2 m | Pushed farther than this off the path, the character gets a new path |
-| `sprinting` | off | Raise the speed limit by `sprint_speed_multiplier`. The owner decides when; a `GroundCharacter` sets it every tick, so with one set its `sprint_requested` instead |
+| `settings` | — | `LocomotionSettings`; creates a default instance in `_ready()` if unset |
+| `use_navigation` | `true` | Query navigation paths; when `false` (or without a navigation mesh), moves straight to the point |
+| `navigation_layers` | `1` | Navigation layers allowed for path queries |
+| `waypoint_radius` | 0.4 m | Distance within which an intermediate waypoint counts as passed (larger cuts corners earlier) |
+| `arrive_distance` | 0.005 m | Snap-to-stop distance at path end (tiny because braking brings the character right onto the point) |
+| `retarget_tolerance` | 0.1 m | New destinations closer than this to the current target skip rebuilding the path (important for `FOLLOW_POINT` holds) |
+| `max_path_deviation` | 2 m | Distance off-path before rebuilding the route |
+| `sprinting` | `false` | Enables `sprint_speed_multiplier`. Owned by the body: when using `GroundCharacter` with `NavigationMoverDrive`, set `GroundCharacter.sprint_requested` instead |
 
-Signals: `destination_changed(point)`, `path_changed`, `arrived`, `destination_cancelled`.
+Signals: `destination_changed(point)`, `path_changed`, `arrived`, `destination_cancelled`, and
+`command_given(command, first, second)`.
 
-`arrived` means the character reached the path's end. A navigation path may end at the closest reachable point
-instead of the requested destination, so compare positions if your game requires the exact requested point. A
-straight fallback has no obstacle avoidance beyond the body's collision sliding.
+`arrived` fires when the character reaches the end of its path. Because a navigation path may terminate at the closest
+reachable point rather than the requested coordinates, compare positions if exact coordinates matter. Direct fallback
+movement avoids obstacles only through collision sliding.
 
 | Query | Returns |
 |---|---|
-| `is_moving()` | The character is being led, to a point or in a direction. It tells the command, not the motion: true while the character still stands at the start, false while it brakes after `stop()` |
-| `is_steering()` | It runs in a direction from `steer()`, not to a point |
-| `has_destination()`, `get_destination()` | A point from `move_to()` is being run to (until it is reached or cancelled); that point |
-| `get_speed()` | The running speed, m/s |
-| `get_heading()` | Where the run is directed, a unit horizontal vector; when the character stands, where it last ran |
-| `get_facing()` | Where the character should face: along the run (`get_heading()`) or where `steer()` told it to |
-| `get_body()` | The body it leads, its parent |
-| `get_remaining_path()` | The path points left, from the next one, at the navigation mesh height; empty when running straight |
+| `is_moving()` | `true` while actively commanded toward a destination or steering direction (reflects intent, not speed: `true` at start before acceleration, `false` while braking after `stop()`) |
+| `is_steering()` | `true` while moving via `steer()` rather than `move_to()` |
+| `has_destination()`, `get_destination()` | Whether a `move_to()` target is active (until arrival or cancellation); that global target point |
+| `get_distance_left()` | Remaining horizontal distance along the current path to `get_destination()`, m (`0` when there is no active destination). Right after `move_to()`, before the next tick searches the new path, the straight distance to the new destination |
+| `get_speed()` | Current commanded horizontal speed, m/s |
+| `get_heading()` | Unit horizontal travel direction (when standing, the last travel direction) |
+| `get_facing()` | Desired horizontal facing vector: `get_heading()` or the explicit `facing` from `steer()` |
+| `get_body()` | Parent `Node3D` driven by this mover |
+| `get_remaining_path()` | Remaining path points starting from the next waypoint, at navigation mesh height (empty during direct movement) |
 
-**Path points are compared in the horizontal plane.** A Recast navigation mesh hangs above the ground by about two
-cell heights (0.05 m here). Comparing 3D distances with the character's feet would be off by that much, which is why
-the mover follows the path itself instead of using `NavigationAgent3D`.
+**Horizontal waypoint comparisons:** Recast navigation meshes float roughly two cell heights (~0.05 m here) above the
+physical floor. Comparing 3D distances against foot position would introduce a constant offset, which is why
+`NavigationMover` advances waypoints in the XZ plane directly rather than using `NavigationAgent3D`.
 
-**Backing up is slower.** When `steer()` gets a `facing`, the speed is scaled by how much the movement opposes the
-facing: straight back gets the full `backward_speed_multiplier`, diagonally back a part of it (S + D while
-sidestepping: 21% slower), sideways none. So the slowdown exists only in the sidestep mode of the keys, see
-[Input](input.md).
+**Backward speed scaling:** When `steer()` receives an explicit `facing`, speed scales down smoothly as travel opposes
+`facing`: straight backward applies full `backward_speed_multiplier`, diagonal backward applies a partial reduction
+(S + D in `SIDESTEP` is 21% slower), and pure sideways has no penalty (see [Input](input.md)).
 
 ## PatrolController: walking a route
 
-`PatrolController` walks a character along a route drawn in the level by leading its `NavigationMover`: the
-character's own script still moves the body. Along the route the character steers at a point of the line ahead of it,
-without pathfinding, so draw the line where the character fits; navigation leads it from its place to the route and
-back. The demo's knight and the island's ranger walk with it, see
-[World and navigation](world-and-navigation.md#places-and-npcs).
+`PatrolController` drives an autonomous character along a level `Path3D` route by commanding its `NavigationMover` (the
+body's own script still performs physics movement). Along the route, the controller steers smoothly toward a look-ahead
+point without pathfinding, so author the curve through walkable space; navigation pathfinding leads the character from
+its starting spot onto the first waypoint and back at the end of a cycle. The demo's knight and island ranger use it
+(see [Places and NPCs](world-and-navigation.md#places-and-npcs)).
 
-The route is a `Path3D` of the level, outside the character, drawn with the editor's curve tools. The character walks
-the line the editor draws for it, the one a `PathFollow3D` follows too: the points, their handles and the curve's
-**Bake Interval** shape it. With empty handles and a short Bake Interval (the default is 0.2 m) the line goes straight
-from point to point; pull out a point's handles to round its corner. A Bake Interval longer than the sides makes the
-editor draw them round through the points, and the character walks them round. When a patrol starts (`restart()`, or
-the controller turned on), points are taken on that line every `sample_spacing`. The character walks along them
-without stopping, aiming at the point of the line `look_ahead` away from it, so it turns smoothly through the bends,
-cutting them a little, and stops exactly at the last point; then it comes back by the shortest way to where the patrol
-started (`return_to_start`), waits `cycle_wait` and goes again (`repeat`). Without
-`return_to_start` it waits at the last point and then walks to the first one. The ways from the character's place to
-the first point and back are not on the drawn line: to keep the character on it, put the character at the first point
-and close the curve (**Closed**). A changed curve is read at the next start. A script can give the points itself
-(`set_route_points()`); without a route the controller does nothing, so a character without one just stands.
+Draw the route with a `Path3D` node in the level (outside the character). The character follows the exact curve
+displayed in the editor (matching `PathFollow3D`), controlled by point positions, Bézier handles, and the curve's
+**Bake Interval** (default 0.2 m): straight segments with empty handles and a short **Bake Interval**, rounded corners
+when pulling handles out. When a patrol starts (`restart()` or enabling `enabled`), waypoints are sampled every
+`sample_spacing` along the baked curve. The character steers toward the point `look_ahead` ahead along the line,
+smoothing bends and stopping accurately at the last point. With `return_to_start` enabled, it paths back to its start
+position, waits `cycle_wait`, and repeats (`repeat`); without `return_to_start`, it waits at the last point and then
+walks to the first. To keep the character on the drawn curve the whole time, place it at the first point and enable
+**Closed** on the `Curve3D`. Curve edits are read on the next patrol start. Scripts can also supply points directly via
+`set_route_points()`; without a route, the character stands idle.
 
-A character in front of the body stops the patrol: one in an area like the beam of a flashlight, from the front of the
-body up to `blocking_distance` ahead, as wide as the body there and widening by `blocking_angle` to each side. A
-character at the side or behind does not stop it. The patrol waits for the same point instead of skipping it and walks
-on when the way is free. After `blocked_delay` seconds without a break, `blocked_long_enough(blocker)` comes, once per
-stop; the demo's knight then says his line. To be stopped by other characters, the body's collision mask must include
-their layer: in the demo the characters are on layer 2, and the masks of the hero and of the knight include it.
+Another character directly ahead stops the patrol: detection checks a forward flashlight-shaped corridor extending up
+to `blocking_distance` in front of the body's collider and widening by `blocking_angle` to each side (characters beside
+or behind do not block). The patrol waits without skipping its waypoint and resumes once the way clears. If blocked
+continuously for `blocked_delay`, `blocked_long_enough(blocker)` fires once per stop (the demo's knight speaks a
+subtitle line). To detect blocking characters, the patrolling body's collision mask must include their physics layer
+(layer 2 in the demo).
 
 | Property | Default | Meaning |
 |---|---|---|
-| `character`, `mover` | empty: the parent, and its first `NavigationMover` child | The body to walk and its mover, a direct child of the body |
-| `route` | empty | The `Path3D` of the level to walk |
-| `sample_spacing` | 0.25 m | The longest step between the points taken on the route's line |
-| `look_ahead` | 0.75 m | How far along the line the character aims: longer turns more gently and cuts the bends more |
-| `enabled` | on | Off: the character stops where it is. On again: a new patrol starts from there |
-| `repeat`, `return_to_start` | on, on | Go again after a round; come back to the start after the last point |
-| `cycle_wait` | 10 s | The wait at the start after a round, in game time |
-| `waypoint_wait` | 0 s | The stop at each control point of the curve |
-| `blocked_delay` | 6 s | How long a character must stand in the way before `blocked_long_enough` |
-| `blocking_distance` | 1 m | How far in front of the body another character stops it |
-| `blocking_angle` | 25° | How much that area widens to each side |
+| `character`, `mover` | — (parent body and its first `NavigationMover` child) | Patrolling `CharacterBody3D` and its direct `NavigationMover` child |
+| `route` | — | Level `Path3D` curve to follow |
+| `sample_spacing` | 0.25 m | Maximum spacing between sampled points along the route |
+| `look_ahead` | 0.75 m | Aim distance ahead along the route (larger values round corners more gently) |
+| `enabled` | `true` | `false` stops in place; re-enabling starts a fresh patrol from the current position |
+| `repeat`, `return_to_start` | `true`, `true` | Loop cycles continuously; return to the starting position after the last point |
+| `cycle_wait` | 10 s | Pause between completed cycles, in game time |
+| `waypoint_wait` | 0 s | Pause duration at each original `Path3D` control point |
+| `blocked_delay` | 6 s | Continuous blocked duration before emitting `blocked_long_enough(blocker)` |
+| `blocking_distance` | 1 m | Forward detection range in front of the body |
+| `blocking_angle` | 25° | Half-angle widening to each side of the forward corridor |
 
-With navigation on (`NavigationMover.use_navigation`), a patrol waits for the navigation map before it starts.
-`stop()` stops the character at once and turns the patrol off. `get_state()`, `get_waypoint_index()`,
-`get_completed_cycles()` and `get_blocked_time()` tell what it does; `cycle_completed` comes after each round.
+With `NavigationMover.use_navigation` enabled, a patrol waits in `State.WAITING_FOR_NAVIGATION` until the navigation
+map is ready. `stop()` halts the character immediately and disables `enabled`.
 
-The demo's `PatrolActor` (`gdscript/npc/patrol_actor.tscn`) is a ready character with such a controller, its model and
-the name over its head: put an instance into a level and set its **Route**, see
-[Editing scenes in the editor](../editor_authoring.md#patrols).
+Signals: `state_changed(state, previous)` (when `PatrolController.State` changes among `IDLE`,
+`WAITING_FOR_NAVIGATION`, `MOVING`, `BLOCKED`, and `WAITING`), `cycle_completed` (after each round), and
+`blocked_long_enough(blocker)` (once per stop after `blocked_delay`). Queries: `get_state()`, `get_blocker()` (the
+`CharacterBody3D` currently blocking the patrol, or `null` when not in `State.BLOCKED`), `get_waypoint_index()`,
+`get_completed_cycles()`, and `get_blocked_time()`.
+
+The demo's `PatrolActor` (`gdscript/npc/patrol_actor.tscn`) wraps this controller with a switchable model, overhead
+label, and look-at-blocker reaction (turning smoothly toward `get_blocker()` on `state_changed`): instance it in a level
+and assign **Route** in the **Inspector** (see [Patrols](../editor_authoring.md#patrols)).
+
+## CharacterDrive: what leads the character
+
+`GroundCharacter` has no direct dependency on `NavigationMover`. Each physics tick, it asks its `drive` (a
+`CharacterDrive`) for horizontal velocity and facing, then handles gravity, jumping, sprinting, stairs, ledge clamping,
+and `move_and_slide()` itself. A drive never moves the body, allowing `ground_character` to run without `click_to_move`
+or with any custom controller.
+
+The built-in drive is `NavigationMoverDrive` (`addons/iso_orbit/adapter_click_to_move_to_ground_character/`): place it
+under `GroundCharacter` alongside `NavigationMover` and point its `mover` property to that mover. Player input and AI
+continue commanding `NavigationMover` directly. `NavigationMoverDrive` forwards velocity, facing, and commands to
+`GroundCharacter`, synchronizes `mover.sprinting`, and supplies run/sprint speed caps for animation blends. Missing or
+misplaced `mover` links display a configuration warning in the **Scene** dock.
+
+A custom drive (such as a vehicle, rail, or bespoke AI steering) extends `CharacterDrive` and implements:
+
+| Method | Contract expected by `GroundCharacter` |
+|---|---|
+| `compute_velocity(delta)` | Called once per physics tick before motion: returns desired horizontal velocity (m/s) |
+| `get_facing()` | Desired model facing direction (unit horizontal vector) |
+| `is_moving()` | Whether the character is actively commanded to move (sprinting engages only when `true`) |
+| `set_sprinting(sprinting)` | Apply the character's sprint decision (decided by `GroundCharacter` from request, `can_sprint`, and stamina) |
+| `get_run_speed()`, `get_sprint_speed()` | Reference run and sprint speeds (m/s) mapping to `1` and `2` in `get_locomotion_blend()` |
+| `stop()` | Smooth stop in place (for example, when network input stalls) |
+| `reset(facing)` | Immediate stop and heading/facing reset (part of `teleport()`, not emitted as a command) |
+| `get_commands()`, `apply_command(command, first, second)` | Command arity map (0, 1, or 2 vectors per command) matching `command_given`; replay a command |
+| `create_state()`, `capture_state(into)`, `restore_state(from)`, `notify_replayed(before)` | Snapshot and signal reconciliation through a custom `CharacterDriveState` (see [Driving from outside and replays](#driving-from-outside-and-replays)) |
+| `set_replaying(replaying)` | Suppress intermediate signals on the drive and its underlying components during rollback replay |
+
+See `tests/drive_checks.gd` for a minimal custom `CharacterDrive` example with full snapshot state.
 
 ## GroundCharacter
 
-The only place where the body moves. In each physics tick it updates the sprint state, takes the horizontal velocity
-from the mover, handles the jump and gravity, lets `LedgeGuard` correct the velocity, calls `move_and_slide()` with a
-stair up before it and a stair down after it, and then reports what the tick changed: floor contact, the stair taken,
-steps, the model's turn toward `mover.get_facing()` and the state.
+The single node that moves the character body. Each physics tick it updates sprint state, reads horizontal velocity
+from `drive`, applies jump and gravity (or `FallSettings`), lets `LedgeGuard` constrain horizontal velocity, executes
+`move_and_slide()` with stair step-up before and step-down after, updates visual rotation toward `drive.get_facing()`,
+and emits state signals.
 
-The inspector groups the properties: the parts and the turn first, then Ground, Jump and fall, Sprint and Steps.
+In the **Inspector**, properties are organized into top-level references followed by groups **Ground**, **Jump and
+fall**, **Sprint**, and **Steps**:
 
-| Property | Default | Meaning |
-|---|---|---|
-| `mover` | — | The `NavigationMover`; required |
-| `visual` | — | The node turned to face the way the character goes, relative to the body; its front is −Z |
-| `visual_turn_speed` | 1080 °/s | How fast the model turns |
-| `max_step_height` | 0.3 m | The highest stair the character steps onto without a jump, and the deepest one it steps down without leaving the ground. 0 disables stepping |
-| `ledge_guard` | — | Optional `LedgeGuard`; without it the character falls from any height |
-| `can_jump` | on | Jumping allowed; off, `jump()` does nothing |
-| `jump_height` | 1 m | Height of the feet at the top of the jump |
-| `coyote_time` | 0.1 s | A jump still works this long after walking off an edge |
-| `jump_buffer_time` | 0.12 s | A jump pressed this long before landing fires on landing |
-| `gravity_scale` | 3 | Gravity multiplier: on the rise of a jump, and on the way down too unless `fall` sets another. The character runs faster than a person and would float down at normal gravity: a 1.6 m drop takes 0.33 s instead of 0.57 s |
-| `fall` | — | A `FallSettings`: how fast the fall gains speed and the fastest fall, see [The fall](#the-fall). Empty: with `gravity_scale`, without a limit |
-| `landing_min_speed` | 2.5 m/s | A slower fall (a bump, a ramp) is only `touched_floor`, not `landed` |
-| `can_sprint` | on | Sprinting allowed. Turned off on the run, the extra speed is braked away |
-| `stamina` | — | Optional `Stamina`; without it sprinting never tires |
-| `sprint_tires` | on | Sprinting spends stamina |
-| `sprint_duration` | 5 s | How long a full reserve lasts: spends `max_value / sprint_duration` per second |
-| `steps_enabled` | on | Count steps: `stepped` and the step rhythm. Off for a character without legs. When the steps come back, the first one comes after `first_step_distance` |
-| `stride_length` | 1.5 m | Distance on the ground between steps |
-| `first_step_distance` | 0.3 m | Distance from a standstill to the first step |
+| Group | Property | Default | Meaning |
+|---|---|---|---|
+| | `drive` | — | Required `CharacterDrive` (usually `NavigationMoverDrive` beside `NavigationMover`). Pre-2.0 scenes referencing the removed `mover` property log a runtime error and show an editor warning |
+| | `visual` | — | Model container rotated relative to the body toward `drive.get_facing()` (front is −Z) |
+| | `visual_turn_speed` | 1080°/s | Visual turning speed |
+| | `simulation_mode` | `AUTOMATIC` | Who advances ticks: `AUTOMATIC`, `MANUAL` (`simulate()`), or `REPLICA` (`show_state()`). See [Driving from outside and replays](#driving-from-outside-and-replays) |
+| **Ground** | `max_step_height` | 0.3 m | Maximum step climbed without jumping and descended without leaving the ground (`0` disables stepping) |
+| **Ground** | `ledge_guard` | — | Optional `LedgeGuard` child; without it, the character can walk off any drop |
+| **Jump and fall** | `can_jump` | `true` | Allows jumping; when `false`, `jump()` does nothing |
+| **Jump and fall** | `jump_height` | 1 m | Apex foot height above takeoff |
+| **Jump and fall** | `coyote_time` | 0.1 s | Grace period for jumping after stepping off an edge |
+| **Jump and fall** | `jump_buffer_time` | 0.12 s | Grace period for queuing a jump pressed just before landing |
+| **Jump and fall** | `gravity_scale` | `3` | Gravity multiplier on jump ascent, and on descent unless overridden by `fall` (prevents floaty falls at RPG running speeds: a 1.6 m drop takes 0.33 s instead of 0.57 s) |
+| **Jump and fall** | `fall` | — | Optional `FallSettings` shaping downward acceleration and max speed (see [The fall](#the-fall)) |
+| **Jump and fall** | `landing_min_speed` | 2.5 m/s | Minimum downward speed to emit `landed` (slower contacts emit `touched_floor` only) |
+| **Sprint** | `can_sprint` | `true` | Allows sprinting; turning it off mid-sprint brakes smoothly back to run speed |
+| **Sprint** | `stamina` | — | Optional `Stamina`; without it, sprinting never exhausts |
+| **Sprint** | `sprint_tires` | `true` | Whether sprinting consumes stamina |
+| **Sprint** | `sprint_duration` | 5 s | Seconds a full stamina bar lasts (spends `max_value / sprint_duration` per second) |
+| **Steps** | `steps_enabled` | `true` | Enables `stepped` signals and gait cycle tracking (turn off for legless characters) |
+| **Steps** | `stride_length` | 1.5 m | Ground distance between consecutive footsteps |
+| **Steps** | `first_step_distance` | 0.3 m | Ground distance from rest to the first footstep |
 
-The slope limit is the body's own `floor_max_angle` (Floor → Max Angle in the inspector, 45° by default). A steeper
-surface is a wall for the body, for the stairs and for the ledge guard alike. Up is +Y: `up_direction` must stay
-`Vector3.UP`.
+The maximum walkable slope is `CharacterBody3D.floor_max_angle` (**Inspector → CharacterBody3D → Floor → Max Angle**,
+45° by default). Steeper surfaces act as walls for movement, stairs, and `LedgeGuard` alike. `up_direction` must remain
+`Vector3.UP` (+Y).
 
-When changing the body's size or a level's stairs, tune these together: keep `max_step_height` no lower than the
-stair height, `LedgeGuard.max_drop` at least as high as `max_step_height`, and the navigation mesh's
-`agent_max_climb` at the step height you intend to traverse. Rebake the mesh after changing its settings. The mesh
-is a route planner; the capsule, floor slope, ceiling clearance and collision geometry still decide whether the
-body can actually take that route. Keep `floor_snap_length` shorter than `max_step_height` if you want
-`stair_taken` for down steps. The demo uses a 1.8 m tall, 0.35 m radius capsule, 0.3 m steps, a 0.5 m guarded drop
-and a navigation mesh with 0.3 m max climb and 0.025 m cell height; see
-[World and navigation](world-and-navigation.md#physics-layers-and-navigation).
+When resizing the capsule or changing level stairs, tune these four settings together: keep `max_step_height` at least
+as tall as your stairs, `LedgeGuard.max_drop` at least as high as `max_step_height`, `NavigationMesh` **Agents → Max
+Climb** matched to traversable stair height (then rebake), and `floor_snap_length` shorter than `max_step_height` if
+you want `stair_taken` events when stepping down. The demo uses a 1.8 m × 0.35 m radius capsule, 0.3 m
+`max_step_height`, 0.5 m `LedgeGuard.max_drop`, and a `NavigationMesh` with 0.3 m **Max Climb** and 0.025 m **Cell
+Height** (see [Physics layers and navigation](world-and-navigation.md#physics-layers-and-navigation)).
 
-The body may stand turned in the level, like an NPC turned in the editor or the `PlayableHero` root: the character
-turns only `visual`, relative to the body, and starts facing along the body's −Z, where the mover takes its starting
-heading from. Later, `teleport(position, facing)` or `NavigationMover.face()` sets where it faces.
+The body may start rotated in a level (for example, an NPC placed in the editor or a rotated `PlayableHero`):
+`GroundCharacter` rotates only `visual` relative to the body and takes its initial heading from the body's −Z axis.
+Later, `teleport(position, facing)` or `NavigationMover.face()` updates facing.
 
-A component can stop the steps for a while without touching `steps_enabled`: `set_steps_suppressed(self, true)`, and
-`false` to let them go (`CharacterHover` does it while the character floats). Steps are counted when `steps_enabled`
-is on and no component stops them (`is_counting_steps()`), so the game's switch and several components never undo
-each other. The character does not keep a component alive: one that is freed lets the steps go by itself, by the
-next tick. The fall works the same way, see [The fall](#the-fall).
+Auxiliary components can temporarily suppress footsteps without mutating `steps_enabled` via
+`set_steps_suppressed(self, true)` and release suppression with `false` (used by `CharacterHover` while floating).
+Steps count only when `steps_enabled` is `true` and no component holds a suppression (`is_counting_steps()`). Freed
+components release their suppression automatically by the next tick. Fall overrides follow the same ownership model
+(see [The fall](#the-fall)).
 
-Mistakes in the setup are printed as warnings when the character enters the tree, and `get_setup_warnings()` returns
-the same list: the mover or the ledge guard is not a child of the body; `LedgeGuard.max_drop` is lower than
-`max_step_height`, so the guard would stop the character at stairs it can step down; the floor snap is as long as a
-stair, so it takes stairs down by itself, without `stair_taken`; `can_jump` is on, but `jump_height` or
-`gravity_scale` is 0, so a jump would not leave the ground (such a jump does nothing, without `jumped`);
-`fall.max_speed` is lower than `landing_min_speed`, so a fall would never land; `up_direction` is not +Y.
-`LedgeGuard` and `CharacterHover` check their own setup the same way.
+Setup mistakes print warnings on tree entry and are available from `get_setup_warnings()`: `ledge_guard` not a child of
+the body, `LedgeGuard.max_drop < max_step_height`, `floor_snap_length >= max_step_height`, `can_jump` enabled with zero
+`jump_height` or `gravity_scale`, `fall.max_speed < landing_min_speed`, or non-+Y `up_direction`. Missing `drive` or
+misconfigured `NavigationMoverDrive` also shows a live configuration warning in the **Scene** dock.
 
-Set `sprint_requested` to ask for a sprint and call `jump()` to jump. `CharacterActionInput` does both for the
-player; AI can do the same.
+Set `sprint_requested = true` to request sprinting and call `jump()` to jump (`CharacterActionInput` does this for the
+player; AI can call the same API).
 
-`teleport(position, facing)` puts the character elsewhere at once: at a spawn point, on another level. It stops dead
-(`NavigationMover.halt()`), and what follows its movement sees no jerk: the speed, the acceleration and the turn rate
-are zero, the smoothing between physics ticks starts anew at the new place (a floating model snaps there too), and a
-jump pressed before is forgotten. With `facing` the character and its model turn there at once. Stamina is kept, and
-whether the character stands on the ground stays as it was, so put the feet on the ground. Then the signal
-`teleported`, for what should jump along: a camera, a trail. In the checks, a teleport in the middle of a run at
-5.5 m/s leaves the character standing at the new place in the same frame, with no acceleration and no turning
-afterwards.
+`teleport(position, facing)` relocates the character instantaneously (such as to a spawn point or another level): it
+resets its drive (`CharacterDrive.reset()`; for a `NavigationMoverDrive`, `NavigationMover.reset()`), resets
+`LedgeGuard`, zeroes velocity/acceleration/turn rate, resets physics interpolation (snapping `CharacterHover` too),
+clears buffered jumps, and turns both character and `visual` immediately if `facing` is given. Stamina and grounded
+state are preserved, so target positions should sit on the ground. Finally, `teleported` fires so cameras and trails
+snap to the new place. A teleport is not emitted through `command_given`: in a network game, for example, the server
+puts characters where they belong and the players' games follow it.
 
-The teleport does not touch the player's input or the camera. For the player's hero use `PlayableHero.teleport()` or
-`place_at()` (see [Levels](levels.md#the-playable-hero)): they also forget the press under way, turn the camera if
-asked and snap it into place. With `GroundCharacter.teleport()` alone, call `PointClickMoveInput.cancel()` first (a
-mouse button still held would send the character on again in the next tick), and connect `teleported` to
-`OrbitCameraRig.snap()`.
+Because Godot's physics server updates kinematic body positions on the next physics step, physics queries find a
+teleported body at its prior position until that step. Place newly spawned characters at their target position before
+adding them to the scene tree instead of teleporting after entry. Several characters teleported in one frame do not
+see one another in physics queries until that step either.
 
-While time stands still (`Engine.time_scale` 0), the physics ticks go on with a zero step, and the character stays as
-it is: its place, its velocity (`get_move_velocity()`), its state and the step rhythm keep their values, the
-acceleration and the turn rate are 0, and a floating model and a swaying hand stay where they are. When time goes on,
-the run goes on from there, in step. In the checks, a hero running at 5.5 m/s, on foot and floating, stays exactly as
-it was, with no error, and runs on afterwards. Input given meanwhile still reaches the character: the sprint key
-switches the sprint of a running character (`sprint_changed`), and a jump pressed on the ground is taken at once
-(`jumped`). If nothing should change, take the controls away for that time (`PlayableHero.controls_enabled`).
+`GroundCharacter.teleport()` does not alter player input or camera state. For the player hero, call
+`PlayableHero.teleport()` or `PlayableHero.place_at()` (see [The playable hero](levels.md#the-playable-hero)), which
+also cancel active mouse input and snap the camera. When calling `GroundCharacter.teleport()` directly, call
+`PointClickMoveInput.cancel()` first and connect `teleported` to `OrbitCameraRig.snap()`.
+
+While `Engine.time_scale` is `0`, physics ticks continue with `delta = 0`, and the character freezes: position,
+`get_move_velocity()`, state, gait phase, `CharacterHover`, and `HandSway` hold their values while acceleration and turn
+rate report `0`. When time resumes, everything continues from the same values. Input arriving while frozen still
+reaches the character (sprint requests and ground jumps fire); set `PlayableHero.controls_enabled = false` if input
+should be blocked while paused.
 
 ### What the character reports
 
-Animations, effects, sounds and the interface do not have to work out from the velocity what the character is
-doing. Moments come as signals; what changes all the time is read with queries, every frame or tick.
+Animations, VFX, audio, and UI do not need to infer character state from raw velocity. Discrete events arrive as
+signals; continuous values are read through query methods each frame or physics tick.
 
-| Signal | When |
+| Signal | When it fires |
 |---|---|
-| `state_changed(state, previous)` | The state changed. At the end of the tick, after the other signals of the tick |
-| `stepped(sprinting)` | A foot touched the ground (`get_step_foot()` tells which): every `stride_length` covered on the ground, the first one `first_step_distance` from a standstill. Steps follow the distance, not time: about 3.7 per second running, 5.5 sprinting, none standing against a wall or in the air |
-| `jumped` | The character pushed off the ground; `left_floor` follows in the same tick |
-| `left_floor` | The character left the ground: by a jump or off an edge. A step down a stair does not count |
-| `touched_floor(fall_speed)` | Back on the ground after any time in the air; one for every `left_floor`. `fall_speed` is the speed at the touch |
-| `landed(impact_speed)` | A `touched_floor` at `landing_min_speed` or faster: a real landing, not a bump |
-| `sprint_changed(sprinting)` | Sprinting started or stopped |
-| `stair_taken(height)` | The character stepped onto a stair: the stair's height from ground to ground, positive up, negative down (±0.2 m on the demo's stairs). At the end of the tick, before `state_changed`. A stair low enough for the capsule to climb by itself (up to `radius × (1 − cos floor_max_angle)`, 0.1 m for the demo's capsule) or for the floor snap to take down (`floor_snap_length`) passes without it |
-| `teleported` | `teleport()` has put the character elsewhere, at its end: what follows the character (a camera, a trail) should jump there too, not travel |
+| `state_changed(state, previous)` | `get_state()` changed. Emitted at the end of the physics tick, after all other signals of that tick |
+| `stepped(sprinting)` | A foot touched the ground (`get_step_foot()` tells which): once every `stride_length` traveled on the ground, with the first step at `first_step_distance` from rest. Steps track distance rather than time: about 3.7 steps/s while running, 5.5 steps/s while sprinting, and none while blocked by a wall or airborne |
+| `jumped` | The character pushed off the ground; `left_floor` fires later in the same tick |
+| `left_floor` | The character became airborne after a jump or walking off an edge. Stepping down a stair within `max_step_height` does not fire it |
+| `touched_floor(fall_speed)` | The character returned to the ground after any airborne interval (one per `left_floor`); `fall_speed` is the downward speed at contact, m/s |
+| `landed(impact_speed)` | A `touched_floor` event at `landing_min_speed` or faster: a hard landing rather than a small bump |
+| `sprint_changed(sprinting)` | Sprinting started (`true`) or stopped (`false`) |
+| `stair_taken(height)` | The character stepped onto a stair: `height` is the floor-to-floor change in meters (positive up, negative down; ±0.2 m in the demo), emitted at tick end before `state_changed`. Steps low enough for the capsule bottom to roll over (`radius × (1 − cos floor_max_angle)`, 0.1 m here) or for `floor_snap_length` to step down do not emit it |
+| `teleported` | Emitted at the end of `teleport()` so followers (cameras, trails) snap to the new position instead of interpolating across the map |
+| `command_given(command, first, second)` | A command was issued: `jump()`, or a drive command (`CharacterDrive.command_given`, forwarding `NavigationMover` commands through `NavigationMoverDrive`), carrying its name and up to two vectors (see [Driving from outside and replays](#driving-from-outside-and-replays)) |
 
-| State (`GroundCharacter.State`) | When |
+| State (`GroundCharacter.State`) | Meaning |
 |---|---|
-| `IDLE` | On the ground, slower than `IDLE_SPEED` (0.1 m/s), also when running into a wall |
-| `RUNNING` | On the ground, moving at any speed, not sprinting |
-| `SPRINTING` | On the ground, sprinting |
-| `JUMPING` | In the air after a jump, until the top |
-| `FALLING` | In the air going down: after the top of a jump or off an edge |
+| `IDLE` | On the ground and moving slower than `IDLE_SPEED` (0.1 m/s), including when pushing into a wall |
+| `RUNNING` | On the ground, moving at or above `IDLE_SPEED`, not sprinting |
+| `SPRINTING` | On the ground and sprinting |
+| `JUMPING` | Airborne after a jump while moving upward, up to the apex |
+| `FALLING` | Airborne and moving downward, either after a jump apex or off an edge |
 
 | Query | Returns |
 |---|---|
-| `get_state()` | The state |
-| `get_move_velocity()`, `get_move_speed()` | The actual horizontal velocity and its length, m/s: what the body really covers. Unlike `get_real_velocity()`, it counts a stair up too, and while time stands still (`Engine.time_scale` 0) it keeps its value |
-| `get_locomotion_blend()` | For a 1D blend: 0 standing (below `IDLE_SPEED`), 1 at `max_speed`, 2 at the full sprint speed, whatever the speeds are tuned to |
-| `get_local_movement()` | For a 2D blend: x to the model's right (negative to the left), y forward (negative back), the length is the blend. A run is (0, 1), a sprint (0, 2), a sidestep to the right (1, 0), to the left (−1, 0), forward and to the left (−0.71, 0.71), backing up (0, −0.7) |
-| `get_local_acceleration()` | How fast the movement speeds up, brakes and turns, m/s², in the same axes: speeding up gives y > 0, braking y < 0, a turn to the left x < 0. It comes from the velocity the body is driven with, so stairs do not jerk it and hitting a wall does not show in it |
-| `get_turn_rate()` | How fast the model turns, rad/s: positive to the left, negative to the right |
-| `get_air_time()` | Seconds in the air; 0 on the ground |
-| `get_step_phase()` | Steps taken as a number: whole at each step, the fraction grows with the distance between steps |
-| `get_gait_cycle()` | The cycle of two steps, from 0 to 1: 0 when the left foot touches the ground, 0.5 the right one |
-| `get_step_foot()` | The foot of the last step, `Foot.LEFT` or `Foot.RIGHT`. The feet alternate, also across stops |
-| `is_sprinting()`, `is_exhausted()`, `get_jump_speed()` | Sprinting now; exhausted; the take-off speed of the jump |
-| `is_on_floor()`, `get_floor_angle()`, `velocity.y` | From `CharacterBody3D` itself: on the ground, the slope underfoot, the vertical speed |
-| `get_ground_height(point, above, below)` | The height of ground the character can stand on under a point: one ray from `above` meters over the point to `below` under it, against the body's collision mask; NAN if there is no such ground there, or if the ray starts inside something (a wall higher than `above`) |
-| `is_counting_steps()` | Steps are counted now: `steps_enabled` is on and no component stops them |
-| `get_fall_settings()` | The fall in effect: highest override priority, then most recent at equal priority; otherwise `fall`. Null means `gravity_scale` without a speed limit |
+| `get_state()` | Current `GroundCharacter.State` value |
+| `get_move_velocity()`, `get_move_speed()` | Actual horizontal velocity and speed (m/s) covered by the body. Unlike `CharacterBody3D.get_real_velocity()`, includes stair-up movement and preserves its last value when `Engine.time_scale` is `0` |
+| `get_locomotion_blend()` | Normalized 1D animation blend: `0` standing (below `IDLE_SPEED`), `1` at base run speed, `2` at full sprint speed, regardless of tuned speed values |
+| `get_local_movement()` | 2D animation blend in the model's local horizontal plane: `x` right (negative left), `y` forward (negative backward), vector length equals `get_locomotion_blend()`. Examples: run `(0, 1)`, sprint `(0, 2)`, sidestep right `(1, 0)`, sidestep left `(−1, 0)`, forward-left `(−0.71, 0.71)`, backing up `(0, −0.7)` |
+| `get_local_acceleration()` | Horizontal acceleration, braking, and turning inertia (m/s²) in the same local axes (`y > 0` accelerating, `y < 0` braking, `x < 0` turning left). Computed from the driven velocity, so stair steps do not spike it and wall collisions do not pollute it |
+| `get_turn_rate()` | Model angular turn speed (rad/s): positive turning left, negative turning right |
+| `get_air_time()` | Seconds spent airborne; `0` while on the ground |
+| `get_step_phase()` | Cumulative step count as a float: whole numbers occur on each step; the fractional part grows linearly with distance between steps |
+| `get_gait_cycle()` | Two-step locomotion cycle in `[0, 1)`: `0` when the left foot touches down, `0.5` when the right foot touches down |
+| `get_step_foot()` | Foot of the most recent step: `Foot.LEFT` or `Foot.RIGHT` (alternates, including across stops) |
+| `is_sprinting()`, `is_exhausted()`, `get_jump_speed()` | Whether sprinting is active; whether stamina is exhausted; the upward take-off speed of a jump (m/s) |
+| `is_on_ground()` | Grounded state from the last physics tick, or the replicated ground flag on a network replica (`SimulationMode.REPLICA`). Prefer this over `is_on_floor()` in visuals, audio, and UI so they work on replicas too |
+| `get_ground_normal()`, `get_ground_angle()` | Surface normal (`Vector3.ZERO` when airborne) and slope angle in radians (`0` on level ground or airborne) beneath the feet. Works on both simulated characters and network replicas |
+| `get_ground_height(point, above, below)` | Height (m) along `up_direction` of standable ground under `point`, using one ray from `above` m above `point` to `below` m below it against the body's collision mask. Returns `NAN` if no standable ground is hit or the ray starts inside geometry |
+| `get_ground_surface(point, above, below)` | Same raycast as `get_ground_height()`, returning a `GroundSurface` (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) or `null` |
+| `is_counting_steps()` | `true` when `steps_enabled` is `true` and no component currently suppresses steps |
+| `get_fall_settings()` | Active `FallSettings`: highest-priority override (most recent on tie), else `fall`, or `null` for uncapped `gravity_scale` |
 
-Which one for what:
+Which API to use for common tasks:
 
-- **A blend of animations:** `get_locomotion_blend()` for a `BlendSpace1D` with points at 0, 1 and 2,
-  `get_local_movement()` for a `BlendSpace2D` with sidesteps and backing up. They are its exact inputs.
-- **Effects that follow the speed:** `get_move_velocity()`, not `get_real_velocity()`. The real velocity drops at
-  every stair up, where the body is put onto the stair past `move_and_slide()`, and while time stands still it is
-  0 / 0, NaN: the movement of a tick divided by its zero length.
-- **Inertia** (an item that lags behind, a model that leans into a start or a turn, a cloak):
-  `get_local_acceleration()`.
-- **Leaning into turns, turning in place:** `get_turn_rate()`. It is a speed, not an angle: it shows while the model
-  turns, flickers from tick to tick, and goes back to 0 once the model faces the way. Smooth it before use.
-- **A short drop or a hard fall:** `get_air_time()`. Skip the fall animation when the character has been in the air
-  for only a moment, or make the landing stronger the longer it fell.
-- **`touched_floor` or `landed`:** `touched_floor` ends any time in the air, so switch the air animation back on it.
-  `landed` is a real landing only: a camera shake, a landing sound, a crouch.
-- **Footprints, dust, a sound from the right foot:** `get_step_foot()` in a `stepped` handler.
-- **A stair sound or a step-up animation:** `stair_taken(height)`. Not for smoothing: the body is already on the
-  stair.
-- **Feet that stand on the stairs, a model over the ground:** `get_ground_height()`.
+- **Locomotion animation blends:** Pass `get_locomotion_blend()` to a `BlendSpace1D` (points at `0`, `1`, `2`), or
+  `get_local_movement()` to a `BlendSpace2D` when supporting sidesteps and backing up.
+- **Speed-driven VFX and audio:** Use `get_move_velocity()` instead of `CharacterBody3D.get_real_velocity()`.
+  `get_real_velocity()` dips on every step-up (where `GroundCharacter` repositions the body outside `move_and_slide()`)
+  and becomes `NAN` (`0 / 0`) when `Engine.time_scale` is `0`.
+- **Secondary inertia** (held items, leaning models, capes): Read `get_local_acceleration()`.
+- **Turn lean and turn-in-place:** Read `get_turn_rate()`. Because it is an angular velocity rather than an angle, it
+  changes from tick to tick during a turn and drops to `0` once facing catches up—smooth it before driving a pose.
+- **Short drop vs. full fall:** Read `get_air_time()` to skip fall animations during brief ledges or scale landing
+  intensity with fall duration.
+- **`touched_floor` vs. `landed`:** Always exit airborne animation states on `touched_floor` (guaranteed for every
+  `left_floor`); reserve `landed` for heavy impacts such as landing audio, camera shake, or crouch recovery.
+- **Footprints, dust, and per-foot audio:** Check `get_step_foot()` inside a `stepped` handler.
+- **Footstep materials, slope alignment, and foot IK:** Use `get_ground_normal()`, `get_ground_angle()`, or
+  `get_ground_surface()` (which also returns the hit `collider` and works identically on network replicas).
+- **Stair audio or step-up accents:** Connect to `stair_taken(height)`. Do not use it to smooth the climb—the body is
+  already on the stair when the signal fires.
 
-**Without steps** (`is_counting_steps()` is false) there is no `stepped`, and `get_step_phase()`, `get_gait_cycle()` and
-`get_step_foot()` stand still at their last values, so leg animations should not follow them then. The character
-runs, jumps and climbs stairs as usual.
+When steps are disabled or suppressed (`is_counting_steps()` returns `false`), `stepped` does not fire and
+`get_step_phase()`, `get_gait_cycle()`, and `get_step_foot()` stay frozen at their last values; leg animations should
+not track them in that state. Running, jumping, and stair climbing continue unchanged.
 
-`HandSway` follows the step phase; an animation can do the same. The usual way to drive an `AnimationTree` is to set
-its blends from the queries every frame and switch the state machine on the signals:
+`HandSway` drives staff motion from `get_step_phase()`; skeletal animations can follow the same pattern. The standard
+way to drive an `AnimationTree` is to update blend parameters from queries every frame and trigger state transitions
+from signals:
 
 ```gdscript
 @export var character: GroundCharacter
@@ -350,15 +396,18 @@ func _on_state_changed(state: GroundCharacter.State, _previous: GroundCharacter.
 	playback.travel("air" if in_air else "ground")
 ```
 
-To keep the feet in step with the ground, play the run cycle by distance rather than by time: set its position to
-`get_gait_cycle()` times its length (a `TimeSeek` node, or a paused `AnimationPlayer` with `seek()`). The cycle
-should start with the left foot touching the ground.
+To prevent foot sliding, drive the run cycle by distance instead of elapsed time: seek the animation to
+`get_gait_cycle()` multiplied by clip length (via a `TimeSeek` node in `AnimationTree`, or a paused `AnimationPlayer`
+updated with `seek()`). Author the loop so the left foot plants at time `0`.
 
 ### CharacterMonitor: the state as text
 
-A `Label` that shows what a `GroundCharacter` is doing and its latest events, for tuning animations or as a debug
-overlay. In the demo it is `Hud/CharacterState/Monitor`, shown by Settings (F10) → Interface → **Character state and
-events**. The text comes only from the signals and queries above, so the script is also an example of using them.
+A `Label` that displays a `GroundCharacter`'s live queries and recent signals for animation tuning or debugging. In the
+demo it lives at `Hud/CharacterState/Monitor` and toggles via **Settings (F10) → Interface → Character state and
+events**. Because it reads only the public signals and queries above (including `get_ground_angle()` so slope readouts
+work on network replicas), its script also serves as a working integration example. Reassigning `character` at runtime
+disconnects the previous character, clears the event log, and connects to the new one (used by the network demo
+when cycling spectated players with Tab).
 
 ```
 Running
@@ -379,169 +428,261 @@ Stamina 100%
 
 Line by line:
 
-1. The state, as `get_state()` gives it.
-2. The actual speed (`get_move_speed()`) and the blend.
-3. The movement in the model's axes, signed: forward +1.00 is a full run, −0.70 backing up; right −1.00 is a sidestep
-   to the left.
-4. How fast the model turns, in degrees per second, positive to the left. It is a speed, not an angle: it shows while
-   the model turns and drops back to 0 once the model faces the way.
-5. On the ground with the slope underfoot, or in the air with the time there and the vertical speed.
-6. The number of steps, the foot of the last step and the gait cycle; "No steps" while steps are not counted.
-7. Stamina, and "exhausted" while the character cannot sprint.
+1. Current state from `get_state()`.
+2. Actual horizontal speed (`get_move_speed()`) and 1D blend (`get_locomotion_blend()`).
+3. Local movement (`get_local_movement()`): forward `+1.00` is a full run, `−0.70` backing up; right `−1.00` is a left
+   sidestep.
+4. Model turn rate (`get_turn_rate()`) in degrees per second (positive left); drops back to `0` once aligned.
+5. Grounded status with slope angle (`get_ground_angle()`), or airborne time and vertical speed.
+6. Step count, last foot (`get_step_foot()`), and gait cycle (`get_gait_cycle()`), or "No steps" when suppressed.
+7. Stamina percentage, plus "exhausted" while sprint is locked out.
 
-Under them, the latest events, oldest first, with the time since the start: steps with the foot, stairs with their
-height, jumps, take-offs, landings with the fall speed, the sprint and the changes of state. While it is visible, the
-panel rebuilds its text every frame; hidden, it skips that, but still records the events
-(and prints them with `log_events`).
+Below the state lines, the latest events appear oldest-first with elapsed timestamps. While visible, the label rebuilds
+its text every frame; while hidden, it skips text formatting but continues buffering events (and printing them when
+`log_events` is `true`).
 
 | Property | Default | Meaning |
 |---|---|---|
-| `character` | — | The `GroundCharacter`; if empty, the parent |
-| `history_size` | 6 | How many latest events to show under the state; 0 shows only the state |
-| `log_events` | off | Also print every event to the output with its time and the character's name |
-| `include_steps` | on | Show and log the steps and the stairs too: there are several per second |
+| `character` | — | `GroundCharacter` to monitor (defaults to parent if unset; safe to reassign at runtime) |
+| `history_size` | `6` | Number of recent events displayed below state lines (`0` hides the log) |
+| `log_events` | `false` | Also print every event to **Output** with timestamp and character name |
+| `include_steps` | `true` | Include high-frequency `stepped` and `stair_taken` events |
 
-Methods: `get_text_now()`, `get_state_lines()`, `get_event_lines()`, `get_state_name(state, translated)`. The phrases
-go through `tr()`, so the panel speaks the interface language; the log in the output stays in English.
+Methods: `get_text_now()`, `get_state_lines()`, `get_event_lines()`, `get_state_name(state, translated)`. On-screen
+strings pass through `tr()` for localization; **Output** logs remain in English.
 
 ### Stairs and slopes
 
-**Slopes** are `move_and_slide()`'s own job: the body walks up a surface no steeper than `floor_max_angle` and stops
-at a steeper one. With `floor_constant_speed`, which the demo's body has on, it keeps its speed on a ramp.
+**Slopes** are handled natively by `move_and_slide()`: the body climbs surfaces up to `floor_max_angle` and stops
+against steeper walls. With `floor_constant_speed` enabled (as in the demo), running speed stays constant on ramps.
 
-**Stairs.** A capsule climbs a ledge by itself only up to `radius × (1 − cos floor_max_angle)`, 0.1 m for the
-0.35 m capsule. Higher stairs, up to `max_step_height`, the body climbs itself:
+**Stairs:** A capsule naturally rolls onto ledges only up to `radius × (1 − cos floor_max_angle)` (0.1 m for a 0.35 m
+capsule). Higher steps up to `max_step_height` are handled explicitly:
 
-- **Up.** If the movement of the tick, looked at 5 cm farther, runs into something too steep to stand on, the body
-  tries a stair: up by `max_step_height` (or as far as a ceiling lets), forward by the movement of the tick, down onto
-  ground. A ray checks the top: it must be ground no higher than `max_step_height` above the feet, so a 0.4 m block or
-  a steep slope is not a stair. The body is put on the stair, and `move_and_slide()` only settles it there.
-- **Down.** If the body stood on the ground before the tick and is in the air after it without a jump, and there is
-  ground no deeper than `max_step_height` under it, the body is put on that ground: no `left_floor`, no falling.
-- Each stair the body steps onto is reported with `stair_taken(height)`: its real height from the ground the body
-  stood on to the ground of the stair, +0.2 m for each of the demo's stairs up, −0.2 m down.
-- The round bottom of the capsule rests on a stair edge at an angle, too steep to stand on while the body is far from
-  the edge. So the place on a stair is searched a little farther, in steps of 2 cm: the body ends up to a few
-  centimeters past where the tick would take it.
+- **Step up:** When horizontal movement (probed 5 cm ahead) meets a wall too steep to walk, `GroundCharacter` tests a
+  step: lifts up to `max_step_height` (clamped by any ceiling), shifts forward by the tick's motion, and snaps down
+  onto a walkable surface. A ray verifies that the landing height is at most `max_step_height` above the feet, so a
+  0.4 m block or steep slope is rejected. The body moves onto the stair before `move_and_slide()` settles it.
+- **Step down:** If grounded before the tick and airborne after it without jumping, a downward check snaps the body
+  onto standable ground within `max_step_height`, avoiding `left_floor` and falling.
+- Each handled step emits `stair_taken(height)` with the floor-to-floor difference (+0.2 m up, −0.2 m down on the demo's
+  stairs).
+- Because a round capsule bottom contacts a stair edge at an unwalkable angle slightly before clearing it, step-up
+  probes forward in 2 cm increments, placing the body a few centimeters past the nominal tick distance.
 
-Each stair costs about one tick of rolling over its edge, when the horizontal speed drops to about 70%
-(`get_move_speed()` shows it; the staff in the hand does not notice it, since `HandSway` follows
-`get_local_acceleration()`). For a long flight of stairs an invisible ramp collider is the smoothest.
+Each stair takes roughly one physics tick to clear the edge, briefly dipping `get_move_speed()` to ~70% (`HandSway` is
+unaffected because it reads `get_local_acceleration()`). For long staircases, an invisible ramp collider gives the
+smoothest motion.
 
-The body goes up a stair at once: up a 0.2 m stair, about 0.1 m in one tick and the rest over the next two or three
-ticks while the capsule rolls over the edge. Physics interpolation spreads it over the frames, but on screen it is
-still a short jerk. A floating model glides over the stairs instead (`CharacterHover`), and the camera's
-`height_follow_time` smooths the climb for the view (0.15 s in the demo, see [Camera](camera.md#properties)).
+Physically, the body steps up immediately (~0.1 m on the contact tick and the rest over the next two or three ticks on
+a 0.2 m stair). Physics interpolation spreads this over frames, leaving a brief vertical step on screen;
+`CharacterHover` glides the model smoothly over stairs, and `OrbitCameraRig.height_follow_time` (0.15 s in the demo;
+see [Camera properties](camera.md#properties)) smooths vertical camera movement.
 
-The navigation mesh must join what the body can climb: in the demo `agent_max_climb` is 0.3 m, the same as
-`max_step_height` (see [World and navigation](world-and-navigation.md#physics-layers-and-navigation)).
+Keep the navigation mesh aligned with walkable step heights: in the demo, **Agents → Max Climb** is 0.3 m, matching
+`max_step_height` (see [Physics layers and navigation](world-and-navigation.md#physics-layers-and-navigation)).
 
 ### The jump
 
-The take-off speed is `v = √(2·g·h)`. In the take-off tick the body gets `v − g·dt/2` and no other gravity, also in
-coyote time: then its positions at every tick lie exactly on the parabola, and the jump height does not depend on the
-tick rate. With plain `v` the jump would be `v·dt/2` higher, 1.064 m instead of 1 m at 60 ticks. In the demo a 1 m
-jump takes 0.52 s with `gravity_scale` 3.
+Take-off speed is `v = √(2·g·h)`. On the take-off tick (including coyote-time jumps), the body receives `v − g·dt/2`
+with no additional gravity applied during that tick, placing every subsequent tick on the exact parabola and
+making apex height independent of physics tick rate (plain `v` would overshoot by `v·dt/2`, reaching 1.064 m instead of
+1 m at 60 Hz). In the demo, a 1 m jump lasts 0.52 s at `gravity_scale = 3`.
 
-In the air the character keeps running as it was, and the controls stay the same. The ledge guard does not hold a
-jump: jumping off a platform edge is a deliberate step, not an accident.
+While airborne, horizontal steering continues normally. `LedgeGuard` never blocks jumps—jumping off an edge is treated
+as intentional.
 
 ### The fall
 
-The way down, after the top of a jump and off an edge, follows a `FallSettings` resource: the character's own `fall`,
-or one that a component has put in its place. The rise of a jump does not change: it slows down with `gravity_scale`,
-so the jump is `jump_height` high whatever the fall. Without any fall settings the character falls exactly as it
-always did: gravity times `gravity_scale`, whichever way the gravity of the place pulls, without a limit. With them,
-gravity along the ground (an area's) still pulls as before, and where gravity does not pull down at all (an
-updraft), the settings have nothing to shape.
+Downward motion after a jump apex or off a ledge follows a `FallSettings` resource—either `GroundCharacter.fall` or an
+active component override. Jump ascent always uses `gravity_scale`, so `jump_height` stays constant regardless of fall
+settings. Without `FallSettings`, gravity scales uniformly by `gravity_scale` with no speed limit. With `FallSettings`,
+horizontal area gravity still applies normally, and upward gravity (such as an updraft) is left unmodified.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `gravity_scale` | 0 | How many times stronger gravity is than in the world on the way down: how fast the fall gains speed. Lower than the character's own, it comes down more slowly than it goes up. 0 takes the character's own `gravity_scale`, so a new resource changes nothing and a limit alone keeps the fall's gravity |
-| `max_speed` | 0 m/s | The fastest fall: the fall gains speed up to it, then goes on at it. 0 is no limit |
-| `braking_time` | 0.3 s | In how long a fall faster than `max_speed` slows down to it (95% of the excess speed): after the character is thrown down, or when the settings come into effect mid-fall. 0 is at once |
+| `gravity_scale` | `0` | Downward gravity multiplier (lower values descend more slowly than jump ascent). `0` inherits the character's `gravity_scale` |
+| `max_speed` | 0 m/s | Terminal downward speed (`0` removes the cap) |
+| `braking_time` | 0.3 s | Time to shed 95% of excess downward speed above `max_speed` when thrown downward or activated mid-fall (`0` clamps immediately) |
 
-A component can put its own fall in place of `fall` for a while: `set_fall_override(self, settings, priority)`, and
-`null` to give it back. With several components, the highest priority counts (0 by default), and of equal ones the
-component that put its fall in place last; a component that only changes its settings or its priority keeps its
-place. `fall` itself is not touched, so the game's own settings come back once the components let go. The character
-does not keep a component alive: one that is freed lets go by itself. `get_fall_settings()` returns the fall in
-effect. `CharacterHover` puts its own `fall` in place with priority 0 each time the model starts to rise, see
-[Characters](characters.md#the-fall); a fall that the game puts in place with priority 1, a spell of slow falling for
-example, wins over it whenever floating is turned on.
+Components override `fall` temporarily via `set_fall_override(self, settings, priority)` and release it by passing
+`null`. Among multiple overrides, highest priority wins (`0` default), breaking ties in favor of the most recently
+registered source (updating a source's settings or priority keeps its registration order). The character's own `fall`
+property is never modified and returns automatically once overrides release (or when a source object is freed).
+`get_fall_settings()` returns the currently active `FallSettings`. `CharacterHover` registers its `fall` override at
+priority `0` on each rise (see [CharacterHover: The fall](characters.md#the-fall)), so a gameplay spell registered at
+priority `1` always takes precedence.
 
-`touched_floor` and `landed` report the speed at the moment of touching the ground. A fall that gains speed only up
-to a limit below `landing_min_speed` ends in `touched_floor` only; `landed` comes only if the character was thrown
-down faster and touches the ground before it has slowed down. For the character's own `fall` that is a setup warning:
-the landing sound and effects would never come after a jump. For a floating character it is what the demo wants, a
-soft touchdown. A limit of exactly `landing_min_speed` lands.
+`touched_floor` and `landed` report downward speed at impact. When `max_speed < landing_min_speed`, normal jumps emit
+only `touched_floor` (`landed` fires only if the character hits the ground before braking below `landing_min_speed`).
+Setting `fall.max_speed < landing_min_speed` on the character itself logs a setup warning, whereas `CharacterHover`
+uses it intentionally in the demo for soft floating touchdowns. A `max_speed` equal to `landing_min_speed` triggers
+`landed`.
 
-The demo's hero has no `fall` of its own. Its hover has `gdscript/player/player_floating_fall.tres`: gravity scale
-0.5 instead of the body's 3, and a 2 m/s maximum downward speed, so a floating hero is 0.95 s in the air after a
-1 m jump instead of 0.52 s, and
-touches the ground at 2 m/s instead of 7.8 m/s. `FallSettings.get_next_speed(speed, acceleration, delta)` and
-`get_gravity_scale(own)` are the step itself, for a body of your own.
+The demo's hero leaves `fall` unset; its `CharacterHover` assigns `gdscript/player/player_floating_fall.tres`
+(`gravity_scale = 0.5`, `max_speed = 2 m/s`), extending a 1 m jump to 0.95 s airtime with a soft 2 m/s touchdown instead
+of 0.52 s and 7.8 m/s. Custom bodies can call `FallSettings.get_next_speed(speed, acceleration, delta)` and
+`get_gravity_scale(own)` directly.
 
 ## Sprint and stamina
 
-While sprint is requested and the character is being driven (a click, a held button, both buttons, keys), it runs
-`sprint_speed_multiplier` times faster and spends stamina. Standing still with Shift held spends nothing. When the
-reserve runs out, the character is exhausted: it runs at normal speed until stamina recovers to `recover_ratio`, and
-then sprints again on its own if Shift is still held.
+While `sprint_requested` is `true` and the character is actively commanded to move (via click, hold, LMB + RMB, or
+RMB + WASD), speed multiplies by `sprint_speed_multiplier` and `Stamina` drains. Standing still with Shift held spends
+no stamina. When stamina hits `0`, the character becomes exhausted and drops to base speed until stamina recovers to
+`recover_ratio`, at which point sprinting resumes automatically if Shift is still held.
 
-`Stamina` knows nothing about what spends it:
+`Stamina` is decoupled from `GroundCharacter`:
 
 | Property | Default | Meaning |
 |---|---|---|
-| `max_value` | 100 | Full reserve |
-| `recovery_rate` | 12.5 per second | From empty to full in 8 s |
-| `recovery_delay` | 1 s | Recovery starts this long after the last spending |
-| `recover_ratio` | 0.3 | An exhausted character sprints again after recovering this share (1 + 2.4 s) |
+| `max_value` | `100` | Full stamina pool |
+| `recovery_rate` | 12.5 / s | Refills from empty to full in 8 s |
+| `recovery_delay` | 1 s | Delay after spending before recovery starts |
+| `recover_ratio` | `0.3` | Recovery threshold to clear exhaustion (1 s delay + 2.4 s recovery) |
 
 Methods: `spend(amount)`, `can_spend()`, `get_ratio()`, `is_exhausted()`, `refill()`. Signals: `changed(ratio)`,
-`exhausted_changed(exhausted)`. The HUD's `StaminaBar` listens to them.
+`exhausted_changed(exhausted)` (consumed by `StaminaBar` in the HUD).
+
+By default, `Stamina` recovers inside its own `_physics_process()` (`recovers_by_itself = true`). A `GroundCharacter`
+in `SimulationMode.MANUAL` disables that flag and calls `Stamina.advance(delta)` at the end of `simulate()`, ensuring
+rollback ticks recover stamina deterministically. `capture_state(into)`, `restore_state(from)`, and
+`notify_replayed(before)` snapshot and reconcile stamina via `StaminaState`.
 
 ## LedgeGuard
 
-Keeps the character from walking off a drop. The body calls `constrain(velocity, delta)` before `move_and_slide()`.
-If the body would end the tick over a drop, the movement is turned along the edge to the nearest direction with
-ground under it and shortened by the cosine of the turn, exactly like sliding along a wall. Running straight at the
-edge stops the character.
+Prevents a grounded character from walking off drops deeper than `max_drop`. `GroundCharacter` calls
+`constrain(velocity, delta)` before `move_and_slide()`. If the tick's horizontal motion would leave the character over
+a drop, `LedgeGuard` rotates the velocity toward the nearest safe direction along the edge and scales it by the cosine
+of the turn angle (matching wall sliding). Running straight at a cliff stops the character.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `enabled` | on | Guard edges |
-| `max_drop` | 0.5 m | A drop deeper than this is guarded; a shallower one may be crossed. Only drops within `GroundCharacter.max_step_height` are stepped down without falling |
-| `edge_margin` | 0.15 m | How close the character's center may come to the edge |
-| `margin_probes` | 6 | Rays around the `edge_margin` circle |
-| `probe_height` | 0.5 m | Rays start this high above the feet, to find ground slightly above them (a ramp) |
-| `floor_mask` | 0 | What counts as ground; 0 takes the body's collision mask, so the guard counts as ground exactly what the body stands on |
-| `slide_iterations` | 6 | Halvings of the slide angle; 6 gives about 1.4° |
+| `enabled` | `true` | Enable ledge protection (disabling immediately clears any active constraint) |
+| `max_drop` | 0.5 m | Drops deeper than this are blocked; shallower drops may be crossed (only drops within `GroundCharacter.max_step_height` step down without falling) |
+| `edge_margin` | 0.15 m | Minimum horizontal clearance kept between character center and edge |
+| `margin_probes` | `6` | Probe rays spaced evenly around the `edge_margin` circle |
+| `probe_height` | 0.5 m | Ray start height above feet to detect upward ramps or steps |
+| `floor_mask` | `0` | Physics layers counted as ground (`0` inherits the body's `collision_mask`) |
+| `slide_iterations` | `6` | Bisection steps refining the slide angle (`6` yields ~1.4° precision) |
 
-On open ground that is 7 rays per tick, up to 98 at an edge. In the air the guard does nothing. A path from the
-platform down follows the ramp, and the guard does not get in its way. Ground is what the body can stand on: no
-steeper than its `floor_max_angle`, with the same small margin as the engine's own floor check
-(`GroundCharacter.FLOOR_ANGLE_MARGIN`). A `floor_mask` with layers the body does not collide with is reported as a
-setup warning: the guard would count as ground what the body falls through.
+Signals and methods on `LedgeGuard`:
+
+- `constraining_changed(constraining)`: emitted when the guard begins (`true`) or stops (`false`) blocking or sliding
+  the character along a ledge—useful for teeter/balance animations, edge-brace effects, or HUD warnings.
+- `is_constraining()`: returns `true` if the guard blocked or slid horizontal motion in its last tick.
+- `reset()`: clears an active constraint, with `constraining_changed(false)` if `true` was reported (called
+  automatically by `GroundCharacter` on jump takeoff, `teleport()`, and `show_state()` on a network replica).
+- `notify_restored()`, `set_replaying(replaying)`, `notify_replayed()`: called by `GroundCharacter` around state
+  restores and replays. After `restore_state()` the guard forgets its last result without a signal, since nothing
+  happened, and `is_constraining()` returns `false` until the guard runs again. During a replay the signal is held
+  back; afterwards, and on the next tick after a restore, it comes only if the result differs from what listeners heard
+  last.
+
+Raycast cost is 7 rays per tick on open ground and up to 98 at a cliff edge; zero while airborne. Standable surfaces
+must be no steeper than `floor_max_angle + GroundCharacter.FLOOR_ANGLE_MARGIN`. Setting bits in `floor_mask` that are
+absent from the body's `collision_mask` triggers a setup warning because the guard would treat non-solid surfaces as
+safe ground.
+
+## Driving from outside and replays
+
+An external controller—such as an input replay recorder or a client-side prediction network layer—can advance a
+`GroundCharacter` one physics tick at a time and rewind it to an earlier snapshot. `GroundCharacter.simulation_mode`
+selects who drives the physics tick:
+
+| Mode (`GroundCharacter.SimulationMode`) | Who advances the tick | Typical use |
+|---|---|---|
+| `AUTOMATIC` | `GroundCharacter._physics_process()` | Single-player games; server-side NPCs |
+| `MANUAL` | External caller via `simulate(delta)` (once per tick, or multiple times in one tick during rollback replay) | Recorded input replays; predicted player characters on both client and server |
+| `REPLICA` | External caller displays received snapshots via `show_state(state, delta, snap)` | Network replicas of characters simulated on another peer |
+
+- **Commands.** Every character command is emitted through `command_given(command, first, second)` with its name and up
+  to two `Vector3` arguments: `jump()`, plus the active drive's commands (`move_to()`, `steer()`, `stop()`, `halt()`,
+  and `face()` when using `NavigationMoverDrive`). `get_commands()` returns the supported commands and their vector
+  arities, and `apply_command(command, first, second)` replays one. Recording each tick's commands alongside
+  `sprint_requested` is enough to reproduce the simulation. `jump()` is emitted even when `can_jump` is `false`:
+  commands record player intent, and `GroundCharacter` decides whether to execute it. `teleport()` and
+  `CharacterDrive.reset()` are state resets, not commands.
+- **State snapshots.** Call `create_state()` once per slot to allocate a reusable `CharacterState` matched to the
+  character's drive and `Stamina`. `capture_state(into)` copies all tick-mutable data into `into`: body transform,
+  velocity, floor contact, jump and fall timers, step phase, visual yaw, `State`, `sprint_requested`, active sprint,
+  cumulative counters (jumps, landings, stairs, teleports), drive state (`MoverState` including path for
+  `NavigationMoverDrive`), `StaminaState`, and tick component states (such as `CharacterHover`'s rise progress).
+  `restore_state(from)` restores all of these without moving the body or emitting signals. It also restores the
+  relative activation order of live fall overrides after tick components re-register, so equal-priority overrides
+  resolve identically; overrides activated after the snapshot stay newer, and freed overrides are not resurrected. A
+  `MoverState` marked `path_dirty` rebuilds its path on the next tick.
+- **Binary serialization.** `CharacterState.write(buffer, part)` and `read(buffer, part)` serialize snapshots through a
+  `StreamPeerBuffer` in three slices (`CharacterState.Part`):
+  - `FULL`: complete local snapshot including the navigation path and live fall-override instance IDs (stored as IDs
+    without retaining object references), intended for local rollback replays.
+  - `OWNER`: authoritative server correction sent to the owning player, preserving the client's local drive data and
+    fall-override instance IDs (and reusing the client's existing path while the destination matches). Network slices
+    never send or compare remote instance IDs.
+  - `VISIBLE`: minimal presentation snapshot consumed by a network replica.
+
+  `read()` rejects truncated buffers, non-finite floats, and paths longer than 1024 points by returning `false`;
+  because a failed read leaves the target partially written, read into a scratch `CharacterState`.
+  `differs_from(other, position_tolerance)` checks whether prediction reconciliation is needed by comparing position,
+  velocity, floor contact, state, sprint, jump and teleport counters, destination, and stamina. For performance,
+  `MoverState.path` shares its array reference with `NavigationMover`—always assign a new array rather than mutating
+  `path` in place.
+- **Tick components.** Any auxiliary component that influences a physics tick—such as `CharacterHover` applying a fall
+  override and suppressing steps—registers a `CharacterTickComponent` via `add_tick_component(component)` (for example,
+  in `_ready()`). `GroundCharacter` steps registered components at the end of every `simulate()` and `show_state()`
+  call, forwards `teleport()` to them (allowing `CharacterHover` to skip its rise animation), defers their signals
+  during replay, and stores each component's `CharacterComponentState` in `CharacterState.components`. After a
+  rollback replay, a teleport emits only `teleported`, because the restored snapshot already includes component effects.
+  Snapshots allocated before a component was registered receive its slot on the next `capture_state()`. Without tick
+  components, rollback ticks would read the component's post-rollback state (for instance, an override toggled during
+  the correction window would trigger cascading mispredictions).
+- **Signal reconciliation after replay.** Wrap rollback ticks between `set_replaying(true)` and `set_replaying(false)`
+  so `GroundCharacter`, its drive, `NavigationMover`, `Stamina`, `LedgeGuard`, and tick components suppress
+  intermediate signals. Then call `notify_replayed(before)` with the snapshot captured before the rollback to emit net
+  state differences: sprint, destination changes, arrival or cancellation, path updates, stamina, ledge constraint, and
+  `state_changed`. Ground contact is reconciled as a pair—grounded before and airborne after emits `jumped` (if the
+  jump counter increased) plus `left_floor`; airborne before and grounded after emits `touched_floor` plus `landed` (if
+  the landing counter increased)—keeping every `left_floor` paired with `touched_floor`. Steps are not re-emitted
+  because they already fired on the original ticks. If the teleport counter increased, physics interpolation resets and
+  `teleported` fires.
+- **Network replicas (`REPLICA`).** A `VISIBLE` snapshot carries everything a remote replica needs: position, actual
+  horizontal and vertical velocity, model facing, grounded state, fall speed, sprint, `State`, and counters for jumps,
+  landings (with last impact speed), stairs (with last height), and teleports. Call `show_state(state, delta, snap)`
+  every physics tick to drive a `REPLICA` character. `CharacterState.interpolate(older, newer, weight)` blends two
+  `VISIBLE` snapshots (holding `older` across a teleport), and `extrapolate(from, seconds)` projects briefly along the
+  ground. The replica emits the same presentation signals as a simulated character—sprint, jump, floor contact,
+  landing, stair, distance-based footsteps, model turning, and `state_changed`—and supports the same queries (speed,
+  blends, local movement and acceleration, step phase, and ground normal/slope). Because discrete events use monotonic
+  counters, none are missed if an individual server tick is skipped. Passing `snap = true` or receiving an increased
+  teleport counter snaps the replica, resets physics interpolation, and snaps `CharacterHover`.
+- **Ground and stamina rules.** Visual and debug components (`CharacterHover`, `HandSway`, `CharacterMonitor`) query
+  `is_on_ground()` and `get_ground_angle()` rather than `is_on_floor()`, because a `REPLICA` body is positioned directly
+  instead of calling `move_and_slide()`. In `MANUAL` mode, `GroundCharacter` disables `Stamina`'s own physics loop and
+  calls `Stamina.advance(delta)` at the end of `simulate()`, ensuring rollback ticks recover stamina deterministically.
+
+Simulation is deterministic: given the same starting `CharacterState`, commands, and `sprint_requested`, `simulate()`
+produces identical ticks. In `tests/replay_checks.gd`, an externally driven hero matches an `AUTOMATIC` hero over 220
+ticks with stairs, sprinting, and jumping; rolling back and replaying reproduces every subsequent snapshot and path
+within 0.1 mm. Serialization round-trips all fields, preserves the owning client's path on `OWNER` updates, rejects
+corrupted buffers, and drives a `REPLICA` with identical jumps, landings, stairs, sprints, states, and teleports (with
+footstep counts differing by at most 1).
 
 ## Measured behavior
 
-The scene checks in `tests/movement_checks.gd`, `tests/character_actions_checks.gd` and
-`tests/character_state_checks.gd` exercise the shipped hero at 60 physics ticks:
+The headless scene suites (`tests/movement_checks.gd`, `tests/character_actions_checks.gd`, and
+`tests/character_state_checks.gd`) verify the shipped hero at 60 physics ticks per second:
 
-- With the default 5.5 m/s run and 0.18 s acceleration, it reaches 95% speed in 0.18 s; normal stopping from
-  95% takes about 0.20 s. A new target while braking preserves speed, and a reverse click turns through an arc.
-- Sprint reaches 8.25 m/s. Stamina with a 2 s duration in the test exhausts, recovers past its threshold and lets a
-  still held sprint request resume.
-- A 1 m jump reaches 1.000 m and spends about 0.52 s in the air. Buffered presses just before landing fire, and a
-  press just after leaving an edge works within coyote time.
-- The demo's 0.2 m stairs are traversed in both directions without leaving the ground; `stair_taken` reports each
-  step. A 0.4 m block and a 50° slope stop the body. The guard stops a run over the platform edge and slides an
-  angled run along it.
-- With the hover's 0.5 fall gravity and 2 m/s limit, jump height stays 1 m but touchdown is 2 m/s, below the
-  default 2.5 m/s landing threshold. These results depend on the shipped capsule, colliders, mesh and settings;
-  test changed geometry and values in your own level.
+- At default 5.5 m/s speed and 0.18 s acceleration, the hero reaches 95% speed in 0.18 s and brakes from 95% in ~0.20 s.
+  Retargeting while braking preserves speed, and clicking behind turns through a smooth arc.
+- Sprinting reaches 8.25 m/s; stamina exhausts, recovers past `recover_ratio`, and resumes sprinting while Shift stays
+  held.
+- A 1 m jump reaches 1.000 m apex with ~0.52 s airtime; both jump buffering and coyote time trigger reliably.
+- The demo's 0.2 m stairs are climbed and descended without leaving the ground, emitting `stair_taken` for every step.
+  A 0.4 m block and a 50° slope block forward movement. `LedgeGuard` stops direct runs off the platform edge and slides
+  angled runs along it while reporting `constraining_changed`.
+- With `CharacterHover`'s 0.5 fall gravity and 2 m/s terminal speed, apex stays 1 m while touchdown slows to 2 m/s
+  (below the 2.5 m/s `landing_min_speed` threshold). Re-verify whenever you change capsule dimensions, colliders,
+  navigation mesh settings, or tuning resources.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

@@ -1,56 +1,85 @@
 # UI Screens
 
-[← Documentation index (template repository)](../../../docs/en/index.md)
+[← Documentation index (demo repository)](../../../docs/en/index.md)
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Windows over the game as a stack: open one on top of another, close the top one with Esc, pause the game and show the
-mouse cursor while any window is open, give keyboard focus to the window and return it when the window closes. Plus
-an FPS counter that keeps working while the game is paused, and the names of the keys bound to input actions for the
-texts on the screen.
+Stack-based modal windows over gameplay: open windows on top of one another, close the top window with Esc,
+automatically pause the game and show the mouse cursor while any window is open, move keyboard focus into the active
+window, and restore focus when it closes. Includes a pause-safe FPS counter and localized key/mouse-button formatting
+for on-screen text.
 
-Part of Iso & Orbit, a camera and character controller template for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 
 ## Contents
 
-| File | Class | Job |
+| File | Class | Responsibility |
 |---|---|---|
-| `ui_root.gd` | `UiRoot` (CanvasLayer) | The window stack: `open()`, `close_top()`, `toggle()`; pause, cursor, focus |
-| `ui_screen.gd` | `UiScreen` (Control) | Base of a window: `initial_focus`, the `close_requested` signal |
-| `fps_counter.gd`, `fps_counter.tscn` | `FpsCounter` (Label) | Frames per second, also while paused |
-| `input_names.gd` | `InputNames` (RefCounted, static) | The key or mouse button of an action, by the player's layout and translated: `of_action()`, `of_event()`; `format()` puts the names into a text by tokens such as `{sprint}` |
-| `action_texts.gd` | `ActionTexts` (Node) | Fills in the tokens in the texts of the controls under its parent, again when the language changes and on `refresh()` |
+| `ui_root.gd` | `UiRoot` (`CanvasLayer`) | Window stack (`open()`, `close_top()`, `toggle()`), pause ownership, cursor visibility, and focus routing |
+| `ui_screen.gd` | `UiScreen` (`Control`) | Base class for modal screens: `initial_focus` and the `close_requested` signal |
+| `fps_counter.gd`, `fps_counter.tscn` | `FpsCounter` (`Label`) | Pause-safe frames-per-second readout |
+| `input_names.gd` | `InputNames` (`RefCounted`, static) | Resolves an action's bound key or mouse button (`of_action()`, `of_event()`) according to the active keyboard layout and locale; `format()` substitutes action tokens such as `{sprint}` into text |
+| `action_texts.gd` | `ActionTexts` (`Node`) | Expands `{action}` tokens in controls under its parent, automatically updating on locale changes and `refresh()` |
 
-No other addon is needed.
+Standalone—requires no other addon.
 
 ## Setup
 
 1. Copy this folder to `res://addons/iso_orbit/ui_screens/`.
-2. Add a `CanvasLayer` with `ui_root.gd` to the main scene. It runs while the game is paused.
-3. Make each window a scene whose root extends `UiScreen`. A window never closes itself: it calls `request_close()`
-   and `UiRoot` closes it.
-4. Open windows with `UiRoot.open(scene)`. To open one with a key, set `settings_screen` to its scene and add the
-   input action `toggle_settings` (or set `settings_action`); without it `UiRoot` reports it once at the start, and
-   the key does nothing. Esc is the built-in `ui_cancel`.
-5. Optional: add `fps_counter.tscn` to your HUD.
-6. Optional: write the keys in your texts as action tokens, `{jump} — jump`, and add an `ActionTexts` node to the
-   scene (it serves the controls under its parent). After the player changes the keys, call
-   `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Controls that compose their own text can implement
-   `refresh()` and join the same group. To name the mouse buttons, "Space" and unassigned actions in other languages,
-   give the names of `InputNames.get_mouse_names()`, "Space", `InputNames.UNBOUND`, `InputNames.LEFT_KEY` and
-   `InputNames.RIGHT_KEY` entries in your translations. The last two preserve `%s` for the key's name.
+2. Add a `CanvasLayer` with `ui_root.gd` to your main scene. It continues processing while the scene tree is paused.
+3. Build each modal window as a scene whose root extends `UiScreen`. A screen never frees itself directly—call
+   `request_close()` and let `UiRoot` close it.
+4. Open screens via `UiRoot.open(scene)`. To bind a toggle key (such as F10), assign `settings_screen` in the
+   **Inspector** and define the `toggle_settings` action under **Project → Project Settings → Input Map** (or set
+   `settings_action` to an existing action). If the action is missing, `UiRoot` logs a warning once at startup and the
+   toggle shortcut does nothing. Closing the top window uses Godot's built-in `ui_cancel` action (Esc).
+5. Optional: instance `fps_counter.tscn` under your HUD.
+6. Optional: write input hints in UI labels and tooltips using `{action}` tokens (for example, `{jump} — jump`) and add
+   an `ActionTexts` node under the container that holds those controls. After the player rebinds controls, call
+   `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Custom controls that compose their own formatted strings can
+   implement `refresh()` and join `ActionTexts.GROUP`. To localize mouse button names, `"Space"`, and unbound actions,
+   provide translation entries for `InputNames.get_mouse_names()`, `"Space"`, `InputNames.UNBOUND`,
+   `InputNames.LEFT_KEY`, and `InputNames.RIGHT_KEY` (the last two keep `%s` for the key name).
 
-`UiRoot` pauses only a running game and ends only its own pause: a game already paused when a window opens (by a
-level change, for example) stays with whoever paused it, and if that ends the pause, the game goes on behind the
-window.
+### Pause ownership and lifecycle
 
-The look comes from the project theme; `FpsCounter` uses the theme type variation `FpsCounter`.
+`UiRoot` pauses only an unpaused game and releases only the pause it created. If the game is already paused when a
+window opens (for example, during a level transition), the original pause owner stays in charge; if that owner unpauses,
+gameplay resumes behind the window.
+
+When `UiRoot` leaves the scene tree, it releases its owned pause and cancels pending focus work; re-entering the tree
+restores both for any retained open windows. Externally owned pauses are preserved, and same-frame re-entry safely
+replaces queued focus restoration.
+
+For networked games, set `pause_game` to `false` so the world continues running behind open windows, and disable local
+gameplay controls yourself in response to `screen_opened` and `screen_closed`.
+
+Visual styling comes from the project theme; `FpsCounter` uses the `FpsCounter` theme type variation.
+
+## Example, checks, and scope
+
+For any `PackedScene` whose root extends `UiScreen`, call `ui_root.open(menu_scene)` to push it onto the stack and
+`ui_root.close_top()` to close it. Wire the screen's close button to `request_close()` and assign `initial_focus` in the
+**Inspector** to the control that should receive focus first. Automatic focus runs on the next frame after layout; if a
+`screen_opened` handler already focused a control inside the screen, `UiRoot` keeps that focus.
+
+A `screen_opened` or `_ready()` hook may call `request_close()` immediately: the cancelled `open()` returns `null`
+without emitting a stale `screen_opened` signal. On refresh or locale change, `ActionTexts` updates action tooltips on
+editable controls without overwriting user-entered text, while preserving translations on static captions and
+placeholders.
+
+In the demo repository, run `tests/run_checks.gd -- settings_window localization input` using the command in
+`docs/en/testing.md`. These suites verify window stacking, pause ownership, keyboard focus, localized action names, and
+UI input consumption.
+
+This addon manages window lifecycle and input-name formatting only. It does not persist settings or bind them to game
+systems. When `pause_game` is `false`, your game is responsible for gating gameplay input while modal windows are open.
 
 ## Documentation
 
-In the template repository: `docs/en/systems/ui.md` and, for windows during a level change,
-`docs/en/systems/levels.md`.
+In the demo repository: `docs/en/systems/ui.md`, and `docs/en/systems/levels.md` for coordinating windows with level
+transitions.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

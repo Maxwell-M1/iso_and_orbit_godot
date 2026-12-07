@@ -1,39 +1,42 @@
 # Click to Move
 
-[← Documentation index (template repository)](../../../docs/en/index.md)
+[← Documentation index (demo repository)](../../../docs/en/index.md)
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Click-to-move for isometric and top-down games: click the ground and the character follows a navigation path,
-stopping at its reachable end; hold the button and it runs after the cursor. Constant acceleration and
-braking, a limited turn rate, an instant turn from a standstill. With the right button held, WASD move the character
-relative to the camera. The right button pressed during a run after the cursor leaves the run on its course, so the
-player can look around.
+Click-to-move locomotion for isometric and top-down games: LMB click the ground to follow a navigation path and stop at
+its reachable end without overshoot; hold LMB to follow the cursor. Provides constant acceleration and braking, bounded
+turn rate, instant pivoting from rest, RMB + WASD camera-relative movement, and RMB look-around while holding LMB
+without losing course.
 
-Part of Iso & Orbit, a camera and character controller template for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 
 ## Contents
 
-| File | Class | Job |
+| File | Class | Responsibility |
 |---|---|---|
-| `locomotion_settings.gd` | `LocomotionSettings` (Resource) | Speed, acceleration, braking, turning |
-| `ground_motion.gd` | `GroundMotion` (RefCounted) | The math: direction and distance left → velocity |
-| `navigation_mover.gd` | `NavigationMover` (Node) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`; returns a velocity, never moves the body |
-| `point_click_move_input.gd` | `PointClickMoveInput` (Node) | Mouse and RMB + WASD → mover commands; `cancel()` forgets a press under way |
-| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (Node3D) | The marker at a clicked point |
-| `navigation_path_view.gd` | `NavigationPathView` (MeshInstance3D) | A debug line along the remaining path |
-| `patrol_controller.gd` | `PatrolController` (Node) | Walks the character along a route drawn in the level (a `Path3D`): can stop at its points (`waypoint_wait`), waits at the start (`cycle_wait`), stops for a character in the way and reports it |
+| `locomotion_settings.gd` | `LocomotionSettings` (`Resource`) | Base speed, acceleration, braking, turn rate, sprint and backward multipliers |
+| `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Node-free kinematics: desired direction and remaining distance → horizontal velocity |
+| `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; returns velocity without moving the body. Emits `command_given` and supports `apply_command()`, `capture_state()`, and `restore_state()` for replays or networking |
+| `mover_state.gd` | `MoverState` (`RefCounted`) | Tick-mutable mover snapshot, path included; binary serialization with or without the path |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | LMB, RMB, and RMB + WASD → mover commands; emits `hold_started`, `hold_ended` (every `hold_started` gets its `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; exposes `is_holding()`, `get_hold_steer()` (what steers a hold: the cursor, the camera or looking around) and `cancel()` |
+| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Ground destination ring (`show_at(point, normal = Vector3.UP)` supports slope alignment) |
+| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Optional debug line visualizing the remaining navigation path |
+| `patrol_controller.gd` | `PatrolController` (`Node`) | Walks a character along a level `Path3D` with `waypoint_wait`, `cycle_wait`, forward blocker detection (`state_changed`, `get_blocker()`, `blocked_long_enough`) |
 
-No other addon is needed. For a ready-made body with gravity, jump and sprint, add `addons/iso_orbit/ground_character`.
+Standalone—requires no other addon. For a ready-made body with gravity, jumping, stairs, sprinting, and ledge
+protection, add `addons/iso_orbit/ground_character/` and `addons/iso_orbit/adapter_click_to_move_to_ground_character/`
+(`NavigationMoverDrive`).
 
 ## Setup
 
 1. Copy this folder to `res://addons/iso_orbit/click_to_move/`.
-2. Bake a navigation mesh for your level (`NavigationRegion3D`). Set its agent size and climb for the body's capsule
-   and steps. With no mesh or an empty path result, the mover runs straight at the requested point; a partial path
-   may end at the closest reachable point instead. The body still needs collision geometry and a collision shape.
-3. Add `NavigationMover` as a direct child of the character's body. The body calls `compute_velocity(delta)` once per
-   physics tick, before `move_and_slide()`:
+2. Bake a `NavigationMesh` for your level: select `NavigationRegion3D` in the **Scene** dock, match **Agents → Radius**
+   and **Max Climb** to your character, and click **Bake NavigationMesh** in the **3D viewport toolbar**. Without a
+   mesh or on an empty path, the mover falls back to straight-line movement; a partial path stops at the closest
+   reachable point. Your body still needs its own physics collider and floor geometry.
+3. Add `NavigationMover` as a direct child of your character body. Call `compute_velocity(delta)` once per physics tick
+   before `move_and_slide()`:
 
    ```gdscript
    extends CharacterBody3D
@@ -50,35 +53,42 @@ No other addon is needed. For a ready-made body with gravity, jump and sprint, a
    	move_and_slide()
    ```
 
-   Assign `NavigationMover.settings` to a `LocomotionSettings` resource, or leave it empty to create one with script
-   defaults. Use **Make Unique** when each character needs independent tuning. Changing fields of the resource during
-   play works, for every character that uses it; replacing `mover.settings` during play takes effect at once.
-   `GroundCharacter` from the companion addon handles stairs, jumping and ledge guarding if you need those features.
+   Assign a `LocomotionSettings` resource to `NavigationMover.settings` (or leave empty for script defaults). Click
+   **Make Unique** in the **Inspector** when each character needs independent tuning; editing fields affects every
+   character sharing that resource, while reassigning `mover.settings` applies immediately to one character.
+4. For player controls, add a `Node` with `point_click_move_input.gd` anywhere in the scene and assign `mover` and
+   `camera` in the **Inspector**. Under **Project → Project Settings → Input Map**, add `move_to_cursor` (LMB),
+   `camera_rotate` (RMB), and `move_forward`, `move_back`, `move_left`, `move_right` (WASD, physical keys); missing
+   actions log one error at startup and remain inactive. LMB raycasts use `ground_mask` (layer 1 by default)—keep
+   characters and invisible bounds off that mask. With `addons/iso_orbit/orbit_camera/`, connect `run_requested` to
+   `OrbitCameraRig.end_follow_wait()` (do not connect `hold_pending_changed` to `set_follow_paused()`).
+   `look_around_while_held` assumes `camera_steer_action` matches `OrbitCameraRig.rotate_action` (`camera_rotate`).
+5. For AI, command `NavigationMover` directly via `move_to(point)`, `steer(direction)`, and `stop()`, listening to
+   `arrived` and querying `get_distance_left()`.
+6. For patrols, add a `Node` with `patrol_controller.gd` under the body alongside `NavigationMover`, draw a `Path3D` in
+   the level through walkable space, and assign it to `route`. Connect to `state_changed(state, previous)` and
+   `blocked_long_enough(blocker)`, or poll `get_blocker()`. To detect blocking characters, include their physics layer
+   in the patrolling body's `collision_mask`.
 
-4. For mouse control, add a `Node` with `point_click_move_input.gd` anywhere and set its `mover` and `camera`. It needs
-   the input actions `move_to_cursor` (left button), `camera_rotate` (right button) and `move_forward`, `move_back`,
-   `move_left`, `move_right` (WASD); a missing one is reported once at the start and is not read after that. Clicks hit
-   physics layer 1 (`ground_mask`): keep the characters' layer and invisible walls out of it, or clicks land on the
-   character or on the wall. With the orbit camera from `addons/iso_orbit/orbit_camera`, connect `run_requested` to its
-   `end_follow_wait`, but not `hold_pending_changed` to its `set_follow_paused`: every click would stop the camera's
-   turn. Looking around on the run (`look_around_while_held`) relies on `camera_steer_action` being the action that
-   rotates the camera (the rig's `rotate_action`, both `camera_rotate`).
-5. Or command the mover from AI: `move_to(point)`, `steer(direction)`, `stop()`, and listen to `arrived`. It means the
-   end of the path was reached, which can be short of the requested point if that point is unreachable.
-6. For a patrol, add a `Node` with `patrol_controller.gd` under the body, next to its `NavigationMover`. Draw a
-   `Path3D` in the level, outside the character and where the character fits, and assign it to `route`. The character
-   walks the line the editor draws for the curve, comes back to the start, waits `cycle_wait` and goes again;
-   `blocked_long_enough` reports a character that has stood in its way for `blocked_delay` seconds. To be stopped by
-   other characters, the body's collision mask must include their layer.
+For the pre-assembled hero transfer guide, see `docs/en/integration.md`; for detailed input modes and cursor handling,
+see `docs/en/systems/input.md`.
 
-For the preassembled hero, copy recipe and scene settings, use `docs/en/integration.md` rather than building this
-body by hand. The two input modes and the hero's settings are explained in `docs/en/systems/input.md`.
+## Checks and scope
+
+In the demo repository, run `tests/run_checks.gd -- movement input patrol drive` (command in `docs/en/testing.md`).
+These suites verify path arrival, `get_distance_left()`, acceleration, LMB/RMB press order, `hold_ended`/`is_holding()`,
+`get_hold_steer()`/`hold_steer_changed` for every kind of hold, slope-aligned `ClickMarker`, camera-relative steering,
+patrol states/blockers, deferred patrol startup, detached mover rebuilds, and `NavigationMoverDrive`.
+
+`NavigationMover` computes horizontal velocity only—collision and gravity belong to the body. It takes its navigation
+map from its parent body's world. `ground_mask` (physics raycast layers) and `navigation_layers` (walkable regions) are
+independent masks. On a partial path `arrived` means the reachable part ended, not that the requested point was
+reached.
 
 ## Documentation
 
-In the template repository: `docs/en/integration.md`, `docs/en/systems/locomotion.md` (with the patrols) and
-`docs/en/systems/input.md`.
+In the demo repository: `docs/en/integration.md`, `docs/en/systems/locomotion.md`, and `docs/en/systems/input.md`.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

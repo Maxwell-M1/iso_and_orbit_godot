@@ -1,59 +1,92 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ 6e5afc9c199d -->
-# Telas de UI
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+# UI Screens (Janelas de interface)
 
-[← Índice da documentação (repositório do template)](../../../docs/pt_BR/index.md)
+[← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Esta é uma tradução do [original em inglês](README.md). Onde houver diferenças, a versão em inglês é a correta.
 
-Janelas sobre o jogo em forma de pilha: abra uma sobre a outra, feche a do topo com Esc, pause o jogo e mostre o cursor
-do mouse enquanto qualquer janela estiver aberta, dê o foco do teclado à janela e devolva-o quando ela fechar. Além
-disso, há um contador de FPS que continua funcionando com o jogo pausado e nomes das teclas vinculadas às ações de
-entrada para os textos da tela.
+Janelas modais em pilha sobre o jogo: abra janelas umas sobre as outras, feche a janela do topo com Esc, pause o jogo e
+mostre o cursor do mouse automaticamente enquanto alguma janela estiver aberta, leve o foco do teclado para a janela
+ativa e restaure o foco ao fechar. Inclui um contador de FPS seguro para pausa e formatação localizada de nomes de
+teclas e botões do mouse para textos na tela.
 
-Parte do Iso & Orbit, um template de câmera e controlador de personagem para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 
-| Arquivo | Classe | Função |
+| Arquivo | Classe | Responsabilidade |
 |---|---|---|
-| `ui_root.gd` | `UiRoot` (CanvasLayer) | A pilha de janelas: `open()`, `close_top()`, `toggle()`; pausa, cursor, foco |
-| `ui_screen.gd` | `UiScreen` (Control) | Base de uma janela: `initial_focus`, o sinal `close_requested` |
-| `fps_counter.gd`, `fps_counter.tscn` | `FpsCounter` (Label) | Quadros por segundo, também com o jogo pausado |
-| `input_names.gd` | `InputNames` (RefCounted, estático) | Nome traduzido da tecla ou botão do mouse de uma ação, conforme o layout do jogador: `of_action()`, `of_event()`; `format()` insere nomes em textos por tokens como `{sprint}` |
-| `action_texts.gd` | `ActionTexts` (Node) | Preenche os tokens nos textos dos controles sob seu pai, novamente ao mudar o idioma ou chamar `refresh()` |
+| `ui_root.gd` | `UiRoot` (`CanvasLayer`) | Pilha de janelas (`open()`, `close_top()`, `toggle()`), controle de pausa, visibilidade do cursor e roteamento de foco |
+| `ui_screen.gd` | `UiScreen` (`Control`) | Classe base para telas modais: `initial_focus` e o sinal `close_requested` |
+| `fps_counter.gd`, `fps_counter.tscn` | `FpsCounter` (`Label`) | Leitura de quadros por segundo segura para pausa |
+| `input_names.gd` | `InputNames` (`RefCounted`, estática) | Resolve a tecla ou botão do mouse vinculado a uma ação (`of_action()`, `of_event()`) conforme o layout de teclado ativo e o idioma; `format()` substitui tokens de ação como `{sprint}` em textos |
+| `action_texts.gd` | `ActionTexts` (`Node`) | Expande tokens `{action}` nos controles sob seu pai, atualizando automaticamente em mudanças de idioma e em `refresh()` |
 
-Nenhum outro addon é necessário.
+Independente — não requer nenhum outro addon.
 
 ## Configuração
 
 1. Copie esta pasta para `res://addons/iso_orbit/ui_screens/`.
-2. Adicione um `CanvasLayer` com `ui_root.gd` à cena principal. Ele roda com o jogo pausado.
-3. Faça de cada janela uma cena cuja raiz estende `UiScreen`. Uma janela nunca fecha a si mesma: ela chama
-   `request_close()` e o `UiRoot` a fecha.
-4. Abra janelas com `UiRoot.open(scene)`. Para abrir uma por uma tecla, defina `settings_screen` como a cena dela e
-   adicione a ação de entrada `toggle_settings` (ou defina `settings_action`). Sem ela, `UiRoot` informa a falta
-   uma vez na inicialização e a tecla não funciona. Esc usa o `ui_cancel` embutido.
-5. Opcional: adicione `fps_counter.tscn` ao seu HUD.
-6. Opcional: use tokens de ação nos textos, como `{jump} — jump`, e adicione um nó `ActionTexts` à cena (ele atende
-   aos controles sob seu pai). Após mudar os vínculos das teclas, chame
-   `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Controles que compõem seu próprio texto podem implementar
-   `refresh()` e entrar no mesmo grupo. Para nomear botões do mouse, “Space” e ações sem vínculo em outros idiomas,
-   inclua nas traduções as entradas de `InputNames.get_mouse_names()`, “Space”, `InputNames.UNBOUND`,
-   `InputNames.LEFT_KEY` e `InputNames.RIGHT_KEY`. As duas últimas preservam `%s` para o nome da tecla.
+2. Adicione uma `CanvasLayer` com `ui_root.gd` à sua cena principal. Ela continua sendo processada enquanto a árvore de
+   cena está pausada.
+3. Monte cada janela modal como uma cena cuja raiz estende `UiScreen`. Uma tela nunca se libera diretamente — chame
+   `request_close()` e deixe `UiRoot` fechá-la.
+4. Abra telas via `UiRoot.open(scene)`. Para vincular uma tecla de alternância (como F10), atribua `settings_screen` no
+   **Inspector** (Inspetor) e defina a ação `toggle_settings` em **Project → Project Settings → Input Map** (Projeto →
+   Configurações do Projeto → Mapa de Entrada) (ou aponte `settings_action` para uma ação existente). Se a ação
+   faltar, `UiRoot` registra um aviso uma vez na inicialização e o atalho não faz nada. Fechar a janela do topo usa a
+   ação embutida `ui_cancel` do Godot (Esc).
+5. Opcional: instancie `fps_counter.tscn` no seu HUD.
+6. Opcional: escreva dicas de entrada em rótulos e dicas de ferramenta de UI usando tokens `{action}` (por exemplo,
+   `{jump} — jump`) e adicione um nó `ActionTexts` sob o contêiner que guarda esses controles. Após o jogador remapear
+   controles, chame `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Controles personalizados que montam suas
+   próprias strings formatadas podem implementar `refresh()` e entrar em `ActionTexts.GROUP`. Para localizar nomes de
+   botões do mouse, `"Space"` e ações não atribuídas, forneça entradas de tradução para `InputNames.get_mouse_names()`,
+   `"Space"`, `InputNames.UNBOUND`, `InputNames.LEFT_KEY` e `InputNames.RIGHT_KEY` (os dois últimos mantêm `%s` para o
+   nome da tecla).
 
-`UiRoot` pausa apenas um jogo em execução e encerra somente a própria pausa: se o jogo já estava pausado ao abrir
-uma janela (por exemplo, durante troca de nível), continua sob controle de quem o pausou. Se essa pausa acabar,
-o jogo volta a rodar por trás da janela.
+### Propriedade de pausa e ciclo de vida
 
-A aparência vem do tema do projeto; `FpsCounter` usa a variação de tipo de tema `FpsCounter`.
+`UiRoot` só pausa um jogo não pausado e só libera a pausa que criou. Se o jogo já estiver pausado quando uma janela
+abrir (por exemplo, durante uma transição de nível), o dono original da pausa permanece no comando; se esse dono
+despausar, a jogabilidade volta a rodar atrás da janela.
+
+Quando `UiRoot` sai da árvore de cena, ele libera a pausa que detém e cancela tarefas de foco pendentes; reentrar na
+árvore restaura ambos para quaisquer janelas abertas retidas. Pausas de terceiros são preservadas, e uma reentrada no
+mesmo quadro substitui com segurança a restauração de foco enfileirada.
+
+Em jogos em rede, defina `pause_game` como `false` para que o mundo continue rodando atrás das janelas abertas, e
+desative os controles locais de jogabilidade em resposta a `screen_opened` e `screen_closed`.
+
+O estilo visual vem do tema do projeto; `FpsCounter` usa a variação de tipo de tema `FpsCounter`.
+
+## Exemplo, verificações e escopo
+
+Para qualquer `PackedScene` cuja raiz estende `UiScreen`, chame `ui_root.open(menu_scene)` para empilhá-la e
+`ui_root.close_top()` para fechá-la. Ligue o botão de fechar da tela a `request_close()` e atribua `initial_focus` no
+**Inspector** (Inspetor) ao controle que deve receber o foco primeiro. O foco automático roda no quadro seguinte após o
+layout; se um tratador de `screen_opened` já focou um controle dentro da tela, `UiRoot` mantém esse foco.
+
+Um gancho de `screen_opened` ou `_ready()` pode chamar `request_close()` imediatamente: o `open()` cancelado retorna
+`null` sem emitir um sinal `screen_opened` obsoleto. Ao atualizar ou mudar de idioma, `ActionTexts` atualiza dicas de
+ferramenta com ações em controles editáveis sem sobrescrever o texto digitado pelo usuário, preservando traduções em
+legendas estáticas e textos de espaço reservado.
+
+No repositório da demo, execute `tests/run_checks.gd -- settings_window localization input` usando o comando em
+`docs/pt_BR/testing.md`. Essas suítes verificam empilhamento de janelas, propriedade de pausa, foco de teclado, nomes
+localizados de ações e consumo de entrada na UI.
+
+Este addon gerencia apenas o ciclo de vida das janelas e a formatação de nomes de entrada. Ele não persiste
+configurações nem as vincula a sistemas do jogo. Quando `pause_game` é `false`, cabe ao jogo restringir a entrada de
+jogabilidade enquanto janelas modais estão abertas.
 
 ## Documentação
 
-No repositório do modelo: `docs/pt_BR/systems/ui.md` e, para janelas durante troca de nível,
-`docs/pt_BR/systems/levels.md`.
+No repositório da demo: `docs/pt_BR/systems/ui.md`, e `docs/pt_BR/systems/levels.md` para coordenar janelas com
+transições de nível.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

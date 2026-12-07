@@ -1,241 +1,270 @@
-<!-- translation of docs/en/systems/camera.md @ b33e90b57ed1 -->
+<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
 # Kamera
 
 [← Belge dizini](../index.md)
 
 > Bu, [İngilizce orijinalin](../../en/systems/camera.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-`OrbitCameraRig`, bir `Node3D` hedefi izler; fareyle çevresinde döner, tekerlekle uzaklığı ve eğimi değiştirir.
-Çocuğu `CameraArm`, `Camera3D` düğümünü yerel +Z boyunca yerleştirir ve yakınındaki geometriden uzak tutar.
-Koşarken otomatik dönüş, eğim hizalaması ve yakınlaştırma hizalaması birbirinden bağımsız üç seçenektir.
+`OrbitCameraRig`, herhangi bir `Node3D` hedefini takip eder, Sağ tuş + fare ile etrafında yörüngede döner ve fare
+tekerleği ile mesafeyi ve dikey kamera açısını (pitch) birlikte ayarlar. Alt düğümü `CameraArm`, `Camera3D` düğümünü
+yerel +Z ekseni boyunca yerleştirir, kamerayı yakındaki geometrinin dışında tutmak için kısalır ve isteğe bağlı olarak
+yakından hedefi soluklaştırır. Hedef koşarken otomatik yatay dönüş (yaw) takibi, pitch hizalaması ve yakınlaştırma
+hizalaması üç bağımsız seçenektir.
 
 ```text
-PlayableHero (şablonda sabit kök)
+PlayableHero (oynanabilir kahraman sahnesinde sabit kök)
 ├── Character (hareket eden hedef)
 └── CameraRig (OrbitCameraRig; target = ../Character)
     └── CameraArm (CameraArm)
         └── Camera3D (current = true)
 ```
 
-Düzeneği hareket eden hedefin içine değil yanına koyun: küresel konumunu ve dönüşünü kendisi ayarlar. Kol uzunlukları
-ve çarpışma yarıçapları anlamlı kalsın diye düzenek, kol, kamera ve üst düğümleri `(1, 1, 1)` ölçeğinde olsun.
-Düzenek, her çizilen karede kamerayı `target.get_global_transform_interpolated()` konumundan yerleştirir ve kendi
-fizik enterpolasyonunu `_ready()` içinde kapatır; çocukları varsayılan olarak aynı modu devralır. Hedef fizik
-tiklerinde hareket ediyorsa projede fizik enterpolasyonunu açın; yoksa hedef gözle görülür biçimde tik tik ilerler.
-Şablonda açıktır. `height_follow_time`, enterpolasyondan sonra hedefin dikey basamaklarını yumuşatabilir.
+`OrbitCameraRig` düğümünü hareket eden hedefin alt düğümü olarak değil, kardeşi olarak yerleştirin: düzenek kendi
+küresel konumunu ve dönüşünü yönetir. Kol uzunluklarının ve çarpışma yarıçaplarının doğru kalması için düzeneği, kolu,
+kamerayı ve tüm üst düğümlerini **Transform → Scale** `(1, 1, 1)` değerinde tutun. Her işlenen karede (`_process()`),
+düzenek `target.get_global_transform_interpolated()` değerini okur ve `_ready()` içinde kendi fizik ara değerlemesini
+devre dışı bırakır (alt düğümler bu kipi varsayılan olarak devralır). Hedef fizik adımlarında (physics tick) hareket
+ettiğinde **Project → Project Settings → General → Physics → Common → Physics Interpolation** (Proje → Proje Ayarları →
+Genel → Fizik → Ortak → Fizik Ara Değerleme; **Advanced Settings** (Gelişmiş Ayarlar) altında) seçeneğini etkinleştirin;
+aksi hâlde hedef her fizik adımında gözle görülür biçimde sıçrar. `height_follow_time`, ara değerlemenin üzerine isteğe
+bağlı dikey yumuşatma ekler (merdivenlerde yararlıdır).
 
-`Camera3D`, varsayılan yerel dönüşümüyle başlamalıdır: kol çalışma sırasında konumunu ve dönüşünü ayarlar.
-Şablonda **Current** açıktır; 45° görüş açısı ve 300 dünya birimi uzak düzlemi kullanır. Sahneye sonradan başka
-bir etkin kamera girerse, görüntü kahramanın olacağı zaman bu kamerayı yeniden etkin yapın. Kamerayı veya tüm
-kahramanı kopyalamak için [Aktarma](../integration.md#kamera-tek-başına), eylem ve fizik katmanları için
-[Proje yapılandırması](../project-setup.md) sayfasına bakın.
+`CameraArm` çalışma zamanında `Camera3D`'nin yerel konumunu ve dönüşünü yönettiği için yerel dönüşümünü birim (identity)
+olarak bırakın. `gdscript/player/playable_hero.tscn` sahnesinde `Camera3D`, **Inspector** (Denetleyici) → **Camera3D →
+Current** etkin, 45° görüş alanı (FOV) ve 300 m uzak düzlem değerlerine sahiptir. Sonradan başka bir kamera
+etkinleşirse, görünümü tekrar kahraman devraldığında bu kamerada **Current** seçeneğini yeniden etkinleştirin. Tek
+başına kurulum için [Tek başına kamera](../integration.md#tek-başına-kamera), **Input Map** (Girdi Haritası) eylemleri
+ve fizik katmanları için [Proje yapılandırması](../project-setup.md) sayfasına bakın.
 
-Editörde düzenek oyunun başladığı görüntüyü gösterir: hedefin konumunda, onun `focus_height` kadar üstünde durur,
-`start_yaw` kadar döner, `start_zoom` değerinin belirlediği kadar eğilir ve uzaklaşır; kol da kamerayı o uzaklıkta
-gösterir. Düzeneğin dönüşümünü, kameranın dönüşümünü ve bir düzeneğin altındaki kolun `length` değerini oyun ayarlar;
-bu yüzden editörde bunlar önizlemedir: elle taşınan bir düzenek veya kamera geri döner, düzeneğin altındaki kolun
-`length` değeri salt okunurdur ve kaydetme, sahnenin yüklendiği değerleri korur. Hedefi olmayan bir düzenek ona
-verdiğiniz konumu korur. Bkz. [Editörde sahne düzenleme](../editor_authoring.md#editörde-kamera).
+Godot editöründe düzenek başlangıç görünümünün önizlemesini gösterir: `target` üzerinde `focus_height` kadar yüksekte,
+`start_yaw` açısına döndürülmüş ve `start_zoom` değerine göre pitch/mesafe ayarlı; `CameraArm` da `Camera3D`'yi o
+uzunlukta gösterir. Düzeneğin dönüşümü, `Camera3D`'nin dönüşümü ve (bir düzenek altındayken) kolun `length` değeri
+çalışma zamanında yönetildiği için editör değişiklikleri geri döner, `CameraArm.length` düzenek altında salt okunur olur
+ve kaydetme işlemi sahnenin özgün değerlerini korur. `target` atanmamış bir düzenek, editörde verdiğiniz konumu korur
+(bkz. [Editörde kamera](../editor_authoring.md#editörde-kamera)).
 
-## Etkin değerler hangileri?
+## Hangi değerler etkin?
 
-Aşağıdaki betik değerleri yeniden kullanılabilir bileşen varsayılanlarıdır.
-`gdscript/player/playable_hero.tscn` bunların birkaçını geçersiz kılar; demo başlarken `SettingsApplier` kaydedilmiş
-`Settings` değerlerini uygular (`use_saved_settings` kapalıysa sahnenin değerlerini bırakır). Kopyalanan kahraman
-sahnesi demo ayar penceresi veya otomatik yüklemesi olmadan, sahnedeki değerlerle çalışır.
+Aşağıdaki **Özellikler** tabloları betik varsayılanlarını gösterir. `gdscript/player/playable_hero.tscn` bunlardan
+birkaçını geçersiz kılar ve demonun `SettingsApplier` bileşeni başlangıçta `user://settings.cfg` dosyasındaki kayıtlı
+değerleri uygular (sahnenin tanımlı değerlerini korumak için `SettingsApplier.use_saved_settings` değerini `false`
+yapın). `playable_hero.tscn` sahnesinin tek başına bir kopyası demonun ayarlar penceresi veya `Settings` otomatik
+yüklemesi olmadan çalışır ve sahne değerlerini kullanır.
 
-| Ayar | Betik varsayılanı | Oynanabilir kahraman sahnesi / yeni demo |
+| Ayar | Betik varsayılanı | Oynanabilir kahraman sahnesi / taze demo |
 |---|---:|---:|
-| Koşuda dönüş, eğim ve yakınlaştırma hizalaması | hepsi kapalı | hepsi kapalı |
-| `follow_time` | 1.5 s | 1.1 s |
-| `follow_pitch_angle`, `follow_pitch_time` | −40°, 1.5 s | −22°, 1.1 s |
-| `follow_zoom_level`, `follow_zoom_time` | 0.55, 1.5 s | 0.55, 1.5 s |
-| `follow_wait_after_rotate` | kapalı | açık |
-| `height_follow_time` | 0 s | 0.15 s |
+| Koşuda yatay dönüş, pitch ve yakınlaştırma takibi | tümü kapalı | tümü kapalı |
+| `follow_time` | 1,5 sn | 1,1 sn |
+| `follow_pitch_angle`, `follow_pitch_time` | −40°, 1,5 sn | −22°, 1,1 sn |
+| `follow_zoom_level`, `follow_zoom_time` | 0,55, 1,5 sn | 0,55, 1,5 sn |
+| `follow_wait_after_rotate` | `false` | `true` |
+| `height_follow_time` | 0 sn | 0,15 sn |
 
-Dönüş, eğim ve yakınlaştırma süreleriyle hedefleri yalnız ilgili takip anahtarı açıkken etkili olur.
-`height_follow_time`, elle döndürmede de hedefin dikey hareketini her zaman yumuşatır. Demoda önceden
-`user://settings.cfg` dosyasına kaydedilmiş seçimler yeni kurulum varsayılanlarını değiştirebilir.
-`SettingsApplier`, penceredeki pozitif "Aşağı eğim" derecelerini negatif eğime; %0–100 yüksekliği düzeneğin
-0–1 yakınlaştırma değerine dönüştürür.
+Takip süreleri ve hedefleri yalnızca ilgili takip anahtarları etkin olduğunda devreye girer. `height_follow_time`, elle
+Sağ tuş yörünge dönüşü dâhil her zaman dikey takibi yumuşatır. Demoda `SettingsApplier`, ayarlar penceresinin pozitif
+**Aşağı eğim** derecelerini negatif `follow_pitch_angle` radyanlarına ve %0–100 **Yükseklik** kaydırıcısını düzeneğin
+`0`–`1` yakınlaştırma aralığına dönüştürür.
 
-Uzunluklar ve hızlar Godot dünya birimleridir (şablondaki 1 birim = 1 m ölçeğinde metredir).
-`radians_as_degrees` işaretli açılar ve açısal hızlar Inspector'da derece gösterilir, ama GDScript atamalarında
-radyan kullanılır: `follow_pitch_angle` için `deg_to_rad(-22.0)`, `sharp_turn_speed` için
-`deg_to_rad(360.0)` kullanın. `playable_hero.tscn` içindeki serileştirilmiş `-0.383972...`, −22°'dir.
+Mesafeler ve hızlar Godot dünya birimlerini kullanır (demoda 1 birim = 1 m). `radians_as_degrees` ile işaretlenen açılar
+ve açısal hızlar **Inspector** (Denetleyici) panelinde derece olarak görünür, ancak GDScript radyan okuyup yazar:
+`follow_pitch_angle` için `deg_to_rad(-22.0)` ve `sharp_turn_speed` için `deg_to_rad(360.0)` atayın.
+`playable_hero.tscn` içindeki serileştirilmiş `-0.383972...` değeri −22°'dir.
 
-## Dönüş, eğim ve yakınlaştırma
+## Yörünge, pitch ve yakınlaştırma
 
-`camera_rotate` tuşunu (şablonda sağ fare tuşu) basılı tutup fareyi hareket ettirerek kamerayı döndürün. İmleç
-yakalanır ve bırakılınca eski yerine döner; odağın kaybı veya duraklama da onu bırakır. `mouse_pitch` kapalıyken
-dikey fare hareketi etkisizdir ve eğimi tekerlek seçer. Fareyle eğmek için açın; `invert_pitch` ekseni tersine
-çevirir. Tekerleği yukarı kaydırmak kamerayı alçaltır, aşağı kaydırmak yükseltir. Yumuşak kaydırma,
-`zoom_step` değerinin bir kesri kadar ilerleyebilir.
+Yörüngede dönmek için `camera_rotate` (varsayılan olarak Sağ tuş) tuşunu basılı tutup fareyi hareket ettirin. Yörünge
+dönüşü sırasında imleç yakalanır; bırakıldığında, oyun duraklatıldığında veya odak kaybedildiğinde önceki konumuna geri
+döner. `mouse_pitch` değeri `false` iken dikey fare hareketi yoksayılır ve pitch, fare tekerleği yakınlaştırma eğrisini
+izler. Dikey fare hareketiyle pitch ayarlamak için `mouse_pitch` seçeneğini etkinleştirin; `invert_pitch` bu ekseni
+tersine çevirir. Fare tekerleğini yukarı kaydırmak kamerayı alçaltıp yakınlaştırır; aşağı kaydırmak yükseltip
+uzaklaştırır. Dokunmatik yüzeyler veya yüksek çözünürlüklü tekerlekler `zoom_step` değerinin kesirleriyle adım atabilir.
 
-Yakınlaştırma 0 (yakın) ile 1 (uzak) arasındadır. Varsayılan tekerlek adımı 0.1'dir. Kol uzunluğu
-`near_distance` 5 ile `far_distance` 20 dünya birimi arasında değişir. Yakına geldikçe eğim azalır:
+Yakınlaştırma `0` (en yakın) ile `1` (en uzak) arasında normalize edilmiştir ve `zoom_step` (varsayılan `0.1`)
+adımlarıyla değişir. Kol uzunluğu `near_distance` (5 m) ile `far_distance` (20 m) arasında doğrusal ara değerleme
+yaparken, taban pitch yakında hızla yataylaşan iki parçalı bir eğri izler:
 
-| Yakınlaştırma | Uzaklık | Temel eğim |
+| Yakınlaştırma | Mesafe | Taban pitch |
 |---:|---:|---:|
-| 0 | 5 | −22° |
-| 0.2 (`flatten_end_zoom`) | 8 | −22° |
-| 0.5 (`flatten_start_zoom`) | 12.5 | −38.5° |
-| 0.55 (`start_zoom`) | 13.25 | −40.15° |
-| 1 | 20 | −55° |
+| `0` | 5 m | −22° |
+| `0.2` (`flatten_end_zoom`) | 8 m | −22° |
+| `0.5` (`flatten_start_zoom`) | 12,5 m | −38,5° |
+| `0.55` (`start_zoom`) | 13,25 m | −40,15° |
+| `1` | 20 m | −55° |
 
-0.2 ile 0.5 arasında kamera alçalırken eğim hızla yataylaşır; ilerideki zemin daha kolay görülür. 0.2 altında
-yalnız uzaklık değişir. Fare ve takip eğimi, `min_pitch` ve `max_pitch` (−80° ve −8°) ile sınırlı bir ofset
-ekler. `mouse_pitch` kapatılınca, `follow_pitch` eğimi korumuyorsa ofseti silinir. `rotation_sharpness` ve
-`zoom_sharpness` fare ve tekerlek değişimlerini yumuşatır; 0 ilgili girdiyi anlık yapar.
+Yakınlaştırma `0.2` ile `0.5` arasındayken kamera alçaldıkça pitch hızla yataylaşır ve daha ileriyi görmenizi sağlar;
+`0.2` altında yalnızca mesafe değişir. Fare pitch'i ve takip pitch'i bu eğriye `[min_pitch, max_pitch]` (−80° ile −8°)
+aralığına kırpılan bir sapma ekler. `mouse_pitch` devre dışı bırakıldığında, `follow_pitch` etkin olarak bir pitch
+hedefi tutmadığı sürece sapması sıfırlanır. `rotation_sharpness` ve `zoom_sharpness` elle fare ve fare tekerleği
+girdisini yumuşatır (`0` girdiyi anında uygular).
 
-## Takip modu
+## Takip kipi
 
-`follow_movement`, `follow_pitch` ve `follow_zoom` seçeneklerinden istediklerinizi açın: kamera sırasıyla koşu
-yönünün arkasına döner, seçilen eğime yaklaşır ve seçilen yakınlaştırmaya gelir. Düzenek her fizik tikinde herhangi
-bir `Node3D` hedefin yatay hareketini ölçer; karakterin hız özelliği gerekmez. `follow_min_speed` altında takip
-etmez, bu hızla iki katı arasında takip gücü yumuşakça artar. Duran hedef yeni koşuya yeni yönle başlar.
+Koşarken yatay hareketin arkasına otomatik dönmek, bir hedef pitch'e yaklaşmak ve bir hedef yakınlaştırmaya yaklaşmak
+için `follow_movement`, `follow_pitch` ve `follow_zoom` seçeneklerinin herhangi bir bileşimini etkinleştirin. Düzenek
+her fizik adımındaki yatay yer değiştirmeyi doğrudan `target` dönüşümünden hesaplar; bu nedenle karakterde hız özelliği
+gerekmez. Takip `follow_min_speed` altında devreye girmez ve bu hızın iki katında yumuşakça tam güce çıkar. Durmak,
+bir sonraki koşu için izlenen yönü sıfırlar.
 
-Etkin hareketlerin her biri kendi yayı üzerinde yumuşakça başlar ve yerleşir. Süresi, dönüş hızı sınırı engel
-olmadıkça, tam hızlı koşuda hareketsiz durumdan değişimin yaklaşık %95'ini tamamlama süresidir; 0 anlık değişim
-ister. Hareket durunca veya takip duraklayınca başlamış hareket kesilmek yerine frenler. Bu frenleme hızını
-`rotation_sharpness` ve `zoom_sharpness` belirler. Takip kamerayı doğrudan taşır; girdi yumuşatması ikinci bir
-gecikme eklemez.
+Her takip ekseni kendi yumuşak yayı üzerinde çalışır. Süre özelliği, tam hız koşu sırasında durgun durumdan bir
+değişimin %95'ini kapatmak için gereken yaklaşık süredir (`follow_max_turn_speed` sınırlamadığı varsayılarak); `0`
+anında değişim ister. Hedef durduğunda veya takip durakladığında etkin herhangi bir yay aniden kesilmek yerine
+`rotation_sharpness` / `zoom_sharpness` ile yumuşakça durur. Takip düzeneği doğrudan sürdüğü için elle girdi
+yumuşatması ek gecikme eklemez.
 
 | Özellik | Betik varsayılanı | Etki |
 |---|---:|---|
-| `follow_movement`, `follow_time` | kapalı, 1.5 s | Yatay koşunun arkasına dönüş; dönüşü hemen hemen bitirme süresi |
-| `follow_max_turn_speed` | 0 | Otomatik yatay dönüşün °/s cinsinden üst sınırı; 0, anlık dönüşte de sınırı kaldırır |
-| `follow_toward_camera_angle` | 30° | Kameraya doğrudan yönün bu açısı içindeki koşuları yok sayar; açının iki katında tam dönüş gücü. 0 istisnayı kaldırır |
-| `sharp_turn_speed` | 360°/s | Daha keskin yön değişimi veya tersine dönüşte ara yönleri yok sayıp yeni yönü izler; 0 korumayı kapatır |
-| `teleport_speed` | 50 dünya birimi/s | Fizik tikleri arasındaki bundan hızlı yatay hareket koşu değil ışınlama sayılır |
-| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | kapalı, −40°, 1.5 s | Yatay dönüşten bağımsız olarak seçilen aşağı eğime gelir |
-| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | kapalı, 0.55, 1.5 s | Dönüş ve eğimden bağımsız olarak 0–1 yakınlaştırma düzeyine gelir |
-| `follow_min_speed` | 1 dünya birimi/s | Takibin başladığı en düşük yatay hız; iki katında tam güç |
-| `follow_wait_after_rotate` | kapalı | Fareyle döndürme sonrası hedef `follow_min_speed` altına yavaşlayana veya yeni koşu bildirilene kadar görüntüyü korur |
+| `follow_movement`, `follow_time` | `false`, 1,5 sn | Yatay hareketin arkasına otomatik yatay dönüş; yerleşme için yaklaşık süre |
+| `follow_max_turn_speed` | 0°/sn | En yüksek otomatik yatay dönüş hızı; `0` sınırı kaldırır (anlık dönüşler dâhil) |
+| `follow_toward_camera_angle` | 30° | Doğrudan kameraya doğru olan bu açı içindeki koşuları yoksayar, açının iki katında tam güce çıkar (`0` korumayı kapatır) |
+| `sharp_turn_speed` | 360°/sn | Daha hızlı dönüşler veya geri dönüşler sırasındaki ara yönleri yoksayar, ardından yeni yönde sürdürür (`0` korumayı kapatır) |
+| `teleport_speed` | 50 m/sn | Fizik adımları arasında bu eşiğin üzerindeki yatay hız koşu değil ışınlanma sayılır |
+| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | `false`, −40°, 1,5 sn | Yatay dönüşten bağımsız olarak bu aşağı pitch açısına yaklaşır |
+| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | `false`, 0,55, 1,5 sn | Yatay dönüş ve pitch'ten bağımsız olarak bu `0`–`1` yakınlaştırma düzeyine yaklaşır |
+| `follow_min_speed` | 1 m/sn | Takibi başlatacak en düşük yatay hız; bu hızın iki katında tam güç |
+| `follow_wait_after_rotate` | `false` | Sağ tuş bırakıldıktan sonra hız `follow_min_speed` altına düşene veya `end_follow_wait()` çağrılana kadar elle döndürülen açıyı korur |
 
-Kameraya doğru koşu koruması **yalnız dönüşü** etkiler. Doğrudan kameraya koşarken eğim ve yakınlaştırma açık ise
-değişebilir. Keskin dönüş koruması da yalnız dönüşü etkiler: ters yöne dönerken eğimle yakınlaştırma sürer; başlamış
-bir kamera dönüşü yavaşlayıp durabilir. Şablon kahramanının 720°/s `LocomotionSettings.turn_speed` değeri için
-360°/s eşik ters yön değişimlerini yakalarken daha yavaş kavisleri izler. Karakter dönüş hızını değiştirirseniz
-`sharp_turn_speed` değerini bunun yarısında veya altında tutun. Pozitif eşik karakter dönüş hızına ulaşırsa
-`PlayableHero` uyarır. `follow_toward_camera_angle` değerini 0 yapmak, kameraya doğru koşunun arkasına dönmeye
-bilerek izin verir.
+Hem `follow_toward_camera_angle` hem `sharp_turn_speed` **yalnızca yatay dönüş takibini** etkiler; kameraya doğru
+koşularda ve geri dönüşlerde pitch ve yakınlaştırma hizalaması sürerken mevcut yatay dönüş salınımı yumuşakça durur.
+Kahramanın varsayılan 720°/sn `LocomotionSettings.turn_speed` değeriyle `sharp_turn_speed` = 360°/sn, yumuşak kavisleri
+korurken ani geri dönüşleri süzer. Karakter dönüş hızını değiştirdiğinizde `sharp_turn_speed` değerini `turn_speed`
+değerinin yarısı veya daha düşük tutun; pozitif bir eşik `turn_speed` değerine ulaşırsa `PlayableHero` başlangıçta uyarı
+verir. `follow_toward_camera_angle` değerini `0` yapmak kameranın doğrudan kendisine doğru koşunun arkasına dönmesine
+izin verir.
 
-Eğim ve yakınlaştırma hizalaması birlikte açıkken yakınlaştırma uzaklığı değiştirir; eğim hizalaması yakınlaştırma
-eğrisini telafi eder. Görüntü bağımsız olarak `follow_pitch_angle` ve `follow_zoom_level` değerlerine yerleşir.
-Tekerlek ve fare koşu sırasında da çalışır; açık takip hareketleri görüntüyü yeniden hedeflere çeker.
-`height_follow_time` ayrıdır: özellikle basamaklarda düzeneğin hedefin **dünya Y konumunu** nasıl izlediğini
-yumuşatır. Yakınlaştırma düzeyini değiştirmez. 0 hedef yüksekliğini tam izler; kahraman sahnesindeki 0.15 s,
-dikey değişimin %95'ini yaklaşık bu sürede tamamlar.
+Hem `follow_pitch` hem `follow_zoom` etkinken, yakınlaştırma kol mesafesini sürer; pitch takibi ise görünümün
+`follow_pitch_angle` ve `follow_zoom_level` değerlerine bağımsız olarak oturması için yakınlaştırma eğrisini telafi
+eder. Koşu sırasında elle Sağ tuş yörünge dönüşü ve fare tekerleği yakınlaştırması etkin kalır ve etkin takip eksenleri
+sonrasında nazikçe geri döner. `height_follow_time` yakınlaştırmadan bağımsızdır: hedefin **dünya Y koordinatı**
+takibini (özellikle merdivenlerde) yumuşatır; `0` tam takip eder, `0.15 s` (kahraman sahnesinin varsayılanı) dikey bir
+basamağın %95'ini yaklaşık o sürede kapatır.
 
-### Takibin durakladığı durumlar
+### Takip ne zaman duraklar
 
-Sağ fare tuşu basılıyken üç takip hareketi de çekmeyi bırakır. `follow_wait_after_rotate` açıkken, en az 0.2 sn
-veya 2 px hareket içeren bir kamera döndürmesi bittikten sonra geçerli koşu boyunca seçilen görüntü korunur. Sağ
-tuş bırakılmadan odak kaybolur veya oyun duraklarsa da böyledir; daha kısa dokunuş bekleme başlatmaz. Seçenek
-kapalıyken dönüş bittiğinde takip sürer. Hedef `follow_min_speed` altına yavaşlayınca, `end_follow_wait()` yeni
-koşu bildirince, `snap()` çağrılınca, hedef değişince veya hareket `teleport_speed` değerini aşınca bekleme biter.
-Yeni koşu eskisi durmadan başlayabilir; bu seçenek kullanılıyorsa girdinin `run_requested` sinyalini
-`end_follow_wait()` yöntemine bağlayın. Böyle sinyal olmadan sürekli hareket eden hedef kamerayı sonsuza dek
-bekletebilir; oyununuz yeni koşuyu bildiremiyorsa seçeneği kapalı bırakın.
+Sağ tuş basılı tutulurken üç takip hareketinin tamamı duraklar. `follow_wait_after_rotate` etkinken, en az 0,2 sn süren
+veya en az 2 piksel hareket eden bir Sağ tuş yörünge dönüşünü bitirmek, geçerli koşunun geri kalanı boyunca seçtiğiniz
+kamera açısını korur (Sağ tuş bırakılmadan odak kaybolsa veya oyun duraklasa bile; daha kısa bir dokunuş beklemeyi
+tetiklemez). Bekleme; hedef `follow_min_speed` altına yavaşladığında, `end_follow_wait()` çağrıldığında, `snap()`
+çağrıldığında, `target` değiştiğinde veya bir fizik adımı `teleport_speed` eşiğini aştığında sona erer. Önceki koşu
+durmadan yeni bir koşu başlayabileceği için, `follow_wait_after_rotate` etkinleştirildiğinde
+`PointClickMoveInput.run_requested` sinyalini `OrbitCameraRig.end_follow_wait()` yöntemine bağlayın; bu sinyal olmadan
+sürekli hareket eden bir hedef kamerayı süresiz bekletebilir.
 
-Tıklamalar takibi kesmez. Girdi, sol tuşa basışın tıklama mı basılı tutma mı olduğuna karar verirken (ilk 0.2 sn) dönüş,
-eğim ve yükseklik sürer; yeni bir noktaya tıklama koşuya yalnızca izlenecek yeni bir yön verir. Şablonun 1.3.0 öncesinde
-yaptığı gibi `PointClickMoveInput.hold_pending_changed` sinyali `set_follow_paused()` yöntemine bağlanarak her basışta
-duraklatılan takip, her tıklamada süren dönüşü durdurur ve dönüş baştan başlar. `playable_hero.tscn` içinde girdinin
-`run_requested` sinyali, yeni tıklama, basılı tutma veya sağ tuş + tuş koşusunda döndürme sonrası beklemeyi bitirir.
-Süren sol tuş koşusunda sağ tuşa basıp etrafa bakabilirsiniz; sağ tuş bırakıldığında o koşu yeni sayılmaz. Görüntü
-sonraki duruşa veya yeni koşuya kadar seçildiği yerde kalır. `keep_aim_on_camera_turn`, kamera hareket ederken imlecin
-aynı dünya noktasını hedeflemesini sağlar; koşu yönü kamerayı kovalamaz.
+Sol tuşla tıklamalar kamera takibini kesintiye uğratmaz. `hold_delay` (0,2 sn) sırasında yatay dönüş, pitch ve yükseklik
+takibi normal biçimde sürer; yeni bir hedefe tıklamak yalnızca takip edilen yönü günceller.
+`PointClickMoveInput.hold_pending_changed` sinyalini `set_follow_paused()` yöntemine bağlamayın (1.3.0 öncesi sürümlerde
+olduğu gibi): her tıklama etkin kamera dönüşlerini durdurup yeniden başlatır. `playable_hero.tscn` içinde
+`run_requested` yeni bir Sol tuşla tıklama, Sol tuşu basılı tutma veya Sağ tuş + WASD koşusunda dönüş sonrası beklemeyi
+sonlandırır; mevcut bir Sol tuşu basılı tutma sırasındaki Sağ tuşla etrafa bakma ise Sağ tuş bırakıldığında yeni bir
+koşu sayılmaz. `PointClickMoveInput.keep_aim_on_camera_turn`, kamera dönerken gizli imleci zemin nişan noktasına
+sabitleyerek hareketin kamerayı kovalamasını önler.
 
-`Engine.time_scale` 0 olduğunda takip hareketleri durumlarını korur; zaman ilerleyince sürer. Hedefi elle
-taşırsanız veya `teleport_speed` denetimini tetiklemeyecek kısa mesafeye ışınlarsanız kamerayı ve kolu yerine
-oturtup hareket geçmişini sıfırlamak için `snap()` çağırın.
+`Engine.time_scale` değeri `0` iken takip yayları durumunu dondurur ve zaman ilerlediğinde o durumdan devam eder. Elle
+konum değişikliğinden veya `teleport_speed` altındaki kısa bir ışınlanmadan sonra düzeneği ve kolu hemen konumlandırmak
+ve hareket geçmişini sıfırlamak için `snap()` çağırın.
 
 ## Özellikler
 
-| Grup | Özellik | Betik varsayılanı | Anlamı |
+| Grup | Özellik | Betik varsayılanı | Anlam |
 |---|---|---:|---|
-| Hedef | `target` | yok | İzlenecek `Node3D` |
-| Hedef | `arm`, `camera` | yok | Atanmamışsa ilk eşleşen doğrudan çocuk; `camera` yalnız kol yokken kullanılır |
-| Girdi | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | Input Map eylemleri; eksik olanlar başlangıçta hata bildirir |
-| Girdi | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0.25 °/px, kapalı, kapalı, 0.1 | Fareyle dönüş hızı, fareyle eğim denetimi, tekerlek adımı |
-| Kadraj | `focus_height` | 1.2 dünya birimi | Hedefin kökeninin üstündeki bakış noktası |
-| Kadraj | `near_distance`, `far_distance` | 5, 20 | Yakınlaştırma 0 ve 1'deki kol uzunlukları |
-| Kadraj | `near_pitch`, `far_pitch` | −22°, −55° | Yakınlaştırma 0 ve 1'deki temel eğimler |
-| Kadraj | `flatten_start_zoom`, `flatten_end_zoom` | 0.5, 0.2 | Eğimin daha hızlı yataylaştığı yakınlaştırma aralığı |
-| Kadraj | `min_pitch`, `max_pitch` | −80°, −8° | Fare ve takip ofsetleri dahil son eğim sınırları |
-| Kadraj | `start_zoom`, `start_yaw` | 0.55, 45° | İlk yakınlaştırma ve dünya eksenli yatay açı; `look_along()` daha sonra açıyı değiştirebilir |
-| Yumuşatma | `rotation_sharpness`, `zoom_sharpness` | 30, 10 | Yüksek değer fare/tekerlek hedeflerine daha çabuk ulaşır; 0 anlıktır |
-| Yumuşatma | `height_follow_time` | 0 s | Dikey hedef takibinin yaklaşık %95'ini tamamlama süresi; 0 tam izler |
+| **Target** | `target` | — | Takip edilecek `Node3D` |
+| **Target** | `arm`, `camera` | — | Atanmazsa eşleşen ilk doğrudan alt düğüm; `camera` yalnızca `CameraArm` kullanılmadığında atanır |
+| **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | **Input Map** (Girdi Haritası) eylemleri; eksik eylemler başlangıçta bir kez hata yazar |
+| **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0,25°/piksel, `false`, `false`, `0.1` | Sağ tuş yörünge duyarlılığı, dikey fare pitch anahtarı, pitch ters çevirme, fare tekerleği adımı |
+| **Framing** | `focus_height` | 1,2 m | `target` başlangıç noktasının üzerindeki nişan noktası yüksekliği |
+| **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | `0` ve `1` yakınlaştırmadaki kol uzunlukları |
+| **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | `0` ve `1` yakınlaştırmadaki taban pitch değerleri |
+| **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Pitch'in hızla yataylaştığı yakınlaştırma aralığı |
+| **Framing** | `min_pitch`, `max_pitch` | −80°, −8° | Fare ve takip sapmaları dâhil son pitch sınırları |
+| **Framing** | `start_zoom`, `start_yaw` | `0.55`, 45° | Başlangıç yakınlaştırması ve dünya ekseni yatay açısı (`look_along()` sonradan değiştirebilir) |
+| **Smoothing** | `rotation_sharpness`, `zoom_sharpness` | `30`, `10` | Girdi yumuşatma oranları (`0` anlıktır) |
+| **Smoothing** | `height_follow_time` | 0 sn | ~%95 dikey takip süresi (`0` dünya Y koordinatını tam izler) |
 
-`look_along(direction)`, **dünya uzayındaki** bir yönün yatay bileşeni boyunca görüntüyü anında döndürür ve süren
-otomatik dönüşü durdurur. `snap()`, geçerli yatay açıyı, eğimi, yakınlaştırmayı, hedef konumunu ve kolun çarpışma
-tepkisini hemen uygular; ışınlamadan sonra kullanın. `get_zoom()` güncel 0–1 yakınlaştırmayı döndürür. `is_rotating()`,
-`is_follow_paused()`, `is_follow_waiting()` ve `is_target_turning_sharply()` ilgili durumları bildirir.
-`set_follow_paused(paused)`, takibi yeniden başlatılana kadar duraklatır, örneğin ekranda bir diyalog varken: süren
-hareket frenlenir ve duraklamadan sonra baştan başlar; bu yüzden tıklama kadar kısa anlar için değildir.
-`end_follow_wait()`, yukarıda anlatılan döndürme sonrası beklemeyi bitirir.
+`OrbitCameraRig` üzerindeki sinyaller ve yöntemler:
 
-Düzenek bir kol veya kamera çocuğu (ya da açıkça atanmış `arm`/`camera`) ister; yoksa hata ayıklama derlemesinde
-assert çalışır. Küresel dönüşünü kendi ayarladığından `start_yaw`, `look_along()` ve otomatik dönüş, sabit kahraman
-kökü döndürülmüş olsa bile dünya eksenlerini kullanır.
+- `rotating_changed(rotating)`: Sağ tuş fare yörüngesi başladığında (`true`) veya bittiğinde (`false`) yayılır
+  (`end_rotation()`, duraklatma veya odak kaybı dâhil).
+- `look_along(direction)`: kamerayı anında **dünya uzayındaki** bir yönün yatay bileşeni boyunca çevirir ve etkin yatay
+  dönüş takibini durdurur.
+- `snap()`: hedef konumu, yatay açıyı, pitch'i, yakınlaştırmayı ve `CameraArm` çarpışmasını anında uygular; ışınlanma
+  sonrasında çağırın.
+- `set_follow_paused(paused)`: sürdürülene kadar otomatik takibi duraklatır (örneğin bir diyalog sırasında); etkin takip
+  yumuşakça durur ve sonrasında yeniden başlar, dolayısıyla tıklama gibi kısa olaylarda çağırmaktan kaçının.
+- `end_follow_wait()`: takibin yeni hareket komutuyla sürmesi için dönüş sonrası beklemeyi temizler.
+- `end_rotation()`: etkin bir Sağ tuş yörünge dönüşünü Sağ tuş bırakılmış gibi iptal eder ve imleci geri getirir.
+  Duraklatma bunu otomatik çağırır; canlı bir çok oyunculu oturumun üzerinde açılan katman pencereleri bunu açıkça
+  çağırır.
+- `get_turn_speed_warning(target_turn_speed)`: hedefin saniyede radyan cinsinden dönüş hızını alır; koruma açıkken ve
+  `sharp_turn_speed` bu hızdan düşük değilse (hedefin dönüşleri artık keskin sayılmazdı) bir uyarı metni, aksi hâlde
+  boş bir dize döndürür. `PlayableHero` bunu bir kurulum uyarısı olarak bildirir.
+- Sorgular: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
 
-## Engeller, örtülme ve saydamlaşma
+Düzenek bir `CameraArm` veya `Camera3D` alt düğümü (ya da açık `arm`/`camera` başvurusu) gerektirir ve ikisi de yoksa
+hata ayıklama derlemelerinde doğrulama hatası (assert) tetikler. Küresel dönüş yazdığı için, sabit bir üst kök
+(`PlayableHero` gibi) döndürülmüş olsa bile `start_yaw`, `look_along()` ve yatay dönüş takibi her zaman dünya
+eksenlerinde çalışır.
 
-`CameraArm` normalde `keep_out_of_geometry` kullanır: istenen kamera konumunda kamera küresi fizik gövdelerinin
-dışına sığmalıdır. Duvar, eğim veya çatı kamerayı içine alacaksa kol hemen kısalır. Hedefle kamera arasındaki çit,
-kameranın arkasında yer varsa kolu kısaltmaz. Hedefi örten çitin önüne özellikle geçmek için
-`pull_in_on_occlusion` açın; kol kalıcı örtülme bekler ve ancak en az `min_pull_in_length` kalıyorsa yaklaşır.
-Örtülme kalkınca kısa süre bekleyip yumuşakça geri döner. Dönüş yolunda engel varsa içinden uçmak yerine üzerinden
-atlar.
+## Engeller, kapanma ve soluklaşma
 
-### Kol engelin arkasındaki boşlukla gövdenin içini nasıl ayırır?
+Varsayılan olarak `CameraArm`, `keep_out_of_geometry` özelliğini etkinleştirir: istenen kamera konumundaki
+`probe_radius` yarıçaplı yoklama küresi, maskelenmiş fizik gövdelerinin dışına sığmalıdır. Bir duvar, eğim veya çatı bu
+küreyle örtüşürse kol anında kısalır. Hedefle kamera arasındaki ince bir engel (çit gibi), arkasındaki boşluk açık
+olduğu sürece kolu kısaltmaz. Hedefi gizleyen engellerin önüne kamerayı çekmek için `pull_in_on_occlusion` seçeneğini
+etkinleştirin: `occlusion_delay` sonrasında kol öne çekilir (en az `min_pull_in_length` uzunluğuna kadar), görüş
+açıldığında `return_delay` kadar bekler ve yumuşakça geri uzar (dönüş yolundaki herhangi bir engelin içinden geçmek
+yerine üstünden atlar).
 
-Kol önce kamera küresinin istenen uç konumuna sığıp sığmadığını denetler. Uç serbestse hedefle kamera arasındaki
-çitin arkasında kalabilir. Uç bir gövdeye dokunuyorsa veya içindeyse kol hedefe daha yakın serbest yer arar. Jolt
-şekil taramaları başlangıçta dokunulan veya içine girilmiş gövdeleri bildirmez; kol bu ilk boşluğu ayrıca denetler.
-İki gövde birbirine yakınsa hedefe daha yakın bir noktadan arar. Böylece hemen arkasında uçurum olan çite de
-kamera girmez.
+### Kol, bir engelin arkasındaki boşlukla gövde içini nasıl ayırt eder
 
-Küre ve görünürlük ışınları `collision_mask` kullanır (ikilik `0b101`, 1 ve 3. katmanlar). Şablonda 1. katman
-katı dünya geometrisi, 3. katman `RoofCameraBlocker` gibi yalnız kameraya yönelik geometridir. 2. katmandaki
-karakterler ve 4. katmandaki görünmez karakter sınırları kolu oynatmaz. `camera_ignore` grubundaki veya bu
-gruptaki düğümün altındaki gövdeler yok sayılır. Bir nesnenin her örneğini etkilemek için grubu köküne koyun.
-Başka projeye aktarırken maske sayıları önemlidir; katman adları yalnız etikettir. `keep_out_of_geometry`
-kapalıysa yaklaşma ayarı ne olursa olsun kol kamerayı arkasındaki geometriden korumaz.
+Kol önce kamera küresinin istenen uç noktaya sığıp sığmadığını sınar; böylece uç noktanın kendisi boşken kamera bir
+çitin arkasında kalabilir. İstenen uç bir çarpıştırıcıya dokunuyor veya içinde kalıyorsa, kol hedefe daha yakın boş bir
+konum arar. Jolt şekil taramaları başlangıçta zaten örtüşen çarpıştırıcıları yoksaydığı için, `CameraArm` başlangıç
+hacmini ayrı sınar ve iki çarpıştırıcı birbirine yakın durduğunda (bir uçurumun hemen önündeki çit gibi) aramayı hedefe
+daha yakından yeniden başlatır.
 
-Varsayılan beş `occlusion_points`, hedefin göğsünü, başını, dizlerini ve yanlarını örnekler. Bunlar düzeneğin
-hedef kökeninden `focus_height` kadar yukarı koyduğu **kol başlangıcına** göredir; x kameranın sağı, y yukarı,
-z yatay olarak kameraya doğrudur. `occlusion_share = 0.75`, beş noktadan en az dördünün örtülmesi demektir. Daha
-uzun veya süzülen model için noktaları ve `focus_height` değerini ayarlayın. Şablonun `CharacterHover` bileşeni
-görünen modeli gövdeden 0.35 dünya birimi yukarı kaldırabilir.
+Hem küre yoklaması hem görüş ışınları `collision_mask` (varsayılan `0b101`, 1 ve 3. katmanlar) kullanır. Demoda 1.
+katman dünya geometrisini, 3. katman ise `RoofCameraBlocker` gibi yalnızca kamerayı engelleyen yapıları tutar;
+karakterler (2. katman) ve görünmez sınırlar (4. katman) kolu hiçbir zaman itmez. `ignored_groups` (varsayılan
+`camera_ignore`) içindeki gövdeler veya o gruptaki bir düğümün altındakiler atlanır — tüm örnekleri dışlamak için bir
+dekor köküne `camera_ignore` ekleyin. Çalışma zamanı maskelemesini adların değil katman numaralarının belirlediğini
+unutmayın. `keep_out_of_geometry` devre dışı bırakıldığında `pull_in_on_occlusion` durumundan bağımsız olarak kameranın
+arkasındaki duvar koruması kapanır.
 
-`fade_target` isteğe bağlıdır. Atanınca kol `fade_start_length` değerinden kısaldıkça altındaki
-`GeometryInstance3D` düğümlerinin `transparency` değerini değiştirir; `fade_end_length` noktasında
-`fade_transparency` değerine ulaşır. Kahraman `Character/Visual` düğümünü atar. Yakın mesafe saydamlaşması,
-karakteri engellerin içinden çizen isteğe bağlı `OccludedSilhouette` eklentisinden ayrıdır.
+Varsayılan beş `occlusion_points` noktası, **kolun başlangıç noktasına** göre göğüs, baş, diz ve yanları örnekler
+(`target` başlangıç noktasından `focus_height` yukarıda: +X kamera sağı, +Y yukarı, +Z yatay olarak kameraya doğru).
+`occlusion_share = 0.75`, beş noktadan en az dördünün kapanmasını gerektirir. Daha uzun veya süzülen modeller için
+`focus_height` ve `occlusion_points` değerlerini ayarlayın (`CharacterHover` demoda kahraman modelini varsayılan olarak
+0,35 m yukarı kaldırır).
 
-| Özellik | Betik varsayılanı | Anlamı |
+`fade_target` isteğe bağlıdır. Atandığında `CameraArm`, kol uzunluğu `fade_start_length` altına indikçe tüm
+`GeometryInstance3D` alt düğümlerinin `transparency` değerini artırır ve `fade_end_length` noktasında
+`fade_transparency` değerine ulaşır (`playable_hero.tscn` içinde `Character/Visual` atanmıştır). Çalışma zamanında
+`fade_target` yeniden atanırsa önceki hedefte saydamlık `0` değerine döndürülür ve mevcut soluklaşma yeni hedefe
+otomatik uygulanır. `get_fade()`, `fade_target` atanmamış olsa bile geçerli soluklaşma çarpanını (`0` ile
+`fade_transparency` arasında) döndürür; böylece özel gölgelendiriciler veya 3B katmanlar (ağ demosundaki bağlantı
+kesildi rozeti gibi) karakterin soluklaşmasına uyabilir. Yakın mesafe soluklaşması, isteğe bağlı `OccludedSilhouette`
+eklentisinden bağımsızdır.
+
+| Özellik | Betik varsayılanı | Anlam |
 |---|---:|---|
-| `length`, `camera` | 10, yok | İstenen kol uzunluğu (genellikle düzenek ayarlar) ve atanmadıysa ilk doğrudan `Camera3D` çocuğu |
-| `keep_out_of_geometry`, `probe_radius` | açık, 0.3 | Kamera küresini maskelenen gövdelerin dışında tutar |
-| `collision_mask`, `ignored_groups` | 1 + 3. katmanlar, `camera_ignore` | Çarpışma ve örtülme denetimindeki gövdeler ve dışlanacak gruplar |
-| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | kapalı, 2.5, 10 | Yaklaşma anahtarı, en kısa uzunluk ve yaklaşma hızı (0 anlık) |
-| `occlusion_points`, `occlusion_share`, `occlusion_delay` | beş nokta, 0.75, 0.25 s | Görünürlük örnekleri, örtülen pay ve yaklaşma/dönüş öncesi gecikme |
-| `return_delay`, `return_sharpness` | 0.3 s, 4 | Kolun uzama öncesi beklemesi ve hızı (0 keskinlik bekleme sonrası anlık) |
-| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | yok, 1.5, 0.7, 0.75 | İsteğe bağlı model saydamlaşması; 0.7 birim veya daha yakında tam |
-| `debug_draw` | kapalı | İstenen/geçerli kol uzunluğunu, kamera küresini ve görünürlük ışınlarını çizer; başka kameradan yararlıdır |
+| `length`, `camera` | 10 m, — | İstenen kol uzunluğu (bir düzenek altındayken `OrbitCameraRig` sürer) ve atanmazsa doğrudan `Camera3D` alt düğümü |
+| `keep_out_of_geometry`, `probe_radius` | `true`, 0,3 m | Kamera yoklama küresini maskelenmiş geometrinin dışında tutar |
+| `collision_mask`, `ignored_groups` | katman 1 + 3, `camera_ignore` | Çarpışma ve kapanma için fizik katmanları ve dışlanan düğüm grupları |
+| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | `false`, 2,5 m, `10` | Kapanmada öne çekme anahtarı, en kısa öne çekme uzunluğu ve içeri yaklaşma keskinliği (`0` anlıktır) |
+| `occlusion_points`, `occlusion_share`, `occlusion_delay` | 5 nokta, `0.75`, 0,25 sn | Görüş örnekleme sapmaları, kapalı oran eşiği ve öne çekme öncesi gecikme |
+| `return_delay`, `return_sharpness` | 0,3 sn, `4` | Kapanma açıldıktan sonra geri uzama gecikmesi ve yumuşaklığı (`0` gecikmeden sonra anlıktır) |
+| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | —, 1,5 m, 0,7 m, `0.75` | İsteğe bağlı yakın mesafe hedef soluklaşması; `fade_end_length` noktasında tam `fade_transparency` değerine ulaşır |
+| `debug_draw` | `false` | İstenen/mevcut kol uzunluklarını, yoklama küresini ve görüş ışınlarını çizer (en iyi başka bir kameradan görülür) |
 
-`CameraArm.snap()` çarpışmayı yeniden hesaplayıp dönüş gecikmesi olmadan kamerayı yerleştirir.
-`get_current_length()` engellerden sonraki gerçek uzunluğu verir; `is_pulled_in_by_occlusion()` hedefin
-örtülmesinin kolu o anda içeri çekip çekmediğini bildirir.
+`CameraArm` üzerindeki yöntemler ve sorgular: `snap()`, çarpışmayı yeniden hesaplayıp kamerayı dönüş gecikmeleri olmadan
+yeniden konumlandırır; `get_current_length()`, engellerden sonraki gerçek kol uzunluğunu döndürür;
+`is_pulled_in_by_occlusion()`, hedef kapanmasının şu anda kolu içeri çekip çekmediğini bildirir; `get_fade()`, geçerli
+yakın mesafe soluklaşma saydamlığını (`0` ile `fade_transparency` arasında) döndürür.
 
-Yukarıdaki davranışlar [`tests/camera_checks.gd`](../../../tests/camera_checks.gd) ve
-[`tests/camera_arm_checks.gd`](../../../tests/camera_arm_checks.gd) ile denetlenir: takip zamanlaması,
-kameraya doğru koşu ve keskin dönüş korumaları, elle döndürme sonrası bekleme, eğim/yakınlaştırma hizalaması,
-basamaklarda dikey yumuşatma, engellerden kaçınma, isteğe bağlı yaklaşma, yok sayılan gruplar ve saydamlaşma.
+Otomatik test kapsamı `tests/camera_checks.gd` ve `tests/camera_arm_checks.gd` içindedir; takip zamanlamasını, kameraya
+doğru ve keskin dönüş korumalarını, dönüş sonrası beklemeyi, `rotating_changed` sinyalini, pitch/yakınlaştırma
+hizalamasını, dikey merdiven yumuşatmasını, engel kaçınmasını, öne çekmeyi, yoksayılan grupları, `get_fade()` sorgusunu
+ve çalışma zamanında `fade_target` değiştirmeyi sınar.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

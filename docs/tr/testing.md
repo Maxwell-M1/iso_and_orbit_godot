@@ -1,132 +1,207 @@
-<!-- translation of docs/en/testing.md @ cce377f8600d -->
+<!-- translation of docs/en/testing.md @ 92ac327b25a7 -->
 # Testler
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/testing.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Testler ana sahneyi gerçek girdi olayları ve gerçek fizikle headless (pencere açmadan) çalıştırır ve ölçümleri
-beklentilerle karşılaştırır.
+Test paketi demoyu gerçek girdi olayları ve gerçek fizikle penceresiz olarak çalıştırır, ölçülen sonuçları beklenen
+toleranslarla karşılaştırır.
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Burada `godot`, Godot 4.7.2 çalıştırılabilir dosyanızdır. Windows'ta `_console.exe` sürümünü kullanın: normal sürüm
-terminalden ayrılır, bu yüzden çıktı görmezsiniz ve çıkış kodu alamazsınız. Yeni bir klonda önce projeyi bir kez içe
-aktarın: editörde ya da `godot --headless --path . --import` ile.
+`godot` yerine kendi Godot 4.7.2 çalıştırılabilir dosyanızı yazın. Windows'ta `_console.exe` sürümünü kullanın: normal
+sürüm uçbirimden ayrılır, bu yüzden hiçbir çıktı görmezsiniz ve çıkış kodu alamazsınız. Yeni bir klonda önce projeyi
+bir kez içe aktarın — ya editörde ya da `godot --headless --path . --import` komutuyla.
 
-PATH'e eklemek yerine çalıştırılabilir dosyanın tam yolunu kullanabilirsiniz. PowerShell'de tırnaklı yolun başına
-`&` koyun:
+Çalıştırılabilir dosyayı `PATH` içine eklemeden tam yoluyla çağırabilirsiniz (PowerShell'de tırnaklı yolun başına `&`
+koyun):
 
 ```powershell
 & 'C:\path\to\Godot_console.exe' --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Örnek yolu kurulu Godot 4.7.2 konsol dosyanızla değiştirin; komutu proje kökünde çalıştırın.
-
-Yalnızca bazı test paketleri, örneğin kamera üzerinde çalışırken: adlarının parçalarını `--` sonrasına yazın.
+Yalnızca belirli paketleri çalıştırmak için (örneğin kamera veya girdi kodunu düzenlerken) `--` sonrasına ad alt
+dizelerini geçirin:
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- camera input
 ```
 
-Herhangi bir denetim başarısız olursa çıkış kodu 1 olur. Sonunda çalıştırıcı, her test paketinde kaç denetimin
-geçtiğini ve kaçının başarısız olduğunu yazdırır.
+Herhangi bir denetim başarısız olursa veya beklenmedik bir motor/betik hatası ya da uyarısı oluşursa çalıştırıcı `1`
+çıkış koduyla sonlanır ve sonunda paket başına geçen/kalan sayılarını yazdırır.
 
-## Test paketleri
+## Eklenti paketleri
 
-Paketler `tests/run_checks.gd` içindeki sırada, tek ana sahneyi paylaşarak çalışır. Değişikliğinizle ilgili
-olanları seçin; sistemler arası değişimi bütünleştirmeden önce tam çalıştırmayı yapın.
+Tam bir çalıştırma eklenti paketi denetimleriyle başlar; yalnızca bunları çalıştırmak için
+`godot --headless --path . --script res://tests/run_checks.gd -- package` kullanın. Bağımlılık grafiği her
+`module.json` dosyasını (kimlik, tür, sürüm, bağımlılıklar: döngü yok, kullanılmayan girdi yok, bir bağdaştırıcı tam
+olarak adındaki iki bağımsız eklentiye bağımlıdır) eklenti dosyalarındaki tür başvuruları ve düz `res://` ile `uid://`
+yollarıyla karşılaştırır. Ardından her eklenti yalnızca bildirdiği bağımlılıklarla yeni bir projeye kopyalanıp içe
+aktarılır ve içindeki her `.gd`, `.tscn` ve `.tres` dosyası yüklenebilmelidir (soyut olmayan betikler ve sahneler
+örneklenebilir olmalıdır); her bağdaştırıcının iki eklentisi o bağdaştırıcı olmadan birlikte de yüklenir. Negatif
+kontroller, denetimlerin bildirilmemiş başvuruları ve eksik kaynakları yakaladığını doğrular. Yalıtılmış projeler ve
+günlükleri `.godot/package-checks/` altına yazılır.
 
-| Test paketi | Başlıca denemeler |
+Eklenti paketi ve seviye yükleme denetimleri, denetimleri çalıştıran çalıştırılabilir dosyayla alt Godot süreçleri
+başlatır. Bunları başka bir başlatıcı üzerinden çalıştırmak için test sürecinde `ISO_ORBIT_TEST_GODOT_COMMAND`
+değişkenini, çalıştırılabilir dosyayı ve ardından önek argümanlarını içeren bir JSON dizisine ayarlayın; çalıştırıcı
+Godot argümanlarını sona ekler. Başlatıcı Godot'nun çıkış kodunu iletmeli, çıktısını ve günlük dosyasını korumalıdır.
+
+Oluşturulan sahneler ve yapılandırma deneme dosyaları, her test süreci için `.godot/check-fixtures/` altındaki kendi
+dizinine gider.
+
+## Paketler
+
+Paketler `tests/run_checks.gd` içinde bildirilen sırayla tek bir ana sahneyi paylaşarak çalışır. Geliştirme sırasında
+hedefli filtreler, sistemler arası değişiklikleri birleştirmeden önce ise tam paketi çalıştırın.
+
+| Paket | Ana kapsam |
 |---|---|
-| `movement_checks.gd` | Hızlanma, frenleme, yeni hedef, dönüş, erişilir ve erişilmez hedefler, engellerin çevresindeki rotalar, rampalar ve kenarlar |
-| `world_checks.gd` | Demo arazisinde navigasyon, keşif alanları, yerlerdeki karakterlerle çarpışmalar ve sergilenen kahraman modelleri |
-| `hero_look_checks.gd` | On kahraman modelinin değiştirilmesi, ekipman yerleşimi, siluetler ve el hareketi |
-| `character_actions_checks.gd` | Depar ve yorgunluk, basılı/aç-kapa girdi, tuş ataması ve değiştiricinin bırakılması, zıplama tamponu/kenar sonrası süre, düşüş geçersiz kılmaları, sinyaller ve sesler |
-| `character_state_checks.gd` | Kurulum uyarıları, durum ve animasyon verisi, basamak/eğimler, ışınlama, süzülme, enterpolasyon, duran oyun zamanı ve izleme paneli |
-| `input_checks.gd` | Tıklama ve basılı tutma, iki tuşun sırası ve iki tutma modu, klavye modları, imleç yakalama, iptal ve eksik eylemler |
-| `camera_checks.gd` | Farklı kare/tik hızlarında kamera dönüşü, yakınlaştırma ve takip; keskin dönüş, kameraya doğru koşu, elle dönüş sonrası bekleme, takibi kesmeyen tıklamalar, eğim/yakınlaştırma/yükseklik hizalama ve ışınlama |
-| `camera_arm_checks.gd` | Engelden kaçınma, çarpışma katmanları, yok sayılan gruplar, isteğe bağlı örtülme yaklaşması ve yakında saydamlaşma |
-| `settings_window_checks.gd` | Duraklama ve odak, her ayar sekmesi, özellik eşleme, bağımlı kontroller, arayüz ölçeği, sıfırlama ve kapatma |
-| `localization_checks.gd` | Çeviri kapsamı, korunan eylem simgeleri, dil değişimi, yeniden atanmış 12 eylemin adı, açık araç ipucu/pencere/yükleme ipuçları ve çeviri kalıtımı |
-| `level_checks.gd` | Doğuş noktaları, yolculuk teklifleri, yükleme ilerlemesi ve duraklama, sahne değişimi, korunan kahraman durumu ve hatadan kurtarma |
-| `patrol_checks.gd` | Şövalyenin rotası için çizilen çizgi boyunca, rotanın her noktasından geçen ve yumuşakça dönen turu, kendi yerindeki bekleme ve sonraki tur; kahraman için duruş ve 2,5 sn sonraki replik; devriyeyi yalnızca önündeki, bir metre ileride ve biraz yanlardaki bir karakterin durdurması; adanın korucusu ve duruşları; döndürülmüş ve kapalı eğrilerden ve bir betikten gelen rotalar; uzun ve kısa bir Bake Interval ile rota noktalarının çizilen çizgi üzerinde olması, kontrol noktalarındaki duruşlar; eksik bağlantılar |
-| `editor_authoring_checks.gd` | Hareket düğümlerince paylaşılan ve oyun sırasında değiştirilen bir hareket ayarları kaynağı; ayarlar dosyasının yolu, sahnenin değerleri yerine geçen kaydedilmiş ayarlar ve `use_saved_settings` kapalıyken korunan sahne değerleri; başlangıç seviyesi; kurulum uyarıları; bütün olarak dekor nesneleri (taşıma, `dimensions` ve onun 0 değeri, ölçeklenmiş bir kök, Surface Material, eklenen parçalar, bir model, hareketli bir parça); kamera istisnasının anahtarı ve açısı |
+| `movement_checks.gd` | İvmelenme, frenleme, hedef yenileme, dönüş, ulaşılabilir/ulaşılamaz hedefler, engel rotaları, rampalar, kenarlar ve `NavigationMover.get_distance_left()` (`move_to()` çağrısından hemen sonra eski yolun kalanı değil, yeni hedefe olan düz mesafe) |
+| `world_checks.gd` | Demo arazi navigasyonu, `PointOfInterest` alanları (`own_world_only` ile çoklu dünya yalıtımı dahil), yer işareti NPC çarpışmaları ve kahraman görünümü dizilimi |
+| `hero_look_checks.gd` | On kahraman görünümünün tamamını değiştirme, ekipman yerleşimi, `OccludedSilhouette` ve `HandSway` |
+| `character_actions_checks.gd` | Hızlı koşu (sprint) ve yorgunluk, `HOLD`/`TOGGLE` girdisi, yeniden atama ve değiştirici tuş bırakılması, zıplama arabelleği, kenardan ayrıldıktan sonraki zıplama payı (coyote time), düşüş geçersiz kılmaları, karakter sinyalleri ve `CharacterSounds` |
+| `character_state_checks.gd` | Kurulum uyarıları, durum/animasyon sorguları, `GroundSurface` ve `get_ground_normal()`/`get_ground_angle()`, `LedgeGuard.constraining_changed`/`is_constraining()`, basamaklar/eğimler, ışınlanma, `CharacterHover`, enterpolasyon, `Engine.time_scale = 0` ve `CharacterMonitor` (çalışma zamanı `character` değişimi dahil) |
+| `replay_checks.gd` | Belirlenimci dış `MANUAL` simülasyonu, komut kaydı/yeniden oynatma, 0,1 mm içinde anlık görüntü yakalama/geri yükleme, eşleşik zemin teması uzlaştırması, geri yüklenen durum ve yeniden oynatılan adımlar sonrasında `LedgeGuard` (geri yüklemede sinyal yok, ardından yalnızca en son bildirilene göre bir değişiklik), `CharacterHover` fizik adımı bileşenleri, ikili serileştirme (`FULL`/`OWNER`/`VISIBLE`, bozuk arabellek reddi), `REPLICA` anlık görüntü yürütümü (zemin eğimi sorguları dahil) ve karakterinin altındaki bir `CharacterMonitor` düğümünün bir kez bağlanması |
+| `drive_checks.gd` | Özel `CharacterDrive` uygulaması, hızlı koşu/karışım ölçeklemesi, ışınlanma sıfırlaması, sızıntısız hareket kaynağı durum temizliği, `NavigationMoverDrive` uyarıları ve eski `GroundCharacter.mover` geçiş tanılaması |
+| `input_checks.gd` | Sol tuşla tıklama ve basılı tutma, Sol tuş/Sağ tuş basış sırası, `STEER` ve `FOLLOW_POINT` modları, `hold_ended`/`is_holding()` (iki adım arasında bir bırakma ve yeni bir basış geldiğinde de), her basılı tutma türü için `get_hold_steer()`/`hold_steer_changed`, Sağ tuş + WASD tuş modları, imleç yakalama/gizleme, `cancel()`, eğime hizalı `ClickMarker` ve eksik **Input Map** (Girdi Haritası) eylemleri |
+| `camera_checks.gd` | Sağ tuşla yörünge dönüşü (`rotating_changed`), fare tekerleği yakınlaştırması, farklı kare/fizik adımı hızlarında takip, keskin dönüş ve kameraya doğru koşu korumaları, dönüş sonrası bekleme, takibi kesmeyen Sol tuşla tıklamalar, dikey kamera açısı (pitch)/yakınlaştırma/yükseklik hizalaması ve `snap()` |
+| `camera_arm_checks.gd` | Duvar/engel boşluğu, çarpışma maskeleri, `ignored_groups`, isteğe bağlı görüş engeli yaklaşması, `get_fade()` ve çalışma zamanı `fade_target` saydamlık temizliği (saydamken `fade_target` değiştirmek yeni hedefi hemen saydam, eskisini opak yapar) |
+| `settings_window_checks.gd` | Duraklatma/odak yaşam döngüsü, her ayar sekmesi, `SettingsApplier` özellik eşlemesi, bağımlı kontrol kilitleme, arayüz ölçeği, **Tümünü sıfırla** ve kapatma/kaydetme |
+| `image_settings_checks.gd` | Klasik (1.3.0) ve Güncel ön ayarları, özel ortam kopyalama, duraklatılmışken elle değişiklikler, kilitli kontroller, sekme/kaydırma belleği, sıfırlama, kalıcılık, bozuk değerler ve seviye yolculuğu |
+| `graphics_settings_checks.gd` | Proje/görünüm alanı taban varsayılanları, tüm görünüm alanı/RenderingServer/güneş kontrolleri, FSR/TAA/süper örnekleme kilitleri, gölge kademesi harmanlama ve solma başlangıcı, sıfırlama ve seviye yolculuğu |
+| `localization_checks.gd` | Tüm `.po` dosyalarında çeviri kapsamı, korunan `{action}` belirteçleri, canlı dil değiştirme, 12 eylemin tamamı için yeniden atanmış eylem biçimlendirmesi, açık ipuçları/pencereler/yükleme ipuçları ve ağ arayüz katalogları |
+| `updates_checks.gd` | GitHub ve Godot Asset Store taklitleri arasında semver karşılaştırması, hata yönetimi, **Güncellemeler** sekme rozeti ve isteğe bağlı başlangıç denetimi (çevrimdışı, ağ çağrısı yapılmaz) |
+| `level_checks.gd` | `SpawnPoint` araması ve çoklu gövde `find_free_place()` yer ayırmaları, eylem istemleri, `LoadingScreen` ilerleme ve duraklatma sahipliği, iş parçacıklı geçişler, korunan kahraman durumu, hata kurtarma, bekletilen ve iptal edilen geçişler, `LevelSet` çoklu dünya yalıtımı ve `let_input_through()` |
+| `level_load_leak_checks.gd` | Her demo seviyesini `LevelSet` ve `LevelHost` üzerinden yükleyen yalıtılmış Godot alt süreçleri (`tests/level_load_probe.gd`) başlatır; herhangi bir çıkış hatası, uyarısı veya sızdırılmış gölgelendirici içermesi durumunda başarısız olur ([Bilinen sorunlar](known-issues.md#proje-dosyaları)) |
+| `things_checks.gd` | Kol ve mangal (E, değiştiriciler, Sol tuşla tıklama, erişim, `user_group`, doğrudan ağ kopyası durumu), katı gövdeleri (örnek başına taşınabilir ve yeniden boyutlandırılabilir, elle hareketi engeller), kola sekiz yönden yaklaşıp salınmadan tabanının dışında durma, kapsüle yer bırakan navigasyon yolları, mangalın çevresinde ve kolun çevresinde doğudan batıya ve diğer köşegen boyunca yazılmış rotalar, öncelikli kol + portal eylem istemleri ve Issız Ada'nın döngüsel yelkenlisi |
+| `patrol_checks.gd` | Şövalye ve Korucu devriyeleri, eğri **Bake Interval** örneklemesi, ara nokta/tur beklemeleri, ileri engelleyici algılama (`state_changed`, `get_blocker()`, `blocked_long_enough`), `PatrolActor` engelleyene bakma dönüşü, betikle sağlanan rotalar ve eksik bağlantı uyarıları |
+| `editor_authoring_checks.gd` | Paylaşılan/değiştirilen `LocomotionSettings`, `SettingsApplier.use_saved_settings`, `initial_level`, kurulum uyarıları, `StaticProp` tam dekor nesnesi boyutlandırma/materyaller/animasyonlu çapalar ve kamera takip açısı anahtarı |
+| `resource_checks.gd` | `shared/` klasörünün [shared/README.tr.md](../../shared/README.tr.md) kurallarına uygunluğu: testler dışında hiçbir şeyin kullanmadığı varlık yok, bir geçersiz kılmanın gölgelediği örgü materyali yok, `.glb` modellerine gömülü görüntü yok, başvurular yalnızca `levels/` → `props/` → `materials/` → `textures/` ve `shaders/` yönünde, [Bilinen sorunlar](known-issues.md#proje-dosyaları) içinde adı geçenler dışında `shared/` içinden `gdscript/` başvurusu yok, boyut sınırları içinde, VRAM sıkıştırmalı, mip haritalı ve normal haritaları doğru içe aktarılan ikinin kuvveti boyutlarında `.webp` dokular ve `shared/world/materials/` içinde en fazla 30 `.tres` dosyası; projenin tamamında sahnelerde ve kaynaklarda yalnızca bilinen meta veri anahtarları |
 
-Belgelenen girdi/kamera yapılandırmaları için `movement`, `character_actions`, `input`, `camera` ve
-`settings_window` ile başlayın. `camera` filtresi iki kamera paketini de seçer. Kahramanı başka projeye taşırken
-[aktarma denetim listesini](integration.md#demonun-kahramanını-projenize-aktarma) de izleyin: bu deponun testlerini
-geçmek, gereken her dosya ve proje ayarının kopyalandığını kanıtlamaz.
+Bu paketlerdeki gerileme denetimleri ayrıca `StaticProp` `dimensions` özelliğinden bağımsız prefabrik etkileşim
+alanlarını, sunucudan çıkıldığında anında kesilen navigasyon geri çağrılarını, geçiş ortası iptalleri ve tutulan
+sunucu yeniden kullanımını, yükleme ortasında serbest bırakılan bir seviye sunucusunun veya seviye kümesinin yüklemeyi
+yükleyiciden geri almasını, portal sunucu aktarımlarını, harita değişiklikleri sonrası ayrılmış `NavigationMover`
+yeniden kurulumlarını, döndürülmüş/kaydırılmış doğuş yer ayırmalarını (açıkça verilen gelecekteki bir taban için de),
+yeniden oynatmalar ve serileştirme boyunca eşit öncelikli düşüş geçersiz kılma sıralamasını, eklendikleri karede
+kaldırılan kullanım alanlarını ve ağaç dışı `UiRoot` duraklatma/odak temizliğini de sınar.
 
-## Testlerin davranışı
+Girdi/kamera yapılandırmalarını test ederken `-- movement character_actions input camera settings_window` ile başlayın
+(`camera` hem `camera_checks` hem de `camera_arm_checks` paketleriyle eşleşir). Bu deponun testlerinin geçmesi kendi
+projenizdeki aktarımı doğrulamaz — hedef projenizde de
+[aktarım doğrulama adımlarını](integration.md#demonun-kahramanını-projenize-aktarma) mutlaka çalıştırın.
 
-- Varsayılan ayarlarla çalışırlar ve oyuncunun ayarlarına hiç dokunmazlar: ayarlar çalıştırma süresince
-  varsayılanlara sıfırlanır ve hiç kaydedilmez; bir ayarlar dosyası okuyan tek denetim de kendi dosyasını `.godot/`
-  içine yazar ve sonra siler.
-- Devriye gezen karakterler `patrol_checks.gd` dışındaki her test paketinde yerinde durur; o paket onları kendisi
-  başlatır: yürüyen bir şövalye diğer denetimlerin yoluna çıkardı.
-- Her denetim değiştirdiği şeyi geri yükler. Test paketleri tek bir ana sahne üzerinde art arda çalışır, tek başına
-  çalıştırılan bir paket ise yeni bir sahne alır; denetim iki durumda da geçmelidir. Her denetimden sonra
-  `Engine.time_scale` 1'e döner; zaman yavaşken veya durmuşken çöken denetim sonrakini etkilemez.
-- Her motor veya betik hatası **ve uyarısı** çalıştırmayı başarısız kılar: `OS.add_logger()` ile eklenen `Logger`
-  sayar, çalıştırıcı "engine and script errors" sayısını başarısızlıklara ekler. Çöken denetim yarıda kesilir,
-  diğerleri sürer; sayaç olmasa çökme fark edilmezdi. Yalnız denetimin bilerek oluşturup önceden bildirdiği
-  hata sayılmaz (çalıştırıcının `expect_error()` yöntemi, ardından geldiğini görmek için
-  `take_expected_errors()`); örneğin seviye olamayan sahne denemesinde. Yoğun CPU yükünde Jolt uyarabilir;
-  bkz. [Bilinen sorunlar](known-issues.md#testler).
-- Takılan çalıştırma 1200 s oyun süresinden sonra başarısız olur. Seviye arka planda yüklenirken penceresiz
-  kareler ekrandakinden çok hızlı ilerleyebilir; seviye denemeleri değişimi gerçek zamanla bekler.
-- Çıkmadan önce çalıştırıcı ana sahneyi kaldırır ve 0,1 sn bekler. `--fixed-fps` ile oyun süresi gerçek zamandan
-  hızlı akar, ses ise gerçek zamanlı çalar; bu yüzden sondan hemen önce çalınan ayak sesleri hâlâ duyuluyordur. Hemen
-  çıkmak bazen motorun sızan `AudioStreamPlayback` nesneleri ve ayak sesi kaynakları bildirmesine yol açar.
-- Headless pencere sistem imlecini hareket ettiremez, bu yüzden testler yalnızca koşu yönünü görür; imlecin kendisi
-  oyunda denetlenir. Headless pencere fare modunu da hiçbir zaman değiştirmez (`Input.mouse_mode` her zaman
-  `VISIBLE`), bu yüzden gizli imleç için testler `PointClickMoveInput.is_cursor_hidden()` değerini okur.
-- Sınırlar mümkün olduğunca bileşenlerin ayarlarından hesaplanır; bu yüzden `LocomotionSettings` ayarlamak testleri
-  tek başına bozmaz.
+## Fizik hızları ve isteğe bağlı paketler
 
-## Editördeki denetimler
+`movement`, `character_actions`, `character_state`, `replay` ve `drive` paketleri Jolt Physics ile saniyede 25 fizik
+adımı (physics tick) / 60 kare ve 60 / 240 ayarlarında, ayrıca `GodotPhysics3D` ile 60 / 60 ayarında da geçer. Tüm
+denetimler adım sürelerini `Engine.physics_ticks_per_second` değerinden türetir ve solmaları oyun süresinde bekler.
 
-`tests/run_checks.gd` oyunu çalıştırır; bileşenlerin editör tarafı ise yalnızca editörde çalışır ve kendi denetimleri
-vardır: `tests/editor_tool_checks.tscn` sahnesini editörde açın ve Inspector'da **Run Checks** düğmesine basın. Bu
-denetimler oyunun gösteremediklerini kapsar: bir sahne düzenlenirken uyarının güncellendiğini (bağımlı bir düğüm, bir
-kaynak, bir devriyenin gövdesine eklenen veya gövdesinden alınan bir hareket düğümü), kameranın, dekor nesnelerinin,
-devriye gezen karakterlerin ve bir portal tabelasının önizlemelerini editörde gösterirken kaydedilen sahnenin
-ayarlananı koruduğunu, kalıtılmış bir dekor nesnesinin temel sahnesini izlemeyi sürdürdüğünü, girdi haritasının
-yalnızca editörün kendi eylemlerini tuttuğu editörde projenin girdi eylemlerinin sayıldığını, oyunun anahtarlarının
-(süzülme, bir devriye) editörde hiçbir şeyi değiştirmediğini, kopyalanmış bir devriye karakterinin tek bir model
-gösterdiğini ve betiği `@tool` olmadan `CameraArm` sınıfını genişleten bir kamera kolunun yine başlangıç görüntüsünü
-gösterdiğini. Inspector'daki **Status** ve **Results** sonucu gösterir ve sahneyle birlikte kaydedilmez; sonuç
-`.godot/editor_tool_checks/results.json` dosyasında da bulunur, çıktıya da durum satırı yazılır. Denetimler
-sahnelerini yalnızca her çalıştırmada temizlenen `.godot/editor_tool_checks/` klasörüne yazar.
+Alternatif bir fizik yapılandırmasını test etmek için önce Godot editörünü kapatın ve proje kökünde geçici bir
+`override.cfg` dosyası oluşturun:
+
+```ini
+[physics]
+common/physics_ticks_per_second=25
+```
+
+`--fixed-fps 60 -- movement character_actions character_state replay drive` ile çalıştırın (60 / 240 için `60` ve
+`--fixed-fps 240`; `GodotPhysics3D` için `[physics]` altına `3d/physics_engine="GodotPhysics3D"` ekleyip
+`--fixed-fps 60` kullanın). Editör başlangıç ayarlarını değiştirmemesi için editörü yeniden açmadan önce `override.cfg`
+dosyasını silin.
+
+`replay`, `net_character`, `net_prediction`, `net_choice` ve `net_command` paketleri de hem Jolt hem `GodotPhysics3D`
+üzerinde 60 / 60, 25 / 60, 60 / 240 ve 60 / 20 (`--fixed-fps 20`, kare başına 3 fizik adımı) hızlarında geçer.
+
+İsteğe bağlı paket testleri `tests/run_checks.gd` içindeki `OPTIONAL_SUITES` altında kayıtlıdır ve dosyaları mevcut
+olduğunda otomatik çalışır (isteğe bağlı bir eklentiyi dışarıda bırakmak yalnızca onun paketlerini atlar):
+
+| Paket | Ana kapsam |
+|---|---|
+| `net_transport_checks.gd` | `LoopbackNetwork` gecikme, paket kaybı, seğirme, yineleme, patlama, kesinti (tohumlu/tekrarlanabilir), 3 yönlü el sıkışma, yarı açık temizlik, dolu havuz reddi, bağlantı kesme kodları, sessiz sıfırlamalar ve boyut sınırları |
+| `net_session_checks.gd` | Paket doğrulaması, benzersiz adlar, katılım/dolu/sürüm uyumsuzluğu/ayrılma/durdurma, 20 kötü ağ tohumunda tek yönlü bağlantı ve yeniden bağlanma yarışları, `NetReturnFile` ile çökme sonrası dönüş, oyuncu tablosu doğruluğu ve oyun kurucu/tek oyunculu duraklatma eşgüdümü |
+| `net_enet_checks.gd` | `127.0.0.1` üzerinde gerçek `ENetTransport`: katılımlar, redler, ağ kopyaları (network replicas), 40 hareketli nesne, taşıyıcı/yolcu sürüşü, sahip ve gözlemci eşlemesi, adım başına girdi akışları, sıralı komutlar ve DTLS şifrelemesi (doğrulama, doğrulanmış/güvensiz istemciler, 1200 bayt azami yük, uyumsuzluk reddi, çökme dönüşü) |
+| `net_world_checks.gd` | Sunucu `NetWorld`: katalog doğrulaması ve şema özeti, ağaç öncesi dönüşüm/parametreler, toplu doğurmalar, iç içe kaldırmalar, sahipler/dönemler, yeniden girişli bildirimler, elle serbest bırakmalar, uzay yaşam döngüsü, görünürlük ve `NetOperation` tamamlanma/iptali |
+| `net_world_random_checks.gd` | Katılımları/kayıpları, rastgele değişiklikleri, elle düğüm silmelerini ve sunucu yeniden başlatmalarını sınayan, ağaç/kayıt defteri eşitliğini ve katı doğurma/kaldırma bildirim sırasını doğrulayan 50 tohumlu 240 adımlı bulanık test senaryosu |
+| `net_stream_checks.gd` | Tüm özellik türleri, nicemleme, açı/periyot sarma, bozulma reddi, RTT/görüntü adımı, güvenilir farklar, kısa ömürlü nesneler, ağ kopyaları, ara değerleme/ışınlanma oturtması, sahne dosyası fark eşzamanlaması, sahip devirleri, ilgi bütçeleri, taşıyıcılar, özel kodekler ve kahraman sahiplenme |
+| `net_stream_random_checks.gd` | Gecikme, seğirme, kayıp, yineleme, kesintiler, istemci çökmeleri/yeniden bağlanmaları, sıkı bant genişliği bütçeleri ve hızlı istemci saatleri altında ağ kopyası eşitliğini, komut teslimini ve istemci öngörüsünü doğrulayan 50 tohumlu 600 adımlı 4 istemcili bulanık test senaryosu |
+| `net_command_checks.gd` | Paylaşılan komut tablosu doğrulaması, kayıplı bağlantılarda sıralı yürütme, eski dönem/sahiplik/taşma redleri, ağ yakalaması ve hızlı saat girdi kısma |
+| `net_character_checks.gd` | Yalıtılmış sunucu/istemci dünyalarında `adapter_ground_character_to_network`: NPC devriye eşlemesi (adımlar, zıplamalar, inişler, durumlar), oyuncu hareketi + dayanıklılık eşlemesi, girdi duraklamaları/zaman aşımları, bozuk girdi kareleri, patlama sınırları ve kahraman sahiplenme/park etme |
+| `net_prediction_checks.gd` | Süreç içi geri döngü ağı (in-process loopback) ve gerçek ENet üzerinde istemci tarafı kahraman öngörüsü: seğirme/kayıp altında sıfır düzeltmeli koşular, görsel yumuşatmalı yalnızca sunucu engel düzeltmesi, düzeltme ortası yönlendirme/zıplama/süzülme yükselişi yeniden oynatmaları, hareketli asansörler, paket kesintileri, sessiz ışınlanmalar ve duran kahraman devri |
+| `net_choice_checks.gd` | Eşlenen oyuncu tercihleri (`jump_height`, görünüm, süzülme gibi): sunucu doğrulaması, geri alma yeniden oynatmalı kural redleri, düzeltme ortası anahtarlar, yalnızca sahip alanları, sahiplenilen kahraman varsayılanları ve paylaşılan kaynak yalıtımı |
+| `net_levels_checks.gd` | `adapter_levels_to_network`: `LevelSet` uzayları, paylaşılan yüklemeler, boş yer bulmalı çok oyunculu portal yolculuğu, duraklatmadan bekletilen istemci `LevelHost` geçişleri, zaman aşımı/uyumsuzluk kopmaları ve `NetConnectionOverlay` girdi geçişi |
+| `net_travel_checks.gd` | `DemoTravelPolicy` tekil ve grup portal yolculuğu, geçersiz portal redleri, `uid://` yolları, boş seviye temizliği, ENet gidiş-dönüş yolculuğu ve `DemoLostBadges` bağlantı kesildi rozetleri |
+| `net_travel_random_checks.gd` | Ağaç/kayıt defteri eşitliğini, yolculuklar boyunca yalnızca sahip öğelerinin korunmasını ve oturmuş seviye/ağ kopyası yakınsamasını doğrulayan 30 tohumlu kötü ağ yolculuk bulanık test senaryosu |
+| `net_overlay_checks.gd` | `NetConnectionOverlay` durumları (bağlanıyor, bağlı, RTT yedekli kopma geri sayımı, bitiş nedenleri), duraklatılmışken **Ayrıl** düğmesi tıklamaları (Space (Boşluk)/Enter yok sayılır) ve **Tamam** yeniden başlatması |
+| `net_demo_objects_checks.gd` | `DemoNetGame` ve `DemoUsePolicy`: sürüm denetimi, sunucu doğrulamalı kol/mangal eşzamanlaması, devriye ağ kopyası engelleyene bakma (`look_offset`) eşzamanlaması, döngüsel yelkenli ağ kopyası ve kahraman görünümü/seçimi eşlemesi |
+| `net_demo_checks.gd` | ENet ve bellek aktarımı üzerinden uçtan uca `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` ve `DemoBoot`: iki oyunculu katılım/ışık sütunları, Tab izleme (`CameraArm.fade_target`, `CharacterMonitor.character` ve `DemoLostBadges` saydamlaşmasını eşzamanlar), kol/portal yolculuğu, kopma/yeniden bağlanma katmanı, isteğe bağlı DTLS ilk çalıştırma istemi/hata kurtarma/şifreli katılım, tek oyunculu oyun kurucu duraklatması ve ağsız başlatma yedeği |
+
+## Testler nasıl davranır
+
+- Testler varsayılanlarla çalışır ve hiçbir zaman `user://settings.cfg` dosyasının üzerine yazmaz. Ayar testleri kendi
+  dosyalarını `.godot/` içine yazar; hareket kaynağı geçiş denetiminin `drive-old-hero.tscn` dosyası gibi oluşturulan
+  deneme dosyaları ise `.godot/check-fixtures/` altında geçerli sürecin dizinine gider.
+- Devriye gezen NPC'ler ilgisiz rotalara karışmasın diye `patrol_checks.gd` dışındaki tüm paketlerde duraklatılmış
+  kalır.
+- Her denetim kendi değişikliklerini temizler ve `Engine.time_scale = 1.0` değerini sıfırlar; hem tam çalıştırmalarda
+  hem de tek başına geçer.
+- Bir `OS.add_logger()` kancası, `expect_error()` / `take_expected_errors()` ile açıkça çevrelenmediği sürece tüm
+  beklenmedik motor/betik hatalarını ve uyarılarını test başarısızlığı sayar.
+- `--fixed-fps` altında `_physics_process()`, Jolt iş kuyruğu uyarılarını önlemek için fizik adımı başına bir işçi
+  havuzu görevini boşaltır (bkz. [Bilinen sorunlar: Testler](known-issues.md#testler)).
+- 600 sn'lik gerçek saat gözcüsü, hızlandırılmış `--fixed-fps` oyun süresinden yanlış pozitif üretmeden takılan
+  paketleri başarısız kılar.
+- Çıkmadan önce çalıştırıcı ana sahneyi serbest bırakır ve ses sunucusu gerçek zamanlı yürütümleri sızdırılmış
+  `AudioStreamPlayback` nesneleri bildirmeden bıraksın diye 0,1 sn bekler.
+- Penceresiz pencereler işletim sistemi imlecini taşıyamadığı veya `Input.mouse_mode` değiştiremediği için imleç gizleme
+  denetimleri `PointClickMoveInput.is_cursor_hidden()` sorgular.
+- Sınırlar mümkün olduğunca bileşenlerin ayarlarından hesaplanır; böylece `LocomotionSettings` ayarlamak tek başına
+  testleri bozmaz.
+
+## Editörde denetimler
+
+Editör `@tool` davranışı penceresiz çalışamaz; bunun yerine Godot içinde test edin:
+
+1. Editörde `tests/editor_tool_checks.tscn` sahnesini açın.
+2. **Scene** (Sahne) panelinde sahne kökünü seçin ve **Inspector** (Denetleyici) panelinde **Run Checks** düğmesine
+   tıklayın.
+3. **Inspector** (Denetleyici) panelindeki **Status** ve **Results** alanlarını (ikisi de sahneye kaydedilmez),
+   **Output** (Çıktı) panelindeki özet satırını veya `.godot/editor_tool_checks/results.json` dosyasını inceleyin.
+
+Bu denetimler canlı yapılandırma uyarısı güncellemelerini, `OrbitCameraRig`, `StaticProp`, `PatrolActor` ve
+`LevelPortal` için tahribatsız önizlemeleri, miras alınmış dekor nesnesi güncellemelerini, editör içinde proje **Input
+Map** (Girdi Haritası) doğrulamasını ve `@tool` olmayan `CameraArm` alt sınıf önizlemelerini doğrular. Tüm geçici
+sahneler `.godot/editor_tool_checks/` içinde yaşar (her çalıştırmada temizlenir).
 
 ## Denetim yazma
 
-Yeni bir denetim, uygun test paketinde bir `_check_…` fonksiyonu ve o paketin `_checks()` fonksiyonuna eklenen bir
-satırdır. Yeni bir test paketi, `check_suite.gd` sınıfını genişleten bir `tests/<topic>_checks.gd` dosyası ve
-`SUITES` içine eklenen bir satırdır. `check_suite.gd` ortak yardımcıları içerir:
+Mevcut bir pakete `_check_…` yöntemi ekleyip `_checks()` içine kaydedin veya `check_suite.gd` sınıfını genişleten yeni
+bir `tests/<topic>_checks.gd` dosyası ekleyip `tests/run_checks.gd` içindeki `SUITES` (isteğe bağlı eklentiler için
+`OPTIONAL_SUITES`) listesine kaydedin. `check_suite.gd` içindeki paylaşılan yardımcılar:
 
-| Yardımcı | Yaptığı |
+| Yardımcı | Amaç |
 |---|---|
-| `_teleport(position)` | Oyuncuyu durmuş hâlde bir noktaya koyar ve birkaç tik bekler |
-| `_run_until_arrived(target, max_time)` | Bir koşu komutu verir ve varışa kadar süreyi, hızları, yürünen mesafeyi ve takılı kalınan tikleri kaydeder |
-| `_check_route(title, from, to, max_time)` | Bir rota: zamanında ve takılmadan varıldı, ulaşılabilir bir nokta için tam o noktaya ve doğru katta |
-| `_ticks(count)`, `_frames(count)`, `_wait_until(condition, max_ticks)` | Bekleme |
-| `_send_key()`, `_send_button()`, `_send_motion()` | Gerçek girdi olayları |
-| `_expect(condition, what)` | Geçen veya başarısız olan bir denetimi sayar ve yazdırır |
-| `_error_count()` | Beklenenler dışındaki motor ve betik hatalarının sayısı; denetim işlem öncesi ve sonrası sayıları karşılaştırır |
-| `_tree.call(&"expect_error", "part of the message")`, `_tree.call(&"take_expected_errors")` | `check_suite.gd` değil çalıştırıcı yöntemleri: ilki bilerek oluşturulan hatayı önceden bildirir, ikincisi gelmeyen bildirilen hataları döndürüp beklentiyi bitirir |
-| `_find_non_finite(found)` | Ana sahnede dönüşümü sonlu olmayan (INF veya NaN) 3D düğümleri toplar |
-| `_same_values(a, b)` | İki dizinin aynı değerleri tutup tutmadığı; `==` aksine iki NaN'ı eşit saymaz |
-| `_median()`, `_min()`, `_max()`, `_first_time_at_most()` | Kaydedilen değerler üzerinde istatistikler |
+| `_teleport(position)` | Kahramanı ışınlar, hareketi durdurur ve birkaç fizik adımı boyunca oturtur |
+| `_run_until_arrived(target, max_time)` | `move_to(target)` komutu verir ve süreyi, hızları, mesafeyi ve takılma adımlarını kaydeder |
+| `_check_route(title, from, to, max_time)` | Takılmadan zamanında varışı ve ulaşılabilir hedeflerde tam zemin yüksekliğini doğrular |
+| `_ticks(count)`, `_frames(count)`, `_wait_until(condition, max_ticks)` | Belirlenimci fizik/kare bekleme |
+| `_send_key()`, `_send_button()`, `_send_motion()` | Gerçek Godot girdi olayları enjekte eder |
+| `_expect(condition, what)` | Tek bir geçme/kalma doğrulamasını kaydeder ve yazdırır |
+| `_error_count()` | Mevcut beklenmedik motor/betik hatası ve uyarısı sayısı |
+| `_tree.call(&"expect_error", substring)`, `_tree.call(&"take_expected_errors")` | Beklenen hata günlüklerini beyaz listeye almak ve doğrulamak için çalıştırıcı yöntemleri |
+| `_tree.call(&"get_errors_since", count)` | `count` sonrasında günlüğe yazılan beklenmedik hata iletilerini döndüren çalıştırıcı yöntemi |
+| `_find_non_finite(found)` | Ana sahnedeki 3B düğümleri `INF`/`NAN` dönüşümleri için tarar |
+| `_same_values(a, b)` | İki dizinin sırayla aynı değerleri tutup tutmadığı; diziler arasındaki `==` işlecinden farklı olarak bir `NAN` hiçbir zaman bir `NAN` ile eşleşmez |
+| `_median()`, `_min()`, `_max()`, `_first_time_at_most()` | Örneklenen ölçütler üzerinde özet istatistikler |
 
-`Settings` otomatik yüklemesine erişen sınıfları (ayarlar penceresinin öğeleri) test betiklerinde tür olarak
-belirtmeyin. Test betikleri otomatik yükleme adları var olmadan önce derlenir; bu yüzden böyle bir sınıf derlenemez ve
-o çalıştırma için tüm oyunu bozar. Ayarlar düğümünü `_tree.root.get_node(^"Settings")` ile alın ve ördek tiplemesi
-(duck typing) kullanın.
+Test betikleri içinde `Settings` otomatik yüklemesine bağımlı sınıflara asla durağan tür olarak başvurmayın — testler
+otomatik yükleme küreselleri oluşmadan önce derlenir. Bunun yerine düğümü `_tree.root.get_node(^"Settings")` ile alıp
+türsüz erişim kullanın.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

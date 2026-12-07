@@ -1,0 +1,93 @@
+<!-- translation of shared/README.md @ dff76e046be0 -->
+# Organización de los recursos compartidos (`shared/`)
+
+[English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
+
+> Esta es una traducción del [original en inglés](README.md).
+> Si hay diferencias, la versión en inglés es la correcta.
+
+Estas reglas definen dónde van los recursos de la demo en `shared/` y a qué pueden hacer referencia.
+`tests/resource_checks.gd` comprueba las direcciones de dependencia, los recursos sin usar, los materiales tapados, las
+imágenes en modelos `.glb`, los formatos y tamaños de las texturas y el número de archivos `.tres` en
+`shared/world/materials/`; las demás reglas se cumplen a mano. Cambia la organización cuando el proyecto lo necesite
+(consulta [Evolución de la organización](#evolución-de-la-organización)).
+
+## Principios básicos
+
+1. **Regla de dos (primero local, después compartido).**
+   - Un recurso que usa un solo modelo, zona o nivel vive junto a su propietario.
+   - En cuanto lo necesita un segundo objeto o nivel independiente, muévelo a la biblioteca compartida (`props/`,
+     `materials/`, `textures/`, `shaders/`).
+2. **Dirección de dependencias estricta (de lo específico a lo general).** Las referencias solo van de
+   `levels/<level>/` a `props/`, a `materials/`, a `textures/` y `shaders/`. La comprobación lee cada ruta `res://` de
+   las escenas, recursos, scripts y shaders de `shared/`:
+   - `shared/world/props/` nunca hace referencia a `shared/world/levels/`;
+   - `shared/world/materials/` nunca hace referencia a `levels/` ni a `props/`;
+   - `shared/world/textures/` y `shared/world/shaders/` nunca hacen referencia a `levels/`, `props/` ni `materials/`;
+   - `shared/world/lighting/` nunca hace referencia a `levels/` ni a `props/`;
+   - `shared/characters/`, `shared/audio/` y `shared/ui/` nunca hacen referencia a `shared/world/levels/`;
+   - nada en `shared/` hace referencia a `gdscript/`, salvo los pocos archivos que enumera la comprobación y que
+     describe [Problemas conocidos](../docs/es/known-issues.md#archivos-del-proyecto).
+3. **Una sola fuente de verdad para mallas y materiales.**
+   - Un archivo `.glb` contiene geometría (y un esqueleto o animaciones cuando hacen falta): sin imágenes incrustadas y
+     sin materiales sin usar.
+   - Una superficie de malla tiene un único material activo. En cualquier escena fuera de `tests/`, un nodo que
+     establece `material_override` o `surface_material_override/N` nunca usa una malla que lleve su propio material.
+   - Cada escena, recurso, modelo, shader, textura y sonido de `shared/` lo usa algún archivo fuera de `shared/` y
+     `tests/`, directamente o a través de otros recursos usados. Los recursos que solo se referencian entre sí cuentan
+     como sin usar. Los datos de prueba (fixtures) pertenecen a `tests/`.
+
+## Mapa de carpetas
+
+- `shared/world/`
+  - `levels/<level>/`: escenas de niveles jugables y los recursos que solo usa ese nivel (material del suelo, máscaras
+    de senderos, zonas y lugares emblemáticos propios del nivel, como `levels/world/ancient_circle/`,
+    `levels/world/brazier/`, `levels/world/tower/`, `levels/world/mountain/`).
+  - `props/`: objetos que usan varios niveles, y los scripts de objetos (`static_prop.gd`, `flicker.gd`,
+    `hover_spin.gd`):
+    - los objetos simples de una sola escena sin recursos propios pueden compartir una carpeta de categoría
+      (`props/trees/`, `props/stones/`) o estar directamente en `props/`;
+    - un objeto con su propio `.glb`, texturas o materiales de un solo uso tiene su propia carpeta (`props/<name>/`, por
+      ejemplo `props/teleport_pad/`, `props/signal_fire/`, `props/barrel/`, `props/house/`, `props/well/`,
+      `props/tent/`).
+  - `materials/`: la paleta compartida del mundo, materiales que usan dos o más objetos o niveles independientes.
+  - `textures/`: texturas compartidas de mosaico, detalle, normales y máscaras.
+  - `shaders/`: todos los archivos `.gdshader` y `.gdshaderinc` del mundo, y el autoload `shader_includes.gd` que
+    precarga los includes.
+  - `lighting/`: preajustes de entorno compartidos (`world_environment_*.tres`, `world_shadow_curve.tres`) y
+    `world_lighting.gd`.
+- `shared/characters/`
+  - `models/`: modelos de personaje y variantes del héroe (`mage_options/`).
+  - `equipment/`: armas, bastones y objetos sostenidos.
+  - `materials/`: materiales de personaje compartidos y `character_lighting*.tres`; los materiales de un solo aspecto
+    viven en `materials/looks/`.
+- `shared/audio/`: efectos de sonido agrupados por ámbito (`character/`, `lever/`).
+- `shared/ui/`: el tema de la interfaz y sus recursos.
+
+## Formatos, tamaños y ajustes de importación
+
+- **Texturas:** cada imagen de `shared/` es un archivo `.webp` con su archivo `.import`, importado con compresión VRAM
+  (`compress/mode=2`) y mipmaps (`mipmaps/generate=true`).
+- **Dimensiones:** el ancho y el alto son potencias de dos: como mucho 1024 px bajo `shared/world/props/` y como mucho
+  2048 px en el resto de `shared/`.
+- **Mapas de normales:** en una textura cuyo nombre termina en `_normal`, un mapa RGB usa `compress/normal_map=1`. Un
+  mapa RGBA empaquetado, que lleva datos adicionales para el shader en B y A, como grietas o liquen, nunca usa
+  `compress/normal_map=1`, ya que esa compresión descarta B y A.
+- **UID:** mueve los archivos `.uid` e `.import` junto con sus recursos, y conserva `uid=` en las entradas
+  `ext_resource`.
+
+## Evolución de la organización
+
+La organización debe evitar el desorden, no bloquear el trabajo. Cámbiala cuando ocurra alguna de estas cosas:
+
+- una carpeta plana supera los 25–30 archivos: divídela en subcarpetas por tema (la comprobación permite como mucho 30
+  archivos `.tres` en `shared/world/materials/`);
+- un recurso local consigue un segundo usuario independiente: muévelo a la biblioteca compartida;
+- aparece un nuevo tipo de recurso (por ejemplo `vfx/`, `decals/`, `animations/`): añade una carpeta con las mismas
+  reglas de dependencia.
+
+Al cambiar la organización, actualiza juntos esta página y `tests/resource_checks.gd`, y luego ejecuta la comprobación.
+
+---
+
+*Esta página corresponde a Iso & Orbit 2.0.0.*

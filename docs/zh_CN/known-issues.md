@@ -1,51 +1,52 @@
-<!-- translation of docs/en/known-issues.md @ 66849ce12ecb -->
+<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
 # 已知问题
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/known-issues.md)的翻译。两者不一致时，以英文版为准。
 
-项目的局限，以及项目所规避的引擎怪癖。每一条都说明你会看到什么以及该怎么做。
+已知的项目局限、Godot 引擎怪癖以及实用的应对方案。
 
-## 局限
+## 局限性
 
-- **仅支持鼠标和键盘。** 不支持手柄。
-- **游戏内不能重新绑定按键。** 请在“项目设置 → 输入映射”中修改，或通过代码中的 `InputMap` 修改。界面可以刷新按键名称，但没有重新绑定界面、冲突检测或绑定持久化功能。见[文本中的按键名称](systems/ui.md#文本中的按键名称)。
-- **没有动画。** 模型是静态的基本几何体；只有手持物品会随脚步摆动（`HandSway`）。`GroundCharacter` 会报告 `AnimationTree` 所需的信息：状态、作为混合值的速度、模型坐标轴下的移动和步态周期，见[移动](systems/locomotion.md#角色报告的信息)。
-- **台阶上的胶囊体。** 胶囊体的圆形底部会滚过每一级台阶的边缘：在台阶上，每级台阶会有一个物理帧的水平速度降到约 70%，身体会被放到台阶上、最多比原位置靠前几厘米。对于很长的楼梯，用一个不可见的坡道碰撞体会更平滑，见[移动](systems/locomotion.md#台阶和斜坡)。
-- **悬浮模型只是视觉效果。** `CharacterHover` 抬高模型而非身体：低天花板下模型可能陷入其中，相机焦点与相机臂检测仍在身体的高度。经过缺口时，模型会和身体一起下落。
-- **向上方向固定为 +Y。** 角色和组件仅支持以 `Vector3.UP` 为向上方向。
-- **角色之间没有避让。** `NavigationMover` 沿路径移动，不使用导航避障，因此移动中的角色不会互相绕开。玩家身体和巡逻角色位于第 2 层，与第 1、2 和 4 层碰撞，因此它们会互相阻挡：挡路的一方会让另一方停下，巡逻会等到路通了再继续。站着不动的 NPC 作为障碍物烘焙进了导航网格；巡逻的骑士和游侠则没有，因为他们会移动。
-- **导航网格是预先烘焙的。** 在运行时移动障碍物不会改变路径。编辑关卡后，请重新烘焙网格（[世界与导航](systems/world-and-navigation.md#重新烘焙导航网格)）。
-- **已验证的引擎和渲染器。** 要使用经过验证的配置，请采用 Godot 4.7.2、Jolt Physics 和 Forward+。测试套件尚未确认其他版本与渲染器的兼容性。剪影需要模板缓冲支持。
+- **仅支持鼠标与键盘：** 不支持手柄输入。
+- **没有游戏内改键菜单：** 请在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中编辑绑定，或在代码中通过 `InputMap` 修改。UI 会自动刷新按键名称，但不包含改键界面、冲突检查或绑定保存文件（见[文本中的按键名称](systems/ui.md#文本中的按键名称)）。
+- **无骨骼动画：** 随附的角色模型均为带程序化法杖摆动（`HandSway`）的静态基本几何体。`GroundCharacter` 已暴露 `AnimationTree` 所需的全部信号与查询——状态、移动混合值、局部移动与加速度、步态周期以及地面表面（见[角色报告的状态与事件](systems/locomotion.md#角色报告的状态与事件)）。
+- **胶囊体边缘在台阶上滚动：** 由于胶囊体圆弧底部以陡峭角度接触台阶边缘，每迈一级台阶时水平速度会在约一个物理刻（physics tick）内降至约 70%，且上台阶会将身体推过边缘几厘米。长段楼梯请使用隐形斜坡碰撞体（见[楼梯与斜坡](systems/locomotion.md#楼梯与斜坡)）。
+- **悬浮仅为视觉效果：** `CharacterHover` 只抬高模型而不抬高碰撞胶囊体，因此低矮天花板可能与模型穿插，`OrbitCameraRig.focus_height` 和 `CameraArm.occlusion_points` 仍保持在身体高度，身体跨过缺口时也依然会下落。
+- **向上轴必须为 +Y：** `GroundCharacter` 及其辅助组件要求 `up_direction = Vector3.UP`。
+- **移动角色之间没有动态避让：** `NavigationMover` 未使用 RVO 避让。第 2 物理层上的移动角色会相互碰撞阻挡，`PatrolController` 会暂停直至道路畅通。静止的地标 NPC 位于第 1 层并已烘焙进导航网格。
+- **导航网格为预烘焙：** 运行时移动障碍物不会更新路径；编辑关卡几何体后请在编辑器中重新烘焙（见[重新烘焙导航网格](systems/world-and-navigation.md#重新烘焙导航网格)）。
+- **已验证的引擎与渲染器：** 完整演示已在 Godot 4.7.2、Jolt Physics 与 Forward+ 上验证。核心移动、角色、重放和移动驱动源测试套件同样可在 GodotPhysics3D 上通过（见[物理刻率与可选测试套件](testing.md#物理刻率与可选测试套件)）。`OccludedSilhouette` 需要模板缓冲支持。
 
 ## 输入
 
-- **点击在松开时生效。** 按下只有在 0.2 秒后（`hold_delay`）或松开时才会被判定为点击或按住，因此点击比按下即生效晚约 0.1 秒。这是有意为之：否则按住时英雄会先沿路径跑向按下的位置。见[输入](systems/input.md#点击还是按住)。
-- **在某些系统上光标可能无法保持瞄准。** 相机转动时保持瞄准需要移动系统光标（`Viewport.warp_mouse()`）。在不允许这样做的系统上（例如 Wayland），奔跑方向依然保持，但光标停留在屏幕上原来的位置。
-- **“沿路径前往该点”可能切换路线。** 在这种按住模式下，路径会随光标下的点移动而重建，在高度变化处（坡道、平台）附近可能从一条路线跳到另一条。默认模式“直奔光标”没有这个问题。
-- **游戏在编辑器内运行时 Shift 可能卡住。** 当游戏嵌入编辑器的“游戏”选项卡（Game）且焦点移到编辑器时，引擎不会重置已按下的按键。只要冲刺动作绑定在修饰键上，`CharacterActionInput` 就会在下一个鼠标或键盘事件时释放卡住的冲刺。如果 Windows 粘滞键被开启（连续按五次 Shift），Shift 会在系统层面卡住；请在 Windows 设置中关闭粘滞键。见[输入](systems/input.md#shift-不会卡住)。
+- **左键点击在松开时执行：** 由于 `PointClickMoveInput` 最多等待 `hold_delay`（0.2 秒）以区分点击与按住，点击会在按下约 0.1 秒后触发，而非按下瞬间触发。这可以防止按住操作一开始先转向按下点走一段路径（见[点击还是按住](systems/input.md#点击还是按住)）。
+- **部分平台限制光标定位：** `keep_aim_on_camera_turn` 通过 `Viewport.warp_mouse()` 移动系统指针。在禁止光标跳转的显示服务器（如 Wayland）上，奔跑方向仍会正确保持，但可见光标会停留在屏幕原位。
+- **`FOLLOW_POINT` 按住模式下的路线跳变：** 在坡道或高架平台附近持续重建路径可能在候选路线之间跳变；需要直接精确掌控高低落差时请使用默认的 `STEER` 模式。
+- **嵌入式 Game 选项卡中的修饰键释放：** 将焦点从 Godot 的嵌入式 **Game**（游戏）选项卡切回编辑器可能吞掉按键释放事件。`CharacterActionInput` 会在下一次鼠标或键盘事件时清除卡住的修饰键冲刺。如果触发了 Windows 粘滞键（连按五次 Shift），请在 Windows 设置中关闭粘滞键（见[避免 Shift 卡键](systems/input.md#避免-shift-卡键)）。
 
 ## 相机
 
-- **紧贴障碍物后方的物体。** Jolt 不会报告形状投射在起点处就接触到的物体。当另一个物体紧贴在相机所处的障碍物后方时（栅栏后面紧挨着悬崖），相机臂会改为在更靠近目标的地方寻找空闲空间。见[相机](systems/camera.md#相机臂如何区分障碍物后方有空间与身处物体内部)。
-- **关闭物理插值时运动有跳跃感。** 物理插值默认开启。关闭后（设置 → 显示），角色和相机逐个物理帧移动，每秒 60 次：在高刷新率显示器上看起来不够平滑，相机跟随奔跑转向时，角色在转弯时会晃动。
+- **障碍物后方紧邻的其他碰撞体：** Jolt 的形状投射不会报告起始位置已重叠的碰撞体。当包裹相机的障碍物正后方紧贴另一个碰撞体时（例如悬崖前的围栏），`CameraArm` 会单独检测起始体积并朝目标方向更近处搜索（见[相机障碍物检测](systems/camera.md#相机臂如何区分障碍物后方有空位与身处物体内部)）。
+- **关闭物理插值时的步进感：** 物理插值默认开启。如果关闭它（**设置（F10）→ 显示 → 物理插值（角色和相机）**），角色与相机位置会按 60 Hz 步进，在高于 60 Hz 的显示器上显得不够平顺，并在相机自动跟随转向时产生抖动。
 
 ## 测试
 
-- **罕见的 Jolt 警告导致运行失败。** 在 CPU 负载很高时，例如刚完成全新导入后的首次运行，Jolt Physics 可能打印“Jolt Physics job system exceeded the maximum number of jobs. This should not happen.”。测试运行器把每条引擎警告和错误都计为失败，因此即使所有检查都通过，运行也会以退出码 1 和“engine and script errors: 1”结束。该警告来自引擎的物理作业系统，而不是项目：请在空闲的机器上重新运行测试。
+- **`--fixed-fps` 下 Jolt 任务队列耗尽：** Jolt 只有在工作线程池完成任务后才会释放物理任务（池上限：2048 个任务）。在无头 `--fixed-fps` 模式下，帧连续执行的速度超过工作线程唤醒速度，会打印 *“Jolt Physics job system exceeded the maximum number of jobs”*，导致统计警告的测试运行器失败。`tests/run_checks.gd` 通过在 `_physics_process()` 中每物理刻同步一次已排队的工作任务来规避此问题；以同样方式步进物理的自有运行器或工具也需要同样的等待。实时运行的游戏不受影响。
 
 ## 渲染
 
-- **剪影使用了引擎的实验性功能。** 模板缓冲区在 Godot 4.5+ 中是实验性功能，且只能在透明通道中读取。如果将来的引擎版本对其做出更改，应首先检查剪影。
-- **Godot 4.7 中投影在 Y 方向上是翻转的**（D3D12 和 Vulkan）：着色器中的 `PROJECTION_MATRIX[1][1]` 为负。剪影描边对它取 `abs()`；否则描边网格会收缩，描边随之消失。
+- **实验性模板缓冲：** `OccludedSilhouette` 在透明通道中读取模板缓冲（在 Godot 4.5+ 中仍属实验特性）；如果未来 Godot 版本改动模板着色器语法，请优先检查此插件。
+- **Godot 4.7 中着色器投影矩阵 Y 轴翻转：** 在 D3D12 和 Vulkan 下，着色器中的 `PROJECTION_MATRIX[1][1]` 为负值。剪影边缘光着色器使用 `abs()` 处理，确保屏幕比例到米的换算不会变为负值而隐藏描边。
 
 ## 项目文件
 
-- **经过舍入的旋转会产生“non-uniform scale”（非均匀缩放）警告。** 以 4 位数字写入 `.tscn` 的旋转会使基向量的轴长相差超过 1e-5，引擎会对物体和形状报告非均匀缩放。请以完整精度（9 位有效数字）写入 `Transform3D` 的数值。
-- **`shared/` 尚未完全与脚本语言无关。** 关卡和传送台使用了组件脚本：`world.tscn`、`island.tscn` 和 `mountain.tscn` 使用 `addons/iso_orbit/points_of_interest/point_of_interest.gd`；两个关卡使用 `addons/iso_orbit/levels/spawn_point.gd`；`shared/world/props/teleport_pad.tscn` 使用 `addons/iso_orbit/levels/level_portal.gd`。关卡中还放置了演示的巡逻角色，即 `gdscript/npc/` 中的场景；另有三个道具脚本位于 `shared/world/props/`（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）。C# 版本需要自己的地点、出生点、传送门、道具和巡逻角色脚本，或仅通过场景标记它们的方法。
-- **退出时报告资源泄漏。** 如果脚本在脚步声播放后立即退出，引擎可能会报告泄漏的 `AudioStreamPlayback` 对象：使用 `--fixed-fps` 时，游戏时间跑在现实时间前面，而声音仍在播放。请先释放场景，稍等片刻再退出；`tests/run_checks.gd` 会等待 0.1 秒。
+- **四舍五入的旋转触发“non-uniform scale”警告：** 在 `.tscn` 中仅保留 4 位小数保存 `Transform3D` 基向量会导致轴长误差超过 `1e-5`。请始终以完整精度（9 位有效数字）序列化 `Transform3D` 数值。
+- **`shared/` 中仍存在少量 GDScript 耦合：** 关卡场景和 `teleport_pad.tscn` 附加了 `point_of_interest.gd`、`spawn_point.gd` 和 `level_portal.gd`；演示关卡摆放了 `gdscript/npc/` 巡逻角色和 `gdscript/things/` 中的船，拉杆和火盆的预制件附加了 `gdscript/things/` 中的 `lever.gd`、`brazier.gd` 和 `use_zone.gd`，`shared/world/` 也包含 `WorldLighting`、`shader_includes.gd` 以及三个道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）。未来制作 C# 移植版时，需要对应的 C# 组件或语言中立标记。
+- **无头模式立即退出时的音频播放泄漏：** 在 `--fixed-fps` 下，模拟游戏时间快于真实时间的音频播放，因此在脚步声之后立刻退出可能报告 `AudioStreamPlayback` 对象泄漏。退出前应先释放场景并短暂等待（`tests/run_checks.gd` 等待 0.1 秒）。
+- **退出时的多线程着色器 include 泄漏（Godot 4.7）：** 当某个 `.gdshaderinc` 包含文件从未在主线程加载过时，通过 `LevelHost.change_level()` 或 `LevelSet.add_level()` 后台加载关卡会在退出时对每个 include 泄漏一个 `RefCounted`（[godotengine/godot#120661](https://github.com/godotengine/godot/issues/120661)）。请在启动时预加载所有着色器包含文件（如 `shared/world/shaders/shader_includes.gd` 通过 **Project → Project Settings → Globals → Autoload**（项目 → 项目设置 → 全局 → 自动加载）所做；你自己游戏的包含文件也以同样方式列出）。`tests/level_load_leak_checks.gd` 会在单独的 Godot 进程中加载每个演示关卡，只要退出时出现任何泄漏就判定失败，因此能发现该列表中漏掉的 include。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

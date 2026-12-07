@@ -1,74 +1,82 @@
 # Orbit Camera
 
-[← Documentation index (template repository)](../../../docs/en/index.md)
+[← Documentation index (demo repository)](../../../docs/en/index.md)
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-An orbit camera for isometric and top-down games. It follows any `Node3D`, orbits with the mouse, and zooms with the
-wheel. On a run it can independently turn behind the target, align its tilt, and return to a chosen zoom. Its arm keeps
-the camera out of walls and can optionally pull it in when an obstacle hides the target.
+An orbit camera for isometric and top-down games. Follows any `Node3D` target, orbits with RMB + mouse, and zooms with
+the mouse wheel along a linked distance/pitch curve. Supports independent automatic yaw follow, pitch alignment, and
+zoom alignment while running, plus obstacle collision, optional occlusion pull-in, and close-range target fading.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). This folder needs no other addon when used on its own.
+Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
 
-| Script | Class | Job |
+| Script | Class | Responsibility |
 |---|---|---|
-| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Target following, input, zoom, and optional running alignment |
-| `camera_arm.gd` | `CameraArm` (`Node3D`) | Camera placement, obstacle response, and optional close-range fade |
+| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Target tracking, RMB orbit (`rotating_changed`), mouse wheel zoom, and optional automatic follow |
+| `camera_arm.gd` | `CameraArm` (`Node3D`) | Camera placement, geometry avoidance, optional occlusion pull-in, and close-range fade (`get_fade()`) |
 
-## Put it in a scene
+## Setup
 
 1. Copy this folder to `res://addons/iso_orbit/orbit_camera/`.
-2. In **Project Settings → Input Map**, add `camera_rotate` (right mouse button), `camera_zoom_in` (wheel up), and
-   `camera_zoom_out` (wheel down). The rig's exported action names can be changed. A missing action reports an error at
-   startup and cannot trigger input.
-3. Add the nodes below beside the moving target. Assign `CameraRig.target` to your character or other `Node3D`. Leave
-   the camera subtree and its ancestors unscaled.
+2. Open **Project → Project Settings → Input Map** and add `camera_rotate` (RMB), `camera_zoom_in` (mouse wheel up),
+   and `camera_zoom_out` (mouse wheel down). Action names are exported properties; missing actions log one error at
+   startup and stay inactive.
+3. Add the camera subtree beside your moving target (not as its child), assign `CameraRig.target` in the **Inspector**,
+   and keep the rig, arm, camera, and ancestors at **Transform → Scale** `(1, 1, 1)`:
 
    ```text
    Scene
    ├── Character (moving target)
    └── CameraRig (Node3D + orbit_camera_rig.gd; target = ../Character)
        └── CameraArm (Node3D + camera_arm.gd)
-           └── Camera3D (Current = on)
+           └── Camera3D (Current = On)
    ```
 
-   The rig and arm find their first direct `CameraArm` and `Camera3D` children, respectively; you can also set the
-   exported `arm` and `camera` references. Leave `Camera3D` at its default local transform because the arm places it;
-   in the editor the rig shows it where the game starts it (`start_zoom`, `start_yaw`), and saving keeps the scene's
-   own values.
-   Make it current when this should be the active view. For the template's framing, set its FOV to 45° and far plane to
-   300 world units.
-4. Put solid world collision on physics layer 1. The arm's default `collision_mask` is layers 1 and 3 (`0b101`); layer 3
-   can hold camera-only blockers such as roofs. Keep characters off that mask so they do not push the camera. Add
-   `camera_ignore` to a body or an ancestor to exclude it. Optionally set `CameraArm.fade_target` to a model root so it
-   becomes translucent when the arm is very short.
-5. If the target moves in physics ticks, enable **Project Settings → Physics → Common → Physics Interpolation**. The rig
-   follows the target's interpolated position each rendered frame and turns off its own interpolation. Its arm and
-   camera inherit that mode by default.
+   The rig and arm auto-detect their first direct `CameraArm` and `Camera3D` children (or assign `arm`/`camera`
+   explicitly). Leave `Camera3D`'s local transform at identity because `CameraArm` controls it at runtime; in the
+   editor the rig previews its startup framing (`start_zoom`, `start_yaw`) without writing preview transforms to the
+   saved scene. Enable **Inspector → Camera3D → Current** (demo framing uses 45° FOV and 300 m far plane).
+4. Place solid world geometry on physics layer 1 (`CameraArm.collision_mask` defaults to layers 1 and 3, `0b101`, where
+   layer 3 holds camera-only blockers such as roofs). Keep characters off this mask, or add `camera_ignore` to bodies
+   or prop roots you want ignored. Optionally assign `CameraArm.fade_target` to fade a model root up close (reassigning
+   `fade_target` at runtime cleans up transparency on the previous target automatically; `get_fade()` returns the
+   current fade value even without `fade_target`).
+5. If `target` moves in physics ticks, open **Project → Project Settings → General → Physics → Common → Physics
+   Interpolation** (enable **Advanced Settings** in the top-right corner first) and turn it on. The rig tracks
+   `target.get_global_transform_interpolated()` in `_process()` and disables its own physics interpolation (inherited
+   by arm and camera).
 
-The script defaults give manual orbit: all three running alignment switches are off, even though their times and goals
-have values. For the template hero's tuned optional follow, use `follow_time = 1.1` s, `follow_pitch_angle = -22°`,
-`follow_pitch_time = 1.1` s, `follow_zoom_level = 0.55`, `follow_zoom_time = 1.5` s, `follow_wait_after_rotate = true`,
-and `height_follow_time = 0.15` s. Enable `follow_movement` to turn behind a run; enable `follow_pitch` and/or
-`follow_zoom` only if you want those alignments. The template hero leaves all three off initially. Set angle values in
-degrees in the Inspector; in GDScript, assign radians with `deg_to_rad()`.
+Script defaults configure manual orbit (all three follow switches off). For the demo hero's tuned follow parameters,
+set `follow_time = 1.1 s`, `follow_pitch_angle = −22°`, `follow_pitch_time = 1.1 s`, `follow_zoom_level = 0.55`,
+`follow_zoom_time = 1.5 s`, `follow_wait_after_rotate = true`, and `height_follow_time = 0.15 s`, then enable
+`follow_movement`, `follow_pitch`, and/or `follow_zoom` as desired. Angles display in degrees in the **Inspector** and
+use radians (`deg_to_rad()`) in GDScript.
 
-With `follow_wait_after_rotate` on, follow stays paused after a deliberate mouse orbit until the target slows or a new
-run begins. If your input starts another run before the target stops, call `end_follow_wait()` then. The template
-connects `PointClickMoveInput.run_requested` to it in `gdscript/player/playable_hero.tscn`. It does not pause the follow
-for presses of the mouse button (`set_follow_paused()`): a click would stop a turn under way, and the turn would start
-over. If your target moves continuously and cannot report a new run, leave the wait option off. Keep `sharp_turn_speed`
-at half the character's turn speed or lower so a reversal does not pull the camera through passing directions; the
-template pairs 360°/s with the hero's 720°/s turn.
+With `follow_wait_after_rotate = true`, automatic follow pauses after a manual RMB orbit until the target slows down or
+`end_follow_wait()` reports a new movement command (`playable_hero.tscn` connects `PointClickMoveInput.run_requested`
+to `end_follow_wait()`; do not connect `hold_pending_changed` to `set_follow_paused()`). Keep `sharp_turn_speed` at
+half of character turn speed or lower (360°/s for the demo's 720°/s). `get_turn_speed_warning(target_turn_speed)`
+checks this against the target's turn speed in radians per second: it returns a warning text, or an empty string when
+the settings are fine.
 
-Without an arm, a direct `Camera3D` child of the rig also works. It stays at the zoom distance and can pass through
-walls; obstacle response and fade require `CameraArm`.
+Pausing ends any active RMB orbit and frees the cursor; overlay windows opening over an unpaused game (such as
+multiplayer) call `end_rotation()`. Listen to `rotating_changed(rotating)` to react when mouse orbit starts or ends.
+You may omit `CameraArm` and parent `Camera3D` directly under `OrbitCameraRig` if obstacle avoidance and fade are not
+needed.
 
-For the zoom curve, all properties, occlusion behavior, and tested interactions, see
-[Camera](../../../docs/en/systems/camera.md). For transferring the ready-made hero, see
-[Integration](../../../docs/en/integration.md#taking-the-demos-hero-into-your-project) and
+## Checks and scope
+
+In the demo repository, run `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` (command in
+`docs/en/testing.md`), covering orbit, `rotating_changed`, follow, zoom, collision, occlusion pull-in, `get_fade()`,
+runtime `fade_target` cleanup, input ordering, and non-destructive editor previews.
+
+`OrbitCameraRig` requires a `Node3D` target and unscaled ancestors; `CameraArm` queries physics colliders (visual
+meshes without collision shapes do not block it).
+
+For the full zoom curve, properties, and occlusion details, see [Camera](../../../docs/en/systems/camera.md); for
+transferring the hero, see [Integration](../../../docs/en/integration.md#taking-the-demos-hero-into-your-project) and
 [Project setup](../../../docs/en/project-setup.md).
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

@@ -1,279 +1,373 @@
-<!-- translation of docs/en/systems/levels.md @ 0382449aab6e -->
+<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
 # Niveles
 
 [← Índice de documentación](../index.md)
 
 > Esta es una traducción del [original en inglés](../../en/systems/levels.md).
-> Si hay diferencias, la versión en inglés es la referencia.
+> Si hay diferencias, la versión en inglés es la correcta.
 
-Aquí se explica cómo cambia el juego de nivel: el host y su pantalla de carga, los portales y puntos de aparición,
-el héroe jugable que pasa entre niveles y los dos niveles de la demo. El componente está en
-`addons/iso_orbit/levels/`; el héroe, la invitación a viajar y la escena principal son archivos de la demo
-construidos a partir de los componentes.
+Cómo se gestionan e intercambian los niveles: `LevelHost` y `LoadingScreen`, `LevelPortal` y `SpawnPoint`, `LevelSet`
+para servidores multinivel, `PlayableHero` y los dos niveles de la demo. El paquete reutilizable es
+`addons/iso_orbit/levels/`; `PlayableHero`, `ActionPrompt` y la escena principal del juego (`gdscript/main.tscn`) son
+archivos de la demo ensamblados a partir de los addons.
 
 ## La escena principal
 
-`gdscript/main.tscn` permanece durante toda la partida. El nivel actual es hijo del host; el héroe y la interfaz
-son sus hermanos, de modo que los niveles cambian a su alrededor.
+`gdscript/main.tscn` es la escena persistente que permanece cargada entre cambios de nivel. El nivel activo vive bajo
+`LevelHost`, mientras el héroe y la interfaz permanecen como hermanos de `LevelHost` para que los niveles se
+intercambien a su alrededor.
 
-| Nodo | Clase | Función |
+| Nodo | Clase | Responsabilidad |
 |---|---|---|
-| `Levels` | `LevelHost` | Aloja el nivel actual y lo cambia; `initial_level` indica el nivel inicial |
-| `Levels/World` | | Nivel inicial, `shared/world/world.tscn`, colocado en el editor |
-| `Hero` | `PlayableHero` | Personaje del jugador, con entrada, cámara, marcador de clic y línea de ruta |
-| `Hud/TravelPrompt` | `TravelPrompt` | Invitación a viajar sobre una plataforma |
-| `Hud/Subtitles` | `SubtitleDisplay` | Lo que dicen los personajes del nivel |
-| `LoadingScreen` | `LoadingScreen` | Pantalla visible mientras se carga otro nivel |
+| `Levels` | `LevelHost` | Aloja el nivel activo y realiza las transiciones (`initial_level` nombra el nivel inicial) |
+| `Levels/World` | — | Nivel inicial (`shared/world/levels/world/world.tscn`), instanciado en el editor |
+| `Hero` | `PlayableHero` | Personaje del jugador con entrada, cámara, marcador de clic y vista previa de ruta |
+| `Hud/ActionPrompt` | `ActionPrompt` | Aviso de acción compartido para plataformas de teletransporte y objetos usables |
+| `Hud/Subtitles` | `SubtitleDisplay` | Subtítulos temporizados de diálogo de personajes |
+| `LoadingScreen` | `LoadingScreen` | Pantalla superpuesta de transición mostrada mientras cargan los niveles |
 
-`gdscript/main.gd` los conecta así:
+`gdscript/main.gd` los conecta entre sí:
 
-| Señal | Lo que hace la escena principal |
+| Señal | Acción de la escena principal |
 |---|---|
-| `LevelHost.portal_entered(portal)` | Muestra la invitación de ese portal, salvo si viaja automáticamente. Si se entra en dos portales a la vez, muestra el último |
-| `LevelHost.portal_exited(portal)` | Oculta esa invitación; si el héroe sigue en otro portal, ofrece ese |
-| `TravelPrompt.confirmed(portal)` | `portal.travel()` |
-| `LevelHost.level_change_started` | Oculta la invitación, los subtítulos y el HUD, y quita el control al héroe |
-| `LevelHost.level_loaded(level, spawn)` | Marca los lugares descubiertos anteriormente, conecta lo que dicen los personajes del nivel con los subtítulos, coloca al héroe en `spawn` con la cámara detrás y muestra el HUD bajo la pantalla |
-| `LevelHost.level_change_finished` | Devuelve el control |
-| `LevelHost.level_change_failed` | Muestra el HUD, devuelve el control y ofrece otra vez el portal si el héroe sigue en él |
+| `LevelHost.portal_entered(portal)` | Muestra el aviso de acción para `portal` (salvo que `auto_travel` sea `true`). Al solaparse dos portales, muestra el último al que se entró |
+| `LevelHost.portal_exited(portal)` | Oculta ese aviso; si el héroe sigue dentro de otro portal o zona de uso, restaura su aviso |
+| `ActionPrompt.confirmed(source)` | Verifica que el héroe aún pueda interactuar con `source` y llama a `portal.travel()` o `UseZone.use(hero.character)` |
+| `LevelHost.level_change_started` | Oculta el aviso de acción, los subtítulos y el HUD; desactiva los controles del héroe |
+| `LevelHost.level_loaded(level, spawn)` | Restaura los estados de `PointOfInterest` ya descubiertos, conecta los diálogos de personajes del nivel a `SubtitleDisplay`, coloca al héroe en `spawn` con la cámara detrás y restaura la visibilidad del HUD detrás de la pantalla de carga |
+| `LevelHost.level_change_finished` | Reactiva los controles del héroe |
+| `LevelHost.level_change_failed` | Restaura el HUD, reactiva los controles del héroe y restaura cualquier aviso de portal activo en el nivel sin cambios |
 
-Al comenzar, la escena principal coloca al héroe en el punto `default` del nivel inicial con el ángulo de cámara
-propio de la escena (`OrbitCameraRig.start_yaw`). Al llegar por un portal, la cámara mira hacia donde apunta el punto
-de aparición. Los lugares descubiertos se recuerdan durante la sesión por el archivo del nivel y la ruta del lugar
-dentro de él: al cargar de nuevo un nivel se marcan mediante `PointOfInterest.mark_discovered()` y no se anuncian
-otra vez. Una partida guardada conservaría esa misma lista.
+Al iniciar, la escena principal coloca al héroe en el punto de aparición `default` del nivel inicial conservando el
+`OrbitCameraRig.start_yaw` inicial de la cámara; llegar mediante un portal alinea la cámara detrás de la orientación −Z
+del punto de aparición. Los lugares descubiertos se registran por sesión según la ruta de nivel y la ruta de nodo:
+volver a cargar un nivel los marca con `PointOfInterest.mark_discovered()` para no anunciarlos dos veces (un sistema de
+guardado puede conservar la misma lista).
 
-La instancia del héroe sobrevive al cambio y conserva resistencia, aspecto y estado de flotación. El teletransporte
-borra su movimiento y reinicia el seguimiento de cámara; los ajustes del jugador permanecen en el autoload `Settings`.
+La instancia de `Hero` persiste entre cambios de nivel, conservando su resistencia, su aspecto elegido y su estado de
+flotado. El teletransporte limpia el movimiento activo y reinicia el seguimiento de cámara; las preferencias guardadas
+permanecen en el autoload `Settings`.
+
+Los portales y áreas `UseZone` (`gdscript/things/use_zone.gd`) comparten una única pila ordenada de avisos en la escena
+principal. La zona a la que se entró más recientemente aporta el aviso activo; salir de ella o liberarla restaura la
+zona solapada anterior. Una sola pulsación de E o un Clic izq. confirma únicamente el aviso superior. Un cambio de
+nivel oculta el aviso, una transición exitosa vacía la pila y una transición fallida restaura cualquier aviso válido en
+el nivel actual.
 
 ## Un cambio de nivel
 
-El jugador se sitúa en la plataforma y pulsa E o hace clic en la invitación:
+Cuando el jugador está sobre una plataforma de teletransporte y pulsa E o hace Clic izq. en el aviso de acción:
 
-1. El portal solicita viajar; el host comprueba el archivo, pide al cargador que lo prepare y responde enseguida.
-   El cambio empieza justo después, no dentro de la solicitud: el portal puede solicitarlo desde una llamada de
-   física, donde un nivel no debe salir del árbol. El proceso empieza con `level_change_started`.
-2. El juego se pausa, salvo si ya lo estaba. En pausa, la cámara suelta el cursor y la entrada lo muestra.
-3. La pantalla de carga captura el siguiente fotograma dibujado (el HUD ya está oculto), lo desenfoca y oscurece,
-   y aparece durante 0.35 s. La imagen se acerca lentamente un 6%; aparecen el nombre del lugar y un consejo,
-   y comienza la barra.
-4. La escena del nivel se carga en segundo plano (`ResourceLoader.load_threaded_request`). Sus archivos llenan
-   la barra hasta el 85%; el nivel ya construido, hasta el 90%.
-5. El nivel antiguo sale del árbol y se libera; el nuevo ocupa su lugar. `level_loaded` indica a la escena principal
-   dónde colocar al héroe. Se conectan sus portales; los del nivel antiguo se desconectaron antes de salir. Si
-   entretanto algo ha terminado la pausa, como cerrar una ventana, el host vuelve a pausarla para el intercambio.
-6. Todavía en pausa, el host espera a que el mapa de navegación incorpore el nivel nuevo (95%): todas sus regiones
-   deben estar en el mapa, sin superar `navigation_timeout` según el reloj. El servidor de navegación trabaja
-   durante la pausa, así que desde el primer fotograma del juego se encuentran rutas en el nivel nuevo.
-7. Termina la pausa y el host dibuja `warmup_frames` fotogramas tras la pantalla: se compilan los shaders del nivel
-   nuevo y el héroe se asienta en el suelo.
-8. Cuando transcurre `min_loading_time` desde el inicio, la barra se llena y la pantalla se desvanece; después
-   llega `level_change_finished`.
+1. `portal.travel()` solicita la transición. `LevelHost` valida la ruta de escena destino, encola una carga en hilo en
+   segundo plano y vuelve de inmediato. La transición comienza en diferido (fuera de la llamada de física, donde los
+   nodos no pueden salir del árbol) emitiendo `level_change_started`.
+2. Salvo que ya esté pausado o que `pause_game` sea `false`, el anfitrión pausa el árbol de escenas (liberando la
+   captura del cursor de la cámara y restaurando cualquier cursor oculto).
+3. `LoadingScreen` captura el siguiente fotograma renderizado (tras ocultarse el HUD), lo desenfoca y oscurece, aparece
+   gradualmente en 0.35 s, lo acerca suavemente un 6%, muestra el título del destino y un consejo de control, y empieza
+   a llenar la barra de progreso.
+4. `ResourceLoader.load_threaded_request()` carga el nivel en segundo plano (progreso 0–85%), luego lo instancia (90%)
+   y emite `level_built(level)`. Una transición retenida (`held = true`) se pausa aquí hasta llamar a
+   `release_change()`.
+5. Se emite `level_leaving(old_level)`, el nivel anterior desconecta sus portales y sale del árbol para liberarse, el
+   nuevo nivel entra en el árbol, conecta sus portales y se emite `level_loaded(new_level, spawn)` para que la escena
+   principal coloque al héroe. Si algo despausó el juego durante la carga, el anfitrión vuelve a pausar para el
+   intercambio.
+6. Aún pausado, el anfitrión espera hasta `navigation_timeout` (tiempo real) a que cada `NavigationRegion3D` del nivel
+   nuevo se registre en `NavigationServer3D` (95%). Como el servidor de navegación sincroniza en pausa, las rutas están
+   listas en el primer fotograma activo.
+7. El anfitrión libera su pausa y renderiza `warmup_frames` fotogramas detrás de la pantalla de carga para que se
+   compilen shaders y el héroe se asiente en el suelo.
+8. Una vez transcurrido `min_loading_time` desde el inicio, la barra llega al 100%, la pantalla de carga se desvanece y
+   se emite `level_change_finished(level)`.
 
-Ajustes del host:
+`LevelHost` avanza esta máquina de estados sobre `SceneTree.process_frame` sin corrutinas, por lo que pausar el árbol
+nunca atasca sus propios pasos de transición.
 
-| Propiedad | Valor predeterminado | Significado |
+Propiedades de `LevelHost`:
+
+| Propiedad | Por defecto | Significado |
 |---|---|---|
-| `initial_level` | vacío; la demo asigna `World` | Nivel en el que empieza el juego, un hijo del host. Vacío: el primer hijo que sea un `Node3D`. Con varios hijos 3D (un marcador, una luz) y ninguno indicado, el host muestra una advertencia en el editor |
-| `loading_screen` | vacío; la demo asigna su `LoadingScreen` | Pantalla que cubre el juego durante la carga. Vacío: el nivel cambia a la vista del jugador |
-| `min_loading_time` | 0.6 s | Tiempo mínimo de la pantalla para que una carga rápida no produzca un destello |
-| `warmup_frames` | 3 | Fotogramas dibujados detrás antes de retirarla; los shaders nuevos se compilan fuera de la vista |
-| `navigation_timeout` | 2 s | Espera máxima del mapa según el reloj; acaba antes si incorpora todas las regiones nuevas. 0: no esperar; hasta que incorpore el nivel, una ruta se buscaría en el anterior o en ninguno |
+| `initial_level` | — (`World` en la demo) | Nivel hijo activo al inicio (primer hijo `Node3D` si está vacío; muestra una advertencia de configuración en el panel **Scene** (Escena) si está vacío con varios hijos 3D) |
+| `loading_screen` | — (`LoadingScreen` en la demo) | Pantalla superpuesta `LoadingScreen` opcional; si está vacía, los cambios ocurren a la vista |
+| `min_loading_time` | 0.6 s | Duración mínima en tiempo real que la pantalla de carga permanece visible (evita parpadeos molestos en cargas rápidas) |
+| `warmup_frames` | `3` | Fotogramas renderizados detrás de la pantalla de carga tras despausar para compilar shaders y asentar la física |
+| `navigation_timeout` | 2 s | Espera máxima en tiempo real para que todas las regiones de navegación nuevas se sincronicen (`0` omite la espera) |
+| `pause_game` | `true` | Pausa el árbol durante las transiciones; ponlo en `false` en clientes multijugador que deben seguir avanzando |
+| `portals_change_level` | `true` | Llama automáticamente a `change_level()` cuando un portal emite `travel_requested`; ponlo en `false` para gestionar `portal_travel_requested` en el código del juego |
 
-Señales y métodos del host:
+Señales y métodos de `LevelHost`:
 
-| Señal o método | Significado |
+| Miembro | Significado |
 |---|---|
-| `level_change_started(path)` | Empezó el cambio; el nivel anterior todavía está presente |
-| `level_loaded(level, spawn)` | Ya está el nivel nuevo y se retiró el anterior; coloca al personaje en `spawn`. La pantalla aún cubre el juego |
-| `level_change_finished(level)` | Terminó el cambio y desapareció la pantalla |
-| `level_change_failed(path, error)` | No se pudo cambiar y permanece el nivel actual: `ERR_CANT_OPEN` si falla la carga, `ERR_INVALID_DATA` si la raíz de la escena no es un `Node3D`. Llega en lugar de `level_change_finished` |
-| `portal_entered(portal)`, `portal_exited(portal)` | Un viajero entró o salió de un portal del nivel actual |
-| `change_level(path, spawn_name = &"default", title = "")` | Inicia el cambio y responde enseguida; consulta lo siguiente |
-| `get_current_level()` | Nivel actual del juego; `null` antes del primero |
-| `is_changing()` | Hay un cambio en curso desde que se acepta `change_level()` hasta `level_change_finished` o `level_change_failed` |
-| `find_spawn_point(spawn_name = &"default", level = null)` | Busca un punto de aparición; consulta [Puntos de aparición](#puntos-de-aparición) |
+| `level_change_started(path)` | Transición iniciada; el nivel anterior sigue activo |
+| `level_built(level)` | Nuevo nivel instanciado fuera del árbol; las transiciones retenidas esperan aquí hasta `release_change()` |
+| `level_leaving(level)` | El nivel anterior está saliendo del árbol y se liberará al final del fotograma |
+| `level_loaded(level, spawn)` | El nivel nuevo está en el árbol; mueve el personaje a `spawn` mientras la pantalla de carga aún cubre la vista |
+| `level_change_finished(level)` | Transición completa y pantalla de carga desvanecida |
+| `level_change_failed(path, error)` | Transición fallida (`ERR_CANT_OPEN` por error de carga o `ERR_INVALID_DATA` si la raíz no es un `Node3D`); el nivel actual sigue activo. Se emite en lugar de `level_change_finished` |
+| `level_change_cancelled(path)` | Transición cancelada mediante `cancel_change()`; el nivel anterior permanece antes de `level_leaving`, el nuevo después. Se emite en lugar de `level_change_finished` |
+| `portal_entered(portal)`, `portal_exited(portal)` | Un viajero entró o salió de un portal del nivel activo |
+| `portal_travel_requested(portal)` | Un portal solicitó viaje (gestionado automáticamente cuando `portals_change_level` es `true`) |
+| `change_level(path, spawn_name = &"default", title = "", held = false)` | Valida `path` e inicia una transición (`held = true` pausa en `level_built` hasta `release_change()`) |
+| `release_change()` | Reanuda una transición retenida: desde `level_built` en el fotograma siguiente, o sin detenerse allí si aún no ha llegado (devuelve `ERR_DOES_NOT_EXIST` si no hay ninguna retenida) |
+| `cancel_change()` | Cancela una transición activa en cualquier paso (devuelve `ERR_DOES_NOT_EXIST` si no hay ninguna en curso) |
+| `get_current_level()` | Nodo del nivel activo, o `null` antes de la inicialización |
+| `is_changing()` | `true` desde un `change_level()` aceptado hasta finalizar, fallar o cancelarse |
+| `find_spawn_point(spawn_name = &"default", level = null)` | Busca un punto de aparición por nombre (consulta [Puntos de aparición](#puntos-de-aparición)) |
 
-El nivel inicial (`initial_level`, o el primer hijo 3D) no se anuncia: no llega ningún `level_loaded` para él, y el
-juego lo prepara en su `_ready()` mediante `get_current_level()` y `find_spawn_point()`, como hace `gdscript/main.gd`.
+El nivel inicial (`initial_level`) no emite `level_loaded`; inicialízalo en `_ready()` con `get_current_level()` y
+`find_spawn_point()`, como hace `gdscript/main.gd`.
 
-Una solicitud durante otro cambio se rechaza (`ERR_BUSY`), así que pulsar E de nuevo o entrar en otro portal no
-tiene efecto. `change_level()` comprueba el archivo de inmediato: si falta devuelve `ERR_FILE_NOT_FOUND`; si no es
-una escena, `ERR_INVALID_PARAMETER`. No inicia ningún cambio. Si falla la carga de una escena o su raíz no es un
-`Node3D`, permanece el nivel actual: aparece un error en la salida, termina la pausa, la pantalla se desvanece sin
-esperar `min_loading_time` y llega `level_change_failed`. Se descarta la carga fallida, de modo que una solicitud
-posterior vuelve a cargar el archivo, por ejemplo tras corregirlo.
+Las solicitudes realizadas mientras `is_changing()` es `true` devuelven `ERR_BUSY`. `change_level()` valida las rutas
+de inmediato, devolviendo `ERR_FILE_NOT_FOUND` para archivos inexistentes o `ERR_INVALID_PARAMETER` para rutas que no
+son escenas. Las cargas fallidas registran un error, liberan la pausa del anfitrión, desvanecen la pantalla de inmediato
+sin esperar `min_loading_time`, recogen la entrada fallida del cargador para que los reintentos carguen de cero y
+emiten `level_change_failed`.
 
-El host termina únicamente la pausa que inició. Abre una ventana que pause el juego, como un menú, después de
-`level_change_finished`: si la abres durante el cambio, encontrará el juego pausado y dejará la pausa en manos del
-host; al terminar, el juego seguirá detrás de la ventana. En la demo ocurre naturalmente porque la pantalla no
-deja pasar ninguna entrada, incluida F10, hasta cerrarse. Cerrar una ventana durante el cambio no causa problemas:
-el host vuelve a pausar para el intercambio. Si el host sale del árbol durante el cambio (por ejemplo al cambiar
-la escena de juego), terminan tanto el cambio como su pausa.
+Una transición retenida (`held = true`) se pausa en `level_built` con el nivel anterior activo detrás de la pantalla de
+carga hasta llamar a `release_change()` —usado por un cliente de red hasta que el servidor le ha enviado el nivel.
+Llamar a `cancel_change()` aborta en cualquier fase: antes de `level_leaving`, el nivel construido se libera y queda el
+anterior; después de `level_leaving`, queda el nivel nuevo y las esperas restantes terminan de inmediato (una
+cancelación solicitada durante el intercambio se dispara justo tras `level_loaded`). El anfitrión libera su pausa,
+empieza a desvanecer la pantalla y emite `level_change_cancelled` (un nuevo `change_level()` llamado dentro de ese
+manejador recupera la pantalla desde su desvanecimiento actual, conservando su imagen).
 
-La pantalla, la barra y `min_loading_time` utilizan tiempo real con independencia de `Engine.time_scale`: en
-cámara lenta un cambio tarda lo mismo que a velocidad normal.
+`LevelHost` solo libera una pausa que creó él mismo. Evita abrir menús que gestionan pausa (`UiRoot`) hasta
+`level_change_finished` (en la demo, `LoadingScreen` bloquea F10 mientras está activa). Retirar `LevelHost` del árbol a
+mitad de transición cancela la transición, desconecta cualquier espera de navegación pendiente, libera su pausa y cierra
+la pantalla de carga que abrió (incluso si la pantalla sobrevive como hermana, sin afectar a un propietario posterior).
+Una pantalla personalizada sigue recibiendo su `close()` público mientras su `open()` sobrescrito está esperando, y
+nunca dos veces. Volver a añadir un anfitrión retenido permite nuevas solicitudes, y las solicitudes encoladas antes de
+entrar al árbol arrancan al entrar (salir de nuevo las cancela). Una carga en segundo plano cancelada sigue teniendo
+dueño hasta que se recoge, y pedir de nuevo el mismo archivo la reutiliza. Liberar `LevelHost` (también al cerrar)
+espera a que termine cualquier carga en hilo activa para que Godot nunca deje recursos pendientes filtrados al salir.
 
-El calentamiento oculta parte del trabajo del primer uso tras la pantalla; no garantiza que nunca haya pausas
-posteriores por shaders o recursos. Mide las transiciones con el contenido real y el renderizador de destino.
+Si una `LoadingScreen` opcional sale del árbol o se libera a mitad de transición, `LevelHost` continúa y completa la
+transición sin ella. La temporización de `LoadingScreen` y `min_loading_time` usan tiempo real de reloj sin depender de
+`Engine.time_scale`. Ten en cuenta que `warmup_frames` oculta el trabajo habitual de shaders del primer fotograma, no
+todos los tirones de carga diferida de recursos: perfila las transiciones con tu contenido y renderizador reales.
 
 ## Portales
 
-`LevelPortal` es un `Area3D`: plataforma, puerta o borde de mapa. Necesita una forma de colisión y un
-`collision_mask` que detecte la capa del viajero (2, personajes); no necesita capa propia. El host conecta los
-portales del nivel actual, incluidos los que se agreguen más tarde, por ejemplo al completar una misión.
+`LevelPortal` es un `Area3D` (plataforma, puerta o borde de mapa). Dale un `CollisionShape3D` y una `collision_mask`
+que vea la capa del viajero (capa 2, `characters`); el portal no necesita capa de colisión propia. `LevelHost` rastrea
+todos los portales del nivel activo, incluidos los añadidos dinámicamente en tiempo de ejecución. Mover un portal a
+otro nivel transfiere sus suscripciones, y quitar un portal ocupado emite `portal_exited` para limpiar cualquier aviso
+de acción activo. Si un manejador de señal mueve el portal durante `travel_requested`, su anfitrión anterior omite el
+cambio automático de nivel.
 
-| Propiedad | Valor predeterminado | Significado |
+| Propiedad | Por defecto | Significado |
 |---|---|---|
-| `target_level` | | Archivo de escena del nivel de destino. Es una ruta, no una escena cargada: dos niveles pueden enlazarse mutuamente. También funciona una ruta `uid://` elegida en el Inspector |
-| `target_spawn` | `default` | Punto de aparición al que se llega |
-| `title` | | Nombre del lugar de destino para la invitación, la pantalla y el letrero. Se traduce al mostrarlo |
-| `title_label` | | `Label3D` sobre el portal que muestra `title`; el portal escribe allí el título, también en el editor, donde la escena conserva el texto propio del letrero |
-| `traveller_group` | `player` | Puede viajar un cuerpo que pertenezca a este grupo |
-| `auto_travel` | desactivado | Viaja al entrar un viajero sin pedir confirmación |
+| `target_level` | — | Ruta de escena (`res://` o `uid://`) del nivel destino; se guarda como ruta en vez de `PackedScene` para permitir enlaces cíclicos entre niveles |
+| `target_spawn` | `default` | `SpawnPoint.spawn_name` de destino |
+| `title` | — | Nombre visible del destino mostrado en el aviso de acción, la pantalla de carga y el letrero opcional (traducido donde se muestra) |
+| `title_label` | — | `Label3D` opcional sobre el portal; se rellena automáticamente en juego y se previsualiza en el editor sin modificar el texto guardado de la escena |
+| `traveller_group` | `player` | Grupo autorizado para usar este portal (comprobado mediante `is_traveller(body)` en local y en servidores de red, así que los personajes de los jugadores deben pertenecer a él) |
+| `auto_travel` | `false` | Dispara el viaje al instante al entrar sin mostrar aviso de acción |
 
-Combinaciones posibles:
+Configuraciones habituales:
 
-- **Predeterminada, como las plataformas de la demo:** el portal informa de entradas y salidas
-  (`traveller_entered`, `traveller_exited`); el host las retransmite como `portal_entered` y `portal_exited`, y el
-  juego decide qué ofrecer. La escena principal muestra la tecla E y «Teletransporte: <lugar>»; alejarse lo oculta.
-  E también funciona con Mayús u otro modificador pulsado, ya que el héroe suele llegar esprintando.
-  `travel()` inicia el cambio.
-- **`auto_travel` activado:** una puerta o un borde del mapa. El portal viaja en cuanto entra un viajero y la
-  escena principal no muestra ninguna invitación.
-- **Sin pantalla de carga:** deja vacío `LevelHost.loading_screen`. El nivel se sigue cargando en segundo plano
-  y el juego se pausa para el intercambio y la navegación, pero el jugador ve el cambio.
-- **Portal controlado por código:** `LevelHost.change_level(path, spawn_name, title)` hace lo mismo que un portal;
-  puede llamarse desde una secuencia cinemática o un menú.
+- **Plataforma con confirmación (por defecto en la demo):** `auto_travel = false`. Emite
+  `traveller_entered`/`traveller_exited` (reenviadas como `LevelHost.portal_entered`/`portal_exited`); la escena
+  principal muestra "E Teletransporte: <lugar>" (funciona incluso manteniendo Shift) y llama a `portal.travel()` al
+  confirmar.
+- **Puerta instantánea / borde de mapa:** `auto_travel = true`. Llama a `travel()` de inmediato al entrar sin aviso de
+  acción.
+- **Sin pantalla de carga:** Deja vacío `LevelHost.loading_screen` para cambiar de nivel directamente tras la carga en
+  segundo plano.
+- **Transición por script:** Llama directamente a `LevelHost.change_level(path, spawn_name, title)` desde cinemáticas o
+  menús.
 
-`travel()` y la entrada con `auto_travel` emiten `travel_requested(portal)`; el host conecta esa señal. Si tu juego
-no usa host, conéctala tú. `has_traveller()` indica si hay un viajero en el portal. Todos los portales pertenecen
-al grupo `level_portals`.
+Tanto `travel()` como `auto_travel` emiten `travel_requested(portal)`. `has_traveller()` indica si algún viajero está
+dentro del portal, y `has_body(body)` realiza una prueba inmediata de solapamiento de forma en la posición física
+actual de `body` —evitando el retraso de un tick de `Area3D.get_overlapping_bodies()` para que los servidores de red
+puedan validar solicitudes en el tick de llegada (devuelve `false` entre mundos 3D distintos de `LevelSet`, máscaras de
+colisión incompatibles o monitorización desactivada). `is_traveller(body)` comprueba la pertenencia a
+`traveller_group`. Todo `LevelPortal` se une al grupo `level_portals`.
 
-Si el personaje aparece dentro de un portal, enseguida se le ofrecería regresar. Dentro de uno con
-`auto_travel`, se detecta al reanudarse la física durante el calentamiento, cuando todavía sigue el cambio: la
-solicitud recibe `ERR_BUSY`, que el host ignora, y el personaje permanece allí hasta salir y volver a entrar. Si
-el cambio ya terminó, regresa de inmediato. Coloca por tanto los puntos de aparición al lado de las plataformas,
-fuera de las áreas de sus portales.
+Coloca los nodos `SpawnPoint` de destino junto a las plataformas en lugar de dentro de las formas activadoras de su
+`Area3D`, para que los personajes recién llegados no disparen de inmediato un aviso de vuelta o un bucle de
+`auto_travel`.
 
 ## Puntos de aparición
 
-`SpawnPoint` es un `Marker3D` con `spawn_name`, inicialmente `default`. El personaje aparece en su posición y mira
-hacia su eje −Z, la dirección de avance de un nodo (el eje azul del gizmo apunta hacia el lado contrario);
-`get_facing()` devuelve esa dirección horizontal. Pon el marcador en el suelo: allí van los pies del personaje;
-si está por encima, el personaje caerá. Todos los puntos pertenecen al grupo `spawn_points`.
+`SpawnPoint` es un `Marker3D` con un `spawn_name` (`default` por defecto). Los personajes aparecen en su origen mirando
+a lo largo de su eje frontal −Z (opuesto a la flecha azul +Z del gizmo 3D); `get_facing()` devuelve ese vector unitario
+horizontal. Coloca cada `SpawnPoint` a ras del suelo para que los pies apoyen en tierra. Todo `SpawnPoint` se une al
+grupo `spawn_points`.
 
-`LevelHost.find_spawn_point(name, level)` devuelve el punto de `level` (nivel actual si se omite; debe estar en el
-árbol) con ese nombre, el punto `default` si no existe uno con ese nombre, o `null` si falta también. Durante un
-cambio, un punto ausente produce además una advertencia; si no hay ningún punto, el host entrega el nivel mismo
-como `spawn`, de modo que el personaje llega al origen del nivel. Cada nivel necesita un punto `default`: ahí
-empieza el juego y llega cualquier portal sin `target_spawn`. Se usa `spawn_name`, no el nombre del nodo: los
-puntos `default` de la demo se llaman `Start` y `Arrival`. Da nombres propios a los demás: si dejas un segundo
-punto como `default`, será otro `default`, y la búsqueda por ese nombre obtiene el primero en el orden del árbol.
+`LevelHost.find_spawn_point(name, level)` devuelve el `SpawnPoint` coincidente en `level` (o en el nivel actual si se
+omite), recurriendo a `default` o `null` (durante un cambio de nivel, un punto ausente registra una advertencia y
+recurre a la raíz). Cada nivel debe definir un punto de aparición `default`; ten en cuenta que la búsqueda compara
+`spawn_name`, no el nombre del nodo (en la demo, `Start` y `Arrival` tienen ambos `spawn_name = &"default"`). Si varios
+puntos comparten un `spawn_name`, gana el primero en orden del árbol de escenas. `SpawnPoint.find(level, name)` realiza
+la misma búsqueda sin `LevelHost`.
+
+Cuando varios personajes aparecen en un mismo marcador (como jugadores en multijugador),
+`find_free_place(body, ignored = [])` devuelve el punto despejado más cercano en una cuadrícula espaciada `spacing` (1.5
+m) —primero el centro del marcador, luego alternando derecha/izquierda y después filas detrás. Un punto candidato es
+válido cuando las formas de colisión activas de `body` no tocan geometría ni personajes en colisión (excluyendo
+`ignored`), hay suelo sólido no personaje debajo y —si `keep_out_of_areas` es `true`— ningún `Area3D` en monitorización
+cuya máscara coincida con la capa del cuerpo se solapa con él (evitando aparecer dentro de portales, zonas de uso o
+áreas de descubrimiento). Los puntos devueltos quedan reservados hasta el siguiente paso de física para que apariciones
+simultáneas nunca se apilen una sobre otra (las reservas son por mundo 3D y respetan todas las transformaciones de
+colisión de `body`). El cuerpo no necesita estar todavía en el árbol. La búsqueda usa la orientación del cuerpo en el
+mundo (su propia base si no está en el árbol); si la colocación rota el cuerpo, llama a
+`find_free_place_with_basis(body, body_basis, ignored = [])` con su base global prevista. Si no hay hueco libre,
+`find_free_place()` recurre al origen del marcador y registra una advertencia.
+
+Para buscar alrededor de una transformación arbitraria (por ejemplo, hacer aparecer a un jugador que se une junto al
+anfitrión), llama a `SpawnPoint.find_free_place_around(near, origin, body, body_basis)` (opcionales `ignored = []`,
+`spacing = 1.5`, `keep_out_of_areas = true`). Busca en el mundo de `near`, con filas a lo largo del eje x de
+`origin` y detrás de él a lo largo de su eje z, comparte las mismas reservas por mundo y devuelve un vector `NAN` si no
+existe ningún hueco libre.
+
+## Varios niveles a la vez
+
+Un servidor multijugador que aloja jugadores en distintos niveles usa `LevelSet`
+(`addons/iso_orbit/levels/level_set.gd`), colocando cada nivel dentro de un `SubViewport` sin renderizado con
+`own_world_3d = true` para que física, mapas de navegación e iluminación permanezcan aislados por nivel.
+
+| Miembro | Significado |
+|---|---|
+| `initial_level` | Ruta de escena cargada de inmediato cuando `LevelSet` entra al árbol (opcional) |
+| `add_level(path)` | Carga un nivel de forma asíncrona (`OK`, `ERR_ALREADY_EXISTS`, `ERR_BUSY`, `ERR_FILE_NOT_FOUND`, `ERR_INVALID_PARAMETER`) |
+| `level_made(level)` | Instanciado antes de entrar en su mundo (incluido `initial_level`); los servidores de red registran aquí los objetos del espacio antes de `_ready()` |
+| `level_added(level)`, `level_add_failed(path, error)` | Nivel añadido a su mundo, o fallido (`ERR_CANT_OPEN` / `ERR_INVALID_DATA`) |
+| `remove_level(level)` | Descarga un nivel junto con su mundo aislado |
+| `level_leaving(level)` | Emitida justo antes de que `remove_level()` retire los nodos del nivel del árbol |
+| `get_level(path)`, `get_levels()`, `is_loading(path)` | Busca niveles cargados por ruta, lista todos los cargados en orden de inserción o consulta cargas pendientes |
+| `get_level_of(node)` | Devuelve el nivel propietario del mundo de `node`, o `null` |
+| `get_container(level)`, `move_into(node, level, at)` | Devuelve el contenedor hermano para entidades dinámicas (como jugadores) en ese mundo, y mueve `node` allí con transformación global `at` antes de entrar al árbol para que la física nunca vea su posición del mundo previo |
+| `find_spawn_point(level, name)` | Busca un `SpawnPoint` por nombre en `level` |
+
+Los personajes trasladados siguen funcionando en su nuevo mundo porque `NavigationMover` y las consultas físicas
+siempre leen su `World3D` actual. Saca a los jugadores de un nivel antes de llamar a `remove_level()`.
+`LevelSet.file_of(path)` convierte rutas `uid://` y relativas a la ruta canónica del archivo de escena. Liberar
+`LevelSet` espera cualquier carga en segundo plano activa para evitar fugas del cargador al salir.
+
+En multijugador, `adapter_levels_to_network` conecta `LevelSet` (servidor) y `LevelHost` (cliente) con `NetSession`
+(consulta [README de adapter_levels_to_network](../../../addons/iso_orbit/adapter_levels_to_network/README.es.md)).
 
 ## La pantalla de carga
 
-`LoadingScreen` es un `CanvasLayer` en la capa 20, por encima de las ventanas, que funciona mientras el juego está
-pausado. Cuando aparece, ningún evento de entrada llega al juego: ni los clics ni F10 actúan (`Input` aún informa
-de las teclas mantenidas).
+`LoadingScreen` es un `CanvasLayer` en la capa 20 (por encima de las ventanas de `UiRoot`) que se ejecuta en pausa.
+Mientras está abierta, bloquea la entrada del juego —incluidos Clic izq. y F10— salvo para controles
+superpuestos permitidos explícitamente.
 
-| Propiedad | Valor predeterminado | Significado |
+`open(title)` y `close()` arrancan de forma asíncrona y vuelven de inmediato. Dos fotogramas tras `open()` (una vez
+oculto el HUD), `LoadingScreen` captura la textura del viewport, aparece gradualmente, establece `is_covering()` en
+`true` y emite `covered`. `close()` completa la barra, desvanece la pantalla, establece `is_open()` en `false` y emite
+`gone`. La última llamada a `open()` o `close()` decide adónde va la pantalla, desde donde esté: volver a abrir mientras
+se desvanece reutiliza la imagen capturada, y cerrar antes de la captura sale de inmediato sin capturar ningún
+fotograma. Salir del árbol termina la operación de la pantalla.
+
+| Propiedad | Por defecto | Significado |
 |---|---|---|
-| `tips` | vacío; la demo establece seis consejos de control en su instancia de `gdscript/main.tscn` | Se muestran de uno en uno en orden aleatorio; cada uno se traduce y pasa por `tip_format` |
-| `tip_format` | vacío (`Callable` asignado por código); la demo usa `InputNames.format` en `gdscript/main.gd` | Convierte un consejo traducido en texto visible. La demo nombra teclas mediante marcas como `{sprint}`, e `InputNames.format` inserta las asignadas; consulta [Nombres de teclas en los textos](ui.md#nombres-de-teclas-en-los-textos). Vacío: muestra el consejo traducido |
-| `tip_time` | 6 s | Duración de cada consejo; luego se desvanece durante 0.25 s, cambia el texto y el siguiente aparece en 0.25 s |
-| `fade_time` | 0.35 s | Duración de la aparición y desaparición de la pantalla |
-| `zoom` | 0.06 | Acercamiento del fondo como proporción de su tamaño |
-| `zoom_time` | 12 s | Tiempo que tarda en acercarse esa cantidad |
+| `tips` | vacío (6 consejos en `gdscript/main.tscn`) | Cadenas traducidas mostradas en orden aleatorio y formateadas mediante `tip_format` |
+| `tip_format` | vacío (`InputNames.format` en `gdscript/main.gd`) | `Callable` opcional que sustituye marcadores de tecla `{action}` (consulta [Nombres de teclas en textos](ui.md#nombres-de-teclas-en-textos)) |
+| `tip_time` | 6 s | Tiempo en pantalla de cada consejo (con 0.25 s de salida / 0.25 s de entrada entre consejos) |
+| `fade_time` | 0.35 s | Duración de aparición y desvanecimiento de la pantalla |
+| `zoom` | `0.06` | Fracción sutil de acercamiento del fondo durante la carga |
+| `zoom_time` | 12 s | Duración del acercamiento del fondo |
 
-El fondo es el último fotograma del juego reducido ocho veces y algo más desenfocado por un shader
-(`loading_background.gdshader`: desenfoque, oscurecimiento, esquinas más oscuras y parte inferior oscurecida
-bajo el texto). Si no se dibuja ninguna ventana, porque se ejecuta sin ella o está minimizada, no hay fotograma
-y se muestra un color oscuro uniforme. La barra se acerca rápidamente al progreso cuando va muy por detrás y
-nunca retrocede, aunque el cargador comunique después un valor menor.
+El fotograma capturado se reduce 8× y se sombrea con `loading_background.gdshader` (desenfoque, oscurecimiento,
+viñeteado); en ejecuciones headless o minimizadas sin fotograma, se muestra un fondo oscuro sólido. La barra de
+progreso avanza de forma monótona.
 
-El aspecto está en `loading_screen_theme.tres`, el tema de la raíz: las variaciones de tipo `LoadingTitle` (44 px,
-blanco cálido con sombra), `LoadingBar` (barra dorada y fina) y `LoadingTip` (18 px). Asigna otro tema a la raíz o
-crea una pantalla propia a partir de `loading_screen.tscn`: los nodos pueden moverse y cambiar, pero el script
-necesita el `Control` `Root` y, por nombre único, el `TextureRect` `Background`, los `Label` `Title` y `Tip`, y
-el `ProgressBar` `Bar`. Un script que extienda `LoadingScreen` puede redefinir `open()`, `set_progress()` y
-`close()`; la escena sigue necesitando esos nodos. Consultas: `is_open()` (la pantalla está visible, aparece o
-desaparece), `get_shown_progress()` (fracción llena de la barra, de 0 a 1) y `get_tip()` (plantilla original del
-consejo visible, vacía si no hay consejos). `refresh()` vuelve a traducir y formatear ese consejo sin reiniciar
-su temporizador. La demo agrega la pantalla al grupo `ActionTexts.GROUP`; actualizar los nombres de teclas
-también actualiza un consejo ya visible.
+El estilo visual viene de `loading_screen_theme.tres` (variaciones `LoadingTitle`, `LoadingBar`, `LoadingTip`). Para
+personalizar la disposición, duplica `loading_screen.tscn` conservando `Root` (`Control`) y los nodos de nombre único
+`%Background` (`TextureRect`), `%Title` (`Label`), `%Tip` (`Label`) y `%Bar` (`ProgressBar`). Las subclases pueden
+sobrescribir `open()`, `set_progress()` y `close()` respetando `is_covering()` e `is_open()`. Consultas:
+`is_covering()` (la pantalla cubre el juego y no se está cerrando), `is_open()` (la pantalla está arriba, llegando o
+yéndose), `get_shown_progress()` (`0`–`1`), `get_tip()` y `refresh()` (vuelve a traducir y
+formatear el consejo activo sin reiniciar su temporizador; la demo se une a `ActionTexts.GROUP`).
+
+Para mantener interactivos paneles críticos durante la carga (como un diálogo de desconexión), llama a
+`let_input_through(control)`: los eventos del ratón sobre el control, y los demás eventos mientras el foco está dentro
+de él, llegan a la interfaz; `stop_letting_through(control)` lo termina. Esos eventos también llegan a `_input()` de los
+nodos anteriores en el árbol (la demo desactiva los controles del héroe durante un cambio de nivel); lo que la interfaz
+deja sin gestionar, la pantalla lo consume en sus manejadores de atajos y de entrada no gestionada. Mantén
+`LoadingScreen` después de los nodos de juego en el árbol de escenas (como en `main.tscn`) para que esa entrada no caiga
+al nivel. Un botón del ratón pulsado sobre el control recibe su liberación incluso fuera de él, así que el control
+nunca se queda pulsado.
 
 ## El héroe jugable
 
-`gdscript/player/playable_hero.tscn` está listo para colocarse en una escena de juego: contiene el personaje
-(`player.tscn`, en el grupo `player`), `PointClickMoveInput`, `CharacterActionInput`, el rig de cámara con brazo y
-cámara, marcador de clic y línea de ruta, con ajustes y cinco conexiones dentro de la escena. La escena del personaje
-por sí sola no incluye esas partes, por lo que una IA puede controlar el mismo `player.tscn`.
+`gdscript/player/playable_hero.tscn` empaqueta al héroe completo del jugador: `Character` (`player.tscn`, grupo
+`player`), `PointClickMoveInput`, `CharacterActionInput`, `OrbitCameraRig` + `CameraArm` + `Camera3D`, `ClickMarker` y
+`NavigationPathView`, preconectados por escena y script (`playable_hero.gd` también alinea `ClickMarker` a la pendiente
+del suelo pulsado con `GroundCharacter.get_ground_surface()` y `ClickMarker.show_at(point, normal)`). Como los nodos de
+entrada viven aquí y no dentro de `player.tscn`, la IA puede conducir `player.tscn` directamente.
 
-`PlayableHero` (`playable_hero.gd`) expone las partes como propiedades tipadas (`character`, `input`, `actions`,
-`camera_rig`, `camera_arm`, `camera`, `click_marker`, `path_view`, y del personaje `sounds`, `appearance`,
-`hover`, `silhouette`) y tres operaciones:
+`PlayableHero` (`playable_hero.gd`) expone referencias tipadas a nodos (`character`, `mover`, `input`, `actions`,
+`camera_rig`, `camera_arm`, `camera`, `click_marker`, `path_view`, además de `sounds`, `appearance`, `hover`,
+`silhouette`) y tres controles de alto nivel:
 
-| Llamada | Efecto |
+| Miembro | Efecto |
 |---|---|
-| `teleport(position, facing = Vector3.ZERO, turn_camera = true)` | Descarta la pulsación en curso (`PointClickMoveInput.cancel()`), coloca al personaje de inmediato (`GroundCharacter.teleport()`), orienta la cámara según `facing` si se pide, la lleva a su posición al instante y reinicia el seguimiento. Si `facing` se deja como `Vector3.ZERO`, el personaje mantiene su orientación y la cámara su dirección |
-| `place_at(marker, turn_camera = true)` | Llama a `teleport()` hasta el marcador, orientado hacia su eje −Z |
-| `controls_enabled` | Desactivado: descarta la pulsación, suelta la tecla de sprint y detiene los nodos de entrada; la cámara sigue bajo control del jugador. Una carrera hacia un punto marcado continúa: deténla con `character.mover.stop()` o `teleport()`. Activado: vuelven los controles y los nodos de entrada procesan igual que antes |
+| `teleport(place, facing = Vector3.ZERO, turn_camera = true)` | Cancela la entrada activa del ratón (`PointClickMoveInput.cancel()`), teletransporta `character` de inmediato (`GroundCharacter.teleport()`), alinea el giro horizontal de cámara a `facing` cuando `turn_camera` es `true`, ajusta la cámara al instante y reinicia el historial de seguimiento. Dejar `facing` en `Vector3.ZERO` conserva la orientación actual del personaje y la cámara |
+| `place_at(marker, turn_camera = true)` | Llama a `teleport()` hacia `marker.global_position` mirando a lo largo del eje −Z de `marker` |
+| `controls_enabled` | En `false`: cancela la entrada activa del ratón, limpia la solicitud de esprint y pausa los nodos de entrada dejando activa la órbita de cámara (una ruta de clic para moverse ya activa continúa salvo que también llames a `mover.stop()` o `teleport()`). En `true`: restaura el procesamiento de entrada |
 
-La raíz del héroe nunca se mueve: el personaje se desplaza en su interior y la cámara lo sigue. También funciona
-sin el componente de niveles: un juego con sistema propio llama a `place_at()` cuando sus niveles estén listos.
+Nunca muevas el nodo raíz `PlayableHero` en ejecución: `Character` se mueve dentro de él y la cámara sigue a
+`Character`. `PlayableHero` funciona sin `LevelHost`: llama a `place_at()` cuando termine tu propio cargador de
+niveles.
 
 ## Los niveles de la demo
 
-**El prado** (`shared/world/world.tscn`, consulta [Mundo y navegación](world-and-navigation.md)) contiene bajo
-`Travel`: el punto `Start` (`default`) en el origen, mirando al norte; la plataforma `IslandPad` junto al Círculo
-Antiguo, 12 m al norte del inicio y visible desde allí, que lleva a la isla; y el punto `FromIsland`
-(`from_island`) al lado de la plataforma, mirando al este, con esta a la izquierda y un poco detrás del héroe.
+**Valle Verde** (`shared/world/levels/world/world.tscn`; consulta [Mundo y navegación](world-and-navigation.md))
+contiene bajo `Travel`: `Start` (`spawn_name = &"default"`) en el origen mirando al norte, `IslandPad` junto al Círculo
+Antiguo 12 m al norte del origen y `FromIsland` (`spawn_name = &"from_island"`) junto a esa plataforma mirando al este.
+Cerca del origen, `Things/Lever` alterna `Things/Brazier` (sitúate cerca y pulsa E o haz Clic izq. en el aviso de
+acción; ambos prefabricados están en `shared/world/levels/world/brazier/`). Ambos niveles reutilizan
+`shared/world/props/teleport_pad/teleport_pad.tscn` con ajustes de destino por instancia.
 
-**Isla Solitaria** (`shared/world/island/island.tscn`) es una isla redonda de 30 m de diámetro en un lago,
-construida con los objetos, materiales y shaders del prado; aparte de dos materiales no tiene archivos propios:
+**Isla Solitaria** (`shared/world/levels/island/island.tscn`) es una isla de 30 m de diámetro construida con los
+elementos y shaders compartidos de Valle Verde más dos materiales propios de la isla:
 
-- la hierba usa `island_ground.tres`: el suelo del prado con los caminos de tierra desactivados (`roads`), pues
-  se dibujan en coordenadas del mundo y pertenecen al prado;
-- el lago usa `lake_water.tres`: el agua quieta del pozo en azul más claro y con ondulaciones más marcadas, en
-  un plano de 600 m que llega al horizonte;
-- una costa rocosa bajo el borde de la hierba y rocas grandes en las aguas poco profundas;
-- unas paredes invisibles en un anillo a 14.5 m (`Edge`, 24 cajas) retienen al héroe en la isla. Están en la
-  capa de física `bounds` (4): el personaje colisiona con ellas, pero los clics y la cámara no las detectan. Un
-  clic en el agua no apunta a ninguna pared y la cámara las atraviesa. La malla de navegación de la isla se
-  hornea desde las capas 1 y 4 para que las rutas eviten las paredes;
-- el Campamento del Ermitaño al norte, con tienda, hoguera y barriles, es un lugar descubrible (su
-  `PointOfInterest` está bajo `Places`);
-- el punto `Arrival` (`default`) al sur, orientado hacia el campamento al norte, y la plataforma `HomePad` de
-  regreso al prado (punto `from_island`), a la izquierda y detrás del héroe;
-- su propia malla de navegación, horneada como la del prado (consulta
-  [Volver a hornear la malla de navegación](world-and-navigation.md#volver-a-hornear-la-malla-de-navegación)).
+- `island_ground.tres`: shader de hierba del valle con `roads` desactivado (ya que los caminos de tierra están
+  definidos en coordenadas del mundo de Valle Verde);
+- `lake_water.tres`: plano de horizonte de 600 m en azul más claro con ondas más marcadas;
+- costa rocosa y nueve rocas de granito y cuarzo;
+- anillo de borde invisible (`Edge`, 24 cajas en radio de 14.5 m) en la capa de física 4 (`bounds`), que bloquea a los
+  personajes pero deja pasar el Clic izq. y `CameraArm` (incluido en el procesado de navegación de la isla en capas 1
+  y 4);
+- Campamento del Ermitaño al norte (tienda, hoguera, barriles y un `PointOfInterest` bajo `Places`);
+- `Arrival` (`spawn_name = &"default"`) al sur mirando al norte, y `HomePad` que devuelve al punto `from_island` de
+  Valle Verde;
+- su propia `NavigationMesh` incrustada (consulta
+  [Reprocesar la malla de navegación](world-and-navigation.md#reprocesar-la-malla-de-navegación)).
 
-Ambos niveles comparten el entorno `shared/world/world_environment.tres`: cielo, niebla y luz ambiental. Cada uno
-tiene su propia copia del sol (`Sun`).
+`Things/Boat` sigue `Routes/BoatRoute` (una curva cerrada fuera del borde de la isla) a 2 m/s, calculando posición y
+balanceo únicamente a partir de la distancia cíclica recorrida en metros. La barca no tiene colisión; desactivar su
+hijo `Sailing` permite que código externo (como un esquema de red) controle directamente su avance.
 
-Las plataformas (`shared/world/props/teleport_pad.tscn`) son instancias de una misma escena: un `LevelPortal` con
-disco de piedra, incrustación luminosa, cristal giratorio por encima de la cabeza, luz y letrero con el nombre del
-lugar. No tienen colisión, así que las mallas de navegación bajo ellas no cambiaron.
+Ambos niveles comparten `shared/world/lighting/world_environment_vibrant.tres`, con nodos `Sun` propios enlazados
+mediante `WorldLighting` para la pestaña **Configuración (F10) → Imagen** (consulta
+[Configuración: Imagen](../settings.md#imagen)). El prefabricado de plataforma de teletransporte no tiene colisión para
+que las mallas de navegación debajo sigan siendo continuas.
 
-## Agregar un nivel
+## Añadir un nivel
 
-1. Crea una escena con raíz `Node3D`: luz y entorno del nivel, un `NavigationRegion3D` con suelo y objetos y un
-   `SpawnPoint` en el suelo cuyo `spawn_name` sea `default`. Las paredes invisibles del borde van en la capa 4
-   (`bounds`).
-2. Crea un `NavigationMesh` único y hornéalo para este nivel: usa colisionadores estáticos, capa de física 1 y
-   también la 4 si tiene paredes invisibles. Usa la altura de celda de 0.025 m y el tamaño de 0.25 m del mapa;
-   empieza con radio de 0.5 m, subida máxima de 0.3 m y pendiente máxima de 40°. Para la cápsula suministrada de
-   1.8 m, usa una altura de agente de 1.8 m y activa `filter_walkable_low_height_spans` para excluir techos bajos.
-   Si copias una malla de la demo, hazla única antes de volver a hornearla y revisa su altura y el filtro. Consulta
-   [Mundo y navegación](world-and-navigation.md#capas-de-física-y-navegación).
-3. Agrega un portal desde otro nivel: una instancia de `teleport_pad.tscn` o tu propio `LevelPortal` con
-   `target_level` apuntando a la escena nueva, y otro portal de regreso. Pon un punto de aparición junto a cada
-   plataforma y escribe su nombre en `target_spawn` de la plataforma del otro extremo.
-4. Agrega los títulos de sus portales y lugares a las traducciones: `localization_checks.gd` recorre desde el
-   nivel inicial todos los niveles alcanzables por portales e informa de cadenas ausentes. No comprueba un nivel
-   alcanzable únicamente desde código con `change_level()`.
+1. Crea una escena con raíz `Node3D` que contenga iluminación, un `NavigationRegion3D` con el suelo transitable y los
+   colisionadores de obstáculos en la capa 1, y un `SpawnPoint` en el suelo con `spawn_name = &"default"`. Coloca
+   cualquier muro perimetral invisible en la capa de física 4 (`bounds`).
+2. Selecciona `NavigationRegion3D` en el panel **Scene** (Escena), asigna una `NavigationMesh` nueva y única y
+   configúrala para coincidir con tu proyecto (**Geometry → Parsed Geometry Type** = `Static Colliders`, **Geometry →
+   Collision Mask** = capa 1 más capa 4 si usas límites, **Cells → Cell Height** = `0.025 m`, **Cells → Cell Size** =
+   `0.25 m`, **Agents → Radius** = `0.5 m`, **Agents → Height** = `1.8 m`, **Agents → Max Climb** = `0.3 m`, **Agents →
+   Max Slope** = `40°`, **Filters → Walkable Low Height Spans** = **On** (Activado)). Haz clic en **Bake
+   NavigationMesh** (Procesar NavigationMesh) en la barra de herramientas del visor 3D y guarda (si copias una
+   `NavigationMesh` existente de la demo, haz clic primero en **Make Unique** (Hacer Único) y comprueba altura y
+   filtros). Consulta [Capas de física y navegación](world-and-navigation.md#capas-de-física-y-navegación).
+3. Enlaza el nivel con `teleport_pad.tscn` (o un `LevelPortal` personalizado) configurando `target_level` y
+   `target_spawn`, y coloca los puntos de aparición de regreso fuera del área activadora de cada portal.
+4. Añade cada título de portal y de `PointOfInterest` a `l10n/ui/*.po`: `tests/localization_checks.gd` recorre todos
+   los niveles alcanzables mediante portales desde el nivel inicial y señala traducciones faltantes (los niveles a los
+   que solo se accede llamando a `change_level()` desde código no se recorren automáticamente).
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

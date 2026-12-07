@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/audio.md @ b72cbc1a1884 -->
+<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
 # Audio
 
 [← Índice de documentación](../index.md)
@@ -6,55 +6,54 @@
 > Esta es una traducción del [original en inglés](../../en/systems/audio.md).
 > Si hay diferencias, la versión en inglés es la correcta.
 
-`GroundCharacter` informa con señales lo que le pasa; los sonidos usan `stepped(sprinting)`, `jumped`,
-`landed(impact_speed)` y `sprint_changed(sprinting)` (todas las señales:
-[Locomoción](locomotion.md#lo-que-informa-el-personaje)). Los sonidos, el polvo bajo los pies o las animaciones se
-conectan a ellas; el personaje en sí no sabe nada de ellos. La demo conecta sonidos.
-Cuando no se cuentan los pasos (`steps_enabled` desactivado o héroe flotante), no hay sonido de pasos, sin importar
-`footsteps_enabled`. Un héroe flotante desciende lentamente de un salto y toca el suelo a 2 m/s, por debajo de
-`landing_min_speed`: no se emite `landed` ni suena el aterrizaje.
+`GroundCharacter` emite señales para los eventos discretos de locomoción (`stepped(sprinting)`, `jumped`,
+`landed(impact_speed)` y `sprint_changed(sprinting)`; consulta
+[Qué informa el personaje](locomotion.md#qué-informa-el-personaje)). El audio, los VFX y las animaciones se conectan a
+esas señales mientras `GroundCharacter` permanece desacoplado de ellos. Cuando los pasos están desactivados o
+suprimidos (`steps_enabled` es `false` o `CharacterHover` está flotando), no suena ningún paso sin importar
+`footsteps_enabled`. Un héroe flotante que desciende a 2 m/s toca el suelo por debajo de `landing_min_speed` (2.5 m/s),
+emitiendo `touched_floor` sin `landed` y por tanto sin reproducir golpe de aterrizaje.
 
 ## CharacterSounds
 
-`CharacterSounds` (`Hero/Character/Sounds`) es un `Node3D` hijo del personaje. Sus hijos son nodos
-`AudioStreamPlayer3D`, así
-que el sonido sale del personaje y funciona igual para un NPC. Sin este nodo el personaje funciona exactamente igual,
-solo que en silencio.
+`CharacterSounds` (`Hero/Character/Sounds`) es un hijo `Node3D` de `GroundCharacter` con hijos `AudioStreamPlayer3D`,
+por lo que los sonidos se emiten espacialmente desde el personaje y funcionan igual para NPCs y réplicas de red. Quitar
+`CharacterSounds` deja la física y la jugabilidad del personaje intactas, solo en silencio.
 
-| Sonido | Reproductor | Qué suena |
+| Sonido | Nodo hijo | Comportamiento |
 |---|---|---|
-| Pasos | `Footsteps` | Un `AudioStreamRandomizer` de cuatro variantes con tono (±8%) y volumen aleatorios, hasta tres a la vez. En sprint, un poco más agudos (`sprint_step_pitch` 1,08) y más fuertes (+2 dB); más rápidos por sí solos, ya que los pasos siguen la distancia |
-| Salto | `Jump` | Un impulso del pie y el roce de la ropa |
-| Aterrizaje | `Land` | Un golpe sordo y pesado, más fuerte cuanto más rápida es la caída: volumen completo desde `land_full_speed` (10 m/s), nunca más bajo que `min_land_volume` (30%) |
-| Inicio del sprint | `SprintStart` | Un impulso y una ráfaga de aire creciente al inicio de un sprint |
-| Sprint | `SprintLoop` | Un bucle de 2 s de respiración rápida y aire, con fundido de entrada y de salida durante `sprint_loop_fade` (0,25 s) |
+| Pasos | `Footsteps` | `AudioStreamRandomizer` alternando cuatro variantes con variación aleatoria de ±8% en tono y volumen (hasta 3 voces simultáneas). Al esprintar sube el tono (`sprint_step_pitch = 1.08`) y el volumen (`+2 dB`); la cadencia se acelera de forma natural porque los pasos siguen la distancia |
+| Salto | `Jump` | Impulso del pie y roce de tela |
+| Aterrizaje | `Land` | Golpe de impacto escalado según la velocidad de caída: volumen completo en `land_full_speed` (10 m/s), con mínimo en `min_land_volume` (`0.3` / 30%) |
+| Arranque del esprint | `SprintStart` | Impulso inicial y ráfaga ascendente de aire al empezar a esprintar |
+| Esprintando | `SprintLoop` | Bucle de 2 s de respiración rápida y aire, con entrada y salida graduales durante `sprint_loop_fade` (0.25 s) |
 
 | Propiedad | Por defecto | Significado |
 |---|---|---|
-| `character` | el padre | De quién reproducir las señales |
-| `footsteps`, `jump`, `land`, `sprint_start`, `sprint_loop` | — | Los reproductores |
-| `footsteps_enabled`, `jump_enabled`, `sprint_enabled` | activado (`sprint_enabled` desactivado en la demo) | Grupos de sonidos; el salto abarca el salto y el aterrizaje, el sprint abarca el inicio y el bucle |
-| `sprint_step_pitch`, `sprint_step_volume_db` | 1,08; +2 dB | Los pasos durante el sprint |
-| `land_full_speed`, `min_land_volume` | 10 m/s; 0,3 | Curva de volumen del aterrizaje |
-| `sprint_loop_fade` | 0,25 s | Fundido del bucle del sprint |
+| `character` | padre | `GroundCharacter` de origen cuyas señales disparan la reproducción |
+| `footsteps`, `jump`, `land`, `sprint_start`, `sprint_loop` | — | Referencias a los hijos `AudioStreamPlayer3D` |
+| `footsteps_enabled`, `jump_enabled`, `sprint_enabled` | `true` (`sprint_enabled = false` en `player.tscn`) | Interruptores de sonido por categoría (`jump_enabled` cubre salto y aterrizaje; `sprint_enabled` cubre arranque y bucle) |
+| `sprint_step_pitch`, `sprint_step_volume_db` | `1.08`, `+2 dB` | Escala de tono y desplazamiento de volumen de las pisadas al esprintar |
+| `land_full_speed`, `min_land_volume` | 10 m/s, `0.3` | Velocidad que alcanza el volumen completo de aterrizaje y fracción mínima de volumen de aterrizaje |
+| `sprint_loop_fade` | 0.25 s | Duración de fundido de entrada y salida de `SprintLoop` |
 
-Los volúmenes se fijan en los reproductores en `gdscript/player/player.tscn`; ajústalos con el juego en marcha a
-través del árbol Remoto (Remote). La excepción es `Land`: su volumen se fija antes de cada aterrizaje a partir de la
-velocidad de caída (`land_full_speed`, `min_land_volume`). Los grupos se activan y desactivan en Configuración →
-Sonido; la demo desactiva por defecto los sonidos del sprint tanto en los ajustes como en `player.tscn`, por lo que
-tampoco suenan en un héroe copiado sin el sistema de ajustes. El volumen general es el del bus `Master`: el
-porcentaje es una fracción de la amplitud (50% es 6 dB más bajo), y 0 silencia el bus.
+Los volúmenes base del jugador se configuran en los nodos `AudioStreamPlayer3D` de `gdscript/player/player.tscn` y
+pueden ajustarse en vivo desde el editor mediante **Scene → Remote** (Escena → Remoto). `Land` es la única excepción:
+su volumen se calcula antes de cada aterrizaje a partir de `impact_speed`, `land_full_speed` y `min_land_volume`. En la
+demo, los grupos de sonido y el volumen maestro viven en **Configuración (F10) → Sonido**; `sprint_enabled` es `false`
+por defecto tanto en `player.tscn` como en los ajustes guardados. El volumen maestro controla el bus de audio `Master`
+como porcentaje lineal de amplitud (50% = −6 dB; 0% silencia el bus).
 
 ## Los sonidos en sí
 
-Un script sintetizó los archivos de `shared/audio/character/`: los golpes sordos son senoides con un tono que
-desciende, los crujidos y el aire son ruido pasado por filtros pasabanda. El bucle del sprint lleva un bloque `smpl`
-en el WAV, y el modo de bucle de importación por defecto, "Detectar desde WAV" ("Detect From WAV"), hace que se
-repita sin tocar la configuración de importación. La unión del bucle tiene un fundido cruzado del final con el
-inicio, así que no hace clic.
+Los recursos `.wav` de `shared/audio/character/` se sintetizaron de forma procedimental (golpes senoidales con tono
+descendente, crujidos y aire con ruido filtrado paso banda). `SprintLoop` incrusta un bloque de bucle `smpl` con costura
+con fundido cruzado para que el modo de bucle de importación por defecto **Detect From WAV** de Godot se reproduzca
+sin chasquidos.
 
-Se pueden reemplazar por sonidos grabados reales: pon en la carpeta archivos con los mismos nombres.
+Para sustituirlos por audio grabado, coloca archivos `.wav` u `.ogg` con los mismos nombres en
+`shared/audio/character/` (o reasigna las pistas en los nodos `AudioStreamPlayer3D` de `player.tscn`).
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

@@ -1,43 +1,46 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fe4a0c8606a9 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
 # Tıklayarak Hareket
 
-[← Belge dizini (şablon deposu)](../../../docs/tr/index.md)
+[← Belge dizini (demo deposu)](../../../docs/tr/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-İzometrik ve yukarıdan bakışlı oyunlar için tıklayarak hareket: zemine tıklayın, karakter navigasyon yolunu
-izleyip erişilebilir son noktasında durur; tuşu basılı tutun, imlecin peşinden koşar. Sabit hızlanma ve frenleme,
-sınırlı dönüş hızı, dururken anında dönüş. Sağ tuş basılıyken WASD karakteri kameraya göre hareket ettirir.
-İmleci izleyen koşu sırasında sağ tuşa basmak koşuyu rotasında tutar; oyuncu etrafa bakabilir.
+İzometrik ve yukarıdan bakışlı oyunlar için tıklayarak hareket: bir navigasyon yolunu izleyip erişilebilir ucunda
+onu aşmadan durmak için zemine Sol tuşla tıklayın; imleci takip etmek için Sol tuşu basılı tutun. Sabit ivmelenme ve
+frenleme, sınırlı dönüş hızı, dururken anında yön değiştirme, Sağ tuş + WASD ile kameraya göre hareket ve Sol tuş
+basılıyken rotayı kaybetmeden Sağ tuşla etrafa bakma sunar.
 
-Godot 4.7 için bir kamera ve karakter kontrolcüsü şablonu olan Iso & Orbit'in parçasıdır. MIT lisansı (bkz.
-`LICENSE`).
+Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 
-| Dosya | Sınıf | Görev |
+| Dosya | Sınıf | Sorumluluk |
 |---|---|---|
-| `locomotion_settings.gd` | `LocomotionSettings` (Resource) | Hız, hızlanma, frenleme, dönüş |
-| `ground_motion.gd` | `GroundMotion` (RefCounted) | Matematik: yön ve kalan mesafe → hız |
-| `navigation_mover.gd` | `NavigationMover` (Node) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`; bir hız döndürür, gövdeyi hareket ettirmez |
-| `point_click_move_input.gd` | `PointClickMoveInput` (Node) | Fare ve sağ tuş + WASD → hareket düğümü komutları; `cancel()` sürmekte olan basışı unutur |
-| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (Node3D) | Tıklanan noktadaki işaretçi |
-| `navigation_path_view.gd` | `NavigationPathView` (MeshInstance3D) | Kalan yol boyunca bir hata ayıklama çizgisi |
-| `patrol_controller.gd` | `PatrolController` (Node) | Karakteri seviyede çizilmiş bir rota (bir `Path3D`) boyunca yürütür: rotanın noktalarında durabilir (`waypoint_wait`), başlangıçta bekler (`cycle_wait`), yolundaki bir karakter için durur ve bunu bildirir |
+| `locomotion_settings.gd` | `LocomotionSettings` (`Resource`) | Taban hız, ivmelenme, frenleme, dönüş hızı, hızlı koşu (sprint) ve geri gitme çarpanları |
+| `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Düğümsüz kinematik: istenen yön ve kalan mesafe → yatay hız |
+| `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; gövdeyi hareket ettirmeden hız döndürür. Yeniden oynatmalar veya ağ oyunu için `command_given` yayar ve `apply_command()`, `capture_state()` ile `restore_state()` destekler |
+| `mover_state.gd` | `MoverState` (`RefCounted`) | Adımla değişen hareket yönlendiricisi anlık görüntüsü (yol dâhil); yollu veya yolsuz ikili serileştirme |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | Sol tuş, Sağ tuş ve Sağ tuş + WASD → hareket yönlendiricisi komutları; `hold_started`, `hold_ended` (her `hold_started` kendi `hold_ended` sinyalini alır), `hold_steer_changed`, `destination_picked`, `run_requested` yayar; `is_holding()`, `get_hold_steer()` (basılı tutmayı neyin yönlendirdiği: imleç, kamera veya etrafa bakma) ve `cancel()` sunar |
+| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Zemin hedef halkası (`show_at(point, normal = Vector3.UP)` eğim hizalamasını destekler) |
+| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Kalan navigasyon yolunu görselleştiren isteğe bağlı hata ayıklama çizgisi |
+| `patrol_controller.gd` | `PatrolController` (`Node`) | Bir karakteri seviyedeki `Path3D` boyunca `waypoint_wait`, `cycle_wait` ve ileri engel algılamasıyla (`state_changed`, `get_blocker()`, `blocked_long_enough`) yürütür |
 
-Başka bir eklenti gerekmez. Yerçekimi, zıplama ve depar içeren hazır bir gövde için
-`addons/iso_orbit/ground_character` ekleyin.
+Bağımsızdır — başka eklenti gerektirmez. Yerçekimi, zıplama, merdivenler, hızlı koşu ve kenar koruması içeren hazır bir
+gövde için `addons/iso_orbit/ground_character/` ve `addons/iso_orbit/adapter_click_to_move_to_ground_character/`
+(`NavigationMoverDrive`) ekleyin.
 
 ## Kurulum
 
 1. Bu klasörü `res://addons/iso_orbit/click_to_move/` konumuna kopyalayın.
-2. Seviyeniz için navigasyon örgüsü pişirin (`NavigationRegion3D`). Etmen boyutunu ve çıkılabilir basamağı gövdenin
-   kapsülüne ve basamaklara uyarlayın. Örgü yoksa veya yol sonucu boşsa hareket düğümü istenen noktaya dümdüz
-   gider; kısmi yol en yakın erişilebilir noktada bitebilir. Gövdenin yine de çarpışma geometrisi ve şekli gerekir.
-3. `NavigationMover` düğümünü karakterin gövdesinin doğrudan alt düğümü olarak ekleyin. Gövde her fizik tikinde bir
-   kez, `move_and_slide()` öncesinde `compute_velocity(delta)` çağırır:
+2. Seviyeniz için bir `NavigationMesh` fırınlayın: **Scene** (Sahne) panelinde `NavigationRegion3D` düğümünü seçin,
+   **Agents → Radius** ve **Max Climb** ayarlarını karakterinize uydurun ve **3B görünüm araç çubuğunda** **Bake
+   NavigationMesh** düğmesine tıklayın. Örgü yoksa veya yol boşsa hareket yönlendiricisi düz çizgi hareketine düşer;
+   kısmi yol en yakın erişilebilir noktada durur. Gövdenizin yine de kendi fizik çarpıştırıcısına ve zemin geometrisine
+   ihtiyacı vardır.
+3. `NavigationMover` düğümünü karakter gövdenizin doğrudan alt düğümü olarak ekleyin. Her fizik adımında (physics tick)
+   `move_and_slide()` öncesinde bir kez `compute_velocity(delta)` çağırın:
 
    ```gdscript
    extends CharacterBody3D
@@ -54,37 +57,47 @@ Başka bir eklenti gerekmez. Yerçekimi, zıplama ve depar içeren hazır bir g�
    	move_and_slide()
    ```
 
-   `NavigationMover.settings` alanına bir `LocomotionSettings` kaynağı atayın veya betik varsayılanlarıyla
-   oluşturması için boş bırakın. Her karakter ayrı ayar istiyorsa **Make Unique** kullanın. Oyun sırasında kaynağın
-   alanlarını değiştirmek, onu kullanan her karakter için işe yarar; oyun sırasında `mover.settings` kaynağını
-   değiştirmek hemen etkili olur. Merdiven, zıplama ve kenar koruması için kardeş eklentideki `GroundCharacter`
-   bileşenini kullanın.
+   `NavigationMover.settings` alanına bir `LocomotionSettings` kaynağı atayın (veya betik varsayılanları için boş
+   bırakın). Her karakterin bağımsız ayara ihtiyacı varsa **Inspector** (Denetleyici) içinde **Make Unique** (Benzersiz
+   Yap) seçeneğine tıklayın; alanları düzenlemek o kaynağı paylaşan tüm karakterleri etkilerken `mover.settings`
+   özelliğini yeniden atamak yalnızca tek karaktere hemen uygulanır.
+4. Oyuncu kontrolleri için sahnenin herhangi bir yerine `point_click_move_input.gd` betikli bir `Node` ekleyin ve
+   **Inspector** (Denetleyici) içinde `mover` ile `camera` alanlarını atayın. **Project → Project Settings → Input Map**
+   (Proje → Proje Ayarları → Girdi Haritası) altında `move_to_cursor` (Sol tuş), `camera_rotate` (Sağ tuş) ile
+   `move_forward`, `move_back`, `move_left`, `move_right` (WASD, fiziksel tuşlar) eylemlerini ekleyin; eksik eylemler
+   başlangıçta bir kez hata yazar ve etkin olmaz. Sol tuş ışınları `ground_mask` (varsayılan katman 1) kullanır —
+   karakterleri ve görünmez sınırları bu maskenin dışında tutun. `addons/iso_orbit/orbit_camera/` ile birlikte
+   `run_requested` sinyalini `OrbitCameraRig.end_follow_wait()` yöntemine bağlayın (`hold_pending_changed` sinyalini
+   `set_follow_paused()` yöntemine bağlamayın). `look_around_while_held`, `camera_steer_action` eyleminin
+   `OrbitCameraRig.rotate_action` (`camera_rotate`) ile eşleştiğini varsayar.
+5. Yapay zekâ için `NavigationMover` düğümüne doğrudan `move_to(point)`, `steer(direction)` ve `stop()` ile komut
+   verin; `arrived` sinyalini dinleyin ve `get_distance_left()` sorgusunu kullanın.
+6. Devriyeler için gövdenin altında `NavigationMover` yanına `patrol_controller.gd` betikli bir `Node` ekleyin,
+   seviyede yürünebilir alan içinden bir `Path3D` çizin ve `route` özelliğine atayın. `state_changed(state, previous)`
+   ile `blocked_long_enough(blocker)` sinyallerine bağlanın veya `get_blocker()` sorgusunu okuyun. Engelleyen
+   karakterleri algılamak için devriye gövdesinin `collision_mask` maskesine onların fizik katmanını ekleyin.
 
-4. Fareyle kontrol için herhangi bir yere `point_click_move_input.gd` betikli bir `Node` ekleyin ve `mover` ile `camera`
-   özelliklerini ayarlayın. `move_to_cursor` (sol tuş), `camera_rotate` (sağ tuş) ve `move_forward`, `move_back`,
-   `move_left`, `move_right` (WASD) girdi eylemlerine ihtiyaç duyar. Eksik eylem başlangıçta bir kez bildirilir ve
-   sonrasında okunmaz. Tıklamalar 1. fizik katmanına isabet eder (`ground_mask`): karakter katmanını ve görünmez
-   duvarları bunun dışında tutun; yoksa tıklama onlara isabet edebilir. `addons/iso_orbit/orbit_camera` kamerasıyla
-   `run_requested` sinyalini `end_follow_wait` yöntemine bağlayın, ancak `hold_pending_changed` sinyalini
-   `set_follow_paused` yöntemine bağlamayın: her tıklama kameranın dönüşünü durdururdu. Koşarken etrafa bakma
-   (`look_around_while_held`), `camera_steer_action` değerinin kamerayı döndüren eylem olmasına bağlıdır (düzeneğin
-   `rotate_action` alanı; ikisi de `camera_rotate`).
-5. Ya da hareketlendiriciye yapay zekâdan komut verin: `move_to(point)`, `steer(direction)`, `stop()`; ve `arrived`
-   sinyalini dinleyin. Bu, istenen nokta erişilemezse ondan önce bitebilen yolun sonuna varıldığını bildirir.
-6. Devriye için gövdenin altına, `NavigationMover` düğümünün yanına `patrol_controller.gd` betikli bir `Node` ekleyin.
-   Seviyede, karakterin dışında ve karakterin sığdığı bir yerde bir `Path3D` çizin ve onu `route` alanına atayın.
-   Karakter, editörün eğri için çizdiği çizgide yürür, başlangıca döner, `cycle_wait` kadar bekler ve yeniden yola
-   çıkar; `blocked_long_enough`, `blocked_delay` saniye boyunca yolunda durmuş bir karakteri bildirir. Başka
-   karakterlerin onu durdurabilmesi için gövdenin çarpışma maskesi onların katmanını içermelidir.
+Hazır kahramanı aktarma kılavuzu için `docs/tr/integration.md`, ayrıntılı girdi kipleri ve imleç davranışı için
+`docs/tr/systems/input.md` sayfasına bakın.
 
-Hazır kahramanın kopyalama tarifi ve sahne ayarları için bu gövdeyi elle kurmak yerine `docs/tr/integration.md`
-sayfasını kullanın. İki girdi modu ve kahramanın ayarları `docs/tr/systems/input.md` içinde açıklanır.
+## Denetimler ve kapsam
+
+Demo deposunda `tests/run_checks.gd -- movement input patrol drive` çalıştırın (komut `docs/tr/testing.md` içindedir).
+Bu paketler yola varışı, `get_distance_left()` sorgusunu, ivmelenmeyi, Sol tuş/Sağ tuş basış sırasını,
+`hold_ended`/`is_holding()` durumlarını, her basılı tutma türünde `get_hold_steer()`/`hold_steer_changed` değerlerini,
+eğime hizalanan `ClickMarker` işaretçisini, kameraya göre yönlendirmeyi, devriye durumlarını/engelleyicilerini,
+ertelenmiş devriye başlangıcını, ayrılmış hareket yönlendiricisi yeniden kurulumlarını ve `NavigationMoverDrive`
+adaptörünü doğrular.
+
+`NavigationMover` yalnızca yatay hız hesaplar — çarpışma ve yerçekimi gövdeye aittir. Navigasyon haritasını üst
+gövdesinin dünyasından alır. `ground_mask` (fizik ışın atım katmanları) ve `navigation_layers` (yürünebilir bölgeler)
+bağımsız maskelerdir. Kısmi bir yolda `arrived`, istenen noktaya varıldığı değil, yolun erişilebilir kısmının bittiği
+anlamına gelir.
 
 ## Belgeler
 
-Şablon deposunda: `docs/tr/integration.md`, `docs/tr/systems/locomotion.md` (devriyelerle birlikte) ve
-`docs/tr/systems/input.md`.
+Demo deposunda: `docs/tr/integration.md`, `docs/tr/systems/locomotion.md` ve `docs/tr/systems/input.md`.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

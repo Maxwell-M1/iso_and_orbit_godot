@@ -1,82 +1,94 @@
-<!-- translation of docs/en/project-setup.md @ 2f3486026502 -->
+<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
 
 > これは[英語の原文](../en/project-setup.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-コンポーネントが`project.godot`とシーンに求めるものです。コンポーネントを別のプロジェクトへ移すときは、この設定のうち、そのコンポーネントが使う部分をコピーしてください。
+フレームワークのコンポーネントが`project.godot`とシーンに期待する設定をすべてまとめています。個別のアドオンだけを別プロジェクトへ移す場合は、使用するアドオンに必要な項目だけをコピーしてください。
 
-完成済みヒーローには先に[移植手順](integration.md#デモのヒーローを自分のプロジェクトへ移植する)を使います。移動・カメラ・ダッシュ・ジャンプのアクション、対応するナビゲーション設定と衝突レイヤーが必要です。デモの自動読み込み、UIテーマ、翻訳、表示設定、レベルシステムは任意です。
+完成済みのヒーローを移植する場合は、まず[デモのヒーローを移植する](integration.md#デモのヒーローを自分のプロジェクトへ移植する)の手順を進めてください。そこでは移動・カメラ・ダッシュ・ジャンプの**Input Map**（インプットマップ）アクション、一致するナビゲーション設定、整合した物理レイヤーが必要になります。デモの自動読み込み、UIテーマ、翻訳、表示設定、レベルシステムはすべて任意です。
 
 ## 物理レイヤー
 
-| レイヤー | 名前 | 何が置かれるか | 誰が読むか |
+任意のレイヤー名は**Project → Project Settings → General → Layer Names → 3D Physics**（プロジェクト → プロジェクト設定 → 一般 → レイヤー名 → 3D物理）で設定できます（実行時の衝突に影響するのはレイヤー番号だけです）：
+
+| レイヤー | 名前 | 配置するもの | 参照する側 |
 |---|---|---|---|
-| 1 | `world` | 地面、壁、小道具、山、レベルに立っているNPC | クリックレイ（`PointClickMoveInput.ground_mask`）、プレイヤーと巡回するキャラクターのボディ、プレイヤーの`LedgeGuard`（`floor_mask`が0ならボディのマスク）、`CameraArm.collision_mask`、ナビゲーションメッシュのベイク |
-| 2 | `characters` | プレイヤーのボディと巡回するキャラクター（`collision_layer = 2`） | `PointOfInterest`と`LevelPortal`のエリア（`collision_mask = 2`）。ヒーローと巡回するキャラクターのボディ（互いに止め合うため）、ヒーローのマスクを通じてその`LedgeGuard`。カメラアームは無視する |
-| 3 | `camera` | カメラだけを止めるボディ。たとえば`shared/world/props/house.tscn`の`RoofCameraBlocker` | `CameraArm.collision_mask`のみ |
-| 4 | `bounds` | 島の`Edge`など、レベル端の見えない壁 | プレイヤーと巡回するキャラクターのボディ（`collision_mask`はレイヤー1、2、4）、プレイヤーの`LedgeGuard`、必要なレベル（島）のナビゲーションメッシュのベイク |
+| 1 | `world` | 地面、壁、小道具、山、レベルの静止NPC | 左ボタンクリックのレイキャスト（`PointClickMoveInput.ground_mask`）、プレイヤーと巡回ボディ、`LedgeGuard`（`floor_mask = 0`はボディのマスクを継承）、`CameraArm.collision_mask`、ナビゲーションメッシュのベイク |
+| 2 | `characters` | プレイヤーボディと巡回キャラクター（`collision_layer = 2`） | `PointOfInterest`と`LevelPortal`のエリア（`collision_mask = 2`）、プレイヤーと巡回ボディ（互いをブロックし、ボディのマスク経由で間接的に`LedgeGuard`も参照）。`CameraArm`は無視 |
+| 3 | `camera` | `shared/world/props/house/house.tscn`の`RoofCameraBlocker`などのカメラ専用ブロッカー | `CameraArm.collision_mask`のみ |
+| 4 | `bounds` | 孤島の`Edge`などの見えないレベル境界壁 | プレイヤーと巡回ボディ（`collision_mask` = レイヤー1、2、4）、`LedgeGuard`、明示的に有効化されたナビゲーションメッシュのベイク（孤島） |
 
-`CameraArm.collision_mask`のデフォルトはレイヤー1と3（`0b101`）です。レイヤー2のキャラクターがカメラを押すことはありません。レイヤー3のボディはカメラを止めますが、クリック、ナビゲーション、キャラクターからは見えません。誰も屋根の上へ経路を引けないまま、カメラを屋根から守れます。レイヤー4は逆で、キャラクターを止めますが、クリックとカメラは通過します。見えない壁の向こうの地面や水をクリックしても、レイが壁に当たることはありません。
+`CameraArm.collision_mask`のデフォルトはレイヤー1と3（`0b101`）なので、レイヤー2のキャラクターがカメラを押し出すことはありません。レイヤー3のボディは左ボタンクリック、ナビゲーションベイク、キャラクターに対して透明なままカメラだけを止めます（屋根を歩行可能にせずにカメラの侵入だけを防ぎたい場合に便利です）。レイヤー4は逆の働きをします。キャラクターを遮りつつ左ボタンクリックと`CameraArm`を通過させるため、見えない境界の向こう側の地面や水面をクリックしても境界壁に吸われません。
 
-ナビゲーションレイヤー1の名前は`ground`です。`NavigationMover.navigation_layers`のデフォルトはこのレイヤーです。物理レイヤーとナビゲーションレイヤーは別の設定です。コライダーの物理レイヤーはレイとボディの衝突を決め、リージョンのナビゲーションレイヤーはムーバーが探せる経路を決めます。コードではマスクはビット値で、レイヤー1、2、4が`1 | 2 | 8 = 11`、レイヤー1と3が`1 | 4 = 5`です。インスペクターでは番号のチェックボックスを選びます。
+ナビゲーションレイヤー1の名前は`ground`（**General → Layer Names → 3D Navigation**（一般 → レイヤー名 → 3Dナビゲーション））で、`NavigationMover.navigation_layers`のデフォルトもこれです。物理レイヤーとナビゲーションレイヤーは独立しています。コライダーの物理レイヤーはレイキャストとボディ衝突を制御し、`NavigationRegion3D`のナビゲーションレイヤーは`NavigationMover`が経路探索できる領域を制御します。コードではマスクはビットフィールドで指定します（レイヤー1・2・4は`1 | 2 | 8 = 11`、レイヤー1・3は`1 | 4 = 5`）。**Inspector**（インスペクター）では番号付きのチェックボックスを直接オン／オフします。
 
 ## 入力アクション
 
-| アクション | デフォルト | 使用元 |
+**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）に以下のアクションを追加してください（アルファベットキーには物理キーイベントを使用します）：
+
+| アクション | デフォルト | 使用箇所 |
 |---|---|---|
-| `move_to_cursor` | マウスの左ボタン | `PointClickMoveInput.move_action` |
-| `camera_rotate` | マウスの右ボタン | `OrbitCameraRig.rotate_action`、`PointClickMoveInput.camera_steer_action` |
-| `camera_zoom_in` | ホイール上 | `OrbitCameraRig.zoom_in_action` |
-| `camera_zoom_out` | ホイール下 | `OrbitCameraRig.zoom_out_action` |
-| `move_forward`、`move_back`、`move_left`、`move_right` | W、S、A、D | `PointClickMoveInput`（右ボタンを押している間） |
+| `move_to_cursor` | 左ボタン | `PointClickMoveInput.move_action` |
+| `camera_rotate` | 右ボタン | `OrbitCameraRig.rotate_action`、`PointClickMoveInput.camera_steer_action` |
+| `camera_zoom_in` | マウスホイール上 | `OrbitCameraRig.zoom_in_action` |
+| `camera_zoom_out` | マウスホイール下 | `OrbitCameraRig.zoom_out_action` |
+| `move_forward`、`move_back`、`move_left`、`move_right` | W、S、A、D | `PointClickMoveInput`（右ボタン押下中に有効） |
 | `sprint` | Shift | `CharacterActionInput.sprint_action` |
-| `jump` | スペース | `CharacterActionInput.jump_action` |
+| `jump` | Space（スペース） | `CharacterActionInput.jump_action` |
 | `toggle_settings` | F10 | `UiRoot.settings_action` |
-| `interact` | E | `TravelPrompt.action`。デモでパッド上の移動案内を確定する |
+| `interact` | E | `ActionPrompt.action`：表示中のアクションプロンプトを実行（デモのテレポートパッドや使用可能オブジェクト） |
 | `ui_cancel` | Esc（組み込み） | `UiRoot`：最前面のウィンドウを閉じる |
+| `watch_player` | Tab | ネットワークデモ`DemoNetClient`：レベル内の他プレイヤーへカメラを順に切り替え、元へ戻す |
 
-**Project → Project Settings → Input Map**でこれらを追加し、文字キーには物理キーイベントを使います。単独のヒーローには最初の7行（10アクション）が必要です。`toggle_settings`、`interact`、`ui_cancel`は任意のUIと移動機能用です。このプロジェクトの`project.godot`の`[input]`節から必要な項目を自分のプロジェクトへ統合することもできます。プロジェクトファイル全体は置き換えないでください。
+単体のプレイアブルヒーローには最初の7行（10アクション）が必要です。`toggle_settings`、`interact`、`ui_cancel`は任意のデモUI・インタラクションシェル用、`watch_player`はネットワークデモ用です。このリポジトリの`[input]`セクションから必要な項目だけを自分の`project.godot`へコピーしても構いませんが、プロジェクトファイル全体を上書きしてはいけません。
 
-キーは物理的な位置で割り当てられているので、どの配列でもWASDの位置は変わりません。各コンポーネントはアクション名をエクスポートされたプロパティとして受け取るため、独自のアクションも使えます。欠けたアクションは使うコンポーネントが起動時に一度報告し、その後は読みません。キーやボタンは効かず、追加エラーは出ません。ほかの移動キーは引き続き使えます。
+アルファベットキーは物理キー位置で割り当てられているため、異なるキーボード配列でもWASDが同じ物理配置にとどまります。各コンポーネントはアクション名をエクスポートプロパティとして公開しているため、独自のアクション名を割り当てることもできます。設定されたアクションが**Input Map**（インプットマップ）に見つからない場合、コンポーネント（および`UiRoot`と`ActionPrompt`）は起動時にエラーを1回だけ出力して以降そのアクションの読み取りをスキップします。エラーを出し続けることなくその操作だけが無効になり、他の有効な移動キーは引き続き動作します。
 
-HUD、設定、ローディング画面のヒントはアクションからキー名を得ます。実行中に`InputMap`を変更したら、これらのテキストコンポーネントを使う場合は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます。デモにはキー割り当て画面や割り当ての保存機能はありません。[文章内のキー名](systems/ui.md#文章内のキー名)を参照してください。
+HUD、設定ウィンドウ、ローディング画面のヒントはこれらのアクションからキー表記を動的に生成します。実行時に`InputMap`を変更した場合は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼んで表示を更新してください。デモにはゲーム内のキー割り当て変更メニューはありません（[文章内のキー名](systems/ui.md#文章内のキー名)を参照）。
 
 ## グループ
 
 | グループ | 意味 |
 |---|---|
-| `player` | プレイヤーのボディ。`PointOfInterest`（`player_group`）と`LevelPortal`（`traveller_group`）はこのグループのボディだけに反応する。`playable_hero.tscn`の`Character`へ設定する |
-| `camera_ignore` | カメラアームが通り抜けるボディ（`CameraArm.ignored_groups`）。グループに属するノードの下にあるものすべてに適用されるので、プロップシーンのルートかレベルのフォルダー用ノードに一度設定すればよい。デモでは使っていない |
-| `points_of_interest` | 各`PointOfInterest`が自身で追加する。`DiscoveryToast`とデモのゲーム全体のシーンはこれを通じて場所を探す |
-| `level_portals`、`spawn_points` | 各`LevelPortal`と`SpawnPoint`が自身で追加する。`LevelHost`はレベル内の対象をここから探す |
+| `player` | プレイヤーキャラクターのボディ。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）、デモの`UseZone`（`user_group`）がこのグループで判定する。`gdscript/player/playable_hero.tscn`の`Character`に付与されている |
+| `camera_ignore` | `CameraArm`が無視するボディ（`CameraArm.ignored_groups`）。すべての子孫ノードに再帰的に適用されるため、小道具ルートやレベルフォルダノードに1回設定すれば足りる（デモでは未使用） |
+| `points_of_interest` | 各`PointOfInterest`が自動で自身を追加する。`DiscoveryToast`とデモシェルがこれを経由して場所を検出する |
+| `level_portals`、`spawn_points` | 各`LevelPortal`と`SpawnPoint`が自動で自身を追加する。`LevelHost`がこれを経由してポータルとスポーン地点を検出する |
+| `demo_use_zones` | デモの各`UseZone`が自動で自身を追加する。デモシェルがこれを経由して現在レベルの使用可能ゾーンを検出する |
 
 ## 自動読み込み（Autoload）
 
-`Settings` → `res://gdscript/settings/game_settings.gd`。これを必要とするのは、設定ウィンドウ、そのコントロール、`gdscript/demo/settings_applier.gd`だけです。コンポーネントはこれがなくても動作します。[設定](settings.md)を参照してください。
+**Project → Project Settings → Globals → Autoload**（プロジェクト → プロジェクト設定 → グローバル → 自動読み込み）で設定されています：
+
+- `Settings` → `res://gdscript/settings/game_settings.gd`：デモの設定ウィンドウとそのコントロール（`gdscript/ui/settings/`）、`DemoUiRoot`（`gdscript/ui/demo_ui_root.gd`。オプトイン式の更新チェック用）、設定アプライヤーと映像アプライヤー（`gdscript/demo/settings_applier.gd`、`image_settings_applier.gd`）が使用します。アドオンの`UiRoot`、更新チェッカー、その他の再利用可能なアドオン、単体のプレイアブルヒーローはこれなしで動作します（[設定](settings.md)を参照）。
+- `ShaderIncludes` → `res://shared/world/shaders/shader_includes.gd`（グローバル`class_name`なし）：バックグラウンドのレベル読み込みでGodot 4.7のマルチスレッドincludeローダーのリークが発生しないよう、起動時にワールド用シェーダーincludeファイルを常駐させます（[既知の問題](known-issues.md#プロジェクトファイル)を参照）。コードから直接参照されることはありません。バックグラウンド読み込みを使う独自プロジェクトでも、同様に自身の`.gdshaderinc`ファイルをプリロードできます。
 
 ## その他のプロジェクト設定
 
+**Project → Project Settings → General**（プロジェクト → プロジェクト設定 → 一般）で設定します（`physics/common/physics_interpolation`を表示するにはダイアログ右上の**Advanced Settings**（高度な設定）をオンにしてください）：
+
 | 設定 | 値 | 備考 |
 |---|---|---|
-| `application/run/main_scene` | `res://gdscript/main.tscn` | デモ |
-| `physics/3d/physics_engine` | Jolt Physics | エンジンに組み込み。カメラアームとテストはこれで検証している |
-| `navigation/3d/default_cell_height` | 0.025 | メッシュの`cell_height`と合わせる。デモでは階段用に細かい垂直セルを使い、新しいメッシュとマップの組も一致させる。[ワールドとナビゲーション](systems/world-and-navigation.md)を参照 |
-| `display/window/stretch/mode` | `canvas_items` | UIスケールの設定は`content_scale_factor`ですべての2Dを拡縮し、3Dビューには影響しない |
-| `display/window/stretch/aspect` | `expand` | どんなウィンドウ形状にも対応 |
-| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | すべてのウィンドウとHUD要素の見た目 |
-| `internationalization/locale/translations` | `res://l10n/ui/*.po` | インターフェースの翻訳。[UI](systems/ui.md)を参照 |
-| `rendering/rendering_device/driver.windows` | `d3d12` | WindowsではDirect3D 12 |
-| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | 5（Ultra） | ソフトシャドウ。`world.tscn`の太陽にも`shadow_blur = 1.25`と70 mの影の距離が設定されている |
-| `rendering/anti_aliasing/quality/msaa_3d` | 2（4×） | マルチサンプル・アンチエイリアス |
+| `application/run/main_scene` | `res://gdscript/boot.tscn` | デモの起動シーン：ローカルセッションでシングルプレイヤーを実行し、ネットワーク機能がない場合は`res://gdscript/main.tscn`へフォールバックする |
+| `physics/3d/physics_engine` | `Jolt Physics` | Godot 4.7組み込み。`CameraArm`とテストスイートはこのエンジンで検証済み |
+| `physics/common/physics_interpolation` | `true`（**Advanced Settings**（高度な設定）） | 物理ティック間の物理ボディを表示FPSで滑らかに補間する。実行時は**設定（F10）→ 表示**で切り替え可能 |
+| `navigation/3d/default_cell_height` | `0.025` | 階段を正しく扱うため各`NavigationMesh`の**Cells → Cell Height**と一致させる必要がある（[ワールドとナビゲーション](systems/world-and-navigation.md)を参照） |
+| `display/window/stretch/mode` | `canvas_items` | 3Dビューポートを拡大縮小せず、`content_scale_factor`で2DのUIスケールを調整する |
+| `display/window/stretch/aspect` | `expand` | 任意のウィンドウアスペクト比に対応する |
+| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | デモのウィンドウとHUDウィジェット用のテーマ |
+| `internationalization/locale/translations` | `res://l10n/ui/*.po` | インターフェース翻訳（[UI](systems/ui.md)を参照） |
+| `rendering/rendering_device/driver.windows` | `d3d12` | WindowsでのDirect3D 12バックエンド |
+| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | `5`（`Ultra`） | ソフトシャドウ。`shared/world/levels/world/world.tscn`の太陽でも`shadow_blur = 1.25`と距離70 mを使用 |
+| `rendering/anti_aliasing/quality/msaa_3d` | `2`（`4×`） | マルチサンプルアンチエイリアス |
 
-物理はデフォルトの毎秒60ティックで動作します。物理補間は`project.godot`でオンになっており（`physics/common/physics_interpolation`）、実行時に設定（設定 → 表示）で切り替えます。
+物理はデフォルトの毎秒60ティック（`physics/common/physics_ticks_per_second`）で動作します。
 
 ## 保存データ
 
-設定は、プロジェクトのユーザーデータフォルダーにある`user://settings.cfg`に保存されます（エディターでは：プロジェクト → ユーザーデータフォルダーを開く（Project → Open User Data Folder））。デフォルトに戻すには、このファイルを削除するか、設定ウィンドウの**すべてリセット**を使います。
+デモの設定はプロジェクトのユーザーデータフォルダ内の`user://settings.cfg`に保存されます（エディターの**Project → Open User Data Folder**（プロジェクト → ユーザーデータフォルダーを開く）で開けます）。デフォルトへ戻すにはファイルを削除するか、**設定（F10）**の**すべてリセット**をクリックしてください。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/characters.md @ bfea84438c4d -->
+<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
 # Personajes
 
 [← Índice de documentación](../index.md)
@@ -6,351 +6,348 @@
 > Esta es una traducción del [original en inglés](../../en/systems/characters.md).
 > Si hay diferencias, la versión en inglés es la correcta.
 
-Un script construye los modelos de personaje con primitivas (cápsulas, cilindros, esferas, prismas), y estos viven
-separados de la lógica, en `shared/characters/`. El mismo modelo puede ser el del héroe o estar de pie en el nivel.
-Para copiar el héroe montado y sus archivos a otro proyecto, sigue
-[Integración](../integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto).
-[Configuraciones](../configurations.md) explica las opciones de control y cámara.
+Los modelos de personajes se ensamblan a partir de mallas primitivas (cápsulas, cilindros, esferas, prismas) mediante
+un script y se mantienen separados de la lógica de juego en `shared/characters/`. Cualquier modelo puede servir como
+héroe del jugador o como NPC de un nivel. Para copiar el héroe jugable montado a otro proyecto, sigue
+[Transferir el héroe de la demo](../integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto); para preajustes de
+movimiento y cámara, consulta [Configuraciones](../configurations.md).
 
-## Modelos y equipo
+## Modelos y equipamiento
 
-| Modelo (`shared/characters/models/`) | Quién | Equipo |
+| Modelo (`shared/characters/models/`) | Apariencia | Equipamiento |
 |---|---|---|
-| `knight.tscn` | Caballero: armadura de placas, un yelmo cerrado con visera en forma de T y una cresta roja, una sobreveste roja con una cruz, hombreras | Espada, escudo redondo con una cruz |
-| `ranger.tscn` | Explorador: una capucha verde con cola, ojos claros en su sombra, un carcaj con flechas a la espalda | Arco |
-| `mage.tscn` | Mago: una túnica morada acampanada con ribetes dorados, un sombrero puntiagudo doblado, una barba blanca | Un orbe luminoso flotante con anillos, un libro de hechizos |
-| `dwarf.tscn` | Enano: bajo y ancho, una barba roja con una cuenta, una nariz, un casco con cuernos | Hacha a dos manos |
-| `rogue.tscn` | Pícaro: una capucha oscura, ojos amarillos, una máscara roja, una capa de tres paneles, una bolsa en el cinturón | Dos dagas, la izquierda con agarre invertido |
+| `knight.tscn` | Caballero: armadura de placas, yelmo cilíndrico con visor en T y cresta roja, sobrevesta roja con cruz, hombreras | Espada, escudo redondo con cruz |
+| `ranger.tscn` | Explorador: capucha verde con cola, ojos pálidos en sombra, carcaj de flechas a la espalda | Arco |
+| `mage.tscn` | Mago: túnica púrpura acampanada con ribete dorado, sombrero puntiagudo doblado, barba blanca | Orbe flotante brillante con anillos, libro de hechizos |
+| `dwarf.tscn` | Enano: bajo y ancho, barba roja con cuenta, nariz, casco con cuernos | Hacha a dos manos |
+| `rogue.tscn` | Pícaro: capucha oscura, ojos amarillos, máscara roja, capa de tres paneles, bolsa en el cinturón | Dos dagas (la izquierda en agarre inverso) |
 
-Convenciones de los cinco modelos independientes anteriores:
+Convenciones compartidas por los cinco modelos independientes anteriores:
 
-- Mira hacia −Z con los pies en el origen.
-- Sus manos son nodos vacíos `RightHand` y `LeftHand`, "manos invisibles". Una escena de `equipment/` (bastón,
-  espada, escudo, arco, hacha, daga, libro, orbe) va en una mano; el origen del equipo es el punto por donde se
-  sujeta. Para cambiar un arma, reemplaza el hijo del nodo de la mano: en tiempo de ejecución en el juego, o de forma
-  permanente en la escena del modelo. La inclinación del objeto es su rotación en la mano.
-- Los materiales compartidos del equipo (acero, latón, cuero, hueso, gemas y ojos luminosos) están en `materials/`;
-  los colores del cuerpo y de la ropa están dentro de las escenas de los modelos.
+- El modelo mira hacia −Z con los pies en `(0, 0, 0)` local.
+- Las manos son nodos `Node3D` vacíos llamados `RightHand` y `LeftHand`. Instancia un arma u objeto de `equipment/`
+  (bastón, espada, escudo, arco, hacha, daga, libro, orbe) como hijo de un nodo de mano; el origen de la escena de
+  equipamiento es el punto de agarre. Cambia armas sustituyendo el hijo del nodo de mano en el editor o en ejecución;
+  rota el hijo para ajustar la inclinación del arma.
+- Los materiales de equipamiento compartidos (acero, latón, cuero, hueso, gemas y ojos brillantes) viven en
+  `shared/characters/materials/`; los materiales con shader específicos de cada aspecto viven en
+  `shared/characters/materials/looks/`. Los colores del cuerpo y la ropa provienen de esos shaders y no de materiales
+  compartidos del mundo.
 
 ## Aspectos del héroe
 
-El héroe usa uno de diez aspectos de mago (el Nigromante, aspecto 8, por defecto), colocado en
-`Hero/Character/Visual/Hover/Model`. Gira con `Visual` y flota con el nodo de flotación cuando se activa. Lleva el
-bastón en la mano derecha. Todos los aspectos están dimensionados para la cápsula de colisión separada del jugador,
-tienen ojos propios (`EyeRight`, `EyeLeft`) y bastón en `RightHand`, así que cualquiera sirve como héroe.
+El héroe jugable viste uno de diez aspectos de mago (el aspecto 8, Nigromante, por defecto), situado en
+`Hero/Character/Visual/Hover/Model` para rotar con `Visual` y flotar con `Hover`. Los diez aspectos caben en la cápsula
+de colisión del jugador, proporcionan `EyeRight` y `EyeLeft`, y llevan un bastón bajo `RightHand`.
 
-| # | Aspecto | Qué lo distingue |
+| # | Aspecto | Rasgos destacados |
 |---|---|---|
-| 1 | Mago de tormenta | Una túnica color pizarra con relámpagos y un dobladillo luminoso, nubes de tormenta sobre los hombros, una capucha con una cresta chispeante y ojos de chispa entrecerrados en su sombra, un bastón con un rayo globular |
-| 2 | Cronomante | Una túnica turquesa con bronce, una esfera de reloj en el pecho, un halo de reloj, engranajes flotantes, gafas de latón con lentes ámbar, un bastón con reloj de arena |
-| 3 | Místico encapuchado | Una capucha y una capa amplias; sin rostro, solo dos ojos ámbar luminosos en la sombra |
-| 4 | Astrólogo | Una túnica azul noche con estrellas, un sombrero con una luna, ojos grandes que miran hacia las estrellas, un bastón con una estrella entre anillos |
-| 5 | Piromante | Una túnica escarlata con llamas en el dobladillo, en los hombros y a modo de corona, ojos de fuego enojados, un bastón de fuego |
-| 6 | Criomante | Una túnica blanca con piel, una corona de hielo y cristales en los hombros, ojos serenos de un azul brillante, un bastón de cristal |
-| 7 | Druida | Una túnica marrón, una capa de hojas, astas ramificadas, ojos animales ámbar con pupilas rasgadas, un bastón nudoso con una semilla |
-| 8 | Nigromante | Una túnica negra y violeta con el dobladillo raído, un cuello en abanico, luces verdes en las cuencas de los ojos, una calavera en el hombro y en el bastón |
-| 9 | Archimago | Túnicas blancas y doradas, una barba, un sombrero alto con un zafiro, bondadosos ojos de zafiro y un monóculo, un anillo de runas alrededor de la cintura |
-| 10 | Mago de batalla | Una túnica corta, hombreras de placas, una capa, pociones en el cinturón, un libro en la cadera, ojos dorados bajo cejas severas, un bastón lanza |
+| 1 | Mago de tormenta | Túnica pizarra con relámpagos y borde brillante, nubes tormentosas en hombros, cresta de capucha y ojos chispeantes, bastón de rayo esférico |
+| 2 | Cronomante | Túnica turquesa y bronce, esfera de reloj en el pecho, halo de reloj, engranajes flotantes, gafas de latón con lentes ámbar, bastón de reloj de arena |
+| 3 | Místico encapuchado | Capucha y capa profundas; sin rostro salvo dos ojos ámbar brillantes en la sombra |
+| 4 | Astrólogo | Túnica estrellada azul noche, sombrero lunar, ojos grandes mirando hacia arriba, bastón de estrella anillada |
+| 5 | Piromante | Túnica escarlata con llamas en borde, hombros y corona, ojos ígneos, bastón de fuego |
+| 6 | Criomante | Túnica blanca con borde de piel, corona de hielo y cristales en los hombros, ojos azul brillante, bastón de cristal |
+| 7 | Druida | Túnica marrón, capa de hojas, astas ramificadas, ojos ámbar de pupila rasgada, bastón nudoso con semilla |
+| 8 | Nigromante | Túnica negra y violeta desgarrada, cuello en abanico, luces verdes en las cuencas oculares, calavera en el hombro y en el bastón |
+| 9 | Archimago | Túnicas blancas y doradas, barba, sombrero alto zafiro, ojos zafiro con monóculo, anillo rúnico en la cintura |
+| 10 | Mago de batalla | Túnica corta, hombreras de placas, capa, pociones en el cinturón, libro en la cadera, ojos dorados bajo cejas severas, bastón lanza |
 
-Los modelos están en `shared/characters/models/mage_options/`, sus bastones en `equipment/staff*.tscn`. La mano está
-a 0,52 m del eje del cuerpo, para que la parte inferior del bastón no se hunda en la túnica; el Archimago lo sostiene
-a 0,55 m y el Mago de batalla a 0,49 m. Los aspectos del héroe solo tienen `RightHand`; el libro del Mago de batalla
-cuelga en `LeftHip`.
+Los modelos viven en `shared/characters/models/mage_options/` y sus bastones en
+`shared/characters/equipment/staff*.tscn`. `RightHand` está a 0.52 m del eje del cuerpo para que los bastones libren
+las túnicas (0.55 m en el Archimago, 0.49 m en el Mago de batalla). Los aspectos del héroe solo tienen `RightHand`; el
+libro del Mago de batalla va acoplado a `LeftHip`.
 
-En el nivel inicial (`shared/world/world.tscn`), los diez están en fila en el lado sur del muro sur, de espaldas
-a él (al este del hueco del muro),
-mirando al sur, cada uno con su número encima. Hay un pasillo despejado delante de toda la fila.
+En el nivel inicial (`shared/world/levels/world/world.tscn`), los diez aspectos se encuentran en una fila numerada al
+sur del muro sur (al este del paso), mirando al sur con un pasillo despejado delante.
 
 ## CharacterAppearance
 
-Cambia el modelo en tiempo de ejecución (Configuración → Personaje → **Aspecto del héroe**). `set_look(number)` quita
-el modelo anterior y pone el nuevo en su lugar con el mismo nombre. También restablece la interpolación de física del
-nuevo modelo (de lo contrario el modelo llegaría deslizándose desde el origen) y entrega la `RightHand` del nuevo
-modelo a `HandSway`, para que el bastón vuelva a balancearse con los pasos. La silueta toma las nuevas mallas por sí
-sola.
+Cambia el modelo del héroe en tiempo de ejecución (**Configuración (F10) → Personaje → Aspecto del héroe**).
+`set_look(number)` libera el modelo actual, instancia el nuevo con el mismo `model_name`, reinicia su interpolación de
+física (evitando un deslizamiento de un fotograma desde el origen del mundo) y pasa el `RightHand` del nuevo modelo a
+`HandSway`. `OccludedSilhouette` detecta las mallas nuevas automáticamente.
 
 | Propiedad | Por defecto | Significado |
 |---|---|---|
-| `slot` | — | Nodo que contiene el modelo (`Visual/Hover` en el jugador: el flotador bajo el `Visual` que gira `GroundCharacter`) |
-| `model_name` | `Model` | Nombre del nodo del modelo dentro de `slot` |
-| `models` | — | Escenas de modelos para elegir; el número de aspecto es la posición en esta lista, desde 1 |
-| `hand_sway` | — | Quién recibe la mano del nuevo modelo; si está vacío, la mano no se balancea |
-| `hand_path` | `RightHand` | Dónde está en el modelo la mano que sostiene un objeto |
+| `slot` | — | Nodo contenedor que aloja el modelo (`Visual/Hover` en el jugador, bajo el nodo `Visual` rotado por `GroundCharacter`) |
+| `model_name` | `Model` | Nombre de nodo asignado al modelo instanciado dentro de `slot` |
+| `models` | — | Arreglo de modelos `PackedScene` seleccionables; los números de aspecto son índices en base 1 de esta lista |
+| `hand_sway` | — | `HandSway` opcional reorientado a la mano del nuevo modelo al cambiar |
+| `hand_path` | `RightHand` | Ruta relativa dentro de la escena del modelo hacia el nodo de mano del objeto sostenido |
 
-`get_look()` devuelve el número actual (0 para un modelo que no está en la lista), `get_model()` el nodo del modelo.
-Señal: `look_changed(model)`.
+`get_look()` devuelve el índice activo en base 1 (`0` si el modelo actual no está en `models`), y `get_model()`
+devuelve el nodo del modelo activo o `null`. Señal: `look_changed(model)`. La propiedad `look` envuelve `get_look()` y
+`set_look()`, permitiendo que sistemas de guardado o esquemas de red vinculen la apariencia mediante una ruta de
+propiedad.
 
-### Usar tu modelo con el héroe jugable
+### Usar tu propio modelo con el héroe jugable
 
-1. Edita `gdscript/player/player.tscn` que usa tu copia de `playable_hero.tscn`, o sustituye su instancia
-   `Character` por una copia de la escena. Conserva las rutas de nodos o reasigna las referencias exportadas del
-   héroe. Sustituye `Visual/Hover/Model` por tu escena de modelo y llama `Model` a su raíz. Coloca los pies en el
-   origen local y oriéntalo hacia −Z. Corrige dentro de la escena una malla orientada de otro modo para dejar
-   `Visual` libre para que lo gire `GroundCharacter`. La cápsula de colisión está en el cuerpo, separada del
-   modelo: cambia `CollisionShape3D` y vuelve a hornear la malla de navegación si necesita otro espacio libre
-   (consulta [Mundo y navegación](world-and-navigation.md#capas-de-física-y-navegación)).
-2. Si quieres alternar aspectos, agrega tus escenas a `Appearance.models`; los números empiezan en 1. Cada
-   modelo debe tener una mano en `Appearance.hand_path` (`RightHand` por defecto). Si no hay mano, elimina
-   `RightHandSway` y vacía `Appearance.hand_sway`. `CharacterAppearance.set_look()` asignará al balanceo la mano
-   nueva, mientras la silueta detectará automáticamente las mallas nuevas.
-3. Si usas un solo modelo, elimina `Appearance` y vacía la referencia `appearance` del héroe. Elimina también
-   `RightHandSway` si no hay objeto en la mano. Si conservas `Appearance` en la demo completa, sustituye también
-   su lista `models`: `SettingsApplier` llama a `set_look()` con el número guardado al iniciar y una lista sin
-   cambiar devolvería un modelo de mago.
+1. Abre tu copia de `gdscript/player/player.tscn` (o sustituye la instancia `Character` dentro de `playable_hero.tscn`
+   conservando las rutas de nodos o reasignando las referencias exportadas de `PlayableHero`). Sustituye
+   `Visual/Hover/Model` por la escena de tu modelo y llama `Model` a su raíz. Coloca sus pies en `(0, 0, 0)` local y
+   orienta su frente hacia −Z dentro de la propia escena del modelo, dejando libre `Visual` para que `GroundCharacter`
+   lo rote. Redimensiona el `CollisionShape3D` del cuerpo y reprocesa la malla de navegación si tu personaje requiere
+   otro margen (consulta [Capas de física y navegación](world-and-navigation.md#capas-de-física-y-navegación)).
+2. Para admitir aspectos intercambiables, rellena `Appearance.models` en el **Inspector** (Inspector) (números de
+   aspecto en base 1) y dota a cada modelo de un nodo de mano en `Appearance.hand_path` (`RightHand` por defecto). Sin
+   objeto en mano, elimina `RightHandSway` y vacía `Appearance.hand_sway`. `CharacterAppearance.set_look()` reorienta
+   `HandSway` y `OccludedSilhouette` automáticamente.
+3. Para un único modelo estático, elimina `Appearance` y vacía `PlayableHero.appearance` (además de `RightHandSway` si
+   no se usa). Si conservas `Appearance` dentro de la demo completa, sustituye también `Appearance.models`; de lo
+   contrario, `SettingsApplier` llamará a `set_look()` con el índice guardado al iniciar y volverá a un aspecto de
+   mago.
 
-El modelo debe caber en la cápsula y bajo los techos cercanos. El modelo flotante sube sin mover su forma de
-colisión: deja espacio sobre él o mantén `Hover.enabled` desactivado. `Silhouette.target` y
-`CameraArm.fade_target` ya apuntan a `Visual` y seguirán incluyendo un modelo nuevo colocado debajo.
+Asegúrate de que tu modelo quepa en la cápsula de colisión y bajo los techos del nivel. Cuando `CharacterHover.enabled`
+es `true`, el modelo visual se eleva sobre el cuerpo sin elevar su colisionador, así que deja margen extra de techo o
+mantén `Hover.enabled` desactivado. `Silhouette.target` y `CameraArm.fade_target` ya apuntan a `Visual`, por lo que los
+modelos de reemplazo bajo `Visual` quedan incluidos automáticamente.
 
 ## HandSway: un bastón en la mano, no pegado al costado
 
-`HandSway` (`RightHandSway` en el jugador) mueve el nodo de la mano del modelo respecto a su posición de reposo:
+`HandSway` (`RightHandSway` en el jugador) desplaza e inclina el nodo de mano del modelo respecto a su transformación
+en reposo:
 
-- **Con los pasos**, según `GroundCharacter.get_step_phase()`, el mismo ritmo que siguen los sonidos de los pasos. En
-  cada paso la mano está en un extremo (delante y detrás alternadamente, ±7 cm) y en su punto más bajo (2,5 cm); a
-  mitad de camino entre pasos está en el medio. El objeto se retrasa un poco en la inclinación (±7°). El balanceo
-  crece con la velocidad, es una vez y media más amplio en sprint y se desvanece cuando el personaje se detiene o
-  está en el aire. Sin pasos (`is_counting_steps()` es false porque `steps_enabled` está desactivado o el héroe
-  flota), el balanceo se desvanece y vuelve cuando se reanudan los pasos.
-- **Al correr**, el objeto se inclina hacia adelante (6°).
-- **Inercia** con un resorte (1.8 Hz, amortiguación 0.45) a partir de
-  `GroundCharacter.get_local_acceleration()`: al acelerar la punta va hacia atrás, al frenar hacia adelante y al
-  girar hacia afuera; luego oscila hasta asentarse. Los escalones no la sacuden. Al tocar el suelo, la mano baja
-  más cuanto más rápida fue la caída (`touched_floor`, incluso en un aterrizaje suave); al despegar baja un poco.
-  `tilt_per_acceleration` (0.45°) positivo hace que el objeto quede atrás; negativo lo inclina hacia la
-  aceleración. El resorte es `DampedSpring`, que también usa `CharacterHover`.
+- **Oscilación de zancada:** Guiada por `GroundCharacter.get_step_phase()` en sincronía con las pisadas. En cada paso,
+  la mano alcanza un extremo alterno adelante/atrás (±7 cm) y desciende 2.5 cm; a mitad entre pasos cruza el centro. La
+  inclinación del objeto va ligeramente rezagada (±7°). La amplitud escala con la velocidad, crece 1.5× al esprintar y
+  vuelve suavemente al reposo al detenerse, en el aire o cuando no se cuentan pasos (`is_counting_steps()` es `false`).
+- **Inclinación hacia adelante al correr:** Inclina el objeto 6° hacia adelante a velocidad de carrera.
+- **Inercia de resorte:** Un `DampedSpring` (1.8 Hz, amortiguación 0.45) lee `GroundCharacter.get_local_acceleration()`
+  para que la punta del objeto se rezague al acelerar, se incline adelante al frenar y se abra hacia afuera en giros
+  sin sacudidas de escaleras. Tocar el suelo (`touched_floor`, incluidos aterrizajes suaves) hunde la mano de forma
+  proporcional a la velocidad de caída; saltar la hunde ligeramente. Un `tilt_per_acceleration` positivo (0.45°) se
+  rezaga tras la aceleración; uno negativo se inclina hacia ella.
 
-Se ejecuta en el tick de física después del cuerpo, así que la interpolación de física lo suaviza igual que al
-cuerpo. El ritmo de los pasos es continuo: detente a mitad de un paso y el siguiente llegará `first_step_distance`
-después de volver a arrancar, pero la fase no salta; alcanza el número entero en ese paso. Para otra mano o un NPC,
-agrega otro `HandSway` con su propia mano. Las amplitudes, la inclinación y el resorte son propiedades exportadas en
-los grupos Swing e Inertia.
+`HandSway` se ejecuta en el tick de física después de `GroundCharacter`, de modo que la interpolación de física lo
+suaviza igual que al cuerpo. La fase de paso se mantiene continua entre paradas: reanudar tras parar a mitad de paso
+dispara el siguiente paso en `first_step_distance` sin salto de fase. Añade nodos `HandSway` extra para una segunda
+mano o para NPCs. Las propiedades de ajuste están en **Inspector** (Inspector) → **Swing** e **Inertia**. Como
+`HandSway` lee consultas públicas de `GroundCharacter`, funciona igual en réplicas de red (consulta
+[Control externo y repeticiones](locomotion.md#control-externo-y-repeticiones)).
 
 ## CharacterHover: flotar sobre el suelo
 
-`CharacterHover` hace que un `GroundCharacter` parezca flotar: el modelo queda a una altura `height` sobre el suelo,
-se desliza por escaleras en vez de subir a sacudidas, oscila suavemente arriba y abajo, se inclina según movimiento
-y aceleración y desciende un poco al aterrizar. Solo se mueve el modelo. El cuerpo sigue caminando normalmente:
-pendientes, escalones, saltos y protección de bordes funcionan igual; también rutas y cámara. Su recurso opcional
-`FallSettings` puede cambiar la aceleración descendente y limitar la velocidad de caída; el héroe lo usa para
-bajar más despacio. En la demo se activa con Configuración → Personaje → **Flotar sobre el suelo**.
+`CharacterHover` hace flotar el modelo visual de un `GroundCharacter` a `height` sobre el suelo, deslizándose con
+suavidad sobre escaleras, oscilando suavemente, inclinándose hacia el movimiento y la aceleración, y hundiéndose al
+tocar el suelo. Solo se mueve el modelo visual: el cuerpo de colisión sigue subiendo pendientes y escaleras, saltando,
+obedeciendo a `LedgeGuard` y guiando la cámara como siempre. Un recurso `FallSettings` opcional sobrescribe la
+velocidad descendente de caída (usado en la demo para un descenso flotante lento). Actívalo en la demo en
+**Configuración (F10) → Personaje → Flotar sobre el suelo**.
 
-El nodo se sitúa entre el nodo que gira el personaje y el modelo:
+Coloca `CharacterHover` entre `Visual` y `Model`:
 
 ```
-Player (GroundCharacter)   Hero/Character in the demo
-└── Visual            turned by GroundCharacter toward the way it goes
-    └── Hover         CharacterHover: raises and tilts itself
-        └── Model     the look; CharacterAppearance.slot is Visual/Hover
+Player (GroundCharacter)   Hero/Character en la demo
+└── Visual                 rotado por GroundCharacter hacia la orientación del movimiento
+    └── Hover              CharacterHover: se eleva, oscila y se inclina
+        └── Model          aspecto activo; CharacterAppearance.slot apunta a Visual/Hover
 ```
 
-El personaje solo escribe el giro de `Visual`, y `Hover` solo su propia transformación: no compiten por el mismo
-nodo. Un aspecto nuevo de `CharacterAppearance` se coloca bajo el flotador (`slot`), y la silueta y la transparencia
-de cámara encuentran allí el modelo sin trabajo adicional. La inclinación se aplica según los ejes de `Visual`,
-por lo que un flotador girado en la escena para un modelo orientado de otra manera aún se inclina hacia el movimiento.
+Como `GroundCharacter` escribe solo la rotación de `Visual` y `CharacterHover` escribe solo su propia transformación,
+ambos nunca compiten. Los modelos colocados en `CharacterAppearance.slot` (`Visual/Hover`) son recogidos
+automáticamente por `OccludedSilhouette` y `CameraArm.fade_target`. La inclinación del modelo se calcula en los ejes
+locales de `Visual`, así que rotar `Hover` para un modelo con otra orientación sigue inclinando con precisión a lo
+largo del desplazamiento.
 
 ### Pasos
 
-Por defecto, flotar suspende los eventos de pasos. El flotador usa
-`GroundCharacter.set_steps_suppressed(self, true)`: no hay `stepped`, sonido de pasos ni balanceo del bastón debido
-a ellos. Cuando el modelo vuelve a asentarse en el suelo, los libera y se cuentan otra vez si `steps_enabled`
-sigue activo. Nunca cambia `steps_enabled`: el interruptor del juego conserva su valor y varios componentes pueden
-suspender los pasos sin anularse. Al salir del árbol, los libera; al volver, los suspende. Con
-`steps_while_floating` se mantienen, por ejemplo para una criatura que se impulsa desde el suelo al ritmo de sus
-pasos. `GroundCharacter.is_counting_steps()` indica si se cuentan ahora.
+Mientras flota, `CharacterHover` suprime los pasos mediante `GroundCharacter.set_steps_suppressed(self, true)`
+—silenciando `stepped`, el audio de pasos y la oscilación de zancada del bastón— y libera la supresión una vez
+asentado de nuevo en el suelo. Nunca muta `steps_enabled`, por lo que interruptores de juego y varios componentes
+supresores conviven; salir del árbol libera la supresión y volver a entrar la reaplica. Activa
+`steps_while_floating` para criaturas que se impulsan rítmicamente del suelo al flotar. Consulta
+`GroundCharacter.is_counting_steps()` para saber si los pasos están activos actualmente.
 
 ### La caída
 
-Si se asigna `fall` (un `FallSettings`, consulta [Locomoción](locomotion.md#la-caída)), el flotador lo pone en
-lugar de la caída propia del personaje mientras flota, desde el comienzo de la subida hasta asentarse
-(`GroundCharacter.set_fall_override(self, fall)`, prioridad 0). Tras el punto más alto de un salto o al salir de
-un borde, gana velocidad más lentamente y solo hasta un límite. El ascenso del salto no cambia. Si activas la
-flotación a mitad de una caída, la velocidad disminuye hasta el límite durante `braking_time`; si la desactivas,
-continúa lenta hasta que el modelo se asiente y después vuelve a acelerar normalmente. Al salir del árbol, el
-flotador devuelve la caída. Si `fall` está vacío, se conserva exactamente la caída propia, como a pie.
-Cada vez que el modelo empieza a subir, el flotador vuelve a asignar su caída y pasa a ser la más reciente entre
-las de prioridad 0. Una caída del juego con prioridad mayor prevalece; si se asigna un `fall` nuevo al flotador
-mientras está activo, conserva la posición de la sustitución anterior.
+Cuando `fall` (`FallSettings`; consulta [Locomoción: La caída](locomotion.md#la-caída)) está asignado, `CharacterHover`
+registra una sobrescritura de caída de prioridad `0` (`GroundCharacter.set_fall_override(self, fall)`) desde el inicio
+del ascenso hasta que el modelo se asienta abajo. El ascenso del salto no cambia; la aceleración descendente se frena y
+se limita a `fall.max_speed`. Activar el flotado a mitad de caída frena el exceso de velocidad descendente en
+`braking_time`; desactivarlo mantiene el descenso lento hasta que el modelo se asienta y luego restaura la gravedad
+normal. Salir del árbol libera la sobrescritura, y dejar `fall` vacío conserva la gravedad normal. `CharacterHover`
+vuelve a registrar su sobrescritura al inicio de cada ascenso, así que entonces es la más reciente de las caídas de
+prioridad `0` y gana los empates entre ellas; cualquier sobrescritura de juego registrada con prioridad `1` o mayor
+prevalece sobre ella. Reasignar `fall` mientras flota actualiza la sobrescritura activa en el sitio.
 
-El flotador de la demo usa `gdscript/player/player_floating_fall.tres`: escala de gravedad 0.5, frente al 3 del
-cuerpo, y velocidad máxima descendente de 2 m/s. Desde lo alto de un salto de 1 m, un héroe flotante tarda 0.68 s
-en bajar, frente a 0.25 s, y toca el suelo a 2 m/s, por debajo de `landing_min_speed` (2.5 m/s): aterrizaje suave
-sin `landed` ni sonido de aterrizaje.
+La demo asigna `gdscript/player/player_floating_fall.tres` (`gravity_scale = 0.5` frente a `3` del cuerpo, `max_speed =
+2 m/s`). Desde la cúspide de un salto de 1 m, el héroe flotante desciende en 0.68 s en lugar de 0.25 s y toca el suelo
+a 2 m/s —por debajo de `landing_min_speed` (2.5 m/s)—, produciendo un `touched_floor` suave sin `landed` ni audio de
+aterrizaje.
 
 ### Cómo sigue el suelo
 
-El modelo flota sobre una altura del suelo suavizada. Mientras el cuerpo está en el suelo, mira hacia delante por
-su trayectoria y se acerca a la altura encontrada durante `glide_time`. Mira exactamente tan lejos como lo que
-retrasa el suavizado: en una rampa no hay retraso, y ante una escalera el modelo comienza a subir antes del escalón
-y recorre la sucesión con una línea suave, sin bajar mientras asciende. Sobre el borde de un escalón queda cerca
-de medio escalón por debajo de su altura relativa al peldaño bajo él: sigue la línea de la escalera, no cada
-peldaño por separado.
+En el suelo, `CharacterHover` planea hacia una altura de suelo anticipada con constante de tiempo `glide_time`. Como la
+distancia de anticipación iguala el retraso de suavizado, las rampas tienen retraso cero y las escaleras trazan una
+diagonal suave sin hundirse entre peldaños (aproximadamente medio escalón más bajo sobre cada borde que `height`
+estático).
 
-La trayectoria se examina con rayos en tramos de hasta 0.15 m, hasta 0.9 m por delante. En cada tramo, el suelo
-no puede subir o bajar más que un escalón (`max_step_height`) o una pendiente máxima. Un rayo que comienza dentro
-de un cuerpo no encuentra suelo, por lo que una pared también detiene la búsqueda. Así el modelo permanece
-nivelado antes de un borde, hueco o pared que el cuerpo no cruzará, y no se eleva hacia una terraza tras una
-valla. En los cambios de pendiente al principio y final de una rampa, redondea la transición: empieza a subir
-un poco antes y se nivela algo antes de llegar arriba, hasta unos 0.05 m bajo la altura ideal en la rampa de
-15° de la demo.
+Los sondeos anticipados avanzan en incrementos ≤ 0.15 m hasta 0.9 m por delante; cada tramo permite que la altura del
+suelo varíe como máximo `max_step_height` o la pendiente transitable máxima, y los rayos que empiezan dentro de
+geometría fallan, deteniendo el barrido en paredes, vallas, huecos y bordes protegidos. En las transiciones de rampa,
+el planeo redondea suavemente las esquinas (~0.05 m de descenso en las curvas de rampa de 15° de la demo).
 
-En el aire y durante el tick de aterrizaje, el modelo acompaña exactamente al cuerpo: el salto conserva su arco
-y al salir de un borde ambos caen juntos. Lo que quedaba del deslizamiento al despegar se desvanece en
-`glide_time`.
+En el aire y en el tick de aterrizaje, el modelo sigue al cuerpo 1 a 1 para que arcos de salto y caídas coincidan
+exactamente con la física; el desfase residual de planeo decae durante `glide_time`.
 
-Los rayos tienen un coste: hasta siete por tick si flota y corre, uno si permanece quieto y ninguno si está en
-el aire o no flota. Al teletransportar al personaje (`GroundCharacter.teleport()`), el modelo se coloca al instante,
-con o sin interpolación de física; lo mismo sucede al reiniciarla manualmente con
-`reset_physics_interpolation()` (sin efecto si está desactivada) y tras un movimiento horizontal de más de un
-metro en un tick. `snap()` permite hacerlo manualmente.
+Presupuesto de rayos: hasta 7 rayos por tick de física al flotar y correr, 1 estando quieto y 0 en el aire o
+desactivado. `GroundCharacter.teleport()` ajusta el flotado de inmediato (completando cualquier ascenso en curso) sin
+importar la interpolación de física; llama a `snap()` para hacer lo mismo manualmente. `reset_physics_interpolation()`
+o un salto horizontal de más de 1 m en un solo tick también ajustan la altura al instante dejando continuar un ascenso
+activo.
 
-### La oscilación
+### El balanceo
 
-La oscilación depende del tiempo y continúa incluso parado: un ciclo vertical dura `bob_period` (2.4 s) y tiene
-altura `bob_height` (4 cm). El movimiento la modifica según la velocidad, desde reposo hasta carrera (mezcla
-de 0 a 1): al correr, la frecuencia es `run_bob_rate` (1.5) veces mayor y la amplitud `run_bob_scale` (0.5)
-veces menor, de modo que oscila más rápido pero con calma. La fase del ciclo avanza con el tiempo y un cambio de
-velocidad nunca hace saltar el modelo. Con `random_bob_phase`, cada flotador comienza en un punto aleatorio y
-varios personajes no oscilan al unísono. Nunca baja más que `height`, evitando penetrar en el suelo.
+El balanceo vertical corre por tiempo transcurrido (`bob_period = 2.4 s`, `bob_height = 4 cm` en reposo) y se mezcla
+suavemente con la velocidad: a velocidad base de carrera funciona `run_bob_rate` (1.5×) más rápido con amplitud
+`run_bob_scale` (0.5×) para un flotado más sereno y ágil. La fase se integra de forma continua para que los cambios de
+velocidad nunca produzcan saltos en el modelo, y `random_bob_phase` desincroniza varios personajes flotantes. El
+balanceo se acota a `height` para que el modelo nunca se hunda en el suelo.
 
 ### Inclinación e inercia
 
-- **Inclinación al correr.** `run_lean` (8°) inclina hacia el movimiento a velocidad de carrera: adelante al
-  avanzar, al lado en un desplazamiento lateral y atrás al retroceder; al esprintar aumenta hasta
-  `max_lean_scale` (1.5) veces.
-- **Inercia.** `tilt_per_acceleration` por cada 1 m/s² de `GroundCharacter.get_local_acceleration()`, con límite
-  `max_inertia_tilt` (15°) en cada dirección. El signo coincide con `HandSway`: positivo retrasa el modelo como
-  un peso colgado; negativo lo inclina hacia la aceleración, como una nave flotante: adelante al acelerar,
-  atrás al frenar y hacia el interior al girar. El valor predeterminado del flotador es −0.25°.
-- Ambas pasan por resortes (`spring_frequency` 1.5 Hz, `spring_damping` 0.5). El modelo gira alrededor de un
-  punto `tilt_pivot_height` (0.9 m) sobre los pies, cerca de la cintura, para que estos no oscilen demasiado.
-- **Hundimiento.** Al tocar el suelo (`touched_floor`, incluso con suavidad), el modelo recibe un empuje hacia
-  abajo de `landing_kick` por cada 1 m/s de velocidad de caída; al saltar, de `jump_kick`. El resorte lo devuelve.
-  Nunca baja más de `max_drop` (0.15 m) ni más que su altura sobre el suelo. El flotador de la demo usa
-  `landing_kick` 0.2: al aterrizar suavemente a 2 m/s se hunde unos 2 cm.
+- **Inclinación de movimiento:** Inclina `run_lean` (8°) en el sentido del avance horizontal a velocidad base de
+  carrera (adelante, lateral o atrás), escalando hasta `max_lean_scale` (1.5×) al esprintar.
+- **Inercia de aceleración:** Aplica `tilt_per_acceleration` por cada 1 m/s² de
+  `GroundCharacter.get_local_acceleration()`, acotado a `max_inertia_tilt` (15°). Usa la misma convención de signo que
+  `HandSway`: positivo se rezaga tras la aceleración; negativo (−0.25° por defecto) se inclina hacia la aceleración
+  como una nave flotante.
+- Tanto la inclinación del modelo como la inercia se filtran mediante `DampedSpring` (`spring_frequency = 1.5 Hz`,
+  `spring_damping = 0.5`) pivotando sobre `tilt_pivot_height` (0.9 m sobre los pies, cerca de la cintura) para que los
+  pies no oscilen demasiado.
+- **Hundimiento al tocar el suelo y al saltar:** `touched_floor` empuja el modelo hacia abajo según `landing_kick` por
+  cada 1 m/s de velocidad de caída, y `jumped` aplica `jump_kick`, volviendo por resorte. El hundimiento se acota a
+  `max_drop` (0.15 m) y a la altura actual de flotado (el `landing_kick = 0.2` de la demo hunde ~2 cm en un toque a
+  2 m/s).
 
-### Activar y desactivar
+### Activarlo y desactivarlo
 
-Al activarlo, el modelo sube a `height` durante `rise_time` (0.5 s), suavemente al principio y al final. Al
-desactivarlo, baja en el mismo tiempo y los pasos vuelven cuando toca el suelo. Oscilación, inclinación y
-hundimiento crecen y desaparecen con la subida. Si `enabled` se establece antes del primer tick de física (en
-la escena o mediante ajustes guardados al inicio), se aplica de inmediato y no hay animación de subida.
+Activar `enabled` eleva el modelo suavemente hasta `height` en `rise_time` (0.5 s); desactivarlo lo desciende en el
+mismo tiempo y restaura los pasos al tocar el suelo. Balanceo, inclinación y hundimiento escalan con el progreso del
+ascenso. Establecer `enabled` antes del primer tick de física (en la escena o mediante los ajustes iniciales) arranca
+totalmente flotando sin animación de ascenso.
 
-`floating_changed(floating)` llega al comienzo de la subida y cuando el modelo se ha asentado.
-`is_floating()` indica si flota ahora y `get_hover_height()` cuánto sube el modelo sobre los pies del cuerpo.
+`floating_changed(floating)` se emite al inicio del ascenso (`true`) y una vez asentado por completo (`false`).
+`is_floating()` informa del estado actual y `get_hover_height()` devuelve el desplazamiento vertical actual del modelo
+sobre los pies del cuerpo.
+
+El progreso de ascenso/descenso —y la supresión de pasos y sobrescritura de caída que alterna— se registran como un
+`CharacterTickComponent` (`GroundCharacter.add_tick_component()`; consulta
+[Control externo y repeticiones](locomotion.md#control-externo-y-repeticiones)), de modo que avanzan de forma
+determinista en repeticiones de reversión y réplicas de red y se serializan dentro de `CharacterState`. El planeo
+visual, el balanceo y la inclinación por resorte corren en el tick de física posterior al cuerpo.
 
 ### Propiedades
 
-| Grupo | Propiedad | Valor predeterminado | Significado |
+| Grupo | Propiedad | Por defecto | Significado |
 |---|---|---|---|
-| | `character` | — | `GroundCharacter`; si está vacío, el más cercano por encima del nodo |
-| | `enabled` | activado (desactivado en la escena de la demo) | Activa la flotación |
-| | `height` | 0.35 m | Altura de los pies del modelo sobre el suelo |
-| | `rise_time` | 0.5 s | Duración de subida o descenso; 0 es inmediato |
-| | `steps_while_floating` | desactivado | Conserva los pasos al flotar |
-| | `fall` | — (`player_floating_fall.tres` en la demo) | Caída durante flotación; vacío: igual que sin flotación |
-| Deslizamiento | `glide_time` | 0.3 s | Tiempo hasta cubrir el 95% de una nueva altura del suelo; 0 sigue cada escalón bajo el cuerpo |
-| Oscilación | `bob_height` | 0.04 m | Amplitud vertical en reposo |
-| | `bob_period` | 2.4 s | Duración de una oscilación en reposo, desde 0.5 s |
-| | `run_bob_scale` | 0.5 | Amplitud al correr como fracción de `bob_height` |
-| | `run_bob_rate` | 1.5 | Cuántas veces más rápida es la oscilación al correr |
-| | `random_bob_phase` | activado | Inicia en un punto aleatorio del ciclo |
-| Inclinación | `run_lean` | 8° | Inclinación hacia el movimiento a velocidad de carrera |
-| | `max_lean_scale` | 1.5 | Multiplicador máximo de inclinación durante sprint |
-| | `tilt_pivot_height` | 0.9 m | Altura del punto de giro sobre los pies |
-| Inercia | `tilt_per_acceleration` | −0.25° por m/s² | Positivo retrasa, negativo inclina hacia la aceleración |
-| | `max_inertia_tilt` | 15° | Límite de inclinación por aceleración |
-| | `landing_kick` | 0.05 (0.2 en la demo) | Empuje hacia abajo al tocar el suelo por cada 1 m/s de caída |
-| | `jump_kick` | 0.3 m/s | Empuje hacia abajo al despegar |
-| | `max_drop` | 0.15 m | Hundimiento máximo, nunca mayor que la altura sobre el suelo |
-| | `spring_frequency`, `spring_damping` | 1.5 Hz, 0.5 | Resortes de inclinación y hundimiento |
+| | `character` | — | `GroundCharacter` objetivo (ancestro más cercano si está vacío) |
+| | `enabled` | `true` (`false` en `player.tscn`) | Activa el flotado |
+| | `height` | 0.35 m | Altura de flotado de los pies del modelo sobre el suelo |
+| | `rise_time` | 0.5 s | Duración del ascenso y descenso (`0` es instantáneo) |
+| | `steps_while_floating` | `false` | Seguir contando pasos mientras flota |
+| | `fall` | — (`player_floating_fall.tres` en la demo) | Sobrescritura `FallSettings` opcional mientras flota |
+| **Glide** | `glide_time` | 0.3 s | Tiempo para cubrir el 95% de un cambio de altura del suelo (`0` sigue cada escalón directamente) |
+| **Sway** | `bob_height` | 0.04 m | Amplitud del balanceo vertical estando quieto |
+| **Sway** | `bob_period` | 2.4 s | Duración de un ciclo completo de balanceo estando quieto (mínimo 0.5 s) |
+| **Sway** | `run_bob_scale` | `0.5` | Escala de amplitud del balanceo a velocidad de carrera |
+| **Sway** | `run_bob_rate` | `1.5` | Multiplicador de frecuencia del balanceo a velocidad de carrera |
+| **Sway** | `random_bob_phase` | `true` | Aleatoriza la fase inicial del balanceo |
+| **Tilt** | `run_lean` | 8° | Ángulo de inclinación del modelo hacia el avance a velocidad de carrera |
+| **Tilt** | `max_lean_scale` | `1.5` | Multiplicador máximo de inclinación al esprintar |
+| **Tilt** | `tilt_pivot_height` | 0.9 m | Altura del pivote sobre los pies para la inclinación |
+| **Inertia** | `tilt_per_acceleration` | −0.25° por m/s² | Positivo se rezaga; negativo se inclina hacia la aceleración |
+| **Inertia** | `max_inertia_tilt` | 15° | Inclinación máxima debida a la aceleración |
+| **Inertia** | `landing_kick` | `0.05` (`0.2` en la demo) | Impulso descendente por cada 1 m/s de caída en `touched_floor` |
+| **Inertia** | `jump_kick` | 0.3 m/s | Impulso descendente al despegar un salto |
+| **Inertia** | `max_drop` | 0.15 m | Hundimiento máximo (también acotado por la altura actual de flotado) |
+| **Inertia** | `spring_frequency`, `spring_damping` | 1.5 Hz, `0.5` | Ajuste de `DampedSpring` para inclinación y hundimiento |
 
-### Aspectos a tener en cuenta
+### Qué conviene saber
 
-- El modelo flota `height` más alto que el cuerpo; `focus_height` de la cámara y `occlusion_points` del brazo
-  se miden desde el cuerpo: súbelos si el modelo flota mucho.
-- Bajo un techo bajo, el modelo puede penetrarlo: el cuerpo no conoce la altura adicional.
-- Solo el modelo suaviza los escalones. La cámara sigue el cuerpo; `height_follow_time` suaviza la subida en la
-  vista (0.15 s en la demo).
-- Una caída limitada por debajo de `landing_min_speed` nunca emite `landed`: no suena el aterrizaje ni ocurre
-  nada que espere esa señal. Si debe sonar también al flotar, establece en su `fall` un `max_speed` al menos
-  igual a `landing_min_speed` o reduce este último. Si está por debajo de `landing_min_speed`, el contacto es suave.
-- Arriba debe ser +Y, como para todo el personaje.
-- Con el tiempo detenido (`Engine.time_scale` 0), el modelo flotante permanece inmóvil, igual que la mano de
-  `HandSway`; consulta [Locomoción](locomotion.md#groundcharacter).
-- Un fallo de configuración se imprime como advertencia al iniciar: flotador fuera del `Visual` del personaje,
-  modelo ausente bajo él, segundo flotador en el mismo personaje o `CharacterAppearance.slot` que no apunta al
-  flotador.
-- `DampedSpring` es el resorte compartido por flotador y `HandSway`:
-  `update(target, frequency, damping, delta)`, `value`, `speed`, `keep_within(limit)`, `reset()`. Un resorte rígido
-  se calcula en varios pasos pequeños por tick para mantenerse estable con cualquier ajuste.
+- Como el modelo flota `height` por encima del cuerpo mientras `OrbitCameraRig.focus_height` y
+  `CameraArm.occlusion_points` miden desde el origen del cuerpo, súbelos si configuras un flotado alto.
+- Los techos bajos pueden atravesar un modelo flotante porque la cápsula de colisión no sube con el visual.
+- `CharacterHover` suaviza escaleras solo para el modelo; usa `OrbitCameraRig.height_follow_time` (0.15 s en la demo)
+  para suavizar la cámara.
+- Si `fall.max_speed < GroundCharacter.landing_min_speed`, los saltos flotando emiten `touched_floor` sin `landed`.
+  Sube `fall.max_speed` o baja `landing_min_speed` si quieres sonidos de aterrizaje al flotar.
+- Arriba debe ser +Y (`Vector3.UP`), igual que en `GroundCharacter`.
+- Cuando `Engine.time_scale` es `0`, tanto `CharacterHover` como `HandSway` mantienen sus poses (consulta
+  [GroundCharacter](locomotion.md#groundcharacter)).
+- Las réplicas de red flotan igual que los personajes simulados porque `CharacterHover` lee
+  `GroundCharacter.is_on_ground()` y se ajusta al instante en teletransportes de réplica; las repeticiones de reversión
+  avanzan el progreso de ascenso al paso de los ticks de física.
+- Las configuraciones inválidas imprimen advertencias al iniciar (flotado fuera de `Visual`, modelo ausente, flotado
+  duplicado en un personaje o `CharacterAppearance.slot` sin apuntar al nodo flotante).
+- `DampedSpring` (compartido por `CharacterHover` y `HandSway`) expone `update(target, frequency, damping, delta)`,
+  `value`, `speed`, `keep_within(limit)` y `reset()`, subdividiendo automáticamente pasos en resortes rígidos para
+  mantener estabilidad.
 
 ### Comportamiento medido
 
-Según `tests/character_state_checks.gd`, con los ajustes de la demo a 60 ticks de física y, para medir la
-trayectoria, sin oscilación:
+Verificado en `tests/character_state_checks.gd` con los valores por defecto de la demo a 60 ticks de física por segundo
+(balanceo desactivado en las mediciones de trayectoria):
 
-- Parado: entre 0.31 y 0.39 m sobre los pies (0.35 m más la oscilación de 4 cm).
-- En las escaleras al este de la plataforma, la subida del modelo varía como máximo 0.031 m por tick, frente a
-  0.100 m al subir y 0.138 m al bajar del cuerpo. El modelo no se mueve en sentido contrario y permanece al
-  menos 0.17 m sobre el escalón bajo él.
-- En la rampa: entre 0.347 y 0.350 m sobre el suelo en la zona central, sin retraso; en los extremos baja a
-  0.30 m.
-- Durante un salto sin empujes, mantiene su altura respecto al cuerpo dentro de 0.6 mm incluso al aterrizar;
-  con ellos se hunde 0.021 m al tocar el suelo a 2 m/s.
-- Caída lenta: un salto de 1 m llega a 1.000 m y toca el suelo a 2.00 m/s, sin aterrizaje fuerte. Si se activa
-  flotación durante una caída a 6.4 m/s, disminuye hasta 2.2 m/s en 0.3 s, a no más de 0.67 m/s por tick.
-  Si se desactiva a mitad de caída, mantiene 2 m/s durante los 30 ticks del descenso del modelo y luego acelera
-  a 29.4 m/s², como a pie.
-- En el borde protegido de la plataforma, frente a un bloque de 0.4 m y ante una pared con terraza detrás:
-  no se hunde ni sube.
-- Desactivado y activado durante una carrera: como máximo 0.018 m por tick; se asienta en 31 ticks
-  (`rise_time` 0.5 s) y entonces vuelven los pasos. Si el ajuste se guardó como activado, flota desde el primer
-  fotograma.
+- Quieto: 0.31–0.39 m sobre los pies (0.35 m de altura ± 4 cm de balanceo).
+- Escaleras al este de la plataforma: ≤ 0.031 m de cambio vertical por tick (frente a 0.100 m subiendo y 0.138 m
+  bajando del cuerpo), monótono a lo largo del avance, manteniendo ≥ 0.17 m de margen sobre los peldaños.
+- Por la rampa: 0.347–0.350 m sobre el suelo con retraso cero; desciende a ~0.30 m en las curvas.
+- Salto sin impulsos: mantiene la altura dentro de 0.6 mm en el aire y al aterrizar; con impulsos, se hunde 0.021 m en
+  un toque a 2 m/s.
+- Caída más lenta: un salto de 1 m alcanza 1.000 m y toca el suelo a 2.00 m/s sin `landed`. Activado a mitad de caída a
+  6.4 m/s, frena hasta 2.2 m/s en 0.3 s (≤ 0.67 m/s por tick); desactivado a mitad de caída, mantiene 2 m/s durante 30
+  ticks de asentamiento antes de retomar la gravedad de 29.4 m/s².
+- En un borde protegido de plataforma, frente a un bloque de 0.4 m y ante una terraza amurallada: cero hundimientos o
+  elevaciones espurios.
+- Alternado en plena carrera: ≤ 0.018 m por tick; se asienta en 31 ticks (`rise_time = 0.5 s`) y restaura los pasos.
+  Guardado activo al iniciar, el héroe flota desde el fotograma 1.
 
 ## OccludedSilhouette: una sola forma, el arma contorneada, un borde
 
-Donde algo oculta al héroe (la montaña, una casa, un árbol), el héroe se ve como una silueta azul claro: una forma
-plana para el cuerpo, el equipo en la mano contorneado encima y un borde alrededor de todo.
+Cuando muros, montañas, casas o árboles ocultan al héroe, `OccludedSilhouette` dibuja una silueta azul claro plana con
+el equipamiento sostenido contorneado encima y un borde exterior brillante alrededor de toda la figura.
 
-`OccludedSilhouette` (`Silhouette` en el jugador) establece `material_overlay` en cada malla del modelo, incluidas las
-mallas agregadas después (un nuevo aspecto o arma, mediante `SceneTree.node_added`). Los materiales propios del
-modelo no cambian, así que el mismo modelo en el nivel no tiene silueta. Las mallas del cuerpo y las mallas bajo los
-nodos de las manos (`gear_nodes`: `RightHand`, `LeftHand`) reciben cadenas de pasadas distintas.
-Si el equipo usa otros nombres, configura `gear_nodes`. Si no encuentra ninguno, todas las mallas usan el relleno
-del cuerpo. Un valor anterior de `material_overlay` en esas mallas se sustituye.
+`OccludedSilhouette` (`Silhouette` en `player.tscn`) asigna `material_overlay` a cada malla bajo `target` —incluidas
+mallas añadidas después mediante `SceneTree.node_added` (como aspectos o armas intercambiados)— sin modificar los
+materiales base del modelo, de modo que el mismo modelo colocado en otro punto del nivel no muestra silueta. Las
+mallas del cuerpo y las mallas bajo `gear_nodes` (`RightHand`, `LeftHand`) reciben cadenas de pasadas distintas;
+actualiza `gear_nodes` para nombres de mano personalizados (los nodos sin coincidencia usan la cadena del cuerpo).
+Cualquier `material_overlay` previo en esas mallas se sustituye.
 
-Cada píxel de la pantalla se pinta una sola vez, gracias al búfer de stencil: una pasada dibuja solo donde el valor de
-stencil es menor que el suyo y escribe el suyo de inmediato (`stencil_mode read, write, compare_greater, N`). Los
-shaders y materiales están en `addons/iso_orbit/occluded_silhouette/`:
+Un búfer de esténcil garantiza que cada píxel de pantalla se sombree una sola vez: cada pasada dibuja solo donde el
+valor de esténcil es menor que el suyo y escribe de inmediato su propio valor
+(`stencil_mode read, write, compare_greater, N`). Los shaders y materiales viven en
+`addons/iso_orbit/occluded_silhouette/`:
 
-| Pasada | `render_priority` | Stencil | Qué hace |
+| Pasada | `render_priority` | Esténcil | Propósito |
 |---|---|---|---|
-| `silhouette_mask` | 1 | escribe 4 | Invisible, con prueba de profundidad: marca dónde el personaje es visible por sí mismo, para que nada más se dibuje ahí |
-| `silhouette_body` | 2 | < 2 → 2 | Relleno plano del cuerpo: las partes no se superponen y se funden en una sola forma |
-| `silhouette_gear` | 3 | < 3 → 3 | Relleno más claro para el equipo, encima del cuerpo y con su propio contorno |
-| `silhouette_outline` | 4 | < 1 → 1 | El borde: mallas infladas a lo largo de sus normales un 0,4% de la altura de la pantalla; solo queda la parte que está fuera de la forma completa |
+| `silhouette_mask` | `1` | escribe `4` | Pasada invisible con prueba de profundidad que marca los píxeles visibles del personaje para que las pasadas de silueta los omitan |
+| `silhouette_body` | `2` | `< 2` → `2` | Relleno plano del cuerpo que funde partes superpuestas en una sola forma limpia |
+| `silhouette_gear` | `3` | `< 3` → `3` | Relleno más claro para el equipamiento sostenido dibujado sobre el cuerpo con su propio contorno |
+| `silhouette_outline` | `4` | `< 1` → `1` | Borde exterior inflado según las normales de vértice un 0.4% de la altura de pantalla, dibujado solo fuera de toda la silueta |
 
-Los rellenos y el borde solo se dibujan donde un obstáculo está al menos 30 cm más cerca que el fragmento (el búfer
-de profundidad se convierte a metros en `silhouette_common.gdshaderinc`). Los objetos transparentes se ordenan
-primero por `render_priority`, así que las pasadas se ejecutan en orden para todas las mallas a la vez.
-Modifica `min_gap` en los materiales de cuerpo, equipo y borde a la vez para cambiar la separación. El componente
-construye sus cadenas de pasadas en `_ready()`, así que cambia esos materiales antes de iniciar la escena.
+Las pasadas solo se renderizan cuando un oclusor queda al menos 30 cm más cerca que el fragmento (la linealización de
+profundidad vive en `silhouette_common.gdshaderinc`). Como los objetos transparentes se ordenan primero por
+`render_priority`, cada pasada se ejecuta en todas las mallas antes de empezar la siguiente. Para cambiar el margen de
+30 cm, edita `min_gap` a la vez en los materiales de cuerpo, equipamiento y borde antes de iniciar la escena
+(`OccludedSilhouette` construye sus cadenas en `_ready()`).
 
-`outline_enabled` (Configuración → Pantalla → **Contorno de silueta tras obstáculos**) quita la última pasada de las
-cadenas. El ancho del borde es el parámetro `width` de `silhouette_outline.tres`; los colores son `color` en los
-rellenos y en el borde.
+`outline_enabled` (**Configuración (F10) → Pantalla → Contorno de silueta tras obstáculos**) alterna la pasada final de
+borde. El grosor del borde es `width` en `silhouette_outline.tres`; los colores son `color` en el material de cada
+pasada.
 
-Dos detalles del motor: el búfer de stencil es experimental en Godot 4.5+ y solo se puede leer en una pasada
-transparente. Y en Godot 4.7 (D3D12 y Vulkan) la proyección en los shaders está invertida en Y:
-`PROJECTION_MATRIX[1][1]` es negativo. Sin `abs()`, la conversión "fracción de la pantalla → metros" da un valor
-negativo, la malla del borde se encoge y el borde desaparece.
+Verificado en el renderizador Forward+. En Godot 4.5+, las lecturas de esténcil son experimentales y requieren pasadas
+transparentes. En Godot 4.7 (D3D12 y Vulkan), el eje Y de proyección del shader está invertido
+(`PROJECTION_MATRIX[1][1] < 0`), por lo que el shader de contorno usa `abs()` al convertir la fracción de pantalla a
+metros para impedir que el borde se invierta y desaparezca.
 
 ## Editar los modelos
 
-Los modelos se construyeron con primitivas mediante un script y ahora son escenas comunes: edítalos en el editor como
-cualquier otra escena.
+Aunque originalmente se generaron a partir de primitivas mediante un script, los archivos `.tscn` de personajes son
+escenas estándar de Godot y pueden editarse directamente en el editor.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

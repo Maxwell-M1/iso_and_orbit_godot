@@ -1,48 +1,57 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 8647f511d8bb -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
 # İlgi Noktaları
 
-[← Belge dizini (şablon deposu)](../../../docs/tr/index.md)
+[← Belge dizini (demo deposu)](../../../docs/tr/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Keşfedilecek yerler: oyuncu ilk kez girdiğinde bunu bildiren bir alan ve her yeri kendiliğinden bulan, ekrandaki
-"Keşfedildi: …" mesajı.
+İlk kez girişi duyuran konum keşif alanları (`PointOfInterest`) ve "Keşfedildi: …" gösteren kendi kendine bağlanan bir
+HUD başlığı (`DiscoveryToast`).
 
-Godot 4.7 için bir kamera ve karakter kontrolcüsü şablonu olan Iso & Orbit'in parçasıdır. MIT lisansı (bkz.
-`LICENSE`).
+Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
 
 ## İçerik
 
-| Dosya | Sınıf | Görev |
+| Dosya | Sınıf | Sorumluluk |
 |---|---|---|
-| `point_of_interest.gd` | `PointOfInterest` (Area3D) | `player` grubundaki gövde ilk kez girdiğinde `discovered(title)` yayar; `points_of_interest` grubuna katılır. `is_discovered()` bulunup bulunmadığını söyler; `mark_discovered()` sinyal vermeden bulundu sayar (yeniden yüklenen seviye, kayıt) |
-| `discovery_toast.gd`, `discovery_toast.tscn` | `DiscoveryToast` (Label) | Herhangi bir yer keşfedildiğinde birkaç saniye "Keşfedildi: …" gösterir; sonradan yüklenen seviyedeki yerleri de bulur (`watch_added_places`; kapalıysa yalnız başlangıçtakiler) |
-
-Başka bir eklenti gerekmez.
+| `point_of_interest.gd` | `PointOfInterest` (`Area3D`) | `player_group` (`player`) grubundaki bir gövde girdiğinde bir kez `discovered(title)` yayar; `points_of_interest` grubuna katılır; `is_discovered()` ve `mark_discovered()` (yeniden yüklemeler veya kayıtlar için sinyal yaymadan bulunmuş işaretler) sunar |
+| `discovery_toast.gd`, `discovery_toast.tscn` | `DiscoveryToast` (`Label`) | Keşifte `show_time` saniye boyunca "Keşfedildi: …" gösterir, dinamik eklenen yerleri izler (`watch_added_places = true`) ve kendi 3B dünyasıyla sınırlar (`own_world_only = true`) |
 
 ## Kurulum
 
 1. Bu klasörü `res://addons/iso_orbit/points_of_interest/` konumuna kopyalayın.
-2. Oyuncunun gövdesini `player` grubuna koyun (ya da `player_group` ayarlayın).
-3. Her yer için `point_of_interest.gd` betikli ve çarpışma şekilli bir `Area3D` ekleyin, `title` özelliğini
-   ayarlayın ve `collision_mask` özelliğinin oyuncunun fizik katmanını içermesini sağlayın.
-4. `discovery_toast.tscn` sahnesini HUD'unuza ekleyin. Başlangıçta sahnedeki her yere, `watch_added_places`
-   kapalı değilse sonradan eklenenlere de bağlanır; elle bağlantı gerekmez.
+2. Oyuncu gövdenizi `player` grubuna ekleyin (veya **Inspector** (Denetleyici) içinde `PointOfInterest.player_group`
+   alanını özelleştirin).
+3. Her dönüm noktası için `point_of_interest.gd` betikli bir `Area3D` ve bir `CollisionShape3D` ekleyin, `title`
+   ayarlayın ve `collision_mask` içine oyuncunun fizik katmanını dâhil edin.
+4. HUD içinde `discovery_toast.tscn` sahnesini örneklendirin. Hiç elle bağlantı olmadan başlangıçta ve seviye
+   yüklemelerinde (`watch_added_places = true`) tüm `points_of_interest` düğümlerine otomatik bağlanır.
+   `own_world_only = true`, aynı süreçte barındırılan sunucu dünyalarını sessiz tutar; bunu yalnızca HUD'ınız
+   yerlerinden farklı bir `World3D` içinde işleniyorsa `false` yapın.
 
-Yer yalnız var olduğu sürece bulunduğunu hatırlar: seviyesi kaldırılınca yer de kalkar; aynı seviye yeniden
-yüklenince yer bulunmamış görünür. Bulunanları hatırlamak oyunun görevidir: şablonun `gdscript/main.gd` dosyası
-onları seviye başına saklar ve seviye yeniden yüklenince `mark_discovered()` çağırır.
+Keşif durumu her `PointOfInterest` örneğinde yaşar: oyununuz keşfedilen kimlikleri kaydetmedikçe (`gdscript/main.gd`
+dosyasının seviye başına yaptığı gibi) ve yeniden yüklemede `mark_discovered()` çağırmadıkça bir seviyeyi serbest
+bırakıp yeniden yüklemek onu sıfırlar. Başlık metni ve yer adları `TranslationServer` üzerinden otomatik çevrilir ve
+`DiscoveryToast` tema türü çeşidiyle biçimlendirilir.
 
-Mesaj metni ve başlıklar çeviri sunucusundan geçer, bu yüzden yerelleştirilebilirler. Görünüm `DiscoveryToast` tema
-türü varyasyonundan gelir.
+## Örnek ve denetimler
+
+Kayıtlı keşifleri sessizce geri yüklemek için bir seviyeyi örneklendirdikten sonra `place.mark_discovered()` çağırın;
+yeni keşifleri kalıcı kılmak için (örneğin seviye sahne yolu ve düğüm yoluna göre) `place.discovered` sinyaline
+bağlanın.
+
+Demo deposunda `tests/run_checks.gd -- world_checks level_checks localization` çalıştırın (komut `docs/tr/testing.md`
+içindedir); algılamayı, çoklu dünya yalıtımını, yerelleştirmeyi ve seviye geçişlerinde kalıcılığı doğrular.
+
+Algılama hem gövde grubunu hem eşleşen bir fizik maskesini gerektirir. Keşiflerin kaydedilmesi ve ağ oyununda oyuncu
+başına keşif kuralları oyununuza aittir.
 
 ## Belgeler
 
-Şablon deposunda: `docs/tr/systems/world-and-navigation.md`, `docs/tr/systems/ui.md` ve
-`docs/tr/systems/levels.md`.
+Demo deposunda: `docs/tr/systems/world-and-navigation.md`, `docs/tr/systems/ui.md` ve `docs/tr/systems/levels.md`.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

@@ -2,235 +2,247 @@
 
 [← Documentation index](../index.md)
 
-`OrbitCameraRig` follows a `Node3D` target, turns around it with the mouse, and changes distance and tilt with the
-wheel. Its child `CameraArm` places a `Camera3D` along local +Z and keeps it out of nearby geometry. Automatic turning,
-tilt alignment, and zoom alignment while the target runs are three independent options.
+`OrbitCameraRig` follows any `Node3D` target, orbits around it with RMB + mouse, and adjusts distance and pitch
+together with the mouse wheel. Its child `CameraArm` places `Camera3D` along local +Z, shortens to keep the camera out
+of nearby geometry, and optionally fades the target up close. Automatic yaw follow, pitch alignment, and zoom alignment
+while the target runs are three independent options.
 
 ```text
-PlayableHero (stationary root in the template)
+PlayableHero (stationary root in the playable hero scene)
 ├── Character (moving target)
 └── CameraRig (OrbitCameraRig; target = ../Character)
     └── CameraArm (CameraArm)
         └── Camera3D (current = true)
 ```
 
-Keep the rig beside the moving target, not under it: the rig sets its own global position and rotation. Leave the rig,
-arm, camera, and their ancestors at scale `(1, 1, 1)` so arm lengths and collision radii remain meaningful. The rig
-places the camera each rendered frame from `target.get_global_transform_interpolated()` and disables its own physics
-interpolation in `_ready()`; its children inherit that mode by default. Enable project physics interpolation when the
-target moves in physics ticks; otherwise the target advances visibly one tick at a time. The template enables it.
-`height_follow_time` can smooth the target's vertical steps after interpolation.
+Place `OrbitCameraRig` as a sibling of the moving target, not as its child: the rig drives its own global position and
+rotation. Keep the rig, arm, camera, and all their ancestors at **Transform → Scale** `(1, 1, 1)` so arm lengths and
+collision radii stay accurate. Each rendered frame (`_process()`), the rig reads
+`target.get_global_transform_interpolated()` and disables its own physics interpolation in `_ready()` (children inherit
+this mode by default). Enable **Project → Project Settings → General → Physics → Common → Physics Interpolation**
+(under **Advanced Settings**) whenever the target moves in physics ticks; otherwise the target visibly steps once per
+physics tick. `height_follow_time` adds optional vertical smoothing on top of interpolation (useful on stairs).
 
-The `Camera3D` should start at its default local transform: the arm sets its local position and rotation. The template
-marks it **Current** and uses a 45° field of view and 300 world unit far plane. If another current camera enters the
-scene later, make this camera current when the hero should own the view. See
-[Integration](../integration.md#the-camera-alone) for copying the camera or the entire hero, and
-[Project setup](../project-setup.md) for input actions and physics layers.
+Leave `Camera3D`'s local transform at identity because `CameraArm` controls its local position and rotation at runtime.
+In `gdscript/player/playable_hero.tscn`, `Camera3D` has **Inspector → Camera3D → Current** enabled, a 45° FOV, and a
+300 m far plane. If another camera becomes current later, re-enable **Current** on this camera when the hero should own
+the view. See [The camera alone](../integration.md#the-camera-alone) for standalone setup and
+[Project setup](../project-setup.md) for **Input Map** actions and physics layers.
 
-In the editor the rig shows the view the game starts with: it stands at the target, `focus_height` above it, turned by
-`start_yaw`, tilted and as far away as `start_zoom` sets, and the arm shows the camera at that distance. The rig's
-transform, the camera's transform and, under a rig, the arm's `length` are set by the game, so in the editor they are
-previews: a rig or a camera moved by hand goes back, the arm's `length` is read-only under a rig, and saving keeps the
-values the scene was loaded with. A rig without a target keeps the position you give it. See
-[Editing scenes in the editor](../editor_authoring.md#the-camera-in-the-editor).
+In the Godot editor, the rig previews its startup view: positioned `focus_height` above `target`, rotated to
+`start_yaw`, and pitched/distanced according to `start_zoom`, with `CameraArm` showing `Camera3D` at that length.
+Because the rig's transform, `Camera3D`'s transform, and the arm's `length` (under a rig) are runtime-driven, editor
+changes snap back, `CameraArm.length` is read-only under a rig, and saving preserves the scene's original values. A rig
+without a `target` keeps whatever editor position you assign it (see
+[The camera in the editor](../editor_authoring.md#the-camera-in-the-editor)).
 
 ## Which values are active?
 
-The script values below are reusable component defaults. `gdscript/player/playable_hero.tscn` overrides a few of them;
-the demo's `SettingsApplier` then applies saved `Settings` values when the main scene starts (with its
-`use_saved_settings` off it leaves the scene's values). A copied hero scene works without the demo settings window or
-autoload, using its scene values.
+The **Properties** tables below show script defaults. `gdscript/player/playable_hero.tscn` overrides several of them,
+and the demo's `SettingsApplier` applies saved values from `user://settings.cfg` on startup (set
+`SettingsApplier.use_saved_settings` to `false` to keep the scene's authored values). A standalone copy of
+`playable_hero.tscn` works without the demo's settings window or `Settings` autoload and uses its scene values.
 
 | Setting | Script default | Playable hero scene / fresh demo |
 |---|---:|---:|
-| Turn, tilt, zoom alignment on a run | all off | all off |
+| Yaw, pitch, and zoom follow on a run | all off | all off |
 | `follow_time` | 1.5 s | 1.1 s |
 | `follow_pitch_angle`, `follow_pitch_time` | −40°, 1.5 s | −22°, 1.1 s |
 | `follow_zoom_level`, `follow_zoom_time` | 0.55, 1.5 s | 0.55, 1.5 s |
-| `follow_wait_after_rotate` | off | on |
+| `follow_wait_after_rotate` | `false` | `true` |
 | `height_follow_time` | 0 s | 0.15 s |
 
-The turn, tilt, and zoom times and goals take effect only when their respective follow switches are enabled.
-`height_follow_time` always smooths the target's vertical motion, including in manual orbit. In the demo, a previous
-choice saved in `user://settings.cfg` can replace the fresh defaults. The `SettingsApplier` converts the settings
-window's positive “tilt down” degrees to a negative pitch, and its 0–100% height to the rig's 0–1 zoom.
+Follow times and targets take effect only when their matching follow switches are enabled. `height_follow_time` smooths
+vertical tracking at all times, including during manual RMB orbit. In the demo, `SettingsApplier` converts the settings
+window's positive **Tilt down** degrees into negative `follow_pitch_angle` radians and its 0–100% **Height** slider
+into the rig's `0`–`1` zoom range.
 
-Lengths and speeds are in Godot world units (meters when a scene uses the template's 1 unit = 1 m scale). Angles and
-angular speeds marked `radians_as_degrees` show degrees in the Inspector, but GDScript assigns radians: use
-`deg_to_rad(-22.0)` for `follow_pitch_angle` and `deg_to_rad(360.0)` for `sharp_turn_speed`. The serialized
+Distances and speeds use Godot world units (1 unit = 1 m in the demo). Angles and angular speeds marked
+`radians_as_degrees` display as degrees in the **Inspector**, but GDScript reads and writes radians: assign
+`deg_to_rad(-22.0)` to `follow_pitch_angle` and `deg_to_rad(360.0)` to `sharp_turn_speed`. The serialized
 `-0.383972...` in `playable_hero.tscn` is −22°.
 
-## Orbit, tilt, and zoom
+## Orbit, pitch, and zoom
 
-Hold `camera_rotate` (RMB in the template) and move the mouse to orbit. The cursor is captured and returned to its
-former position on release; losing focus or pausing releases it too. With `mouse_pitch` off, vertical mouse motion has
-no effect and the wheel chooses tilt. Turn it on to tilt with the mouse; `invert_pitch` reverses that axis. Wheel up
-lowers the camera, and wheel down raises it. Smooth scrolling can move by a fraction of `zoom_step`.
+Hold `camera_rotate` (RMB by default) and move the mouse to orbit. The cursor is captured while orbiting and restored
+to its prior position on release, pause, or focus loss. When `mouse_pitch` is `false`, vertical mouse motion is ignored
+and pitch follows the mouse wheel zoom curve. Enable `mouse_pitch` to adjust pitch with vertical mouse movement;
+`invert_pitch` reverses that axis. Scrolling the mouse wheel up lowers and zooms in the camera; scrolling down raises
+and zooms it out. Trackpads or high-resolution wheels can step by a fraction of `zoom_step`.
 
-Zoom is a number from 0 (near) to 1 (far). The default wheel step is 0.1. The arm length interpolates from
-`near_distance` 5 to `far_distance` 20 world units. Tilt is shallower up close, following this curve:
+Zoom is normalized from `0` (nearest) to `1` (farthest), stepping by `zoom_step` (`0.1` by default). Arm length
+interpolates linearly between `near_distance` (5 m) and `far_distance` (20 m), while base pitch follows a two-segment
+curve that flattens rapidly up close:
 
-| Zoom | Distance | Base tilt |
+| Zoom | Distance | Base pitch |
 |---:|---:|---:|
-| 0 | 5 | −22° |
-| 0.2 (`flatten_end_zoom`) | 8 | −22° |
-| 0.5 (`flatten_start_zoom`) | 12.5 | −38.5° |
-| 0.55 (`start_zoom`) | 13.25 | −40.15° |
-| 1 | 20 | −55° |
+| `0` | 5 m | −22° |
+| `0.2` (`flatten_end_zoom`) | 8 m | −22° |
+| `0.5` (`flatten_start_zoom`) | 12.5 m | −38.5° |
+| `0.55` (`start_zoom`) | 13.25 m | −40.15° |
+| `1` | 20 m | −55° |
 
-Between zoom 0.2 and 0.5, the tilt levels out quickly as the camera comes down, making the ground ahead easier to see.
-Below 0.2, only the distance changes. Mouse tilt and follow tilt add an offset to the curve, bounded by `min_pitch` and
-`max_pitch` (−80° and −8°). Turning `mouse_pitch` off clears its offset unless `follow_pitch` still holds a tilt.
-`rotation_sharpness` and `zoom_sharpness` smooth mouse and wheel changes; 0 makes the corresponding input immediate.
+Between zoom `0.2` and `0.5`, pitch flattens quickly as the camera lowers so you can see farther ahead; below `0.2`,
+only distance changes. Mouse pitch and follow pitch add an offset to this curve, clamped to `[min_pitch, max_pitch]`
+(−80° to −8°). Disabling `mouse_pitch` clears its offset unless `follow_pitch` is actively holding a pitch target.
+`rotation_sharpness` and `zoom_sharpness` smooth manual mouse and mouse wheel input (`0` applies input immediately).
 
 ## Follow mode
 
-Set any combination of `follow_movement`, `follow_pitch`, and `follow_zoom` to make the camera turn behind the running
-direction, approach a chosen tilt, and approach a chosen zoom level. The rig measures horizontal movement per physics
-tick from any `Node3D` target, so it does not require a character velocity property. Below `follow_min_speed` it does
-not follow; from that speed to twice it, follow strength grows smoothly. A target that stops starts its next run with a
-fresh direction.
+Enable any combination of `follow_movement`, `follow_pitch`, and `follow_zoom` to automatically turn behind horizontal
+movement, approach a target pitch, and approach a target zoom while running. The rig computes horizontal displacement
+per physics tick directly from `target`'s transform, so no character velocity property is required. Follow does not
+engage below `follow_min_speed` and ramps smoothly to full strength at twice that speed. Stopping resets the tracked
+heading for the next run.
 
-Each enabled motion starts and settles smoothly on its own spring. Its time is approximately how long it takes to cover
-95% of a change from rest during a full-speed run, provided no turn-speed cap intervenes; 0 requests an immediate
-change. When movement stops or follow pauses, a motion already under way brakes rather than cutting off.
-`rotation_sharpness` and `zoom_sharpness` set that braking rate. The follow itself moves the camera directly, so input
-smoothing does not add a second lag.
+Each follow axis runs on its own smooth spring. Its time property is the approximate time to cover 95% of a change from
+rest during a full-speed run (assuming `follow_max_turn_speed` does not cap it); `0` requests an immediate change. When
+the target stops or follow pauses, any active spring coasts smoothly to a stop at `rotation_sharpness` /
+`zoom_sharpness` instead of snapping off. Follow drives the rig directly, so manual input smoothing adds no extra lag.
 
 | Property | Script default | Effect |
 |---|---:|---|
-| `follow_movement`, `follow_time` | off, 1.5 s | Turn behind the horizontal run; time to nearly finish the turn |
-| `follow_max_turn_speed` | 0 | Maximum automatic yaw speed in °/s; 0 removes the cap, including for an instant turn |
-| `follow_toward_camera_angle` | 30° | Ignore runs within this angle of straight toward the camera; full turn strength by twice the angle. 0 removes this exception |
-| `sharp_turn_speed` | 360°/s | Ignore passing directions during a sharper turn or reversal, then take up its new direction; 0 disables this guard |
-| `teleport_speed` | 50 world units/s | Horizontal movement faster than this between physics ticks is treated as a teleport, not a run |
-| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | off, −40°, 1.5 s | Bring tilt to this downward angle, independently of yaw |
-| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | off, 0.55, 1.5 s | Bring zoom to this 0–1 level, independently of yaw and tilt |
-| `follow_min_speed` | 1 world unit/s | Minimum horizontal speed to begin following; full strength at twice this speed |
-| `follow_wait_after_rotate` | off | Keep the view after a mouse orbit until the target slows below `follow_min_speed` or a new run is reported |
+| `follow_movement`, `follow_time` | `false`, 1.5 s | Automatically yaw behind horizontal movement; approximate time to settle |
+| `follow_max_turn_speed` | 0°/s | Maximum automatic yaw speed; `0` disables the cap (including for instant turns) |
+| `follow_toward_camera_angle` | 30° | Ignores runs within this angle of straight toward the camera, ramping to full strength by twice the angle (`0` disables the guard) |
+| `sharp_turn_speed` | 360°/s | Ignores intermediate headings during faster turns or reversals, then resumes on the new direction (`0` disables the guard) |
+| `teleport_speed` | 50 m/s | Horizontal speed between physics ticks above this threshold is treated as a teleport rather than a run |
+| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | `false`, −40°, 1.5 s | Approach this downward pitch angle independently of yaw |
+| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | `false`, 0.55, 1.5 s | Approach this `0`–`1` zoom level independently of yaw and pitch |
+| `follow_min_speed` | 1 m/s | Minimum horizontal speed to engage follow; full strength at twice this speed |
+| `follow_wait_after_rotate` | `false` | Hold the manually orbited view after RMB release until speed drops below `follow_min_speed` or `end_follow_wait()` is called |
 
-The toward-camera guard affects **turning only**. A run directly at the camera can still change tilt and zoom if those
-options are enabled. The sharp-turn guard also affects turning only: tilt and zoom continue during a reversal, while a
-turn already under way can coast to a stop. For the template hero's 720°/s `LocomotionSettings.turn_speed`, the 360°/s
-sharp-turn threshold catches reversals while allowing slower curves. If you change character turn speed, keep
-`sharp_turn_speed` at half that speed or lower; `PlayableHero` warns when a positive threshold reaches the character
-turn speed. Setting `follow_toward_camera_angle` to 0 intentionally permits the camera to turn around behind a run
-toward it.
+Both `follow_toward_camera_angle` and `sharp_turn_speed` affect **yaw follow only**; pitch and zoom alignment continue
+during toward-camera runs and reversals, while an existing yaw swing coasts smoothly to rest. With the hero's default
+720°/s `LocomotionSettings.turn_speed`, `sharp_turn_speed` = 360°/s filters abrupt turnarounds while allowing smooth
+arcs. Whenever you change character turn speed, keep `sharp_turn_speed` at half of `turn_speed` or lower;
+`PlayableHero` warns at startup if a positive threshold reaches `turn_speed`. Setting `follow_toward_camera_angle` to
+`0` lets the camera swing behind a run straight toward it.
 
-When both tilt and zoom alignment are on, zoom changes the distance while the tilt alignment compensates for the zoom
-curve. The view settles at `follow_pitch_angle` and `follow_zoom_level` independently. The wheel and mouse still work
-during a run; enabled follow motions bring the view back to their goals. `height_follow_time` is separate: it smooths
-how the rig follows the target's **world Y position**, especially on stairs. It does not change the zoom level. At 0 it
-tracks the target height exactly; the hero scene's 0.15 s makes 95% of a vertical change in about that time.
+When both `follow_pitch` and `follow_zoom` are enabled, zoom drives arm distance while pitch follow compensates for the
+zoom curve so the view settles independently at `follow_pitch_angle` and `follow_zoom_level`. Manual RMB orbit and
+mouse wheel zoom remain active during a run, and enabled follow axes gently return afterward. `height_follow_time` is
+independent of zoom: it smooths tracking of the target's **world Y coordinate** (especially on stairs), where `0`
+tracks exactly and `0.15 s` (the hero scene's default) covers 95% of a vertical step in about that time.
 
 ### When follow pauses
 
-All three follow motions stop pulling while RMB is held. With `follow_wait_after_rotate` on, ending an orbit after at
-least 0.2 s or 2 px of motion keeps the chosen view while the current run continues. This also applies if focus is lost
-or the game pauses before RMB is released; a shorter tap does not start a wait. With the option off, follow resumes when
-the orbit ends. The wait ends when movement slows below `follow_min_speed`, `end_follow_wait()` reports a new run,
-`snap()` is called, the target changes, or a movement exceeds `teleport_speed`. A new run can begin before the old one
-stops, so connect the input's `run_requested` signal to `end_follow_wait()` when using this option. Without such a
-signal, a continuously moving target can keep the camera waiting indefinitely; leave the option off if the game cannot
-report new runs.
+All three follow motions pause while RMB is held. With `follow_wait_after_rotate` enabled, finishing an RMB orbit
+lasting at least 0.2 s or moving at least 2 px preserves your chosen camera angle for the remainder of the current run
+(including if focus is lost or the game pauses before RMB is released; a shorter tap does not trigger a wait). The wait
+ends when the target slows below `follow_min_speed`, `end_follow_wait()` is called, `snap()` is called, `target`
+changes, or a tick exceeds `teleport_speed`. Because a new run can start before the previous one stops, connect
+`PointClickMoveInput.run_requested` to `OrbitCameraRig.end_follow_wait()` when enabling `follow_wait_after_rotate`;
+without that signal, a continuously moving target could keep the camera waiting indefinitely.
 
-Clicks do not interrupt the follow. While the input decides whether an LMB press is a click or a hold (its first 0.2 s),
-the turn, the tilt and the height go on, and a click to a new point only gives the run a new direction to follow. A
-follow paused for every press, with `PointClickMoveInput.hold_pending_changed` connected to `set_follow_paused()` as the
-template did before 1.3.0, stops a turn under way at each click, and the turn starts over. In `playable_hero.tscn` the
-input's `run_requested` signal ends the post-orbit wait for a new click, hold, or RMB + key run. Pressing RMB during an
-existing LMB run can be used to look around; that run does not count as a new one after RMB is released, so the view
-remains where the player left it until a later stop or new run. The input's `keep_aim_on_camera_turn` keeps the cursor
-aimed at the same world point while the camera moves, preventing the running direction from chasing the camera.
+LMB clicks do not interrupt camera follow. During `hold_delay` (0.2 s), yaw, pitch, and height follow continue normally,
+and a click to a new destination simply updates the followed heading. Do not connect
+`PointClickMoveInput.hold_pending_changed` to `set_follow_paused()` (as versions before 1.3.0 did): every click would
+halt and restart active camera turns. In `playable_hero.tscn`, `run_requested` ends the post-orbit wait on a new LMB
+click, LMB hold, or RMB + WASD run, while RMB look-around during an existing LMB hold does not count as a new run when
+RMB is released. `PointClickMoveInput.keep_aim_on_camera_turn` keeps the hidden cursor pinned to its ground aim point
+while the camera turns so movement never chases the camera.
 
-When `Engine.time_scale` is 0, follow motions hold their state and resume when time advances. If you move a target
-manually or teleport it a short distance that does not trigger the `teleport_speed` check, call `snap()` to put the
-camera and arm into place and reset motion history.
+When `Engine.time_scale` is `0`, follow springs freeze their state and resume from it when time advances. After a
+manual position change or short teleport below `teleport_speed`, call `snap()` to place the rig and arm immediately
+and reset motion history.
 
 ## Properties
 
 | Group | Property | Script default | Meaning |
 |---|---|---:|---|
-| Target | `target` | none | `Node3D` to follow |
-| Target | `arm`, `camera` | none | First matching direct child if unset; use `camera` only without an arm |
-| Input | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | Input Map actions; missing ones report an error at startup |
-| Input | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0.25 °/px, off, off, 0.1 | Mouse orbit rate, mouse tilt controls, wheel increment |
-| Framing | `focus_height` | 1.2 world units | Aim point above the target origin |
-| Framing | `near_distance`, `far_distance` | 5, 20 | Arm lengths at zoom 0 and 1 |
-| Framing | `near_pitch`, `far_pitch` | −22°, −55° | Base tilts at zoom 0 and 1 |
-| Framing | `flatten_start_zoom`, `flatten_end_zoom` | 0.5, 0.2 | Zoom interval that levels the tilt more quickly |
-| Framing | `min_pitch`, `max_pitch` | −80°, −8° | Final tilt limits, including mouse and follow offsets |
-| Framing | `start_zoom`, `start_yaw` | 0.55, 45° | Initial zoom and world-axis yaw; `look_along()` can change the yaw later |
-| Smoothing | `rotation_sharpness`, `zoom_sharpness` | 30, 10 | Higher values reach mouse/wheel goals faster; 0 is immediate |
-| Smoothing | `height_follow_time` | 0 s | Time for vertical target following to cover about 95%; 0 is exact tracking |
+| **Target** | `target` | — | `Node3D` to follow |
+| **Target** | `arm`, `camera` | — | First matching direct child if unset; assign `camera` only when omitting `CameraArm` |
+| **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | **Input Map** actions; missing actions log one error at startup |
+| **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0.25°/px, `false`, `false`, `0.1` | RMB orbit sensitivity, vertical mouse pitch toggle, pitch inversion, mouse wheel step |
+| **Framing** | `focus_height` | 1.2 m | Aim point height above `target` origin |
+| **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | Arm lengths at zoom `0` and `1` |
+| **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | Base pitches at zoom `0` and `1` |
+| **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Zoom interval where pitch flattens rapidly |
+| **Framing** | `min_pitch`, `max_pitch` | −80°, −8° | Final pitch limits including mouse and follow offsets |
+| **Framing** | `start_zoom`, `start_yaw` | `0.55`, 45° | Initial zoom and world-axis yaw (`look_along()` can change yaw later) |
+| **Smoothing** | `rotation_sharpness`, `zoom_sharpness` | `30`, `10` | Input smoothing rates (`0` is immediate) |
+| **Smoothing** | `height_follow_time` | 0 s | Vertical tracking time to ~95% (`0` tracks world Y exactly) |
 
-`look_along(direction)` immediately points the view along the horizontal part of a **world-space** direction and stops
-an automatic turn already under way. `snap()` immediately applies the current yaw, tilt, zoom, target position, and arm
-collision response; use it after teleporting. `get_zoom()` returns the current 0–1 zoom. `is_rotating()`,
-`is_follow_paused()`, `is_follow_waiting()`, and `is_target_turning_sharply()` report those states.
-`set_follow_paused(paused)` pauses the follow until it is resumed, for example while a dialogue is on the screen: a move
-under way brakes, and after the pause it starts over, so it is not for moments as short as a click. `end_follow_wait()`
-ends the wait after an orbit described above.
+Signals and methods on `OrbitCameraRig`:
 
-The rig requires an arm or camera child (or an explicit `arm`/`camera` property); a missing one asserts in a debug
-build. It sets its global rotation, so `start_yaw`, `look_along()`, and automatic turning use world axes even if the
-stationary hero root is rotated.
+- `rotating_changed(rotating)`: emitted when RMB mouse orbit begins (`true`) or ends (`false`), including via
+  `end_rotation()`, pause, or focus loss.
+- `look_along(direction)`: points the camera immediately along the horizontal component of a **world-space** direction
+  and stops any active yaw follow.
+- `snap()`: applies target position, yaw, pitch, zoom, and `CameraArm` collision immediately; call after teleporting.
+- `set_follow_paused(paused)`: pauses automatic follow until resumed (for example, during a dialogue); active follow
+  coasts to a stop and restarts afterward, so avoid calling it on brief events such as clicks.
+- `end_follow_wait()`: clears a post-orbit wait so follow resumes on a new movement command.
+- `end_rotation()`: cancels an active RMB orbit as if RMB were released and restores the cursor. Pause calls this
+  automatically; overlay windows opening over a live multiplayer session call it explicitly.
+- `get_turn_speed_warning(target_turn_speed)`: takes a target's turn speed in radians per second and returns a warning
+  text when the guard is on and `sharp_turn_speed` is not below that speed (the target's turns would no longer count as
+  sharp); otherwise an empty string.
+  `PlayableHero` reports it as a setup warning.
+- Queries: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
+
+The rig requires a `CameraArm` or `Camera3D` child (or explicit `arm`/`camera` reference) and asserts in debug builds
+if neither exists. Because it writes global rotation, `start_yaw`, `look_along()`, and yaw follow always operate in
+world axes even if a stationary parent root (such as `PlayableHero`) is rotated.
 
 ## Obstacles, occlusion, and fade
 
-`CameraArm` normally uses `keep_out_of_geometry`: a sphere at the desired camera position must fit outside physics
-bodies. If a wall, slope, or roof would contain the camera, the arm shortens immediately. A fence between the target and
-a camera that still has room behind the fence does not shorten it. To deliberately move in front of a fence that hides
-the target, enable `pull_in_on_occlusion`; the arm waits for sustained occlusion and only pulls in when at least
-`min_pull_in_length` remains. Once clear, it waits briefly and returns smoothly. If an obstacle lies on the return path,
-it jumps across it rather than flying through it.
+By default, `CameraArm` enables `keep_out_of_geometry`: a probe sphere of radius `probe_radius` at the desired camera
+position must fit outside masked physics bodies. If a wall, slope, or roof would overlap that sphere, the arm shortens
+immediately. A thin obstacle between target and camera (such as a fence) does not shorten the arm as long as space
+behind it is clear. To pull the camera in front of obstacles that hide the target, enable `pull_in_on_occlusion`: after
+`occlusion_delay`, the arm pulls forward (down to at least `min_pull_in_length`), waits `return_delay` once clear, and
+extends smoothly back (jumping across any obstacle lying along the return path rather than clipping through it).
 
 ### How the arm tells room behind an obstacle from being inside a body
 
-The arm first checks whether the camera sphere fits at its desired end. It can stay behind a fence between the target
-and camera when that end is clear. If the end touches or lies inside a body, the arm finds a free place closer to the
-target. Jolt shape casts do not report bodies touched or entered at the start of a cast, so the arm checks that starting
-space separately; when two bodies are close together, it searches from a point nearer the target. This also keeps the
-camera out of a fence with a cliff immediately behind it.
+The arm first tests whether the camera sphere fits at the desired end point, allowing the camera to stay behind a fence
+when the end point itself is free. If the desired end touches or lies inside a collider, the arm searches closer to the
+target for a free position. Because Jolt shape casts ignore colliders already overlapped at cast start, `CameraArm`
+tests the starting volume separately and restarts the search closer to the target when two colliders sit close
+together (such as a fence immediately in front of a cliff).
 
-Both the sphere and the visibility rays use `collision_mask` (binary `0b101`, layers 1 and 3). In the template, layer 1
-is solid world geometry and layer 3 is camera-only geometry such as `RoofCameraBlocker`; characters on layer 2 and
-invisible character bounds on layer 4 do not move the arm. A body in `camera_ignore`, or beneath a node in that group,
-is ignored. Set that group on a prop root to affect every instance. These mask numbers matter when copying to another
-project; layer names are only labels. With `keep_out_of_geometry` off, the arm no longer protects the camera from
-geometry behind it, regardless of the pull-in setting.
+Both the sphere probe and visibility rays use `collision_mask` (`0b101`, layers 1 and 3 by default). In the demo,
+layer 1 holds world geometry and layer 3 holds camera-only blockers such as `RoofCameraBlocker`; characters (layer 2)
+and invisible bounds (layer 4) never push the arm. Bodies in `ignored_groups` (`camera_ignore` by default) or beneath
+any node in that group are skipped—add `camera_ignore` to a prop root to exclude every instance. Remember that layer
+numbers (not names) determine runtime masking. Disabling `keep_out_of_geometry` disables wall protection behind the
+camera regardless of `pull_in_on_occlusion`.
 
-The five default `occlusion_points` sample the target's chest, head, knees, and sides. They are relative to the **arm's
-start**, which the rig places `focus_height` above the target origin; x is camera-right, y is up, and z is horizontally
-toward the camera. `occlusion_share = 0.75` means at least four of the five points must be blocked. Adjust the points
-and `focus_height` for a taller or floating model. The template's `CharacterHover` can lift the visible model 0.35 world
-units above its body.
+The five default `occlusion_points` sample chest, head, knees, and sides relative to the **arm's origin**
+(`focus_height` above `target` origin: +X camera-right, +Y up, +Z horizontally toward the camera).
+`occlusion_share = 0.75` requires at least four of the five points to be blocked. Adjust `focus_height` and
+`occlusion_points` for taller or floating models (`CharacterHover` lifts the hero model by 0.35 m by default).
 
-`fade_target` is optional. When set, the arm changes the `transparency` of its `GeometryInstance3D` descendants as the
-arm becomes shorter than `fade_start_length`, reaching `fade_transparency` at `fade_end_length`. The hero assigns
-`Character/Visual`. This close-range fade is distinct from the optional `OccludedSilhouette` addon, which draws a
-character through obstacles.
+`fade_target` is optional. When assigned, `CameraArm` fades the `transparency` of all `GeometryInstance3D` descendants
+as arm length drops below `fade_start_length`, reaching `fade_transparency` at `fade_end_length` (`playable_hero.tscn`
+assigns `Character/Visual`). Reassigning `fade_target` at runtime restores transparency to `0` on the previous target
+and applies the current fade to the new target automatically. `get_fade()` returns the current fade factor (`0` to
+`fade_transparency`) even when `fade_target` is unset, so custom shaders or 3D overlays (such as the network demo's
+lost-connection badge) can match the character's fade. Close-range fade is independent of the optional
+`OccludedSilhouette` addon.
 
 | Property | Script default | Meaning |
 |---|---:|---|
-| `length`, `camera` | 10, none | Desired arm length (normally set by the rig), and its first direct `Camera3D` child unless assigned |
-| `keep_out_of_geometry`, `probe_radius` | on, 0.3 | Keep a camera sphere outside masked bodies |
-| `collision_mask`, `ignored_groups` | layers 1 + 3, `camera_ignore` | Bodies considered by collision and occlusion checks, and groups excluded from them |
-| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | off, 2.5, 10 | Pull-in switch, minimum length, and approach rate (0 is immediate) |
-| `occlusion_points`, `occlusion_share`, `occlusion_delay` | five points, 0.75, 0.25 s | Visibility samples, blocked share, and delay before pull-in or return |
-| `return_delay`, `return_sharpness` | 0.3 s, 4 | Wait and speed of arm extension (0 sharpness is immediate after the wait) |
-| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | none, 1.5, 0.7, 0.75 | Optional model fade; full at 0.7 units or closer |
-| `debug_draw` | off | Draw desired/current arm lengths, camera sphere, and visibility rays; useful from another camera |
+| `length`, `camera` | 10 m, — | Desired arm length (driven by `OrbitCameraRig` when child of a rig) and direct `Camera3D` child if unset |
+| `keep_out_of_geometry`, `probe_radius` | `true`, 0.3 m | Keep camera probe sphere outside masked geometry |
+| `collision_mask`, `ignored_groups` | layers 1 + 3, `camera_ignore` | Physics layers and excluded node groups for collision and occlusion |
+| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | `false`, 2.5 m, `10` | Occlusion pull-in toggle, minimum pull-in length, and inward approach sharpness (`0` is immediate) |
+| `occlusion_points`, `occlusion_share`, `occlusion_delay` | 5 points, `0.75`, 0.25 s | Visibility sample offsets, blocked fraction threshold, and delay before pull-in |
+| `return_delay`, `return_sharpness` | 0.3 s, `4` | Delay and smoothness when extending back after occlusion clears (`0` is immediate after delay) |
+| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | —, 1.5 m, 0.7 m, `0.75` | Optional close-range target fade; reaches full `fade_transparency` at `fade_end_length` |
+| `debug_draw` | `false` | Draws desired/current arm lengths, probe sphere, and visibility rays (best viewed from another camera) |
 
-`CameraArm.snap()` recomputes collision and places the camera without return delays. `get_current_length()` gives its
-actual length after obstacles; `is_pulled_in_by_occlusion()` reports whether target occlusion is currently moving it
-inward.
+Methods and queries on `CameraArm`: `snap()` recomputes collision and repositions the camera without return delays;
+`get_current_length()` returns actual arm length after obstacles; `is_pulled_in_by_occlusion()` reports whether target
+occlusion is currently pulling the arm inward; `get_fade()` returns the current close-range fade transparency (`0` to
+`fade_transparency`).
 
-The behavior above is exercised by [`tests/camera_checks.gd`](../../../tests/camera_checks.gd) and
-[`tests/camera_arm_checks.gd`](../../../tests/camera_arm_checks.gd): they cover follow timing, toward-camera and
-sharp-turn guards, waiting after mouse orbit, tilt/zoom alignment, vertical stair smoothing, obstacle avoidance,
-optional pull-in, ignored groups, and fading.
+Automated coverage lives in `tests/camera_checks.gd` and `tests/camera_arm_checks.gd`, exercising follow timing,
+toward-camera and sharp-turn guards, post-orbit wait, `rotating_changed`, pitch/zoom alignment, vertical stair
+smoothing, obstacle avoidance, pull-in, ignored groups, `get_fade()`, and runtime `fade_target` switching.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

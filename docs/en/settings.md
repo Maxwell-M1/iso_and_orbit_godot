@@ -2,126 +2,225 @@
 
 [← Documentation index](index.md)
 
-F10 opens the settings window and pauses the game; Esc or F10 closes it. Changes apply at once (only the interface
-scale, dragged with the mouse, waits for the release) and are saved to `user://settings.cfg` when the window closes
-and when the game exits. **Reset all** returns every setting to its default.
+Press F10 to open **Settings** (pauses single-player games and empty hosts); press Esc or F10 to close it. Changes
+apply immediately (except dragging **Interface scale** with the mouse, which applies on release) and save to
+`user://settings.cfg` on close and on exit. Click **Reset all** to restore defaults. Within a session, the window
+reopens on the last active tab and restores every page's scroll offset.
 
-The defaults are in `DEFAULTS` in `gdscript/settings/game_settings.gd`. The demo applies them to node properties in
-`gdscript/demo/settings_applier.gd`; the components' own property defaults can differ, as noted below. For the settings
-it applies, `SettingsApplier` takes the values set in the scene as the defaults instead (in the demo they match
-`DEFAULTS`): a value changed in the scene is what the game starts with until the player changes it, and what
-**Reset all** returns to. With `SettingsApplier.use_saved_settings` off, the scene's nodes keep the values set in the
-scene, and the settings window does not change them; the engine settings (full screen, frame rate, V-Sync, physics
-interpolation, interface scale, language, volume) still come from the saved settings and the window. How the settings
-system works and how to add a setting: [UI](systems/ui.md#settings).
+Defaults are defined in `DEFAULTS` inside `gdscript/settings/game_settings.gd`, and `gdscript/demo/settings_applier.gd`
+maps gameplay keys to demo node properties (script defaults on standalone components may differ, noted below).
+Scene-authored property values act as defaults whenever no saved override exists and when clicking **Reset all**. Set
+`SettingsApplier.use_saved_settings` to `false` to keep authored hero properties untouched while engine and rendering
+settings still apply; level lighting uses a separate `DemoImageSettings.use_saved_settings` flag. See
+[UI: Settings](systems/ui.md#settings) for implementation details.
 
-For a standalone copied hero, use [Configurations](configurations.md) to find the Inspector properties and choose
-a coherent setup. This page describes the **demo menu**. Labels below use the original bindings; the running menu
-substitutes the current keys from `InputMap`.
+For a standalone hero without the demo menu, use [Configurations](configurations.md) to edit **Inspector** properties
+directly. Labels below show default bindings; the running menu substitutes live keys from **Input Map**.
 
 ## Controls
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
 | **Held LMB**: Straight to the cursor / To the point along a path | `gameplay/hold_mode` | Straight to the cursor | `PointClickMoveInput.hold_mode` |
-| **RMB + WASD**: Off / Sidestep / Turn | `gameplay/camera_keys_mode` | Turn | `PointClickMoveInput.keys_with_camera` (component default: sidestep); Off also hides the hint line about RMB + WASD |
-| **LMB + RMB + A/D**: Off / Sidestep / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (component default: sidestep); Off also hides the hint line about LMB + RMB + A/D |
-| **Backing up (S) slower by** 0…80%, only with sidestep | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier` = 1 − value / 100 |
-| **Hide the cursor while running with LMB held** | `gameplay/hide_cursor_on_hold` | on | `PointClickMoveInput.hide_cursor_while_held` |
-| **RMB while running with LMB only turns the camera** | `gameplay/look_around` | on | `PointClickMoveInput.look_around_while_held`; also hides the hint line about looking around |
+| **RMB + WASD**: Off / Sidestep / Turn | `gameplay/camera_keys_mode` | Turn | `PointClickMoveInput.keys_with_camera` (script default: `SIDESTEP`); Off also hides its HUD hint line |
+| **LMB + RMB + A/D**: Off / Sidestep / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (script default: `SIDESTEP`); Off also hides its HUD hint line |
+| **Backing up (S) slower by** 0…80% (Sidestep only) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
+| **Hide the cursor while running with LMB held** | `gameplay/hide_cursor_on_hold` | On | `PointClickMoveInput.hide_cursor_while_held` |
+| **RMB while running with LMB only turns the camera** | `gameplay/look_around` | On | `PointClickMoveInput.look_around_while_held`; Off also hides its HUD hint line |
 
 ## Character
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Hero look**: one of ten | `character/look` | 8 · Necromancer | `CharacterAppearance.set_look()` |
-| **Float above the ground** | `character/hover` | off | `CharacterHover.enabled` on `Hero/Character/Visual/Hover` (component default: on; `player.tscn` turns it off); while the hero floats, the hover turns its steps off and slows its fall (`player_floating_fall.tres`) |
-| **Don't fall off ledges** | `gameplay/ledge_guard` | on | `LedgeGuard.enabled` |
-| **Jump (Space)** | `character/jump` | on | `GroundCharacter.can_jump`; also hides the hint line about the jump |
+| **Hero look**: 1–10 | `character/look` | 8 · Necromancer | `CharacterAppearance.set_look()` |
+| **Float above the ground** | `character/hover` | Off | `CharacterHover.enabled` on `Hero/Character/Visual/Hover` (script default: `true`; disabled in `player.tscn`); floating suppresses footsteps and applies `player_floating_fall.tres` |
+| **Don't fall off ledges** | `gameplay/ledge_guard` | On | `LedgeGuard.enabled` |
+| **Jump (Space)** | `character/jump` | On | `GroundCharacter.can_jump`; Off also hides its HUD hint line |
 | **Jump height** 0.5…1.5 m | `character/jump_height` | 1.0 m | `GroundCharacter.jump_height` |
-| **Sprint (Shift)** | `character/sprint` | on | `GroundCharacter.can_sprint`; also hides the hint line about sprint |
+| **Sprint (Shift)** | `character/sprint` | On | `GroundCharacter.can_sprint`; Off also hides its HUD hint line |
 | **Shift**: Hold / Press: on, again: off | `character/sprint_mode` | Hold | `CharacterActionInput.sprint_mode` |
-| **Speed bonus** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier` = 1 + value / 100 |
-| **Sprint fatigue** | `character/fatigue` | on | `GroundCharacter.sprint_tires` |
+| **Speed bonus** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
+| **Sprint fatigue** | `character/fatigue` | On | `GroundCharacter.sprint_tires` |
 | **Stamina lasts** 3…10 s | `character/sprint_duration` | 5.0 s | `GroundCharacter.sprint_duration` |
 
-The ledge guard uses the saved key `gameplay/ledge_guard` even though its control is on the Character tab.
+Note that **Don't fall off ledges** stores its preference under `gameplay/ledge_guard` even though its toggle appears
+on the **Character** tab.
 
 ## Camera
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **RMB tilts the camera up and down** | `camera/mouse_pitch` | off | `OrbitCameraRig.mouse_pitch` |
-| **Turn the camera to follow the run** | `camera/follow` | off | `OrbitCameraRig.follow_movement` |
-| **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (component default: 1.5 s) |
-| **Except a run toward the camera** | `camera/follow_except_toward` | on | `OrbitCameraRig.follow_toward_camera_angle`: off sets it to 0, and the camera turns behind any run, also one straight at it |
-| **Angle** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle` = value while the exception is on (the component default is 30° too) |
-| **Align the camera tilt on the run** | `camera/align_pitch` | off | `OrbitCameraRig.follow_pitch` |
-| **Tilt down** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle` = −value (component default: −40°) |
-| **Align the tilt in** 0…10 s ("instant" at 0) | `camera/align_pitch_time` | 1.1 s | `OrbitCameraRig.follow_pitch_time` (component default: 1.5 s) |
-| **Align the camera height on the run** | `camera/align_height` | off | `OrbitCameraRig.follow_zoom` |
-| **Height** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level` = value / 100: 0% is the camera lowered all the way, 100% raised all the way |
+| **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
+| **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
+| **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |
+| **Except a run toward the camera** | `camera/follow_except_toward` | On | `OrbitCameraRig.follow_toward_camera_angle` (Off sets `0`, allowing yaw follow behind toward-camera runs) |
+| **Angle** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value` while the exception is on |
+| **Align the camera tilt on the run** | `camera/align_pitch` | Off | `OrbitCameraRig.follow_pitch` |
+| **Tilt down** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (script default: −40°) |
+| **Align the tilt in** 0…10 s ("instant" at 0) | `camera/align_pitch_time` | 1.1 s | `OrbitCameraRig.follow_pitch_time` (script default: 1.5 s) |
+| **Align the camera height on the run** | `camera/align_height` | Off | `OrbitCameraRig.follow_zoom` |
+| **Height** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% nearest/lowest, 100% farthest/highest) |
 | **Align the height in** 0…10 s ("instant" at 0) | `camera/align_height_time` | 1.5 s | `OrbitCameraRig.follow_zoom_time` |
-| **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | on | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | on | `CameraArm.keep_out_of_geometry` |
-| **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | off | `CameraArm.pull_in_on_occlusion` |
+| **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | On | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | On | `CameraArm.keep_out_of_geometry` |
+| **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | Off | `CameraArm.pull_in_on_occlusion` |
 
 ## Display
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Fullscreen** | `display/fullscreen` | off | `DisplayServer.window_set_mode()` |
+| **Fullscreen** | `display/fullscreen` | Off | `DisplayServer.window_set_mode()` |
 | **FPS limit**: 24, 30, 60, 120, 240, Unlimited | `display/max_fps` | Unlimited | `Engine.max_fps` |
-| **Vertical sync (V-Sync)** | `display/vsync` | off | `DisplayServer.window_set_vsync_mode()` |
-| **Physics interpolation (character and camera)** | `display/physics_interpolation` | on | `SceneTree.physics_interpolation` |
-| **Silhouette outline behind obstacles** | `display/silhouette_outline` | on | `OccludedSilhouette.outline_enabled` |
+| **Vertical sync (V-Sync)** | `display/vsync` | Off | `DisplayServer.window_set_vsync_mode()` |
+| **Physics interpolation (character and camera)** | `display/physics_interpolation` | On | `SceneTree.physics_interpolation` |
+| **Silhouette outline behind obstacles** | `display/silhouette_outline` | On | `OccludedSilhouette.outline_enabled` |
 
-Full screen does not work while the game runs inside the editor, in the Game tab or in its floating window (**Make Game
-Workspace Floating on Next Play**): the window belongs to the editor, so the switch is disabled there. To try it from
-the editor, turn off **Embed Game on Next Play** in the Game tab's menu: the game then opens in its own window.
+**Fullscreen** is disabled when running embedded inside the editor's **Game** tab or its floating window (**Make Game
+Workspace Floating on Next Play**), because the editor owns that window. To test fullscreen from the editor, disable
+**Embed Game on Next Play** in the **Game** tab's options menu so the game opens in a standalone window.
 
-With V-Sync there are never more frames than the monitor's refresh rate, so an FPS limit at or above that rate is not
-set at all: it would fight V-Sync and give fewer frames than the monitor shows (a 240 limit on a 240 Hz monitor gave
-about 220).
+When V-Sync is enabled, any FPS limit at or above the monitor's refresh rate is skipped so the engine cap does not
+fight V-Sync and drop frames below refresh rate.
 
-Without physics interpolation the character and the camera move in steps, tick by tick (60 per second): the camera
-follows the target's `get_global_transform_interpolated()`, which without interpolation is simply its position at the
-last tick. On a monitor faster than 60 Hz this shows, and with the camera following the run the character also wobbles
-on turns: the camera turns every frame, the character only every tick.
+With physics interpolation disabled, the character and camera step visibly at 60 Hz
+(`get_global_transform_interpolated()` returns the last tick's position). On monitors above 60 Hz this appears choppy,
+visible wobble during turns because the camera updates every frame while the body steps only every physics tick.
+
+## Graphics
+
+Defaults match the project's initial rendering settings. Changes apply live while the game stays paused behind the
+transparent window.
+
+| Setting | Key | Default | Applied to |
+|---|---|---|---|
+| **Geometry antialiasing (MSAA)**: Off, 2×, 4×, 8× | `graphics/msaa` | 4× | Root `Viewport.msaa_3d` |
+| **Screen-space antialiasing**: Off, FXAA, SMAA | `graphics/screen_aa` | Off | Root `Viewport.screen_space_aa` |
+| **Temporal antialiasing (TAA)** | `graphics/taa` | Off | Root `Viewport.use_taa` (locked under FSR 2.2) |
+| **3D render scale** 50…200% | `graphics/render_scale` | 100% | Root `Viewport.scaling_3d_scale = value / 100` |
+| **Resolution scaling**: Bilinear, FSR 1.0, FSR 2.2 | `graphics/upscaler` | Bilinear | Root `Viewport.scaling_3d_mode` |
+| **FSR sharpness** 0…100% | `graphics/sharpness` | 90% | Root `Viewport.fsr_sharpness = 2 − value / 50` (locked under Bilinear) |
+| **Mesh LOD threshold** 0…8 px ("Full detail" at 0) | `graphics/mesh_lod` | 1 px | Root `Viewport.mesh_lod_threshold` |
+| **Enable sun shadows** | `graphics/shadows` | On | Level sun `DirectionalLight3D.shadow_enabled` |
+| **Shadow map resolution**: 512…8192 | `graphics/shadow_size` | 4096 | `RenderingServer.directional_shadow_atlas_set_size()` |
+| **Shadow filtering**: Hard…Ultra | `graphics/shadow_filter` | Ultra | `RenderingServer.directional_soft_shadow_filter_set_quality()` |
+| **Shadow distance** 10…150 m | `graphics/shadow_distance` | 70 m | Level sun `DirectionalLight3D.directional_shadow_max_distance` |
+| **Blend shadow cascades** | `graphics/shadow_blend_splits` | Off | Level sun `DirectionalLight3D.directional_shadow_blend_splits` |
+| **Shadow fade start** 0…100% | `graphics/shadow_fade_start` | 80% | Level sun `DirectionalLight3D.directional_shadow_fade_start = value / 100` |
+| **SSAO quality**: Very low…Ultra | `graphics/ssao_quality` | Medium | `RenderingServer.environment_set_ssao_quality()` |
+| **SSAO intensity** 0…4 | `graphics/ssao_intensity` | 2.00 | Level `Environment.ssao_intensity` |
+| **Screen-space reflections (SSR)** | `graphics/ssr` | Off | Level `Environment.ssr_enabled` |
+| **Screen-space indirect lighting (SSIL)** | `graphics/ssil` | Off | Level `Environment.ssil_enabled` |
+| **Reduce gradient banding** | `graphics/debanding` | Off | Root `Viewport.use_debanding` |
+| **Enable volumetric fog** | `graphics/volumetric_fog` | Off | Level `Environment.volumetric_fog_enabled` |
+| **Volumetric fog density** 0…0.2 | `graphics/volumetric_fog_density` | 0.050 | Level `Environment.volumetric_fog_density` |
+
+Because FSR 2.2 includes temporal antialiasing, **TAA** locks while FSR 2.2 is selected and restores its prior state
+when switching back. Render scale above 100% uses Bilinear supersampling (raising scale above 100% switches FSR to
+Bilinear, and selecting FSR caps scale at 100%); **FSR sharpness** unlocks only under FSR. Shadow controls lock when
+sun shadows are off, SSAO quality/intensity lock when **Ambient occlusion (SSAO)** is off on **Image**, and volumetric
+fog density locks when volumetric fog is off. Effects unsupported by the active renderer (Mobile or Compatibility) are
+locked with an explanatory note while preserving saved values for Forward+.
+
+**Shadow distance** also shifts cascade split boundaries; **Blend shadow cascades** softens split seams at extra GPU
+cost and with slightly less shadow detail. **Shadow fade start** controls fade-out near maximum shadow distance (80%
+fades over the last 20% of the range, lower values lengthen the fade, and 100% cuts off sharply). Both follow the
+active level's sun across transitions, keep saved choices on travel, and reset to authored level values.
+
+## Image
+
+**Lighting preset** switches between **Classic (1.3.0)** and **Current** (default, using authored 2.0.0 lighting).
+**Classic (1.3.0)** restores the 1.3.0 sky, ambient light, fog, and tone mapping with sun brightness 1.1. Changing
+preset restores that preset's image adjustments; manual tweaks afterward persist across restarts and level changes
+independently of **Graphics** settings.
+
+Each level's `WorldLighting` root (`shared/world/lighting/world_lighting.gd`) identifies its `WorldEnvironment` and
+`Sun`. `DemoImageSettings` (`gdscript/demo/image_settings_applier.gd`) clones a private copy of the environment (sky
+and color correction included) before applying user settings so shared `.tres` presets stay untouched. Set
+`DemoImageSettings.use_saved_settings = false` to preserve authored lighting.
+
+| Setting | Key | Default (both demo levels) | Applied to |
+|---|---|---|---|
+| **Lighting preset**: Classic (1.3.0), Current | `image/lighting_preset` | Current | Lighting base (`0` = Classic, `1` = Current) |
+| **Exposure** 0.05…3 | `image/exposure` | 0.95 | `Environment.tonemap_exposure` |
+| **Contrast** 0.5…2 | `image/contrast` | 0.99 | `Environment.adjustment_contrast` |
+| **Saturation** 0…3 | `image/saturation` | 1.35 | `Environment.adjustment_saturation` |
+| **Glow** | `image/glow` | On | `Environment.glow_enabled` |
+| **Glow intensity** 0…1 | `image/glow_intensity` | 0.15 | `Environment.glow_intensity` (locked while Glow is off) |
+| **Ambient occlusion (SSAO)** | `image/ssao` | On | `Environment.ssao_enabled` |
+| **Sun brightness** 0…5 | `image/sun_energy` | 1.50 | Level sun `DirectionalLight3D.light_energy` |
+| **Light in shadows** 0…3 | `image/ambient_energy` | 0.80 | `Environment.ambient_light_energy` |
+| **Enable fog** | `image/fog` | On | `Environment.fog_enabled` |
+| **Fog density** 0…0.04 | `image/fog_density` | 0.0040 | `Environment.fog_density` (locked while fog is off) |
+
+**Graphics** and **Image** hide the modal backdrop dimming so visual changes can be judged directly. The table shows
+**Current**'s values. **Reset all** selects **Current** and restores authored level and project rendering values.
+**Contrast** and **Saturation** also work on **Classic (1.3.0)**: non-neutral values turn on its color adjustment, and
+neutral values restore its original processing. Out-of-range values edited manually in `user://settings.cfg` are
+clamped to valid limits, and unknown choices fall back to defaults.
+
+## Updates
+
+| Setting | Key | Default | Applied to |
+|---|---|---|---|
+| **Enable automatic checking** | `updates/automatic_check` | Off | Checks for a newer stable release at startup and when toggled on |
+
+Displays `application/config/version` and lets **Check for a new version** query GitHub Releases and the Godot Asset
+Store. If a newer stable release exists, the tab displays it with its release date, a button that opens its download
+page (the Store's when the Store has a newer version, otherwise GitHub's), and a tab badge. No telemetry is sent, and
+automatic checks do not run inside the editor. `UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`) persists
+across window opens so in-flight checks finish in the background.
 
 ## Interface
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Language**: English, Español, 日本語, Português (Brasil), Русский, Türkçe, 简体中文 | `interface/language` | English | `TranslationServer.set_locale()` |
+| **Language** (installed UI translations) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Interface scale** 50…100% | `interface/ui_scale` | 75% | Root window `content_scale_factor` |
-| **FPS counter** | `interface/fps_counter` | on | `Hud/FpsCounter` visibility |
-| **Controls hint and speed** | `interface/help` | on | `Hud/Panel` visibility |
-| **Character path line** | `interface/path_line` | off | `Hero/PathView` visibility |
-| **Character state and events** | `interface/character_state` | off | `Hud/CharacterState` visibility (`CharacterMonitor`) |
+| **FPS counter** | `interface/fps_counter` | On | `Hud/FpsCounter` visibility |
+| **Controls hint and speed** | `interface/help` | On | `Hud/Panel` visibility |
+| **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
+| **Character state and events** | `interface/character_state` | Off | `Hud/CharacterState` visibility (`CharacterMonitor`) |
 
-The interface scale changes the hint, the FPS counter, the stamina bar, the character state panel, the "Discovered: …"
-message, the offer to travel, the loading screen and the windows, not the 3D view. 100% is the size as authored in the
-scenes. Dragged with the mouse, the slider applies the scale on release, so that the slider does not move away from
-under the cursor; the keyboard and the wheel apply it at once.
+**Interface scale** scales all 2D HUD overlays, prompts, loading screen, and windows without touching the 3D viewport
+(100% is authored size). Dragging the slider applies on mouse release so the slider does not shift under the cursor;
+keyboard and mouse wheel adjustments apply immediately.
+
+A second saved flag, `interface/language_chosen`, records whether an interface language has already been chosen on
+first launch (or changed manually under **Interface → Language**). **Reset all** resets `interface/language` to English
+while preserving `interface/language_chosen`, so the first-run language prompt does not reappear.
 
 ## Sound
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Volume** 0…100% ("off" at 0) | `sound/volume` | 100% | `Master` bus volume; 0 mutes it |
-| **Footsteps** | `sound/footsteps` | on | `CharacterSounds.footsteps_enabled` |
-| **Jump and landing** | `sound/jump` | on | `CharacterSounds.jump_enabled` |
-| **Sprint start and sprinting** | `sound/sprint` | off | `CharacterSounds.sprint_enabled` (component default: on) |
+| **Volume** 0…100% ("off" at 0) | `sound/volume` | 100% | `Master` audio bus volume (`0` mutes the bus) |
+| **Footsteps** | `sound/footsteps` | On | `CharacterSounds.footsteps_enabled` |
+| **Jump and landing** | `sound/jump` | On | `CharacterSounds.jump_enabled` |
+| **Sprint start and sprinting** | `sound/sprint` | Off | `CharacterSounds.sprint_enabled` (script default: `true`) |
+
+## Network
+
+Shown only when the optional network demo and `network` addon are present in the project (the tab hides itself
+automatically otherwise).
+
+| Setting | Key | Default | Applied to |
+|---|---|---|---|
+| **Encrypt network connections (DTLS)** | `network/dtls_enabled` | Off | `DemoNetTls` server and client `ENetTransport` encryption |
+
+Turning **Encrypt network connections (DTLS)** on creates a local self-signed certificate (`user://net_dtls.key` and
+`user://net_dtls.crt`) if none exists yet. **Set up encryption** / **Recreate certificate** creates or regenerates the
+certificate on demand and reports any file or permission error directly on the tab. Changes apply to the next network
+connection or server start.
+
+A second saved flag, `network/dtls_prompted`, records whether the launcher's first-run encryption prompt has been
+answered; **Reset all** preserves `network/dtls_prompted` so a declined prompt never reappears.
 
 ## Dependent settings
 
-Controls that make no sense without another setting are dimmed and cannot be changed: the backward slowdown without
-the sidestep mode for RMB + WASD, the jump height without the jump, everything about sprint without sprint, the
-stamina duration without fatigue, the turn's time without the turn, the tilt angle and its time without tilt
-alignment, the height and its time without height alignment, and the footsteps sound while the hero floats (it has no
-steps then).
+Options that have no effect while a parent option is off are dimmed and locked automatically: backward slowdown without
+**Sidestep**, jump height without **Jump**, sprint sub-options without **Sprint**, stamina duration without **Sprint
+fatigue**, camera follow times and pitch/height targets without their toggles, and footsteps audio while floating.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

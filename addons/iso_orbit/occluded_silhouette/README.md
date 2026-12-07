@@ -1,55 +1,57 @@
 # Occluded Silhouette
 
-[← Documentation index (template repository)](../../../docs/en/index.md)
+[← Documentation index (demo repository)](../../../docs/en/index.md)
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Shows a character through whatever hides it: the body as one flat shape, the items in its hands outlined on top,
-and a rim around everything. Where the character is visible, nothing is drawn. The model's own materials stay
-untouched, so the same model elsewhere has no silhouette.
+Renders a character through occluding geometry as a flat body silhouette, with held equipment outlined on top and a
+bright rim around the whole figure. Unoccluded pixels are untouched, and the model's base materials are never modified,
+so reusing the same model elsewhere shows no silhouette.
 
-Part of Iso & Orbit, a camera and character controller template for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
 
 ## Contents
 
-| File | Job |
+| File | Responsibility |
 |---|---|
-| `occluded_silhouette.gd` | `OccludedSilhouette` (Node): puts the passes on every mesh of the model as `material_overlay`, including meshes added later |
-| `silhouette_mask.gdshader`, `.tres` | Marks where the character is visible itself |
-| `silhouette_body.gdshader`, `.tres` | The flat body fill |
-| `silhouette_gear.gdshader`, `.tres` | The lighter fill of the items in hand |
-| `silhouette_outline.gdshader`, `.tres` | The rim around the whole shape |
-| `silhouette_common.gdshaderinc` | Shared code: depth in meters, the stencil layout |
-
-No other addon is needed.
+| `occluded_silhouette.gd` | `OccludedSilhouette` (`Node`): applies pass chains via `material_overlay` on every mesh under `target`, including meshes added later |
+| `silhouette_mask.gdshader`, `.tres` | Depth-tested stencil mask marking visible character pixels |
+| `silhouette_body.gdshader`, `.tres` | Flat body silhouette fill |
+| `silhouette_gear.gdshader`, `.tres` | Lighter fill for held equipment under `gear_nodes` |
+| `silhouette_outline.gdshader`, `.tres` | Outer rim inflated along vertex normals |
+| `silhouette_common.gdshaderinc` | Shared depth linearization and stencil helpers |
 
 ## Setup
 
-1. Copy this folder to `res://addons/iso_orbit/occluded_silhouette/`; the materials refer to the shaders by that path.
-2. Add a `Node` with `occluded_silhouette.gd` to the character. Set `target` to the node that holds the model (the
-   shipped hero uses `Character/Visual`) and
-   assign `silhouette_mask.tres`, `silhouette_body.tres`, `silhouette_gear.tres` and `silhouette_outline.tres` to
-   `mask`, `body_fill`, `gear_fill` and `outline`.
-3. Meshes under nodes named in `gear_nodes` (`RightHand`, `LeftHand`) count as items in hand. On a model without those
-   nodes, all meshes get the body fill; change the names if your equipment uses a different hierarchy.
+1. Copy this folder to `res://addons/iso_orbit/occluded_silhouette/` (bundled materials reference shaders by this path).
+2. Add a `Node` with `occluded_silhouette.gd` to your character. In the **Inspector**, set `target` to the model root
+   (the demo uses `Character/Visual`) and assign `silhouette_mask.tres`, `silhouette_body.tres`, `silhouette_gear.tres`,
+   and `silhouette_outline.tres` to `mask`, `body_fill`, `gear_fill`, and `outline`.
+3. Meshes under nodes listed in `gear_nodes` (`RightHand`, `LeftHand` by default) receive the equipment chain; all
+   other meshes receive the body fill. Update `gear_nodes` if your rig uses different hand socket names.
 
-The colors are the `color` parameters of the materials, the rim width is `width` in `silhouette_outline.tres`, and
-`outline_enabled` turns the rim off. The silhouette needs an obstacle at least 30 cm in front of the character
-(`min_gap`, a parameter of the body, gear and outline materials from `silhouette_common.gdshaderinc`: change it in all
-three).
+Customize colors via `color` on the pass materials, rim width via `width` in `silhouette_outline.tres`, and toggle the
+rim at runtime with `outline_enabled`. Occlusion requires geometry at least 30 cm in front of the fragment (`min_gap`
+in `silhouette_body`, `silhouette_gear`, and `silhouette_outline`—change all three together before `_ready()` because
+pass chains build on scene entry).
 
-The component assigns each mesh's `material_overlay`, including meshes added later when a look changes. If your
-model already uses that property for another effect, choose which overlay should own it. The materials are copied
-into pass chains when the component becomes ready, so set colors and `min_gap` in the materials before starting the
-scene; `outline_enabled` can change during play.
+`OccludedSilhouette` owns `material_overlay` on meshes under `target` (including swapped models added via
+`SceneTree.node_added`), replacing any previous overlay. Uses Godot 4.5+'s experimental stencil buffer; verified on the
+Forward+ renderer.
 
-Uses the stencil buffer, which is experimental in Godot 4.5+. Tested with the Forward+ renderer.
+## Example and checks
+
+With a model under `Visual` and weapons under `RightHand`/`LeftHand`, assign `target = Visual` to get distinct body
+and equipment fills. Set `outline_enabled = false` at runtime to keep flat fills without the outer rim.
+
+In the demo repository, run `tests/run_checks.gd -- hero_look` (command in `docs/en/testing.md`) for look-swapping and
+settings integration; also inspect the rendered silhouette in a live Forward+ window because headless runs do not
+verify stencil output.
 
 ## Documentation
 
-In the template repository: `docs/en/systems/characters.md` (including replacing the model) and
-`docs/en/integration.md` (copying the playable hero).
+In the demo repository: `docs/en/systems/characters.md` and `docs/en/integration.md`.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

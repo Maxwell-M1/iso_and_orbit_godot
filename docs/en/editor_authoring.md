@@ -2,118 +2,125 @@
 
 [← Documentation index](index.md)
 
-The demo's scenes are meant to be edited in the editor. Nodes are linked in the Inspector; the components check their
-setup and show a warning in the Scene dock while something is missing or wrong; and what the game sets up at the start
-(the camera's view, a character's model and the name over its head, the title on a portal's sign, the size of a prop)
-shows in the editor too. These previews are never saved: a saved scene holds what you set, so its diff shows only
-your changes.
+The project's scenes are built to be authored directly in the Godot editor. Components link to sibling nodes through
+**Inspector** properties, report invalid setups as live configuration warnings in the **Scene** dock, and preview
+runtime framing, character models, portal signs, and solid prop sizes directly in the 3D viewport. Editor previews are
+never saved into `.tscn` files, so they never show up in git diffs.
 
 ## Links and warnings
 
-A component that works with other nodes has links to them as properties: `PlayableHero.character`,
-`GroundCharacter.mover`, `OccludedSilhouette.target` and so on. Set them in the Inspector by dragging a node into the
-field. While a link the component needs is empty, or a node stands where it cannot work (a `NavigationMover` not under
-the body it moves, a `LevelPortal` without a target scene, an input action missing from the Input Map), the Scene dock
-shows a warning sign next to the node; point at it for the reason. The warnings follow your edits: they come and go as
-you change a property, add or remove a child, edit a route's curve, a ledge guard's `max_drop` or a character's fall
-settings. The scene does not need to be reopened.
+Components connect to collaborating nodes through exported properties (`PlayableHero.character`,
+`GroundCharacter.drive`, `OccludedSilhouette.target`, etc.)—drag a node from the **Scene** dock into the **Inspector**
+field to link it. Whenever a required reference is empty, a node sits in the wrong place (such as a `NavigationMover`
+not directly under its body or a `LevelPortal` missing `target_level`), or an **Input Map** action is missing, a
+warning icon appears beside the node in the **Scene** dock; hover over the icon to read the cause. Warnings update live
+as you edit properties, reparent nodes, edit patrol curves, or adjust `LedgeGuard.max_drop` and `FallSettings`—no scene
+reload required.
 
-The components check themselves in the editor because their scripts are tool scripts. In the editor they only check
-and preview: no input, physics or timers run there, and nothing they compute is written into the scene. In the game
-they work as they always did.
+Because these component scripts are `@tool` scripts, they run validation and previews in the editor without running
+gameplay input, physics, or timers, and without mutating saved scene data.
 
 ## The start level
 
-`gdscript/main.tscn` holds the level host, `Levels`, with the start level, `World`, as its child, and
-`Levels.initial_level` names it. Without it the host starts on its first `Node3D` child; with several 3D children and
-none named it shows a warning. See [Levels](systems/levels.md).
+`gdscript/main.tscn` holds `Levels` (`LevelHost`) with `World` as its child and `Levels.initial_level` set to `World`.
+If `initial_level` is empty, `LevelHost` picks its first `Node3D` child; if multiple 3D children exist with
+`initial_level` empty, a configuration warning appears in the **Scene** dock (see [Levels](systems/levels.md)).
 
 ## The camera in the editor
 
-`Hero/CameraRig` shows the view the game starts with: the rig stands at the target, `focus_height` above it, turned
-by `start_yaw`, tilted and as far away as `start_zoom` sets, and the arm shows the camera at that distance. Change
-these properties to frame the start; the 3D view follows at once.
+`Hero/CameraRig` previews the startup camera view live in the 3D viewport: positioned `focus_height` above `target`,
+rotated to `start_yaw`, and pitched/distanced according to `start_zoom`, with `CameraArm` placing `Camera3D` at that
+distance. Edit those properties in the **Inspector** to frame your starting shot immediately.
 
-The game sets the rig's transform, the camera's transform and, under a rig, the arm's `length` every frame, so in the
-editor they are previews too: a rig or a camera moved by hand goes back where the game puts it, and under a rig the
-arm's `length` is read-only. Saving keeps the values the scene was loaded with, so the preview never shows up in a diff,
-and the scene that places the hero never gets a copy of its camera's place. A rig without a target is different: the
-game does not move it, so its position is yours and is saved as you set it; only its turn is previewed.
+Because gameplay drives the rig's transform, `Camera3D`'s transform, and the arm's `length` (under a rig) every frame,
+they behave as read-only previews in the editor: manual moves snap back, `CameraArm.length` is read-only under a rig,
+and saving preserves the scene's original values so previews never appear in diffs. A rig with no `target` keeps its
+authored editor position and previews yaw only.
 
 ## Settings from the settings window
 
-`SettingsApplier` applies the player's saved settings (F10) over the values set in the scene. The scene's values are
-the defaults too: a setting the player has not changed keeps the scene's value, and **Reset all** returns to them.
-Turn off `SettingsApplier.use_saved_settings` to run the scene's nodes exactly as set while you tune them in the
-Inspector; the settings window then leaves them alone and changes only the engine settings (full screen, frame rate,
-V-Sync, physics interpolation, interface scale, language, volume). See [Settings](settings.md).
+In the demo, `SettingsApplier` applies saved `user://settings.cfg` preferences over authored scene values, while scene
+values act as the baseline defaults for untouched keys and **Reset all**. When tuning hero nodes in the **Inspector**,
+disable `SettingsApplier.use_saved_settings` (and `DemoImageSettings.use_saved_settings` for level lighting) so saved
+user settings do not override your scene edits at launch. `GameSettings` still applies the engine and rendering
+preferences (see [Settings](settings.md)).
 
 ## Solid props
 
-A solid prop is a scene with a `StaticProp` root, a `StaticBody3D` with `shared/world/props/static_prop.gd`. Its
-visible parts and collision shapes are children of the root, grouped, so a click in the 3D view selects the whole
-prop.
+A solid prop is a scene whose root is `StaticProp` (`StaticBody3D` running `shared/world/props/static_prop.gd`). Its
+visible meshes and `CollisionShape3D` nodes are grouped children so an LMB click in the 3D viewport selects the entire
+prop:
 
-- **Move** it by the root.
-- **Resize** it with `dimensions`, in meters along the prop's own axes: the visible parts and the collision change
-  together. 0 on an axis keeps the size of the parts along it, so a new prop, at `(0, 0, 0)`, has the size it was made
-  with, and a pillar made taller needs only its height. Do not scale the root, it shows a warning then; do not scale
-  its children either, and a mesh made bigger or smaller needs its collision shape changed with it.
-- **Recolor** it with `surface_material`: it replaces the material of all its visible parts; empty keeps their own.
+- **Move** it by dragging its `StaticProp` root.
+- **Resize** it via `dimensions` in the **Inspector** (meters along local axes), scaling meshes and collision shapes
+  together. Leaving an axis at `0` keeps its authored size (for example, raise only Y to stretch a column taller). Do
+  not scale the root or child nodes—scaling the root triggers a configuration warning.
+- **Recolor** it via `surface_material`, which overrides all child mesh materials (leave empty to keep authored
+  materials).
 
-The props the levels share are scenes in `shared/world/props/`: `stone_pillar.tscn`, `solid_box.tscn` (the walls,
-crates, the platform and its ramp), `grove_tree.tscn`, `rock.tscn` and the solid props of the forest, the camp and the
-farmstead (a bush has no collision and is not a `StaticProp`). An instance sets its own `dimensions` and
-`surface_material`; edit the prop's scene to change all its instances. A part used once stands right in its level with a
-`StaticProp` root of its own: the meadow's ground, the plateau's stairs, the maze's hedges, the figures at the places,
-the ten hero looks, the island's ground and edge walls. The hedges keep the size of their meshes: their leaves need a
-mesh subdivided into cells of about 25 cm, so a hedge of another size gets a mesh of that size, not `dimensions`.
+Interaction areas (`UseZone`, `LevelPortal`, `PointOfInterest`) keep their own authored reach: their shapes do not
+count toward the prop's natural size, and `dimensions` does not resize them. Place them outside moving visual branches.
+The demo's lever and brazier follow the same whole-prop contract: their solid shapes belong to their own prefabs, and
+the level sets only their placement and `Lever.brazier`.
 
-Edit the parts as usual: move a child, change a mesh or a shape, add a part. The prop takes the change as its new shape:
-on the axes where `dimensions` is 0 it takes the new size of the parts, on the others it keeps its stretch. A new prop
-is not grouped by itself: select its root and press the Group button of the 3D view's toolbar. Saving keeps the parts as
-you made them; the resize is a preview, applied again when the scene opens and when the game starts. A resized shape is
-a copy of its own, so resizing one instance never changes another. A round or turned shape stretched unevenly becomes a
-convex shape stretched the same way.
+Shared prop scenes live in `shared/world/props/`: `solid_box.tscn` (walls, crates, platform, ramp), `campfire.tscn`,
+`barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`, `trees/grove_tree.tscn` (plus forest
+trees and bush under `trees/`), `stones/*.tscn`, `signal_fire/signal_fire.tscn`, and `teleport_pad/teleport_pad.tscn`
+(only the bush has no collision and is not a `StaticProp`). Per-instance `dimensions` and `surface_material` override
+one placement; editing the prop scene itself updates every instance. One-off level geometry lives inside its level
+folder (`shared/world/levels/world/` and `island/`). Hedge maze boxes keep fixed mesh sizes because their foliage
+shader requires 25 cm vertex subdivisions rather than `dimensions` stretching.
 
-Keep moving parts below a plain `Node3D`: a node that animates itself must not be the node the prop resizes. On the
-mountain the prop resizes and places `CrystalAnchor`, and its child `Crystal` spins and bobs.
+Editing child parts inside a `StaticProp` updates its natural bounds automatically (axes with `dimensions = 0` adopt
+the new size; non-zero axes keep their target size). When authoring a brand-new `StaticProp`, select its root and click
+the **Group Selected Node(s)** button in the **3D viewport toolbar** so viewport clicks select the whole prop.
+Resizing creates per-instance shape copies at load/startup without dirtying the saved scene; non-uniformly stretched
+spheres/capsules convert to stretched convex shapes.
 
-After changing the collision of a prop (moving, resizing or editing it), rebake the navigation mesh, see
-[World and navigation](systems/world-and-navigation.md#rebaking-the-navigation-mesh).
+Keep animated parts beneath a plain `Node3D` anchor so `StaticProp` resizes the anchor rather than an animating node
+(for example, `CrystalAnchor/Crystal` on Windswept Peak and `HandleAnchor/Handle` on the lever).
+
+Whenever you add, move, resize, or delete a collider prop, rebake the navigation mesh (see
+[Rebaking the navigation mesh](systems/world-and-navigation.md#rebaking-the-navigation-mesh)).
 
 ## Patrols
 
-The knight on the meadow walks a route. Open `shared/world/world.tscn` and select `Routes/KnightPatrol`, a `Path3D`:
-edit its curve in the 3D view with the curve tools, and the knight walks the line drawn there, turning smoothly through
-its bends. To round a corner, turn on **Select Control Points** on the toolbar and Shift+drag from the point to pull
-out its handles. Keep the line clear of the hedges by about the knight's width: along it he does not look for a way
-around them. The knight
-(`NavigationRegion3D/Characters/Knight`, an instance of `gdscript/npc/knight_patrol.tscn`) refers to it in **Route**.
-From his place by the house he walks to the route's first point, and after the last one he comes back by the shortest
-way: these two ways are not part of the drawn line.
-The route belongs to the level, so the same character can walk another route on another level. The island's ranger
-(`island_patrol.tscn`) walks `Routes/IslandPatrol` on the island. A route with no points, or one inside the
-character, shows a warning on the character's root, `Knight`.
+To edit the Knight's patrol in Green Vale, open `shared/world/levels/world/world.tscn` and select `Routes/KnightPatrol`
+(`Path3D`) in the **Scene** dock. Edit its curve in the 3D viewport using Godot's curve tools: to round a corner, click
+**Select Control Points** in the **3D viewport toolbar** and Shift-drag out from a point to pull Bézier handles. Keep
+the curve clear of hedges by roughly the character's width because patrolling steers directly along the curve without
+pathfinding. `NavigationRegion3D/Characters/Knight` (`gdscript/npc/knight_patrol.tscn`) references the curve through
+its **Route** property; approaches from his resting spot to point 0 and back use navigation pathfinding. On Lonely
+Isle, `island_patrol.tscn` follows `Routes/IslandPatrol`. An empty route or a `Path3D` placed inside the character
+shows a configuration warning on the patrol root.
 
-In the editor a patrolling character shows its model and the name over its head; neither is saved into the scene. Its
-root sets **Model Scene**, **Speaker Name** (over the head and in the subtitles) and **Blocked Line** (what it says when
-someone has stood in its way long enough). Its walk is set on `Character/PatrolController` (turn on
-**Editable Children**): **Cycle Wait**, the wait at home after a round (10 s); **Waypoint Wait**, the stop at each point
-of the curve; **Blocked Delay**, how long someone must stand in the way before the line (2.5 s for the knight);
-**Blocking Distance** and **Blocking Angle**, the area in front of him where someone stops him: 1 m ahead, widening by
-25° to each side, like the beam of a flashlight. At his sides and behind him nobody stops him. See
-[Locomotion](systems/locomotion.md#patrolcontroller-walking-a-route).
+In the editor, `PatrolActor` previews its model and overhead name without writing them into the scene. Configure
+**Model Scene**, **Speaker Name**, and **Blocked Line** on the root in the **Inspector**. To tune patrol behavior,
+right-click the instance in the **Scene** dock, enable **Editable Children**, select `Character/PatrolController`, and
+edit **Cycle Wait** (10 s), **Waypoint Wait**, **Blocked Delay** (2.5 s for the Knight), **Blocking Distance** (1 m),
+and **Blocking Angle** (25°); see [PatrolController](systems/locomotion.md#patrolcontroller-walking-a-route).
 
-## Checking the editor's part
+## Lever, brazier, and boat
 
-`tests/run_checks.gd` checks the game, but it cannot run the editor. The editor's part, that is the warnings following
-the edits, the previews and what the scenes are saved with, has its own checks: open `tests/editor_tool_checks.tscn` and
-press **Run Checks** in the Inspector. The result shows in **Status** and **Results** there and in
-`.godot/editor_tool_checks/results.json`; the output gets the status line. The checks save their scenes only into that
-folder, which every run clears: no scene of the project and none of the player's settings is written. See
-[Tests](testing.md#checks-in-the-editor).
+The lever and brazier prefabs are `shared/world/levels/world/brazier/brazier_lever.tscn` and `start_brazier.tscn`;
+their scripts, `UseZone`, and the boat (`boat.tscn`) live in `gdscript/things/`. In Green Vale, `Things/Lever.brazier`
+points to `Things/Brazier`. The lever's `UseZone` sets the action prompt text and allowed `user_group`, while its
+`CollisionShape3D` defines interaction reach. Set initial `on` and `lit` values in the **Inspector** (handle animation
+and flame/light changes run at runtime without modifying the prefab in the editor).
+
+On Lonely Isle, `Things/Boat.route` points to `Routes/BoatRoute` (`Path3D`). Keep the curve closed for continuous
+looping; configure `speed` (m/s) and starting `progress` (m along the curve). Its `Sailing` child advances progress
+during play; the boat is visual only and has no collision.
+
+## Checking editor tooling
+
+Headless `tests/run_checks.gd` exercises gameplay only; editor `@tool` behavior has its own in-editor test scene. Open
+`tests/editor_tool_checks.tscn` in Godot, select its root in the **Scene** dock, and click **Run Checks** in the
+**Inspector**. Outcomes appear in **Status** and **Results** (not saved into the scene), in **Output**, and in
+`.godot/editor_tool_checks/results.json`. Temporary scenes are written only inside `.godot/editor_tool_checks/`
+(cleared on every run), leaving all project scenes and user settings untouched (see
+[Checks in the editor](testing.md#checks-in-the-editor)).
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

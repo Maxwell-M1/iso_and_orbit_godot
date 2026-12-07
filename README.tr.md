@@ -1,193 +1,200 @@
-<!-- translation of README.md @ b3a8780c2051 -->
-# Iso & Orbit - Kamera ve Karakter Kontrolcüsü Şablonu
+<!-- translation of README.md @ 1962ae3947e9 -->
+# Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Sürüm 1.3.0 · Godot 4.7 (4.7.2 üzerinde test edildi) · GDScript · MIT
+Sürüm 2.0.0 · Godot 4.7 (4.7.2 üzerinde test edildi) · GDScript · MIT
 
-İzometrik ve yukarıdan bakışlı RPG'ler için tıklayarak hareket eden bir karakter kontrolcüsü ve bir yörünge kamerası.
-Zemine tıklayın, kahraman engellerin etrafından dolanarak oraya koşar; tuşu basılı tutun, kahraman imleci izler.
-Kamera karakterin etrafında döner, yakınlaşıp uzaklaşır ve duvarlara girmez.
+İzometrik ve yukarıdan bakışlı RPG'ler için tıklayarak hareket eden karakter kontrolcüsü ve yörünge kamerası çatısı.
+Zemine Sol tuşla tıklayın, kahraman engellerin etrafından dolanarak o noktaya koşar; Sol tuşu basılı tutun, kahraman
+imleci takip eder. Kamera Sağ tuşla etrafında döner, fare tekerleğiyle yakınlaşıp uzaklaşır ve duvarlardan uzak durur.
 
 **Projeye yeni mi başladınız?** [Demoyu çalıştırın](docs/tr/getting-started.md),
-[hazır kahramanı aktarın](docs/tr/integration.md#demonun-kahramanını-projenize-aktarma), ardından
-[hareket ve kamera yapılandırması seçin](docs/tr/configurations.md).
+[demonun kahramanını aktarın](docs/tr/integration.md#demonun-kahramanını-projenize-aktarma), ardından
+[bir hareket ve kamera yapılandırması seçin](docs/tr/configurations.md).
+
+**1.3.0 sürümündeki bir oyunu mu güncelliyorsunuz?** `NavigationMoverDrive` bağlantısını kurmak ve kopyalanan
+sahnelerle kodu güncellemek için [2.0.0 geçiş kılavuzunu](docs/tr/migration-2.0.md) izleyin.
 
 ![Tıklayarak hareket, basılı tutarak yönlendirme, kamerayı döndürme ve yakınlaştırma, yer keşfi](docs/images/demo.gif)
 
-Üçüncü taraf varlık yok: karakterler bir betikle ilkel şekillerden oluşturulmuştur, yüzey desenleri
-gölgelendiricilerle üretilip dikişsiz dokulara pişirilmiştir, sesler sentezlenmiştir.
-Sağlanan görüntü, 45° görüş açılı perspektif kamera kullanır. Yeniden kullanılabilir parçalar sıradan GDScript
-bileşenleridir; etkinleştirilecek editör eklentisi yoktur.
+Üçüncü taraf varlık yoktur: karakter modelleri bir betikle ilkel şekillerden oluşturulur, yüzey desenleri
+gölgelendiricilerle üretilip dikişsiz dokulara fırınlanır ve ses efektleri sentezlenir. Varsayılan görünüm 45° görüş
+açılı perspektif bir `Camera3D` kullanır. Yeniden kullanılabilir tüm paketler, etkinleştirilmesi gereken editör
+eklentisi olmayan düz GDScript (`class_name`) bileşenleridir.
 
 ## Başlarken
 
-1. Godot 4.7.2'yi kurun: standart veya .NET sürümü. Jolt Physics motora yerleşiktir, ayrıca kurulacak bir şey yok.
-   İşleyici: Forward+.
-2. Depoyu klonlayın, Proje Yöneticisi'nde (Project Manager) `project.godot` dosyasını içe aktarın ve projeyi açın.
-   `.godot/` depoda bulunmadığından ilk içe aktarma biraz zaman alır.
-3. Demoyu çalıştırmak için F5'e basın (`res://gdscript/main.tscn`).
+1. Godot 4.7.2 kurun (standart veya .NET sürümü). Jolt Physics motora yerleşiktir ve işleyici Forward+ olarak seçilidir.
+2. Depoyu klonlayın, **Project Manager** (Proje Yöneticisi) penceresini açın, **Import** (İçe Aktar) düğmesine tıklayın,
+   `project.godot` dosyasını seçin ve projeyi açın. İlk içe aktarmanın tamamlanmasını bekleyin (`.godot/` git tarafından
+   izlenmez).
+3. Demoyu çalıştırmak için F5 tuşuna basın (`res://gdscript/boot.tscn`, tek oyunculuyu yerel olarak başlatır ve ağ
+   eklentisi yoksa doğrudan `res://gdscript/main.tscn` sahnesine geçer).
 
-Kontroller sol üst köşede listelenir. Gizlemek için Ayarlar (F10) → Arayüz sekmesini açın ve **Kontrol ipuçları ve
-hız** seçeneğini kapatın. Arayüz dili de aynı sekmede seçilir.
+Etkin kontrol ipuçları sol üst köşede görünür. Gizlemek için **Ayarlar (F10) → Arayüz** sekmesini açıp **Kontrol
+ipuçları ve hız** seçeneğini kapatın. Arayüz dili de aynı sekmeden seçilir.
 
 ## Kontroller
 
 | Girdi | Eylem |
 |---|---|
-| Zemine sol tık | O noktaya koşar |
-| Sol tuşu basılı tutmak | İmlecin peşinden koşar |
-| Önce sol, sonra sağ tuşu basılı tutmak | Koşarken etrafa bakar; kahraman yönünü korur |
-| Önce sağ, sonra sol tuşu basılı tutmak | Kameranın baktığı yöne koşar; A / D çapraz yönlendirir |
-| Sağ tuş + fare | Kamerayı döndürür |
+| Zemine Sol tuşla tıklama | O noktaya navigasyon yolu boyunca koşar |
+| Sol tuşu basılı tutma | İmlecin peşinden kesintisiz yönlendirir |
+| Sol tuşu basılı tutup ardından Sağ tuşa basma | Kahraman rotasını korurken koşarken etrafa bakar |
+| Sağ tuşu basılı tutup ardından Sol tuşa basma | Kameranın ileri yönünde koşar; A ve D çapraz ileri yönlendirir |
+| Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür |
 | Sağ tuş + WASD | Kameraya göre hareket eder |
-| Fare tekerleği | Yakınlaştırma: daha alçak ve yakın ya da daha yüksek ve uzak |
-| Shift | Basılıyken depar (ya da ayarlarda aç/kapa) |
-| Boşluk | Zıplar |
-| E | Işınlanma platformunda götürdüğü yere geçer |
-| F10 | Ayarları açar (oyunu duraklatır); Esc veya F10 kapatır |
+| Fare tekerleği | Yakınlaştırma: yukarı kaydırmak alçaltıp yaklaştırır, aşağı kaydırmak yükseltip uzaklaştırır |
+| Shift | Basılı tutulduğu sürece hızlı koşu (sprint) (veya basınca aç/kapa, **Ayarlar** penceresinden yapılandırılır) |
+| Space (Boşluk) | Zıplar |
+| E | Etkin eylem istemini onaylar (ışınlanma platformu veya yakındaki kol) |
+| F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculuda oyunu duraklatır; Esc de kapatır) |
 
-Tüm modlar ve ayarları: [Kontroller](docs/tr/controls.md).
+Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
 
 ## Özellikler
 
 **Hareket**
 
-- Tıklayın, kahraman navigasyon örgüsü üzerinden noktaya koşar; bir işaretçi hedefi gösterir.
-- Sol tuşu basılı tutarak imlecin peşinden koşun: varsayılan olarak doğrudan imlece, engeller boyunca kayarak; isteğe
-  bağlı olarak imlecin altındaki noktaya bir navigasyon yolu boyunca.
-- Tıklama ile basılı tutma 0,2 sn sonra ayırt edilir; böylece tuşu basılı tutmak kahramanı hiçbir zaman bastığınız
-  noktaya dolambaçlı bir yoldan göndermez.
-- Önce sağ, sonra sol tuş (ya da ikisi birlikte): kameranın baktığı yöne koşar. Önce sol, sonra sağ tuş: koşarken
-  etrafa bakar ve kahraman rotasını korur. Sağ tuş ve WASD: kameraya göre hareket eder; yüz önde kalır veya gidiş
-  yönüne döner.
-- Sabit hızlanma ve frenleme, hedefi aşmadan tam hedefte durma, sınırlı dönüş hızı ve dururken anında dönüş.
-- Dayanıklılıkla depar. Kenardan ayrıldıktan hemen sonra zıplama (coyote time) ve girdi tamponlaması;
-  zıplama yüksekliği her fizik tik hızında aynıdır. Düşüşün kendi yerçekimi ve hız sınırı olabilir (`FallSettings`).
-- Kenar koruması: bir uçurumun kenarında kahraman durur ya da duvar boyunca olduğu gibi kenar boyunca kayar.
-- 0,3 m'ye kadar basamaklar yerden kesilmeden çıkılır ve inilir; 45°'ye kadar eğimlerde yukarı yürünür.
-- İsteğe bağlı süzülme modu: kahraman yerden yüksekte durur, basamakların üzerinde süzülür, koşarken sallanıp
-  eğilir; ayak sesi çıkarmaz ve zıplamadan yavaşça iner.
-- Devriyeler: bir karakter seviyede eğri olarak çizilmiş bir rotada yürür, turlar arasında kendi yerinde bekler ve
-  yoluna çıkan herkes için durur, ardından bunu bildirir; örneğin bir diyalog repliği için.
+- Zemine Sol tuşla tıklayarak bir `NavigationMesh` üzerinde engellerin etrafından yol bulur; eğime oturan tıklama
+  işaretçisi hedefi gösterir.
+- Sol tuşu basılı tutarak imleci izler: varsayılan olarak doğrudan yönlendirme (engeller boyunca kayarak) veya
+  kesintisiz navigasyon yolu takibi.
+- 0,2 sn'lik `hold_delay`, Sol tuşla tıklamayı Sol tuşu basılı tutmadan ayırır; böylece basılı tutmaya başlamak
+  kahramanı asla ilk basış noktasına saptırmaz.
+- Önce Sağ tuş sonra Sol tuş basılı tutarak (veya ikisine 0,2 sn içinde basarak) kameranın baktığı yöne koşar; önce Sol
+  tuş sonra Sağ tuş basılı tutarak rotasını koruyup etrafa bakar; Sağ tuş + WASD ile **Yana adım** veya **Dönüş**
+  modunda kameraya göre hareket eder.
+- Sabit ivmelenme ve frenleme, hedefi aşmadan tam durma, sınırlı dönüş hızı ve dururken anında yön değiştirme.
+- `Stamina` ile hızlı koşu, kenardan ayrıldıktan sonraki zıplama payı (coyote time) ve zıplama arabelleğiyle fizik adım
+  hızından bağımsız yükseklikte zıplama, ayrıca yapılandırılabilir `FallSettings` (yerçekimi ölçeği, son hız, frenleme
+  süresi).
+- `LedgeGuard`: `max_drop` değerinden derin düşüşlerde karakteri durdurur veya açılı koşuları kenar boyunca kaydırır;
+  canlı kısıtlama durumu ve sinyali sunar.
+- 0,3 m'ye kadar basamakları yerden kesilmeden çıkar ve iner; 45°'ye kadar eğimlere tırmanır.
+- İsteğe bağlı süzülme modu (`CharacterHover`): modeli yerden yukarı kaldırır, basamakların üzerinden akıcı biçimde
+  süzülür, hareketle salınıp eğilir, ayak seslerini bastırır ve daha yavaş düşüş ayarları uygular.
+- `PatrolController`: seviyedeki bir `Path3D` rotasını yürür, turlar arasında bekler, yolu tıkayan karakteri algılayıp
+  duraklar, durum değişikliği ve uzun süreli engellenme sinyalleri yayar.
+- Belirlenimci dış simülasyon (`MANUAL`), ertelenmiş sinyallerle durum yakalama/geri yükleme/yeniden oynatma ve tekrar
+  oynatmalar ya da çok oyunculu için `REPLICA` anlık görüntü yürütümü.
 
 **Kamera**
 
-- Sağ tuşla döndürme, tekerlekle yakınlaştırma. Mesafe ve eğim birlikte değişir: kamera ne kadar yakınsa açısı o kadar
-  alçaktır, böylece ileride ne olduğunu görürsünüz.
-- İsteğe bağlı olarak koşan kahramanın arkasına döner, eğimini ve yüksekliğini belirlenen değerlere getirir.
-  Her kare hızında benzer biçimde yumuşakça başlar ve durur; kameraya doğru koşu, yön değişiminden sonra bile
-  kamerayı çevresinde döndürmez.
-- Kamera dönerken imleç zeminde aynı noktanın üstünde kalır; böylece basılı tuş kahramanı daireler çizdirmek yerine
-  rotasında tutar.
-- Kamera kolu: kamera arkasındaki duvarda, dağda veya çatıda durur ve isteğe bağlı olarak bir engel kahramanı
-  gizlediğinde yaklaşır. Çok yakında kahraman yarı saydam olur.
-- Engellerin arkasında kahraman konturlu tek bir siluet olarak görünür; elindeki ekipman bunun üstüne çizilir.
+- Sağ tuşla yörünge dönüşü, fare tekerleğiyle yakınlaştırma. Mesafe ve dikey kamera açısı (pitch) birbirine bağlı bir
+  eğriyi izler; yaklaştıkça açı yumuşakça yataylaşır, böylece ilerideki zemin görünür kalır.
+- Yatay açı, pitch ve yakınlaştırma için isteğe bağlı otomatik takip — her biri kare hızından bağımsız zamanlamalı ayrı
+  bir yay üzerindedir; kameraya doğru koşulara ve keskin dönüşlere karşı korumalıdır.
+- Sol tuş basılıyken kamera döndüğünde gizli imleç aynı zemin noktasını izler (`keep_aim_on_camera_turn`), böylece
+  kahraman daireler çizmek yerine düz rotasını korur.
+- `CameraArm`: kameranın arkasındaki duvar, dağ ve çatılarda durur; isteğe bağlı olarak görüş engellendiğinde yaklaşır
+  ve yakın mesafede karakteri saydamlaştırır (`get_fade()`). `OrbitCameraRig`, fareyle yörünge dönüşünün ne zaman
+  başlayıp bittiğini bildirir (`rotating_changed`).
+- `OccludedSilhouette`: engellerin arkasındaki kahramanı konturlu ekipman ve dış kenar çizgisiyle tek bir düz siluet
+  olarak işler.
 
 **Seviyeler**
 
-- Kahraman ve arayüz yerinde kalırken seviyeler yükleme ekranının ardında değişir: sonraki seviye arka planda
-  yüklenir, eskisi kaldırılır; kahraman, kamera arkasında olacak biçimde bir doğuş noktasına varır.
-- Ekran, oyunun bulanık ve yavaşça yaklaşan son karesini, yer adını, ilerleme çubuğunu ve kontrol ipuçlarını gösterir.
-- Portallar önce sorar (demo platformları "E ile ... ışınlan" teklif eder) veya kapı gibi hemen geçirir.
-- Oyuncunun kontrol ettiği kahraman tek hazır sahnedir (`PlayableHero`): karakter, girdi, kamera, tıklama işareti
-  ve onu istediğiniz yere koyan çağrılar.
+- `PlayableHero` ve arayüz seviye dışında kalırken `LevelHost`, bulanıklaştırılmış bir `LoadingScreen` (başlık, ilerleme
+  çubuğu, kontrol ipuçları) arkasında seviyeleri değiştirir.
+- `LevelPortal` hem onay istemlerini (demodaki "E Işınlan: …" platformları) hem de anında geçişleri destekler.
+- `PlayableHero`, karakter, girdi, kamera düzeneği, kol, kamera, tıklama işaretçisi ve yol önizlemesini `place_at()` ve
+  `teleport()` yardımcılarıyla tek bir yeniden kullanılabilir sahnede birleştirir.
 
 **Editörde**
 
-- Bileşenler kendi kurulumlarını denetler: boş bir bağlantı, yanlış yerdeki bir düğüm veya eksik bir girdi eylemi
-  Scene panelinde uyarı olarak görünür ve sorun giderilir giderilmez uyarı kaybolur.
-- Kamera başlangıç görüntüsünü, devriye gezen bir karakter modelini ve adını, bir portal da tabelasındaki başlığı
-  gösterir; katı dekor nesneleri bütün olarak, modelleri ve çarpışmalarıyla birlikte yeniden boyutlandırılır.
-  Sahnelere hiçbir önizleme kaydedilmez; bu yüzden diff'te yalnızca sizin değiştirdikleriniz görünür.
+- Bileşenler kendi kurulumlarını doğrular; eksik düğüm bağlantıları, geçersiz üst düğümler veya eksik **Input Map**
+  (Girdi Haritası) eylemleri için **Scene** (Sahne) panelinde canlı yapılandırma uyarıları gösterir.
+- Editör önizlemeleri kamera başlangıç görünümünü, devriye modelini ve adını, portal tabelası başlığını ve `StaticProp`
+  boyutlarını `.tscn` dosyalarına önizleme verisi yazmadan görselleştirir.
 
-**Ayrıca**
+**Ayrıca dahil**
 
-- Kontroller, karakter, kamera, görüntü, arayüz ve ses sekmelerine sahip, `user://settings.cfg` dosyasına kaydedilen
-  bir ayarlar penceresi (F10). Arayüz İngilizce, İspanyolca, Japonca, Brezilya Portekizcesi, Rusça, Türkçe ve
-  Basitleştirilmiş Çince dillerindedir ve anında değiştirilebilir.
-- Karakter animasyonlar, efektler ve arayüz için ne yaptığını bildirir: durum (duruyor, koşuyor, depar atıyor, zıplıyor,
-  düşüyor) ve her değişikliği için bir sinyal, hangi ayakla atıldığıyla birlikte adımlar, kalkışlar ve inişler, karışım
-  değeri olarak hız, modelin eksenlerinde hareket ve ivme, dönüş ve yürüyüş döngüsü. Sesler sinyallere bağlıdır;
-  Ayarlar → Arayüz bölümündeki panel, hepsini son olaylarla birlikte canlı olarak gösterir.
-- İki demo seviyesi: harabeler, kamp, çiftlik, çalı labirenti, rampalı ve merdivenli platform ve sarmal patikalı
-  dağ içeren 80 × 80 m'lik çitli açıklık; ışınlanma platformuyla varılan göldeki küçük ada. Beş keşfedilecek yer:
-  açıklıkta beş NPC'nin bulunduğu dört yer, adada bir yer; şövalye çalı labirentinden geçen bir tur atar ve yolunu
-  kesen herkese söyleyecek bir sözü vardır. On kahraman görünümü seçilebilir.
-- Hareket, girdi, zıplama, depar ve sesler, karakterin durumu, basamaklar ve eğimler, kamera ve kolu, kahraman
-  görünümleri, ayarlar penceresi ve çeviriler, seviyeler ve ışınlanma, devriyeler ve dekor nesneleri için penceresiz
-  testler; editör tarafının denetimleri editörde çalışır.
+- `user://settings.cfg` dosyasına kaydedilen ve arayüz dilini anında değiştirebilen oyun içi **Ayarlar (F10)**
+  penceresi (Kontroller, Karakter, Kamera, Görüntü / Display, Grafikler, Görüntü / Image, Arayüz, Ses, Güncellemeler
+  ve isteğe bağlı Ağ).
+- Animasyonlar, görsel efektler, ses ve arayüz için karakter gözlemlenebilirliği: durum sinyalleri,
+  adım/ayak/yürüyüş sorguları, yerel hareket ve ivme vektörleri, dönüş hızı, zemin yüzeyi/normali/eğimi sorguları
+  (`GroundSurface`) ve canlı `CharacterMonitor` katmanı (**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar**).
+- `LevelPortal` geçişleriyle birbirine bağlı iki demo seviyesi (navigasyon, merdivenler ve eğimler, devriye rotaları,
+  ilgi noktaları, etkileşimli nesneler, engel arkası siluetler ve seçilebilir kahraman görünümleri sunar) ile 8 oyuncuya
+  kadar ağ demosu (`gdscript/network/net_launcher.tscn`).
+- Hareket, girdi, eylemler, durum gözlemlenebilirliği, basamaklar/eğimler, kamera ve kolu, görünümler,
+  ayarlar/yerelleştirme (l10n), seviyeler, devriyeler, dekor nesneleri, yeniden oynatmalar ve ağ için penceresiz test
+  paketi ile editör içi denetimler.
 
-**Dahil olmayanlar:** oyun kumandası desteği, oyun içi tuş yeniden atama menüsü ve iskelet animasyonları. Girdi
-eylemleri Project Settings içinde ayarlanabilir; arayüz geçerli atamaları okur. Modeller durağan ilkel şekillerdir.
+**Dahil olmayanlar:** oyun kumandası desteği, oyun içi tuş yeniden atama menüsü veya iskelet karakter animasyonları.
+Girdi atamaları **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası) bölümünden
+düzenlenir; arayüz geçerli atamaları canlı olarak okur. Karakter modelleri durağan ilkel şekil birleşimleridir.
 
-## Nasıl bir araya geliyor
+## Nasıl bir araya gelir
 
 ```
-fare, WASD ───► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
-                                    ──steer(direction)──► (yol veya           (hızlanma, frenleme,
-                                                           yön)                dönüş: düz matematik)
-                                                               │ hız
-                                                               ▼
-Shift, Boşluk ─► CharacterActionInput ──────────────────► GroundCharacter
-                                                          (CharacterBody3D: yerçekimi, zıplama, depar,
+fare, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+                                   ──steer(direction)──► (yol veya           (ivme, frenleme,
+                                                          yön)                dönüş: saf matematik)
+                                                              │ NavigationMoverDrive üzerinden hız
+                                                              ▼
+Shift, Space ──► CharacterActionInput ──────────────────► GroundCharacter
+                                                          (CharacterBody3D: yerçekimi, zıplama, hızlı koşu,
                                                            move_and_slide, modeli döndürme)
 
 fare ──► OrbitCameraRig ──► CameraArm ──► Camera3D
 ```
 
-- **Gövdeyi yalnızca `GroundCharacter` hareket ettirir.** Hareket bileşenleri bir hız döndürür ve hiçbir zaman
-  `move_and_slide()` çağırmaz; böylece yerçekimi, zıplamalar ve ileride eklenecek geri itmeler tek bir yerde birleşir.
-- **`GroundMotion` düğümsüz matematiktir**, tek başına test etmesi kolaydır.
-- **Karakter fare hakkında hiçbir şey bilmez.** Girdi düğümleri `player.tscn` içinde değil, oynanabilir kahraman
-  sahnesi `playable_hero.tscn` içindedir.
-  Bir NPC için `player.tscn` sahnesini yalnızca oyuncuya özgü `Silhouette` ve `Appearance` düğümleri olmadan
-  örnekleyin ve yapay zekânızdan `NavigationMover.move_to()` çağırın.
-- **Kahraman bir seviyenin parçası değildir.** `main.tscn` içinde seviye sunucusunun kardeşidir; seviyeler
-  çevresinde değişir.
-- **Bileşenler ayarlar hakkında hiçbir şey bilmez.** Kendi dışa aktarılmış özelliklerini okurlar. `Settings` otomatik
-  yüklemesiyle yalnızca demonun `settings_applier.gd` dosyası ve ayarlar penceresi konuşur; böylece bir bileşen bunlar
-  olmadan başka bir projeye taşınabilir.
+- **Gövdeyi yalnızca `GroundCharacter` hareket ettirir.** Hareket kaynakları yatay hız döndürür ve hiçbir zaman
+  `move_and_slide()` çağırmaz; böylece yerçekimi, zıplamalar, kenar kısıtlamaları ve olası geri itmeler tek yerde kalır.
+- **`GroundMotion` sahne düğümü olmayan saf matematiktir**, bu sayede tek başına test edilebilir.
+- **Karakter, oyuncu girdisi hakkında hiçbir şey bilmez.** Girdi düğümleri `player.tscn` içinde değil,
+  `playable_hero.tscn` içindedir. Bir NPC için `player.tscn` sahnesini `Silhouette` ve `Appearance` olmadan örnekleyip
+  yapay zekâdan `NavigationMover.move_to()` çağırın.
+- **Kahraman seviyelerin dışında yaşar.** `gdscript/main.tscn` içinde `Hero`, `LevelHost` düğümünün kardeşidir; böylece
+  seviyeler kahramanın etrafında değişir.
+- **Eklentiler hiçbir zaman `Settings` okumaz.** Her düğüm kendi dışa aktarılmış özelliklerini okur; `Settings`
+  otomatik yüklemesini yalnızca demonun `settings_applier.gd`, `image_settings_applier.gd`, `demo_ui_root.gd` dosyaları
+  ve ayarlar penceresi kullanır.
 
 Ayrıntılar: [Mimari](docs/tr/architecture.md).
 
 ## Kendi projenizde kullanma
 
-Bileşenler `addons/iso_orbit/` içinde, her parça için bir klasör olarak bulunur; ihtiyacınız olanları projenizin aynı
-klasörüne kopyalayın:
+Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için ayrı bir klasörde yer alır (bağdaştırıcılar
+iki eklentiyi `adapter_<one>_to_<other>` adıyla birleştirir):
 
 | Eklenti | Ne sağlar |
 |---|---|
-| `orbit_camera` | Yörünge kamerası ve kolu; herhangi bir `Node3D` hedefiyle çalışır |
-| `click_to_move` | Navigasyon örgüsü üzerinde tıklayarak ve basılı tutarak hareket, yönlendirme, tıklama işaretçisi |
-| `ground_character` | Hazır gövde: yerçekimi, zıplama, düşüş ayarları, dayanıklılıkla depar, kenar koruması, adım sinyalleri, sesler, el sallanması, süzülme, değiştirilebilir modeller (`click_to_move` gerektirir) |
-| `occluded_silhouette` | Karakterin engellerin arkasındaki silueti |
-| `points_of_interest` | Keşfedilecek yerler ve onlarla ilgili mesaj |
-| `ui_screens` | Oyunu duraklatan bir pencere yığını ve bir FPS sayacı |
-| `levels` | Yükleme ekranının ardında değişen seviyeler, portallar ve doğuş noktaları |
+| `orbit_camera` | `OrbitCameraRig` ve `CameraArm`; herhangi bir `Node3D` hedefiyle çalışır |
+| `click_to_move` | `NavigationMover`, `GroundMotion`, `LocomotionSettings`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView` ve `PatrolController` |
+| `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `CharacterAppearance`, `CharacterMonitor` ve `StaminaBar` |
+| `occluded_silhouette` | Engellerin arkasında düz siluet + ekipman konturu + kenar çizgisi gölgelendiricisi |
+| `points_of_interest` | `PointOfInterest` alanları ve `DiscoveryToast` bildirimleri |
+| `ui_screens` | Duraklatılabilir `UiRoot` pencere yığını, `FpsCounter`, `InputNames` ve `ActionTexts` |
+| `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` ve `LoadingScreen` |
+| `network` | Yetkili sunucu-istemci ağı (`ENetTransport`, `LoopbackNetwork`, öngörü, yeniden bağlanma, dünya/uzay şemaları, bağlantı katmanı) |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: `click_to_move` eklentisini `ground_character` eklentisine bağlar |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec` ve `GroundCharacterNetInput`: `ground_character` eklentisini `network` eklentisine bağlar |
+| `adapter_levels_to_network` | `NetLevels` ve `NetLevelLoad`: `levels` eklentisini `network` eklentisine bağlar |
 
-En kısa çalışan yol için hazır `playable_hero.tscn` sahnesini ve bağımlılıklarını
-[aktarma kılavuzuyla](docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) kopyalayın. Kılavuz, küçük test
-seviyesi, kesin çarpışma/navigasyon ayarları ve özelleştirmeden önceki denemeleri içerir. Kahraman, demonun ayarlar
-penceresi veya seviye sistemi olmadan da çalışır.
+En hızlı çalışan kurulum için en küçük test seviyesi ve doğrulama listesiyle birlikte
+[Demonun kahramanını aktarma](docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) kılavuzunu izleyin.
+Kahraman, demonun ayarlar penceresi veya seviye sistemi olmadan çalışır.
 
-Kendi kontrolcünüz veya yapay zekânız için `NavigationMover.move_to(point)` navigasyon yolunu izler,
-`steer(direction)` doğrudan hareket eder. Gövde dönen hızı her fizik tikinde bir kez uygular; hareket düğümü
-gövdeyi kendi taşımaz. Küçük örnek: [Kendi gövdeniz](docs/tr/integration.md#kendi-gövdeniz).
+Kendi gövdeniz veya yapay zekâ için `NavigationMover.move_to(point)` ya da `steer(direction)` çağırın ve
+`compute_velocity(delta)` sonucunu her fizik adımında (physics tick) bir kez uygulayın; bkz.
+[Kendi gövdeniz](docs/tr/integration.md#kendi-gövdeniz).
 
-[Yapılandırmalar](docs/tr/configurations.md), sağlanan varsayılan düzeni yol izleyen fare hareketi ve kamera
-takibiyle keşif düzenleriyle karşılaştırır; parametrelerin neden değiştiğini açıklar.
-[Proje yapılandırması](docs/tr/project-setup.md), gerekli eylemleri, katmanları ve isteğe bağlı demo
-bağımlılıklarını listeler.
+Ön ayarları karşılaştırmak için [Yapılandırmalar](docs/tr/configurations.md) sayfasına, gerekli eylemler, fizik
+katmanları ve isteğe bağlı demo bağımlılıkları için [Proje kurulumu](docs/tr/project-setup.md) sayfasına bakın.
 
 ## Belgeler
 
 - **Başlangıç:** [Başlarken](docs/tr/getting-started.md) · [Kontroller](docs/tr/controls.md) ·
   [Yapılandırmalar](docs/tr/configurations.md) · [Ayarlar](docs/tr/settings.md)
 - **Kod:** [Mimari](docs/tr/architecture.md) · [Kendi projenizde kullanma](docs/tr/integration.md) ·
-  [Proje yapılandırması](docs/tr/project-setup.md)
+  [Proje kurulumu](docs/tr/project-setup.md) · [2.0.0 sürümüne geçiş](docs/tr/migration-2.0.md)
 - **Sistemler:** [Hareket](docs/tr/systems/locomotion.md) · [Kamera](docs/tr/systems/camera.md) ·
   [Girdi](docs/tr/systems/input.md) · [Karakterler](docs/tr/systems/characters.md) ·
   [Ses](docs/tr/systems/audio.md) · [Arayüz](docs/tr/systems/ui.md) ·
@@ -199,12 +206,12 @@ bağımlılıklarını listeler.
 
 | Klasör | İçerik |
 |---|---|
-| `addons/iso_orbit/` | Bileşenler; tek başına alınabilen her parça için bir klasör |
-| `gdscript/` | Bunları birleştiren demo: oyun kabuğu `main.tscn`, oynanabilir kahraman, ayarlar sistemi ve penceresi |
-| `shared/` | GDScript demosu ile gelecekteki C# örneğinin paylaşacağı demo içeriği: seviyeler, karakterler ve ekipman, dünya gölgelendiricileri ve dokuları, sesler, arayüz teması. Dekor nesnelerinin üç küçük GDScript betiği de burada bulunur ve seviyeler demonun `gdscript/npc/` içindeki devriye gezen karakterlerini yerleştirir |
+| `addons/iso_orbit/` | Bağımsız yeniden kullanılabilir eklentiler ve açık `adapter_*` paketleri |
+| `gdscript/` | Eklentileri bir araya getiren demo uygulaması: `boot.tscn`, `main.tscn`, `playable_hero.tscn`, ayarlar, HUD, NPC'ler, etkileşimli nesneler ve ağ demosu |
+| `shared/` | GDScript ve gelecekteki C# örneği için paylaşılan demo içeriği: seviyeler (`shared/world/levels/`), dekor nesneleri (`shared/world/props/`), karakterler, ekipman, gölgelendiriciler, dokular, ses ve arayüz teması (bkz. [shared/README.tr.md](shared/README.tr.md)). Ayrıca `WorldLighting`, `ShaderIncludes` otomatik yüklemesini ve üç dekor nesnesi betiğini barındırır; seviyeler `gdscript/npc/` içindeki demo karakterlerini ve `gdscript/things/` içindeki nesneleri yerleştirir |
 | `l10n/` | Arayüz çevirileri (gettext `.po`) |
-| `tests/` | Headless testler |
-| `docs/` | Belgeler |
+| `tests/` | Penceresiz doğrulama paketleri |
+| `docs/` | Çok dilli belgeler |
 
 ## Testler
 
@@ -212,22 +219,20 @@ bağımlılıklarını listeler.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Burada `godot`, Godot 4.7.2 çalıştırılabilir dosyanızdır; Windows'ta çıktıyı görmek ve çıkış kodunu almak için
-`_console.exe` sürümünü kullanın. Yalnızca bazı test paketlerini çalıştırmak için adlarının parçalarını `--` sonrasına
-ekleyin, örneğin `-- camera input`. Herhangi bir denetim başarısız olursa çıkış kodu 1 olur. Ayrıntılar:
-[Testler](docs/tr/testing.md).
+`godot` yerine kendi Godot 4.7.2 çalıştırılabilir dosyanızı yazın (Windows'ta standart çıktı ve çıkış kodları için
+`_console.exe` sürümünü kullanın). Yalnızca belirli paketleri çalıştırmak için `--` sonrasına `-- camera input` gibi ad
+filtreleri ekleyin. Herhangi bir başarısızlıkta `1` çıkış koduyla sonlanır. Ayrıntılar: [Testler](docs/tr/testing.md).
 
 ## Yol haritası
 
-- `csharp/` içinde aynı bileşenleri ve `shared/world/` içindeki seviyelerin üstüne kurulu oyun kabuğunu kullanan
-  C# örneği.
-- Animasyonlar: `GroundCharacter.get_locomotion_blend()` ile `AnimationTree` içindeki durma, koşu ve depar
-  karışımını sürmek.
+- `shared/world/levels/` altındaki seviyeleri paylaşan, `csharp/` içinde bir C# örneği.
+- Bir `AnimationTree` içinde `GroundCharacter` sinyalleri ve sorgularıyla sürülen iskelet animasyonları.
 
 ## Lisans
 
-MIT, bkz. [LICENSE](LICENSE). İstisna: `icon.svg`, Andrea Calabró'nun Godot logosu, CC BY 4.0.
+MIT — bkz. [LICENSE](LICENSE). İstisna: Andrea Calabró tarafından tasarlanan Godot logosu `icon.svg`, CC BY 4.0
+lisansıyla sunulur.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

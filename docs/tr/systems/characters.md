@@ -1,339 +1,341 @@
-<!-- translation of docs/en/systems/characters.md @ bfea84438c4d -->
+<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
 # Karakterler
 
 [← Belge dizini](../index.md)
 
 > Bu, [İngilizce orijinalin](../../en/systems/characters.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Karakter modelleri bir betikle ilkel şekillerden (kapsüller, silindirler, küreler, prizmalar) oluşturulmuştur ve
-mantıktan ayrı olarak `shared/characters/` içinde bulunur. Aynı model kahramanın modeli olabilir ya da seviyede
-durabilir.
-Hazır kahramanı dosyalarıyla başka projeye kopyalamak için
-[Aktarma](../integration.md#demonun-kahramanını-projenize-aktarma) kılavuzunu izleyin.
-[Yapılandırmalar](../configurations.md) kontrol ve kamera seçeneklerini gösterir.
+Karakter modelleri bir betikle temel örgülerden (kapsül, silindir, küre, prizma) oluşturulur ve oynanış mantığından
+ayrı olarak `shared/characters/` altında saklanır. Herhangi bir model oyuncu kahramanı veya seviye NPC'si olarak
+kullanılabilir. Hazır oynanabilir kahramanı başka bir projeye kopyalamak için
+[Demonun kahramanını projenize aktarma](../integration.md#demonun-kahramanını-projenize-aktarma) kılavuzunu izleyin;
+hareket ve kamera ön ayarları için [Yapılandırmalar](../configurations.md) sayfasına bakın.
 
-## Modeller ve ekipman
+## Modeller ve ekipmanlar
 
-| Model (`shared/characters/models/`) | Kim | Ekipman |
+| Model (`shared/characters/models/`) | Görünüm | Ekipman |
 |---|---|---|
-| `knight.tscn` | Şövalye: plaka zırh, T biçimli siperlikli ve kırmızı sorguçlu kova miğfer, haçlı kırmızı üstlük, omuzluklar | Kılıç, haçlı yuvarlak kalkan |
-| `ranger.tscn` | Korucu: kuyruklu yeşil kukuleta, gölgesinde soluk gözler, sırtında ok sadağı | Yay |
-| `mage.tscn` | Büyücü: altın kenarlı çan biçimli mor cüppe, bükük sivri şapka, beyaz sakal | Halkalı, parlayan, havada süzülen bir küre, bir büyü kitabı |
-| `dwarf.tscn` | Cüce: kısa ve geniş, boncuklu kızıl sakal, bir burun, boynuzlu miğfer | İki elli balta |
-| `rogue.tscn` | Haydut: koyu kukuleta, sarı gözler, kırmızı maske, üç parçalı pelerin, kemer kesesi | İki hançer, soldaki ters tutuşta |
+| `knight.tscn` | Şövalye: plaka zırh, T-vizörlü ve kırmızı sorguçlu kova miğfer, haçlı kırmızı cübbe, omuzluklar | Kılıç, haçlı yuvarlak kalkan |
+| `ranger.tscn` | Korucu: kuyruklu yeşil kukuleta, gölgede solgun gözler, sırtta ok sadağı | Yay |
+| `mage.tscn` | Büyücü: altın şeritli çan biçimli mor cübbe, bükük sivri şapka, beyaz sakal | Halkalı parlayan uçan küre, büyü kitabı |
+| `dwarf.tscn` | Cüce: kısa ve geniş, boncuklu kızıl sakal, burun, boynuzlu miğfer | Çift elli balta |
+| `rogue.tscn` | Haydut: koyu kukuleta, sarı gözler, kırmızı maske, üç parçalı pelerin, kemer kesesi | İki hançer (soldaki ters tutuşta) |
 
-Yukarıdaki beş bağımsız modelin uyduğu kurallar:
+Yukarıdaki beş bağımsız modelin ortak kuralları:
 
-- −Z yönüne bakar, ayakları orijindedir.
-- Elleri boş `RightHand` ve `LeftHand` düğümleridir, yani "görünmez eller". `equipment/` içinden bir sahne (asa,
-  kılıç, kalkan, yay, balta, hançer, kitap, küre) bir ele konur; ekipmanın orijini tutulduğu yerdir. Bir silahı
-  değiştirmek için el düğümünün alt düğümünü değiştirin: oyunda çalışma anında ya da model sahnesinde kalıcı olarak.
-  Nesnenin eğimi, eldeki dönüşüdür.
-- Ortak ekipman malzemeleri (çelik, pirinç, deri, kemik, parlayan taşlar ve gözler) `materials/` içindedir; gövde ve
-  giysi renkleri model sahnelerinin içindedir.
+- Model, ayakları yerel `(0, 0, 0)` noktasında olacak şekilde −Z yönüne bakar.
+- Eller, `RightHand` ve `LeftHand` adlı boş `Node3D` yuvalarıdır. `equipment/` klasöründen bir silah veya eşyayı (asa,
+  kılıç, kalkan, yay, balta, hançer, kitap, küre) bir el düğümünün alt ögesi olarak örneklendirin; ekipman sahnesinin
+  başlangıç noktası tutuş noktasıdır. Editörde veya çalışma zamanında el düğümünün alt ögesini değiştirerek silah
+  değiştirin; silah eğimini ayarlamak için alt ögeyi döndürün.
+- Ortak ekipman malzemeleri (çelik, pirinç, deri, kemik, parlayan taşlar ve gözler) `shared/characters/materials/`
+  altında; görünüme özel gölgelendirici malzemeleri ise `shared/characters/materials/looks/` altında yer alır. Gövde ve
+  giysi renkleri ortak dünya malzemelerinden değil bu gölgelendiricilerden gelir.
 
 ## Kahraman görünümleri
 
-Kahraman, `Hero/Character/Visual/Hover/Model` konumundaki on büyücü görünümünden biridir (varsayılan görünüm
-8, Ölü Çağıran). `Visual` ile döner; süzülme açıksa `Hover` ile yükselir. Asa sağ eldedir. Bütün görünümler
-oyuncunun ayrı çarpışma kapsülüne uyacak boydadır; kendi gözleri (`EyeRight`, `EyeLeft`) ve `RightHand` içinde
-asaları vardır. Bu nedenle her biri kahraman olabilir.
+Oynanabilir kahraman on büyücü görünümünden birini giyer (varsayılan olarak 8. görünüm, Ölü Çağıran) ve `Visual` ile
+dönüp `Hover` ile süzülebilmesi için `Hero/Character/Visual/Hover/Model` konumuna yerleştirilir. On görünümün tamamı
+oyuncunun çarpışma kapsülüne sığar, `EyeRight` ve `EyeLeft` düğümlerini sağlar ve `RightHand` altında bir asa taşır.
 
-| # | Görünüm | Onu farklı kılan |
+| # | Görünüm | Öne çıkanlar |
 |---|---|---|
-| 1 | Fırtına Büyücüsü | Şimşekli ve parlayan etekli arduvaz renkli bir cüppe, omuzlarda fırtına bulutları, kıvılcım saçan sorguçlu bir kukuleta ve gölgesinde kısılmış kıvılcım gözler, yıldırım toplu bir asa |
-| 2 | Zaman Büyücüsü | Bronz süslü turkuaz bir cüppe, göğüste bir saat kadranı, bir saat halesi, havada süzülen dişliler, kehribar camlı pirinç gözlükler, kum saatli bir asa |
-| 3 | Kukuletalı Mistik | Derin bir kukuleta ve pelerin; yüz yok, gölgede yalnızca parlayan iki kehribar göz |
-| 4 | Yıldız Gözcüsü | Yıldızlı gece mavisi bir cüppe, aylı bir şapka, yukarıya yıldızlara bakan iri gözler, halkalar içinde yıldızlı bir asa |
-| 5 | Ateş Büyücüsü | Eteğinde, omuzlarında ve taç olarak alevler bulunan al bir cüppe, öfkeli ateşli gözler, bir ateş asası |
-| 6 | Buz Büyücüsü | Kürklü beyaz bir cüppe, buz tacı ve omuzlarda kristaller, sakin parlak mavi gözler, bir kristal asa |
-| 7 | Druid | Kahverengi bir cüppe, yapraklardan bir pelerin, dallı boynuzlar, yarık gözbebekli kehribar hayvan gözleri, tohumlu boğumlu bir asa |
-| 8 | Ölü Çağıran | Yırtık etekli siyah-mor bir cüppe, yelpaze yaka, göz çukurlarında yeşil ışıklar, omzunda ve asasında bir kafatası |
-| 9 | Başbüyücü | Beyaz ve altın rengi cüppeler, bir sakal, safirli uzun bir şapka, nazik safir gözler ve bir monokl, belinin çevresinde bir rün halkası |
-| 10 | Savaş Büyücüsü | Kısa bir cüppe, plaka omuzluklar, bir pelerin, kemerde iksirler, kalçada bir kitap, sert kaşların altında altın gözler, mızrak asa |
+| 1 | Fırtına Büyücüsü | Şimşekli ve parlayan etekli barut grisi cübbe, omuzlarda fırtına bulutları, kıvılcımlı kukuleta tepesi ve gözler, top-şimşek asası |
+| 2 | Zaman Büyücüsü | Turkuaz ve bronz cübbe, göğüs saat kadranı, saat halesi, uçan dişliler, kehribar camlı pirinç gözlük, kum saati asası |
+| 3 | Kukuletalı Mistik | Derin kukuleta ve pelerin; gölgede parlayan iki kehribar göz dışında yüzsüz |
+| 4 | Yıldız Gözcüsü | Gece mavisi yıldızlı cübbe, ay şapkası, yukarı bakan iri gözler, halkalı yıldız asası |
+| 5 | Ateş Büyücüsü | Etek, omuz ve taç boyunca alevli kızıl cübbe, ateşli gözler, ateş asası |
+| 6 | Buz Büyücüsü | Beyaz kürklü cübbe, buz tacı ve omuz kristalleri, parlak mavi gözler, kristal asa |
+| 7 | Druid | Kahverengi cübbe, yaprak pelerin, dallanan geyik boynuzları, kehribar çizgi bebekli gözler, budaklı tohum asası |
+| 8 | Ölü Çağıran | Siyah ve mor yırtık cübbe, yelpaze yaka, göz çukurlarında yeşil ışıklar, omuzda ve asada kafatası |
+| 9 | Başbüyücü | Beyaz ve altın cübbe, sakal, uzun safir şapka, monokllü safir gözler, rünlü bel halkası |
+| 10 | Savaş Büyücüsü | Kısa cübbe, plaka omuzluklar, pelerin, kemer iksirleri, kalça kitabı, çatık kaşlar altında altın gözler, mızrak asa |
 
-Modeller `shared/characters/models/mage_options/` içinde, asaları `equipment/staff*.tscn` içindedir. El gövde
-ekseninden 0,52 m uzaktadır, böylece asanın alt ucu cüppeye gömülmez; Başbüyücü asayı 0,55 m'de, Savaş Büyücüsü
-0,49 m'de tutar. Kahraman görünümlerinde yalnızca bir `RightHand` vardır; Savaş Büyücüsü'nün kitabı `LeftHip`
-noktasında asılıdır.
+Modeller `shared/characters/models/mage_options/` içinde, asaları ise `shared/characters/equipment/staff*.tscn` içinde
+yer alır. Asaların cübbeye değmemesi için `RightHand` gövde ekseninden 0,52 m dışarıdadır (Başbüyücü'de 0,55 m, Savaş
+Büyücüsü'nde 0,49 m). Kahraman görünümleri yalnızca `RightHand` sağlar; Savaş Büyücüsü'nün kitabı `LeftHip` düğümüne
+bağlanır.
 
-Başlangıç seviyesi `shared/world/world.tscn` içinde on görünüm güney duvarının güneyinde, sırtları duvara dönük
-olarak (duvardaki boşluğun doğusunda), güneye
-bakarak ve her birinin başının üstünde numarasıyla sıra hâlinde durur. Sıranın tamamının önünde açık bir geçit
-vardır.
+Başlangıç seviyesinde (`shared/world/levels/world/world.tscn`), on görünümün tamamı güney duvarının güneyinde (geçidin
+doğusunda), önlerinde açık bir yürüyüş yoluyla güneye dönük numaralı bir sıra hâlinde durur.
 
 ## CharacterAppearance
 
-Modeli çalışma anında değiştirir (Ayarlar → Karakter → **Kahraman görünümü**). `set_look(number)` eski modeli
-kaldırır ve yenisini aynı adla onun yerine koyar. Ayrıca yeni modelin fizik enterpolasyonunu sıfırlar (aksi hâlde
-model orijinden kayarak gelirdi) ve yeni modelin `RightHand` düğümünü `HandSway` bileşenine verir; böylece asa
-yeniden adımlarla sallanır. Siluet yeni örgüleri kendiliğinden alır.
+Kahraman modelini çalışma zamanında değiştirir (**Ayarlar (F10) → Karakter → Kahraman görünümü**). `set_look(number)`
+mevcut modeli serbest bırakır, yenisini aynı `model_name` adıyla örneklendirir, fizik ara değerlemesini sıfırlar (dünya
+başlangıç noktasından bir karelik kaymayı önleyerek) ve yeni modelin `RightHand` düğümünü `HandSway` bileşenine verir.
+`OccludedSilhouette` yeni örgüleri otomatik olarak algılar.
 
-| Özellik | Varsayılan | Anlamı |
+| Özellik | Varsayılan | Anlam |
 |---|---|---|
-| `slot` | — | Modeli tutan düğüm (oyuncuda `Visual/Hover`: `GroundCharacter` tarafından döndürülen `Visual` altındaki süzülme) |
-| `model_name` | `Model` | `slot` içindeki model düğümünün adı |
-| `models` | — | Seçilebilecek model sahneleri; görünüm numarası, 1'den başlayarak bu listedeki sıradır |
-| `hand_sway` | — | Yeni modelin elini kimin alacağı; boşsa el sallanmaz |
-| `hand_path` | `RightHand` | Nesne tutan elin modeldeki yeri |
+| `slot` | — | Modeli tutan kapsayıcı düğüm (oyuncuda `GroundCharacter` tarafından döndürülen `Visual` altındaki `Visual/Hover`) |
+| `model_name` | `Model` | `slot` içinde örneklendirilen modele atanan düğüm adı |
+| `models` | — | Seçilebilir `PackedScene` modelleri dizisi; görünüm numaraları bu listede 1 tabanlı dizinlerdir |
+| `hand_sway` | — | Değişimde yeni modelin eline yeniden hedeflenen isteğe bağlı `HandSway` |
+| `hand_path` | `RightHand` | Model sahnesi içinde elde tutulan eşya el düğümünün göreli yolu |
 
-`get_look()` geçerli numarayı (listede olmayan bir model için 0), `get_model()` model düğümünü döndürür. Sinyal:
-`look_changed(model)`.
+`get_look()` etkin 1 tabanlı dizini (mevcut model `models` içinde değilse `0`), `get_model()` ise etkin model düğümünü
+veya `null` döndürür. Sinyal: `look_changed(model)`. `look` özelliği `get_look()` ve `set_look()` yöntemlerini sararak
+kayıt sistemlerinin veya ağ şemalarının görünümü bir özellik yolu üzerinden bağlamasına olanak tanır.
 
 ### Oynanabilir kahramanda kendi modelinizi kullanma
 
-1. Kopyaladığınız `playable_hero.tscn` sahnesinin kullandığı `gdscript/player/player.tscn` dosyasını düzenleyin
-   veya kahramanın `Character` örneğini kendi sahnenizle değiştirin; düğüm yollarını koruyun ya da kahramanın
-   dışa aktarılan başvurularını yeniden atayın. `Visual/Hover/Model` yerine model sahnenizi koyun, kök adını
-   `Model` yapın. Ayakları yerel kökende, önü −Z yönünde olsun. Farklı yöne bakan örgüyü kendi sahnesinde
-   düzeltin; `Visual` düğümü `GroundCharacter` dönüşüne serbest kalsın. Çarpışma kapsülü modelden ayrı olarak
-   gövdededir: yeni boyut gerekecekse `CollisionShape3D` değiştirip navigasyonu yeniden pişirin; bkz.
-   [Dünya ve navigasyon](world-and-navigation.md#fizik-katmanları-ve-navigasyon).
-2. Görünüm değiştirmek istiyorsanız sahneleri `Appearance.models` listesine koyun; numaralar 1'den başlar.
-   Her birinde `Appearance.hand_path` konumunda (varsayılan `RightHand`) el düğümü olsun. El yoksa
-   `RightHandSway` bileşenini kaldırıp `Appearance.hand_sway` alanını boşaltın. Böylece
-   `CharacterAppearance.set_look()` sallanmayı yeni ele aktarır, siluet de yeni örgüleri kendisi bulur.
-3. Tek model kullanacaksanız `Appearance` düğümünü kaldırın, kahramanın `appearance` başvurusunu temizleyin.
-   Elde nesne yoksa `RightHandSway` da kaldırılabilir. Tam demoda `Appearance` tutulursa `models` listesini de
-   değiştirin: `SettingsApplier` başlangıçta kaydedilmiş görünüm numarasıyla `set_look()` çağırır; eski liste
-   büyücü modeline geri dönerdi.
+1. Kopyaladığınız `gdscript/player/player.tscn` sahnesini açın (veya düğüm yollarını koruyarak ya da `PlayableHero`
+   dışa aktarılan bağlantılarını yeniden atayarak `playable_hero.tscn` içindeki `Character` örneğini değiştirin).
+   `Visual/Hover/Model` düğümünü kendi model sahnenizle değiştirin ve kökünü `Model` olarak adlandırın. `Visual`
+   düğümünü `GroundCharacter` dönüşü için serbest bırakarak model sahnesinin içinde ayakları yerel `(0, 0, 0)` noktasına
+   koyun ve önünü −Z yönüne çevirin. Karakterinizin farklı bir açıklığa gereksinimi varsa gövdenin `CollisionShape3D`
+   şeklini yeniden boyutlandırın ve navigasyon örgüsünü yeniden fırınlayın (bkz.
+   [Fizik katmanları ve navigasyon](world-and-navigation.md#fizik-katmanları-ve-navigasyon)).
+2. Değiştirilebilir görünümleri desteklemek için **Inspector** (Denetleyici) içinde `Appearance.models` listesini
+   doldurun (1 tabanlı görünüm numaraları) ve her modele `Appearance.hand_path` (varsayılan `RightHand`) yolunda bir el
+   düğümü verin. Elde tutulan eşya yoksa `RightHandSway` düğümünü kaldırın ve `Appearance.hand_sway` alanını temizleyin.
+   `CharacterAppearance.set_look()` hem `HandSway` hem `OccludedSilhouette` düğümlerini otomatik yeniden hedefler.
+3. Tek bir durağan model için `Appearance` düğümünü kaldırın ve `PlayableHero.appearance` alanını (ve kullanılmıyorsa
+   `RightHandSway` düğümünü) temizleyin. Tam demo içinde `Appearance` düğümünü tutuyorsanız `Appearance.models`
+   listesini de değiştirin — aksi hâlde `SettingsApplier` başlangıçta kayıtlı dizinle `set_look()` çağırarak tekrar bir
+   büyücü görünümüne döner.
 
-Model kapsüle ve yakın tavanlara sığmalıdır. Süzülen model gövdeyi ve çarpışmasını taşımadan yükselir; üstte yer
-bırakın veya `Hover.enabled` kapalı olsun. `Silhouette.target` ve `CameraArm.fade_target` zaten `Visual` düğümünü
-gösterir; altındaki yeni model de kapsanır.
+Modelinizin çarpışma kapsülüne ve seviye tavanlarına sığdığından emin olun. `CharacterHover.enabled` değeri `true` iken
+görsel model çarpıştırıcısını yükseltmeden gövdenin üzerine çıkar; bu yüzden fazladan tavan açıklığı bırakın veya
+`Hover.enabled` ayarını kapalı tutun. `Silhouette.target` ve `CameraArm.fade_target` zaten `Visual` düğümüne işaret
+eder; dolayısıyla `Visual` altındaki yedek modeller otomatik olarak dâhil edilir.
 
-## HandSway: elde tutulan, yana yapışık olmayan bir asa
+## HandSway: eldeki asa, yana yapışmış değil
 
-`HandSway` (oyuncuda `RightHandSway`) modelin el düğümünü dinlenme konumuna göre hareket ettirir:
+`HandSway` (oyuncuda `RightHandSway`), modelin el düğümünü dinlenme dönüşümüne göre kaydırır ve eğer:
 
-- **Adımlarla**, ayak seslerinin de izlediği ritim olan `GroundCharacter.get_step_phase()` ile. Her adımda el bir uç
-  noktadadır (sırayla önde ve arkada, ±7 cm) ve en alçaktadır (2,5 cm); adımların ortasında el ortadadır. Nesne
-  eğimde biraz geride kalır (±7°). Sallanma hızla büyür, deparda bir buçuk kat daha büyüktür ve karakter durduğunda
-  veya havadayken söner. Adımlar sayılmıyorsa (`is_counting_steps()` false: `steps_enabled` kapalı veya kahraman
-  süzülüyor) sallanma da söner; adımlarla geri gelir.
-- **Koşarken** nesne öne eğilir (6°).
-- `GroundCharacter.get_local_acceleration()` değerinden yay üzerindeki **atalet** (1.8 Hz, sönümleme 0.45):
-  hızlanmada üst uç geriye, frenlemede öne, dönüşlerde dışa gider ve durulana kadar salınır. Basamaklar onu
-  sarsmaz. Yere değince el iner; düşüş ne kadar hızlıysa o kadar derine (`touched_floor`, yumuşak inişte de biraz).
-  Kalkışta da biraz iner. `tilt_per_acceleration` (0.45°) pozitifken nesne geride kalır; negatifse ivmeye eğilir.
-  Yay, `CharacterHover` tarafından da kullanılan `DampedSpring` bileşenidir.
+- **Adım salınımı:** Ayak sesleriyle eşzamanlı olarak `GroundCharacter.get_step_phase()` tarafından sürülür. Her adımda
+  el sırayla ileri/geri uç noktaya (±7 cm) ulaşır ve 2,5 cm aşağı iner; adımların tam ortasında merkezden geçer. Eşya
+  eğimi biraz geriden gelir (±7°). Genlik hızla ölçeklenir, hızlı koşu (sprint) sırasında 1,5× büyür ve durulduğunda,
+  havadayken veya adımlar sayılmıyorken (`is_counting_steps()` değeri `false`) yumuşakça dinlenme hâline döner.
+- **İleri koşu eğimi:** Koşu hızında eşyayı 6° ileri eğer.
+- **Yay eylemsizliği:** Bir `DampedSpring` (1,8 Hz, sönüm 0,45), `GroundCharacter.get_local_acceleration()` okuyarak
+  eşya ucunun ivmelenmede geride kalmasını, frenlemede öne eğilmesini ve dönüşlerde merdiven sarsıntısı olmadan dışa
+  salınmasını sağlar. Yere değmek (`touched_floor`, yumuşak inişler dâhil) eli düşüş hızıyla orantılı aşağı çeker;
+  zıplama hafifçe aşağı çeker. Pozitif `tilt_per_acceleration` (0,45°) ivmenin gerisinde kalır; negatif değer ivmeye
+  doğru eğilir.
 
-Fizik tikinde gövdeden sonra çalışır; böylece fizik enterpolasyonu onu da gövde gibi yumuşatır. Adım ritmi
-süreklidir: adımın ortasında durursanız bir sonraki adım, yeniden başladıktan `first_step_distance` sonra gelir, ancak
-faz sıçramaz; o adımda tam sayıya ulaşır. Başka bir el veya bir NPC için kendi eliyle birlikte başka bir `HandSway`
-ekleyin. Genlikler, eğilme ve yay, Swing (sallanma) ve Inertia (atalet) gruplarındaki dışa aktarılmış özelliklerdir.
+`HandSway`, fizik adımında (physics tick) `GroundCharacter` sonrasında çalışır; bu nedenle fizik ara değerlemesi onu
+gövdeyle özdeş biçimde yumuşatır. Adım fazı duruşlar boyunca sürekli kalır: adım ortasındaki bir duruştan sonra devam
+etmek faz sıçraması olmadan bir sonraki adımı `first_step_distance` mesafesinde tetikler. İkinci bir el veya NPC'ler
+için ek `HandSway` düğümleri ekleyin. İnce ayar özellikleri **Inspector** (Denetleyici) → **Swing** ve **Inspector**
+(Denetleyici) → **Inertia** altındadır. `HandSway` genel `GroundCharacter` sorgularını okuduğu için ağ kopyalarında
+(network replica) da özdeş çalışır (bkz.
+[Dışarıdan sürme ve yeniden oynatmalar](locomotion.md#dışarıdan-sürme-ve-yeniden-oynatmalar)).
 
 ## CharacterHover: yerden yüksekte süzülme
 
-`CharacterHover`, `GroundCharacter` modelini süzülür gibi gösterir: model yerden `height` kadar yukarıda durur,
-basamaklara sıçramadan üzerlerinde kayar, hafifçe yükselip alçalır, harekete ve ivmeye doğru eğilir, inişte biraz
-çöker. Yalnız model hareket eder. Gövde normal yürür: eğimler, basamaklar, zıplama ve kenar koruması aynı çalışır;
-yol ve kamera da öyle. İsteğe bağlı `FallSettings`, aşağı ivmeyi ve en yüksek düşüş hızını değiştirebilir;
-sağlanan kahraman bunu yavaş iniş için kullanır. Demoda Ayarlar → Karakter → **Yerden yüksekte süzül** açar.
+`CharacterHover`, bir `GroundCharacter` düğümünün görsel modelini yerden `height` kadar yüksekte süzerek taşır;
+merdivenlerde yumuşakça kayar, hafifçe inip çıkar, harekete ve ivmeye doğru eğilir ve yere değdiğinde çöker. Yalnızca
+görsel model hareket eder — çarpışma gövdesi her zamanki gibi eğimlerde yürür, merdiven çıkar, zıplar, `LedgeGuard`
+kurallarına uyar ve kamerayı sürer. İsteğe bağlı bir `FallSettings` kaynağı aşağı düşüş hızını geçersiz kılar (demoda
+yavaş süzülen iniş için kullanılır). Demoda **Ayarlar (F10) → Karakter → Yerden yüksekte süzül** üzerinden açıp kapatın.
 
-Düğüm, karakterin döndürdüğü düğümle model arasına girer:
+`CharacterHover` düğümünü `Visual` ile `Model` arasına yerleştirin:
 
 ```
 Player (GroundCharacter)   demoda Hero/Character
-└── Visual            GroundCharacter tarafından gidiş yönüne döndürülür
-    └── Hover         CharacterHover: kendisini yükseltir ve eğer
-        └── Model     görünüm; CharacterAppearance.slot = Visual/Hover
+└── Visual                 GroundCharacter tarafından hareket bakışına döndürülür
+    └── Hover              CharacterHover: kendini yükseltir, sallar ve eğer
+        └── Model          etkin görünüm; CharacterAppearance.slot, Visual/Hover'a bakar
 ```
 
-Karakter yalnız `Visual` dönüşünü, süzülme düğümü yalnız kendi dönüşümünü yazar; aynı düğüm için yarışmazlar.
-Yeni `CharacterAppearance` görünümü süzülme düğümünün altına (`slot`) gelir; siluet ve kamera saydamlaşması
-modeli kendileri bulur. Eğim `Visual` eksenlerinde uygulanır; modelin başka yöne bakması için sahnede döndürülmüş
-süzülme düğümü de hareket yönüne eğilir.
+`GroundCharacter` yalnızca `Visual` dönüşünü ve `CharacterHover` yalnızca kendi dönüşümünü yazdığı için ikisi hiçbir
+zaman çakışmaz. `CharacterAppearance.slot` (`Visual/Hover`) içine konan modeller `OccludedSilhouette` ve
+`CameraArm.fade_target` tarafından otomatik kapsanır. Eğim `Visual` yerel eksenlerinde hesaplandığı için farklı
+yöneltilmiş bir model adına `Hover` döndürülse bile gidiş boyunca doğru eğilir.
 
 ### Adımlar
 
-Varsayılan olarak süzülme adım olaylarını durdurur. Bunu
-`GroundCharacter.set_steps_suppressed(self, true)` ile yapar: `stepped`, ayak sesi ve asanın adım sallanması yoktur.
-Model zemine geri yerleşince serbest bırakır; `steps_enabled` açıksa adımlar yeniden sayılır. Süzülme düğümü
-`steps_enabled` değerini değiştirmez: oyunun anahtarı yerinde kalır, birkaç bileşen birbirini geri almadan
-adımları durdurabilir. Ağaçtan çıkınca adımları serbest bırakır, geri girince yine durdurur.
-`steps_while_floating`, adımları korur; örneğin adım ritmiyle yerden itilen canlı için.
-`GroundCharacter.is_counting_steps()` o anda sayılıp sayılmadığını bildirir.
+Süzülürken `CharacterHover`, `GroundCharacter.set_steps_suppressed(self, true)` yoluyla ayak seslerini bastırır —
+`stepped` sinyalini, ayak sesi seslerini ve asa adım salınımını susturur — ve yere geri oturduğunda bastırmayı bırakır.
+`steps_enabled` özelliğini hiçbir zaman değiştirmez; böylece oynanış anahtarları ve birden fazla bastıran bileşen bir
+arada yaşar; ağaçtan ayrılmak bastırmayı bırakır, yeniden girmek tekrar uygular. Süzülürken yerden ritmik olarak güç
+alan yaratıklar için `steps_while_floating` seçeneğini açın. Adımların o an etkin olup olmadığını görmek için
+`GroundCharacter.is_counting_steps()` değerine bakın.
 
 ### Düşüş
 
-`fall` alanı doluysa (`FallSettings`; bkz. [Hareket](locomotion.md#düşüş)), model süzülürken kahramanın kendi
-düşüşünün yerine bu kaynak konur: yükselmenin başından yeniden yerleşene kadar
-(`GroundCharacter.set_fall_override(self, fall)`, öncelik 0). Zıplamanın tepesinden sonra ve kenardan aşağı
-karakter daha yavaş hızlanır, sınır hıza gelir; zıplamanın yükselişi değişmez. Düşüş ortasında süzülme açılırsa
-`braking_time` süresinde sınıra yavaşlar; kapatılırsa model yerleşene dek yavaş düşmeye devam eder, sonra olağan
-hızlanmaya döner. Ağaçtan çıkınca süzülme düşüşü geri verir. Boş `fall`, karakterin kendi düşüşünü korur.
-Süzülme düğümü her yükseliş başında kaynağını yeniden koyar; öncelik 0 arasında en yeni olur. Oyunun daha yüksek
-öncelikle koyduğu düşüş bunu geçer. Süzülürken verilen yeni `fall`, eskisinin yerini alır.
+`fall` (`FallSettings`; bkz. [Hareket: Düşüş](locomotion.md#düşüş)) atandığında `CharacterHover`, yükselişin
+başlangıcından modelin yere geri oturmasına kadar `0` öncelikli bir düşüş geçersiz kılması
+(`GroundCharacter.set_fall_override(self, fall)`) kaydeder. Zıplama yükselmesi değişmez; aşağı ivme yavaşlar ve
+`fall.max_speed` ile sınırlanır. Düşüş ortasında süzülmeyi açmak fazla aşağı hızı `braking_time` boyunca frenler;
+kapatmak model oturana kadar yavaş alçalmayı sürdürür, ardından normal yerçekimine döner. Sahne ağacından ayrılmak
+geçersiz kılmayı bırakır ve `fall` boş bırakıldığında normal yerçekimi korunur. `CharacterHover` geçersiz kılmasını her
+yükselişin başında yeniden kaydeder; böylece o anda `0` öncelikli düşüşlerin en sonuncusu olur ve aralarındaki
+eşitliklerde kazanır; `1` veya daha yüksek öncelikle kaydedilen herhangi bir oynanış geçersiz kılması ise onun önüne
+geçer. Süzülürken `fall` yeniden atanırsa etkin geçersiz kılma yerinde güncellenir.
 
-Demodaki süzülme, `gdscript/player/player_floating_fall.tres` kullanır: gövdenin 3 değeri yerine 0.5 yerçekimi
-ölçeği ve en fazla 2 m/s aşağı hız. Süzülen kahraman, 1 m zıplamanın tepesinden 0.25 s yerine 0.68 s'de iner;
-2 m/s ile zemine değer. Bu `landing_min_speed` (2.5 m/s) altındadır: yumuşak temas, `landed` ve iniş sesi yoktur.
+Demo `gdscript/player/player_floating_fall.tres` dosyasını atar (gövdenin `3` değerine karşılık
+`gravity_scale = 0.5`, `max_speed =
+2 m/s`). Süzülen kahraman 1 m zıplamanın tepesinden 0,25 sn yerine 0,68 sn içinde alçalır ve 2 m/sn hızla yere değer —
+`landing_min_speed` (2,5 m/sn) değerinin altında kalarak `landed` veya iniş sesi olmadan yumuşak `touched_floor` üretir.
 
-### Zemini nasıl izler?
+### Zemini nasıl izler
 
-Model, zeminin yumuşatılmış yüksekliğinin üstünde süzülür. Gövde zemindeyken ilerisine bakar ve bulduğu zemine
-`glide_time` içinde yaklaşır. Tam yumuşatma kadar öne baktığından rampada gecikme olmaz; merdivende model
-basamağa gelmeden yükselmeye başlar ve merdiveni düzgün çizgiyle çıkar, çıkarken aşağı inmez. Basamak kenarında,
-altındaki basamak üstü yüksekliğinden yaklaşık yarım basamak aşağıdadır: tek tek basamakları değil merdivenin
-çizgisini izler.
+Yerdeyken `CharacterHover`, `glide_time` zaman sabitiyle ileri bakış zemin yüksekliğine doğru kayar. İleri bakış
+mesafesi yumuşatma gecikmesiyle eşleştiği için rampalarda sıfır gecikme olur ve merdivenler basamaklar arasında
+çökmeden düzgün bir çapraz çizgi çizer (her basamak kenarı üzerinde statik `height` değerinden kabaca yarım basamak
+daha alçak).
 
-İleriye bakış, her biri en çok 0.15 m olan ışın parçalarıyla, 0.9 m'ye kadar yapılır. Her parçada zemin en fazla
-bir basamak (`max_step_height`) veya en dik izin verilen eğim kadar yükselebilir ya da alçalabilir. Bir şeyin
-içinden başlayan ışın zemin bulamaz; duvar aramayı durdurur. Model, gövdenin geçmeyeceği kenar, boşluk veya
-duvar önünde düz kalır; çitin arkasındaki terasa doğru yükselmez. Rampanın uçlarındaki kırılmalarda köşeyi
-yuvarlar: rampadan biraz önce yükselir, tepesinden biraz önce düzleşir; demonun 15° rampasında yüksekliğinin
-yaklaşık 0.05 m altına kadar iner.
+İleri bakış yoklamaları 0,9 m ileriye kadar ≤ 0,15 m aralıklarla adım atar; her bölüm zemin yüksekliğinin en fazla
+`max_step_height` veya en dik yürünebilir eğim kadar değişmesine izin verir ve geometri içinde başlayan ışınlar
+başarısız olarak taramayı duvarlarda, çitlerde, boşluklarda ve korumalı kenarlarda durdurur. Rampa geçişlerinde kayma
+köşeleri nazikçe yuvarlar (demonun 15° rampa bükümlerinde ~0,05 m çökme).
 
-Havadayken ve iniş tikinde model gövdeyle tam birlikte hareket eder: zıplama aynı yayı çizer; kenardan düşüşte
-model gövdeyle düşer. Kalkışta kalan süzülme `glide_time` süresinde söner.
+Havadayken ve iniş adımında model gövdeyi bire bir izler; böylece zıplama yayları ve düşüşler fizikle tam eşleşir;
+artık kayma sapması `glide_time` boyunca sönümlenir.
 
-Işın maliyeti: karakter süzülerek koşarken tik başına yediye kadar, dururken bir; havadayken veya süzülmüyorken
-hiç. Işınlanınca (`GroundCharacter.teleport()`) model fizik enterpolasyonu açık veya kapalı olsa da hemen yerine
-konur. Karakterin fizik enterpolasyonu elle sıfırlanınca da (`reset_physics_interpolation()`; enterpolasyon
-kapalıysa etkisiz) veya bir tikte yatayda bir metreden fazla gidince de öyle. `snap()` elle aynı işi yapar.
+Işın atım bütçesi: süzülüp koşarken fizik adımı başına en fazla 7 ışın, dururken 1, havadayken veya kapalıyken 0.
+`GroundCharacter.teleport()` fizik ara değerlemesinden bağımsız olarak süzülmeyi anında oturtur (süren herhangi bir
+yükselişi tamamlayarak); aynısını elle yapmak için `snap()` çağırın. `reset_physics_interpolation()` veya tek adımda
+1 m üzeri yatay sıçrama da etkin bir yükselişin sürmesine izin verirken yüksekliği oturtur.
 
 ### Salınım
 
-Salınım zamana göre ilerler; model dururken de salınır: `bob_period` (2.4 s) süresinde `bob_height` (4 cm) kadar
-bir kez yükselip alçalır. Hareket, salınımı duruştan koşuya kadar hız oranında değiştirir (0–1 karışım): koşu
-hızında `run_bob_rate` (1.5) kat hızlı, `run_bob_scale` (0.5) payında küçüktür; daha sakin ve hızlı olur.
-Döngü konumu zamanla büyür; hız değişimi modeli sıçratmaz. `random_bob_phase` ile her süzülen karakter farklı
-noktada başlar, birlikte sallanmazlar. Salınım hiçbir zaman `height` değerinden derin değildir: model zemine girmez.
+Dikey salınım geçen zamana göre çalışır (dururken `bob_period = 2.4 s`, `bob_height = 4 cm`) ve hızla yumuşakça
+harmanlanır: daha sakin ve canlı bir süzülme için taban koşu hızında `run_bob_rate` (1,5×) kat daha hızlı ve
+`run_bob_scale` (0,5×) genlikle çalışır. Faz sürekli bütünleştirildiği için hız değişimleri modeli hiç zıplatmaz ve
+`random_bob_phase` birden çok süzülen karakterin eşzamanlılığını bozar. Modelin zemine batmaması için salınım `height`
+ile sınırlanır.
 
-### Eğim ve atalet
+### Eğilme ve eylemsizlik
 
-- **Yana eğilme.** `run_lean` (8°), koşu hızında harekete doğru: ileri koşarken öne, yana yürürken yana, geri
-  giderken arkaya. Depar sırasında `max_lean_scale` (1.5) katına kadar artar.
-- **Atalet.** `GroundCharacter.get_local_acceleration()` değerinin 1 m/s² başına `tilt_per_acceleration`
-  kadar; her yönde en fazla `max_inertia_tilt` (15°). İşaret `HandSway` ile aynıdır: pozitif değer ipteki ağırlık
-  gibi geride kalır; negatif değer süzülen araç gibi ivmeye eğilir: hızlanırken ileri, frenlerken geri, dönüşün
-  içine. Süzülme varsayılanı −0.25°'dir.
-- İkisi de yaylardan geçer (`spring_frequency` 1.5 Hz, `spring_damping` 0.5). Model ayaklarının çok açılmaması
-  için ayaklarından `tilt_pivot_height` (0.9 m), yani bel yüksekliğindeki nokta çevresinde eğilir.
-- **Çökme.** Karakter zemine dokununca (`touched_floor`, yumuşak inişte de) düşüş hızının 1 m/s değeri başına
-  `landing_kick` ile aşağı itilir; zıplama kalkışında `jump_kick` uygulanır. Yay geri getirir. Çökme
-  `max_drop` (0.15 m) ve yerden yüksekliği aşmaz. Demoda `landing_kick` 0.2'dir; 2 m/s yumuşak inişte
-  yaklaşık 2 cm çöker.
+- **Hareket eğilmesi:** Taban koşu hızında yatay gidiş yönüne (ileri, yana veya geri) `run_lean` (8°) kadar eğilir,
+  hızlı koşarken `max_lean_scale` (1,5×) katına kadar ölçeklenir.
+- **İvme eylemsizliği:** `GroundCharacter.get_local_acceleration()` değerinin her 1 m/sn²'si için
+  `tilt_per_acceleration` uygular ve `max_inertia_tilt` (15°) ile sınırlar. `HandSway` ile aynı işaret kuralını
+  kullanır: pozitif değer ivmenin gerisinde kalır, negatif (varsayılan −0,25°) süzülen bir araç gibi ivmeye doğru
+  eğilir.
+- Hem hareket eğilmesi hem eylemsizlik, ayakların geniş savrulmaması için `tilt_pivot_height` (ayakların 0,9 m üstü, bel
+  hizası) etrafında dönen `DampedSpring` (`spring_frequency = 1.5 Hz`, `spring_damping = 0.5`) üzerinden süzülür.
+- **Yere temas ve zıplama çökmesi:** `touched_floor`, düşüş hızının her 1 m/sn'si için modeli `landing_kick` kadar aşağı
+  iter ve `jumped` ise `jump_kick` uygular; yay ile geri döner. Çökme `max_drop` (0,15 m) ve mevcut süzülme yüksekliği
+  ile sınırlanır (demonun `landing_kick = 0.2` değeri 2 m/sn temasta ~2 cm çöker).
 
 ### Açma ve kapatma
 
-Açılınca model `rise_time` (0.5 s) süresinde, başı ve sonu yumuşak biçimde `height` değerine çıkar;
-kapatılınca aynı sürede iner. Zemine değince adımlar geri gelir. Salınım, eğilme ve çökme yükselişle artıp söner.
-İlk fizik tikinden önce (sahnede veya başlangıçta kaydedilmiş ayardan) ayarlanmış `enabled`, yükseliş olmadan
-hemen uygulanır.
+`enabled` açıldığında model `rise_time` (0,5 sn) içinde yumuşakça `height` yüksekliğine çıkar; kapatıldığında aynı
+sürede geri oturur ve yer temasında ayak seslerini geri getirir. Salınım, eğilme ve çökme yükselme ilerlemesiyle
+ölçeklenir. İlk fizik adımından önce (sahnede veya başlangıç ayarlarıyla) `enabled` açılırsa yükselme animasyonu olmadan
+tam süzülerek başlar.
 
-`floating_changed(floating)` yükselişin başında ve model yerleşince gelir. `is_floating()` şimdi süzülüp
-süzülmediğini, `get_hover_height()` modelin gövde ayaklarının üstündeki yüksekliğini bildirir.
+`floating_changed(floating)` yükseliş başlangıcında (`true`) ve tamamen oturduğunda (`false`) yayılır. `is_floating()`
+geçerli durumu bildirir ve `get_hover_height()` modelin gövde ayakları üzerindeki mevcut dikey sapmasını döndürür.
+
+Yükselme/oturma ilerlemesi — ve açıp kapattığı adım bastırma ile düşüş geçersiz kılması — bir `CharacterTickComponent`
+olarak kaydolur (`GroundCharacter.add_tick_component()`; bkz.
+[Dışarıdan sürme ve yeniden oynatmalar](locomotion.md#dışarıdan-sürme-ve-yeniden-oynatmalar)); böylece geri alma yeniden
+oynatmalarında ve ağ kopyalarında belirlenimci biçimde ilerler ve `CharacterState` içinde serileştirilir. Görsel kayma,
+salınım ve yay eğilmesi gövdeden sonraki fizik adımında çalışır.
 
 ### Özellikler
 
-| Grup | Özellik | Varsayılan | Anlamı |
+| Grup | Özellik | Varsayılan | Anlam |
 |---|---|---|---|
-| | `character` | — | `GroundCharacter`; boşsa düğümün üstündeki en yakın karakter |
-| | `enabled` | açık (demo sahnesinde kapalı) | Süzülme |
-| | `height` | 0.35 m | Model ayaklarının zeminden yüksekliği |
-| | `rise_time` | 0.5 s | Yükselme ve yerleşme süresi; 0 anlık |
-| | `steps_while_floating` | kapalı | Süzülürken adımları korur |
-| | `fall` | — (demoda `player_floating_fall.tres`) | Süzülürken düşüş ayarı; boşsa yürürkenkiyle aynı |
-| Kayma | `glide_time` | 0.3 s | Yeni zemin yüksekliğine yaklaşık %95 yerleşme süresi; 0, her basamağı gövdenin altında izler |
-| Salınım | `bob_height` | 0.04 m | Karakter dururken modelin yükselip alçalma uzaklığı |
-| | `bob_period` | 2.4 s | Dururken bir salınım süresi, 0.5 s'den başlayarak |
-| | `run_bob_scale` | 0.5 | Koşuda salınımın `bob_height` payı |
-| | `run_bob_rate` | 1.5 | Koşuda salınımın kaç kat hızlı olduğu |
-| | `random_bob_phase` | açık | Salınıma rastgele noktadan başlar |
-| Eğim | `run_lean` | 8° | Koşu hızında hareket yönüne eğilme |
-| | `max_lean_scale` | 1.5 | Deparda eğilmenin ulaşabileceği çarpan |
-| | `tilt_pivot_height` | 0.9 m | Modelin ayaklarından yukarıdaki eğilme merkezi |
-| Atalet | `tilt_per_acceleration` | −0.25° / m/s² | Pozitif geride kalır, negatif ivmeye eğilir |
-| | `max_inertia_tilt` | 15° | İvmenin en yüksek eğimi |
-| | `landing_kick` | 0.05 (demoda 0.2) | Zemine dokunmada 1 m/s düşüş başına aşağı itme |
-| | `jump_kick` | 0.3 m/s | Zıplama kalkışında aşağı itme |
-| | `max_drop` | 0.15 m | En yüksek çökme; yerden yükseklikten fazla değil |
-| | `spring_frequency`, `spring_damping` | 1.5 Hz, 0.5 | Eğim ve çökme yayları |
+| | `character` | — | Hedef `GroundCharacter` (atanmazsa en yakın üst düğüm) |
+| | `enabled` | `true` (`player.tscn` içinde `false`) | Süzülmeyi etkinleştir |
+| | `height` | 0,35 m | Modelin ayaklarının yerden süzülme yüksekliği |
+| | `rise_time` | 0,5 sn | Yükselme ve oturma süresi (`0` anlıktır) |
+| | `steps_while_floating` | `false` | Süzülürken adımları saymayı sürdür |
+| | `fall` | — (demoda `player_floating_fall.tres`) | Süzülürken isteğe bağlı `FallSettings` geçersiz kılması |
+| **Glide** | `glide_time` | 0,3 sn | Bir zemin yüksekliği değişiminin %95'ini kapatma süresi (`0` her basamağı doğrudan izler) |
+| **Sway** | `bob_height` | 0,04 m | Dururken dikey salınım genliği |
+| **Sway** | `bob_period` | 2,4 sn | Dururken tam salınım döngüsü süresi (en az 0,5 sn) |
+| **Sway** | `run_bob_scale` | `0.5` | Koşu hızında salınım genliği ölçeği |
+| **Sway** | `run_bob_rate` | `1.5` | Koşu hızında salınım frekansı çarpanı |
+| **Sway** | `random_bob_phase` | `true` | Başlangıç salınım fazını rastgeleleştir |
+| **Tilt** | `run_lean` | 8° | Koşu hızında gidiş yönüne eğilme açısı |
+| **Tilt** | `max_lean_scale` | `1.5` | Hızlı koşarken en büyük eğilme çarpanı |
+| **Tilt** | `tilt_pivot_height` | 0,9 m | Eğilme için ayakların üzerindeki dönme ekseni yüksekliği |
+| **Inertia** | `tilt_per_acceleration` | m/sn² başına −0,25° | Pozitif geride kalır; negatif ivmeye doğru eğilir |
+| **Inertia** | `max_inertia_tilt` | 15° | İvme kaynaklı en büyük eğilme |
+| **Inertia** | `landing_kick` | `0.05` (demoda `0.2`) | `touched_floor` üzerine 1 m/sn düşüş hızı başına aşağı itki |
+| **Inertia** | `jump_kick` | 0,3 m/sn | Zıplama kalkışında aşağı itki |
+| **Inertia** | `max_drop` | 0,15 m | En büyük çökme (mevcut süzülme yüksekliğiyle de sınırlanır) |
+| **Inertia** | `spring_frequency`, `spring_damping` | 1,5 Hz, `0.5` | Eğilme ve çökme için `DampedSpring` ayarı |
 
 ### Bilinmesi gerekenler
 
-- Model gövdeden `height` kadar yüksekte süzülür: kameranın `focus_height` ve kolun `occlusion_points`
-  değerleri gövdeden ölçülür; model çok yüksekteyse bunları yükseltin.
-- Alçak tavanın içine model girebilir: gövde ek yüksekliği bilmez.
-- Basamaklar yalnız model için yumuşatılır. Kamera gövdeyi izler; `height_follow_time` görüntüdeki çıkışı
-  yumuşatır (demoda 0.15 s).
-- `landing_min_speed` altı hız sınırıyla düşen karakterin gerçek inişi yoktur: `landed`, iniş sesi ve onu bekleyen
-  etkiler gelmez. İniş sesi isteniyorsa süzülmenin `fall` kaynağındaki `max_speed` değerini en az
-  `landing_min_speed` yapın
-  veya ikincisini düşürün.
-- Bütün karakterde olduğu gibi yukarı +Y olmalıdır.
-- Zaman dururken (`Engine.time_scale` 0) süzülen model ve `HandSway` el sallanması yerinde kalır; bkz.
-  [Hareket](locomotion.md#groundcharacter).
-- Kurulum hatası başlangıçta uyarılır: süzülme düğümü karakterin `Visual` altında değildir; altında model
-  yoktur; aynı karakterde ikinci süzülme vardır; `CharacterAppearance.slot` süzülme düğümü değildir.
-- `DampedSpring`, süzülme ve `HandSway` için ortaktır: `update(target, frequency, damping, delta)`, `value`,
-  `speed`, `keep_within(limit)`, `reset()`. Sert yay tik başına birkaç kısa adımda hesaplanır; her ayarda sakin kalır.
+- Model gövdeden `height` kadar yüksekte süzülürken `OrbitCameraRig.focus_height` ve `CameraArm.occlusion_points` gövde
+  başlangıç noktasından ölçüldüğünden, yüksek bir süzülme yapılandırıyorsanız bunları yükseltin.
+- Çarpışma kapsülü görselle birlikte yükselmediği için alçak tavanlar süzülen modelle kesişebilir.
+- `CharacterHover` merdivenleri yalnızca model için yumuşatır; kamerayı yumuşatmak için
+  `OrbitCameraRig.height_follow_time` (demoda 0,15 sn) kullanın.
+- `fall.max_speed < GroundCharacter.landing_min_speed` ise süzülen zıplamalar `landed` olmadan `touched_floor` yayar.
+  Süzülürken iniş sesleri istiyorsanız `fall.max_speed` değerini artırın veya `landing_min_speed` değerini düşürün.
+- Yukarı yön, `GroundCharacter` ile eşleşecek biçimde +Y (`Vector3.UP`) olmalıdır.
+- `Engine.time_scale` değeri `0` iken hem `CharacterHover` hem `HandSway` pozlarını korur (bkz.
+  [GroundCharacter](locomotion.md#groundcharacter)).
+- `CharacterHover`, `GroundCharacter.is_on_ground()` okuduğu ve ağ kopyası ışınlanmalarında oturduğu için ağ kopyaları
+  simüle edilen karakterlerle özdeş süzülür; geri alma yeniden oynatmaları yükselme ilerlemesini fizik adımlarıyla
+  eşzamanlı yürütür.
+- Geçersiz kurulumlar başlangıçta uyarı yazdırır (`Visual` altında olmayan süzülme, eksik model, tek karakterde çift
+  süzülme veya süzülmeye bakmayan `CharacterAppearance.slot`).
+- `DampedSpring` (`CharacterHover` ve `HandSway` tarafından paylaşılır), kararlılık için sert yayları otomatik alt
+  adımlayarak `update(target, frequency, damping, delta)`, `value`, `speed`, `keep_within(limit)` ve `reset()` sunar.
 
 ### Ölçülen davranış
 
-`tests/character_state_checks.gd` içinden, demoda saniyede 60 fizik tikiyle ve yolun biçimi için salınım olmadan:
+`tests/character_state_checks.gd` içinde saniyede 60 fizik adımında demo varsayılanlarıyla doğrulanmıştır (yol ölçümleri
+için salınım kapalı):
 
-- Dururken ayaklardan 0.31–0.39 m yukarıda (0.35 m ve 4 cm salınım).
-- Platformun doğusundaki merdiveni çıkıp inerken modelin yükselişi tik başına en fazla 0.031 m değişir;
-  gövdenin yukarı 0.100 m ve aşağı 0.138 m değerlerine karşılık. Model ters yöne gitmez ve altındaki basamaktan
-  en az 0.17 m yukarıda kalır.
-- Rampa boyunca ortasında zeminden 0.347–0.350 m yüksekte, gecikmesiz; kırılmalarda 0.30 m'ye kadar iner.
-- İtme olmadan zıplamada model havada ve inişte yüksekliğini 0.6 mm içinde korur. İtmelerle 2 m/s temasında
-  0.021 m çöker.
-- Yavaş düşüşte 1 m zıplama 1.000 m tepeye çıkar ve `landing_min_speed` altındaki 2.00 m/s hızla,
-  gerçek iniş olayı olmadan zemine dokunur.
-  6.4 m/s düşüşte açılınca 0.3 s içinde 2.2 m/s'ye yavaşlar, tik başına en fazla 0.67 m/s. Düşüş ortasında
-  kapatılınca modelin yerleşmesinin 30 tiki boyunca 2 m/s kalır, sonra yürürkenki gibi 29.4 m/s² ile hızlanır.
-- Platformun korunan kenarında, 0.4 m blok ve arkasında teras olan duvarda çökme veya yükseliş yoktur.
-- Koşunun ortasında kapatılıp açılınca tik başına en fazla 0.018 m; 31 tikte (`rise_time` 0.5 s) yerleşir,
-  adımlar o zaman geri gelir. Kayıtlı ayarla açık başlıyorsa kahraman ilk kareden süzülür.
+- Dururken: ayakların 0,31–0,39 m üzerinde (0,35 m yükseklik ± 4 cm salınım).
+- Platformun doğusundaki merdivenler: adım başına ≤ 0,031 m dikey değişim (gövdenin yukarı 0,100 m ve aşağı 0,138 m
+  değerine karşılık), gidiş boyunca monoton, basamakların üzerinde ≥ 0,17 m açıklık koruyarak.
+- Rampa boyunca: sıfır gecikmeyle yerden 0,347–0,350 m yukarıda; bükümlerde ~0,30 m'ye çöker.
+- İtkisiz zıplama: havada ve inişte yüksekliği 0,6 mm içinde korur; itkilerle 2 m/sn temasta 0,021 m çöker.
+- Daha yavaş düşüş: 1 m zıplama 1,000 m tepe yapar ve `landed` olmadan 2,00 m/sn hızla yere değer. Düşüş ortasında
+  6,4 m/sn hızda açıldığında 0,3 sn içinde 2,2 m/sn'ye yavaşlar (adım başına ≤ 0,67 m/sn); düşüş ortasında
+  kapatıldığında 29,4 m/sn² yerçekimine dönmeden önce 30 oturma adımı boyunca 2 m/sn hızını korur.
+- Korumalı platform kenarında, 0,4 m bloğa karşı ve duvarlı teras önünde: sıfır yapay çökme veya yükselme.
+- Koşu ortasında açılıp kapatıldığında: adım başına ≤ 0,018 m; 31 adımda (`rise_time = 0.5 s`) oturur ve ayak seslerini
+  geri getirir. Başlangıçta açık kayıtlıysa kahraman 1. kareden itibaren süzülür.
 
-## OccludedSilhouette: tek şekil, hatları belirgin silah, kontur
+## OccludedSilhouette: tek biçim, konturlu silah, dış kenar
 
-Bir şey kahramanı gizlediğinde (dağ, bir ev, bir ağaç) kahraman açık mavi bir siluet olarak görünür: gövde için tek
-bir düz şekil, onun üstünde hatları belirgin elde tutulan ekipman ve her şeyin çevresinde bir kontur.
+Duvarlar, dağlar, evler veya ağaçlar kahramanı gizlediğinde `OccludedSilhouette`, elde tutulan ekipman üstte konturlu
+ve tüm figürün etrafında parlak dış kenar bulunan düz açık mavi bir siluet çizer.
 
-`OccludedSilhouette` (oyuncuda `Silhouette`), sonradan eklenenler (yeni bir görünüm veya silah,
-`SceneTree.node_added` üzerinden) dahil modelin her örgüsüne `material_overlay` ayarlar. Modelin kendi malzemeleri
-değişmez; bu yüzden seviyedeki aynı modelin silueti olmaz. Gövde örgüleri ve el düğümlerinin (`gear_nodes`:
-`RightHand`, `LeftHand`) altındaki örgüler farklı geçiş zincirleri alır.
-Ekipmanın düğüm adları farklıysa `gear_nodes` alanını ayarlayın; eşleşme yoksa bütün örgüler gövde dolgusunu
-alır. Var olan `material_overlay` değeri değiştirilir.
+`OccludedSilhouette` (`player.tscn` üzerinde `Silhouette`), modelin taban malzemelerini değiştirmeden `target` altındaki
+her örgüye — sonradan `SceneTree.node_added` ile eklenen örgüler dâhil (değiştirilen görünümler veya silahlar gibi) —
+`material_overlay` atar; böylece bir seviyede başka yere konan aynı modelin silueti olmaz. Gövde örgüleri ile
+`gear_nodes` (`RightHand`, `LeftHand`) altındaki örgüler ayrı geçiş zincirleri alır; özel yuva adları için `gear_nodes`
+listesini güncelleyin (eşleşmeyen düğümler varsayılan olarak gövde zincirini alır). Bu örgülerdeki mevcut
+`material_overlay` değiştirilir.
 
-Her ekran pikseli, stencil arabelleği sayesinde bir kez boyanır: bir geçiş yalnızca stencil değerinin kendi
-değerinden küçük olduğu yerde çizer ve kendi değerini hemen yazar (`stencil_mode read, write, compare_greater, N`).
-Gölgelendiriciler ve malzemeler `addons/iso_orbit/occluded_silhouette/` içindedir:
+Şablon (stencil) arabelleği her ekran pikselinin yalnızca bir kez gölgelenmesini sağlar: her geçiş yalnızca şablon
+değeri kendisininkinden düşük olan yerlere çizer ve hemen kendi değerini yazar
+(`stencil_mode read, write, compare_greater, N`). Gölgelendiriciler ve malzemeler
+`addons/iso_orbit/occluded_silhouette/` içinde yer alır:
 
-| Geçiş | `render_priority` | Stencil | Ne yapar |
+| Geçiş | `render_priority` | Şablon | Amaç |
 |---|---|---|---|
-| `silhouette_mask` | 1 | 4 yazar | Görünmez, derinlik testli: karakterin kendisinin görünür olduğu yeri işaretler, böylece oraya başka hiçbir şey çizilmez |
-| `silhouette_body` | 2 | < 2 → 2 | Düz gövde dolgusu: parçalar üst üste binmez ve tek bir şekilde birleşir |
-| `silhouette_gear` | 3 | < 3 → 3 | Ekipman için daha açık dolgu, gövdenin üstünde, kendi hattıyla |
-| `silhouette_outline` | 4 | < 1 → 1 | Kontur: normalleri boyunca ekran yüksekliğinin %0,4'ü kadar şişirilmiş örgüler; yalnızca bütün şeklin dışında kalan kısım kalır |
+| `silhouette_mask` | `1` | `4` yazar | Görünür karakter piksellerini işaretleyen, derinlik sınamalı görünmez geçiş (siluet geçişleri bunları atlar) |
+| `silhouette_body` | `2` | `< 2` → `2` | Örtüşen gövde parçalarını tek temiz biçimde birleştiren düz gövde dolgusu |
+| `silhouette_gear` | `3` | `< 3` → `3` | Gövdenin üzerinde kendi konturuyla çizilen elde tutulan ekipman için daha açık dolgu |
+| `silhouette_outline` | `4` | `< 1` → `1` | Köşe normalleri boyunca ekran yüksekliğinin %0,4'ü kadar şişirilen ve yalnızca tam siluetin dışında çizilen dış kenar |
 
-Dolgular ve kontur yalnızca bir engelin parçadan (fragment) en az 30 cm daha yakın olduğu yerde çizilir (derinlik
-arabelleği `silhouette_common.gdshaderinc` içinde metreye dönüştürülür). Saydam nesneler önce `render_priority`
-değerine göre sıralanır; böylece geçişler tüm örgüler için aynı anda sırayla çalışır.
-Bu boşluğu değiştirmek için gövde, ekipman ve kontur malzemelerindeki `min_gap` değerini birlikte ayarlayın.
-Bileşen geçiş zincirlerini `_ready()` içinde kurar; malzemeleri sahne başlamadan değiştirin.
+Geçişler yalnızca bir engelleyici parçacıktan en az 30 cm daha yakındayken çizilir (derinlik doğrusallaştırması
+`silhouette_common.gdshaderinc` içindedir). Saydam nesneler önce `render_priority` sırasına göre sıralandığından, bir
+sonraki geçiş başlamadan önce her geçiş tüm örgüler üzerinde çalışır. 30 cm açıklığı değiştirmek için sahne başlamadan
+önce gövde, ekipman ve dış kenar malzemelerindeki `min_gap` değerini birlikte düzenleyin (`OccludedSilhouette`
+zincirlerini `_ready()` içinde kurar).
 
-`outline_enabled` (Ayarlar → Görüntü → **Engel arkasında siluet konturu**) son geçişi zincirlerden kaldırır. Kontur
-genişliği `silhouette_outline.tres` dosyasının `width` parametresidir; renkler dolgulardaki ve konturdaki `color`
-parametresidir.
+`outline_enabled` (**Ayarlar (F10) → Görüntü → Engel arkasında siluet konturu**), son dış kenar geçişini açıp kapatır.
+Kenar kalınlığı `silhouette_outline.tres` içindeki `width`; renkler her geçiş malzemesindeki `color` özelliğidir.
 
-Etki Forward+ çizicisiyle test edilmiştir. Stencil arabelleği Godot 4.5+ sürümlerinde deneyseldir ve yalnızca
-saydam geçişte
-okunabilir. Ayrıca Godot 4.7'de (D3D12 ve Vulkan) gölgelendiricilerdeki izdüşüm Y ekseninde ters çevrilmiştir:
-`PROJECTION_MATRIX[1][1]` negatiftir. `abs()` olmadan "ekran payı → metre" dönüşümü negatife düşer, kontur örgüsü
-küçülür ve kontur kaybolur.
+Forward+ işleyicisinde doğrulanmıştır. Godot 4.5+ sürümlerinde şablon okumaları deneyseldir ve saydam geçişler
+gerektirir. Godot 4.7'de (D3D12 ve Vulkan) gölgelendirici izdüşüm Y ekseni ters çevrildiği için
+(`PROJECTION_MATRIX[1][1] < 0`), kenarın ters dönüp kaybolmasını önlemek adına dış kenar gölgelendiricisi ekran kesrini
+metreye çevirirken `abs()` kullanır.
 
 ## Modelleri düzenleme
 
-Modeller bir betikle ilkel şekillerden oluşturulmuştur ve artık sıradan sahnelerdir: onları editörde diğer sahneler
-gibi düzenleyin.
+Başlangıçta bir betikle temel şekillerden üretilmiş olsalar da karakter `.tscn` dosyaları standart Godot sahneleridir ve
+doğrudan editörde düzenlenebilirler.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

@@ -1,121 +1,126 @@
-<!-- translation of docs/en/systems/ui.md @ 9204acfc18b7 -->
+<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
 # UI
 
 [← ドキュメント目次](../index.md)
 
 > これは[英語の原文](../../en/systems/ui.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-ゲームの上に重なるウィンドウ、設定システム、HUD、インターフェースの翻訳について説明します。
+一時停止対応のウィンドウスタック（`UiRoot` / `UiScreen`）、デモの設定システムと設定ウィンドウ、HUDウィジェット、テーマバリエーション、および実行中のキー名差し込みを伴う動的ローカライズについて解説します。
 
 ## ウィンドウ：UiRootとUiScreen
 
-`UiRoot`（`CanvasLayer`、`addons/iso_orbit/ui_screens/ui_root.gd`。デモのインスタンスは`gdscript/ui/ui_root.tscn`）は、ウィンドウをスタックとして表示します。
+`UiRoot`（`CanvasLayer`、`addons/iso_orbit/ui_screens/ui_root.gd`。デモでは`gdscript/ui/ui_root.tscn`としてインスタンス化）はオーバーレイウィンドウをスタックとして管理します。
 
-- `open(scene)`はウィンドウを最前面に置き、`close_top()`は最前面のウィンドウを閉じ、`toggle(scene)`は開いているウィンドウ（とその上にあるものすべて）を閉じるか、ウィンドウを開きます。Esc（`ui_cancel`）は最前面のウィンドウを閉じ、F10（`toggle_settings`）は設定ウィンドウ（`settings_screen`）の開閉を切り替えます。
-- ウィンドウが1つでも開いている間はゲームが一時停止し（`pause_game`）、マウスカーソルが表示されます。`UiRoot`が停止するのは実行中のゲームだけで、自身で開始した停止だけを解除します。レベル切り替えなどですでに停止しているときにウィンドウを開くと、元の処理が停止を管理します。その処理が解除すればウィンドウの背後でゲームが進みます（[レベル](levels.md#レベル切り替えの流れ)を参照）。`UiRoot`は`PROCESS_MODE_ALWAYS`で動作し、ウィンドウも継承します。
-- キーボードフォーカスは、ウィンドウが開くとその`initial_focus`へ移り、閉じると元の場所に戻ります。
-- シグナル：`screen_opened(screen)`、`screen_closed(screen)`。問い合わせ：`has_open_screens()`、`get_top_screen()`。
+- `open(scene)`でウィンドウをスタックへ積み、`close_top()`で最上位ウィンドウを閉じ、`toggle(scene)`はそのウィンドウが開いていれば（その上に積まれたウィンドウも含めて）閉じ、閉じていれば開きます。Esc（`ui_cancel`）は最上位ウィンドウを閉じ、F10（`toggle_settings`）は`settings_screen`を切り替えます。
+- いずれかのウィンドウが開いており`pause_game`が`true`の間、`UiRoot`はシーンツリーを一時停止してマウスカーソルを表示します。一時停止するのは動作中のゲームだけで、解除するのも自身が開始した一時停止だけです。ウィンドウを開いた時点で別の仕組みがすでにゲームを一時停止していた場合、その所有者が引き続き一時停止を管理します（[レベル切り替えの流れ](levels.md#レベル切り替えの流れ)を参照）。`UiRoot`は`PROCESS_MODE_ALWAYS`で動作し、配下のウィンドウもこれを継承します。`pause_game`が`false`のとき（マルチプレイヤー中など）は開いたウィンドウの背後でゲームが動き続け、ゲームシェルが`screen_opened` / `screen_closed`でキャラクター操作を無効化します。同じシグナルで、ホストのゲームとシングルプレイヤーゲームは自プロセスのサーバーセッションに一時停止を要求します（`NetSession.request_pause()`）。この一時停止は、別のコンピューターのプレイヤーがゲームにいない間だけ有効です。
+- キーボードフォーカスはウィンドウを開いた次のフレーム（レイアウトが完了して`ScrollContainer`が正しくスクロールできるタイミング）にウィンドウの`initial_focus`へ移ります。`screen_opened`ハンドラーがウィンドウ内の別コントロールへフォーカスを移すこともできます。ウィンドウを閉じると、直前にフォーカスされていた`Control`が依然として有効かつ表示中であればそこへフォーカスを戻します。そのコントロールが解放されていても、ウィンドウが閉じられなくなったりゲームが再開しなくなったりすることはありません。
+- `UiRoot`をシーンツリーから外すと、所有していた一時停止を解放し保留中のフォーカス処理をキャンセルします。開いたウィンドウを保持したままツリーへ再入すると、一時停止を再取得してフォーカスを再スケジュールします（同一フレーム内でも同様）。他の場所で開始された一時停止はその所有者のもとに残り、ウィンドウを閉じると、その間に`pause_game`が変わっていてもルート自身の一時停止が解除されます。
+- シグナル：`screen_opened(screen)`、`screen_closed(screen)`。クエリ：`has_open_screens()`、`get_top_screen()`。
 
-ウィンドウは、ルートが`UiScreen`（全画面の`Control`）を継承するシーンです。ウィンドウが自分で閉じることはありません。`close_requested`シグナル（`request_close()`）で要求し、`UiRoot`がそれを閉じます。呼び出しはツリーを下り、シグナルは上るので、`UiRoot`はどのウィンドウが開いているかを常に把握しており、フォーカスと一時停止を正しく元に戻せます。反応させるには`_screen_opened()`と`_screen_closed()`をオーバーライドします。
+各ウィンドウシーンのルートは`UiScreen`（全画面の`Control`）を継承します。ウィンドウは自身を直接解放せず`request_close()`を呼び、`close_requested`を発火して`UiRoot`に閉じさせることで、スタックの整合性・フォーカス復元・一時停止状態を正しく保ちます。ライフサイクル遷移に応答するには`_screen_opened()`と`_screen_closed()`をオーバーライドします。`_screen_opened()`内で`request_close()`が呼ばれた場合、`open()`は古い`screen_opened`を発火せずに`null`を返します。
 
-**新しいウィンドウ**：ルートが`UiScreen`のシーンを作り、コンテナでレイアウトしてテーマでスタイルを付けます。`UiRoot.open(scene)`で開きます。
+**ウィンドウを追加する：** コンテナでレイアウトしテーマでスタイル付けした`UiScreen`ルートのシーンを作成し、`UiRoot.open(scene)`で開きます。
 
 ## 設定
 
 ### GameSettings
 
-`Settings`自動読み込み（Autoload。`gdscript/settings/game_settings.gd`、クラス`GameSettings`）が値を保持します。
+`Settings`自動読み込み（`gdscript/settings/game_settings.gd`、`class_name GameSettings`）が設定の保存と適用を担います。
 
-- キーはクラスの定数（`GameSettings.LEDGE_GUARD`は`&"gameplay/ledge_guard"`）なので、`match`で使えます。スラッシュの前の部分は、ファイル内のセクションです。
-- `DEFAULTS`はすべてのキーとそのデフォルト値を持ち、デフォルト値の型がその設定の型になります。ファイル内の値の型が間違っている場合（手で編集したなど）は、デフォルト値に戻ります。
-- `get_value(key)`、`set_value(key, value)`、`reset_to_defaults()`、`set_scene_defaults(values)`と、シグナル`changed(key, value)`。`set_scene_defaults()`は、シーンに設定されている値を受け取ります。プレイヤーが何も保存していない設定ではそれらの値が`DEFAULTS`に代わり、`reset_to_defaults()`もそれらの値に戻します。
-- 値は最初に使われるとき、遅くとも自動読み込みの`_ready()`で、どのシーンノードの`_ready()`よりも前に`path`（`user://settings.cfg`）から読み込まれ、設定ウィンドウを閉じたときとゲームの終了時にそこへ保存されます。`persistent = false`で保存が止まります。テストはこれを設定してすべてをデフォルトに戻すので、プレイヤーの設定を無視し、上書きすることもありません。
-- `_OBSOLETE_KEYS`に挙げられたキーは、読み込み時にファイルから削除されます。
-- エンジンレベルの設定は、クラス自身が適用します（`_apply_to_engine()`）：フルスクリーン、フレームレート上限とV-Sync、物理補間、UIスケール、言語、音量。シーンノードの設定はシーン側で適用します。デモでは、`gdscript/demo/settings_applier.gd`が起動時に`get_value()`を読み、`changed`を受け取ります。
+- キーは`StringName`定数（`GameSettings.LEDGE_GUARD = &"gameplay/ledge_guard"`など）になっており、`match`ブロックで扱えます。`/`より前の接頭辞が`ConfigFile`のセクション名になります。
+- `DEFAULTS`がすべてのキーをデフォルト値および期待される型へ対応付けており、`user://settings.cfg`を手編集して型が合わなくなった値はデフォルトへフォールバックします。
+- 公開API：`get_value(key)`、`set_value(key, value)`、`reset_to_defaults()`、`set_scene_defaults(values)`、および`changed(key, value)`シグナル。`set_scene_defaults()`により、保存済みの上書き値がない場合はシーンに設定したプロパティ値がデフォルトとして機能し、**すべてリセット**でもその値へ戻ります。
+- 値は初回アクセス時（遅くともシーンノードより先の`Settings._ready()`）に`path`（`user://settings.cfg`）から遅延読み込みされ、設定ウィンドウを閉じたときとアプリ終了時に保存されます。`persistent = false`にするとディスク書き込みを無効化できます（自動テストがプレイヤーの設定を書き換えないようにするため使用）。
+- `_OBSOLETE_KEYS`に列挙された廃止キーは読み込み時に自動で取り除かれます。
+- エンジンおよびレンダリング設定（フルスクリーン、FPS上限、V-Sync、物理補間、UIスケール、言語、マスター音量、およびルートビューポートとレンダリングサーバーの`graphics/*`設定。これらのデフォルトは、プロジェクトとビューポートの起動時の値です）は`_apply_to_engine()`内で直接適用されます。シーン単位のプロパティは`gdscript/demo/settings_applier.gd`（ヒーロー・カメラ・HUD）および`gdscript/demo/image_settings_applier.gd`（`DemoImageSettings`：`image/*`設定と、太陽の影や環境エフェクトなど、グラフィックス設定のうちレベル側の部分を現在のレベルに適用）が適用します。
+- 読み込み値やUIで編集した数値は`GRAPHICS_RANGES` / `IMAGE_RANGES`でクランプされ、不正な列挙選択肢は`GRAPHICS_CHOICES`によってデフォルトへフォールバックします。
 
-**新しい設定**：
+**設定を追加する：**
 
-1. `GameSettings`にキーの定数と、`DEFAULTS`のデフォルト値を追加します。
-2. `settings_screen.tscn`にそのキーを持つコントロールを追加します（下記参照）。ウィンドウのコードは変更しません。
-3. `settings_applier.gd`にプロパティを設定する分岐を追加し、その`_capture_scene_defaults()`にシーン内でのプロパティの値を読む項目を加えます。エンジンが適用する設定なら、代わりに`GameSettings._apply_to_engine()`に分岐を追加します。
-4. そのテキストを翻訳に追加します。[翻訳](#翻訳)を参照してください。
+1. `gdscript/settings/game_settings.gd`の`DEFAULTS`にキー定数とデフォルト項目を追加します。
+2. `gdscript/ui/settings/settings_screen.tscn`にバインド済みコントロールを追加します（ウィンドウのスクリプト自体は編集不要です）。
+3. `gdscript/demo/settings_applier.gd`でそのキーを適用し（`_capture_scene_defaults()`に初期シーン値も記録）、エンジンレベルの設定であれば`GameSettings._apply_to_engine()`で処理します。
+4. UI文字列を`l10n/ui/*.po`に追加します（[翻訳](#翻訳)を参照）。
 
 ### 設定ウィンドウ
 
-`gdscript/ui/settings/settings_screen.tscn`には6つのタブがあります：操作、キャラクター、カメラ、表示、インターフェース、サウンド。すべての設定とそのデフォルト値は[設定](../settings.md)に記載しています。
+`gdscript/ui/settings/settings_screen.tscn`は設定項目を10のタブに整理しています：**操作**、**キャラクター**、**カメラ**、**表示**、**グラフィックス**、**映像**、**インターフェース**、**サウンド**、**更新**、**ネットワーク**（任意のネットワークモジュールがない場合は自動的に非表示になります。全項目一覧は[設定](../settings.md)を参照）。
 
-- 各コントロールは自身を1つのキーに結び付け、設定がどこで変わっても更新されます。
-  - `SettingCheckButton`：真偽値の設定。
-  - `SettingOptionButton`：整数の設定。項目の値はそのIDで、インスペクター（Inspector）でテキストと一緒に設定するので、項目は自由に並べ替えられます。
-  - `SettingSlider`：数値。`value_label`は`value_format`で値を表示し、`zero_text`は0を置き換えます（たとえば「即時」）。`apply_on_release`はマウスでのドラッグを離したときにだけ適用します。インターフェース自体の大きさを変える設定用です。範囲とステップは`Range`のプロパティです。
-  - `SettingLanguageButton`：インターフェースの言語。下記参照。
-- 別の設定がないと意味をなさないコントロールは薄く表示され、変更できません。横移動なしの後退減速、ジャンプなしのジャンプ高、ダッシュなしのダッシュ関連、疲労なしのスタミナ持続時間、旋回なしの回転時間、傾きの調整なしの角度と時間、高さの調整なしの高さと時間、浮遊中で歩数のない足音が該当します（`_update_dependent_rows()`）。
-- 各タブは`ScrollContainer`です。長いタブはキーボードフォーカスに追従してスクロールし、ウィンドウは大きくなりません。高さは`TabContainer`の`custom_minimum_size`（440）です。カメラ（最長）とキャラクターのタブはスクロールし、UIスケール100%でも全体が画面内に収まります。
-- **すべてリセット**は`reset_to_defaults()`を呼びます。ウィンドウは閉じるときに設定を保存します。
-- V-Syncのヒントは、翻訳された文とモニターのリフレッシュレートからコードで組み立てられます。
+- 自己バインド型のコントロールスクリプトが`GameSettings`と双方向同期します。
+  - `SettingCheckButton`：真偽値のトグル。
+  - `SettingOptionButton`：各選択肢の**Inspector**（インスペクター）項目IDへ対応付けた整数列挙（項目の並べ替えが可能）。
+  - `SettingSlider`：書式付き`value_label`（`value_format`）、任意の`zero_text`（「即時」など）、およびレイアウトサイズを変えるスライダー向けの`apply_on_release`を備えた数値範囲。範囲と刻みは自身の`Range`プロパティで決まる。
+  - `SettingLanguageButton`：読み込み済み翻訳から構築されるUI言語セレクター。
+- 親機能がオフのときは従属コントロールが自動で暗くなり無効化されます（`_update_dependent_rows()`、`_update_render_controls()`、`GameSettings.supports_render_setting()`）：**横移動**なしの後退減速、ジャンプなしのジャンプの高さ、ダッシュなしのダッシュ下位項目、疲労なしのスタミナ持続時間、スイッチなしのカメラ追従時間およびピッチ角・高さ目標、浮遊中の足音、無効時のグロー/霧/影/SSAO/ボリュームフォグの下位項目、FSR 2.2有効時のTAA、バイリニア時のFSRシャープネス、および現在のレンダラーで非対応の効果。
+- `DemoUiRoot`は開閉をまたいで選択中タブと各タブのスクロール位置を保持し（`get_view_state()` / `restore_view_state()`）、スクロール位置を飛ばさずに最初の表示行へフォーカスします。**グラフィックス**と**映像**ではリアルタイムの見た目変化が見やすいよう暗い背景幕を非表示にします。
+- 各ページは`ScrollContainer`内に収まっており（`TabContainer`の`custom_minimum_size.y = 440`）、項目の多いタブ（**カメラ**、**キャラクター**）も100%スケールで画面内でスクロールします。
+- **すべてリセット**は`reset_to_defaults()`を呼びます。ウィンドウを閉じると`user://settings.cfg`へ書き出されます。
+- V-Syncのヒント文字列にはモニターのリフレッシュレートが動的に挿入されます。
 
 ### UIスケール
 
-UIスケールはルートウィンドウの`content_scale_factor`です。ストレッチモード`canvas_items`では、すべての2D（ヒント、FPSカウンター、スタミナバー、ウィンドウ）を拡縮し、3Dビューには影響しません。100%はシーンで作成したときのサイズ、50%はその半分です。マウスでドラッグしたスライダーは、離したときにだけスケールを適用します（`apply_on_release`）。そうしないと、マウスの下でウィンドウの大きさが変わり、スライダーがマウスから逃げてしまいます。キーボードとホイールでは、スケールはすぐに変わります。
+**設定（F10）→ インターフェース → UIスケール**はルートウィンドウの`content_scale_factor`を設定します。`display/window/stretch/mode = "canvas_items"`との組み合わせにより、3Dレンダリングに触れずにすべての2D UIを拡大縮小します（`100%`が作成時サイズ、`50%`が半分）。マウスでスライダーをドラッグしている間はスライダーがポインターの下で動かないよう離した時点で適用され（`apply_on_release`）、キーボードとマウスホイールによる操作は即座に適用されます。
 
 ## HUD
 
-| `main.tscn`内のノード | スクリプト | 表示内容 |
+| `gdscript/main.tscn`のノード | スクリプト | 表示内容 |
 |---|---|---|
-| `Hud`、`Hud/Panel` | `Hud`に付いた`gdscript/demo/hud.gd` | 現在のキー名を示す操作ヒント（`Hud/ActionTexts`。[文章内のキー名](#文章内のキー名)を参照）と実際の移動速度（`GroundCharacter.get_move_speed()`。壁に向かっていれば0）。スクリプトは速度だけを更新し、`settings_applier.gd`がパネルや無効な機能の行（見回し、右ボタン＋キー、両ボタン＋A/D、ダッシュ、ジャンプ）を隠す |
-| `Hud/FpsCounter` | `FpsCounter`（Label） | 右上の毎秒フレーム数。一時停止中も動作する |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor`（Label） | FPSカウンターの下に、主人公が何をしているか（状態、速度とブレンド、移動、旋回、地上か空中か、ステップと足、スタミナ）と最新のイベントを表示する。デフォルトでは非表示。[ロコモーション](locomotion.md#charactermonitor状態を文字で表示)を参照 |
-| `Hud/DiscoveryToast` | `DiscoveryToast`（Label） | プレイヤーが初めて`PointOfInterest`に入ったとき「発見：…」を`show_time`（3.5 s）表示する。`points_of_interest`グループから、後で読み込まれたレベルを含むすべての場所を探す（`watch_added_places`はオン。オフなら起動時の場所だけ）。`show_discovery(title)`で手動表示もできる |
-| `Hud/StaminaBar` | `StaminaBar`（ProgressBar） | スタミナの消費が始まると現れ、キャラクターが疲労困憊の間は赤くなり（`StaminaBarExhausted`バリエーション）、再び満タンになると0.6秒かけて消える |
-| `Hud/Subtitles` | `SubtitleDisplay`（PanelContainer）、`gdscript/ui/subtitle_display.gd` | キャラクターのセリフを、その名前とともに画面下部に`display_time`（5 s）表示する。たとえばヒーローが行く手をふさいだときの騎士のセリフ。`main.gd`は各レベルのキャラクターの`speech_requested`シグナルを`show_line()`へ接続し、レベルが切り替わるとセリフを消す。名前、セリフ、それらのつなぎ方（`%s: %s`）は翻訳される |
-| `Hud/TravelPrompt` | `TravelPrompt`（Control）、`gdscript/ui/travel_prompt.gd` | スタミナバーの上に出るテレポートパッドの移動案内。`interact`のキーをバッジに示し（ヒントと同じ`InputNames.of_action()`）、「○○へテレポート」を表示する。キーまたはクリックで確定（`confirmed(portal)`）し、ダッシュ後のShiftなど修飾キーを押していても使える。ボタンはキーボードフォーカスを取らず、Spaceはジャンプのまま。ウィンドウではなくゲームは進み続ける |
+| `Hud`、`Hud/Panel` | `Hud`上の`gdscript/demo/hud.gd` | 現在のキー名を用いた左上の操作ヒント（`Hud/ActionTexts`。[文章内のキー名](#文章内のキー名)を参照）と実際の速度（`GroundCharacter.get_move_speed()`。クリック移動中は`NavigationMover.get_distance_left()`による残り経路距離も併記）。`settings_applier.gd`が表示切り替えと無効機能行の非表示を制御 |
+| `Hud/FpsCounter` | `FpsCounter`（`Label`） | 右上のフレームレート表示。一時停止中も更新される |
+| `Hud/CharacterState/Monitor` | `CharacterMonitor`（`Label`） | FPSカウンターの下：リアルタイムのキャラクター状態、速度/ブレンド、ローカル移動、旋回速度、傾斜（`get_ground_angle()`）、歩数/歩行周期、スタミナ、直近イベント。デフォルトでは非表示（[CharacterMonitor](locomotion.md#charactermonitor状態を文字で表示)を参照） |
+| `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | `PointOfInterest`に初めて入ったとき`show_time`（3.5秒）の間「発見：…」を表示。`points_of_interest`グループ経由で場所を自動検出し（`watch_added_places`が`true`のときは動的読み込みレベルにも対応）、自身の3Dワールド内へ限定する（`own_world_only = true`で同居するサーバー側レベルを黙らせる）。必要なら`show_discovery(title)`を手動呼び出し可能 |
+| `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | スタミナが満タンを下回ると表示され、疲労中はテーマバリエーション`StaminaBarExhausted`へ切り替わり、満タン復帰後に0.6秒かけてフェードアウト |
+| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`、`gdscript/ui/subtitle_display.gd`） | 画面下部中央の時間付きセリフ行（`display_time = 5 s`）。翻訳済みの話者名（`%s: %s`）付きで、表示中の下部HUDインジケーターの上に動的配置される。`main.gd`がレベル内キャラクターの`speech_requested`シグナルを`show_line()`へ接続し、レベル切り替え時にクリアする |
+| `Hud/ActionPrompt` | `ActionPrompt`（`Control`、`gdscript/ui/action_prompt.gd`） | スタミナバーの上に表示される単一のアクティブなアクションプロンプト。`interact`キーバッジと翻訳済みラベル（「<場所>へテレポート」や「レバーを引く」など）を表示する。Eの押下（修飾キー併用時も可）または左ボタンクリックでそのソースだけを確定する（`confirmed(source)`）。Space（スペース）で引き続きジャンプできるようキーボードフォーカスは奪わない |
 
-ローディング画面（`main.tscn`の`LoadingScreen`、`levels`アドオン）はHUDではなく、レベル切り替え中にゲームを覆います。[レベル](levels.md#ローディング画面)を参照してください。画面の取り込み中はHUDが隠れ、その後画面の背後で戻ります。
+`LoadingScreen`（`gdscript/main.tscn`、`addons/iso_orbit/levels/`由来）は`Hud`とは別ノードであり、レベル遷移中はビューポート全体を覆います（[ローディング画面](levels.md#ローディング画面)を参照）。`LoadingScreen`が背景フレームをキャプチャする間だけ`Hud`が一時的に隠れ、その背後で復帰します。
 
-ヒントのパネル、FPSカウンター、経路線、キャラクターの状態パネルは、設定 → インターフェースで切り替えます。
+操作ヒント、FPSカウンター、経路線、キャラクター状態モニターの表示は**設定（F10）→ インターフェース**で切り替えられます。
 
 ## テーマ
 
-`shared/ui/ui_theme.tres`はプロジェクトのテーマ（`gui/theme/custom`）です。パネル、ウィンドウ、ボタンと、`WindowPanel`、`WindowLayout`、`TabPage`、`SettingsList`、`HintLabel`、`FpsCounter`、`DiscoveryToast`、`StaminaBar`、`StaminaBarExhausted`、`KeyBadge`、`TravelButton`、`SubtitlePanel`、`SubtitleText`のタイプバリエーションを持ちます。ノードは個別にスタイルを上書きせず`theme_type_variation`を選びます。ローディング画面はアドオン内の独自テーマ`loading_screen_theme.tres`を持ち、どのプロジェクトでも同じ見た目になります。
+`shared/ui/ui_theme.tres`（`gui/theme/custom`）が`theme_type_variation`を通じてデモの全ウィンドウとHUD要素をスタイル付けしています：`WindowPanel`、`WindowLayout`、`TabPage`、`SettingsList`、`HintLabel`、`FpsCounter`、`DiscoveryToast`、`StaminaBar`、`StaminaBarExhausted`、`KeyBadge`、`TravelButton`、`SubtitlePanel`、`SubtitleText`。`LoadingScreen`はどのプロジェクトでも一貫した見た目になるよう、`addons/iso_orbit/levels/`内に自己完結型の`loading_screen_theme.tres`を同梱しています。
 
 ## 翻訳
 
-シーンとスクリプト自体の言語は英語です。ほかの言語は`l10n/ui/<locale>.po`にあるgettextの翻訳で、`project.godot`（`internationalization/locale/translations`）に登録されています。言語は設定`interface/language`（設定 → インターフェース → **言語**、デフォルトは英語）で決まります。`GameSettings`がそれを`TranslationServer.set_locale()`に渡し、インターフェースは再起動なしですぐに切り替わります。
+シーンとスクリプトは英語で記述されています。翻訳は`l10n/ui/<locale>.po`のgettext `.po`ファイルとして用意され、**Project → Project Settings → Localization → Translations**（プロジェクト → プロジェクト設定 → ローカライズ → 翻訳、`internationalization/locale/translations`）に登録されています。**設定（F10）→ インターフェース → 言語**（`interface/language`、デフォルトは英語）を切り替えると`TranslationServer.set_locale()`が呼ばれ、再起動なしで即座にUIが更新されます。
 
-テキストの翻訳方法：
+文字列が翻訳される仕組み：
 
-- **シーン内のテキスト**はエンジンが翻訳します。`Label`、`Button`、`CheckButton`のテキスト、`OptionButton`の項目、ツールチップ、タブ名、NPCの頭上やテレポートパッドの看板の`Label3D`テキスト（`auto_translate_mode`）が対象です。ローディング画面のタイトルはスクリプトがラベルに設定しますが、同じ方法で翻訳されます。ヒントはスクリプトが翻訳し、その後でキーを埋め込みます（`tip_format`）。
-- **コードで組み立てるテキスト**は`tr()`を使います。場所名を含む「発見：…」、移動案内「%sへテレポート」、単位付きスライダー、V-Syncのヒントは`NOTIFICATION_TRANSLATION_CHANGED`で再構築し、速度は毎フレーム更新します。こうしたノードは自身の自動翻訳をオフにして、完成した文をエンジンが再翻訳しないようにします。
-- 言語リストの**言語名**は、その言語自身で書かれ（「English」「Русский」）、翻訳されることはありません（`SettingLanguageButton.NATIVE_NAMES`）。
+- **シーンに記述したテキスト：** Godotが自動翻訳します（`Label`、`Button`、`CheckButton`、`OptionButton`の項目、ツールチップ、タブ名、NPC・ポータルの`Label3D`看板、`auto_translate_mode`経由の`LoadingScreen`タイトル）。
+- **スクリプトで組み立てるテキスト：** `tr()`を使い（発見バナー、`"Teleport to %s"`のようなアクションプロンプト、書式付きスライダー単位、V-Syncヒント、HUDの速度・距離表示）、組み立て済み文字列をGodotが二重翻訳しないよう`auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED`にしたうえで`NOTIFICATION_TRANSLATION_CHANGED`時に再構築します。
+- **言語名：** `GameSettings.LOCALE_NAMES`（エイリアス`SettingLanguageButton.NATIVE_NAMES`）により各言語の現地表記（`"English"`、`"Русский"`など）のまま表示します。
 
-**新しい言語**：
+`LanguagePrompt`（`CanvasLayer`、`gdscript/ui/language_prompt.tscn`、`gdscript/ui/language_prompt.gd`）は、任意のシーンへ配置できる再利用可能な初回起動用の言語セレクターです。`enabled`と`auto_show`がオンのとき（`gdscript/main.tscn`と同様のデフォルト設定）、`interface/language_chosen`が`false`であれば`_ready()`で開き、`LanguagePrompt.detect_system_locale()`でOSのロケールに初期フォーカスを当て、`pause_tree`が`true`の間はシーンツリーを一時停止し、`remember_choice`が`true`なら選択を保存します。独自の起動フローを制御するシーン（`gdscript/boot.tscn`、`gdscript/network/net_launcher.tscn`）では`auto_show`と`pause_tree`をオフにし、`prompt_if_needed()`を呼んで`completed(locale)`を待ってから続行します（そのためランチャーは初回DTLS確認ダイアログを翻訳済みの状態で開けます）。
 
-1. `l10n/ui/ru.po`を`l10n/ui/<locale>.po`にコピーし、ヘッダーの`Language`と`Plural-Forms`を設定して、すべての`msgstr`を翻訳します。PoeditのようなPOエディターが便利です。
-2. そのファイルを`internationalization/locale/translations`に追加します（プロジェクト設定 → ローカライズ → 翻訳（Project Settings → Localization → Translations））。
-3. `gdscript/ui/settings/setting_language_button.gd`の`NATIVE_NAMES`に、その言語自身での名前を追加します。設定ウィンドウのリストは読み込まれた翻訳から作られるので、ほかに変更は必要ありません。
-4. テストを実行します。`tests/localization_checks.gd`は欠けたUI文字列、もう表示しない翻訳エントリー、キーのトークンを失った翻訳を報告します。
+**新しい言語を追加する：**
 
-**新しい文字列：**シーン内か`tr("...")`の中に英語で書き、キーは下記のトークンで表し、すべての`.po`に`msgid`と翻訳を追加します。テストは`ActionTexts`のテンプレートも含めシーンから文字列を集めます。スクリプトだけが`tr()`へ渡す文は`tests/localization_checks.gd`の`SCRIPT_STRINGS`へ追加してください。
+1. `l10n/ui/ru.po`を`l10n/ui/<locale>.po`へコピーし、`Language`および`Plural-Forms`ヘッダーを更新して、すべての`msgstr`を翻訳します（Poeditなどを使用）。
+2. その`.po`ファイルを**Project → Project Settings → Localization → Translations**（プロジェクト → プロジェクト設定 → ローカライズ → 翻訳）へ登録します。
+3. `gdscript/settings/game_settings.gd`の`LOCALE_NAMES`へ現地表記の言語名を追加します。
+4. `tests/localization_checks.gd`を実行し、訳抜け、不要項目、壊れた`{action}`トークンがないか確認します。
+
+**新しいUI文字列を追加する：** 英語で記述し（入力名には`{action}`トークンを使用）、すべての`l10n/ui/*.po`へ対応する`msgid` / `msgstr`項目を追加します。コード内の`tr()`呼び出しにのみ存在する文字列であれば、`tests/localization_checks.gd`の`SCRIPT_STRINGS`にも登録してください。
 
 ### 文章内のキー名
 
-文中に固定のキー名は書かず、入力アクションを波括弧で書きます。表示時に現在割り当てられたキーへ変わります。`{sprint} — run faster`は「Shift — 速く走る」と表示され、Ctrlへ変更すれば「Ctrl — 速く走る」です。Input Mapでキーを変えるゲームでもヒントが正しく保たれます。`ui_screens`アドオンの`InputNames`がキー名を求めます。
+テンプレート文字列に物理キーを直接書き込まず、**Input Map**（インプットマップ）のアクション名を波括弧で埋め込むことで、キー割り当てを変更してもラベルが常に正確に保たれます。たとえば`{sprint} — run faster`は「Shift：速く走る」と表示され、`sprint`をCtrlに割り当てると「Ctrl：速く走る」になります。`InputNames`（`addons/iso_orbit/ui_screens/`）は次の3種類のトークン形式を整形します。
 
-- `{action}`：そのアクションの最初のキーまたはマウスボタン。文字キーはプレイヤーの配列上の名前で、QWERTYとロシア語配列ではW、AZERTYではZです。修飾キーも含み（`Ctrl+S`）、マウスボタンは左・右・中央やホイール上などの短い名前で示します。物理キーで左または右だけに割り当てると`Ctrl+Right Shift`のように側も示し、論理キー割り当ては両側に一致します。
-- `{a/b}`：複数アクションをスラッシュで区切ります。`{move_left/move_right}`は「A/D」です。ホイールの上と下の2つなら「ホイール」と表示します。
-- `{a+b+c+d}`：それぞれ1文字なら続けて表示します。`{move_forward+move_left+move_back+move_right}`は「WASD」、それ以外はスラッシュ区切りです。
-- イベントのないアクションは「未割り当て」と表示します。Input Mapに存在しないアクションのトークンはそのまま残り、欠落に気付けます。
+- `{action}`：`action`に割り当てられた最初のキーまたはマウスボタンを、プレイヤーの現在のキーボード配列（QWERTYやロシア語配列ではW、AZERTYではZ）と修飾キー（`Ctrl+S`）、または短いマウス名（「左ボタン」「右ボタン」「中ボタン」「ホイール上」）で表示します。左右いずれかの修飾キーに限定した物理バインドでは左右を明記し（Ctrl+右Shift）、論理バインドでは区別しません。
+- `{a/b}`：複数のアクションを`/`で連結します（`{move_left/move_right}` → `"A/D"`）。対になったホイール上とホイール下のアクションは「ホイール」にまとめられます。
+- `{a+b+c+d}`：1文字のキー名を連結します（`{move_forward+move_left+move_back+move_right}` → `"WASD"`）。それ以外は`/`で繋ぎます。
+- イベントが1つもないアクションは「未割り当て」と表示されます。未知のアクション名は誤記に気付きやすいよう生の`{token}`のまま残ります。
 
-名前も翻訳されます。マウス名（`InputNames.get_mouse_names()`）、「Space」、「Unbound」、「Left %s」、「Right %s」には`.po`に項目があります。ほかのキー名は各言語で同じです。翻訳では元の文のトークンを保ちます。失うか変更すると`localization_checks.gd`が失敗します。
+マウス名（`InputNames.get_mouse_names()`）、`"Space"`、`"Unbound"`、`"Left %s"`、`"Right %s"`は`l10n/ui/*.po`を通じてローカライズされます（たとえばロシア語では`"ЛКМ"`、`"Пробел"`、`"Правый Shift"`、日本語では「左ボタン」「スペース」「右Shift」）。一般的なキーラベルはロケールを問わず一貫して表示されます。すべての翻訳で`{action}`トークンをそのまま残す必要があります（`tests/localization_checks.gd`が検証します）。
 
-名前を埋め込む場所：
+トークンが展開される場所：
 
-- **`ActionTexts`**はシーン内の`Node`で、親または`root`の下にある、テキスト、ツールチップ、`OptionButton`項目にトークンを持つコントロールを処理します。元の文をテンプレートとして保持し、コントロール自身の翻訳をオフにして、翻訳とキー名を埋め込んだ文を設定します。言語変更後も更新します。HUD（`Hud/ActionTexts`）と設定ウィンドウ（ルートの`ActionTexts`）に各1つあります。トークンのないコントロールは子の翻訳継承を含めそのままで、明示的に翻訳しないコントロールは元の文を保ちつつキー名だけローカライズします。スクリプトでテキストを設定するコントロールは対象から外します。更新するとテンプレートで上書きされるためです。キー変更後は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`ですべてを更新します。
-- **コード**では、文全体には`InputNames.format(tr(text))`、単独のキーには`InputNames.of_action(&"interact")`を使います（移動案内のバッジ）。`TravelPrompt`は`ActionTexts.GROUP`に属し、同じ更新で表示中のバッジも変わります。
-- **ローディング画面のヒント**では、`LoadingScreen.tip_format`が翻訳済みヒントを表示文へ変える`Callable`です。`gdscript/main.gd`はこれを`InputNames.format`に設定し、画面を`ActionTexts.GROUP`に追加します。`LoadingScreen.refresh()`はタイマーを変えずに現在のヒントを再整形します。`levels`アドオンは`ui_screens`を必要とせず、`tip_format`がなければ翻訳した文をそのまま表示します。
+- **`ActionTexts`ノード：** 親ノード（または`root`）配下の子孫を走査し、トークンを含むコントロールのテンプレートをキャッシュして自動翻訳を無効化し、起動時と言語変更時に再整形します（`Hud`と`settings_screen.tscn`で使用）。トークンを含まないコントロールには触れず、編集可能な`LineEdit`と`TextEdit`の本文はユーザー入力を保ったままツールチップとプレースホルダーだけを更新します。スクリプトが動的にテキストを書き換えるラベルは対象から外してください。実行中に`InputMap`を編集した後は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます（一時停止中でも動作します）。
+- **直接コード呼び出し：** 完全な文字列には`InputNames.format(tr(text))`、単一バッジには`InputNames.of_action(&"interact")`を呼びます（`ActionPrompt`はリフレッシュ時にバッジが更新されるよう`ActionTexts.GROUP`へ参加しています）。
+- **`LoadingScreen`のヒント：** `gdscript/main.gd`が`LoadingScreen.tip_format = InputNames.format`を設定し、`LoadingScreen`を`ActionTexts.GROUP`へ登録しています（`LoadingScreen.refresh()`がタイマーをリセットせず表示中のヒントを更新）。`levels`は`ui_screens`に依存しないため、`tip_format`が未設定の場合は翻訳済みヒントをそのまま表示します。
 
-起動前にProject Settings → Input Mapで変更した場合は、最初から新しいキー名が使われます。実行中に`InputMap`から変更した場合はグループの更新を呼んでください。一時停止中も動きます。デモの設定ウィンドウにはキー割り当てタブはありません。
+起動前に**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）で行った変更は自動で反映され、実行中に`InputMap`へ行った変更は`ActionTexts.GROUP`のrefreshを呼んだ直後に反映されます。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*

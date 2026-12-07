@@ -1,180 +1,227 @@
-<!-- translation of docs/en/integration.md @ 8543b901c9a7 -->
+<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
 # Uso en tu proyecto
 
 [← Índice de documentación](index.md)
 
-> Esta es una traducción del [original en inglés](../en/integration.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/integration.md). Si hay diferencias, la versión en inglés es la
+> correcta.
 
-Si quieres usar el movimiento y la cámara de la demo en otro proyecto, empieza por el héroe ya preparado. Si ya
-tienes un controlador de personaje o solo necesitas la cámara, usa los componentes por separado. Los scripts son
-clases GDScript normales (`class_name`): no hay que activar un plugin del editor ni registrar el autoload `Settings`.
+Empieza por el héroe jugable ensamblado si quieres llevar el movimiento y la cámara de la demo a otro proyecto. Toma
+addons individuales si ya tienes un controlador de personaje o solo necesitas la cámara. Todos los paquetes son clases
+GDScript simples (`class_name`): no hay ningún plugin del editor que activar ni se requiere el autoload `Settings`.
 
-| Lo que necesitas | Por dónde empezar |
+| Objetivo | Empieza aquí |
 |---|---|
-| El héroe, sus controles y la cámara | [Transferir el héroe de la demo](#transferir-el-héroe-de-la-demo-a-tu-proyecto) y luego [elegir una configuración](configurations.md) |
-| Una cámara para un personaje existente | [La cámara sola](#la-cámara-sola) |
-| El movimiento del proyecto con tu propio modelo | [El cuerpo preparado](#movimiento-por-clic-con-el-cuerpo-preparado) y luego [cambiar el modelo](systems/characters.md) |
-| Movimiento por rutas para tu controlador o una IA | [Tu propio cuerpo](#tu-propio-cuerpo) y [dar órdenes al componente de movimiento](#dar-órdenes-al-componente-de-movimiento) |
+| Héroe completo con entrada y cámara | [Transferir el héroe de la demo](#transferir-el-héroe-de-la-demo-a-tu-proyecto) y después [elegir una configuración](configurations.md) |
+| Cámara orbital para un personaje existente | [Solo la cámara](#solo-la-cámara) |
+| Movimiento del proyecto con tu propio modelo de personaje | [Movimiento por clic con el cuerpo listo para usar](#movimiento-por-clic-con-el-cuerpo-listo-para-usar) y después [usar tu propio modelo](systems/characters.md#usar-tu-propio-modelo-con-el-héroe-jugable) |
+| Movimiento por navegación para un controlador propio o IA | [Tu propio cuerpo](#tu-propio-cuerpo) y [Dar órdenes al controlador de desplazamiento](#dar-órdenes-al-controlador-de-desplazamiento) |
 
-Las rutas siguientes son relativas a la raíz del proyecto, donde está `project.godot`. Una ruta `res://` señala ese
-mismo lugar dentro de Godot. Conserva la estructura de carpetas suministrada durante la primera integración.
+Las rutas de archivo siguientes son relativas a la raíz del proyecto (junto a `project.godot`); `res://` hace referencia
+a esa misma raíz dentro de Godot. Conserva las rutas de carpeta proporcionadas durante tu primera integración funcional.
 
 ## Los addons
 
-| Addon | Clases | Necesita |
+| Addon | Clases | Requisitos |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`, `CameraArm` | Las acciones de entrada `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`; capas de física para el brazo |
-| `click_to_move` | `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView`, `PatrolController` | Un `NavigationRegion3D` horneado en el mundo (sin él, el personaje corre en línea recta hacia el punto). Para la entrada: cualquier `Camera3D` y las acciones `move_to_cursor`, `camera_rotate`, `move_forward`, `move_back`, `move_left`, `move_right` |
-| `ground_character` | `GroundCharacter`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `StaminaBar` | `click_to_move`. Para las teclas: las acciones `sprint` y `jump`. Para los sonidos: los tuyos o `shared/audio/character/`. Para el balanceo de la mano y los modelos intercambiables: modelos orientados hacia −Z con un nodo de mano |
-| `occluded_silhouette` | `OccludedSilhouette`, con sus shaders y materiales | Nada: funciona con cualquier modelo |
-| `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | El cuerpo del jugador en el grupo `player`, en una capa de física que vean las áreas |
-| `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | La acción integrada `ui_cancel`; la acción `toggle_settings` si `UiRoot` abre una ventana mediante una tecla. Los nombres de teclas se obtienen del mapa de entrada |
-| `levels` | `LevelHost`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Solo el motor. El cuerpo del viajero en el grupo `player`, en una capa de física que detecten los portales |
+| `orbit_camera` | `OrbitCameraRig`, `CameraArm` | Acciones de **Input Map** (Mapa de Entrada) `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`; capas de física para `CameraArm` |
+| `click_to_move` | `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `MoverState`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView`, `PatrolController` | Un `NavigationRegion3D` horneado en el nivel (sin él, el controlador de desplazamiento recurre a movimiento en línea recta). Para entrada del jugador: cualquier `Camera3D` y las acciones `move_to_cursor`, `camera_rotate`, `move_forward`, `move_back`, `move_left`, `move_right` |
+| `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | Un `CharacterDrive` (`NavigationMoverDrive` del adaptador inferior o una fuente de movimiento propia). Para teclas: acciones `sprint` y `jump`. Para audio: tus propios archivos o `shared/audio/character/`. Para `HandSway` y `CharacterAppearance`: modelos orientados hacia −Z con un punto de agarre de mano |
+| `occluded_silhouette` | `OccludedSilhouette` (con shaders y materiales) | Ninguno: funciona en cualquier modelo 3D |
+| `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Cuerpo del jugador en el grupo `player` en una capa de física visible por las áreas |
+| `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Acción integrada `ui_cancel`; `toggle_settings` si se abre una ventana con tecla. El formateo de teclas lee **Input Map** (Mapa de Entrada) |
+| `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Solo el motor. Cuerpo viajero en el grupo `player` en una capa de física visible por los portales |
+| `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Solo el motor. `NetSession` debe estar en el árbol de escenas (se ejecuta en ticks de física); servidor y clientes deben compartir frecuencia de ticks de física, tipos, esquemas y órdenes. Los clientes cargan y describen (`describe_space()`) los niveles anunciados por el mundo |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: conecta `NavigationMover` con `GroundCharacter` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: replica el estado de `GroundCharacter` a réplicas de red y transmite/predice la entrada del jugador |
+| `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: expone los niveles de `LevelSet` del servidor como espacios del mundo y sincroniza las transiciones de `LevelHost` del cliente (las reglas de viaje del juego permanecen en el código del juego, p. ej. `gdscript/network/demo_travel_policy.gd`) |
 
-Cada carpeta de addon tiene un `README.md` con su configuración y una copia de la `LICENSE`. Toma un addon entero:
-las clases que contiene se referencian entre sí por tipo, y un archivo que no uses no hace daño. Mantén las carpetas
-en `res://addons/iso_orbit/<addon>/`: las escenas y los materiales que contienen se refieren a sus archivos por esas
-rutas. Para poner un addon en otro lugar, muévelo en el panel Sistema de Archivos (FileSystem) del editor, que
-actualiza las referencias.
+Cada carpeta de addon incluye su propio `README.md`, `module.json` y `LICENSE`. Los addons independientes nunca dependen
+unos de otros: solo los paquetes `adapter_<one>_to_<other>` dependen de los dos addons que figuran en su nombre. Copia
+cada carpeta de addon completa: las clases internas se referencian por tipo y los archivos no usados no tienen coste.
+Mantén las carpetas bajo `res://addons/iso_orbit/<addon>/` porque las escenas y materiales incluidos referencian
+recursos hermanos por ruta; para reubicar un addon más adelante, muévelo desde el panel **FileSystem** (Sistema de
+Archivos) para que Godot reescriba las rutas internas.
 
-Los widgets del HUD (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) toman su aspecto de variaciones de tipo del tema
-con los mismos nombres en el tema de la demo, `shared/ui/ui_theme.tres`; sin ellas usan el tema por defecto.
+Los widgets del HUD (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) buscan entradas `theme_type_variation` coincidentes
+en `shared/ui/ui_theme.tres` y recurren al tema predeterminado de Godot sin él.
 
-No forman parte de los addons porque están hechos para esta demo: el sistema de ajustes
-(`gdscript/settings/game_settings.gd` y la ventana de `gdscript/ui/settings/`; consulta
-[Ajustes](#ajustes)), `gdscript/ui/ui_root.tscn` (un `UiRoot` preparado con esa ventana), el héroe jugable
-(`gdscript/player/playable_hero.tscn`, construido alrededor del personaje de la demo; consulta
-[El héroe jugable](#el-héroe-jugable)), la invitación a viajar (`gdscript/ui/travel_prompt.tscn`), la estructura
-principal `gdscript/main.gd` y el código de unión `gdscript/demo/hud.gd` y `settings_applier.gd`.
+Los archivos específicos de la demo viven fuera de `addons/` porque ensamblan la demo:
+`gdscript/settings/game_settings.gd`, `gdscript/ui/settings/` (consulta [Configuración](#configuración)),
+`gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn` (consulta [El héroe jugable](#el-héroe-jugable)),
+`gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`, `gdscript/demo/hud.gd` y `gdscript/demo/settings_applier.gd`.
 
-## La cámara sola
+Los objetos interactivos de ejemplo son la palanca y el brasero (scripts en `gdscript/things/`, prefabs en
+`shared/world/levels/world/brazier/`) y el bote (`gdscript/things/boat.tscn`). `UseZone` informa de los cuerpos que
+entran y emite `used` cuando el contenedor confirma que el cuerpo sigue siendo elegible; el contenedor
+prioriza el portal o `UseZone` más reciente y lo pasa a `ActionPrompt.show_for(source, text, arguments)`, que vuelve a
+traducirse al cambiar de idioma y emite `confirmed(source)` al pulsar E o hacer Clic izq. Cópialos como referencia:
+ningún addon depende de ellos.
 
-La cámara funciona con cualquier objetivo `Node3D` y solo necesita `addons/iso_orbit/orbit_camera/`.
+## Solo la cámara
 
-1. Agrega a la escena un `Node3D` con `orbit_camera_rig.gd` junto al objetivo, no dentro de él.
-2. Dale un hijo `Node3D` con `camera_arm.gd`, y a este, un hijo `Camera3D`.
-3. Asigna el cuerpo móvil a `target` del rig y el nodo del brazo a `arm`. Activa **Current** en la cámara. Asigna
-   a `fade_target` del brazo la raíz del modelo que debe volverse translúcido de cerca, o déjalo vacío.
-4. Agrega las acciones de entrada y, para el brazo, las capas de física de
+Funciona con cualquier objetivo `Node3D` y solo requiere `addons/iso_orbit/orbit_camera/`.
+
+1. Añade un `Node3D` con `orbit_camera_rig.gd` como hermano del objetivo (no como hijo suyo).
+2. Añade un `Node3D` hijo con `camera_arm.gd`, y añade una `Camera3D` hija bajo el brazo.
+3. En el **Inspector** (Inspector), asigna `target` del soporte al cuerpo en movimiento y `arm` al nodo del brazo.
+   Activa **Inspector → Camera3D → Current** en la cámara. Opcionalmente asigna `fade_target` del brazo a la raíz del
+   modelo que debe desvanecerse de cerca (o déjalo vacío).
+4. Añade las acciones de **Input Map** (Mapa de Entrada) y las capas de física de cámara desde
    [Preparación del proyecto](project-setup.md).
 
-Mantén la escala del rig, el brazo, la cámara y sus ancestros en `(1, 1, 1)`. Deja la transformación local de la
-cámara en su valor predeterminado: el brazo la establece durante la ejecución. Ajusta el encuadre mediante las
-propiedades, no mediante la escala de los nodos.
+Mantén el soporte, el brazo, la cámara y todos sus ancestros con **Transform → Scale** en `(1, 1, 1)`, y deja la
+transformación local de `Camera3D` en la identidad (`CameraArm` la dirige en tiempo de ejecución). Ajusta el encuadre
+con las propiedades del soporte en lugar de escalar nodos.
 
-Sin brazo también funciona un `Camera3D` hijo del rig: entonces la cámara permanece a la distancia fijada por el
-zoom y atraviesa las paredes. El rig se actualiza en `_process` a partir de la posición interpolada del objetivo;
-si el objetivo se mueve en los ticks de física, activa la interpolación de física en el proyecto. Más información:
-[Cámara](systems/camera.md).
+Puedes omitir `CameraArm` y colocar `Camera3D` directamente bajo `OrbitCameraRig` si no necesitas colisión con
+obstáculos. Como el soporte se ejecuta en `_process()` usando `target.get_global_transform_interpolated()`, activa
+**Project → Project Settings → General → Physics → Common → Physics Interpolation** (Proyecto → Configuración del
+Proyecto → General → Físicas → Común → Interpolación de Física) (bajo **Advanced Settings** (Ajustes Avanzados)) siempre
+que el objetivo se mueva en ticks de física. Detalles: [Cámara](systems/camera.md).
 
-## Movimiento por clic con el cuerpo preparado
+## Movimiento por clic con el cuerpo listo para usar
 
-Copia `addons/iso_orbit/click_to_move/` y `addons/iso_orbit/ground_character/`.
+Copia `addons/iso_orbit/click_to_move/`, `addons/iso_orbit/ground_character/` y
+`addons/iso_orbit/adapter_click_to_move_to_ground_character/`.
 
-1. Hornea una malla de navegación para tu nivel (`NavigationRegion3D` → **Bakear NavigationMesh**, en inglés
-   **Bake NavigationMesh**). Su radio de agente y su escalada máxima deben corresponder a tu personaje, ver
-   [Mundo y navegación](systems/world-and-navigation.md).
-2. Crea un `CharacterBody3D` con `ground_character.gd`: una forma de colisión, un nodo `Visual` con el modelo
-   (orientado hacia −Z) y estos hijos: `NavigationMover` (un `Node` con `navigation_mover.gd`) y, opcionalmente,
-   `LedgeGuard` y `Stamina`. Establece `mover`, `visual`, `ledge_guard` y `stamina` del cuerpo.
-3. Dale al componente de movimiento un recurso `LocomotionSettings`, o déjalo vacío para usar los valores por defecto.
-4. Agrega un `Node` con `point_click_move_input.gd` en cualquier lugar de la escena y establece su `mover` y su
+1. Hornea un `NavigationMesh` para tu nivel: selecciona `NavigationRegion3D` en el panel **Scene** (Escena) y haz clic
+   en **Bake NavigationMesh** (Procesar NavigationMesh) en la **barra de herramientas del viewport 3D**, ajustando el
+   radio y la altura de escalada del agente a tu personaje (consulta
+   [Capas de física y navegación](systems/world-and-navigation.md#capas-de-física-y-navegación)).
+2. Crea un `CharacterBody3D` con `ground_character.gd`, un `CollisionShape3D`, un nodo `Visual` que aloje tu modelo
+   orientado hacia −Z y estos hijos: `NavigationMover` (`Node` con `navigation_mover.gd`), `Drive` (`Node` con
+   `navigation_mover_drive.gd`, con su propiedad `mover` apuntando a `NavigationMover`) y opcionalmente `LedgeGuard` y
+   `Stamina`. Asigna `drive`, `visual`, `ledge_guard` y `stamina` en `GroundCharacter` desde el **Inspector**
+   (Inspector).
+3. Asigna un recurso `LocomotionSettings` a `NavigationMover.settings`, o déjalo vacío para usar los valores
+   predeterminados del script.
+4. Añade un `Node` con `point_click_move_input.gd` en cualquier lugar de la escena y asigna sus propiedades `mover` y
    `camera`.
-5. Opcionalmente, agrega `character_action_input.gd` con `character` apuntando al cuerpo, para el sprint y el salto.
+5. Opcionalmente añade un `Node` con `character_action_input.gd` y asigna su propiedad `character` para esprintar y
+   saltar.
 
-`gdscript/player/player.tscn` contiene esta configuración, además de sonidos, balanceo de la mano, flotación
-(`Visual/Hover`, desactivada, con una caída más lenta), modelo intercambiable y silueta. Puedes instanciarla y
-eliminar lo que no necesites. Los errores de configuración de `GroundCharacter`, `LedgeGuard` y `CharacterHover`
-aparecen como advertencias al iniciar el juego.
+`gdscript/player/player.tscn` ofrece exactamente este ensamblaje más `CharacterSounds`, `HandSway`, `CharacterHover`
+(desactivado por defecto, con `player_floating_fall.tres`), `CharacterAppearance` y `OccludedSilhouette`. Instánciala y
+elimina las partes que no necesites. Los errores de configuración registran advertencias al iniciar, y un `drive` o
+`Drive.mover` vacío muestra una advertencia de configuración en vivo en el panel **Scene** (Escena).
 
 ## El héroe jugable
 
-`gdscript/player/playable_hero.tscn` es el héroe controlado por el jugador y ya está montado: `player.tscn` como
-`Character` (en el grupo `player`), `PointClickMoveInput`, `CharacterActionInput`, el rig de cámara con su brazo y
-cámara, el marcador de clic y la línea de ruta, con sus ajustes y conexiones. Colócalo una vez en tu escena de
-juego, junto a los niveles y no dentro de uno de ellos. Su script, `playable_hero.gd`, solo utiliza clases de los
+`gdscript/player/playable_hero.tscn` empaqueta el héroe completo controlado por el jugador: `Character` (`player.tscn`,
+en el grupo `player`), `PointClickMoveInput`, `CharacterActionInput`, `OrbitCameraRig` + `CameraArm` + `Camera3D`,
+`ClickMarker` y `NavigationPathView`, preconectados con enlaces de escena y script. Instáncialo una vez en tu escena
+principal como hermano de tus niveles (nunca dentro de un nivel). Su script (`playable_hero.gd`) solo usa clases de los
 addons:
 
-- `place_at(marker)` y `teleport(position, facing)` colocan al héroe de inmediato en otro lugar: se descarta la
-  pulsación en curso, el personaje llega sin sacudidas (`GroundCharacter.teleport()`), la cámara mira hacia donde
-  apunta el héroe y se coloca en su sitio. Con `turn_camera` en false, la cámara conserva su ángulo, como al
-  iniciar la demo.
-- `controls_enabled = false` desactiva la entrada de movimiento, el sprint y el salto. Se puede seguir controlando
-  la cámara y continúa una carrera hacia un destino ya marcado por clic. Llama también a
-  `character.mover.stop()` para frenar, o a `halt()` para detener al instante el movimiento horizontal. Pausar el
-  árbol de escenas es una operación distinta.
-- Las partes son propiedades tipadas: `character`, `input`, `actions`, `camera_rig`, `camera_arm`, `camera`,
-  `click_marker`, `path_view` y, en el personaje, `sounds`, `appearance`, `hover`, `silhouette`.
+- `place_at(marker, turn_camera = true)` y `teleport(place, facing = Vector3.ZERO, turn_camera = true)` cancelan la
+  entrada activa del ratón, reubican al personaje sin sacudidas (`GroundCharacter.teleport()`), opcionalmente alinean la
+  guiñada de la cámara y la ajustan al instante. Pasar `turn_camera = false` conserva la guiñada actual de la cámara
+  (como al iniciar la demo).
+- Establecer `controls_enabled = false` cancela la entrada activa del ratón y desactiva movimiento, esprint y salto,
+  dejando activa la órbita de cámara y permitiendo que termine cualquier ruta por clic en curso (llama a
+  `hero.mover.stop()` para frenar o a `hero.mover.halt()` para detener de inmediato). La pausa del árbol de escenas es
+  independiente.
+- Referencias tipadas a nodos: `character`, `mover`, `input`, `actions`, `camera_rig`, `camera_arm`, `camera`,
+  `click_marker`, `path_view`, además de `sounds`, `appearance`, `hover` y `silhouette`.
 
-Para usar tu propio modelo, haz una copia de la escena y sustituye `player.tscn` por tu personaje, o monta las partes a
-mano. Una conexión es esencial para la cámara: `PointClickMoveInput.run_requested` con `OrbitCameraRig.end_follow_wait`
-(tras orbitar, la cámara espera a que empiece una carrera nueva). Las otras cuatro muestran y ocultan el marcador de
-clic; consulta [Arquitectura](architecture.md#conexiones-hechas-en-la-escena). No conectes `hold_pending_changed` con
-`set_follow_paused`, como hacía la plantilla antes de 1.3.0: cada clic detendría el giro de la cámara. Mantén
-`sharp_turn_speed` de la cámara como máximo en la mitad de la velocidad de giro del personaje: solo `PlayableHero` lo
-comprueba y advierte.
+Para usar tu propio modelo, duplica `playable_hero.tscn` y sustituye `Character`, o ensambla los nodos manualmente. La
+única conexión de señal necesaria para el seguimiento de cámara es `PointClickMoveInput.run_requested` →
+`OrbitCameraRig.end_follow_wait` (para que la espera tras orbitar termine con una nueva orden de movimiento). El resto
+de conexiones muestran, alinean a la pendiente y ocultan `ClickMarker` (las conexiones originadas dentro de la escena
+instanciada `Character` se hacen en `playable_hero.gd` para que guardar la escena del héroe nunca las pierda; consulta
+[Conexiones hechas en la escena](architecture.md#conexiones-hechas-en-la-escena)). No conectes `hold_pending_changed` a
+`set_follow_paused()` (como hacían versiones anteriores a 1.3.0). Mantén `CameraRig.sharp_turn_speed` en la mitad de
+`LocomotionSettings.turn_speed` o menos (`PlayableHero` advierte al iniciar cuando no es menor que `turn_speed`).
 
 ## Transferir el héroe de la demo a tu proyecto
 
-Usa Godot 4.7.2 con Jolt Physics y Forward+ para reproducir la configuración probada de la demo. Empieza por un
-nivel de prueba pequeño; agrega tus modelos, niveles y ajustes cuando el héroe copiado ya funcione allí.
+Usa Godot 4.7.2 con Jolt Physics y el renderizador Forward+ para coincidir con la configuración probada de la demo.
+Verifica primero el héroe transferido en un nivel de prueba mínimo y luego sustituye tus propios modelos, niveles y
+ajustes.
 
-1. **Copia los archivos conservando sus rutas.** Lleva a tu proyecto estas carpetas tal como están:
-   - `addons/iso_orbit/click_to_move/`, `ground_character/`, `orbit_camera/` y `occluded_silhouette/`;
-   - `gdscript/player/`: el héroe, el personaje, el script del héroe y los recursos de ajustes del personaje;
-   - `shared/characters/`: los diez modelos, sus bastones y libros, y sus materiales;
-   - `shared/audio/character/`: pasos, salto, aterrizaje y sprint;
-   - `shared/world/materials/wood.tres` y `dark_wood.tres`: las partes de madera del druida y el mago de batalla
-     usan esos materiales. Están con los materiales del mundo; copiar solo `shared/characters/` no los incluye.
+1. **Copia las carpetas requeridas en sus rutas originales.** Copia estas carpetas en la raíz de tu proyecto (junto a
+   `project.godot`) sin renombrarlas:
+   - `addons/iso_orbit/click_to_move/`, `addons/iso_orbit/ground_character/`,
+     `addons/iso_orbit/adapter_click_to_move_to_ground_character/`, `addons/iso_orbit/orbit_camera/` y
+     `addons/iso_orbit/occluded_silhouette/`;
+   - `gdscript/player/`: la escena del héroe jugable, la escena del personaje, el script del héroe y los recursos de
+     ajustes del personaje;
+   - `shared/characters/`: los diez modelos de héroe, sus báculos y libros y todos los materiales de personaje
+     (`materials/` y `materials/looks/`, autocontenidos y sin dependencias externas de materiales);
+   - `shared/audio/character/`: sonidos de pasos, salto, aterrizaje y esprint.
 
-   Copia también los archivos `.uid` y `.import` contiguos: las escenas encuentran scripts y sonidos por sus
-   identificadores y rutas. No copies `.godot/`: tu editor importará los archivos. Como las escenas se refieren a
-   ellos por estas rutas, si quieres otra ubicación, cópialos primero y después muévelos desde el panel Sistema de
-   archivos del editor para actualizar las referencias.
-2. **Prepara el proyecto** en Ajustes del proyecto; consulta [Preparación del proyecto](project-setup.md):
-   - las acciones `move_to_cursor`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`, `move_forward`,
-     `move_back`, `move_left`, `move_right`, `sprint` y `jump`. Si falta alguna, el componente que la utiliza
-     avisa una vez al inicio y esa tecla o botón no hace nada;
-   - `navigation/3d/default_cell_height` = 0.025 para coincidir con la malla del paso siguiente. El mapa y todas
-     las mallas asignadas deben tener tamaños de celda compatibles;
-   - activa la interpolación de física (`physics/common/physics_interpolation`): la cámara sigue la posición
-     interpolada del personaje. El héroe se probó con Jolt Physics (`physics/3d/physics_engine`);
-   - las capas de física: el cuerpo del héroe está en la capa 2 y colisiona con las capas 1, 2 y 4; un clic busca el
-     suelo en la capa 1; el brazo de cámara se detiene ante las capas 1 y 3. Importan los números, no los nombres:
-     coloca el suelo y las paredes en la capa 1, o cambia estas máscaras en tu copia de la escena.
-3. **Construye un nivel de prueba** bajo un `NavigationRegion3D`. Crea un suelo `StaticBody3D` con `BoxShape3D` y
-   un `BoxMesh` visible, ambos de 20 × 1 × 20 m, centrados en `(0, -0.5, 0)`, de modo que la cara superior quede
-   en Y = 0. Añade un obstáculo cúbico de 2 × 2 × 2 m centrado en `(0, 1, -4)`, con malla y colisión en la capa 1.
-   Debe bloquear la ruta directa desde Spawn `(0, 0, 4)` hasta `(0, 0, -8)`. Agrega una luz y, si quieres, un
-   escalón de 3 × 0.2 × 3 m centrado en `(5, 0.1, 0)`. Una malla visible por sí sola no proporciona colisión.
-4. **Crea y hornea la malla de navegación.** Selecciona la región, asígnale un `NavigationMesh` nuevo y establece:
+   Incluye los archivos hermanos `.uid` e `.import` para que las escenas resuelvan scripts, materiales y audio tanto por
+   UID como por ruta. No copies `.godot/`: tu editor regenera su caché automáticamente. Si más adelante prefieres otra
+   estructura de carpetas, copia primero los archivos en sus rutas originales, abre el proyecto y muévelos desde el
+   panel **FileSystem** (Sistema de Archivos) para que Godot actualice las referencias internas.
 
-   | Propiedad | Valor para la prueba | Motivo |
+2. **Configura los ajustes del proyecto.** Abre **Project → Project Settings** (Proyecto → Configuración del Proyecto) y
+   configura estos apartados (consulta [Preparación del proyecto](project-setup.md) para ver todas las asignaciones de
+   acciones y capas):
+   - Pestaña **Input Map** (Mapa de Entrada): añade `move_to_cursor`, `camera_rotate`, `camera_zoom_in`,
+     `camera_zoom_out`, `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` y `jump` (usa eventos de tecla
+     física para WASD). Cualquier acción faltante registra un error al iniciar y deja esa asignación inactiva.
+   - **General → Navigation → 3D → Default Cell Height** (General → Navegación → 3D → Altura de Celda Predeterminada)
+     (`navigation/3d/default_cell_height`): ponlo en `0.025` para coincidir con la altura de celda de la malla de
+     navegación del paso 4. El mapa de navegación y cada `NavigationMesh` asignado a él deben usar el mismo tamaño y
+     altura de celda.
+   - **General → Physics → Common → Physics Interpolation** (General → Físicas → Común → Interpolación de Física)
+     (`physics/common/physics_interpolation`): activa **Advanced Settings** (Ajustes Avanzados) en la esquina superior
+     derecha del diálogo y marca esta opción para que la cámara siga suavemente la posición interpolada del personaje.
+   - **General → Physics → 3D → Physics Engine** (General → Físicas → 3D → Motor de Física)
+     (`physics/3d/physics_engine`): selecciona `Jolt Physics` (el backend probado; cambiar esta opción reinicia el
+     editor).
+   - **Capas de física** (opcionalmente nómbralas en **General → Layer Names → 3D Physics** (General → Nombres de las
+     Capas → Física 3D)): lo que importa son los números de capa, no los nombres. `Character` está en la capa 2 y
+     colisiona con las capas 1, 2 y 4; los raycasts del Clic izq. leen la capa 1; `CameraArm` colisiona con las capas
+     1 y 3. Coloca suelos y muros del nivel en la capa 1, o ajusta esas máscaras en tu copia de `playable_hero.tscn`.
+
+3. **Construye un nivel de prueba bajo `NavigationRegion3D`.** Crea una nueva escena 3D (raíz `Node3D` llamada `Game`),
+   añade un hijo `NavigationRegion3D` y coloca estos hijos bajo `NavigationRegion3D`:
+   - `Ground`: un `StaticBody3D` con capa de colisión 1 (**Inspector → CollisionObject3D → Collision → Layer**), un
+     `CollisionShape3D` con un `BoxShape3D` de 20 × 1 × 20 m y un `MeshInstance3D` con un `BoxMesh` coincidente,
+     colocado en `(0, -0.5, 0)` para que la superficie transitable quede en Y = 0.
+   - `Obstacle`: un `StaticBody3D` en la capa de colisión 1 con un `BoxShape3D` y un `BoxMesh` coincidentes de
+     2 × 2 × 2 m, colocado en `(0, 1, -4)` para bloquear la línea recta desde `(0, 0, 4)` hasta `(0, 0, -8)`.
+   - Escalón de prueba opcional: un `StaticBody3D` en la capa 1 con una caja de 3 × 0,2 × 3 m en `(5, 0.1, 0)`.
+
+   Añade un `DirectionalLight3D` a `Game`. Un `MeshInstance3D` por sí solo no tiene colisión física.
+
+4. **Crea y hornea la malla de navegación.** Selecciona `NavigationRegion3D` en el panel **Scene** (Escena). En
+   **Inspector → NavigationRegion3D → Navigation Mesh**, elige **New NavigationMesh**, haz clic en el nuevo recurso para
+   desplegarlo y establece estas propiedades:
+
+   | Grupo del Inspector → propiedad | Valor del nivel de prueba | Motivo |
    |---|---|---|
-   | Parsed Geometry Type | Static Colliders | Hornea la misma geometría que bloquea el cuerpo |
-   | Geometry Collision Mask | capa 1 | Incluye suelo y obstáculo, no al héroe |
-   | Agent Radius | 0.5 m | Deja espacio alrededor de la cápsula de radio 0.35 m |
-   | Agent Height | 1.8 m | Al menos la altura total de la cápsula; comprueba el techo más bajo |
-   | `filter_walkable_low_height_spans` | `true` | Excluye superficies con menos espacio libre que Agent Height |
-   | Agent Max Climb | 0.3 m | Coincide con `Character.max_step_height` |
-   | Agent Max Slope | 40° | Inferior al límite de suelo de 45° del cuerpo |
-   | Cell Height / Cell Size | 0.025 m / 0.25 m | Escalones verticales finos; coincide con el mapa de navegación |
+   | **Geometry → Parsed Geometry Type** | `Static Colliders` | Hornea la misma geometría de colisión que bloquea al cuerpo |
+   | **Geometry → Collision Mask** | Capa 1 | Incluye suelo y obstáculo, excluye al héroe en la capa 2 |
+   | **Agents → Radius** | `0.5 m` | Margen alrededor de la cápsula de radio 0,35 m del héroe |
+   | **Agents → Height** | `1.8 m` | Al menos la altura completa de la cápsula; compruébalo frente a tu techo más bajo |
+   | **Agents → Max Climb** | `0.3 m` | Coincide con `GroundCharacter.max_step_height` |
+   | **Agents → Max Slope** | `40°` | Queda por debajo del límite `floor_max_angle` de 45° del cuerpo |
+   | **Cells → Cell Height** / **Cell Size** | `0.025 m` / `0.25 m` | Coincide con `default_cell_height` para resolución fina de escalones |
+   | **Filters → Walkable Low Height Spans** | **Activado** (`true`) | Excluye áreas de suelo con menos altura libre que **Agents → Height** |
 
-   Mantén el suelo y el obstáculo **bajo la región**, haz clic en **Bake NavigationMesh** y guarda la escena. Las
-   mallas de la demo usan una altura de agente de 1.75 m y tienen desactivado el filtro de poca altura. En un nivel
-   nuevo con techos, usa la altura completa de colisión y activa el filtro.
-   La navegación no sustituye a la colisión física. Si no hay una ruta utilizable, el componente puede recurrir a
-   avanzar directamente hacia el objetivo; así no puede rodear paredes. Consulta
-   [Mundo y navegación](systems/world-and-navigation.md#capas-de-física-y-navegación).
-5. **Instancia el héroe como hermano de la región** y llámalo `Hero`. Añade un `Marker3D` llamado `Spawn` en
-   `(0, 0, 4)`. Conserva la escala de la raíz del héroe en `(1, 1, 1)` y la cámara como actual. Basta una escena así:
+   Verifica que `Ground` y `Obstacle` sean hijos de `NavigationRegion3D`, luego haz clic en **Bake NavigationMesh**
+   (Procesar NavigationMesh) en la **barra de herramientas del viewport 3D** (arriba del editor 3D mientras
+   `NavigationRegion3D` está seleccionado) y guarda la escena. Los niveles prehorneados de la demo usan una altura de
+   agente de 1,75 m con **Walkable Low Height Spans** desactivado; para niveles nuevos con techos, usa la altura
+   completa de 1,8 m y mantén el filtro activado. Las mallas de navegación solo planifican rutas y no sustituyen a las
+   colisiones físicas: sin una ruta válida, `NavigationMover` recurre al movimiento en línea recta y no puede rodear
+   muros (consulta [Capas de física y navegación](systems/world-and-navigation.md#capas-de-física-y-navegación)).
+
+5. **Instancia el héroe y añade un marcador de aparición.** En el panel **Scene** (Escena), instancia
+   `gdscript/player/playable_hero.tscn` como hermano de `NavigationRegion3D` y llámalo `Hero`. Añade un `Marker3D`
+   llamado `Spawn` en `(0, 0, 4)`. Mantén **Transform → Scale** de `Hero` en `(1, 1, 1)` y confirma que
+   `Hero/CameraRig/CameraArm/Camera3D` tiene activado **Inspector → Camera3D → Current**. Tu árbol mínimo de escena debe
+   verse así:
 
    ```text
    Game (Node3D)
    ├── NavigationRegion3D
-   │   ├── Ground (StaticBody3D con colisión y malla)
-   │   └── Obstacle (StaticBody3D con colisión y malla)
+   │   ├── Ground (StaticBody3D con CollisionShape3D y MeshInstance3D)
+   │   └── Obstacle (StaticBody3D con CollisionShape3D y MeshInstance3D)
    ├── Hero (instancia de playable_hero.tscn)
    ├── Spawn (Marker3D)
    └── DirectionalLight3D
@@ -192,77 +239,79 @@ nivel de prueba pequeño; agrega tus modelos, niveles y ajustes cuando el héroe
        hero.place_at($Spawn, false)
    ```
 
-   `false` conserva el ángulo inicial de 45° de la cámara; si lo omites, la cámara queda detrás de la dirección
-   −Z del marcador. Después del inicio, mueve o teletransporta **el personaje mediante la API del héroe**. La
-   raíz `Hero` es un contenedor fijo: no sigue al cuerpo en movimiento. Para obtener la posición actual del
-   jugador, usa `hero.character.global_position`.
-6. **Comprueba el resultado antes de personalizarlo.** Haz clic en el suelo cerca de `(0, 0, -8)`, detrás del
-   obstáculo: el héroe debe rodearlo y detenerse. Aleja el zoom si necesitas ver el destino. Mantén pulsado el
-   botón izquierdo: debe dirigirse directamente y detenerse al soltarlo. Prueba la órbita con el botón derecho,
-   el zoom con la rueda, botón derecho + WASD, Mayús y Espacio.
-   Con el recurso de movimiento suministrado, la velocidad normal es 5.5 m/s, el sprint 8.25 m/s, la altura de
-   salto 1 m y un escalón de 0.2 m no requiere salto. Revisa el depurador por si faltan acciones o recursos, o
-   aparecen advertencias de configuración.
+   Pasar `false` conserva la guiñada inicial de 45° de la cámara; omítelo (o pasa `true`) para alinear la cámara detrás
+   de la dirección −Z de `Spawn`. Mueve o teletransporta siempre al personaje mediante `PlayableHero.place_at()` o
+   `PlayableHero.teleport()`. El nodo raíz `Hero` es un contenedor estacionario y no sigue al cuerpo; lee la posición en
+   el mundo del jugador en `hero.character.global_position`.
 
-La escena copiada tiene el comportamiento predeterminado de la demo sin su sistema de ajustes: ambos modos de
-teclas son `TURN`; el seguimiento de cámara, la alineación de inclinación y altura, y la flotación están
-desactivados; los sonidos de sprint también. El nigromante es el modelo inicial. Consulta
-[Configuraciones](configurations.md) para ver las rutas exactas de los nodos, los distintos tipos de valores
-predeterminados y dos variantes útiles.
+6. **Verifica cada control antes de personalizar.** Haz Clic izq. en el suelo cerca de `(0, 0, -8)` detrás del
+   obstáculo: el héroe debe rodearlo y detenerse en el punto marcado (baja la rueda del ratón para alejar el zoom si
+   hace falta). Mantén Clic izq.: el héroe debe dirigirse directamente hacia el cursor y frenar al soltar. Prueba la
+   órbita con Clic der., el zoom con la rueda del ratón, Clic der. + WASD, Shift y Space (Espacio). Con el
+   `LocomotionSettings` suministrado, la velocidad base es 5,5 m/s, la velocidad de esprint es 8,25 m/s, la altura de
+   salto es 1 m y el escalón opcional de 0,2 m se sube sin saltar. Revisa los paneles **Debugger** (Depurador)
+   y **Output** (Salida) para comprobar que no faltan acciones ni recursos ni hay advertencias de configuración.
 
-### Resolver problemas de la transferencia
+Sin el sistema de configuración de la demo, la escena del héroe copiada usa sus valores editados predeterminados: `TURN`
+para ambos modos de teclas con Clic der., seguimiento de cámara y alineación de pitch/altura desactivados, flotación
+desactivada, sonidos de esprint desactivados y aspecto 8 (Nigromante). Consulta [Configuraciones](configurations.md)
+para rutas exactas de nodos, capas predeterminadas y preajustes de control listos para usar.
 
-| Síntoma | Primera comprobación |
+### Solución de problemas de la transferencia
+
+| Síntoma | Comprueba primero |
 |---|---|
-| Falta una clase global o un recurso | Copia las cuatro carpetas de addons y los recursos indicados en sus rutas originales; espera a que el editor acabe de importar. Incluye los dos materiales de madera |
-| El héroe atraviesa el suelo | El suelo necesita una forma de colisión en la capa 1; un MeshInstance3D solo aporta lo visual |
-| Los clics no hacen nada | Revisa la acción del mapa de entrada, la cámara activa, `PlayerInput.camera` y `ground_mask` del rayo; un Control superpuesto puede consumir la entrada del ratón |
-| El héroe choca con una pared en vez de rodearla | Hornea los colisionadores bajo la región, revisa las capas de navegación de la región y el componente de movimiento e inspecciona la malla resultante |
-| La ruta cruza un escalón que el héroe no puede subir | Haz coincidir Agent Max Climb con `max_step_height`, usa celdas verticales finas, vuelve a hornear y prueba la geometría real |
-| Los cambios de la escena desaparecen al iniciar | Un `SettingsApplier` copiado puede sobrescribirlos con ajustes guardados: desactiva su `use_saved_settings` o prescinde de él, ya que el héroe independiente no lo necesita |
-| La cámara gira de forma inesperada tras cambiar el movimiento | Compara `turn_speed` del personaje con `sharp_turn_speed` de la cámara; consulta [Configuraciones](configurations.md#ajustar-sin-romper-la-configuración) |
+| Falta una clase global o un recurso | Verifica que las cinco carpetas de addons y las carpetas de recursos se copiaron en sus rutas originales, y espera a que Godot termine de importar |
+| El héroe cae a través del suelo | Confirma que el `StaticBody3D` del suelo tiene un `CollisionShape3D` en la capa de física 1; un `MeshInstance3D` por sí solo es solo visual |
+| Clic izq. no hace nada | Comprueba `move_to_cursor` en **Input Map** (Mapa de Entrada), **Camera3D → Current**, `PlayerInput.camera` y `PointClickMoveInput.ground_mask`; comprueba que ningún `Control` visible intercepta la entrada del ratón |
+| El héroe camina contra una pared en lugar de rodearla | Confirma que los colisionadores son hijos de `NavigationRegion3D`, verifica las capas de navegación de la región y de `NavigationMover`, e inspecciona la malla horneada en el viewport 3D |
+| La ruta cruza un escalón que el héroe no puede subir | Iguala **Agents → Max Climb** a `GroundCharacter.max_step_height`, usa un **Cells → Cell Height** fino, vuelve a hornear y prueba con la geometría de colisión real |
+| Los cambios de escena desaparecen al iniciar | Un `SettingsApplier` copiado puede sobrescribir propiedades desde `user://settings.cfg`: desactiva `use_saved_settings` o quita `SettingsApplier`, que el héroe independiente no necesita |
+| La cámara gira inesperadamente tras editar el movimiento | Compara `LocomotionSettings.turn_speed` con `OrbitCameraRig.sharp_turn_speed` (mantén `sharp_turn_speed` en la mitad de `turn_speed` o menos); consulta [Ajustar sin romper la configuración](configurations.md#ajustar-sin-romper-la-configuración) |
 
-Ten en cuenta lo siguiente:
+Notas:
 
-- Los addons y `playable_hero.gd` declaran nombres de clase globales (`GroundCharacter`, `NavigationMover`,
-  `OrbitCameraRig`, `PlayableHero` y las demás clases de [la tabla anterior](#los-addons)). Si tu proyecto ya tiene
-  una clase con el mismo nombre, habrá un conflicto: cambia el nombre de una de las dos.
-- Si cambias `turn_speed` en `LocomotionSettings`, mantén `CameraRig.sharp_turn_speed` en la mitad o menos. De otro
-  modo, la cámara puede interpretar el giro completo como una carrera lateral y girar. El héroe advierte al inicio
-  cuando este umbral no está por debajo de la velocidad de giro.
-- No necesitas el autoload `Settings` ni su ventana. El HUD no forma parte del héroe: la barra de resistencia y
-  el aviso de lugar están en `main.tscn` de la demo; consulta la nota sobre el tema en [Los addons](#los-addons).
-- Los modelos y sonidos tienen licencia MIT, igual que el código del proyecto.
+- Los addons y `playable_hero.gd` registran tipos globales `class_name` (`GroundCharacter`, `NavigationMover`,
+  `OrbitCameraRig`, `PlayableHero` y las clases listadas en [Los addons](#los-addons)). Si tu proyecto ya define una
+  clase con el mismo nombre, renombra una de las dos.
+- Al cambiar `LocomotionSettings.turn_speed`, mantén `CameraRig.sharp_turn_speed` en la mitad de `turn_speed` o menos;
+  de lo contrario, un giro de vuelta hacia la cámara puede clasificarse erróneamente como un giro lateral.
+  `PlayableHero` registra una advertencia al iniciar si `sharp_turn_speed` no es estrictamente menor que `turn_speed`.
+- No se requieren ni el autoload `Settings` ni la ventana de configuración. El HUD (`StaminaBar`, `DiscoveryToast`) no
+  forma parte de `playable_hero.tscn`: la demo lo añade en `gdscript/main.tscn` (consulta la nota sobre temas en
+  [Los addons](#los-addons)).
+- Todos los modelos de personaje y archivos de audio tienen la licencia MIT del proyecto, junto con el código.
 
 ## Niveles
 
-Copia `addons/iso_orbit/levels/`. La escena principal contiene un `LevelHost` con el nivel inicial como hijo (si el
-host tiene otros hijos 3D, indica el nivel en `initial_level`), el héroe a su lado y `loading_screen.tscn`. Tu script
-principal conecta las señales del host: al recibir `level_change_started`, quita el control; en
-`level_loaded(level, spawn)`, coloca al héroe en `spawn`; en `level_change_finished`, devuelve el control; en
-`level_change_failed`, devuélvelo también (el nivel anterior permanece y no llega `level_change_finished`); con
-`portal_entered` y `portal_exited`, muestra y oculta la invitación a viajar. `gdscript/main.gd` hace exactamente esto.
-Cada nivel necesita un `SpawnPoint` llamado `default`; los portales son áreas `LevelPortal` con la ruta de la escena de
-destino.
+Copia `addons/iso_orbit/levels/`. Coloca un `LevelHost` en tu escena principal con tu nivel inicial como hijo suyo
+(asigna `initial_level` si el host tiene varios hijos 3D), tu héroe jugable como hermano suyo y `loading_screen.tscn`.
+Conecta las señales de `LevelHost` en tu script principal: desactiva controles en `level_change_started`, coloca al
+héroe en `spawn` en `level_loaded(level, spawn)`, restaura los controles en `level_change_finished` y
+`level_change_failed` (en caso de fallo permanece el nivel anterior y `level_change_finished` no se emite) y muestra u
+oculta tu aviso de acción en `portal_entered` / `portal_exited` (`gdscript/main.gd` implementa este patrón). Cada nivel
+requiere un `SpawnPoint` con `spawn_name = &"default"`; los portales son áreas `LevelPortal` que apuntan a rutas de
+escenas de nivel destino.
 
-Si tienes tu propio sistema de niveles, usa solo el héroe jugable y llama a `place_at()` cuando el nivel esté
-listo; si tienes tu propio personaje, llama a `GroundCharacter.teleport()` para lograr lo mismo. Consulta
-[Niveles](systems/levels.md) para conocer los valores predeterminados y las combinaciones de ajustes.
+Con tu propio cargador de niveles, toma solo `PlayableHero` y llama a `place_at()` en cuanto cargue un nivel (o llama a
+`GroundCharacter.teleport()` con un héroe propio). Detalles: [Niveles](systems/levels.md).
 
 ## Tu propio cuerpo
 
-Para conservar tu propio controlador de personaje, toma solo `addons/iso_orbit/click_to_move/`. El contrato es corto:
+Para mantener tu propio controlador de personaje, copia solo `addons/iso_orbit/click_to_move/`. El contrato es mínimo:
 
-- `NavigationMover` debe ser hijo directo del cuerpo (cualquier `Node3D`). Lee la posición del cuerpo y el mapa de
-  navegación del mundo del cuerpo.
-- El cuerpo llama a `mover.compute_velocity(delta)` una vez por tick de física, antes de `move_and_slide()`, y aplica
-  la X y la Z del resultado. El componente de movimiento nunca mueve el cuerpo.
-- La velocidad vertical queda a cargo del cuerpo: gravedad, saltos, empujes.
+- Coloca `NavigationMover` como hijo directo de tu cuerpo (`Node3D` o `CharacterBody3D`); lee automáticamente la
+  posición del cuerpo y el mapa de navegación del mundo 3D.
+- Llama a `mover.compute_velocity(delta)` una vez por tick de física antes de `move_and_slide()` y aplica sus
+  componentes X y Z; `NavigationMover` nunca mueve el cuerpo por sí mismo.
+- Mantén la velocidad vertical (gravedad, saltos, empujes) en el script de tu propio cuerpo.
 
 ```gdscript
 extends CharacterBody3D
 
 @onready var mover: NavigationMover = $NavigationMover
+
+
 func _physics_process(delta: float) -> void:
 	var planar := mover.compute_velocity(delta)
 	velocity.x = planar.x
@@ -272,55 +321,58 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 ```
 
-Este cuerpo mínimo necesita una forma de colisión propia, un suelo y una cámara para verlo; añade un modelo bajo
-un nodo `Visual`. Para orientarlo hacia el movimiento, alinea su eje −Z con `mover.get_facing()` en el espacio
-global. `GroundCharacter` ya se encarga de orientar el modelo, incluso si su padre está girado, cuando no
-necesitas conservar tu implementación del cuerpo.
+Añade tu propio `CollisionShape3D`, suelo, cámara y un hijo `Visual` orientado a lo largo de −Z (orienta −Z según
+`mover.get_facing()` en espacio de mundo para mirar hacia el movimiento; `GroundCharacter` gestiona padres rotados y
+giro visual suave automáticamente si prefieres no escribirlo tú mismo).
 
-`LedgeGuard` es opcional y requiere `addons/iso_orbit/ground_character/`: añádelo como hijo del cuerpo y aplica
-`velocity = ledge_guard.constrain(velocity, delta)` antes de `move_and_slide()`. Para esprintar, establece
-`mover.sprinting = true`: el límite de velocidad aumenta según
-`LocomotionSettings.sprint_speed_multiplier`. Todo lo demás de `GroundCharacter` (salto, resistencia, escalones,
-estado y señales, giro suave del modelo) queda a tu cargo.
+`LedgeGuard` es opcional (`addons/iso_orbit/ground_character/`): añádelo como hijo de tu cuerpo y llama a
+`velocity = ledge_guard.constrain(velocity, delta)` antes de `move_and_slide()`. Para esprintar, pon
+`mover.sprinting = true` para elevar el límite de velocidad según `LocomotionSettings.sprint_speed_multiplier`. Salto,
+resistencia, escaleras, señales de estado y suavizado visual permanecen bajo tu control.
 
-## Dar órdenes al componente de movimiento
+## Dar órdenes al controlador de desplazamiento
 
-Cualquier cosa puede controlar a un personaje: la entrada del jugador, una IA, una cinemática o código de red.
+La entrada del jugador, la IA, las cinemáticas o las capas de red pueden dirigir `NavigationMover` mediante los mismos
+métodos:
 
 | Llamada | Efecto |
 |---|---|
-| `move_to(point)` | Sigue una ruta de navegación hacia un punto global. Un destino inaccesible puede terminar en el punto alcanzable más próximo; una ruta vacía hace que se avance directamente. Un destino a menos de `retarget_tolerance` (0.1 m) del actual no reconstruye la ruta |
-| `steer(direction, facing = Vector3.ZERO)` | Correr en una dirección sin ruta hasta nueva orden; con `facing`, mirar hacia ese lado mientras se mueve (desplazamiento lateral) |
-| `stop()` | Frenar suavemente donde está el personaje |
-| `halt()` | Detenerse al instante, por ejemplo tras un teletransporte |
-| `face(direction)` | Gira al instante a un personaje parado, por ejemplo en un punto de aparición |
+| `move_to(point)` | Sigue una ruta de navegación hasta un punto global (un punto inalcanzable puede terminar en el punto alcanzable más cercano; una ruta vacía recurre al movimiento en línea recta). Los objetivos dentro de `retarget_tolerance` (0,1 m) del destino actual evitan reconstruir la ruta |
+| `steer(direction, facing = Vector3.ZERO)` | Avanza directamente en una dirección horizontal sin búsqueda de rutas hasta que llegue otra orden; pasar `facing` orienta la vista en esa dirección al moverse (desplazamiento lateral/retroceso) |
+| `stop()` | Frena suavemente hasta detenerse |
+| `halt()` | Detiene la velocidad horizontal de inmediato (por ejemplo, al quedar aturdido) |
+| `face(direction)` | Gira de inmediato el rumbo y la orientación de un personaje parado (por ejemplo, al aparecer) |
 
-Para colocar al personaje entero en otro lugar, llama a `GroundCharacter.teleport(position, facing)`: detiene el
-componente de movimiento, gira el personaje y su modelo, y desplaza el cuerpo sin sacudidas para sus seguidores.
+Para reubicar todo el personaje sin picos de velocidad, llama a `GroundCharacter.teleport(position, facing)`: reinicia
+de inmediato su fuente de movimiento (`CharacterDrive.reset()`, que para un `NavigationMoverDrive` es
+`NavigationMover.reset()`), gira el cuerpo y el modelo y ajusta la interpolación. Cada orden de movimiento emite
+`NavigationMover.command_given(command, first, second)` y se puede reproducir mediante `apply_command()` (consulta
+[Control externo y repeticiones](systems/locomotion.md#control-externo-y-repeticiones)).
 
-Señales: `destination_changed(point)`, `path_changed`, `arrived`, `destination_cancelled` (se abandonó el punto por
-`steer()` o `stop()`). Consultas: `is_moving()`, `is_steering()`, `has_destination()`, `get_destination()`,
-`get_speed()`, `get_heading()`, `get_facing()`, `get_remaining_path()`. Detalles:
-[Locomoción](systems/locomotion.md).
+Señales: `destination_changed(point)`, `path_changed`, `arrived`, `destination_cancelled` (abandonado por `steer()` o
+`stop()`), `command_given(command, first, second)`. Consultas: `is_moving()`, `is_steering()`, `has_destination()`,
+`get_destination()`, `get_distance_left()`, `get_speed()`, `get_heading()`, `get_facing()`, `get_remaining_path()`.
+Detalles: [Locomoción](systems/locomotion.md).
 
-## Un NPC
+## Un PNJ
 
-Instancia `player.tscn` (o tu propia escena de cuerpo con componente de movimiento) y elimina los nodos `Silhouette` y
-`Appearance`, exclusivos del jugador. No añadas nodos de entrada: llama a `NavigationMover.move_to()` desde la
-IA y escucha `arrived`. Para usar un modelo de la demo, colócalo bajo `Visual/Hover` como `Model`. Si giras al PNJ
-en el editor, cambias su orientación inicial; después puedes girarlo con
-`GroundCharacter.teleport(position, facing)` o `NavigationMover.face()`. Los PNJ inmóviles del nivel de la demo
-son cuerpos estáticos, no personajes; consulta [Mundo y navegación](systems/world-and-navigation.md).
+Instancia `gdscript/player/player.tscn` (o la escena de tu propio cuerpo con `NavigationMover` y
+`NavigationMoverDrive`), elimina los nodos exclusivos del jugador `Silhouette` y `Appearance` y omite todos los nodos de
+entrada: llama a `NavigationMover.move_to()` desde la IA (o adjunta `PatrolController`) y conéctate a `arrived`. Coloca
+cualquier modelo de personaje de la demo bajo `Visual/Hover` como `Model`. Rotar el PNJ en el editor define su
+orientación inicial; en tiempo de ejecución usa `GroundCharacter.teleport()` o `NavigationMover.face()`. Ten en cuenta
+que los PNJ estáticos de los puntos de interés de la demo son objetos sólidos `StaticBody3D` y no personajes móviles
+(consulta [Lugares y PNJ](systems/world-and-navigation.md#lugares-y-npcs)).
 
-## Ajustes
+## Configuración
 
-Los componentes nunca leen la configuración: cada uno lee sus propias propiedades exportadas. Para exponerlas en tu
-menú de configuración, establece las propiedades desde tu propio código cuando cambie una opción.
-`gdscript/demo/settings_applier.gd` es un ejemplo: un solo `match` asigna cada clave de configuración a una propiedad
-de nodo. Para reutilizar también el sistema de configuración de la demo, copia `gdscript/settings/game_settings.gd`,
-regístralo como el autoload `Settings`, reemplaza sus claves y `DEFAULTS` por las tuyas, y toma los controles de
-`gdscript/ui/settings/`; ver [Interfaz de usuario](systems/ui.md#configuración).
+Los componentes del framework nunca leen `Settings`: cada uno lee sus propias propiedades exportadas. Expón opciones en
+tu propio menú escribiendo propiedades cuando cambie un ajuste (`gdscript/demo/settings_applier.gd` muestra un único
+`match` que asigna claves a propiedades de nodos). Para reutilizar también el sistema de configuración de la demo, copia
+`gdscript/settings/game_settings.gd`, regístralo como autoload `Settings` en **Project → Project Settings → Globals →
+Autoload** (Proyecto → Configuración del Proyecto → Globales → Autoload), sustituye sus claves y `DEFAULTS`, y reutiliza
+los controles enlazados de `gdscript/ui/settings/` (consulta [Interfaz: Configuración](systems/ui.md#configuración)).
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

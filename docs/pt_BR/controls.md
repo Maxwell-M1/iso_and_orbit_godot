@@ -1,163 +1,181 @@
-<!-- translation of docs/en/controls.md @ a842ae064734 -->
+<!-- translation of docs/en/controls.md @ f11510f8e8a5 -->
 # Controles
+
+> Esta é uma tradução do [original em inglês](../en/controls.md).
+> Onde houver diferenças, a versão em inglês é a correta.
 
 [← Índice da documentação](index.md)
 
-> Esta é uma tradução do [original em inglês](../en/controls.md).
-> Em caso de divergência, consulte a versão em inglês.
+Somente mouse e teclado; não há suporte a controle (gamepad). Os botões do mouse são escritos como **BEM** (botão
+esquerdo do mouse) e **BDM** (botão direito do mouse). A maioria dos comportamentos abaixo pode ser ajustada em
+**Configurações (F10)** (veja [Configurações](settings.md)); os detalhes internos de implementação estão em
+[Entrada](systems/input.md).
 
-Mouse e teclado; não há suporte a gamepad. A maior parte dos comportamentos abaixo pode ser alterada na janela de
-configurações (F10); veja [Configurações](settings.md). Funcionamento interno: [Entrada](systems/input.md).
-
-As teclas e botões nesta página e no restante da documentação são os padrões da demo, definidos em Project
-Settings → Input Map. As dicas do jogo, da janela de configurações e da tela de carregamento mostram os vínculos
-atuais: ao mudá-los, os nomes exibidos mudam também (veja
-[Nomes das teclas nos textos](systems/ui.md#nomes-das-teclas-nos-textos)).
+Todos os atalhos de teclado e mouse desta página e de toda a documentação referem-se aos padrões da demo em **Project →
+Project Settings → Input Map** (Projeto → Configurações do Projeto → Mapa de Entrada). As dicas do HUD, os rótulos das
+configurações e as dicas de carregamento leem os atalhos ativos em tempo real e atualizam automaticamente se você os
+alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-textos)).
 
 | Entrada | Ação |
 |---|---|
-| Clique esquerdo no chão | Correr até o ponto contornando obstáculos; aparece um marcador no chão |
-| Segurar o botão esquerdo | Correr atrás do cursor; ele some durante a corrida |
-| Segurar o esquerdo e depois o direito | Olhar em volta durante a corrida: o mouse gira a câmera e o herói mantém o rumo. Ao soltar o direito, volte a guiá-lo com o mouse |
-| Segurar o direito e depois o esquerdo, ou ambos juntos | Correr para onde a câmera olha. Gire-a com o mouse e o herói acompanha. A / D desviam na diagonal para a frente. Solte o esquerdo para parar, ou os dois em qualquer ordem |
-| Botão direito + mouse | Girar a câmera ao redor do herói; o cursor volta à posição anterior |
-| Botão direito + WASD | Mover-se em relação à câmera, de lado ou virando (veja abaixo). Solte teclas ou botão para parar |
-| Roda do mouse | Abaixar e aproximar a câmera, ou elevá-la e afastá-la |
-| Shift | Corrida rápida enquanto pressionado ou alternada a cada toque (ajuste). Com cansaço ativo, enquanto houver fôlego; a barra fica na parte inferior da tela |
-| Espaço | Pular |
-| E | Sobre uma plataforma de teleporte: viajar ao destino. Clicar na oferta faz o mesmo |
-| F10 | Configurações (pausa o jogo); Esc ou F10 fecha a janela |
+| Clique com BEM no chão | Corre por um caminho de navegação até esse ponto contornando obstáculos; um marcador de clique aparece no chão |
+| Segurar BEM | Corre continuamente atrás do cursor; o cursor fica oculto durante a corrida |
+| Segurar BEM e depois BDM | Olha em volta correndo: mover o mouse orbita a câmera enquanto o herói mantém o rumo. Solte BDM para retomar a condução pelo mouse |
+| Segurar BDM e depois BEM (ou ambos dentro de 0,2 s) | Corre na direção frontal da câmera e gira junto com ela; A e D desviam na diagonal para frente. Solte BEM (ou ambos os botões em qualquer ordem) para parar |
+| BDM + mouse | Orbita a câmera ao redor do herói; o cursor volta à posição anterior ao soltar |
+| BDM + WASD | Move-se em relação à câmera no modo **Lateral** ou **Virar** (veja abaixo). Solte as teclas ou BDM para parar |
+| Roda do mouse | Rolar para cima abaixa e aproxima a câmera; rolar para baixo eleva e afasta |
+| Shift | Corrida rápida (sprint) enquanto segurado, ou alterna ao apertar (configurável). Com cansaço ativado, dura até o fôlego acabar (barra de fôlego na parte inferior da tela) |
+| Space (Espaço) | Pula |
+| E | Confirma o aviso de ação ativo (usar uma plataforma de teletransporte ou puxar uma alavanca). Um clique com BEM no aviso faz o mesmo |
+| F10 | Abre ou fecha **Configurações** (pausa jogos solo e hosts vazios; Esc também fecha). No multijogador com outros jogadores conectados, o mundo continua rodando enquanto a entrada do herói fica desativada |
+| Tab | Somente na demo em rede: alterna a câmera entre outros jogadores no seu nível e de volta ao seu herói (os controles ficam desativados enquanto observa outro jogador) |
 
-## Clicar ou segurar
+## Clique ou segurar
 
-Após 0.2 s o sistema decide se o botão foi clicado ou mantido pressionado.
+Um pressionamento de BEM é classificado como clique ou segurar após 0,2 s (`hold_delay`):
 
-- **Clique** (solto antes): o herói segue um caminho até o ponto em que você pressionou, mesmo se o mouse mover
-  depois, e um marcador aparece ali. A corrida começa ao soltar. O marcador desaparece ao chegar ou quando você
-  assume o controle segurando o botão ou usando teclas.
-- **Botão segurado** (por mais tempo): o herói corre imediatamente atrás do cursor, sem desviar até o ponto
-  original do pressionamento.
+- **Clique com BEM (solto antes de 0,2 s):** O herói corre por um caminho de navegação até o ponto do chão amostrado no
+  pressionamento, mesmo que o mouse tenha se movido antes de soltar, e um marcador de clique aparece ali. O movimento
+  começa ao soltar. O marcador desaparece ao chegar ou quando segurar BEM ou teclas de movimento cancelam o caminho.
+- **Segurar BEM (mantido além de 0,2 s):** O herói segue o cursor imediatamente, sem virar em direção ao ponto inicial
+  do pressionamento.
 
-Até a decisão, o herói continua o que já fazia, o cursor fica onde você o deixou e uma câmera que acompanha a corrida
-continua girando.
+Durante essa janela de 0,2 s, o herói mantém o movimento atual, o cursor permanece no lugar e o acompanhamento ativo da
+câmera segue sem interrupção.
 
-Como ele segue o botão segurado (Configurações → Controles → **BEM segurado**):
+Escolha como segurar BEM guia o herói em **Configurações (F10) → Controles → BEM segurado**:
 
-- **Direto ao cursor** (padrão): sem busca de caminho. O herói desliza junto a obstáculos, sobe a rampa conforme
-  o cursor e para suavemente ao soltar.
-- **Ao ponto por um caminho**: segue uma rota de navegação até o ponto sob o cursor. Perto de diferenças de altura
-  (rampa, plataforma), a rota pode saltar entre alternativas. Ao soltar, continua até o último ponto.
+- **Direto ao cursor** (padrão): Condução direta sem busca de caminho. O herói desliza ao longo de obstáculos, sobe
+  rampas em direção ao cursor e freia suavemente ao soltar.
+- **Ao ponto por um caminho**: Segue um caminho de navegação até o ponto sob o cursor. Perto de mudanças de elevação
+  (como uma rampa ou borda de plataforma), a rota pode alternar entre caminhos diferentes. Ao soltar, o herói termina de
+  correr até o último ponto amostrado.
 
-Se a câmera girar automaticamente durante o botão esquerdo segurado (acompanhamento), o cursor se move com o mundo
-e permanece sobre o ponto visado, preservando o rumo do herói. O mesmo vale ao girar com o botão direito para
-olhar em volta durante a corrida. Configurações → Câmera → **O cursor mantém a mira enquanto a câmera gira**.
+Enquanto BEM estiver segurado e a câmera girar — seja pelo acompanhamento automático ou ao olhar em volta com BDM — o
+cursor se move com o mundo para permanecer sobre o mesmo ponto no chão e o herói mantém o rumo (**Configurações (F10) →
+Câmera → O cursor mantém a mira enquanto a câmera gira**).
 
-## Os dois botões: o que acontece
+## Os dois botões: o que acontece em cada caso
 
-O botão direito sempre gira a câmera. A ordem dos pressionamentos determina se ele também dirige a corrida. Com
-os ajustes padrão:
+BDM sempre orbita a câmera. Ele guiar também o herói depende da ordem em que os botões são pressionados. Com as
+configurações padrão:
 
-| Você pressiona | O herói | A câmera |
+| Sequência de entrada | Herói | Câmera |
 |---|---|---|
-| O botão esquerdo, segurado | Corre direto rumo ao cursor | Fica como está (acompanhamento desligado por padrão) |
-| ...depois o direito também, movendo o mouse | Mantém a direção: olhar em volta não o dirige. As teclas ficam inativas nesse intervalo | Gira em torno do herói |
-| ...depois solta o direito, mantendo o esquerdo | Continua no mesmo rumo. O cursor oculto fica sobre o ponto visado, e o mouse volta a guiá-lo dali | Fica na posição escolhida |
-| ...ou solta o esquerdo primeiro | Para suavemente; o cursor aparece no ponto visado ao soltar o direito | Continua girando até soltar o direito |
-| O direito, depois o esquerdo, ou ambos em até 0.2 s | Corre para onde a câmera olha e gira com ela; A / D desviam na diagonal para a frente | Gira com o mouse |
-| ...depois solta o direito, mantendo o esquerdo | Mantém o rumo da câmera até mover o mouse; então o cursor, colocado 4 m à frente do herói, passa a guiá-lo | Fica na posição escolhida |
-| ...e aperta o direito outra vez antes de mover o mouse | Volta a correr para onde a câmera olha. Depois que o mouse mover e o cursor assumir a direção, o direito serve para olhar em volta | Gira com o mouse |
-| Solta o esquerdo | Para suavemente, em cerca de um quarto de segundo. Se segurar direito e W, continua andando pelas teclas | — |
-| Solta ambos, em qualquer ordem e com qualquer intervalo, movendo o mouse entre eles | Para no rumo atual, sem virar para o cursor | — |
-| Um clique e depois o direito | Continua rumo ao ponto clicado | Gira em torno do herói |
-| O direito com WASD | Anda em relação à câmera, virando para olhar na direção do movimento | Gira com o mouse |
+| Segurar BEM | Guia diretamente em direção ao cursor | Mantém o ângulo atual (o acompanhamento da câmera vem desativado por padrão) |
+| …e então segurar BDM e mover o mouse | Mantém o rumo atual (olhar em volta não guia o herói; WASD não faz nada) | Orbita ao redor do herói |
+| …e então soltar BDM mantendo BEM segurado | Continua correndo; o cursor oculto permanece no ponto de mira e mover o mouse retoma a condução | Fica onde você a deixou |
+| …ou soltar BEM primeiro | Freia suavemente; o cursor reaparece sobre seu ponto de mira assim que BDM é solto | Continua orbitando até BDM ser solto |
+| Segurar BDM e depois BEM (ou ambos dentro de 0,2 s) | Corre na direção frontal da câmera e gira junto com ela; A e D desviam na diagonal para frente | Orbita com o mouse |
+| …e então soltar BDM mantendo BEM segurado | Mantém o rumo da câmera até o mouse se mover; então o cursor assume a condução a partir de 4 m à frente do herói | Fica onde você a deixou |
+| …e pressionar BDM de novo antes de mover o mouse | Retoma a corrida na direção frontal da câmera. Depois que o mouse se move e o cursor passa a guiar, pressionar BDM passa a olhar em volta | Orbita com o mouse |
+| Soltar BEM | Freia suavemente em cerca de 0,25 s. Se BDM e W estiverem segurados, BDM + WASD assume imediatamente | — |
+| Soltar ambos os botões em qualquer ordem (mouse parado entre eles) | Para no rumo atual sem virar em direção ao cursor | — |
+| Clique com BEM e depois segurar BDM | Continua correndo até o destino clicado | Orbita ao redor do herói |
+| BDM + WASD | Move-se em relação à câmera, virando para encarar a direção do movimento | Orbita com o mouse |
 
-Para passar de olhar em volta para correr na direção da câmera sem parar, pressione outra vez o esquerdo mantendo
-o direito.
+Para alternar de olhar em volta para correr na direção da câmera sem parar, solte e pressione BEM novamente mantendo
+BDM segurado.
 
-### O que os ajustes mudam
+### O que as configurações mudam
 
-- **BDM durante a corrida com BEM só gira a câmera** (Controles), desligado: o direito dirige a corrida
-  independentemente da ordem. Pressionado durante a corrida atrás do cursor, vira o herói imediatamente para onde
-  a câmera olha.
-- **O cursor mantém a mira enquanto a câmera gira** (Câmera), desligado: ao olhar em volta, o cursor fica no
-  mesmo ponto da tela e a corrida gira junto com a câmera, em curva. A câmera que acompanha a corrida também a
-  faz curvar assim.
-- **BEM segurado → Ao ponto por um caminho** (Controles): o herói segue um caminho até o ponto sob o cursor.
-  Enquanto você olha em volta, e depois até mover o mouse, o destino fica no mesmo lugar em relação ao herói,
-  não sob o cursor: vista de outro lado, a posição do cursor pode coincidir com rampa ou plataforma. Ao soltar o
-  esquerdo, o herói continua até o último destino.
-- **Ocultar o cursor ao correr segurando BEM** (Controles), desligado: depois de olhar em volta, o cursor salta
-  da posição anterior para o ponto visado, que mudou de lugar na tela durante a rotação da câmera.
-- **Virar a câmera para seguir a corrida**, **Alinhar a inclinação da câmera na corrida** e
-  **Alinhar a altura da câmera na corrida** (Câmera): a visão gira suavemente atrás da corrida rumo ao cursor ou
-  ao ponto clicado, exceto enquanto o direito está pressionado. Após girá-la com o direito, inclusive ao olhar
-  em volta correndo, ela permanece como você deixou até o herói parar ou começar outra corrida com o esquerdo
-  (novo clique ou novo botão segurado). Corridas pelas teclas nunca são acompanhadas: elas exigem o direito.
-- **BDM + WASD** e **BEM + BDM + A/D** (Controles): como as teclas movem o herói; veja abaixo.
+Todas as opções abaixo ficam em **Configurações (F10)** na aba indicada entre parênteses:
 
-## Teclas com o botão direito
+- **BDM durante a corrida com BEM só gira a câmera** (**Controles**), desativado: BEM + BDM guia pela direção da câmera
+  independentemente da ordem dos cliques. Pressionar BDM durante a condução pelo cursor vira o herói imediatamente para
+  acompanhar a câmera.
+- **O cursor mantém a mira enquanto a câmera gira** (**Câmera**), desativado: Ao olhar em volta ou durante o
+  acompanhamento automático da câmera, o cursor fica fixo na tela, curvando a corrida do herói junto com a rotação da
+  câmera.
+- **BEM segurado → Ao ponto por um caminho** (**Controles**): Ao olhar em volta — e depois até o mouse se mover — o alvo
+  permanece fixo em relação ao herói em vez de refazer o raycast sob o cursor a partir do novo ângulo (o que poderia
+  acertar uma rampa ou plataforma). Soltar BEM permite ao herói concluir a corrida até o último ponto de destino.
+- **Ocultar o cursor ao correr segurando BEM** (**Controles**), desativado: Depois de olhar em volta, o cursor visível
+  salta para a posição de tela correspondente ao seu ponto de mira no mundo após a rotação da câmera.
+- **Virar a câmera para seguir a corrida**, alinhar a inclinação vertical da câmera (pitch) na corrida (**Alinhar a
+  inclinação da câmera na corrida** na interface) e **Alinhar a altura da câmera na corrida** (**Câmera**): A câmera se
+  alinha suavemente atrás de corridas guiadas pelo cursor ou por clique, pausando enquanto BDM está segurado. Após uma
+  órbita manual com BDM (incluindo olhar em volta), o ângulo escolhido permanece até o herói parar ou você iniciar um
+  novo comando de movimento com BEM (um clique em novo ponto ou um novo segurar). Corridas com BDM + WASD nunca são
+  acompanhadas porque BDM está segurado.
+- **BDM + WASD** e **BEM + BDM + A/D** (**Controles**): Escolhem como as teclas de movimento se comportam (veja a
+  próxima seção).
 
-WASD só funcionam com o botão direito pressionado. Sem ele, não fazem nada. O modo é escolhido separadamente para
-o direito sozinho (**BDM + WASD**) e para ambos (**BEM + BDM + A/D**), cada um com **Desligado** e duas variantes:
+## Teclas com BDM
 
-| | Lateral | Virar / diagonal (padrão) |
+WASD funciona somente enquanto BDM está segurado; sem BDM as teclas não têm efeito. Configure **BDM + WASD** e
+**BEM + BDM + A/D** independentemente em **Configurações (F10) → Controles**, cada um oferecendo **Desligado** e dois
+modos de movimento:
+
+| Entrada | Lateral | Virar / Diagonal (padrão) |
 |---|---|---|
-| BDM + W | para a frente, rumo à visão da câmera | igual |
-| BDM + A / D | de lado, olhando para a frente | vira à esquerda / direita e segue |
-| BDM + S | para trás, olhando para a frente, mais devagar | dá meia-volta e anda rumo à câmera |
-| Duas teclas (W + A, S + D…) | na diagonal, olhando para a frente | na diagonal, olhando para onde vai |
-| BEM + BDM + A / D | diagonal para a frente, olhando para a frente | diagonal para a frente, olhando para onde vai |
+| BDM + W | Para frente na direção da câmera | Para frente na direção da câmera |
+| BDM + A / D | Para os lados, olhando na direção da câmera | Vira para a esquerda / direita e corre para lá |
+| BDM + S | Para trás, olhando na direção da câmera (mais lento) | Dá meia-volta e corre em direção à câmera |
+| Duas teclas (W + A, S + D, etc.) | Na diagonal, olhando na direção da câmera | Na diagonal, olhando na direção do movimento |
+| BEM + BDM + A / D | Diagonal para frente, olhando na direção da câmera | Diagonal para frente, olhando na direção do movimento |
 
-O movimento diagonal é tão rápido quanto o reto. O recuo é 30% mais lento por padrão (3.85 m/s em vez de 5.5;
-Configurações → Controles → **Recuo (S) mais lento em**). Diagonal para trás sofre redução parcial (S + D no modo
-lateral: 21%); movimento lateral não sofre, portanto a redução só existe nesse modo.
+O movimento diagonal corre em velocidade máxima. O recuo reto é 30% mais lento por padrão (3,85 m/s em vez de 5,5 m/s;
+**Configurações (F10) → Controles → Recuo (S) mais lento em**). O recuo diagonal desacelera proporcionalmente (S + D no
+modo **Lateral** fica 21% mais lento), enquanto o movimento puramente lateral não tem penalidade. Como o modo **Virar**
+encara a direção do deslocamento, a redução no recuo só se aplica ao modo **Lateral**.
 
-Após parar, o herói mantém a orientação; um clique ou botão segurado o faz voltar a olhar na direção da corrida.
+Depois de parar, o herói mantém sua orientação até que um clique com BEM ou segurar BEM o gire na próxima corrida.
 
-Um modo em **Desligado** também retira sua linha da dica de controles. Comportamento dos botões e teclas juntos:
-[Os dois botões: o que acontece](#os-dois-botões-o-que-acontece).
+Definir qualquer um dos modos de tecla como **Desligado** também oculta a linha correspondente na dica de controles do
+HUD. Para transições entre botões e teclas, veja
+[Os dois botões: o que acontece em cada caso](#os-dois-botões-o-que-acontece-em-cada-caso).
 
-As teclas de movimento usam as posições físicas WASD num teclado US QWERTY. As letras exibidas seguem o layout:
-as mesmas posições são ZQSD num AZERTY. Mude vínculos em Project Settings → Input Map; a demo ainda não oferece
-menu para remapear teclas durante o jogo.
+WASD está vinculado às posições físicas das teclas em um layout QWERTY dos EUA, enquanto os rótulos do HUD mostram seu
+layout de teclado ativo (por exemplo, ZQSD em AZERTY). Edite os atalhos em **Project → Project Settings → Input Map**
+(Projeto → Configurações do Projeto → Mapa de Entrada); a demo não possui menu interno de remapeamento de teclas.
 
 ## Câmera
 
-- **Órbita:** botão direito e mouse. Movimento vertical também inclina se Configurações → Câmera → **BDM inclina
-  a câmera na vertical** estiver ligado (desligado por padrão).
-- **Zoom:** a roda muda distância e inclinação juntas. Abaixo da metade, a câmera se nivela rapidamente para
-  mostrar o caminho à frente.
-- **Acompanhamento** (desligado por padrão): Configurações → Câmera → **Virar a câmera para seguir a corrida**,
-  **Alinhar a inclinação da câmera na corrida** e **Alinhar a altura da câmera na corrida**. A câmera não acompanha com
-  o direito pressionado; cliques não a interrompem. Depois de girá-la com o direito, inclusive ao olhar em volta
-  correndo, ela permanece como você deixou até o herói parar ou começar outra corrida com o esquerdo (clique ou botão
-  segurado). Assim não dá a volta durante a frenagem nem numa corrida já iniciada por clique. Teclas exigem o direito,
-  por isso não são acompanhadas.
-- **Obstáculos:** a câmera para antes de encosta, parede ou teto atrás dela. Opcionalmente, aproxima-se quando um
-  obstáculo esconde o herói. Atrás de obstáculos, ele aparece como silhueta.
+- **Órbita:** Segure BDM e mova o mouse. O movimento vertical do mouse também ajusta o pitch se **Configurações (F10) →
+  Câmera → BDM inclina a câmera na vertical** estiver ativado (desativado por padrão).
+- **Zoom:** Role a roda do mouse para cima ou para baixo para mudar distância e pitch em conjunto. Abaixo do ponto
+  médio, o pitch nivela rapidamente para permitir enxergar mais longe à frente.
+- **Acompanhamento** (desativado por padrão): Ative **Virar a câmera para seguir a corrida**, **Alinhar a inclinação da
+  câmera na corrida** e **Alinhar a altura da câmera na corrida** em **Configurações (F10) → Câmera**. O acompanhamento
+  pausa enquanto BDM está segurado; cliques com BEM não o interrompem. Após uma órbita manual com BDM (incluindo olhar
+  em volta), a câmera preserva o ângulo escolhido até o herói parar ou você emitir um novo comando de movimento com BEM,
+  nunca voltando bruscamente durante a frenagem ou o fim de um caminho clicado. Corridas com BDM + WASD nunca são
+  acompanhadas.
+- **Obstáculos:** O braço da câmera detém-se diante de paredes, montanhas e telhados atrás da câmera e pode
+  opcionalmente se aproximar quando um obstáculo encobre o herói. Atrás de obstáculos, o herói é renderizado como uma
+  silhueta contornada.
 
 Detalhes: [Câmera](systems/camera.md).
 
-## Teleporte
+## Avisos de ação e plataformas de teletransporte
 
-Uma plataforma luminosa junto ao Círculo Antigo leva à Ilha Solitária; outra na ilha traz de volta. Ao subir,
-aparece “E Teletransporte: …” na base da tela; afastar-se oculta a oferta. Aperte E (mesmo segurando Shift após
-correr até a plataforma) ou clique na oferta: a tela de carregamento cobre a troca, e o herói chega ao lado da
-outra plataforma com a câmera atrás e o controle restabelecido. O botão esquerdo mantido durante a transição só
-volta a contar a partir do próximo pressionamento; teclas ainda seguradas (direito com W, A, S ou D, ou Shift)
-funcionam imediatamente. Detalhes: [Níveis](systems/levels.md).
+Plataformas de teletransporte e objetos utilizáveis compartilham um único aviso de ação na parte inferior da tela.
+Quando áreas de gatilho se sobrepõem, é exibida a área em que o jogador entrou mais recentemente; sair dela restaura o
+aviso anterior. Pressionar E ou clicar no aviso com BEM confirma apenas a ação exibida. Perto do ponto de partida na
+clareira, a alavanca exibe "Puxar a alavanca": use-a uma vez para acender o braseiro e outra vez para apagá-lo.
+
+Uma plataforma de teletransporte brilhante ao lado do Círculo Antigo leva à Ilha Solitária, e uma plataforma equivalente
+na ilha retorna ao Vale Verde. Pisar em uma plataforma exibe "E Teletransporte: …"; sair dela oculta o aviso. Pressione
+E (funciona mesmo segurando Shift depois de correr até a plataforma) ou dê um clique com BEM no aviso: a tela de
+carregamento cobre a transição, e o herói chega ao lado da plataforma de destino com a câmera atrás dele e os controles
+restaurados. Um BEM mantido segurado durante a transição é ignorado até ser pressionado de novo; teclas BDM + WASD ou
+Shift segurados retomam imediatamente. Detalhes: [Níveis](systems/levels.md).
 
 ## Corrida rápida e pulo
 
-- **Corrida rápida:** 1.5 vez a velocidade com Shift pressionado e o herói em movimento. Com cansaço, o fôlego
-  dura 5 s; esgotado, o herói corre normalmente até recuperar 30% e então acelera de novo se Shift continuar
-  pressionado. Parado, não gasta fôlego. No modo alternado, um toque liga a corrida rápida e o seguinte a
-  desliga; a exaustão também a desliga.
-- **Pulo:** 1 m de altura. Um pedido pouco antes da aterrissagem acontece ao tocar o chão; logo após sair de uma
-  borda, ainda funciona. A proteção de bordas não impede um pulo para fora dela.
+- **Corrida rápida:** Corre 1,5× mais rápido enquanto Shift estiver segurado e o herói estiver em movimento. Com
+  cansaço ativado, uma barra de fôlego cheia dura 5 s; ao ficar exausto, o herói volta à velocidade normal até o fôlego
+  recuperar para 30%, retomando a corrida rápida automaticamente se Shift continuar segurado. Ficar parado segurando
+  Shift não drena fôlego. No modo de alternância (**Configurações (F10) → Personagem → Shift**), pressionar Shift liga
+  ou desliga a corrida rápida, e a exaustão a desliga.
+- **Pulo:** Pressione Space para pular 1 m de altura. O buffer de pulo dispara um comando feito pouco antes de
+  aterrissar, e a margem após sair de uma borda (coyote time) permite pular logo após pisar fora de uma beirada. A
+  proteção contra quedas de bordas nunca bloqueia um pulo intencional para fora de uma borda.
 
 Detalhes: [Locomoção](systems/locomotion.md).
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

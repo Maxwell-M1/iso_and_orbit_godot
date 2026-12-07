@@ -1,25 +1,28 @@
-<!-- translation of docs/en/roadmap.md @ 3ff0c1d1d748 -->
+<!-- translation of docs/en/roadmap.md @ 30a940cbc553 -->
 # Roteiro
+
+> Esta é uma tradução do [original em inglês](../en/roadmap.md).
+> Onde houver diferenças, a versão em inglês é a correta.
 
 [← Índice da documentação](index.md)
 
-> Esta é uma tradução do [original em inglês](../en/roadmap.md). Onde houver diferenças, a versão em inglês é a correta.
+Trabalhos planejados, sem ordem específica. Nada listado abaixo está implementado ainda.
 
-Trabalho planejado, sem ordem específica. Nada aqui foi implementado ainda.
-
-- **`shared/` sem GDScript.** Os níveis marcam lugares, pontos de entrada e portais com scripts dos componentes
-  (`point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd`), posicionam os personagens em patrulha da demo a
-  partir de `gdscript/npc/`, e três scripts de objetos ficam em `shared/world/props/`. Precisam de uma forma que a
-  versão em C# também possa usar. Veja [Problemas conhecidos](known-issues.md#arquivos-do-projeto).
-- **Um exemplo em C#** em `csharp/`, com os mesmos componentes e uma cena principal sobre os níveis em
-  `shared/world/`.
-  Os nomes de classes globais da versão em C# precisam ser diferentes dos de GDScript: `class_name` e `[GlobalClass]`
-  compartilham um único namespace.
-- **Animações.** Um modelo com rig e um `AnimationTree` controlado pelo que o `GroundCharacter` informa:
-  `get_locomotion_blend()` ou `get_local_movement()` para as misturas de parado, corrida e corrida rápida,
-  `get_gait_cycle()` para manter o ciclo da corrida em sincronia com o chão, o estado e os sinais de contato com o chão
-  para pulos e aterrissagens.
+- **Conteúdo de `shared/` livre de scripts.** As cenas de nível atualmente anexam componentes GDScript
+  (`point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd`), personagens em patrulha da demo em `gdscript/npc/` e
+  objetos interativos em `gdscript/things/`; `WorldLighting` (`shared/world/lighting/world_lighting.gd`),
+  `shader_includes.gd` (`shared/world/shaders/`) e três scripts de objetos (`shared/world/props/`) também vivem em
+  `shared/world/`. Isso precisa de uma forma que uma demo em C# também possa usar (veja
+  [Problemas conhecidos](known-issues.md#arquivos-do-projeto)).
+- **Exemplo em C#** em `csharp/`, oferecendo os mesmos componentes e a mesma estrutura de jogo sobre os níveis em
+  `shared/world/levels/`. Os nomes de classe globais em C# precisam diferir dos nomes em GDScript porque `class_name`
+  em GDScript e `[GlobalClass]` em C# compartilham o mesmo namespace global.
+- **Animações esqueléticas.** Um modelo de personagem com esqueleto e uma `AnimationTree` guiada por sinais e consultas
+  de `GroundCharacter`: `get_locomotion_blend()` ou `get_local_movement()` para misturas de parado/corrida/corrida
+  rápida (sprint), `get_gait_cycle()` para manter os passos sincronizados à distância percorrida no chão,
+  `get_ground_surface()`/`get_ground_normal()` para alinhamento a encostas e IK de pés, e sinais de estado e chão para
+  pulos e aterrissagens.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

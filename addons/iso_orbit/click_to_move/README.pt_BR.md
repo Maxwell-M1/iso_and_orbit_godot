@@ -1,44 +1,46 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fe4a0c8606a9 -->
-# Clicar para mover
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
+# Click to Move (Clicar para mover)
 
-[← Índice da documentação (repositório do template)](../../../docs/pt_BR/index.md)
+[← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Esta é uma tradução do [original em inglês](README.md). Onde houver diferenças, a versão em inglês é a correta.
 
-Clicar para mover em jogos isométricos e de visão de cima: clique no chão e o personagem segue um caminho de
-navegação até o fim alcançável; segure o botão e ele corre atrás do cursor. Aceleração e frenagem constantes,
-velocidade de giro limitada e giro instantâneo a partir da parada. Com o botão direito segurado, WASD movem o
-personagem em relação à câmera. Pressionar o botão direito durante uma corrida atrás do cursor mantém o trajeto,
-permitindo olhar em volta.
+Locomoção por clicar para mover em jogos isométricos e de visão de cima: clique com BEM no chão para seguir um caminho
+de navegação e parar em sua extremidade alcançável sem ultrapassá-la; segurar BEM faz o personagem seguir o cursor.
+Oferece aceleração e frenagem constantes, taxa de giro limitada, giro instantâneo a partir da parada, movimento com
+BDM + WASD relativo à câmera e olhar em volta com BDM enquanto segura BEM sem perder o rumo.
 
-Parte do Iso & Orbit, um template de câmera e controlador de personagem para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 
-| Arquivo | Classe | Função |
+| Arquivo | Classe | Responsabilidade |
 |---|---|---|
-| `locomotion_settings.gd` | `LocomotionSettings` (Resource) | Velocidade, aceleração, frenagem, giro |
-| `ground_motion.gd` | `GroundMotion` (RefCounted) | A matemática: direção e distância restante → velocidade |
-| `navigation_mover.gd` | `NavigationMover` (Node) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`; retorna velocidade, nunca move o corpo |
-| `point_click_move_input.gd` | `PointClickMoveInput` (Node) | Mouse e botão direito + WASD → comandos ao movimentador; `cancel()` esquece um botão pressionado |
-| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (Node3D) | O marcador no ponto clicado |
-| `navigation_path_view.gd` | `NavigationPathView` (MeshInstance3D) | Uma linha de depuração ao longo do caminho restante |
-| `patrol_controller.gd` | `PatrolController` (Node) | Faz o personagem percorrer uma rota desenhada no nível (um `Path3D`): pode parar nos pontos dela (`waypoint_wait`), espera no início (`cycle_wait`), se detém diante de um personagem no caminho e informa isso |
+| `locomotion_settings.gd` | `LocomotionSettings` (`Resource`) | Velocidade base, aceleração, frenagem, taxa de giro, multiplicadores de corrida rápida (sprint) e de recuo |
+| `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Cinemática sem nós: direção desejada e distância restante → velocidade horizontal |
+| `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; retorna velocidade sem mover o corpo. Emite `command_given` e suporta `apply_command()`, `capture_state()` e `restore_state()` para replays ou rede |
+| `mover_state.gd` | `MoverState` (`RefCounted`) | Instantâneo do controlador de deslocamento mutável por tick, caminho incluído; serialização binária com ou sem o caminho |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | BEM, BDM e BDM + WASD → comandos para o controlador de deslocamento; emite `hold_started`, `hold_ended` (todo `hold_started` recebe seu `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; expõe `is_holding()`, `get_hold_steer()` (o que conduz um segurar: o cursor, a câmera ou olhar em volta) e `cancel()` |
+| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Anel de destino no chão (`show_at(point, normal = Vector3.UP)` suporta alinhamento à inclinação) |
+| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Linha de depuração opcional que visualiza o caminho de navegação restante |
+| `patrol_controller.gd` | `PatrolController` (`Node`) | Conduz um personagem ao longo de um `Path3D` do nível com `waypoint_wait`, `cycle_wait`, detecção frontal de bloqueadores (`state_changed`, `get_blocker()`, `blocked_long_enough`) |
 
-Nenhum outro addon é necessário. Para um corpo pronto com gravidade, pulo e corrida rápida, adicione
-`addons/iso_orbit/ground_character`.
+Independente — não requer nenhum outro addon. Para um corpo pronto com gravidade, pulo, escadas, corrida rápida e
+proteção contra bordas, adicione `addons/iso_orbit/ground_character/` e
+`addons/iso_orbit/adapter_click_to_move_to_ground_character/` (`NavigationMoverDrive`).
 
 ## Configuração
 
 1. Copie esta pasta para `res://addons/iso_orbit/click_to_move/`.
-2. Gere uma malha de navegação para o nível (`NavigationRegion3D`). Ajuste tamanho e escalada do agente à cápsula
-   e aos degraus do corpo. Sem malha ou com resultado de caminho vazio, o movimentador corre diretamente até o
-   ponto solicitado; um caminho parcial pode terminar no ponto alcançável mais próximo. O corpo ainda precisa de
-   geometria e forma de colisão.
-3. Adicione `NavigationMover` como filho direto do corpo do personagem. O corpo chama `compute_velocity(delta)` uma vez
-   por tick de física, antes de `move_and_slide()`:
+2. Gere uma `NavigationMesh` para o seu nível: selecione `NavigationRegion3D` no painel **Scene** (Cena), ajuste
+   **Agents → Radius** e **Max Climb** ao seu personagem e clique em **Bake NavigationMesh** (Gerar NavigationMesh) na
+   **barra de ferramentas da viewport 3D**. Sem malha ou em caminho vazio, o controlador de deslocamento recua para
+   movimento em linha reta; um caminho parcial para no ponto alcançável mais próximo. O corpo ainda precisa do próprio
+   colisor físico e da geometria de chão.
+3. Adicione `NavigationMover` como filho direto do corpo do personagem. Chame `compute_velocity(delta)` uma vez por
+   tick de física antes de `move_and_slide()`:
 
    ```gdscript
    extends CharacterBody3D
@@ -55,37 +57,46 @@ Nenhum outro addon é necessário. Para um corpo pronto com gravidade, pulo e co
    	move_and_slide()
    ```
 
-   Atribua a `NavigationMover.settings` um recurso `LocomotionSettings` ou deixe vazio para criar um com os padrões
-   do script. Use **Make Unique** quando cada personagem precisar de ajustes independentes. Alterar os campos do
-   recurso durante o jogo funciona, para todos os personagens que o usam; substituir `mover.settings` durante o jogo
-   tem efeito imediato. `GroundCharacter`, do addon complementar, cuida de degraus, pulo e proteção contra bordas se
-   você precisar desses recursos.
+   Atribua um recurso `LocomotionSettings` a `NavigationMover.settings` (ou deixe vazio para usar os padrões do script).
+   Clique em **Make Unique** (Tornar Único) no **Inspector** (Inspetor) quando cada personagem precisar de ajuste
+   independente; editar campos afeta todos os personagens que compartilham esse recurso, enquanto reatribuir
+   `mover.settings` aplica-se imediatamente a um único personagem.
+4. Para controles do jogador, adicione um `Node` com `point_click_move_input.gd` em qualquer lugar da cena e atribua
+   `mover` e `camera` no **Inspector** (Inspetor). Em **Project → Project Settings → Input Map** (Projeto →
+   Configurações do Projeto → Mapa de Entrada), adicione `move_to_cursor` (BEM), `camera_rotate` (BDM) e
+   `move_forward`, `move_back`, `move_left`, `move_right` (WASD, teclas físicas); ações ausentes registram um erro na
+   inicialização e permanecem inativas. Os raios de BEM usam `ground_mask` (camada 1 por padrão) — mantenha personagens
+   e limites invisíveis fora dessa máscara. Com `addons/iso_orbit/orbit_camera/`, conecte `run_requested` a
+   `OrbitCameraRig.end_follow_wait()` (não conecte `hold_pending_changed` a `set_follow_paused()`).
+   `look_around_while_held` pressupõe que `camera_steer_action` coincide com `OrbitCameraRig.rotate_action`
+   (`camera_rotate`).
+5. Para IA, comande `NavigationMover` diretamente via `move_to(point)`, `steer(direction)` e `stop()`, ouvindo
+   `arrived` e consultando `get_distance_left()`.
+6. Para patrulhas, adicione um `Node` com `patrol_controller.gd` sob o corpo ao lado de `NavigationMover`, desenhe um
+   `Path3D` no nível por espaço transitável e atribua-o a `route`. Conecte-se a `state_changed(state, previous)` e
+   `blocked_long_enough(blocker)`, ou consulte `get_blocker()`. Para detectar personagens bloqueadores, inclua a camada
+   física deles na `collision_mask` do corpo em patrulha.
 
-4. Para controle pelo mouse, adicione um `Node` com `point_click_move_input.gd` em qualquer lugar e defina seus `mover`
-   e `camera`. Ele precisa das ações de entrada `move_to_cursor` (botão esquerdo), `camera_rotate` (botão direito) e
-   `move_forward`, `move_back`, `move_left`, `move_right` (WASD). A falta de uma ação é informada uma vez na
-   inicialização e ela não é lida depois. Cliques atingem a camada de física 1 (`ground_mask`): mantenha a camada dos
-   personagens e os muros invisíveis fora dela, senão o clique acerta o personagem ou o muro. Com a câmera orbital de
-   `addons/iso_orbit/orbit_camera`, conecte `run_requested` a `end_follow_wait`, mas não `hold_pending_changed` a
-   `set_follow_paused`: cada clique pararia o giro da câmera. Olhar em volta durante a corrida
-   (`look_around_while_held`) depende de `camera_steer_action` ser a mesma ação que gira a câmera (`rotate_action` do
-   rig, ambas `camera_rotate`).
-5. Ou comande o movimentador por IA: `move_to(point)`, `steer(direction)`, `stop()`, e escute `arrived`. O sinal
-   indica que chegou ao fim do caminho, que pode ficar antes do ponto solicitado se ele for inacessível.
-6. Para uma patrulha, adicione um `Node` com `patrol_controller.gd` sob o corpo, ao lado do seu `NavigationMover`.
-   Desenhe um `Path3D` no nível, fora do personagem e onde o personagem caiba, e atribua-o a `route`. O personagem
-   percorre a linha que o editor desenha para a curva, volta ao início, espera `cycle_wait` e recomeça;
-   `blocked_long_enough` informa um personagem que ficou no seu caminho por `blocked_delay` segundos. Para ser parado
-   por outros personagens, a máscara de colisão do corpo precisa incluir a camada deles.
+Para o guia de transferência do herói já montado, veja `docs/pt_BR/integration.md`; para detalhes dos modos de entrada
+e comportamento do cursor, veja `docs/pt_BR/systems/input.md`.
 
-Para a cena do herói já montada e os arquivos a copiar, consulte `docs/pt_BR/integration.md` em vez de construir
-o corpo manualmente. Os dois modos de entrada e ajustes do herói estão em `docs/pt_BR/systems/input.md`.
+## Verificações e escopo
+
+No repositório da demo, execute `tests/run_checks.gd -- movement input patrol drive` (comando em
+`docs/pt_BR/testing.md`). Essas suítes verificam chegada ao destino, `get_distance_left()`, aceleração, ordem de
+pressionamento de BEM/BDM, `hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` para cada tipo de
+segurar, `ClickMarker` alinhado à inclinação, condução relativa à câmera, estados e bloqueadores de patrulha, início
+adiado de patrulha, reconstruções após desconexão do controlador de deslocamento e `NavigationMoverDrive`.
+
+`NavigationMover` calcula apenas a velocidade horizontal — colisão e gravidade pertencem ao corpo. Ele obtém seu mapa
+de navegação do mundo do corpo pai. `ground_mask` (camadas de raycast físico) e `navigation_layers` (regiões
+transitáveis) são máscaras independentes. Em um caminho parcial, `arrived` significa que a parte alcançável terminou,
+não que o ponto solicitado foi alcançado.
 
 ## Documentação
 
-No repositório do template: `docs/pt_BR/integration.md`, `docs/pt_BR/systems/locomotion.md` (com as patrulhas) e
-`docs/pt_BR/systems/input.md`.
+No repositório da demo: `docs/pt_BR/integration.md`, `docs/pt_BR/systems/locomotion.md` e `docs/pt_BR/systems/input.md`.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

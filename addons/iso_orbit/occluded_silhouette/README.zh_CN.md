@@ -1,45 +1,47 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ bbedeba37f15 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
 # 遮挡剪影
 
-[← 文档目录（模板仓库）](../../../docs/zh_CN/index.md)
+[← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
 
 > 本文是[英文原文](README.md)的翻译。两者不一致时，以英文版为准。
 
-透过任何遮挡物显示角色：身体显示为一个平面形状，手中的物品以轮廓叠加在上方，整体外围有一圈描边。角色可见的地方不绘制任何东西。模型自身的材质保持不变，因此在别处使用同一模型时不会有剪影。
+当角色被几何体遮挡时，将其穿透渲染为一层平涂身体剪影，并在其上勾勒手持装备与整个人物外围的明亮描边。未被遮挡的像素保持原样，且绝不改动模型的基础材质，因此在别处复用同一模型不会出现剪影。
 
-属于 Iso & Orbit——一个适用于 Godot 4.7 的相机与角色控制器模板。采用 MIT 许可证（见 `LICENSE`）。
+属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
 
 ## 内容
 
 | 文件 | 职责 |
 |---|---|
-| `occluded_silhouette.gd` | `OccludedSilhouette`（Node）：将各通道作为 `material_overlay` 设置到模型的每个网格上，包括之后添加的网格 |
-| `silhouette_mask.gdshader`、`.tres` | 标记角色本身可见的位置 |
-| `silhouette_body.gdshader`、`.tres` | 身体的平面填充 |
-| `silhouette_gear.gdshader`、`.tres` | 手持物品的浅色填充 |
-| `silhouette_outline.gdshader`、`.tres` | 环绕整个形状的描边 |
-| `silhouette_common.gdshaderinc` | 共用代码：以米为单位的深度、模板值布局 |
+| `occluded_silhouette.gd` | `OccludedSilhouette`（`Node`）：通过 `material_overlay` 为 `target` 下的每个网格（包括后续新增网格）应用通道链 |
+| `silhouette_mask.gdshader`、`.tres` | 带深度测试的模板遮罩，标记角色可见像素 |
+| `silhouette_body.gdshader`、`.tres` | 身体平涂剪影填充 |
+| `silhouette_gear.gdshader`、`.tres` | 位于 `gear_nodes` 下的手持装备浅色填充 |
+| `silhouette_outline.gdshader`、`.tres` | 沿顶点法线外扩的外缘描边 |
+| `silhouette_common.gdshaderinc` | 共享的深度线性化与模板辅助函数 |
 
-不需要其他插件。
+## 配置步骤
 
-## 配置
+1. 将此文件夹复制到 `res://addons/iso_orbit/occluded_silhouette/`（随附材质按此路径引用着色器）。
+2. 为角色添加一个挂载 `occluded_silhouette.gd` 的 `Node`。在 **Inspector**（检查器）中，将 `target` 设为模型根节点（演示项目使用 `Character/Visual`），并将 `silhouette_mask.tres`、`silhouette_body.tres`、`silhouette_gear.tres` 和 `silhouette_outline.tres` 分别赋给 `mask`、`body_fill`、`gear_fill` 与 `outline`。
+3. 位于 `gear_nodes`（默认为 `RightHand`、`LeftHand`）下方的网格使用装备通道链，其余所有网格使用身体填充。如果骨骼手部挂点名称不同，请更新 `gear_nodes`。
 
-1. 将此文件夹复制到 `res://addons/iso_orbit/occluded_silhouette/`；材质通过该路径引用着色器。
-2. 给角色添加一个挂载 `occluded_silhouette.gd` 的 `Node`。将 `target` 设为容纳模型的节点（随附英雄使用 `Character/Visual`），并把 `silhouette_mask.tres`、`silhouette_body.tres`、`silhouette_gear.tres` 和 `silhouette_outline.tres` 分别赋给 `mask`、`body_fill`、`gear_fill` 和 `outline`。
-3. 位于 `gear_nodes` 中所列节点（`RightHand`、`LeftHand`）之下的网格被视为手持物品。没有这些节点的模型，所有网格都使用身体填充；如果装备采用其他节点结构，请更改名称。
+可通过各通道材质的 `color` 自定义颜色、通过 `silhouette_outline.tres` 的 `width` 调整描边宽度，并在运行时用 `outline_enabled` 开关外缘描边。触发遮挡要求遮挡几何体至少比片元近 30 厘米（由 `silhouette_body`、`silhouette_gear` 和 `silhouette_outline` 中的 `min_gap` 控制——由于通道链在入树时构建，修改时请在 `_ready()` 前将三者一并调整）。
 
-颜色由各材质的 `color` 参数决定，描边宽度是 `silhouette_outline.tres` 中的 `width`，`outline_enabled` 可以关闭描边。剪影要求障碍物位于角色前方至少 30 厘米处（`min_gap`，来自 `silhouette_common.gdshaderinc`，用于身体、装备和描边材质；修改时须同时更新三者）。
+`OccludedSilhouette` 接管 `target` 下所有网格（含通过 `SceneTree.node_added` 切换加入的新模型）的 `material_overlay`，会替换原有叠加材质。本插件依赖 Godot 4.5+ 的实验性模板缓冲区，已在 Forward+ 渲染器上验证。
 
-组件会设置每个网格的 `material_overlay`，包括切换外观后新增的网格。如果模型已将该属性用于其他效果，需要决定由哪个叠加效果接管。组件就绪时会把材质复制到各通道链中，因此颜色和 `min_gap` 应在场景启动前于材质中设置；`outline_enabled` 可以在运行时更改。
+## 示例与检查
 
-使用模板缓冲区，该功能在 Godot 4.5+ 中是实验性的。已在 Forward+ 渲染器上测试。
+当模型位于 `Visual` 下且武器挂在 `RightHand`/`LeftHand` 下时，设置 `target = Visual` 即可获得区分身体与装备的填充效果。运行时将 `outline_enabled = false` 可仅保留平涂填充而关闭外缘描边。
 
-## 文档
+在演示仓库中，可运行 `tests/run_checks.gd -- hero_look`（命令格式见 `docs/zh_CN/testing.md`）验证外观切换与设置联动；同时请在实时 Forward+ 窗口中目视检查剪影渲染，因为无头运行无法验证模板输出。
 
-见模板仓库中的 `docs/zh_CN/systems/characters.md`（包括替换模型）和 `docs/zh_CN/integration.md`（复制可操控英雄）。
+## 相关文档
+
+在演示仓库中：`docs/zh_CN/systems/characters.md` 与 `docs/zh_CN/integration.md`。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

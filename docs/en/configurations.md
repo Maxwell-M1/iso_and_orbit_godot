@@ -2,130 +2,129 @@
 
 [← Documentation index](index.md)
 
-Start from `gdscript/player/playable_hero.tscn` after completing the [transfer guide](integration.md). The three setups
-below retain the supplied character size, movement resource and camera collision settings. They change how you
-control and view the hero, without introducing arbitrary speed or smoothing values.
+Start from `gdscript/player/playable_hero.tscn` after completing
+[Transfer the demo's hero](integration.md#taking-the-demos-hero-into-your-project). The three presets below keep the
+supplied capsule dimensions, `LocomotionSettings` resource, and camera collision masks intact while changing how the
+player steers the hero and controls the camera.
 
-| Setup | Use it for | Main tradeoff |
+| Setup | Best for | Main tradeoff |
 |---|---|---|
-| [Default: manual orbit](#default-manual-orbit) | A stable view of an area, with both click movement and direct steering | The player chooses the camera direction |
-| [Path-guided mouse movement](#path-guided-mouse-movement) | Moving around baked obstacles while holding the mouse | Paths can switch near ramps and overlapping heights |
-| [Camera-follow exploration](#camera-follow-exploration) | Longer journeys where the camera should return behind the run | The view rotates as the route changes |
+| [Default: manual orbit](#default-manual-orbit) | Stable framing with both LMB click pathing and direct LMB hold steering | Player rotates the camera manually with RMB |
+| [Path-guided mouse movement](#path-guided-mouse-movement) | Navigating around baked obstacles while holding LMB | Paths can switch between routes near ramps and overhangs |
+| [Camera-follow exploration](#camera-follow-exploration) | Longer travel where the camera should ease behind the run | Camera rotates automatically as travel direction changes |
 
 ## Where to change a setting
 
-There are three sources of values. Check which one you are editing:
+Values come from three layers—confirm which one you are editing:
 
 | Source | When it applies | Example |
 |---|---|---|
-| Script defaults | A newly added component with no scene override | `PointClickMoveInput.keys_with_camera` starts as `SIDESTEP` |
-| Saved scene or resource | An instance of the supplied scene | `playable_hero.tscn` selects `TURN`; its camera uses a 1.1 s follow time |
-| Demo settings | `SettingsApplier` runs at startup and when a menu setting changes | `user://settings.cfg` can turn camera follow on even though the scene has it off |
+| Script defaults | A newly created node with no scene override | `PointClickMoveInput.keys_with_camera` defaults to `SIDESTEP` |
+| Saved scene or `.tres` resource | An instance of `playable_hero.tscn` / `player_locomotion.tres` | `playable_hero.tscn` sets `TURN` and `follow_time = 1.1 s` |
+| Demo settings (`SettingsApplier`) | Startup and in-game **Settings (F10)** edits in the demo | `user://settings.cfg` can enable camera follow even when off in the scene |
 
-In the demo, start with **Settings → Reset all** before comparing configurations. Menu changes are saved; changes to
-the running scene's **Remote** inspector are temporary. For a standalone hero, edit the copied scenes or create an
-inherited scene from `playable_hero.tscn` and save each variant separately. Enable **Editable Children** on scene
-instances when you need to reach nested nodes. Do not copy `SettingsApplier` unless you want it to own these values.
+In the demo, click **Settings (F10) → Reset all** before comparing presets. Menu changes persist to
+`user://settings.cfg`; live edits made under **Scene → Remote** are temporary. For a standalone hero, edit your copied
+scene or create an inherited scene per variant (right-click an instance in the **Scene** dock and enable **Editable
+Children** when editing nested nodes). Omit `SettingsApplier` unless you want saved demo settings to override scene
+properties.
 
-Paths below are relative to the hero instance:
+Node paths below are relative to the `PlayableHero` root:
 
 | What to tune | Node or resource |
 |---|---|
-| Click, hold, keys and cursor | `PlayerInput` (`PointClickMoveInput`) |
+| LMB click/hold, RMB + WASD, cursor | `PlayerInput` (`PointClickMoveInput`) |
 | Sprint key mode and jump input | `PlayerActionInput` (`CharacterActionInput`) |
-| Speed, acceleration, braking, turn rate | `Character/NavigationMover` → `settings`, normally `player_locomotion.tres` |
-| Jump, gravity, stairs and stamina use | `Character` (`GroundCharacter`) |
-| Ledge protection / stamina recovery | `Character/LedgeGuard` / `Character/Stamina` |
-| Orbit, follow, pitch and zoom | `CameraRig` (`OrbitCameraRig`) |
-| Camera obstacles and fading | `CameraRig/CameraArm` (`CameraArm`) |
-| Floating model | `Character/Visual/Hover` (`CharacterHover`) |
+| Speed, acceleration, braking, turn rate | `Character/NavigationMover` → `settings` (`player_locomotion.tres`) |
+| Bridge from mover to character | `Character/Drive` (`NavigationMoverDrive`, `mover = Character/NavigationMover`) |
+| Jump, gravity, stairs, stamina usage | `Character` (`GroundCharacter`) |
+| Ledge guard / stamina recovery | `Character/LedgeGuard` / `Character/Stamina` |
+| RMB orbit, follow, pitch, and zoom | `CameraRig` (`OrbitCameraRig`) |
+| Camera collision, pull-in, and fade | `CameraRig/CameraArm` (`CameraArm`) |
+| Visual hover mode | `Character/Visual/Hover` (`CharacterHover`) |
 
-The rig's angle fields and the movement resource's turn rate are shown in **degrees in the Inspector**, but
-GDScript assignments use **radians** (`deg_to_rad(30.0)`). `Camera3D.fov` is different: it uses degrees in code too.
-Downward camera pitch is negative. The demo's **Tilt down** slider uses positive degrees, and
-**Height** uses percent: 55% in the menu is `follow_zoom_level = 0.55`, not a height in meters.
+`OrbitCameraRig` angle properties and `LocomotionSettings.turn_speed` display as **degrees in the Inspector**, while
+GDScript assigns **radians** (`deg_to_rad(30.0)`). `Camera3D.fov` uses degrees in both the Inspector and code.
+Downward camera pitch is negative in code, whereas **Settings (F10) → Camera → Tilt down** displays positive degrees,
+and **Height** displays 0–100% (`55%` maps to `follow_zoom_level = 0.55`, not meters).
 
 ## Default: manual orbit
 
-This is the supplied hero scene, and the demo after Reset all. You can click to route around obstacles, hold LMB to
-steer directly, or hold RMB with WASD to move relative to the camera. The camera follows the body's position but
-does not rotate behind the run automatically.
+Matches the unmodified `playable_hero.tscn` and the demo after **Reset all**. LMB click paths around obstacles, holding
+LMB steers directly, and RMB + WASD moves relative to the camera. The camera tracks the body's position without
+rotating automatically.
 
-| Part | Values to retain |
+| Part | Key values |
 |---|---|
-| Movement resource | `max_speed = 5.5`, `sprint_speed_multiplier = 1.5`, `acceleration_time = 0.18`, `stop_time = 0.22`, `turn_speed = 720°/s` |
-| Character | `jump_height = 1.0`, `gravity_scale = 3.0`, `max_step_height = 0.3`, `sprint_tires = true`, `sprint_duration = 5.0` |
-| Input | `hold_mode = STEER`, `hold_delay = 0.2`, both key modes `TURN`, `look_around_while_held = true`, `keep_aim_on_camera_turn = true` |
-| Camera | `follow_movement = false`, `follow_pitch = false`, `follow_zoom = false`, `mouse_pitch = false`; target-height smoothing remains active at `height_follow_time = 0.15 s` |
-| Initial view | `start_yaw = 45°`, `start_zoom = 0.55`, camera FOV 45° |
-| Camera arm | `keep_out_of_geometry = true`, `pull_in_on_occlusion = false`, collision layers 1 and 3 |
+| `LocomotionSettings` | `max_speed = 5.5`, `sprint_speed_multiplier = 1.5`, `acceleration_time = 0.18`, `stop_time = 0.22`, `turn_speed = 720°/s` |
+| `GroundCharacter` | `jump_height = 1.0`, `gravity_scale = 3.0`, `max_step_height = 0.3`, `sprint_tires = true`, `sprint_duration = 5.0` |
+| `PointClickMoveInput` | `hold_mode = STEER`, `hold_delay = 0.2`, both key modes `TURN`, `look_around_while_held = true`, `keep_aim_on_camera_turn = true` |
+| `OrbitCameraRig` | `follow_movement = false`, `follow_pitch = false`, `follow_zoom = false`, `mouse_pitch = false`, `height_follow_time = 0.15 s` |
+| Initial framing | `start_yaw = 45°`, `start_zoom = 0.55`, `Camera3D.fov = 45°` |
+| `CameraArm` | `keep_out_of_geometry = true`, `pull_in_on_occlusion = false`, `collision_mask` = layers 1 and 3 |
 
-Keep the ledge guard enabled and the supplied `Visual` as the camera arm's fade target. Behind a wall the silhouette
-keeps the hero visible; the arm prevents the camera from entering geometry. These are different functions.
+Keep `LedgeGuard.enabled = true` and `CameraArm.fade_target = Character/Visual`. `OccludedSilhouette` renders the hero
+through walls, while `CameraArm` keeps the camera outside geometry—they serve separate roles.
 
-**Check it:** click beyond a wall with a route around it, hold the mouse into the wall, then orbit while moving.
-A click should follow a route; a hold should slide or stop against collision. Looking around should preserve the
-run's course. Test a 0.2 m stair and a jump separately before changing the movement values.
+**Verification:** LMB click beyond a wall with a route around it, hold LMB into the wall, then hold RMB during an LMB
+hold to look around. Clicking should path around the wall, holding LMB should slide or stop against collision, and
+looking around should hold course. Test a 0.2 m stair and a Space jump before changing locomotion values.
 
 ## Path-guided mouse movement
 
-Start from the default. Change these properties on `PlayerInput`:
+Start from the default preset and update these properties on `PlayerInput`:
 
 | Property | Value | Effect |
 |---|---|---|
-| `hold_mode` | `FOLLOW_POINT` | A held mouse button updates a navigation destination instead of steering straight |
-| `stop_on_release` | `true` | Releasing a held run brakes at the current position |
+| `hold_mode` | `FOLLOW_POINT` | Holding LMB updates a navigation destination instead of steering directly |
+| `stop_on_release` | `true` | Releasing LMB brakes in place instead of finishing the path |
 | `keys_with_camera` | `OFF` | Disables RMB + WASD |
-| `keys_with_camera_steer` | `OFF` | Disables A/D steering while both mouse buttons are held |
+| `keys_with_camera_steer` | `OFF` | Disables A / D diagonal steering during LMB + RMB |
 
-Keep all three camera-follow switches off, so the camera direction stays under manual control. The default movement
-resource already accelerates and stops quickly; there is no need to alter its speed for this input style.
+Leave all three camera-follow switches off so camera angle remains manual. No `LocomotionSettings` changes are needed.
 
-Short clicks still run to completion. `stop_on_release` affects **holds only** and is not exposed in the demo menu;
-set it in the scene or code. Setting both key modes to Off does **not** disable both-button movement: RMB followed
-by LMB still runs straight in the camera's direction, without a navigation path.
+Short LMB clicks still finish running to their clicked point. `stop_on_release` applies to **holds only** and is set in
+the **Inspector** or code (it is not exposed in the demo settings menu). Setting both key modes to `OFF` does **not**
+disable LMB + RMB camera-steered running (which still moves straight without pathfinding).
 
-Use this setup for levels with a reliable baked mesh and mostly unambiguous ground under the cursor. Near a ramp or
-platform, the ray can select a different height and rebuild the route. For precise direct control over such terrain,
-use the default `STEER` mode instead. An empty path is not a safe "do not move" result in this controller; inspect
-the navigation mesh when the hero heads directly into an obstacle.
+Choose this preset when your levels have baked meshes without gaps and unambiguous floor raycasts. Near ramps or
+overlapping platforms, raycasts can switch elevation and rebuild routes—prefer `STEER` if you want direct manual control
+there.
+Remember that an empty path falls back to straight movement; inspect the baked mesh if the hero walks into a wall.
 
-**Check it:** hold on the far side of a wall, move the cursor to another reachable point, and release midway.
-The hero should route around the wall, retarget and brake on release. Then make a short click and verify that it
-continues to the destination.
+**Verification:** Hold LMB on the far side of a wall, sweep the cursor to another reachable spot, and release midway:
+the hero should route around the wall, retarget, and brake on release. Then make a short LMB click and verify it runs
+all the way to the marker.
 
 ## Camera-follow exploration
 
-Start from the default `STEER` and `TURN` input modes. Enable these properties on `CameraRig`:
+Start from the default `STEER` and `TURN` input settings and enable these properties on `CameraRig`:
 
 | Property | Value | Reason |
 |---|---|---|
-| `follow_movement` | `true` | Turns behind a click or cursor-driven run |
-| `follow_time` | 1.1 s | The supplied scene's tuned turn time; approaches the new direction smoothly |
-| `follow_toward_camera_angle` | 30° | A run almost directly toward the camera does not swing the view around |
-| `sharp_turn_speed` | 360°/s | Half the supplied character's 720°/s turn rate; avoids following the intermediate directions of a turnaround |
-| `follow_wait_after_rotate` | `true` | Keeps a manually chosen view until a stop or a new run |
-| `follow_pitch` / `follow_pitch_angle` / `follow_pitch_time` | `true` / −22° / 1.1 s | Returns to a shallow view of the route ahead |
-| `follow_zoom` / `follow_zoom_level` / `follow_zoom_time` | `true` / 0.55 / 1.5 s | Returns to the supplied starting zoom while moving |
+| `follow_movement` | `true` | Eases camera yaw behind LMB click and cursor-steered runs |
+| `follow_time` | `1.1 s` | Tuned hero scene settling time |
+| `follow_toward_camera_angle` | `30°` | Ignores runs almost straight toward the camera |
+| `sharp_turn_speed` | `360°/s` | Half of `LocomotionSettings.turn_speed` (720°/s), filtering sudden reversals |
+| `follow_wait_after_rotate` | `true` | Holds a manually orbited view until the hero stops or receives a new movement command |
+| `follow_pitch` / `follow_pitch_angle` / `follow_pitch_time` | `true` / `−22°` / `1.1 s` | Levels pitch down to a forward-looking angle while running |
+| `follow_zoom` / `follow_zoom_level` / `follow_zoom_time` | `true` / `0.55` / `1.5 s` | Returns smoothly to default zoom while running |
 
-The angles, zoom and timings come from the shipped scene and demo settings. Turning, pitch alignment and zoom
-alignment are independent. If the player should keep the zoom they chose with the wheel, leave `follow_zoom` off;
-leave `follow_pitch` off too if the wheel should keep controlling pitch in the usual way.
+Yaw, pitch, and zoom follow are independent: leave `follow_zoom` off if mouse wheel zoom should stick, and leave
+`follow_pitch` off if the mouse wheel should keep controlling pitch alone.
 
-In the demo these are the Camera tab's **Turn the camera to follow the run**, **Align the camera tilt on the run**
-and **Align the camera height on the run** switches. Their default target values already match the table.
+In the demo, enable **Turn the camera to follow the run**, **Align the camera tilt on the run**, and **Align the camera
+height on the run** under **Settings (F10) → Camera** (their default targets match the table).
 
-RMB orbit takes priority over automatic follow. Because WASD requires RMB, the camera does not automatically turn
-behind RMB + WASD movement. After an orbit, releasing RMB alone does not end the wait: stop, click a new
-destination or start a new hold. Keep the scene's `run_requested → end_follow_wait` connection and
-`keep_aim_on_camera_turn = true`; otherwise the follow can keep waiting or camera motion can steer the held cursor.
+Manual RMB orbit always overrides follow, and RMB + WASD runs are never followed because RMB is held. Keep
+`PlayerInput.run_requested` connected to `CameraRig.end_follow_wait` and `PlayerInput.keep_aim_on_camera_turn = true`
+so post-orbit wait ends on new LMB commands and camera rotation never curves cursor steering.
 
-**Check it:** run across the view, turn 90°, then reverse toward the camera. The first turn should bring the camera
-behind the route; the reversal should not spin it around. Orbit manually during a run and release RMB: the chosen
-view should stay until a stop or new run. Test the same sequence near a wall to check the camera arm.
+**Verification:** Run across the screen, turn 90°, then reverse straight toward the camera: the 90° turn should ease
+the camera behind you while the reversal should not whip it around. Orbit manually with RMB mid-run and release: your
+chosen view should stay until stopping or issuing a new LMB command. Repeat beside a wall to verify `CameraArm`.
 
-For a standalone hero, this is the code equivalent of enabling the profile. Run it from your game scene's `_ready()`
-after the hero's children are ready:
+Code equivalent for a standalone hero (run in your game scene's `_ready()`):
 
 ```gdscript
 extends Node3D
@@ -149,42 +148,37 @@ func _ready() -> void:
     rig.follow_zoom_time = 1.5
 ```
 
-This example assumes the unmodified hero's movement and input settings. In the full demo, use the settings menu or
-`Settings.set_value()` instead, so the saved settings and the controls remain consistent.
+In the full demo, change preferences via **Settings (F10)** or `Settings.set_value()` instead so saved settings stay in
+sync.
 
 ## Optional: a floating hero
 
-Any of these configurations can use the existing floating setup: set `Character/Visual/Hover.enabled = true`, or enable
-**Character → Float above the ground** in the demo. Retain `height = 0.35 m`, `glide_time = 0.3 s` and the assigned
-`player_floating_fall.tres` (fall gravity scale 0.5, maximum fall speed 2 m/s).
+Any preset above combines with floating: enable `Character/Visual/Hover.enabled = true` in the **Inspector**, or toggle
+**Settings (F10) → Character → Float above the ground** in the demo. Keep `height = 0.35 m`, `glide_time = 0.3 s`, and
+`player_floating_fall.tres` (`gravity_scale = 0.5`, `max_speed = 2 m/s`).
 
-The model floats; the collision body still traverses stairs and falls. This does not cross gaps or provide flight.
-The jump rises to the same height, then descends more slowly. Footstep events stop while floating, and a gentle
-2 m/s touchdown is below the default 2.5 m/s landing-event threshold. The body's collider does not grow with the
-raised model: test low ceilings. Model and fall details: [Characters](systems/characters.md) and
-[Locomotion](systems/locomotion.md).
+Floating moves the visual model only—the collision body still climbs stairs, falls off drops, and respects
+`LedgeGuard`. Jumps reach the same apex and descend gently at 2 m/s (below `landing_min_speed = 2.5 m/s`), suppressing
+footsteps and landing audio. Check ceiling clearance because the raised model rises above the capsule. Details:
+[Characters](systems/characters.md) and [Locomotion](systems/locomotion.md).
 
 ## Tuning without breaking the setup
 
-- **Keep resources private when values should differ.** In the Inspector, make the mover's settings resource
-  unique and save it under a new name before editing one character. Assign another resource before the mover
-  enters the scene tree. At runtime, edit fields of the existing resource: replacing `mover.settings` after
-  `_ready()` does not replace the resource already held by `GroundMotion`.
-- **Change speed and braking together.** `acceleration_time` and `stop_time` are times at base speed. Sprint uses the
-  same acceleration and braking, so the 1.5× sprint takes 1.5× as long to stop: about 0.33 s rather than 0.22 s.
-  The ideal straight-line stopping distance is about 0.61 m at 5.5 m/s and 1.36 m at 8.25 m/s. Leave room at edges.
-- **Match camera turn detection to movement.** Keep `sharp_turn_speed` at half of `LocomotionSettings.turn_speed`
-  or lower. Do not lower the character's turn speed without reviewing this camera threshold.
-- **Match the body, guard and navigation.** Changing capsule size, maximum step height or slope limit requires
-  reviewing navigation radius/height/climb/slope and rebaking. The guard's drop limit must still allow intended
-  stairs. Physics layers and navigation layers are separate settings.
-- **Change one behavior, then repeat its check.** Use the demo's **Character path line** and **Character state and
-  events** panels to see whether a problem is routing, collision, input or camera behavior. Keep a saved baseline
-  scene instead of trying to reconstruct it from memory.
+- **Make shared resources unique before per-character edits:** In the **Inspector**, click **Make Unique** on
+  `NavigationMover.settings` and save it under a new `.tres` path before editing one character; editing a shared
+  resource affects every mover using it, whereas replacing `mover.settings` affects only that mover immediately.
+- **Account for sprint stopping distance:** `acceleration_time` and `stop_time` apply at base speed. Because sprinting
+  keeps the same braking rate, a 1.5× sprint takes 1.5× longer to stop (~0.33 s and ~1.36 m at 8.25 m/s vs. ~0.22 s and
+  ~0.61 m at 5.5 m/s).
+- **Keep `sharp_turn_speed` coupled to `turn_speed`:** Keep `OrbitCameraRig.sharp_turn_speed` at half of
+  `LocomotionSettings.turn_speed` or lower whenever adjusting turn speed.
+- **Keep body, guard, and navigation aligned:** Resizing the capsule or changing `max_step_height` / `floor_max_angle`
+  requires reviewing `LedgeGuard.max_drop` and `NavigationMesh` **Agents** properties, then rebaking.
+- **Change one variable at a time:** Use **Settings (F10) → Interface → Character path line** and **Character state and
+  events** (plus **Debug → Visible Navigation** in the editor) to isolate routing, collision, input, and camera issues.
 
-Full property references: [Input](systems/input.md), [Locomotion](systems/locomotion.md) and
-[Camera](systems/camera.md).
+Full references: [Input](systems/input.md), [Locomotion](systems/locomotion.md), and [Camera](systems/camera.md).
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

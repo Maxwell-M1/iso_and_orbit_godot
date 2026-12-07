@@ -1,91 +1,152 @@
-<!-- translation of docs/en/testing.md @ cce377f8600d -->
+<!-- translation of docs/en/testing.md @ 92ac327b25a7 -->
 # 测试
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/testing.md)的翻译。两者不一致时，以英文版为准。
 
-测试以无头模式运行主场景，使用真实的输入事件和真实的物理，并将测量结果与预期进行比较。
+测试套件在无头模式下以真实输入事件和真实物理运行演示项目，将实测结果与预期容差进行比对。
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-这里的 `godot` 指你的 Godot 4.7.2 可执行文件。在 Windows 上请使用 `_console.exe` 版本：普通版本会与终端分离，因此你既看不到输出，也得不到退出码。刚克隆的仓库需要先导入一次项目，可以在编辑器中导入，也可以运行 `godot --headless --path . --import`。
+将 `godot` 替换为你的 Godot 4.7.2 可执行文件。在 Windows 上，请使用 `_console.exe` 版本：普通版本会与终端分离，你既看不到输出，也拿不到退出码。在新克隆的仓库上，请先完成一次导入——在编辑器中打开或运行 `godot --headless --path . --import`。
 
-可以直接使用可执行文件的完整路径，无须将其加入 PATH。在 PowerShell 中，带引号的路径前要加 `&`：
+你也可以直接使用可执行文件的完整路径，无需将其加入 `PATH`（在 PowerShell 中，给带引号的路径加上 `&` 前缀）：
 
 ```powershell
 & 'C:\path\to\Godot_console.exe' --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-将示例路径替换为你安装的 Godot 4.7.2 控制台版可执行文件，并在本项目根目录运行。
-
-只运行部分测试套件（例如在调整相机时）：在 `--` 之后加上其名称的一部分。
+如果只想运行特定套件（例如在修改相机或输入代码期间），可在 `--` 后传入名称子串：
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- camera input
 ```
 
-只要有一项检查失败，退出码就是 1。最后，运行器会打印每个测试套件中通过和失败的检查数量。
+只要任意检查失败或出现预期之外的引擎／脚本错误或警告，运行器便以退出码 `1` 退出，并在末尾打印各套件的通过／失败计数。
+
+## 插件包
+
+完整运行会先执行包检查；只运行包检查可使用 `godot --headless --path . --script res://tests/run_checks.gd -- package`。依赖图检查会把每个 `module.json`（ID、类别、版本、依赖：无循环、无未使用的条目、适配器恰好依赖其名称中的两个独立插件）与插件文件中的类型引用以及字面 `res://` 和 `uid://` 路径进行比对。随后，每个插件会连同它声明的依赖一起被复制到一个全新项目中并导入，其中每个 `.gd`、`.tscn` 和 `.tres` 文件都必须能加载（非抽象脚本和场景必须能实例化）；每个适配器所连接的两个插件还会在不含该适配器的情况下一起加载。反向对照检查确认这些检查能发现未声明的引用和缺失的资源。隔离项目及其日志写入 `.godot/package-checks/` 下。
+
+包检查和关卡加载检查会用运行检查的那个可执行文件启动 Godot 子进程。若要通过其他启动器运行它们，请为测试进程设置 `ISO_ORBIT_TEST_GODOT_COMMAND`，其值为一个 JSON 数组：可执行文件后跟它的前缀参数；运行器会在后面追加 Godot 参数。该启动器必须原样传回 Godot 的退出码，并保留其输出和日志文件。
+
+生成的场景和配置夹具会写入 `.godot/check-fixtures/` 下每个测试进程各自的目录中。
 
 ## 测试套件
 
-测试套件按 `tests/run_checks.gd` 所列顺序运行，共用一个主场景。修改时可先运行相关套件；跨系统集成前应运行全部套件。
+各套件按 `tests/run_checks.gd` 中声明的顺序运行，共享同一个主场景。日常迭代时可使用定向过滤词，合入跨系统修改前请运行完整测试套件。
 
-| 测试套件 | 主要检查 |
+| 套件 | 主要覆盖范围 |
 |---|---|
-| `movement_checks.gd` | 加速、制动、重新指定目标、转向、可达和不可达目标、绕障碍物的路线、坡道及边缘 |
-| `world_checks.gd` | 演示地形上的导航、地点发现区域、与各地点角色的碰撞及英雄展示模型 |
-| `hero_look_checks.gd` | 切换全部十种英雄模型、装备位置、剪影和手部运动 |
-| `character_actions_checks.gd` | 冲刺与疲劳、按住／切换输入、重新绑定及修饰键释放、跳跃缓冲／土狼时间、下落覆盖、角色信号和声音 |
-| `character_state_checks.gd` | 配置警告、状态和动画数据、台阶／斜坡、传送、悬浮、插值、停止游戏时间和监视面板 |
-| `input_checks.gd` | 点击与按住、双鼠标键的顺序、两种按住模式、按键模式、光标捕获、取消操作及缺失的输入动作 |
-| `camera_checks.gd` | 不同渲染／物理帧率下的环绕、缩放和跟随，急转、朝相机奔跑、手动环绕后的等待、不会中断跟随的点击、倾角／缩放／高度对齐和传送 |
-| `camera_arm_checks.gd` | 避开障碍物、碰撞层、忽略分组、可选的遮挡拉近和近距离淡化 |
-| `settings_window_checks.gd` | 暂停与焦点、各设置选项卡、属性映射、依赖控件、界面缩放、重置和关闭 |
-| `localization_checks.gd` | 翻译覆盖、保留动作标记、语言切换、12 个重新绑定动作的名称、已打开的提示／窗口／加载提示及翻译继承 |
-| `level_checks.gd` | 出生点、旅行提示、加载进度和暂停、场景替换、保留英雄状态及失败恢复 |
-| `patrol_checks.gd` | 骑士沿为其路线绘制的线、经过路线每个点并平滑转向的一轮巡逻、在出发点的等待和下一轮；为英雄停下以及 2.5 秒后的台词；只有前方一米以内、稍偏两侧的角色才会让巡逻停下；孤岛上的游侠及其停留；由旋转过的曲线、闭合曲线和脚本得到的路线；Bake Interval 较长和较短时路线的点都位于所绘制的线上，以及在控制点的停留；缺失的引用 |
-| `editor_authoring_checks.gd` | 由多个移动器共享并在运行中被替换的移动设置资源；设置文件的路径、已保存设置覆盖场景中的值，以及关闭 `use_saved_settings` 时保留场景中的值；初始关卡；配置警告；整体道具（移动、`dimensions` 及其 0 值、缩放过的根节点、Surface Material、新增部件、模型、带动画的部件）；相机例外（朝相机奔跑时除外）的开关及其角度 |
+| `movement_checks.gd` | 加速度、制动减速、重设目标、转向、可达／不可达目的地、绕障路线、坡道、边缘，以及 `NavigationMover.get_distance_left()`（刚调用 `move_to()` 之后返回到新目的地的直线距离，绝不是旧路径的剩余长度） |
+| `world_checks.gd` | 演示地形导航、`PointOfInterest` 区域（含通过 `own_world_only` 实现的多世界隔离）、地标 NPC 碰撞以及英雄外观队列 |
+| `hero_look_checks.gd` | 切换全部 10 种英雄外观、装备挂点、`OccludedSilhouette` 以及 `HandSway` |
+| `character_actions_checks.gd` | 冲刺与疲劳、`HOLD`/`TOGGLE` 输入、改键与修饰键释放、跳跃输入缓冲、离地宽限时间（coyote time，土狼时间）、下落设置覆盖、角色信号以及 `CharacterSounds` |
+| `character_state_checks.gd` | 配置警告、状态／动画查询、`GroundSurface` 与 `get_ground_normal()`/`get_ground_angle()`、`LedgeGuard.constraining_changed`/`is_constraining()`、台阶／斜坡、传送、`CharacterHover`、插值、`Engine.time_scale = 0` 以及 `CharacterMonitor`（含运行时切换 `character`） |
+| `replay_checks.gd` | 确定性外部 `MANUAL` 模拟、命令记录／重放、0.1 毫米精度内的快照捕获／恢复、成对触地对账、恢复状态和重放物理刻之后的 `LedgeGuard`（恢复时不发信号，之后只报告相对于上次报告结果的变化）、`CharacterHover` 物理刻组件、二进制序列化（`FULL`/`OWNER`/`VISIBLE` 与损坏缓冲区拒绝）、`REPLICA` 快照播放（含地面坡度查询），以及位于其角色之下、只连接一次的 `CharacterMonitor` |
+| `drive_checks.gd` | 自定义 `CharacterDrive` 实现、冲刺／混合值缩放、传送重置、无泄漏移动驱动源（drive）状态清理、`NavigationMoverDrive` 警告，以及旧版 `GroundCharacter.mover` 迁移诊断 |
+| `input_checks.gd` | 左键点击与按住区分、左键／右键按下顺序、`STEER` 与 `FOLLOW_POINT` 模式、`hold_ended`/`is_holding()`（包括松开与新的按下发生在两个物理刻之间的情况）、每种按住方式的 `get_hold_steer()`/`hold_steer_changed`、右键 + WASD 按键模式、光标捕获／隐藏、`cancel()`、贴合坡度的 `ClickMarker`，以及缺失的 **Input Map**（输入映射）动作 |
+| `camera_checks.gd` | 右键环绕（`rotating_changed`）、鼠标滚轮缩放、跨帧率／物理刻率的自动跟随、急转弯与朝相机奔跑防护、环绕后等待、不打断跟随的左键点击、俯仰角／缩放／高度对齐，以及 `snap()` |
+| `camera_arm_checks.gd` | 墙体／障碍物避让、碰撞遮罩、`ignored_groups`、可选遮挡拉近、`get_fade()` 以及运行时更换 `fade_target` 的透明度清理（淡化期间切换 `fade_target` 会让新目标立即变得透明、旧目标恢复不透明） |
+| `settings_window_checks.gd` | 暂停／焦点生命周期、所有设置选项卡、`SettingsApplier` 属性映射、依赖控件锁定、界面缩放、**全部重置**以及关闭／保存 |
+| `image_settings_checks.gd` | 经典（1.3.0）与当前预设、私有环境克隆、暂停期间手动微调、锁定控件、选项卡／滚动位置记忆、重置、持久化、异常值处理以及跨关卡切换 |
+| `graphics_settings_checks.gd` | 项目／视口基准默认值、全部视口／RenderingServer／太阳光控件、FSR／TAA／超采样互锁、阴影级联混合与淡出起点、重置以及跨关卡切换 |
+| `localization_checks.gd` | 所有 `.po` 文件的翻译覆盖率、`{action}` 占位符保留、实时切换语言、全部 12 个动作改键后的格式化、已打开的工具提示／窗口／加载提示，以及网络 UI 翻译目录 |
+| `updates_checks.gd` | 针对 GitHub 与 Godot Asset Store 模拟数据的语义化版本比较、错误处理、**更新**选项卡角标，以及可选开启的启动检查（完全离线，无真实网络调用） |
+| `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
+| `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |
+| `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船 |
+| `patrol_checks.gd` | 骑士与游侠巡逻、曲线 **Bake Interval** 采样、路点／循环等待、前方阻挡检测（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor` 转向注视阻挡者、脚本提供的路线，以及缺失引用警告 |
+| `editor_authoring_checks.gd` | 共享／替换 `LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、配置警告、`StaticProp` 整道具缩放／材质／动画锚点，以及相机跟随角度开关 |
+| `resource_checks.gd` | `shared/` 与 [shared/README.zh_CN.md](../../shared/README.zh_CN.md) 的一致性：没有除测试外无人使用的资源，没有被覆盖遮蔽的网格材质，`.glb` 模型中没有嵌入图像，引用只沿 `levels/` → `props/` → `materials/` → `textures/` 和 `shaders/` 方向，`shared/` 中除[已知问题](known-issues.md#项目文件)列出的之外没有对 `gdscript/` 的引用，`.webp` 纹理边长为 2 的幂且在尺寸上限内、启用 VRAM 压缩和 Mipmap 并正确导入法线贴图，以及 `shared/world/materials/` 中最多 30 个 `.tres` 文件；在整个项目中，场景和资源只含已知的元数据键 |
 
-对文档所述输入／相机配置，可先运行 `movement`、`character_actions`、`input`、`camera` 和 `settings_window`。过滤器 `camera` 会选择两个相机套件。把英雄复制到别的项目时，还应按[迁移检查清单](integration.md#将演示中的英雄迁移到你的项目)验证：本仓库测试通过并不能证明必需文件和项目设置都已复制。
+这些套件中的回归测试还覆盖了独立于 `StaticProp` `dimensions` 的预制体交互区域、宿主退出时立即断开的导航回调、切换中途取消与保留宿主复用、在加载中途被释放的关卡宿主或关卡集从加载器收回该加载、传送门宿主转移、地图变更后分离状态 `NavigationMover` 的重建、旋转／偏移出生点占位（也包括显式给出的未来基矩阵）、跨重放与序列化的同优先级下落覆盖排序、在添加的同一帧内被移除的使用区域，以及离树 `UiRoot` 的暂停／焦点清理。
 
-## 测试的行为
+测试输入／相机配置时，建议先运行 `-- movement character_actions input camera settings_window`（`camera` 会同时匹配 `camera_checks` 和 `camera_arm_checks`）。本仓库测试通过并不代表你目标项目中的迁移无误——请务必也在目标项目中执行[迁移验证步骤](integration.md#将演示中的英雄迁移到你的项目)。
 
-- 测试使用默认设置运行，从不触碰玩家的设置：运行期间设置被重置为默认值且从不保存；唯一读取设置文件的那项检查会把自己的文件写入 `.godot/`，用完即删除。
-- 除 `patrol_checks.gd` 外，巡逻角色在所有测试套件中都站着不动，该套件会自行让它们开始巡逻：走动的骑士会妨碍其他检查。
-- 每项检查都会恢复它所更改的内容。测试套件在同一个主场景上依次运行，而单独运行的套件会得到一个全新的主场景，检查在两种情况下都必须通过。每项检查后 `Engine.time_scale` 都会恢复为 1，因此即使某项检查在慢动作或时间停止时崩溃，也不会影响后续检查。
-- 任何引擎或脚本错误或警告也会导致运行失败：通过 `OS.add_logger()` 添加的 `Logger` 会统计这些问题，运行器将其数量打印为“engine and script errors”，并计入失败数。崩溃的检查会中断，但其他检查继续，否则崩溃可能悄悄漏过。只有检查有意触发并事先声明的错误（运行器的 `expect_error()`，随后由 `take_expected_errors()` 确认它出现）不会计入失败；不能作为关卡的场景检查就是一例。CPU 负载很高时，Jolt 可能额外产生一条警告，见[已知问题](known-issues.md#测试)。
-- 卡住的运行在游戏时间 1200 秒后判定为失败。关卡在后台加载时，无窗口绘制的帧运行得比屏幕上快得多，游戏时间也随之加速；因此关卡检查按真实时间等待切换。
-- 退出前，运行器会移除主场景并等待 0.1 秒。使用 `--fixed-fps` 时，游戏时间比现实时间走得快，而音频按现实时间播放，因此结束前刚播放的脚步声仍在发声。立即退出有时会使引擎报告泄漏的 `AudioStreamPlayback` 对象和脚步声资源。
-- 无头窗口无法移动系统光标，因此测试只能看到奔跑方向；光标本身需在游戏中检查。无头窗口也从不改变鼠标模式（`Input.mouse_mode` 始终为 `VISIBLE`），因此对于隐藏光标，测试读取的是 `PointClickMoveInput.is_cursor_hidden()`。
-- 限值尽可能根据组件的设置计算，因此调整 `LocomotionSettings` 本身不会使测试失败。
+## 物理刻率与可选测试套件
 
-## 编辑器中的检查
+`movement`、`character_actions`、`character_state`、`replay` 和 `drive` 套件同样在 Jolt Physics 的每秒 25 物理刻（physics tick）／60 帧和 60／240 组合下通过，也在 `GodotPhysics3D` 的 60／60 组合下通过。所有检查都会从 `Engine.physics_ticks_per_second` 推导物理刻时长，并按游戏时间等待淡出完成。
 
-`tests/run_checks.gd` 运行的是游戏；组件的编辑器端部分只在编辑器中运行，它有自己的检查：在编辑器中打开 `tests/editor_tool_checks.tscn`，然后在检查器中点击 **Run Checks**。这些检查涵盖游戏无法展示的内容：编辑场景时警告会随之更新（依赖的节点、资源、加入巡逻角色身体或从中移除的移动器）；相机、道具、巡逻角色和传送门标牌在编辑器中显示预览，而保存的场景保留原先设置的内容；继承的道具会继续跟随其基础场景；编辑器中的输入映射只含编辑器自己的动作，而项目的输入动作在编辑器中照样被认可；游戏的开关（悬浮、巡逻）在编辑器中不改变任何东西；复制的巡逻角色只显示一个模型；脚本继承 `CameraArm` 却没有 `@tool` 的相机臂仍会显示初始视角。检查器中的 **Status** 和 **Results** 显示结果，不随场景保存；`.godot/editor_tool_checks/results.json` 中也有结果，输出中则会打印状态行。这些检查只把场景写入 `.godot/editor_tool_checks/`，每次运行都会清空该文件夹。
+如需测试其他物理配置，请先关闭 Godot 编辑器，并在项目根目录创建临时的 `override.cfg`：
 
-## 编写检查
+```ini
+[physics]
+common/physics_ticks_per_second=25
+```
 
-新的检查就是在合适的测试套件中添加一个 `_check_…` 函数，并在该套件的 `_checks()` 中加一行。新的测试套件就是一个继承 `check_suite.gd` 的 `tests/<topic>_checks.gd` 文件，并在 `SUITES` 中加一行。`check_suite.gd` 提供共用的辅助函数：
+使用 `--fixed-fps 60 -- movement character_actions character_state replay drive` 运行（测试 60／240 时设为 `60` 并使用 `--fixed-fps 240`；测试 `GodotPhysics3D` 时在 `[physics]` 下添加 `3d/physics_engine="GodotPhysics3D"` 并使用 `--fixed-fps 60`）。重新打开编辑器前请删除 `override.cfg`，以免改变编辑器启动设置。
 
-| 辅助函数 | 作用 |
+`replay`、`net_character`、`net_prediction`、`net_choice` 和 `net_command` 在 Jolt 与 `GodotPhysics3D` 的 60／60、25／60、60／240 以及 60／20（`--fixed-fps 20`，每帧运行 3 个物理刻）下也均能通过。
+
+可选包的测试套件注册在 `tests/run_checks.gd` 的 `OPTIONAL_SUITES` 中，只要对应文件存在就会自动运行（移除可选插件时仅跳过其对应套件）：
+
+| 套件 | 主要覆盖范围 |
 |---|---|
-| `_teleport(position)` | 将玩家放到某点并使其静止，然后等待几个物理帧 |
-| `_run_until_arrived(target, max_time)` | 下达奔跑命令，并记录到达前的时间、速度、行走距离和卡住的物理帧数 |
-| `_check_route(title, from, to, max_time)` | 检查一条路线：按时到达且未卡住；对于可到达的点，精确到达该点且位于正确的楼层 |
-| `_ticks(count)`、`_frames(count)`、`_wait_until(condition, max_ticks)` | 等待 |
-| `_send_key()`、`_send_button()`、`_send_motion()` | 真实的输入事件 |
-| `_expect(condition, what)` | 统计一项通过或失败的检查并打印 |
-| `_error_count()` | 到目前为止引擎和脚本错误的数量（不含预期错误）；检查会比较操作前后的数量 |
-| `_tree.call(&"expect_error", "part of the message")`、`_tree.call(&"take_expected_errors")` | 运行器的方法，不属于 `check_suite.gd`：前者声明检查将有意触发的错误，使其不计入失败；后者返回已声明却未出现的错误，并停止等待它们 |
-| `_find_non_finite(found)` | 收集主场景中变换包含无穷大或 NaN 的 3D 节点 |
-| `_same_values(a, b)` | 判断两个数组值是否相同；与 `==` 不同，它不会把 NaN 视为等于 NaN |
-| `_median()`、`_min()`、`_max()`、`_first_time_at_most()` | 对记录值的统计 |
+| `net_transport_checks.gd` | `LoopbackNetwork` 延迟、丢包、抖动、重复、突发、断流（按种子可复现）、三次握手、半开连接清理、满员拒绝、断开原因码、静默重置及包大小上限 |
+| `net_session_checks.gd` | 数据包校验、唯一名称、加入／满员／版本不匹配／离开／停止、跨 20 个弱网种子的单向链路与重连竞态、通过 `NetReturnFile` 崩溃返回、玩家表准确性，以及主机／单人暂停协调 |
+| `net_enet_checks.gd` | 位于 `127.0.0.1` 的真实 `ENetTransport`：加入、拒绝、网络副本（network replica）、40 个移动对象、载体／乘客搭乘、拥有者与观察者差异复制、逐刻输入流、有序命令以及 DTLS 加密（校验、已验证／非安全客户端、最大 1200 字节载荷、不匹配拒绝、崩溃恢复） |
+| `net_world_checks.gd` | 服务器 `NetWorld`：目录校验与模式哈希、入树前变换／参数、批量生成、嵌套销毁、拥有者／纪元、重入通知、手动释放、空间生命周期、可见性，以及 `NetOperation` 完成／取消 |
+| `net_world_random_checks.gd` | 50 个带种子的 240 物理刻模糊场景，覆盖加入／掉线、随机变更、手动节点释放和服务器重启，校验场景树与注册表一致性及严格的生成／销毁通知顺序 |
+| `net_stream_checks.gd` | 全部属性类型、量化、角度／周期回绕、损坏数据拒绝、RTT／显示刻、可靠增量、短生命周期对象、网络副本、插值／传送瞬移对齐、场景文件增量同步、所有权交接、兴趣预算、载体、自定义编解码器与英雄接管 |
+| `net_stream_random_checks.gd` | 50 个带种子的 600 物理刻 4 客户端模糊场景，在延迟、抖动、丢包、重复、断流、客户端崩溃／重连、紧凑带宽预算和偏快客户端时钟下校验网络副本一致性、命令送达与客户端预测 |
+| `net_command_checks.gd` | 共享命令表校验、丢包链路上的有序执行、过期纪元／所有权／洪泛拒绝、网络追赶以及偏快时钟输入限流 |
+| `net_character_checks.gd` | 隔离服务器／客户端世界下的 `adapter_ground_character_to_network`：NPC 巡逻复制（脚步、跳跃、落地、状态）、玩家移动与体力复制、输入停滞／超时、畸形输入帧、突发上限，以及英雄接管／停放 |
+| `net_prediction_checks.gd` | 经由回环网络（loopback）与真实 ENet 的客户端英雄预测：抖动／丢包下的零纠偏奔跑、仅服务器障碍物的平滑视觉纠偏、纠偏途中的转向／跳跃／悬浮升起重放、移动升降台、断流、静默传送以及静止英雄交接 |
+| `net_choice_checks.gd` | 复制的玩家偏好（如 `jump_height`、外观、悬浮）：服务器校验、策略拒绝后的回滚重放、纠偏途中的开关切换、仅拥有者可见字段、接管英雄默认值，以及共享资源隔离 |
+| `net_levels_checks.gd` | `adapter_levels_to_network`：`LevelSet` 空间、共享加载、带空位查找的多人传送门传送、客户端 `LevelHost` 不暂停的保持切换、超时／不匹配断开，以及 `NetConnectionOverlay` 输入透传 |
+| `net_travel_checks.gd` | `DemoTravelPolicy` 单人与集体传送门传送、无效传送门拒绝、`uid://` 路径、空关卡清理、ENet 往返传送，以及 `DemoLostBadges` 断线标记 |
+| `net_travel_random_checks.gd` | 30 个带种子的弱网传送模糊场景，校验场景树与注册表一致性、跨传送保留仅拥有者对象，以及稳定的关卡／网络副本收敛 |
+| `net_overlay_checks.gd` | `NetConnectionOverlay` 各状态（连接中、已连接、带 RTT 余量的断线倒计时、结束原因）、暂停时点击**退出**按钮（忽略 Space（空格）／Enter），以及点击**确定**重启 |
+| `net_demo_objects_checks.gd` | `DemoNetGame` 与 `DemoUsePolicy`：版本检查、服务器校验的拉杆／火盆同步、巡逻网络副本注视阻挡者（`look_offset`）同步、循环帆船网络副本，以及英雄外观／偏好复制 |
+| `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出）、拉杆／传送门切换、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停，以及无网络时的启动回退 |
 
-不要在测试脚本中把访问 `Settings` 自动加载的类（设置窗口的控件）用作类型名。测试脚本在自动加载名称存在之前就被编译，因此这样的类会编译失败，并导致本次运行的整个游戏无法工作。请用 `_tree.root.get_node(^"Settings")` 获取设置节点，并使用鸭子类型。
+## 测试的运行机制
+
+- 测试始终以默认值运行，绝不覆盖 `user://settings.cfg`。设置测试在 `.godot/` 中写入自己的文件，生成的夹具（例如移动驱动源迁移检查的 `drive-old-hero.tscn`）则写入 `.godot/check-fixtures/` 下当前进程的目录中。
+- 除 `patrol_checks.gd` 之外，所有套件均暂停巡逻 NPC，使其不会干扰无关路线。
+- 每项检查都会清理自身变更并将 `Engine.time_scale = 1.0` 复位，既能全量运行也能单独通过。
+- 通过 `OS.add_logger()` 挂钩，所有预期之外的引擎／脚本错误与警告都会计为测试失败，除非显式使用 `expect_error()` / `take_expected_errors()` 包裹。
+- 在 `--fixed-fps` 模式下，`_physics_process()` 每个物理刻排空一个工作线程池任务，以防触发 Jolt 任务队列警告（见[已知问题：测试](known-issues.md#测试)）。
+- 600 秒的真实墙钟看门狗会终止挂起的套件，且不会因 `--fixed-fps` 加速游戏时间而误报。
+- 退出前，运行器会释放主场景并等待 0.1 秒，让音频服务器释放实时播放，而不报告泄漏的 `AudioStreamPlayback` 对象。
+- 由于无头窗口无法移动系统光标或修改 `Input.mouse_mode`，光标隐藏检查会直接查询 `PointClickMoveInput.is_cursor_hidden()`。
+- 限值尽可能根据组件设置计算得出，因此调整 `LocomotionSettings` 本身不会让测试失败。
+
+## 在编辑器中进行检查
+
+编辑器 `@tool` 行为无法在无头模式下运行，需在 Godot 编辑器内测试：
+
+1. 在编辑器中打开 `tests/editor_tool_checks.tscn`。
+2. 在 **Scene**（场景）面板中选中场景根节点，并在 **Inspector**（检查器）中点击 **Run Checks**。
+3. 在 **Inspector**（检查器）中查看 **Status** 和 **Results**（两者均不会保存到场景中），或查看 **Output**（输出）面板中的汇总行以及 `.godot/editor_tool_checks/results.json`。
+
+这些检查会验证实时配置警告更新、`OrbitCameraRig`／`StaticProp`／`PatrolActor`／`LevelPortal` 的无损预览、继承道具的更新、编辑器内的项目 **Input Map**（输入映射）校验，以及非 `@tool` `CameraArm` 子类的预览。所有临时场景均存放在 `.godot/editor_tool_checks/` 中（每次运行时清空）。
+
+## 编写新检查
+
+在现有套件中添加 `_check_…` 方法并在 `_checks()` 中注册，或在 `tests/<topic>_checks.gd` 新建继承 `check_suite.gd` 的套件并将其注册到 `tests/run_checks.gd` 的 `SUITES`（可选插件则注册到 `OPTIONAL_SUITES`）。`check_suite.gd` 提供的公共辅助方法如下：
+
+| 辅助方法 | 用途 |
+|---|---|
+| `_teleport(position)` | 传送英雄、停止运动并静置数个物理刻 |
+| `_run_until_arrived(target, max_time)` | 发出 `move_to(target)` 命令并记录耗时、速度、距离及卡顿物理刻数 |
+| `_check_route(title, from, to, max_time)` | 验证按时到达且无卡顿，并校验可达目标处的精确地面高度 |
+| `_ticks(count)`、`_frames(count)`、`_wait_until(condition, max_ticks)` | 确定性的物理刻／帧等待 |
+| `_send_key()`、`_send_button()`、`_send_motion()` | 注入真实 Godot 输入事件 |
+| `_expect(condition, what)` | 记录并打印单条通过／失败断言 |
+| `_error_count()` | 当前预期外引擎／脚本错误与警告计数 |
+| `_tree.call(&"expect_error", substring)`、`_tree.call(&"take_expected_errors")` | 允许并断言预期错误日志的运行器方法 |
+| `_tree.call(&"get_errors_since", count)` | 返回在 `count` 之后记录的预期外错误消息的运行器方法 |
+| `_find_non_finite(found)` | 扫描主场景中所有 3D 节点的 `INF`/`NAN` 变换 |
+| `_same_values(a, b)` | 两个数组是否逐个包含相同的值；与数组之间的 `==` 不同，`NAN` 永远不与 `NAN` 匹配 |
+| `_median()`、`_min()`、`_max()`、`_first_time_at_most()` | 对采样指标做汇总统计 |
+
+切勿在测试脚本中将依赖 `Settings` 自动加载的类写成静态类型——测试脚本在自动加载全局变量生效之前编译。应改为通过 `_tree.root.get_node(^"Settings")` 获取节点并使用无类型访问。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

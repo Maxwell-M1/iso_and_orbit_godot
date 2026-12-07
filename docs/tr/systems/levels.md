@@ -1,264 +1,364 @@
-<!-- translation of docs/en/systems/levels.md @ 0382449aab6e -->
+<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
 # Seviyeler
 
 [← Belge dizini](../index.md)
 
 > Bu, [İngilizce orijinalin](../../en/systems/levels.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Oyunun seviye değiştirme düzeni: seviye sunucusu ve yükleme ekranı, portallar ve doğuş noktaları, seviyeler arasında
-taşınan oynanabilir kahraman ve demonun iki seviyesi. Bileşen `addons/iso_orbit/levels/` içindedir; kahraman,
-yolculuk teklifi ve oyun kabuğu bu bileşenlerle kurulan demo dosyalarıdır.
+Seviyelerin nasıl yönetildiği ve değiştirildiği: `LevelHost` ve `LoadingScreen`, `LevelPortal` ve `SpawnPoint`, çok
+seviyeli sunucular için `LevelSet`, `PlayableHero` ve demonun iki seviyesi. Yeniden kullanılabilir paket
+`addons/iso_orbit/levels/` klasörüdür; `PlayableHero`, `ActionPrompt` ve oyun kabuğu (`gdscript/main.tscn`)
+eklentilerden kurulan demo dosyalarıdır.
 
-## Oyun kabuğu
+## Kabuk
 
-`gdscript/main.tscn`, oyun boyunca yerinde kalan sahnedir. Geçerli seviye sunucunun çocuğudur; kahraman ile arayüz
-onun kardeş düğümleridir. Böylece seviyeler onların çevresinde değişir.
+`gdscript/main.tscn`, seviye geçişleri boyunca yüklü kalan kalıcı sahnedir. Etkin seviye `LevelHost` altında yer alırken
+kahraman ve arayüz `LevelHost` düğümünün kardeşleri olarak kalır; böylece seviyeler onların etrafında değişir.
 
-| Düğüm | Sınıf | Görev |
+| Düğüm | Sınıf | Sorumluluk |
 |---|---|---|
-| `Levels` | `LevelHost` | Geçerli seviyeyi tutar ve değiştirir; `initial_level` başlangıç seviyesini belirtir |
-| `Levels/World` | | Editörde yerleştirilen başlangıç seviyesi `shared/world/world.tscn` |
-| `Hero` | `PlayableHero` | Girdisi, kamerası, tıklama işareti ve yol çizgisiyle oyuncu karakteri |
-| `Hud/TravelPrompt` | `TravelPrompt` | Platformdaki yolculuk teklifi |
-| `Hud/Subtitles` | `SubtitleDisplay` | Seviyedeki karakterlerin söyledikleri |
-| `LoadingScreen` | `LoadingScreen` | Seviye yüklenirken gösterilen ekran |
+| `Levels` | `LevelHost` | Etkin seviyeyi tutar ve geçişleri yürütür (`initial_level` başlangıç seviyesini belirtir) |
+| `Levels/World` | — | Editörde örneklendirilen başlangıç seviyesi (`shared/world/levels/world/world.tscn`) |
+| `Hero` | `PlayableHero` | Girdi, kamera, tıklama işaretçisi ve yol önizlemesiyle oyuncu karakteri |
+| `Hud/ActionPrompt` | `ActionPrompt` | Işınlanma platformları ve kullanılabilir nesneler için ortak eylem istemi |
+| `Hud/Subtitles` | `SubtitleDisplay` | Zamanlı karakter konuşma altyazıları |
+| `LoadingScreen` | `LoadingScreen` | Seviyeler yüklenirken gösterilen tam ekran geçiş katmanı |
 
-`gdscript/main.gd` bunları bağlar:
+`gdscript/main.gd` bunları birbirine bağlar:
 
-| Sinyal | Oyun kabuğunun yaptığı |
+| Sinyal | Kabuk eylemi |
 |---|---|
-| `LevelHost.portal_entered(portal)` | Portal otomatik geçirmiyorsa teklifini gösterir. İki portalın alanındayken son girilenin teklifini gösterir |
-| `LevelHost.portal_exited(portal)` | Bu teklifi gizler; kahraman başka portalda duruyorsa onun teklifini gösterir |
-| `TravelPrompt.confirmed(portal)` | `portal.travel()` |
-| `LevelHost.level_change_started` | Teklifi, altyazıları ve HUD'ı gizler, kahramanın kontrollerini kapatır |
-| `LevelHost.level_loaded(level, spawn)` | Daha önce bulunan yerleri bulundu olarak işaretler; seviyedeki karakterlerin söylediklerini altyazılara bağlar; kahramanı kamera arkasında olacak biçimde `spawn` noktasına koyar; ekranın altında HUD'ı gösterir |
-| `LevelHost.level_change_finished` | Kontrolleri yeniden açar |
-| `LevelHost.level_change_failed` | HUD'ı ve kontrolleri yeniden açar; kahraman hâlâ portaldaysa teklifini gösterir |
+| `LevelHost.portal_entered(portal)` | `portal` için eylem istemini gösterir (`auto_travel` değeri `true` değilse). İki portal örtüştüğünde en son girileni gösterir |
+| `LevelHost.portal_exited(portal)` | O istemi gizler; kahraman hâlâ başka bir portal veya kullanım alanı içindeyse onun istemini geri getirir |
+| `ActionPrompt.confirmed(source)` | Kahramanın hâlâ `source` ile etkileşime girebildiğini doğrular, ardından `portal.travel()` veya `UseZone.use(hero.character)` çağırır |
+| `LevelHost.level_change_started` | Eylem istemini, altyazıları ve HUD'ı gizler; kahraman kontrollerini devre dışı bırakır |
+| `LevelHost.level_loaded(level, spawn)` | Daha önce keşfedilmiş `PointOfInterest` durumlarını geri yükler, seviye karakter konuşmalarını `SubtitleDisplay` bileşenine bağlar, kahramanı kamera arkasında olacak biçimde `spawn` noktasına yerleştirir ve yükleme ekranı arkasında HUD görünürlüğünü geri getirir |
+| `LevelHost.level_change_finished` | Kahraman kontrollerini yeniden etkinleştirir |
+| `LevelHost.level_change_failed` | HUD'ı geri getirir, kahraman kontrollerini yeniden etkinleştirir ve değişmeyen seviyedeki etkin portal istemini geri yükler |
 
-Başlangıçta kabuk, kahramanı başlangıç seviyesinin `default` doğuş noktasına koyar; kamera kendi ilk açısındadır
-(`OrbitCameraRig.start_yaw`). Portaldan varıldığında kamera doğuş noktasının baktığı yöne döner. Bulunan yerler,
-oturum boyunca seviye dosyası ve yerin içindeki yoluyla hatırlanır. Seviye yeniden yüklenince
-`PointOfInterest.mark_discovered()` bunları bulundu olarak işaretler; ikinci kez duyurulmazlar. Kayıt sistemi aynı
-listeyi saklayabilir.
+Başlangıçta kabuk, kameranın ilk `OrbitCameraRig.start_yaw` açısını koruyarak kahramanı başlangıç seviyesinin `default`
+doğuş noktasına yerleştirir; bir portaldan gelmek ise kamerayı doğuş noktasının −Z bakış yönünün arkasına hizalar.
+Keşfedilen yerler oturum boyunca seviye yolu ve düğüm yoluna göre izlenir: bir seviyeyi yeniden yüklemek, iki kez
+duyurulmamaları için bunları `PointOfInterest.mark_discovered()` ile işaretler (bir kayıt sistemi aynı listeyi
+saklayabilir).
 
-Kahraman örneği geçiş sırasında yerinde kalır; dayanıklılığı, görünümü ve süzülme durumu korunur. Işınlama
-hareketini temizleyip kamera takibini sıfırlar; oyuncunun ayarları `Settings` otomatik yüklemesinde kalır.
+`Hero` örneği seviye geçişleri boyunca dayanıklılığını, seçili görünümünü ve süzülme durumunu koruyarak yaşar.
+Işınlanma etkin hareketi temizler ve kamera takibini sıfırlar; kayıtlı tercihler `Settings` otomatik yüklemesinde kalır.
+
+Portallar ve `UseZone` alanları (`gdscript/things/use_zone.gd`) kabukta tek bir sıralı istem yığınını paylaşır. En son
+girilen alan etkin istemi sağlar; ayrılmak veya onu serbest bırakmak önceki örtüşen alanı geri getirir. Tek bir E basışı
+veya Sol tuşla tıklama yalnızca en üstteki istemi onaylar. Seviye geçişi istemi gizler, başarılı bir geçiş yığını
+temizler ve başarısız bir geçiş mevcut seviyedeki geçerli istemi geri getirir.
 
 ## Seviye geçişi
 
-Oyuncu platforma basıp E'ye veya teklife tıklar:
+Oyuncu bir ışınlanma platformunda durup E tuşuna bastığında veya eylem istemine Sol tuşla tıkladığında:
 
-1. Portal yolculuk ister; seviye sunucusu dosyayı kontrol eder, yükleyiciden ister ve hemen yanıt verir. Geçiş,
-   isteğin içinde değil hemen ardından başlar: portal isteği fizik geri çağrısından gönderir; o sırada seviye sahne
-   ağacından çıkmamalıdır. Başlangıç `level_change_started` ile bildirilir.
-2. Oyun zaten duraklamadıysa duraklar. Duraklıyken kamera imleci bırakır, girdi onu gösterir.
-3. Yükleme ekranı sonraki çizilen kareyi alır (HUD gizlenmiştir), bulanıklaştırıp karartır ve 0.35 sn'de görünür.
-   Kare yavaşça %6 yaklaşır; yer adı ile bir ipucu görünür ve çubuk ilerler.
-4. Seviye sahnesi arka planda yüklenir (`ResourceLoader.load_threaded_request`). Dosyaları çubuğu %85'e,
-   kurulmuş seviye %90'a doldurur.
-5. Eski seviye ağaçtan çıkarılıp serbest bırakılır; yenisi yerine girer. `level_loaded`, kahramanın nereye
-   konacağını kabuğa bildirir. Yeni portallar bağlanır; eskiler çıkmadan önce ayrılmıştır. Bu arada başka bir
-   işlem duraklamayı bitirmişse (kapanan bir pencere), sunucu yer değiştirme için oyunu yeniden duraklatır.
-6. Oyun duraklıyken sunucu, navigasyon haritasının yeni seviyeyi kabul etmesini bekler (%95): seviyenin tüm
-   navigasyon bölgeleri haritaya girer; ancak gerçek zamanla `navigation_timeout` süresinden uzun beklemez.
-   Navigasyon sunucusu oyun duraklıyken de çalıştığından ilk oyun karesinde yeni seviyede yol bulunabilir.
-7. Duraklama biter; sunucu ekranın arkasında `warmup_frames` kare çizer: yeni seviyenin gölgelendiricileri
-   derlenir, kahraman zemine yerleşir.
-8. Başlangıçtan beri `min_loading_time` geçtiğinde çubuk sona dolar, ekran silinir ve
-   `level_change_finished` gelir.
+1. `portal.travel()` geçişi ister. `LevelHost` hedef sahne yolunu doğrular, iş parçacıklı bir yüklemeyi kuyruğa alır ve
+   hemen döner. Geçiş ertelenmiş olarak (düğümlerin ağaçtan ayrılamadığı fizik geri çağrısı dışında)
+   `level_change_started` yayarak başlar.
+2. Oyun zaten duraklatılmamışsa veya `pause_game` değeri `false` değilse, konak sahne ağacını duraklatır (kamera imleç
+   yakalamasını bırakıp gizli imleçleri geri getirerek).
+3. `LoadingScreen`, bir sonraki işlenen kareyi (HUD gizlendikten sonra) yakalar, bulanıklaştırıp koyulaştırır, 0,35 sn
+   içinde görünür hâle getirir, nazikçe %6 yakınlaştırır, hedef başlığını ile bir kontrol ipucunu gösterir ve ilerleme
+   çubuğunu doldurmaya başlar.
+4. `ResourceLoader.load_threaded_request()` seviyeyi arka planda yükler (ilerleme %0–85), ardından örneklendirir (%90)
+   ve `level_built(level)` yayar. Bekletilen bir geçiş (`held = true`), `release_change()` çağrılana kadar burada
+   duraklar.
+5. `level_leaving(old_level)` tetiklenir, eski seviye portallarının bağlantısını kesip serbest bırakılmak üzere ağaçtan
+   ayrılır, yeni seviye ağaca girer, portalları bağlanır ve kabuğun kahramanı yerleştirmesi için
+   `level_loaded(new_level, spawn)` tetiklenir. Yükleme sırasında bir şey oyunu devam ettirdiyse konak değişim için
+   yeniden duraklatır.
+6. Hâlâ duraklatılmışken konak, yeni seviyedeki her `NavigationRegion3D` düğümü `NavigationServer3D` içine kaydolana
+   kadar `navigation_timeout` (gerçek zaman) boyunca bekler (%95). Navigasyon sunucusu duraklatılmışken de
+   eşzamanlandığı için yollar ilk etkin karede hazırdır.
+7. Konak duraklatmayı bırakır ve gölgelendiricilerin derlenip kahramanın zemine oturması için yükleme ekranı arkasında
+   `warmup_frames` kadar kare işler.
+8. Başlangıçtan bu yana `min_loading_time` geçtiğinde çubuk %100'e ulaşır, yükleme ekranı soluklaşarak kaybolur ve
+   `level_change_finished(level)` tetiklenir.
 
-Seviye sunucusunun ayarları:
+`LevelHost` bu durum makinesini eşyordam (coroutine) olmadan `SceneTree.process_frame` üzerinde ilerletir; böylece ağacı
+duraklatmak kendi geçiş adımlarını hiçbir zaman tıkamaz.
 
-| Özellik | Varsayılan | Anlamı |
+`LevelHost` özellikleri:
+
+| Özellik | Varsayılan | Anlam |
 |---|---|---|
-| `initial_level` | boş; demo `World` atar | Oyunun başladığı seviye, sunucunun bir çocuğu. Boşsa `Node3D` olan ilk çocuk. Birden çok 3B çocuk varsa (bir işaretçi, bir ışık) ve hiçbiri atanmamışsa sunucu editörde uyarı gösterir |
-| `loading_screen` | boş; demo kendi `LoadingScreen` düğümünü atar | Yüklenirken oyunun üzerindeki ekran. Boşsa seviye oyuncunun gözünün önünde değişir |
-| `min_loading_time` | 0.6 s | Hızlı yüklemede bir anlık parlamayı önlemek için ekranın en kısa kalış süresi |
-| `warmup_frames` | 3 | Ekran kalkmadan arkasında çizilen kareler; yeni seviyenin gölgelendiricileri görünmeden derlenir |
-| `navigation_timeout` | 2 s | Navigasyon haritasını gerçek zamanla en uzun bekleme; tüm bölgeler girince hemen biter. 0: bekleme yok; o zamana dek yol eski haritada veya hiç harita olmadan aranabilir |
+| `initial_level` | — (demoda `World`) | Başlangıçta etkin alt seviye (atanmazsa ilk `Node3D` alt düğümü; birden çok 3B alt düğüm varken atanmazsa **Scene** (Sahne) panelinde yapılandırma uyarısı gösterir) |
+| `loading_screen` | — (demoda `LoadingScreen`) | İsteğe bağlı `LoadingScreen` katmanı; boşsa geçişler görünür biçimde gerçekleşir |
+| `min_loading_time` | 0,6 sn | Yükleme ekranının görünür kalacağı en kısa gerçek zaman süresi (hızlı yüklemelerde rahatsız edici parlamaları önler) |
+| `warmup_frames` | `3` | Gölgelendiricilerin derlenmesi ve fiziğin oturması için duraklatma bırakıldıktan sonra yükleme ekranı arkasında işlenen kare sayısı |
+| `navigation_timeout` | 2 sn | Tüm yeni navigasyon bölgelerinin eşzamanlanması için en uzun gerçek zaman beklemesi (`0` beklemeyi atlar) |
+| `pause_game` | `true` | Geçiş sırasında ağacı duraklat; adımlamayı sürdürmesi gereken çok oyunculu istemciler için `false` yapın |
+| `portals_change_level` | `true` | Bir portal `travel_requested` yaydığında otomatik olarak `change_level()` çağır; oyun kodunda `portal_travel_requested` işlemek için `false` yapın |
 
-Sinyaller ve yöntemler:
+`LevelHost` sinyalleri ve yöntemleri:
 
-| Sinyal veya yöntem | Anlamı |
+| Üye | Anlam |
 |---|---|
-| `level_change_started(path)` | Geçiş başladı; eski seviye hâlâ yerinde |
-| `level_loaded(level, spawn)` | Yeni seviye yerinde, eski seviye kaldırıldı; karakteri `spawn` noktasına koyun. Ekran oyunu hâlâ örter |
-| `level_change_finished(level)` | Geçiş bitti, ekran kalktı |
-| `level_change_failed(path, error)` | Seviye değiştirilemedi, eskisi kalır: yükleme hatasında `ERR_CANT_OPEN`, sahne kökü `Node3D` değilse `ERR_INVALID_DATA`. `level_change_finished` yerine gelir |
-| `portal_entered(portal)`, `portal_exited(portal)` | Yolcu geçerli seviyenin portalına girdi veya çıktı |
-| `change_level(path, spawn_name = &"default", title = "")` | Geçişi başlatıp hemen döner; aşağıya bakın |
-| `get_current_level()` | Oyunun bulunduğu seviye; ilki öncesinde `null` |
-| `is_changing()` | Kabul edilmiş `change_level()` çağrısından `level_change_finished` veya `level_change_failed` sinyaline kadar geçiş sürer |
-| `find_spawn_point(spawn_name = &"default", level = null)` | Seviyenin doğuş noktası; bkz. [Doğuş noktaları](#doğuş-noktaları) |
+| `level_change_started(path)` | Geçiş başladı; önceki seviye hâlâ etkindir |
+| `level_built(level)` | Yeni seviye ağaç dışında örneklendirildi; bekletilen geçişler `release_change()` çağrılana kadar burada bekler |
+| `level_leaving(level)` | Önceki seviye ağaçtan ayrılıyor ve kare sonunda serbest bırakılacak |
+| `level_loaded(level, spawn)` | Yeni seviye ağaçta; yükleme ekranı hâlâ görünümü kaplarken karakteri `spawn` noktasına taşıyın |
+| `level_change_finished(level)` | Geçiş tamamlandı ve yükleme ekranı kapandı |
+| `level_change_failed(path, error)` | Geçiş başarısız oldu (yükleme hatasında `ERR_CANT_OPEN` veya kök `Node3D` değilse `ERR_INVALID_DATA`); mevcut seviye etkin kalır. `level_change_finished` yerine tetiklenir |
+| `level_change_cancelled(path)` | Geçiş `cancel_change()` ile iptal edildi; `level_leaving` öncesinde eski seviye, sonrasında yeni seviye kalır. `level_change_finished` yerine tetiklenir |
+| `portal_entered(portal)`, `portal_exited(portal)` | Bir gezgin etkin seviyedeki bir portala girdi veya çıktı |
+| `portal_travel_requested(portal)` | Bir portal yolculuk istedi (`portals_change_level` değeri `true` iken otomatik işlenir) |
+| `change_level(path, spawn_name = &"default", title = "", held = false)` | `path` yolunu doğrular ve bir geçiş başlatır (`held = true` değeri `release_change()` çağrılana kadar `level_built` aşamasında bekletir) |
+| `release_change()` | Bekletilen bir geçişi sürdürür: bir sonraki karede `level_built` aşamasından ya da henüz oraya ulaşmadıysa orada durmadan (bekletilen yoksa `ERR_DOES_NOT_EXIST` döndürür) |
+| `cancel_change()` | Etkin bir geçişi herhangi bir adımda iptal eder (çalışan geçiş yoksa `ERR_DOES_NOT_EXIST` döndürür) |
+| `get_current_level()` | Etkin seviye düğümü veya başlatmadan önce `null` |
+| `is_changing()` | Kabul edilen bir `change_level()` çağrısından bitiş, hata veya iptale kadar `true` |
+| `find_spawn_point(spawn_name = &"default", level = null)` | Adlı bir doğuş noktası bulur (bkz. [Doğuş noktaları](#doğuş-noktaları)) |
 
-Başlangıç seviyesi (`initial_level` veya ilk 3B çocuk) duyurulmaz: onun için `level_loaded` gelmez. Oyun onu,
-`gdscript/main.gd` gibi, `_ready()` içinde `get_current_level()` ve `find_spawn_point()` ile kurar.
+Başlangıç seviyesi (`initial_level`) için `level_loaded` yayılmaz; `gdscript/main.gd` dosyasının yaptığı gibi `_ready()`
+içinde `get_current_level()` ve `find_spawn_point()` ile başlatın.
 
-Geçiş sürerken yeni istek reddedilir (`ERR_BUSY`); ikinci E basışı veya o sırada girilen portal etkisizdir.
-`change_level()` dosyayı hemen denetler: bulunmayan dosya `ERR_FILE_NOT_FOUND`, sahne olmayan dosya
-`ERR_INVALID_PARAMETER` döndürür; başka işlem olmaz. Yüklenemeyen veya kökü `Node3D` olmayan sahnede geçerli
-seviye korunur: çıktıya hata yazılır, duraklama biter, ekran `min_loading_time` beklemeden kalkar, sonra
-`level_change_failed` gelir. Başarısız yükleme temizlenir; örneğin düzeltmeden sonra yeni istek dosyayı baştan
-yükler.
+`is_changing()` değeri `true` iken yapılan istekler `ERR_BUSY` döndürür. `change_level()` yolları anında doğrular;
+eksik dosyalar için `ERR_FILE_NOT_FOUND`, sahne olmayan yollar için `ERR_INVALID_PARAMETER` döndürür. Başarısız
+yüklemeler hata yazar, konağın duraklatmasını bırakır, `min_loading_time` beklemeden ekranı hemen kapatır, yeniden
+denemelerin taze yüklenmesi için başarısız yükleyici girdisini toplar ve `level_change_failed` yayar.
 
-Sunucu yalnız kendi başlattığı duraklamayı bitirir. Oyunu duraklatan pencereyi (menüyü) ancak
-`level_change_finished` sonrasında açın: geçiş sırasında açılırsa oyunu duraklı bulup duraklamayı sunucuya bırakır;
-sunucu bitirince oyun pencerenin arkasında sürer. Demoda yükleme ekranı kapanana dek F10 dahil girdiyi engellediği
-için bu kural kendiliğinden sağlanır. Geçiş sırasında pencere kapanırsa sorun olmaz: sunucu yer değiştirme için
-yeniden duraklatır. Geçiş ortasında sunucu ağaçtan çıkarsa (oyun sahnesi değişirse) geçiş ve duraklama onunla biter.
+Bekletilen bir geçiş (`held = true`), `release_change()` çağrılana kadar yükleme ekranı arkasında eski seviye etkin
+hâlde `level_built` aşamasında duraklar — bir ağ istemcisi, sunucu seviyeyi gönderene kadar bunu kullanır.
+`cancel_change()` çağrısı herhangi bir aşamada iptal eder: `level_leaving` öncesinde oluşturulan seviye serbest
+bırakılır ve eski seviye kalır; `level_leaving` sonrasında yeni seviye kalır ve kalan beklemeler hemen biter (değişim
+ortasında istenen iptal `level_loaded` hemen sonrasında tetiklenir). Konak duraklatmasını bırakır, ekranı kapatmaya
+başlar ve `level_change_cancelled` yayar (bu işleyici içinde çağrılan yeni bir `change_level()` ekranı görüntüsünü
+koruyarak mevcut solma durumundan geri getirir).
 
-Ekran, çubuğu ve `min_loading_time`, `Engine.time_scale` ne olursa olsun gerçek zamanla ilerler: yavaş çekimde de
-geçiş tam hızla aynı süreyi alır. Isınma, ilk kullanım işlemlerinin bir kısmını ekranın ardında gizler; ilerideki
-gölgelendirici veya varlık takılmalarını önleme garantisi değildir. Geçişleri kendi seviye içeriğinizle ve hedef
-çizicinizle ölçün.
+`LevelHost` yalnızca kendi oluşturduğu duraklatmayı bırakır. `level_change_finished` öncesinde duraklatma sahiplenen
+menüler (`UiRoot`) açmaktan kaçının (demoda `LoadingScreen` etkinken F10'u engeller). Geçiş ortasında `LevelHost`
+düğümünü ağaçtan çıkarmak geçişi iptal eder, bekleyen navigasyon beklemelerini keser, duraklatmasını bırakır ve açtığı
+yükleme ekranını kapatır (ekran kardeş düğüm olarak hayatta kalsa bile, daha yeni bir ekran sahibini etkilemeden). Özel
+bir ekran, geçersiz kılınmış `open()` yöntemi beklerken bile genel `close()` çağrısını alır ve bunu hiçbir zaman iki kez
+almaz. Tutulan bir konağı yeniden eklemek yeni isteklere izin verir ve ağaca girmeden kuyruğa alınan istekler girişte
+başlar (yeniden ayrılmak onları iptal eder). İptal edilen bir arka plan yüklemesi toplanana kadar sahipli kalır ve aynı
+dosyayı yeniden istemek onu yeniden kullanır. `LevelHost` düğümünü serbest bırakmak (çıkışta dâhil) Godot'nun çıkışta
+bekleyen yükleyici kaynaklarını sızdırmaması için etkin iş parçacıklı yüklemenin bitmesini bekler.
+
+İsteğe bağlı bir `LoadingScreen` geçiş ortasında ağaçtan ayrılır veya serbest bırakılırsa, `LevelHost` onsuz devam eder
+ve geçişi tamamlar. `LoadingScreen` zamanlaması ve `min_loading_time`, `Engine.time_scale` değerinden bağımsız gerçek
+duvar saati zamanıyla çalışır. `warmup_frames` ayarı tüm tembel varlık takılmalarını değil yaygın ilk kare
+gölgelendirici işini gizler — geçişleri gerçek seviye içeriğiniz ve işleyicinizle profilleyin.
 
 ## Portallar
 
-`LevelPortal` bir `Area3D` alanıdır: platform, kapı veya harita sınırı olabilir. Çarpışma şekli ve yolcunun
-katmanını (2, karakterler) gören `collision_mask` gerekir; kendi katmanı gerekmez. Seviye sunucusu geçerli
-seviyenin portallarını, örneğin görevden sonra eklenenleri de bağlar.
+`LevelPortal` bir `Area3D` düğümüdür (platform, kapı veya harita sınırı). Bir `CollisionShape3D` ile gezginin katmanını
+(katman 2, `characters`) gören bir `collision_mask` verin; portalın kendi çarpışma katmanına ihtiyacı yoktur.
+`LevelHost`, çalışma zamanında dinamik olarak eklenen portallar dâhil etkin seviyedeki tüm portalları izler. Bir
+portalı başka bir seviyeye taşımak aboneliklerini aktarır ve içinde gezgin bulunan bir portalı kaldırmak etkin eylem
+isteminin temizlenmesi için `portal_exited` yayar. Bir sinyal işleyicisi `travel_requested` sırasında portalı taşırsa,
+eski konağı otomatik seviye değişimini atlar.
 
-| Özellik | Varsayılan | Anlamı |
+| Özellik | Varsayılan | Anlam |
 |---|---|---|
-| `target_level` | | Gidilecek seviyenin sahne dosyası. Yüklü sahne yerine yol olduğundan iki seviye birbirine açılabilir; Inspector'da seçilen `uid://` yolu da çalışır |
-| `target_spawn` | `default` | Varılacak doğuş noktası |
-| `title` | | Portalın götürdüğü yerin adı; teklif, yükleme ekranı ve tabela için. Gösterildiği yerde çevrilir |
-| `title_label` | | Portalın üzerinde `title` değerini gösteren `Label3D`; portal başlığı buna editörde de yazar, sahne ise tabelanın kendi metnini korur |
-| `traveller_group` | `player` | Geçebilenler: bu gruptaki gövdeler |
-| `auto_travel` | kapalı | Teklif olmadan, yolcu girer girmez geçiş |
+| `target_level` | — | Hedef seviyenin sahne yolu (`res://` veya `uid://`); seviyeler döngüsel bağlanabilsin diye `PackedScene` yerine yol olarak saklanır |
+| `target_spawn` | `default` | Hedef `SpawnPoint.spawn_name` |
+| `title` | — | Eylem isteminde, yükleme ekranında ve isteğe bağlı tabelada gösterilen hedef adı (gösterildiği yerde çevrilir) |
+| `title_label` | — | Portal üzerindeki isteğe bağlı `Label3D`; oyunda otomatik doldurulur ve kayıtlı sahne metnini değiştirmeden editörde önizlenir |
+| `traveller_group` | `player` | Bu portalı kullanmasına izin verilen grup (yerelde ve ağ sunucularında `is_traveller(body)` ile denetlenir; bu yüzden oyuncuların karakterleri bu gruba ait olmalıdır) |
+| `auto_travel` | `false` | Eylem istemi göstermeden girişte hemen yolculuğu tetikle |
 
-Kullanım biçimleri:
+Yaygın yapılandırmalar:
 
-- **Varsayılan demo platformları:** Portal yolcunun giriş çıkışını (`traveller_entered`, `traveller_exited`)
-  bildirir; seviye sunucusu `portal_entered` ve `portal_exited` olarak aktarır; oyununuz teklifini belirler. Kabuk,
-  "E ile <yere> ışınlan" teklifini gösterir; uzaklaşınca gizler. Kahraman çoğu zaman deparda platforma girdiği
-  için E, Shift veya başka değiştirici tuş basılıyken de çalışır. `travel()` geçişi başlatır.
-- **`auto_travel` açık:** kapı veya harita sınırı. Yolcu girer girmez geçirir; kabuk teklif göstermez.
-- **Yükleme ekranı yok:** `LevelHost.loading_screen` boş bırakılır. Seviye yine arka planda yüklenir; yer değiştirme
-  ve navigasyon için oyun duraklar, fakat oyuncu değişimi görür.
-- **Kodla kullanılan portal:** `LevelHost.change_level(path, spawn_name, title)` portal ile aynı işi yapar; ara
-  sahne veya menü çağırabilir.
+- **Onay platformu (demo varsayılanı):** `auto_travel = false`. `traveller_entered`/`traveller_exited` yayar
+  (`LevelHost.portal_entered`/`portal_exited` olarak iletilir); kabuk "E Işınlan: <yer>" gösterir (Shift basılıyken
+  bile çalışır) ve onayda `portal.travel()` çağırır.
+- **Anlık kapı / harita sınırı:** `auto_travel = true`. Eylem istemi olmadan girişte hemen `travel()` çağırır.
+- **Yükleme ekranı olmadan:** Arka plan yüklemesi bitince seviyeleri doğrudan değiştirmek için
+  `LevelHost.loading_screen` alanını boş bırakın.
+- **Betikle geçiş:** Ara sahnelerden veya menülerden doğrudan `LevelHost.change_level(path, spawn_name, title)` çağırın.
 
-`travel()` ve girişteki `auto_travel`, `travel_requested(portal)` yayar; sunucu bu sinyali bağlar, sunucusuz oyun
-kendisi bağlar. `has_traveller()` o anda portalda yolcu olup olmadığını söyler. Her portal `level_portals` grubundadır.
+Hem `travel()` hem `auto_travel`, `travel_requested(portal)` yayar. `has_traveller()` portal içinde herhangi bir gezgin
+olup olmadığını bildirir; `has_body(body)` ise `body` gövdesinin güncel fizik konumuna karşı anlık şekil örtüşme
+sınaması yapar — ağ sunucularının istekleri varış fizik adımında (physics tick) doğrulayabilmesi için
+`Area3D.get_overlapping_bodies()` yönteminin bir adımlık gecikmesinden kaçınır (farklı `LevelSet` 3B dünyalarında,
+eşleşmeyen çarpışma maskelerinde veya izleme kapalıyken `false` döndürür). `is_traveller(body)`, `traveller_group`
+üyeliğini denetler. Her `LevelPortal`, `level_portals` grubuna katılır.
 
-Portal alanının içinde beliren karaktere hemen geri dönüş teklif edilir. `auto_travel` portalındaysa fizik yeniden
-çalıştığında, ısınma sırasında, geçiş hâlâ sürerken görülür: istek `ERR_BUSY` alır, sunucu bunu yok sayar ve
-karakter çıkıp yeniden girene dek geçmez. Geçiş bittiyse hemen geri geçer. Bu nedenle doğuş noktalarını
-platformların yanına, portal alanlarının dışına koyun.
+Varış yapan karakterler hemen dönüş istemini veya bir `auto_travel` döngüsünü yeniden tetiklemesin diye hedef
+`SpawnPoint` düğümlerini `Area3D` tetikleme şekillerinin içine değil platformların yanına yerleştirin.
 
 ## Doğuş noktaları
 
-`SpawnPoint`, varsayılan olarak `default` adlı `spawn_name` taşıyan bir `Marker3D` düğümüdür. Karakter işaretçinin
-konumunda belirir; düğümün ileri yönü olan −Z'ye bakar (gizmonun mavi ekseni ters yönü gösterir).
-`get_facing()` bu yatay yönü verir. İşaretçiyi yere koyun: karakterin ayakları oraya yerleşir; üstteyse düşer.
-Her doğuş noktası `spawn_points` grubundadır.
+`SpawnPoint`, `spawn_name` (varsayılan `default`) özelliğine sahip bir `Marker3D` düğümüdür. Karakterler başlangıç
+noktasında −Z ileri eksenine (3B tutamacın mavi +Z okunun tersi) bakarak doğar; `get_facing()` bu yatay birim vektörü
+döndürür. Ayakların zemine basması için her `SpawnPoint` düğümünü zemine sıfır yerleştirin. Her `SpawnPoint`,
+`spawn_points` grubuna katılır.
 
-`LevelHost.find_spawn_point(name, level)`, belirtilen `level` içindeki (verilmediyse geçerli seviye; ağaçta olmalı)
-o adlı noktayı, yoksa `default` noktayı, o da yoksa `null` döndürür. Geçişte bulunamayan nokta çıktıya uyarı da
-yazar; hiç nokta yoksa sunucu seviyenin kendisini `spawn` olarak verir: karakter seviye kökenine varır. Her seviyeye
-bir `default` nokta koyun: oyun orada başlar, `target_spawn` belirtmeyen portal oraya varır. Ad, düğümün adı değil
-`spawn_name` değeridir: demodaki `default` noktaların düğüm adları `Start` ve `Arrival` olur. Diğer noktalara
-ayrı ad verin: ikinci nokta `default` bırakılırsa o da `default` olur ve bu ad istendiğinde ağaç sırasındaki ilki
-seçilir.
+`LevelHost.find_spawn_point(name, level)`, `level` içinde (veya verilmezse geçerli seviyede) eşleşen `SpawnPoint`
+düğümünü döndürür; bulamazsa `default` veya `null` değerine düşer (seviye geçişi sırasında eksik nokta uyarı yazdırır ve
+köke düşer). Her seviye bir `default` doğuş noktası tanımlamalıdır; aramanın düğüm adını değil `spawn_name` özelliğini
+eşleştirdiğini unutmayın (demoda `Start` ve `Arrival` ikisi de `spawn_name = &"default"` değerine sahiptir). Birden çok
+nokta aynı `spawn_name` adını paylaşıyorsa sahne ağacı sırasındaki ilk nokta kazanır. `SpawnPoint.find(level, name)`
+aynı aramayı `LevelHost` olmadan yapar.
+
+Tek bir işaretçide birden çok karakter doğduğunda (çok oyunculu oyuncular gibi), `find_free_place(body, ignored = [])`,
+`spacing` (1,5 m) aralıklı bir ızgarada en yakın engelsiz noktayı döndürür — önce işaretçi merkezi, sonra sırayla
+sağ/sol, ardından arka sıralar. Bir aday nokta; `body` gövdesinin etkin çarpışma şekilleri çarpışan dünya geometrisine
+veya karakterlere (`ignored` hariç) değmiyorsa, altında karakter olmayan katı zemin varsa ve `keep_out_of_areas` değeri
+`true` iken gövdenin katmanıyla eşleşen izleyici bir `Area3D` ile örtüşmüyorsa (portallar, kullanım alanları veya keşif
+alanları içinde doğmayı önleyerek) geçerlidir. Döndürülen noktalar bir sonraki fizik adımına kadar ayrılmış kalır;
+böylece eşzamanlı doğuşlar üst üste binmez (ayırmalar 3B dünya başına kapsanır ve `body` gövdesinin tam çarpışma şekli
+dönüşümlerini gözetir). Gövdenin henüz ağaçta olması gerekmez. Arama gövdenin dünya yönelimini (ağaçta değilse kendi
+tabanını) kullanır; yerleştirme gövdeyi döndürüyorsa amaçlanan küresel tabanıyla
+`find_free_place_with_basis(body, body_basis, ignored = [])` çağırın. Boş yer yoksa `find_free_place()` işaretçi
+başlangıç noktasına düşer ve uyarı yazdırır.
+
+Rastgele bir dönüşümün etrafında arama yapmak için (örneğin katılan oyuncuyu ev sahibinin yanında doğurmak),
+`SpawnPoint.find_free_place_around(near, origin, body, body_basis)` çağırın (isteğe bağlı `ignored = []`,
+`spacing = 1.5`, `keep_out_of_areas = true`). Aramayı `near` dünyasında yapar: sıralar `origin` dönüşümünün x ekseni
+boyunca uzanır ve z ekseni boyunca onun arkasına dizilir. Aynı dünya başına ayırmaları paylaşır ve boş yer yoksa `NAN`
+vektörü döndürür.
+
+## Aynı anda birden fazla seviye
+
+Oyuncuları farklı seviyelerde barındıran çok oyunculu bir sunucu `LevelSet` (`addons/iso_orbit/levels/level_set.gd`)
+kullanır; fizik, navigasyon haritaları ve aydınlatma seviye başına yalıtılmış kalsın diye her seviyeyi
+`own_world_3d = true` ayarlı, görüntü işlemeyen bir `SubViewport` içine yerleştirir.
+
+| Üye | Anlam |
+|---|---|
+| `initial_level` | `LevelSet` ağaca girdiğinde hemen yüklenen sahne yolu (isteğe bağlı) |
+| `add_level(path)` | Bir seviyeyi eşzamansız yükler (`OK`, `ERR_ALREADY_EXISTS`, `ERR_BUSY`, `ERR_FILE_NOT_FOUND`, `ERR_INVALID_PARAMETER`) |
+| `level_made(level)` | Dünyasına girmeden önce örneklendirildi (`initial_level` dâhil); ağ sunucuları `_ready()` öncesinde uzay nesnelerini burada kaydeder |
+| `level_added(level)`, `level_add_failed(path, error)` | Seviye dünyasına eklendi veya başarısız oldu (`ERR_CANT_OPEN` / `ERR_INVALID_DATA`) |
+| `remove_level(level)` | Bir seviyeyi yalıtılmış dünyasıyla birlikte bellekten kaldırır |
+| `level_leaving(level)` | `remove_level()` seviyenin düğümlerini ağaçtan çıkarmadan hemen önce yayılır |
+| `get_level(path)`, `get_levels()`, `is_loading(path)` | Yüklü seviyeleri yola göre arar, tüm yüklü seviyeleri ekleme sırasıyla listeler veya bekleyen yüklemeleri denetler |
+| `get_level_of(node)` | `node` düğümünün dünyasına sahip seviyeyi veya `null` döndürür |
+| `get_container(level)`, `move_into(node, level, at)` | O dünyadaki dinamik varlıklar (oyuncular gibi) için kardeş kapsayıcıyı döndürür ve fizik eski dünya konumunu hiç görmesin diye `node` düğümünü ağaca girmeden önce `at` küresel dönüşümüyle oraya taşır |
+| `find_spawn_point(level, name)` | `level` üzerinde adlı bir `SpawnPoint` bulur |
+
+`NavigationMover` ve fizik sorguları her zaman güncel `World3D` dünyasını okuduğu için taşınan karakterler yeni
+dünyalarında çalışmayı sürdürür. `remove_level()` çağırmadan önce oyuncuları seviyeden çıkarın.
+`LevelSet.file_of(path)`, `uid://` ve göreli yolları alttaki sahne yoluna standartlaştırır. `LevelSet` düğümünü serbest
+bırakmak, çıkışta yükleyici sızıntılarını önlemek için etkin arka plan yüklemesinin bitmesini bekler.
+
+Çok oyunculuda `adapter_levels_to_network`, `LevelSet` (sunucu) ve `LevelHost` (istemci) bileşenlerini `NetSession`
+oturumuna bağlar (bkz.
+[adapter_levels_to_network README](../../../addons/iso_orbit/adapter_levels_to_network/README.tr.md)).
 
 ## Yükleme ekranı
 
-`LoadingScreen`, pencerelerin üstünde 20. katmanda bulunan, oyun duraklıyken çalışan bir `CanvasLayer` düğümüdür.
-Açıkken oyuna hiçbir girdi olayı ulaşmaz; tıklama ve F10 etkisizdir (`Input` basılı tuşları yine bilir).
+`LoadingScreen`, duraklatılmışken çalışan 20. katmanda (`UiRoot` pencerelerinin üzerinde) bir `CanvasLayer` düğümüdür.
+Açıkken, açıkça izin verilen katman denetimleri dışında Sol tuşla tıklamalar ve F10 dâhil oyun girdilerini engeller.
 
-| Özellik | Varsayılan | Anlamı |
+`open(title)` ve `close()` eşzamansız başlar ve hemen döner. `open()` çağrısından iki kare sonra (HUD gizlendikten
+sonra) `LoadingScreen` çerçeve dokusunu yakalar, görünür olur, `is_covering()` değerini `true` yapar ve `covered` yayar.
+`close()` çubuğu tamamlar, soluklaştırarak kapatır, `is_open()` değerini `false` yapar ve `gone` yayar. Ekranın nereye
+gideceğine, bulunduğu durumdan başlayarak son `open()` veya `close()` çağrısı karar verir: kapanırken yeniden açmak
+yakalanmış görüntüyü yeniden kullanır, yakalama yapılmadan kapatmak ise kare yakalamadan hemen çıkar. Ağaçtan ayrılmak
+ekranın işlemini sonlandırır.
+
+| Özellik | Varsayılan | Anlam |
 |---|---|---|
-| `tips` | boş; demo `gdscript/main.tscn` örneğinde altı kontrol ipucu ayarlar | Rastgele sırayla teker teker gösterilir; önce çevrilir, sonra `tip_format` üzerinden geçer |
-| `tip_format` | boş (kodun atadığı `Callable`); demo `gdscript/main.gd` içinde `InputNames.format` atar | Çevrilmiş ipucunu gösterilecek metne çevirir. Demoda `{sprint}` gibi simgeleri `InputNames.format` geçerli tuşlarla değiştirir; bkz. [Metinlerde tuş adları](ui.md#metinlerde-tuş-adları). Boşsa ipucu çevrildiği gibi gösterilir |
-| `tip_time` | 6 s | Her ipucunun kalış süresi; ardından 0.25 sn'de solar, metin değişir ve yenisi 0.25 sn'de belirir |
-| `fade_time` | 0.35 s | Ekranın belirme ve kalkma süresi |
-| `zoom` | 0.06 | Arka planın boyutuna oranla ne kadar yaklaşacağı |
-| `zoom_time` | 12 s | Bu yaklaşmanın süresi |
+| `tips` | boş (`gdscript/main.tscn` içinde 6 ipucu) | Rastgele sırada gösterilen ve `tip_format` üzerinden biçimlendirilen çevrilmiş metinler |
+| `tip_format` | boş (`gdscript/main.gd` içinde `InputNames.format`) | `{action}` tuş belirteçlerini yerleştiren isteğe bağlı `Callable` (bkz. [Metinlerdeki tuş adları](ui.md#metinlerdeki-tuş-adları)) |
+| `tip_time` | 6 sn | İpucu başına gösterim süresi (ipuçları arasında 0,25 sn sönme / 0,25 sn belirme ile) |
+| `fade_time` | 0,35 sn | Ekranın belirme ve sönme süresi |
+| `zoom` | `0.06` | Yükleme sırasında hafif arka plan yakınlaştırma oranı |
+| `zoom_time` | 12 sn | Arka plan yakınlaştırma süresi |
 
-Arka plan, oyunun sekiz kez küçültülmüş ve gölgelendiriciyle biraz daha bulanıklaştırılmış son karesidir
-(`loading_background.gdshader`: bulanıklık, kararma, koyu köşeler ve yazının altında koyu alt bölüm).
-Pencerenin çizmediği durumda (penceresiz çalışma veya simge durumuna küçültülmüş pencere) kare yoktur, ekran düz
-koyu renktir. Çubuk gerçek ilerlemenin çok gerisindeyken ona hızla yaklaşır ve yükleyici daha düşük değer bildirse
-bile geri gitmez.
+Yakalanan kare 8× küçültülür ve `loading_background.gdshader` (bulanıklık, koyulaştırma, vinyet) ile gölgelenir; kare
+üretmeyen başsız veya simge durumuna küçültülmüş çalıştırmalarda düz koyu arka plan gösterilir. İlerleme çubuğu monoton
+biçimde ilerler.
 
-Görünüm, ekran kökünün teması `loading_screen_theme.tres` içindedir: `LoadingTitle` (44 px, gölgeli sıcak beyaz),
-`LoadingBar` (ince altın renkli çubuk) ve `LoadingTip` (18 px) tür çeşitleri. Başka görünüm için köke başka tema
-atayın veya `loading_screen.tscn` kopyasından ekran oluşturun: düğümleri taşıyıp değiştirebilirsiniz, ancak betik
-`Control` türündeki `Root`, benzersiz adlı `TextureRect` türündeki `Background`, `Label` türündeki `Title` ve `Tip`
-ile `ProgressBar` türündeki `Bar` düğümlerini ister. `LoadingScreen` türevi betik `open()`, `set_progress()` ve
-`close()` yöntemlerini geçersiz kılabilir; sahne yine bu düğümleri içermelidir. Sorgular: `is_open()` (ekran açık,
-açılıyor veya kapanıyor), `get_shown_progress()` (çubuğun 0 ile 1 arasındaki doluluğu), `get_tip()` (görünen
-ipucunun kaynak şablonu; ipucu yoksa boş). `refresh()` zamanlayıcıyı sıfırlamadan ipucunu yeniden çevirip
-biçimlendirir. Demo ekranı `ActionTexts.GROUP` içine ekler; böylece tuş adları yenilenince açık ipucu da güncellenir.
+Görsel biçimlendirme `loading_screen_theme.tres` (`LoadingTitle`, `LoadingBar`, `LoadingTip` çeşitleri) dosyasından
+gelir. Yerleşimi özelleştirmek için `Root` (`Control`) ile benzersiz adlı `%Background` (`TextureRect`), `%Title`
+(`Label`), `%Tip` (`Label`) ve `%Bar` (`ProgressBar`) düğümlerini koruyarak `loading_screen.tscn` sahnesini çoğaltın.
+Alt sınıflar `is_covering()` ve `is_open()` sözleşmesine uyarak `open()`, `set_progress()` ve `close()` yöntemlerini
+geçersiz kılabilir. Sorgular: `is_covering()` (ekran oyunu kaplıyor ve kapanmıyor), `is_open()` (ekran açık, açılıyor
+veya kapanıyor), `get_shown_progress()` (`0`–`1`), `get_tip()` ve `refresh()` (zamanlayıcısını sıfırlamadan etkin
+ipucunu yeniden çevirir ve biçimlendirir; demo `ActionTexts.GROUP` grubuna katılır).
+
+Yükleme sırasında kritik katmanların (bağlantı kesildi iletişim kutusu gibi) etkileşimli kalması için
+`let_input_through(control)` çağırın: denetimin üzerindeki fare olayları ve odak onun içindeyken diğer olaylar arayüze
+ulaşır; `stop_letting_through(control)` bunu sonlandırır. Bu olaylar ağaçta daha önceki düğümlerin `_input()`
+yöntemlerine de ulaşır (demo, seviye değişimi sırasında kahramanın kontrollerini kapatır); arayüzün işlemeden bıraktığı
+her şeyi ekran kendi kısayol ve işlenmemiş girdi işleyicilerinde tüketir. Bu girdinin seviyeye sızmaması için
+`LoadingScreen` düğümünü sahne ağacında oynanış düğümlerinden sonra tutun (`main.tscn` içinde olduğu gibi). Denetimin
+üzerinde basılan bir fare tuşu bırakılışını denetimin dışında da alır; böylece denetim hiçbir zaman basılı kalmaz.
 
 ## Oynanabilir kahraman
 
-`gdscript/player/playable_hero.tscn`, oyun sahnesine koymaya hazır, oyuncunun denetlediği kahramandır: `player`
-grubundaki karakter (`player.tscn`), `PointClickMoveInput`, `CharacterActionInput`, koluyla ve kamerasıyla kamera
-düzeneği, tıklama işareti ve yol çizgisi; ayarları ve sahnedeki beş bağlantısıyla birlikte. Karakter sahnesi bu
-bileşenleri içermez; aynı `player.tscn` yapay zekâyla da sürülebilir.
+`gdscript/player/playable_hero.tscn`, eksiksiz oyuncu kahramanını paketler: `Character` (`player.tscn`, `player` grubu),
+`PointClickMoveInput`, `CharacterActionInput`, `OrbitCameraRig` + `CameraArm` + `Camera3D`, `ClickMarker` ve
+`NavigationPathView`, sahne ve betik bağlantıları önceden yapılmış hâlde (`playable_hero.gd` ayrıca `ClickMarker`
+işaretçisini `GroundCharacter.get_ground_surface()` ve `ClickMarker.show_at(point, normal)` ile tıklanan zemin eğimine
+hizalar). Girdi düğümleri `player.tscn` içinde değil burada yaşadığı için yapay zekâ `player.tscn` sahnesini doğrudan
+sürebilir.
 
-`PlayableHero` (`playable_hero.gd`) parçaları türlendirilmiş özellikler olarak sunar: `character`, `input`,
-`actions`, `camera_rig`, `camera_arm`, `camera`, `click_marker`, `path_view` ve karakterin `sounds`, `appearance`,
-`hover`, `silhouette` alanları. Bunlarla üç işlem yapar:
+`PlayableHero` (`playable_hero.gd`), türlendirilmiş düğüm başvurularını (`character`, `mover`, `input`, `actions`,
+`camera_rig`, `camera_arm`, `camera`, `click_marker`, `path_view` ile `sounds`, `appearance`, `hover`, `silhouette`) ve
+üç üst düzey denetimi sunar:
 
-| Çağrı | Etki |
+| Üye | Etki |
 |---|---|
-| `teleport(position, facing = Vector3.ZERO, turn_camera = true)` | Sürmekte olan basış unutulur (`PointClickMoveInput.cancel()`), karakter anında yerleştirilir (`GroundCharacter.teleport()`), istendiyse kamera `facing` yönüne döner, yerine oturur ve takibi baştan başlatır. `facing` değeri `Vector3.ZERO` kalırsa karakterin bakışı ve kameranın yönü korunur |
-| `place_at(marker, turn_camera = true)` | İşaretçinin −Z yönüne bakarak ona `teleport()` eder |
-| `controls_enabled` | Kapalıyken basış unutulur, depar tuşu bırakılır ve girdi düğümleri durur; kamera oyuncuda kalır. Tıklanmış noktaya koşu sürer: `character.mover.stop()` veya `teleport()` ile durdurun. Açılınca kontroller ve girdi işlemleri geri gelir |
+| `teleport(place, facing = Vector3.ZERO, turn_camera = true)` | Etkin fare girdisini iptal eder (`PointClickMoveInput.cancel()`), `character` düğümünü anında ışınlar (`GroundCharacter.teleport()`), `turn_camera` değeri `true` iken kamera yatay açısını `facing` yönüne hizalar, kamerayı oturtur ve takip geçmişini sıfırlar. `facing` değerini `Vector3.ZERO` bırakmak mevcut karakter ve kamera bakışını korur |
+| `place_at(marker, turn_camera = true)` | `marker.global_position` konumuna, `marker` düğümünün −Z eksenine bakacak biçimde `teleport()` çağırır |
+| `controls_enabled` | `false` iken: etkin fare girdisini iptal eder, hızlı koşu (sprint) isteğini temizler ve kamera yörüngesini etkin bırakarak girdi düğümlerini duraklatır (ayrıca `mover.stop()` veya `teleport()` çağrılmadıkça mevcut tıklayarak hareket yolu sürer). `true` iken: girdi işlemeyi geri yükler |
 
-Kahraman kökü hiç taşınmaz: karakter içinde hareket eder, kamera karakteri izler. Kahraman seviye bileşeni olmadan
-da çalışır: kendi seviye sisteminizde seviyeler hazır olduğunda `place_at()` çağırın.
+Çalışma zamanında `PlayableHero` kök düğümünü hiçbir zaman taşımayın — `Character` onun içinde hareket eder ve kamera
+`Character` düğümünü izler. `PlayableHero`, `LevelHost` olmadan da çalışır: kendi seviye yükleyiciniz bittiğinde
+`place_at()` çağırın.
 
 ## Demonun seviyeleri
 
-**Çayır** (`shared/world/world.tscn`; bkz. [Dünya ve navigasyon](world-and-navigation.md)) sahnesinde `Travel`
-altında şunlar vardır: kökende kuzeye bakan `Start` (`default`) doğuş noktası; başlangıcın 12 m kuzeyindeki,
-görülebilen Ancient Circle yanındaki adaya açılan `IslandPad` platformu; ve platformun yanında doğuya bakan,
-platformu kahramanın biraz geride solunda bırakan `FromIsland` (`from_island`) doğuş noktası.
+**Yeşil Vadi** (`shared/world/levels/world/world.tscn`; bkz. [Dünya ve navigasyon](world-and-navigation.md)), `Travel`
+altında şunları barındırır: başlangıç noktasında kuzeye bakan `Start` (`spawn_name = &"default"`), başlangıcın 12 m
+kuzeyinde Kadim Çember yanındaki `IslandPad` ve o platformun yanında doğuya bakan `FromIsland`
+(`spawn_name = &"from_island"`). Başlangıcın yanında `Things/Lever` kolu `Things/Brazier` mangalını açıp kapatır
+(yakınında durup E tuşuna basın veya eylem istemine Sol tuşla tıklayın; her iki hazır sahne de
+`shared/world/levels/world/brazier/` içindedir). Her iki seviye de örnek bazlı hedef ayarlarıyla
+`shared/world/props/teleport_pad/teleport_pad.tscn` sahnesini yeniden kullanır.
 
-**Issız Ada** (`shared/world/island/island.tscn`) gölün ortasında 30 m genişlikte yuvarlak bir adadır. Çayırın
-nesnelerini, malzemelerini ve gölgelendiricilerini kullanır; iki malzeme dışında kendine özgü dosyası yoktur:
+**Issız Ada** (`shared/world/levels/island/island.tscn`), Yeşil Vadi'nin ortak dekor ve gölgelendiricileriyle adaya
+özgü iki malzemeden kurulmuş 30 m çapında bir adadır:
 
-- Çim `island_ground.tres` kaynağıdır: yollar dünya koordinatlarında çizilip çayıra ait olduğundan çayır
-  zemininin toprak yolları (`roads`) kapatılmıştır.
-- Göl `lake_water.tres` kaynağıdır: kuyunun durgun suyunun daha açık mavi, daha güçlü dalgalı çeşidi; ufka uzanan
-  600 m'lik düzlem.
-- Çim kenarının altında kayalık kıyı ve sığ suda kayalar vardır.
-- 14.5 m uzaklıktaki görünmez duvar halkası (`Edge`, 24 kutu) kahramanı adada tutar. Karakterin çarpıştığı,
-  tıklamanın ve kameranın görmediği `bounds` fizik katmanındadır (4). Dolayısıyla suya tıklama duvara isabet etmez,
-  kamera içlerinden geçer. Ada navigasyon örgüsü 1 ve 4 katmanlarından pişirilir; yollar duvarlardan uzak durur.
-- Kuzeydeki Münzevinin Kampı, çadır, kamp ateşi ve varillerden oluşan keşfedilebilir yerdir; `PointOfInterest`
-  düğümü `Places` altındadır.
-- Güneyde kuzeye, kampa doğru bakan `Arrival` (`default`) doğuş noktası ve kahramanın sol arkasındaki çayıra dönen
-  `HomePad` platformu vardır (varış noktası `from_island`).
-- Kendi navigasyon örgüsü çayırınki gibi pişirilir; bkz. [Navigasyon örgüsünü yeniden
-  pişirme](world-and-navigation.md#navigasyon-örgüsünü-yeniden-pişirme).
+- `island_ground.tres`: `roads` kapatılmış vadi çim gölgelendiricisi (toprak yollar Yeşil Vadi dünya koordinatlarında
+  tanımlı olduğu için);
+- `lake_water.tres`: daha açık mavi ve daha güçlü dalgalı 600 m ufuk düzlemi;
+- kayalık kıyı şeridi ve dokuz granit/kuvars tarla kayası;
+- fizik katmanı 4 (`bounds`) üzerinde karakterleri engelleyip Sol tuşla tıklamaları ve `CameraArm` kolunu geçiren
+  görünmez sınır halkası (`Edge`, 14,5 m yarıçapta 24 kutu; adanın 1 ve 4. katmanlardaki navigasyon fırınlamasına
+  dâhildir);
+- kuzeyde Münzevinin Kampı (çadır, kamp ateşi, variller ve `Places` altında bir `PointOfInterest`);
+- güneyde kuzeye bakan `Arrival` (`spawn_name = &"default"`) ve Yeşil Vadi'nin `from_island` doğuş noktasına döndüren
+  `HomePad`;
+- kendi gömülü `NavigationMesh` kaynağı (bkz.
+  [Navigasyon örgüsünü yeniden fırınlama](world-and-navigation.md#navigasyon-örgüsünü-yeniden-fırınlama)).
 
-İki seviye de göğü, sisi ve ortam ışığını veren `shared/world/world_environment.tres` ortamını paylaşır. Her
-seviyenin kendi güneş (`Sun`) kopyası vardır. Platformlar (`shared/world/props/teleport_pad.tscn`) tek sahnedir:
-taş diskli, ışıklı kakmalı, baş yüksekliğinin üstünde dönen kristalli, ışıklı ve yer adını gösteren tabelalı bir
-`LevelPortal`. Çarpışmaları yoktur; altlarındaki navigasyon örgüleri bu yüzden değişmemiştir.
+`Things/Boat` teknesi `Routes/BoatRoute` (ada sınırının dışında kapalı bir eğri) boyunca 2 m/sn hızla ilerler; konumunu
+ve sallanmasını tamamen metre cinsinden sarmalanmış rota mesafesinden hesaplar. Teknenin çarpışması yoktur; `Sailing`
+alt düğümünü devre dışı bırakmak haricî kodun (bir ağ şeması gibi) ilerlemesini doğrudan sürmesine izin verir.
 
-## Seviye ekleme
+Her iki seviye de `shared/world/lighting/world_environment_vibrant.tres` ortamını paylaşır; seviye bazlı `Sun` düğümleri
+**Ayarlar (F10) → Görüntü** sekmesi için `WorldLighting` ile bağlanır (bkz.
+[Ayarlar: Görüntü](../settings.md#görüntü-image)). Altındaki navigasyon örgüleri kesintisiz kalsın diye ışınlanma
+platformu hazır sahnesinin çarpışması yoktur.
 
-1. Kökü `Node3D` olan sahne kurun: seviyenin ışığı ve ortamı, zemin ve nesnelerle `NavigationRegion3D`, zeminde
-   `spawn_name` değeri `default` olan `SpawnPoint`. Kenardaki görünmez duvarlar 4. katmana (`bounds`) girer.
-2. Bu seviyeye özgü `NavigationMesh` oluşturup pişirin: statik çarpışmaları, 1. fizik katmanını ve görünmez kenar
-   duvarları varsa 4. katmanı kullanın. Haritanın 0.025 m hücre yüksekliğine, 0.25 m hücre boyuna uyun. 0.5 m
-   yarıçap, 0.3 m en yüksek çıkılabilir basamak ve 40° en yüksek eğimle başlayın. Sağlanan 1.8 m kapsül için
-   1.8 m etmen yüksekliği seçip alçak tavanları çıkarmak için `filter_walkable_low_height_spans` açın. Demo örgü
-   kaynağını kopyalarsanız yeniden pişirmeden önce benzersiz yapıp yükseklik/filtre ayarını inceleyin. Bkz.
-   [Dünya ve navigasyon](world-and-navigation.md#fizik-katmanları-ve-navigasyon).
-3. Başka seviyeden buraya portal ekleyin: `teleport_pad.tscn` örneği veya kendi `LevelPortal` düğümünüzün
-   `target_level` alanı yeni sahne olsun; geri dönüş portalı da ekleyin. Her platformun yanına doğuş noktası koyup
-   adını karşı portalın `target_spawn` alanına yazın.
-4. Portal ve yer adlarını çevirilere ekleyin: `localization_checks.gd`, başlangıç seviyesinden portallarla
-   erişilen her seviyeyi dolaşıp eksik metinleri bildirir. Yalnız koddan `change_level()` ile erişilen seviyeyi
-   denetlemez.
+## Yeni seviye ekleme
+
+1. Aydınlatma, 1. katmanda yürünebilir zemin ve engel çarpıştırıcıları barındıran bir `NavigationRegion3D` ve zeminde
+   `spawn_name = &"default"` ayarlı bir `SpawnPoint` içeren `Node3D` köklü bir sahne oluşturun. Görünmez çevre
+   duvarlarını fizik katmanı 4 (`bounds`) üzerine yerleştirin.
+2. **Scene** (Sahne) panelinde `NavigationRegion3D` düğümünü seçin, yeni ve benzersiz bir `NavigationMesh` atayın ve
+   proje ayarlarınıza göre yapılandırın (**Geometry → Parsed Geometry Type** = `Static Colliders`, **Geometry →
+   Collision Mask** = katman 1, sınır kullanılıyorsa ek olarak katman 4, **Cells → Cell Height** = `0.025 m`, **Cells →
+   Cell Size** = `0.25 m`, **Agents → Radius** = `0.5 m`, **Agents → Height** = `1.8 m`, **Agents → Max Climb** =
+   `0.3 m`, **Agents → Max Slope** = `40°`, **Filters → Walkable Low Height Spans** = **On**). **3B görünüm araç
+   çubuğunda** **Bake NavigationMesh** düğmesine tıklayıp kaydedin (mevcut bir demo `NavigationMesh` kopyalıyorsanız
+   önce **Make Unique** (Benzersiz Yap) tıklayın ve yükseklik ile filtreleri doğrulayın). Bkz.
+   [Fizik katmanları ve navigasyon](world-and-navigation.md#fizik-katmanları-ve-navigasyon).
+3. Seviyeyi `target_level` ve `target_spawn` ayarlayarak `teleport_pad.tscn` (veya özel bir `LevelPortal`) ile bağlayın
+   ve dönüş doğuş noktalarını her portalın tetikleme alanının dışına yerleştirin.
+4. Her portal ve `PointOfInterest` başlığını `l10n/ui/*.po` dosyalarına ekleyin: `tests/localization_checks.gd`
+   başlangıç seviyesinden portallarla ulaşılabilen tüm seviyeleri dolaşır ve eksik çevirileri bildirir (yalnızca koddan
+   çağrılan `change_level()` ile ulaşılan seviyeler otomatik dolaşılmaz).
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

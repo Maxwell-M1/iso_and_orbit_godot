@@ -1,162 +1,175 @@
-<!-- translation of docs/en/controls.md @ a842ae064734 -->
+<!-- translation of docs/en/controls.md @ f11510f8e8a5 -->
 # Kontroller
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/controls.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Fare ve klavye; oyun kumandası desteği yoktur. Aşağıdaki davranışların çoğu ayarlar penceresinden (F10)
-değiştirilebilir, bkz. [Ayarlar](settings.md). Girdinin iç işleyişi: [Girdi](systems/input.md).
+Yalnızca fare ve klavye desteklenir; oyun kumandası girdisi desteklenmez. Fare tuşları **Sol fare tuşu (Sol tuş)** ve
+**Sağ fare tuşu (Sağ tuş)** olarak yazılır. Aşağıdaki davranışların çoğu **Ayarlar (F10)** penceresinden ayarlanabilir
+(bkz. [Ayarlar](settings.md)); iç uygulama ayrıntıları [Girdi](systems/input.md) sayfasındadır.
 
-Bu sayfadaki ve belgelerdeki tuş/düğmeler, demonun Project Settings → Input Map varsayılanlarıdır. Oyundaki,
-ayarlar penceresindeki ve yükleme ekranındaki ipuçları güncel atanmış tuş adlarını gösterir; atama değişince
-yenisini gösterirler (bkz. [Metinlerde tuş adları](systems/ui.md#metinlerde-tuş-adları)).
+Bu sayfadaki ve belgeler genelindeki tüm tuş ve fare atamaları **Project → Project Settings → Input Map** (Proje → Proje
+Ayarları → Girdi Haritası) içindeki demo varsayılanlarını ifade eder. Oyun içi HUD ipuçları, ayar etiketleri ve yükleme
+ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomatik güncellenir (bkz.
+[Metinlerdeki tuş adları](systems/ui.md#metinlerdeki-tuş-adları)).
 
 | Girdi | Eylem |
 |---|---|
-| Zemine sol tık | Engellerin etrafından dolanarak o noktaya koşar; zeminde bir işaretçi belirir |
-| Sol tuşu basılı tutmak | İmlecin peşinden koşar; koşarken imleç gizlenir |
-| Önce sol tuşu basılı tutup sonra sağ tuşa basmak | Koşarken etrafa bakar: fare kamerayı döndürür, kahraman rotasını korur. Sağ tuşu bırakınca fareyle yönlendirme sürer |
-| Önce sağ tuşu basılı tutup sonra sol tuşa basmak veya ikisine birlikte basmak | Kameranın baktığı yöne koşar ve kamera döndükçe döner; A / D ileriye çapraz saptırır. Durmak için sol tuşu veya iki tuşu herhangi bir sırayla bırakın |
-| Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür; ardından imleç eski yerine döner |
-| Sağ tuş + WASD | Kameraya göre hareket eder, yana adımla veya dönerek (aşağıya bakın). Durmak için tuşları ya da sağ tuşu bırakın |
-| Fare tekerleği | Kamerayı kahramana daha yakın alçaltır ya da daha yükseğe ve uzağa kaldırır |
-| Shift | Basılıyken depar ya da basışla aç/kapa (bir ayar). Yorgunluk açıkken dayanıklılık yettiği sürece; dayanıklılık çubuğu ekranın altındadır |
-| Boşluk | Zıplar |
-| E | Işınlanma platformunda götürdüğü yere geçer; teklife tıklamak da aynı işi yapar |
-| F10 | Ayarlar (oyunu duraklatır); Esc veya F10 kapatır |
+| Zemine Sol tuşla tıklama | Engellerin etrafından bir navigasyon yolu boyunca o noktaya koşar; zeminde tıklama işaretçisi görünür |
+| Sol tuşu basılı tutma | İmlecin peşinden kesintisiz koşar; koşarken imleç gizlenir |
+| Sol tuşu basılı tutup ardından Sağ tuşa basma | Koşarken etrafa bakma: fareyi hareket ettirmek kamerayı döndürürken kahraman rotasını korur. Fareyle yönlendirmeye dönmek için Sağ tuşu bırakın |
+| Sağ tuşu basılı tutup ardından Sol tuşa basma (veya ikisi 0,2 sn içinde) | Kameranın ileri yönünde koşar ve kamerayla birlikte döner; A ve D çapraz ileri yönlendirir. Durmak için Sol tuşu (veya her iki tuşu herhangi bir sırayla) bırakın |
+| Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür; bırakıldığında imleç önceki konumuna döner |
+| Sağ tuş + WASD | **Yana adım** veya **Dönüş** modunda kameraya göre hareket eder (aşağıya bakın). Durmak için tuşları veya Sağ tuşu bırakın |
+| Fare tekerleği | Yukarı kaydırmak kamerayı alçaltıp yakınlaştırır; aşağı kaydırmak yükseltip uzaklaştırır |
+| Shift | Basılı tutulduğu sürece hızlı koşu (sprint) veya basınca aç/kapa (yapılandırılabilir). Yorgunluk açıkken dayanıklılık bitene kadar sürer (ekranın altındaki dayanıklılık çubuğu) |
+| Space (Boşluk) | Zıplar |
+| E | Etkin eylem istemini onaylar (ışınlanma platformunu kullanır veya kolu çeker). İsteme Sol tuşla tıklamak da aynı işi yapar |
+| F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculu oyunları ve boş oyun kurucuları duraklatır; Esc de kapatır). Başka oyuncuların bağlı olduğu çok oyunculuda dünya çalışmayı sürdürürken kahraman girdisi devre dışı kalır |
+| Tab | Yalnızca ağ demosunda: kamerayı seviyenizdeki diğer oyuncular arasında ve tekrar kahramanınıza döndürür (başka bir oyuncuyu izlerken kontroller devre dışıdır) |
 
 ## Tıklama veya basılı tutma
 
-Bir basışın tıklama mı yoksa basılı tutma mı olduğuna 0,2 sn sonra karar verilir.
+Bir Sol tuş basışı, 0,2 sn (`hold_delay`) sonra tıklama veya basılı tutma olarak sınıflandırılır:
 
-- **Tıklama** (daha erken bırakılırsa): fare sonradan hareket etmiş olsa bile kahraman bastığınız noktaya bir yol
-  boyunca koşar ve orada bir işaretçi belirir. Koşu, tuş bırakılınca başlar. İşaretçi, kahraman vardığında ya da
-  basılı tutarak veya tuşlarla kontrolü devraldığınızda solar.
-- **Basılı tutma** (daha uzun basılırsa): kahraman hemen imlecin peşinden koşar ve hiçbir zaman bastığınız noktaya
-  doğru dönmez.
+- **Sol tuşla tıklama (0,2 sn dolmadan bırakıldığında):** Fare bırakılmadan önce hareket etmiş olsa bile kahraman, basış
+  anında örneklenen zemin noktasına bir navigasyon yolu boyunca koşar ve orada tıklama işaretçisi görünür. Hareket, tuş
+  bırakıldığında başlar. İşaretçi varışta ya da bir basılı tutma veya hareket tuşları yolu iptal ettiğinde kaybolur.
+- **Sol tuşu basılı tutma (0,2 sn'den uzun tutulduğunda):** Kahraman ilk basış noktasına dönmeden hemen imleci izlemeye
+  başlar.
 
-Karar verilene kadar kahraman yaptığı şeyi sürdürür, imleç bıraktığınız yerde kalır ve koşuyu takip eden kamera dönmeye
-devam eder.
+0,2 sn'lik bu aralıkta kahraman mevcut hareketini sürdürür, imleç yerinde kalır ve etkin kamera takibi kesintisiz devam
+eder.
 
-Kahramanın basılı tuşu nasıl izleyeceği (Ayarlar → Kontroller → **Basılı sol tuş**):
+Sol tuşu basılı tutmanın kahramanı nasıl yönlendireceğini **Ayarlar (F10) → Kontroller → Basılı Sol tuş** bölümünden
+seçin:
 
-- **Doğrudan imlece** (varsayılan): yol araması yapılmaz. Kahraman engeller boyunca kayar, rampaya nereden
-  yönlendirirseniz oradan çıkar ve tuş bırakılınca yumuşakça durur.
-- **Yol boyunca noktaya**: kahraman imlecin altındaki noktaya bir navigasyon yolu izler. Yükseklik değişimlerinin
-  yakınında (rampa, platform) yol, rotalar arasında atlayabilir. Tuş bırakılınca kahraman son noktaya kadar koşmayı
-  sürdürür.
+- **Doğrudan imlece** (varsayılan): Yol bulma olmadan doğrudan yönlendirme. Kahraman engeller boyunca kayar, rampalardan
+  imlece doğru çıkar ve bırakıldığında yumuşakça frenler.
+- **Yol boyunca noktaya**: İmlecin altındaki noktaya bir navigasyon yolu boyunca ilerler. Yükseklik geçişlerinin
+  yakınında (rampa veya platform kenarı gibi) rota alternatif yollar arasında sıçrayabilir. Bırakıldığında kahraman son
+  örneklenen noktaya kadar koşmayı tamamlar.
 
-Sol tuş basılıyken kamera kendiliğinden dönerse (takip modu), imleç dünyayla birlikte hareket edip nişan
-aldığınız yerin üstünde kalır; kahraman rotasını korur. Koşarken etrafa bakmak için sağ tuşla döndürmede de
-böyledir. Ayarlar → Kamera → **Kamera dönerken imleç hedefini korur**.
+Sol tuş basılı tutulurken kamera — otomatik takip ya da Sağ tuşla etrafa bakma yoluyla — döndüğünde, imleç dünyayla
+birlikte hareket ederek aynı zemin noktası üzerinde kalır ve kahraman rotasını korur (**Ayarlar (F10) → Kamera →
+Kamera dönerken imleç hedefini korur**).
 
-## Fare tuşlarının basış sırası
+## Her iki tuş: ne zaman ne olur
 
-Sağ tuş her zaman kamerayı döndürür. Koşuyu da yönlendirip yönlendirmeyeceği basış sırasına bağlıdır.
-Varsayılan ayarlarda:
+Sağ tuş her zaman kamerayı döndürür. Kahramanı da yönlendirip yönlendirmeyeceği basma sırasına bağlıdır. Varsayılan
+ayarlarla:
 
-| Basış sırası | Kahraman | Kamera |
+| Girdi sırası | Kahraman | Kamera |
 |---|---|---|
-| Sol tuş basılı | İmlece doğru düz koşar | Yerinde kalır (takip varsayılan olarak kapalı) |
-| ...sonra sağ tuş da basılı, fare hareketli | Aynı yönde koşar: etrafa bakmak yönü değiştirmez. Bu sırada tuşlar etkisizdir | Kahraman çevresinde döner |
-| ...sonra sol hâlâ basılıyken sağ tuş bırakılır | Aynı yönde koşar. Gizli imleç hedeflenen yerin üstündedir, fare oradan yönlendirir | Seçilen açıda kalır |
-| ...veya önce sol tuş bırakılır | Yumuşakça durur; sağ tuş bırakılınca imleç hedeflenen yerde belirir | Sağ tuş bırakılana dek döner |
-| Önce sağ sonra sol tuş veya 0.2 s içinde ikisi | Kameranın baktığı yöne koşar ve onunla döner; A / D çapraz saptırır | Fareyle döner |
-| ...sonra sol hâlâ basılıyken sağ tuş bırakılır | Fare hareket edene kadar kameranın yönünde gider; sonra kahramanın 4 m önüne taşınan imleç yönlendirir | Seçilen açıda kalır |
-| ...fareyi hareket ettirmeden sağ tuşa yeniden basılır | Yine kameranın baktığı yöne koşar. Fare hareket edip imleç yönlendirmeye başladıktan sonra sağ tuş yalnız etrafa baktırır | Fareyle döner |
-| Sol tuş bırakılır | Yaklaşık çeyrek saniyede yumuşakça durur. Sağ tuş ve W basılıysa tuşlarla yürümeyi sürdürür | — |
-| İki tuş herhangi sırayla ve arada herhangi süreyle bırakılır; arada fare de oynasa | İmlece dönmeden kendi rotasında durur | — |
-| Tıklama, sonra sağ tuş | Tıklanan noktaya koşmayı sürdürür | Kahraman çevresinde döner |
-| Sağ tuş ve WASD | Kameraya göre yürür, gittiği yöne döner | Fareyle döner |
+| Sol tuşu basılı tutma | Doğrudan imlece doğru yönlenir | Mevcut açısında kalır (kamera takibi varsayılan olarak kapalıdır) |
+| …ardından Sağ tuşu basılı tutup fareyi hareket ettirme | Mevcut rotasını korur (etrafa bakmak yönlendirmez; WASD bir şey yapmaz) | Kahramanın etrafında döner |
+| …ardından Sol tuşu tutarken Sağ tuşu bırakma | Koşmayı sürdürür; gizli imleç hedef noktasında kalır ve fare hareketi yönlendirmeyi devralır | Bıraktığınız yerde kalır |
+| …veya önce Sol tuşu bırakma | Yumuşakça frenler; Sağ tuş bırakıldığında imleç hedef noktasında yeniden belirir | Sağ tuş bırakılana kadar dönmeyi sürdürür |
+| Sağ tuşu basılı tutup ardından Sol tuşa basma (veya ikisi 0,2 sn içinde) | Kameranın ileri yönünde koşar ve onunla birlikte döner; A ve D çapraz ileri yönlendirir | Fareyle döner |
+| …ardından Sol tuşu tutarken Sağ tuşu bırakma | Fare hareket edene kadar kameranın rotasını korur; ardından imleç kahramanın 4 m önünden kontrolü devralır | Bıraktığınız yerde kalır |
+| …ve fareyi oynatmadan tekrar Sağ tuşa basma | Kameranın ileri yönünde koşmayı sürdürür. Fare oynayıp imleç yönlendirmeyi devraldıktan sonra Sağ tuşa basmak bunun yerine etrafa bakmayı başlatır | Fareyle döner |
+| Sol tuşu bırakma | Yaklaşık 0,25 sn içinde yumuşakça frenler. Sağ tuş ve W basılıysa Sağ tuş + WASD hemen devralır | — |
+| İki tuşu herhangi bir sırayla bırakma (arada fare sabitken) | İmlece doğru dönmeden mevcut rotası boyunca durur | — |
+| Sol tuşla tıklama, ardından Sağ tuşu basılı tutma | Tıklanan hedefe koşmayı sürdürür | Kahramanın etrafında döner |
+| Sağ tuş + WASD | Hareket yönüne dönerek kameraya göre hareket eder | Fareyle döner |
 
-Etrafa bakmadan hiç durmadan kameranın baktığı yöne koşmaya geçmek için sağ tuş basılıyken sol tuşa yeniden basın.
+Durmadan etrafa bakmaktan kamera yönünde koşmaya geçmek için Sağ tuşu basılı tutarken Sol tuşu bırakıp tekrar basın.
 
-### Ayarların değiştirdikleri
+### Ayarlar neleri değiştirir
 
-- **{move_to_cursor} ile koşarken {camera_rotate} yalnızca kamerayı döndürür** (Kontroller) kapalıysa sağ tuş
-  sırası ne olursa olsun koşuyu yönlendirir; imleç ardındaki koşu sırasında basılırsa kahraman hemen kameranın
-  baktığı yöne döner.
-- **Kamera dönerken imleç hedefini korur** (Kamera) kapalıysa etrafa bakarken imleç ekranda aynı yerde kalır;
-  koşu kamerayla birlikte yay çizerek döner. Koşuyu izleyen kamera da aynı etkiyi yapar.
-- **Basılı sol tuş → Yol boyunca noktaya** (Kontroller) seçiliyken kahraman imleç altındaki noktaya yol izler.
-  Etrafa bakarken ve sonrasında fare oynayana kadar koştuğu nokta imlecin altında değil, kahramana göre eski
-  yerindedir; başka açıdan imleç rampayı veya platformu gösterebilir. Sol tuş bırakılınca son noktaya koşar.
-- **Basılı sol tuşla koşarken imleci gizle** (Kontroller) kapalıysa etrafa baktıktan sonra imleç eski ekran
-  yerinden, kamera dönerken nişan aldığı yeni yere sıçrar.
-- **Kamerayı koşu yönüne çevir**, **Koşarken kamera eğimini hizala**, **Koşarken kamera yüksekliğini hizala**
-  (Kamera): kamera imleç ardındaki veya tıklanan noktadaki koşuyu yumuşakça izler, ancak sağ tuş basılıyken
-  izlemez. Sağ tuşla döndürdükten sonra, koşarken etrafa bakıldığında da, kahraman durana veya sol tuşla yeni
-  koşu (yeni noktaya tıklama veya yeni basılı tutma) başlatılana dek seçilen açıda kalır. Tuşlarla yürüyüşü
-  izlemez: tuşlar sağ tuşu gerektirir.
-- **Sağ tuş + WASD** ve **Sol + sağ tuş + A/D** (Kontroller): tuşların hareket biçimi; aşağıya bakın.
+Aşağıdaki tüm seçenekler **Ayarlar (F10)** penceresinde parantez içinde gösterilen sekmededir:
 
-## Sağ tuşla kullanılan tuşlar
+- **Sol tuş ile koşarken Sağ tuş yalnızca kamerayı döndürür** (**Kontroller**), kapalı: Sol tuş + Sağ tuş basma
+  sırasından bağımsız olarak kamera bakış yönünde yönlendirir. İmleçle yönlendirirken Sağ tuşa basmak kahramanı anında
+  kameraya hizalar.
+- **Kamera dönerken imleç hedefini korur** (**Kamera**), kapalı: Etrafa bakarken veya otomatik kamera takibi sırasında
+  imleç ekranda sabit kalır; bu da kahramanın koşusunu kamera dönüşüyle birlikte büker.
+- **Basılı Sol tuş → Yol boyunca noktaya** (**Kontroller**): Etrafa bakarken — ve sonrasında fare hareket edene kadar —
+  hedef yeni açıdan imleç altına yeniden ışın atmak yerine (bu bir rampaya veya platforma çarpabilir) kahramana göre
+  sabit kalır. Sol tuşu bırakmak kahramanın son hedef noktasına koşmayı tamamlamasını sağlar.
+- **Basılı Sol tuş ile koşarken imleci gizle** (**Kontroller**), kapalı: Etrafa baktıktan sonra görünür imleç, kamera
+  dönüşünün ardından dünya hedef noktasının ekran konumuna sıçrar.
+- **Kamerayı koşu yönüne çevir**, **Koşarken kamera eğimini hizala** (dikey kamera açısı — pitch hizalaması) ve
+  **Koşarken kamera yüksekliğini hizala** (**Kamera**): Kamera, imleçle yönlendirme veya tıklayarak hareket koşularının
+  arkasına yumuşakça hizalanır; Sağ tuş basılıyken duraklar. Elle Sağ tuş dönüşünden (etrafa bakma dahil) sonra seçilen
+  açı, kahraman durana veya Sol tuşla yeni bir hareket komutu (yeni bir noktaya tıklama ya da yeni bir basılı tutma)
+  verilene kadar korunur. Sağ tuş basılı olduğu için Sağ tuş + WASD koşuları hiçbir zaman takip edilmez.
+- **Sağ tuş + WASD** ve **Sol tuş + Sağ tuş + A/D** (**Kontroller**): Hareket tuşlarının nasıl davranacağını seçer
+  (sonraki bölüme bakın).
 
-WASD yalnızca sağ tuş basılıyken çalışır. Sağ tuş olmadan hiçbir şey yapmaz. Mod, yalnız sağ tuş (**Sağ tuş +
-WASD**) ve iki tuş birlikte (**Sol + sağ tuş + A/D**) için ayrı ayrı seçilir; her birinde **Kapalı** ve iki seçenek
-vardır:
+## Sağ tuş ile kullanılan tuşlar
 
-| | Yana adım | Dönüş / çapraz (varsayılan) |
+WASD yalnızca Sağ tuş basılıyken çalışır; Sağ tuş olmadan hiçbir etkisi yoktur. **Ayarlar (F10) → Kontroller** altında
+**Sağ tuş + WASD** ve **Sol tuş + Sağ tuş + A/D** seçeneklerini birbirinden bağımsız yapılandırın; her biri **Kapalı**
+ve iki hareket modu sunar:
+
+| Girdi | Yana adım | Dönüş / Çapraz (varsayılan) |
 |---|---|---|
-| Sağ tuş + W | ileri, kameranın baktığı yöne | aynısı |
-| Sağ tuş + A / D | yana, yüz önde | sola / sağa döner ve o yöne gider |
-| Sağ tuş + S | geriye, yüz önde, daha yavaş | geri döner ve kameraya doğru yürür |
-| İki tuş (W + A, S + D…) | çapraz, yüz önde | çapraz, yüz gidiş yönünde |
-| Sol + sağ tuş + A / D | çapraz ileri, yüz önde | çapraz ileri, yüz gidiş yönünde |
+| Sağ tuş + W | Kamera bakış yönünde ileri | Kamera bakış yönünde ileri |
+| Sağ tuş + A / D | Kamera önüne bakarak yana doğru | Sola / sağa dönerek o yöne hareket eder |
+| Sağ tuş + S | Kamera önüne bakarak geri geri (daha yavaş) | Geriye dönüp kameraya doğru koşar |
+| İki tuş (W + A, S + D vb.) | Kamera önüne bakarak çapraz | Hareket yönüne dönerek çapraz |
+| Sol tuş + Sağ tuş + A / D | Kamera önüne bakarak çapraz ileri | Hareket yönüne dönerek çapraz ileri |
 
-Çapraz hareket, düz hareket kadar hızlıdır. Geri geri yürüme varsayılan olarak %30 daha yavaştır (5,5 yerine
-3,85 m/sn; Ayarlar → Kontroller → **Geri yürürken (S) yavaşlama**). Çapraz geriye hareket kısmen yavaşlar (yana
-adımda S + D: %21), yana hareket hiç yavaşlamaz; bu yüzden yavaşlama yalnızca yana adım modunda vardır.
+Çapraz hareket tam hızda gerçekleşir. Düz geri yürüme varsayılan olarak %30 daha yavaştır (5,5 m/sn yerine 3,85 m/sn;
+**Ayarlar (F10) → Kontroller → Geri yürürken (S) yavaşlama**). Çapraz geri hareket orantılı biçimde yavaşlar (**Yana
+adım** modunda S + D %21 daha yavaştır), saf yan harekette ise hız cezası yoktur. **Dönüş** modu gidiş yönüne baktığı
+için geri yavaşlama yalnızca **Yana adım** modunda uygulanır.
 
-Durduktan sonra kahraman baktığı yöne bakmayı sürdürür; bir tıklama ya da basılı tutma onu yeniden koştuğu yöne
-çevirir.
+Durduktan sonra kahraman, bir sonraki Sol tuşla tıklama veya basılı tutma onu yeni koşu yönüne çevirene kadar bakış
+yönünü korur.
 
-Tuşlara basmadan yalnızca sağ tuşu basılı tutmak, tıklanan noktaya koşuyu kesmez; böylece koşarken kamerayı
-çevirebilirsiniz. Sağ tuş ve W basılıyken sol tuşu bırakırsanız kahraman durmadan tuşlarla yürümeyi sürdürür.
-**Kapalı** olarak ayarlanan mod, kontrol ipuçlarındaki satırını da kaldırır. Tuşların iki fare düğmesiyle
-birlikte etkisi için [Fare tuşlarının basış sırası](#fare-tuşlarının-basış-sırası) bölümüne bakın.
+Tuş modlarından birini **Kapalı** yapmak, HUD kontrol ipuçlarındaki ilgili satırı da gizler. Fare tuşları ve klavye
+geçişleri için bkz. [Her iki tuş: ne zaman ne olur](#her-iki-tuş-ne-zaman-ne-olur).
 
-Hareket tuşları ABD QWERTY klavyedeki WASD fiziksel konumlarına bağlıdır. Gösterilen harfler klavye düzenini izler;
-örneğin AZERTY'de aynı konumlar ZQSD olur. Atamaları Project Settings → Input Map içinden değiştirin; demoda
-henüz oyun içi yeniden atama menüsü yoktur.
+WASD, ABD QWERTY düzenindeki fiziksel tuş konumlarına atanmıştır; HUD etiketleri ise etkin klavye düzeninizi gösterir
+(örneğin AZERTY'de ZQSD). Atamaları **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası)
+bölümünde düzenleyin; demoda oyun içi tuş yeniden atama menüsü yoktur.
 
 ## Kamera
 
-- **Yörünge:** sağ tuş ve fare. Ayarlar → Kamera → **Sağ tuş kamerayı yukarı ve aşağı eğer** açıksa (varsayılan
-  olarak kapalı) dikey hareket kamerayı da eğer.
-- **Yakınlaştırma:** tekerlek mesafeyi ve eğimi birlikte değiştirir. Orta seviyenin altında kamera hızla yataylaşır,
-  böylece ileride ne olduğunu görürsünüz.
-- **Takip** (varsayılan olarak kapalı): Ayarlar → Kamera → **Kamerayı koşu yönüne çevir**,
-  **Koşarken kamera eğimini hizala** ve **Koşarken kamera yüksekliğini hizala**. Sağ tuş basılıyken kamera takip etmez;
-  tıklamalar takibi kesmez. Sağ tuşla, koşarken etrafa bakma dahil, döndürüldükten sonra kahraman durana veya sol tuşla
-  yeni koşu başlatılana kadar seçilen açıda kalır; karakter frenlerken veya tıklanmış noktaya koşarken birden dönmez.
-  Tuşlar sağ tuşu gerektirdiğinden tuşlarla yürüyüş izlenmez.
-- **Engeller:** kamera arkasındaki dağda, duvarda veya çatıda durur. İsteğe bağlı olarak bir engel kahramanı
-  gizlediğinde yaklaşır. Engellerin arkasında kahraman siluet olarak görünür.
+- **Yörünge dönüşü:** Sağ tuşu basılı tutup fareyi hareket ettirin. **Ayarlar (F10) → Kamera → Sağ tuş kamerayı yukarı
+  ve aşağı eğer** etkinse (varsayılan olarak kapalıdır) dikey fare hareketi dikey kamera açısını (pitch) da ayarlar.
+- **Yakınlaştırma:** Mesafeyi ve pitch açısını birlikte değiştirmek için fare tekerleğini yukarı veya aşağı kaydırın.
+  Orta noktanın altında pitch hızla yataylaşır, böylece ileriyi daha uzak görebilirsiniz.
+- **Takip** (varsayılan olarak kapalıdır): **Ayarlar (F10) → Kamera** altında **Kamerayı koşu yönüne çevir**,
+  **Koşarken kamera eğimini hizala** ve **Koşarken kamera yüksekliğini hizala** seçeneklerini etkinleştirin. Sağ tuş
+  basılıyken takip duraklar; Sol tuşla tıklamalar takibi kesmez. Elle Sağ tuş dönüşünden (etrafa bakma dahil) sonra
+  kamera, kahraman durana veya yeni bir Sol tuş hareket komutu verilene kadar seçtiğiniz açıyı korur; böylece frenlerken
+  veya tıklanan yolu bitirirken asla geri savrulmaz. Sağ tuş + WASD koşuları hiçbir zaman takip edilmez.
+- **Engeller:** Kamera kolu kameranın arkasındaki duvar, dağ ve çatılarda durur ve isteğe bağlı olarak bir engel
+  kahramanı gizlediğinde yaklaşabilir. Engellerin arkasında kahraman konturlu bir siluet olarak görünür.
 
 Ayrıntılar: [Kamera](systems/camera.md).
 
-## Işınlanma
+## Eylem istemleri ve ışınlanma platformları
 
-Kadim Çember yanındaki ışıklı platform Issız Ada'ya, adadaki platform geriye götürür. Üstüne çıkınca ekranın
-altında "E ile ... ışınlan" teklifi belirir; uzaklaşınca gizlenir. E'ye basın (platforma deparla girip Shift'i
-basılı tutsanız da çalışır) veya teklife tıklayın: yükleme ekranı geçişi örter, kahraman diğer platformun yanına
-kamera arkasında olacak biçimde varır ve kontroller geri gelir. Geçiş boyunca basılı kalan sol tuş ancak sonraki
-basışında yeni basış sayılır; hâlâ basılı tuşlar (W, A, S veya D ile sağ tuş ya da Shift) hemen çalışır.
+Işınlanma platformları ve kullanılabilir nesneler ekranın altındaki tek bir eylem istemini paylaşır. Tetikleme alanları
+örtüştüğünde en son girilen alan gösterilir; oradan çıkmak önceki istemi geri getirir. E tuşuna basmak veya isteme Sol
+tuşla tıklamak yalnızca görüntülenen eylemi onaylar. Çayırdaki doğuş noktasının yakınında kol "Kolu çek" istemini
+gösterir: mangalı yakmak için bir kez, söndürmek için tekrar kullanın.
+
+Kadim Çember yanındaki parlayan ışınlanma platformu Issız Ada'ya götürür; adadaki eşleşen platform ise Yeşil Vadi'ye
+döner. Bir platformun üzerine çıkmak "E Işınlan: …" istemini gösterir; inmek istemi gizler. E tuşuna basın (platforma
+hızlı koşuyla çıktıktan sonra Shift basılıyken de çalışır) veya isteme Sol tuşla tıklayın: yükleme ekranı geçişi örter
+ve kahraman, kamera arkasında ve kontroller yeniden açık hâlde hedef platformun yanında belirir. Geçiş boyunca basılı
+tutulan Sol tuş tekrar basılana kadar yok sayılır; basılı Sağ tuş + WASD tuşları veya Shift hemen devam eder.
 Ayrıntılar: [Seviyeler](systems/levels.md).
 
-## Depar ve zıplama
+## Hızlı koşu ve zıplama
 
-- **Depar:** Shift basılıyken ve kahraman hareket ederken 1,5 kat daha hızlı. Yorgunluk açıkken dayanıklılık 5 sn
-  yeter; bitince kahraman, dayanıklılık %30'a dolana kadar normal hızda koşar, Shift hâlâ basılıysa ardından
-  kendiliğinden yeniden depar atar. Shift basılıyken yerinde durmak hiçbir şey harcamaz. Aç/kapa modunda bir basış
-  deparı açar, bir sonraki kapatır; kahraman bitkin düştüğünde de kapanır.
-- **Zıplama:** 1 m yükseklik. İnişten kısa süre önce basılan zıplama inişte gerçekleşir; bir kenardan yürüyerek
-  çıktıktan kısa süre sonra basılan zıplama da çalışır. Kenar koruması kenardan zıplamayı engellemez.
+- **Hızlı koşu:** Shift basılı tutulurken ve kahraman hareket hâlindeyken 1,5× daha hızlı koşar. Yorgunluk açıkken dolu
+  bir dayanıklılık çubuğu 5 sn sürer; tükendiğinde kahraman dayanıklılık %30 seviyesine dönene kadar normal hıza düşer,
+  ardından Shift hâlâ basılıysa otomatik olarak yeniden hızlı koşmaya başlar. Yerinde dururken Shift basılı tutmak
+  dayanıklılık harcamaz. Aç/kapa modunda (**Ayarlar (F10) → Karakter → Shift**), Shift tuşuna basmak hızlı koşuyu açar
+  veya kapatır; tükenme de hızlı koşuyu kapatır.
+- **Zıplama:** 1 m yüksekliğe zıplamak için Space tuşuna basın. Zıplama arabelleği, yere inmeden kısa süre önce yapılan
+  basışı tetikler; kenardan ayrıldıktan sonraki zıplama payı (coyote time) ise bir kenardan ayrıldıktan hemen sonra
+  zıplamaya izin verir. Kenar koruması, kenardan bilinçli bir zıplamayı asla engellemez.
 
 Ayrıntılar: [Hareket](systems/locomotion.md).
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

@@ -1,174 +1,215 @@
-<!-- translation of docs/en/systems/levels.md @ 0382449aab6e -->
+<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
 # レベル
 
 [← ドキュメント目次](../index.md)
 
-> これは[英語の原文](../../en/systems/levels.md)の翻訳です。内容が異なる場合は、英語版を参照してください。
+> これは[英語の原文](../../en/systems/levels.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-このページでは、ゲームがレベルを切り替える仕組みを説明します。レベルホストとローディング画面、ポータルとスポーン地点、レベル間を移動する操作可能なヒーロー、デモの2つのレベルを扱います。コンポーネントは`addons/iso_orbit/levels/`にあります。ヒーロー、移動の案内、ゲーム全体をつなぐ部分はコンポーネントを使って作ったデモのファイルです。
+レベルの管理と切り替えの仕組み：`LevelHost`と`LoadingScreen`、`LevelPortal`と`SpawnPoint`、マルチレベルサーバー向けの`LevelSet`、`PlayableHero`、およびデモの2つのレベルについて解説します。再利用可能なパッケージは`addons/iso_orbit/levels/`にあり、`PlayableHero`、`ActionPrompt`、およびゲームシェル（`gdscript/main.tscn`）はアドオンを組み合わせて作られたデモ側ファイルです。
 
 ## ゲーム全体のシーン
 
-`gdscript/main.tscn`はゲームの実行中ずっと残るシーンです。現在のレベルはレベルホストの子であり、ヒーローとインターフェースはその兄弟ノードです。そのため、レベルだけを入れ替えられます。
+`gdscript/main.tscn`はレベル切り替えをまたいで読み込み続けられる永続シーンです。アクティブなレベルは`LevelHost`配下に配置され、ヒーローとUIは`LevelHost`の兄弟ノードとして残るため、それらの周囲でレベルだけが差し替わります。
 
 | ノード | クラス | 役割 |
 |---|---|---|
-| `Levels` | `LevelHost` | 現在のレベルを保持し、切り替える。`initial_level`で開始レベルを指定する |
-| `Levels/World` | | エディターで配置した開始レベル`shared/world/world.tscn` |
-| `Hero` | `PlayableHero` | 入力、カメラ、クリックマーカー、経路線を持つプレイヤーのキャラクター |
-| `Hud/TravelPrompt` | `TravelPrompt` | パッド上で表示する移動先の案内 |
-| `Hud/Subtitles` | `SubtitleDisplay` | レベルのキャラクターのセリフ |
-| `LoadingScreen` | `LoadingScreen` | レベル読み込み中の画面 |
+| `Levels` | `LevelHost` | アクティブなレベルを保持し、切り替えを実行する（`initial_level`が開始レベルを指定） |
+| `Levels/World` | — | エディターでインスタンス化された開始レベル（`shared/world/levels/world/world.tscn`） |
+| `Hero` | `PlayableHero` | 入力、カメラ、クリックマーカー、経路プレビューを備えたプレイヤーキャラクター |
+| `Hud/ActionPrompt` | `ActionPrompt` | テレポートパッドと使用可能オブジェクト共用のアクションプロンプト |
+| `Hud/Subtitles` | `SubtitleDisplay` | 時間表示のキャラクターセリフ字幕 |
+| `LoadingScreen` | `LoadingScreen` | レベル読み込み中に表示される全画面トランジションオーバーレイ |
 
-`gdscript/main.gd`がこれらを接続します。
+`gdscript/main.gd`がこれらを連携させます。
 
-| シグナル | ゲーム全体の処理 |
+| シグナル | シェルの動作 |
 |---|---|
-| `LevelHost.portal_entered(portal)` | ポータルが自動移動でなければ、その案内を表示する。2つのポータルに同時にいるときは、後から入った方を案内する |
-| `LevelHost.portal_exited(portal)` | その案内を隠す。ヒーローがもう一方のポータルにも立っていれば、その案内を表示する |
-| `TravelPrompt.confirmed(portal)` | `portal.travel()`を呼ぶ |
-| `LevelHost.level_change_started` | 案内、字幕、HUDを隠し、ヒーローの操作を無効にする |
-| `LevelHost.level_loaded(level, spawn)` | 以前見つけた場所を発見済みにし、レベルのキャラクターのセリフを字幕へ接続し、カメラを後ろに向けてヒーローを`spawn`に置き、画面の背後でHUDを表示する |
-| `LevelHost.level_change_finished` | 操作を戻す |
-| `LevelHost.level_change_failed` | HUDと操作を戻し、ヒーローがまだポータル上にいれば案内を再表示する |
+| `LevelHost.portal_entered(portal)` | `portal`のアクションプロンプトを表示する（`auto_travel`が`true`でない限り）。2つのポータルが重なっているときは最も新しく入った方を表示 |
+| `LevelHost.portal_exited(portal)` | そのプロンプトを隠す。ヒーローが別のポータルや使用ゾーン内にまだ立っていればそのプロンプトを復元 |
+| `ActionPrompt.confirmed(source)` | ヒーローが引き続き`source`とやり取り可能か検証し、`portal.travel()`または`UseZone.use(hero.character)`を呼ぶ |
+| `LevelHost.level_change_started` | アクションプロンプト、字幕、HUDを隠し、ヒーローの操作を無効化 |
+| `LevelHost.level_loaded(level, spawn)` | 以前発見済みの`PointOfInterest`状態を復元し、レベルのキャラクターのセリフを`SubtitleDisplay`へ接続し、カメラを背後に向けた状態でヒーローを`spawn`へ配置し、ローディング画面の背後でHUD表示を復元 |
+| `LevelHost.level_change_finished` | ヒーローの操作を再び有効化 |
+| `LevelHost.level_change_failed` | HUDを復元し、ヒーローの操作を再び有効化し、そのまま残ったレベル上で有効なポータルプロンプトを復元 |
 
-開始時には、ゲームは開始レベルの`default`スポーン地点へヒーローを配置し、カメラには自身の開始角度（`OrbitCameraRig.start_yaw`）を使います。ポータルで到着したときは、カメラをスポーン地点の向きへ回します。発見済みの場所は、そのレベルのファイルと内部の場所のパスでセッション中記憶されます。レベルを再読み込みしたときは`PointOfInterest.mark_discovered()`で発見済みにし、再通知しません。セーブゲームを作るなら同じ一覧を保存できます。
+起動時、シェルはカメラの初期`OrbitCameraRig.start_yaw`を保ったまま、開始レベルの`default`スポーン地点へヒーローを配置します。ポータル経由で到着した場合は、スポーン地点の−Z方向の背後にカメラを合わせます。発見済みの場所はセッション中、レベルパスとノードパスで記録されます。レベルを再読み込みする際は`PointOfInterest.mark_discovered()`でマークして二重通知を防ぎます（セーブシステムも同じリストを保存できます）。
 
-ヒーローのインスタンスは切り替え後も残り、スタミナ、外見、浮遊状態を維持します。テレポートで移動状態が消去され、カメラ追従がリセットされます。プレイヤーの設定は`Settings`の自動読み込みに残ります。
+`Hero`インスタンスはレベル切り替えをまたいで維持され、スタミナ、選択中の外見、浮遊状態を保ちます。テレポート時にはアクティブな移動がクリアされてカメラ追従がリセットされ、保存済みの設定は`Settings`自動読み込みに残ります。
+
+ポータルと`UseZone`エリア（`gdscript/things/use_zone.gd`）は、シェル内で順序付きの1つのプロンプトスタックを共有します。最も新しく入ったゾーンがアクティブなプロンプトを提供し、そこから出るか解放されると重なっていた前のゾーンが復元されます。Eの1回押しまたは左ボタンクリックで確定されるのは最上位のプロンプトだけです。レベル切り替え時にプロンプトは隠れ、遷移成功でスタックがクリアされ、遷移失敗時は現在のレベル上の有効なプロンプトが復元されます。
 
 ## レベル切り替えの流れ
 
-プレイヤーがパッド上でEを押すか、案内をクリックすると、次のように進みます。
+プレイヤーがテレポートパッドの上に立ってEを押すかアクションプロンプトを左ボタンでクリックすると、次の順序で処理が進みます。
 
-1. ポータルが移動を要求します。レベルホストはファイルを確認してローダーに要求し、すぐに応答します。切り替えそのものは要求の直後に始まり、要求の実行中には始まりません。ポータルは物理コールバックから要求するため、その最中にレベルをツリーから外せないからです。最初に`level_change_started`が発信されます。
-2. まだ一時停止していなければゲームを一時停止します。停止中、カメラはカーソルを解放し、入力側がカーソルを表示します。
-3. ローディング画面は次に描画されるフレームを取り込みます（HUDはすでに非表示）。それをぼかして暗くし、0.35秒かけて表示します。背景はゆっくり6%拡大し、場所の名前とヒントが現れ、進捗バーが動き始めます。
-4. レベルシーンをバックグラウンドで読み込みます（`ResourceLoader.load_threaded_request`）。ファイルの読み込みでバーが85%まで、組み立てたレベルで90%まで進みます。
-5. 古いレベルをツリーから外して解放し、新しいレベルを入れます。`level_loaded`でヒーローの配置場所を通知します。新しいポータルを接続し、古いポータルはツリーから外す前に切断します。途中で別の処理が一時停止を解除していても（ウィンドウを閉じた場合など）、ホストが入れ替え前に再度一時停止します。
-6. 一時停止のまま、新しいレベルをナビゲーションマップが取り込むまで待ちます（95%）。レベル内の全ナビゲーションリージョンがマップに入れば終了し、長くても時計で`navigation_timeout`までです。ナビゲーションサーバーはゲームの一時停止中も動くため、再開した最初のフレームから新しいレベルで経路を探せます。
-7. 一時停止を解除し、画面の背後で`warmup_frames`フレームを描画します。新しいレベルのシェーダーがコンパイルされ、ヒーローは地面へ落ち着きます。
-8. 開始から`min_loading_time`が過ぎるとバーが最後まで進み、画面が消えます。その後に`level_change_finished`が発信されます。
+1. `portal.travel()`が遷移を要求します。`LevelHost`は遷移先シーンパスを検証し、バックグラウンドスレッド読み込みをキューに入れて即座に戻ります。遷移は遅延実行（ノードをツリーから外せない物理コールバックの外側）で`level_change_started`を発火して開始します。
+2. すでに一時停止中でなく、かつ`pause_game`が`false`でない限り、ホストはシーンツリーを一時停止します（カメラのカーソル捕捉が解除され、非表示カーソルも復元されます）。
+3. `LoadingScreen`は（HUDが隠れた後の）次の描画フレームをキャプチャしてぼかし・暗転をかけ、0.35秒かけてフェードインしつつ6%だけ緩やかにズームインし、行き先タイトルと操作ヒントを表示してプログレスバーを進め始めます。
+4. `ResourceLoader.load_threaded_request()`がバックグラウンドでレベルを読み込み（進捗0–85%）、インスタンス化して（90%）`level_built(level)`を発火します。保留遷移（`held = true`）はここで`release_change()`が呼ばれるまで待機します。
+5. `level_leaving(old_level)`が発火して旧レベルのポータル接続が外れてツリーから外されて解放され、新レベルがツリーに入ってポータルが接続され、シェルがヒーローを配置できるよう`level_loaded(new_level, spawn)`が発火します。読み込み中に外部から一時停止が解除されていた場合、ホストは切り替えのために再度一時停止します。
+6. 一時停止のまま、ホストは新レベル内のすべての`NavigationRegion3D`が`NavigationServer3D`へ登録されるまで最大`navigation_timeout`（実時間）待機します（95%）。ナビゲーションサーバーは一時停止中も同期するため、最初のアクティブフレームから経路が利用できます。
+7. ホストは自身の一時停止を解除し、シェーダーのコンパイルとヒーローの接地安定のためにローディング画面の背後で`warmup_frames`フレーム描画します。
+8. 開始から`min_loading_time`が経過するとバーが100%に達し、ローディング画面がフェードアウトして`level_change_finished(level)`が発火します。
 
-レベルホストの設定：
+`LevelHost`はこのステートマシンをコルーチンを使わず`SceneTree.process_frame`上で進めるため、ツリーを一時停止しても自身の遷移ステップが止まることはありません。
+
+`LevelHost`のプロパティ：
 
 | プロパティ | デフォルト | 意味 |
 |---|---|---|
-| `initial_level` | 空。デモでは`World`を設定 | ゲームが始まるレベルで、ホストの子。空なら`Node3D`である最初の子。3Dの子が複数あり（マーカー、ライトなど）、どれも設定されていなければ、ホストはエディターで警告を表示する |
-| `loading_screen` | 空。デモでは`LoadingScreen`を設定 | レベル読み込み中にゲームを覆う画面。空ならプレイヤーの目の前でレベルが切り替わる |
-| `min_loading_time` | 0.6 s | 画面の最短表示時間。素早い読み込みでも点滅しないようにする |
-| `warmup_frames` | 3 | 画面が消える前に背後で描画するフレーム数。新しいレベルのシェーダーを見えないところでコンパイルする |
-| `navigation_timeout` | 2 s | ナビゲーションマップを待つ最長時間。時計で測り、新しいレベルの全リージョンがマップへ入ればすぐ終わる。0なら待たず、取り込み前の経路探索は古いレベルか空のマップで行われ得る |
+| `initial_level` | —（デモでは`World`） | 起動時にアクティブな子レベル（未設定なら最初の`Node3D`子ノード。複数の3D子ノードがあるのに未設定だと**Scene**（シーン）ドックに設定警告を表示） |
+| `loading_screen` | —（デモでは`LoadingScreen`） | 任意の`LoadingScreen`オーバーレイ。空なら画面切り替えがそのまま見える |
+| `min_loading_time` | 0.6秒 | ローディング画面を表示し続ける実時間の最小時間（高速ロード時のちらつきを防ぐ） |
+| `warmup_frames` | `3` | シェーダーのコンパイルと物理安定のため一時停止解除後にローディング画面の背後で描画するフレーム数 |
+| `navigation_timeout` | 2秒 | 新しいすべてのナビゲーションリージョンの同期を待つ最大実時間（`0`で待機を省略） |
+| `pause_game` | `true` | 遷移中にシーンツリーを一時停止する。ティックを止められないマルチプレイヤークライアントでは`false`にする |
+| `portals_change_level` | `true` | ポータルが`travel_requested`を発火したときに自動で`change_level()`を呼ぶ。ゲームコードで`portal_travel_requested`を処理する場合は`false`にする |
 
-レベルホストのシグナルとメソッド：
+`LevelHost`のシグナルとメソッド：
 
-| シグナルまたはメソッド | 意味 |
+| メンバー | 意味 |
 |---|---|
-| `level_change_started(path)` | 切り替え開始。古いレベルはまだある |
-| `level_loaded(level, spawn)` | 新しいレベルが入り、古いレベルはなくなった。キャラクターを`spawn`へ配置する。画面はまだゲームを覆う |
-| `level_change_finished(level)` | 切り替え終了。画面が消えた |
-| `level_change_failed(path, error)` | 切り替えに失敗し、現在のレベルが残る。読み込み失敗は`ERR_CANT_OPEN`、シーンのルートが`Node3D`でなければ`ERR_INVALID_DATA`。`level_change_finished`の代わりに届く |
-| `portal_entered(portal)`、`portal_exited(portal)` | 移動者が現在のレベルのポータルに入る、または出る |
-| `change_level(path, spawn_name = &"default", title = "")` | 切り替えを開始してすぐ戻る。詳細は以下 |
-| `get_current_level()` | ゲームの現在のレベル。最初のレベルより前は`null` |
-| `is_changing()` | 受け付けた`change_level()`から`level_change_finished`または`level_change_failed`までの切り替え中かどうか |
-| `find_spawn_point(spawn_name = &"default", level = null)` | レベル内のスポーン地点。[スポーン地点](#スポーン地点)を参照 |
+| `level_change_started(path)` | 遷移開始。前のレベルはまだアクティブ |
+| `level_built(level)` | 新レベルをツリー外でインスタンス化完了。保留遷移は`release_change()`までここで待機 |
+| `level_leaving(level)` | 前のレベルがツリーから外れ、フレーム末尾で解放される |
+| `level_loaded(level, spawn)` | 新レベルがツリーに入った。ローディング画面が覆っている間にキャラクターを`spawn`へ移動する |
+| `level_change_finished(level)` | 遷移が完了し、ローディング画面がフェードアウトした |
+| `level_change_failed(path, error)` | 遷移失敗（読み込みエラーで`ERR_CANT_OPEN`、ルートが`Node3D`でないと`ERR_INVALID_DATA`）。現在のレベルがそのまま残る。`level_change_finished`の代わりに発火 |
+| `level_change_cancelled(path)` | `cancel_change()`で遷移がキャンセルされた。`level_leaving`より前なら旧レベル、後なら新レベルが残る。`level_change_finished`の代わりに発火 |
+| `portal_entered(portal)`、`portal_exited(portal)` | アクティブなレベル内のポータルに移動対象が入った／出た |
+| `portal_travel_requested(portal)` | ポータルが移動を要求した（`portals_change_level`が`true`のときは自動処理） |
+| `change_level(path, spawn_name = &"default", title = "", held = false)` | `path`を検証して遷移を開始（`held = true`は`release_change()`まで`level_built`で一時停止） |
+| `release_change()` | 保留中の遷移を再開する。`level_built`で止まっていれば次のフレームでそこから進み、まだ到達していなければそこで止まらずに進む（保留中がなければ`ERR_DOES_NOT_EXIST`を返す） |
+| `cancel_change()` | 実行中の遷移を任意の段階でキャンセル（実行中でなければ`ERR_DOES_NOT_EXIST`を返す） |
+| `get_current_level()` | アクティブなレベルノード（初期化前は`null`） |
+| `is_changing()` | 受理された`change_level()`から完了・失敗・キャンセルまで`true` |
+| `find_spawn_point(spawn_name = &"default", level = null)` | 名前付きスポーン地点を検索（[スポーン地点](#スポーン地点)を参照） |
 
-開始レベル（`initial_level`、または最初の3Dの子）は通知されず、`level_loaded`も来ません。`gdscript/main.gd`と同様に、ゲームの`_ready()`で`get_current_level()`と`find_spawn_point()`を使って準備します。
+初期レベル（`initial_level`）に対しては`level_loaded`は発火しません。`gdscript/main.gd`と同様に、`_ready()`で`get_current_level()`と`find_spawn_point()`を使って初期化してください。
 
-切り替え中の要求は`ERR_BUSY`で拒否されるため、Eを再び押しても、その間にポータルへ入っても何も起きません。`change_level()`はファイルを直ちに確認します。存在しなければ`ERR_FILE_NOT_FOUND`、シーンファイルでなければ`ERR_INVALID_PARAMETER`を返し、何も変更しません。読み込みに失敗したシーンや、ルートが`Node3D`でないシーンでは、現在のレベルが残ります。出力にエラーが表示され、一時停止が解除され、`min_loading_time`を待たずに画面が消え、`level_change_failed`が届きます。失敗した読み込みは回収されるため、修正後などに再要求するとファイルを新たに読み込みます。
+`is_changing()`が`true`の間の要求は`ERR_BUSY`を返します。`change_level()`はパスを即座に検証し、存在しないファイルなら`ERR_FILE_NOT_FOUND`、シーン以外のパスなら`ERR_INVALID_PARAMETER`を返します。読み込み失敗時はエラーをログ出力し、ホストの一時停止を解除し、`min_loading_time`を待たずに即座に画面をフェードアウトさせ、失敗したローダー項目を回収して再試行で新しく読み込めるようにしたうえで`level_change_failed`を発火します。
 
-ホストが解除するのは、自身が開始した一時停止だけです。ゲームを一時停止するウィンドウ（メニューなど）は`level_change_finished`の後で開きます。切り替え中に開くと、ウィンドウはすでに停止中のゲームを見て一時停止をホストに任せますが、ホストが解除するとウィンドウの背後でゲームが進みます。デモでは、ローディング画面が閉じるまでF10を含む入力を通さないため、このルールが自然に守られます。切り替え中にウィンドウを閉じても問題ありません。ホストが入れ替え時に再度一時停止します。切り替えの途中でホストがツリーから外れた場合（ゲームシーン自体を変更した場合）、切り替えとホストの一時停止も終わります。
+保留遷移（`held = true`）はローディング画面の背後に旧レベルを残したまま`level_built`で待機し、`release_change()`が呼ばれるまで進みません（ネットワーククライアントが、サーバーからレベルが送られてくるまで待つ用途で使います）。`cancel_change()`を呼ぶと任意の段階で中断できます。`level_leaving`前なら構築済み新レベルが解放されて旧レベルが残り、`level_leaving`後なら新レベルが残って以後の待機が即座に終わります（切り替え最中にキャンセルされた場合は`level_loaded`直後に発火）。ホストは自身の一時停止を解除し、フェードアウトを始めて`level_change_cancelled`を発火します（そのハンドラー内で新たに`change_level()`を呼ぶと、画面はその画像を保ったまま現在のフェード状態から戻ります）。
 
-画面、進捗バー、`min_loading_time`は、`Engine.time_scale`の値によらず実時間で進みます。スローモーション中でも通常時と同じ長さです。
+`LevelHost`が解除するのは自身が開始した一時停止だけです。一時停止を所有するメニュー（`UiRoot`）は`level_change_finished`まで開かないでください（デモでは動作中の`LoadingScreen`がF10を遮断します）。遷移途中で`LevelHost`をツリーから外すと、遷移をキャンセルし、待機中のナビゲーション接続を解除し、自身の一時停止を解放し、自身が開いたローディング画面を閉じます（ローディング画面が兄弟ノードとして残っていても、より新しい所有者の操作を邪魔せずに閉じます）。カスタム画面は、オーバーライドした`open()`が待機している間も公開の`close()`を受け取り、それを二重に受け取ることはありません。保持していたホストをツリーへ戻せば新しい要求を受け付けられ、ツリー投入前にキューへ入った要求は投入時に開始します（再びツリーから外れるとキャンセルされます）。キャンセルされたバックグラウンド読み込みは回収されるまで所有されたままで、同じファイルを再度要求するとそれが再利用されます。`LevelHost`を解放するとき（終了時を含む）は実行中のスレッド読み込みが完了するまで待機するため、終了時にGodotのローダーリソースがリークすることはありません。
 
-ウォームアップは初回使用時の処理の一部を画面の背後に隠しますが、その後のシェーダーやアセットの停止を防ぐ保証はありません。実際のレベル内容と対象レンダラーで切り替えを測ってください。
+任意の`LoadingScreen`が遷移途中でツリーから外れたり解放されたりしても、`LevelHost`は画面なしで遷移を最後まで完了します。`LoadingScreen`のタイミングと`min_loading_time`は`Engine.time_scale`に関わらず実時間の壁時計で進みます。なお、`warmup_frames`が隠すのは一般的な初回フレームのシェーダー処理であり、遅延ロードされる全アセットの引っかかりを防ぐわけではないため、実際のレベル内容とレンダラーで遷移をプロファイルしてください。
 
 ## ポータル
 
-`LevelPortal`は`Area3D`で、パッド、ドア、マップの端などに使えます。コリジョンシェイプと、移動者のレイヤー（キャラクターは2）を検出する`collision_mask`が必要です。ポータル自身の物理レイヤーは不要です。レベルホストは現在のレベル内のポータルを接続します。クエスト後に開くポータルのように、後から追加されたものも対象です。
+`LevelPortal`は`Area3D`（パッド、扉、マップ境界など）です。`CollisionShape3D`を持たせ、`collision_mask`に移動対象のレイヤー（レイヤー2、`characters`）を含めてください。ポータル自身に衝突レイヤーは不要です。`LevelHost`は実行時に動的追加されたものも含め、アクティブなレベル内の全ポータルを追跡します。ポータルを別レベルへ移動すると購読も引き継がれ、移動対象が入ったままのポータルを削除するとアクティブなアクションプロンプトが消えるよう`portal_exited`が発火します。`travel_requested`のシグナルハンドラー内でポータルが移動された場合、元のホストは自動レベル切り替えをスキップします。
 
 | プロパティ | デフォルト | 意味 |
 |---|---|---|
-| `target_level` | | 移動先レベルのシーンファイル。読み込み済みシーンではなくパスなので、2つのレベルを相互に接続できる。インスペクターで選んだ`uid://`パスも使える |
-| `target_spawn` | `default` | 到着先のスポーン地点 |
-| `title` | | 移動先の場所の名前。案内、ローディング画面、看板で使い、表示時に翻訳される |
-| `title_label` | | ポータル上の`Label3D`。ポータルが`title`を書き込む。エディターでも書き込むが、シーンには看板自身のテキストが保たれる |
-| `traveller_group` | `player` | 移動できるボディが属するグループ |
-| `auto_travel` | オフ | 案内を出さず、移動者が入った時点で移動する |
+| `target_level` | — | 行き先レベルのシーンパス（`res://`または`uid://`）。レベル同士が循環リンクできるよう`PackedScene`ではなくパスで保持 |
+| `target_spawn` | `default` | 行き先の`SpawnPoint.spawn_name` |
+| `title` | — | アクションプロンプト、ローディング画面、および任意の看板に表示する行き先名（表示箇所で翻訳される） |
+| `title_label` | — | ポータル上方の任意の`Label3D`。ゲーム内で自動設定され、保存シーン文字列を書き換えずにエディター上でもプレビュー表示される |
+| `traveller_group` | `player` | このポータルの利用を許可するグループ（ローカルおよびネットワークサーバーで`is_traveller(body)`により検査されるため、プレイヤーのキャラクターはこのグループに属している必要がある） |
+| `auto_travel` | `false` | アクションプロンプトを出さず、進入と同時に移動を実行する |
 
-組み合わせ：
+主な構成パターン：
 
-- **デフォルト、デモのパッド：**ポータルが移動者の出入りを通知し（`traveller_entered`、`traveller_exited`）、レベルホストは`portal_entered`、`portal_exited`として伝え、ゲームが何を案内するか決めます。メインシーンは「E ○○へテレポート」を表示し、離れると隠します。ヒーローがダッシュしながらパッドに乗ることが多いため、Shiftなどの修飾キーを押していてもEが効きます。`travel()`で切り替えを始めます。
-- **`auto_travel`をオン：**ドアやマップの端に向いています。移動者が入るとすぐ切り替え、案内は表示しません。
-- **ローディング画面なし：**`LevelHost.loading_screen`を空にします。バックグラウンド読み込みと、入れ替え・ナビゲーション中の一時停止は続きますが、プレイヤーには入れ替えが見えます。
-- **コードから使うポータル：**`LevelHost.change_level(path, spawn_name, title)`はポータルと同じ切り替えを行います。カットシーンやメニューから呼べます。
+- **確認パッド（デモのデフォルト）：** `auto_travel = false`。`traveller_entered` / `traveller_exited`（`LevelHost.portal_entered` / `portal_exited`として転送）を発火し、シェルが「E <場所>へテレポート」を表示し（Shiftを押したままでも動作）、確定時に`portal.travel()`を呼びます。
+- **即時通過の出入口 / マップ端：** `auto_travel = true`。アクションプロンプトなしで進入と同時に`travel()`を呼びます。
+- **ローディング画面なし：** `LevelHost.loading_screen`を空にしておくと、バックグラウンド読み込み後に直接レベルが切り替わります。
+- **スクリプトからの遷移：** カットシーンやメニューから`LevelHost.change_level(path, spawn_name, title)`を直接呼びます。
 
-`travel()`、および入場時の`auto_travel`は`travel_requested(portal)`を発信します。レベルホストがあれば接続し、ないゲームでは自分で接続します。`has_traveller()`は現在ポータル内に移動者がいるかを返します。すべてのポータルは`level_portals`グループに入ります。
+`travel()`と`auto_travel`のどちらも`travel_requested(portal)`を発火します。`has_traveller()`はポータル内に移動対象がいるかを返し、`has_body(body)`は`body`の現在の物理位置に対する即時のシェイプ重なり判定を行います（`Area3D.get_overlapping_bodies()`の1ティック遅延を避けるため、ネットワークサーバーが到着ティック上で即座に要求を検証できます。別の`LevelSet`の3Dワールド、衝突マスク不一致、監視無効の場合は`false`を返します）。`is_traveller(body)`は`traveller_group`への所属を検査します。すべての`LevelPortal`は`level_portals`グループに参加します。
 
-ポータルのエリア内にキャラクターが到着すると、すぐ戻る案内が出ます。`auto_travel`のポータル内では、ウォームアップ中に物理処理が再開したとき検出されます。その時点で切り替えが続いていれば要求は`ERR_BUSY`となり、ホストが無視します。キャラクターは外へ出て入り直すまで移動しません。切り替えがすでに終わっていれば、すぐ元へ戻ります。そのためスポーン地点はパッドの隣、ポータルのエリア外に置きます。
+到着したキャラクターが即座に帰還プロンプトや`auto_travel`ループを再発火させないよう、行き先の`SpawnPoint`ノードはパッドの`Area3D`トリガー形状の内側ではなく脇に配置してください。
 
 ## スポーン地点
 
-`SpawnPoint`は`spawn_name`を持つ`Marker3D`で、デフォルト名は`default`です。キャラクターはマーカーの位置に現れ、ノードの前方である−Zを向きます（ギズモの青い軸は逆向きです）。`get_facing()`はその水平方向を返します。マーカーは地面に置きます。キャラクターの足がそこへ来るため、高く置けば落下します。すべてのスポーン地点は`spawn_points`グループに入ります。
+`SpawnPoint`は`spawn_name`（デフォルトは`default`）を持つ`Marker3D`です。キャラクターはその原点に出現し、−Z前方軸（3Dギズモの青い+Z矢印の逆向き）を向きます。その水平単位ベクトルは`get_facing()`で取得できます。足元が地面に接地するよう、各`SpawnPoint`は床面と同じ高さに配置してください。すべての`SpawnPoint`は`spawn_points`グループに参加します。
 
-`LevelHost.find_spawn_point(name, level)`は、指定した`level`（省略時は現在のレベル。ツリー内になければならない）からその名前の地点を返します。見つからなければ`default`、それもなければ`null`です。切り替え中に地点が見つからないと出力に警告が出ます。地点が1つもなければホストはレベル自体を`spawn`として渡し、キャラクターはレベルの原点に到着します。すべてのレベルに`default`地点を用意してください。ゲームはそこから始まり、`target_spawn`を指定しないポータルもそこへ到着します。名前はノード名ではなく`spawn_name`です。`default`もノード名ではなくこの値を指します。デモの`default`地点のノード名は`Start`と`Arrival`です。ほかの地点には固有名を付けます。2つ目を`default`のままにすると、同じ名前で要求された場合、ツリー順で最初のものが選ばれます。
+`LevelHost.find_spawn_point(name, level)`は`level`内（省略時は現在のレベル）で一致する`SpawnPoint`を返し、なければ`default`または`null`へフォールバックします（レベル切り替え時に見つからない場合は警告を出力してルートへフォールバック）。すべてのレベルに`default`スポーン地点を1つ定義してください。検索はノード名ではなく`spawn_name`で照合する点に注意してください（デモでは`Start`と`Arrival`のどちらも`spawn_name = &"default"`です）。同じ`spawn_name`を持つ地点が複数ある場合はシーンツリー順で最初のものが選ばれます。`LevelHost`なしでも`SpawnPoint.find(level, name)`で同じ検索ができます。
+
+1つのマーカーに複数のキャラクターがスポーンする場合（マルチプレイヤーのプレイヤーなど）、`find_free_place(body, ignored = [])`は`spacing`（1.5 m）間隔のグリッド上で最も近い空き地点（マーカー中央、次いで左右交互、さらに後方の列）を返します。候補地点が有効とみなされる条件は、`body`の有効な衝突形状が（`ignored`を除く）ワールドジオメトリやキャラクターに接触せず、真下にキャラクター以外の固体地面があり、さらに`keep_out_of_areas`が`true`のときはボディのレイヤーに一致する監視中`Area3D`（ポータル、使用ゾーン、発見エリアなど）に重ならないことです。返された地点は次の物理ステップまで予約されるため、同時スポーンでも互いに重なりません（予約は3Dワールドごとに分離され、`body`の衝突形状トランスフォーム全体を尊重します）。このときボディはツリー内にいなくても構いません。探索ではボディのワールド上の向き（ツリー外なら自身の基底）を使います。配置時にボディを回転させる場合は、予定しているグローバル基底を渡して`find_free_place_with_basis(body, body_basis, ignored = [])`を呼びます。空き地点が見つからない場合、`find_free_place()`は警告を出力してマーカー原点へフォールバックします。
+
+任意のトランスフォーム周囲を探索したい場合（参加プレイヤーをホストの隣にスポーンさせる場合など）は、`SpawnPoint.find_free_place_around(near, origin, body, body_basis)`（任意引数`ignored = []`、`spacing = 1.5`、`keep_out_of_areas = true`）を呼びます。`near`のワールド内で、`origin`のx軸に沿って横に並ぶ行を、そのz軸に沿って後方へ重ねながら探索し、同じワールド単位の予約を共有し、空き地点がない場合は`NAN`ベクトルを返します。
+
+## 複数レベルの同時ホスト
+
+異なるレベルにプレイヤーが分散するマルチプレイヤーサーバーでは`LevelSet`（`addons/iso_orbit/levels/level_set.gd`）を使います。各レベルを`own_world_3d = true`の非描画`SubViewport`内に配置するため、物理、ナビゲーションマップ、ライティングがレベルごとに隔離されます。
+
+| メンバー | 意味 |
+|---|---|
+| `initial_level` | `LevelSet`がツリーに入ったときに即座に読み込むシーンパス（任意） |
+| `add_level(path)` | レベルを非同期読み込みする（`OK`、`ERR_ALREADY_EXISTS`、`ERR_BUSY`、`ERR_FILE_NOT_FOUND`、`ERR_INVALID_PARAMETER`） |
+| `level_made(level)` | 自身のワールドへ入る前にインスタンス化された（`initial_level`を含む）。ネットワークサーバーは`_ready()`の前にここで空間オブジェクトを登録する |
+| `level_added(level)`、`level_add_failed(path, error)` | レベルがワールドへ追加された、または失敗した（`ERR_CANT_OPEN` / `ERR_INVALID_DATA`） |
+| `remove_level(level)` | 隔離されたワールドごとレベルをアンロードする |
+| `level_leaving(level)` | `remove_level()`がレベルのノードをツリーから外す直前に発火 |
+| `get_level(path)`、`get_levels()`、`is_loading(path)` | パスから読み込み済みレベルを検索、挿入順の全読み込み済みレベル一覧、または読み込み中判定 |
+| `get_level_of(node)` | `node`のワールドを所有するレベル、または`null`を返す |
+| `get_container(level)`、`move_into(node, level, at)` | そのワールド内の動的エンティティ（プレイヤーなど）用の兄弟コンテナを返し、物理が元のワールド位置を見ないようツリー投入前にグローバルトランスフォーム`at`で`node`をそこへ移す |
+| `find_spawn_point(level, name)` | `level`内の名前付き`SpawnPoint`を検索 |
+
+`NavigationMover`と物理クエリは常に現在の`World3D`を参照するため、移動されたキャラクターは新しいワールドでもそのまま機能します。`remove_level()`を呼ぶ前にプレイヤーをそのレベルから移動させておいてください。`LevelSet.file_of(path)`は`uid://`や相対パスを元のシーンパスへ正規化します。`LevelSet`を解放するときは終了時のローダーリークを防ぐため、実行中のバックグラウンド読み込みが完了するまで待機します。
+
+マルチプレイヤーでは、`adapter_levels_to_network`が`LevelSet`（サーバー）および`LevelHost`（クライアント）と`NetSession`を橋渡しします（[adapter_levels_to_network README](../../../addons/iso_orbit/adapter_levels_to_network/README.ja.md)を参照）。
 
 ## ローディング画面
 
-`LoadingScreen`はウィンドウより上のレイヤー20にある`CanvasLayer`で、ゲームの一時停止中にも動きます。表示中、入力イベントはゲームへ届きません。クリックもF10も効きません（`Input`は押されているキーを引き続き返します）。
+`LoadingScreen`はレイヤー20（`UiRoot`ウィンドウより手前）に配置され、一時停止中も動作する`CanvasLayer`です。表示中は、明示的に許可されたオーバーレイコントロールを除き、左ボタンクリックやF10を含むゲーム入力を遮断します。
+
+`open(title)`と`close()`は非同期に開始して即座に戻ります。`open()`から2フレーム後（HUDが隠れた後）、`LoadingScreen`はビューポートテクスチャを取得してフェードインし、`is_covering()`を`true`にして`covered`を発火します。`close()`はバーを追いつかせてフェードアウトし、`is_open()`を`false`にして`gone`を発火します。画面の行き先は最後の`open()`または`close()`の呼び出しが決め、画面は現在の状態からそこへ向かいます。フェードアウト中に再び開いた場合はキャプチャ済み画像を再利用し、キャプチャ前に閉じた場合はフレーム取得をせず即座に終了します。ツリーから外れると画面の動作は終了します。
 
 | プロパティ | デフォルト | 意味 |
 |---|---|---|
-| `tips` | 空。デモでは`gdscript/main.tscn`内のインスタンスに6つの操作ヒントを設定 | ランダムな順で1つずつ表示する。各ヒントは翻訳後に`tip_format`へ渡される |
-| `tip_format` | 空（コードで設定する`Callable`）。デモでは`gdscript/main.gd`で`InputNames.format`を設定 | 翻訳済みヒントを表示文に変える。デモのヒントは`{sprint}`などのトークンでキーを表し、`InputNames.format`が現在の割り当てを埋め込む。[文章内のキー名](ui.md#文章内のキー名)を参照。空なら翻訳したまま表示 |
-| `tip_time` | 6 s | 各ヒントの表示時間。その後0.25秒で消え、文が変わり、次のヒントが0.25秒で現れる |
-| `fade_time` | 0.35 s | 画面が現れる時間と消える時間 |
-| `zoom` | 0.06 | 背景が元の大きさに対してどれだけ拡大するか |
-| `zoom_time` | 12 s | その拡大にかける時間 |
+| `tips` | 空（`gdscript/main.tscn`ではヒント6件） | ランダム順で表示され`tip_format`で整形される翻訳済み文字列 |
+| `tip_format` | 空（`gdscript/main.gd`では`InputNames.format`） | `{action}`キートークンを置換する任意の`Callable`（[文章内のキー名](ui.md#文章内のキー名)を参照） |
+| `tip_time` | 6秒 | ヒント1件あたりの表示時間（切り替え時に0.25秒フェードアウト / 0.25秒フェードイン） |
+| `fade_time` | 0.35秒 | 画面のフェードインおよびフェードアウト時間 |
+| `zoom` | `0.06` | 読み込み中の控えめな背景ズーム割合 |
+| `zoom_time` | 12秒 | 背景ズームの所要時間 |
 
-背景には最後のゲームフレームを使います。8分の1に縮小した画像を、シェーダー`loading_background.gdshader`でさらに少しぼかし、暗くし、四隅と文字の下側を強く暗くします。ウィンドウが描画されない状況（ウィンドウなしの実行や最小化中）ではフレームがなく、画面は単色の暗い背景になります。進捗バーは報告値より大きく遅れているとき素早く追いつき、ローダーから以前より小さい値が報告されても後戻りしません。
+キャプチャしたフレームは1/8（8×縮小）にダウンサンプリングされ、`loading_background.gdshader`でぼかし・暗転・ビネット処理されます。フレームがないヘッドレス実行や最小化実行では単色の暗い背景を表示します。プログレスバーは単調に前進します。
 
-見た目は画面ルートのテーマ`loading_screen_theme.tres`にあります。タイプバリエーションは`LoadingTitle`（44 px、影付きの暖かい白）、`LoadingBar`（細い金色のバー）、`LoadingTip`（18 px）です。別の見た目にするにはルートへ別のテーマを設定するか、`loading_screen.tscn`をコピーして独自の画面を作ります。ノードの位置や種類を変えても、スクリプトには`Control`の`Root`、およびユニーク名で参照できる`TextureRect`の`Background`、`Label`の`Title`と`Tip`、`ProgressBar`の`Bar`が必要です。`LoadingScreen`を継承したスクリプトでは`open()`、`set_progress()`、`close()`を上書きできますが、シーンにはこれらのノードが必要です。問い合わせには`is_open()`（表示中、表示・非表示への遷移中を含む）、`get_shown_progress()`（バーの充填率0から1）、`get_tip()`（表示中ヒントの元テンプレート。ヒントがなければ空）があります。`refresh()`はタイマーを再開せず、そのヒントを再翻訳・再整形します。デモはローディング画面を`ActionTexts.GROUP`に追加するため、キー名の更新時には表示中のヒントも更新されます。
+見た目のスタイルは`loading_screen_theme.tres`（`LoadingTitle`、`LoadingBar`、`LoadingTip`バリエーション）で定義されています。レイアウトをカスタマイズするには、`Root`（`Control`）およびユニーク名ノード`%Background`（`TextureRect`）、`%Title`（`Label`）、`%Tip`（`Label`）、`%Bar`（`ProgressBar`）を保ったまま`loading_screen.tscn`を複製してください。サブクラスは`is_covering()`と`is_open()`の契約を守りつつ`open()`、`set_progress()`、`close()`をオーバーライドできます。クエリは`is_covering()`（画面がゲームを覆っていて、閉じる途中ではない）、`is_open()`（画面が表示中、表示される途中、または消える途中）、`get_shown_progress()`（`0`–`1`）、`get_tip()`、および`refresh()`（タイマーをリセットせずに表示中のヒントを再翻訳・再整形。デモでは`ActionTexts.GROUP`へ参加）です。
 
-## 操作するヒーロー
+読み込み中も操作可能にしておく必要がある重要なオーバーレイ（切断ダイアログなど）には、`let_input_through(control)`を呼びます。コントロール上のマウスイベントと、フォーカスがコントロール内にある間のその他のイベントがUIに届きます。`stop_letting_through(control)`でこれを終了します。こうしたイベントはツリー上で前にあるノードの`_input()`にも届きます（デモではレベル切り替え中にヒーローの操作を無効にしています）。UIが処理しなかった入力は、画面がショートカットと未処理入力のハンドラーで消費します。その入力がレベルへ貫通しないよう、`LoadingScreen`はシーンツリー上でゲームプレイノードより後（`main.tscn`と同じ配置）に置いてください。コントロール上で押されたマウスボタンは、コントロールの外でもその解除を受け取るため、コントロールが押されたままになることはありません。
 
-`gdscript/player/playable_hero.tscn`は、ゲームシーンへすぐ配置できるプレイヤー用のヒーローです。キャラクター（`player.tscn`、`player`グループ）、`PointClickMoveInput`、`CharacterActionInput`、アームとカメラを持つカメラリグ、クリックマーカー、経路線が設定とともにあり、シーン内で5つの接続が行われています。キャラクターシーン自体にはこれらが含まれないので、同じ`player.tscn`をAIで操作することもできます。
+## プレイアブルヒーロー
 
-`PlayableHero`（`playable_hero.gd`）は各部分を型付きプロパティ（`character`、`input`、`actions`、`camera_rig`、`camera_arm`、`camera`、`click_marker`、`path_view`、キャラクターの`sounds`、`appearance`、`hover`、`silhouette`）で公開し、次の3つの操作を提供します。
+`gdscript/player/playable_hero.tscn`は完全なプレイヤーヒーローを一式にまとめたシーンです。`Character`（`player.tscn`、`player`グループ）、`PointClickMoveInput`、`CharacterActionInput`、`OrbitCameraRig`＋`CameraArm`＋`Camera3D`、`ClickMarker`、`NavigationPathView`を含み、シーン接続とスクリプト接続があらかじめ配線されています（`playable_hero.gd`は`GroundCharacter.get_ground_surface()`と`ClickMarker.show_at(point, normal)`でクリックされた地面の傾斜へ`ClickMarker`を揃えます）。入力ノードが`player.tscn`ではなくこちらにあるため、AIは`player.tscn`をそのまま駆動できます。
 
-| 呼び出し | 効果 |
+`PlayableHero`（`playable_hero.gd`）は型付きノード参照（`character`、`mover`、`input`、`actions`、`camera_rig`、`camera_arm`、`camera`、`click_marker`、`path_view`に加え、`sounds`、`appearance`、`hover`、`silhouette`）と3つの高レベル操作を公開しています。
+
+| メンバー | 効果 |
 |---|---|
-| `teleport(position, facing = Vector3.ZERO, turn_camera = true)` | 押下中の入力を忘れ（`PointClickMoveInput.cancel()`）、キャラクターを即座に配置し（`GroundCharacter.teleport()`）、指定されたらカメラを`facing`に沿って向け、位置を瞬時に合わせて追従を初期化する。`facing`を`Vector3.ZERO`のままにすると、キャラクターとカメラはそれぞれの向きを維持する |
-| `place_at(marker, turn_camera = true)` | マーカーの−Z方向へ向けて`teleport()`する |
-| `controls_enabled` | オフにすると押下中の入力とダッシュキーを解除し、入力ノードを止める。カメラの操作は残る。クリック済みの地点への走行は続くため、止めるには`character.mover.stop()`または`teleport()`を使う。オンにすると操作が戻り、入力ノードは以前のように処理する |
+| `teleport(place, facing = Vector3.ZERO, turn_camera = true)` | アクティブなマウス入力をキャンセルし（`PointClickMoveInput.cancel()`）、`character`を即座にテレポートさせ（`GroundCharacter.teleport()`）、`turn_camera`が`true`ならカメラのヨー角を`facing`へ合わせ、カメラをスナップして追従履歴をリセットする。`facing`を`Vector3.ZERO`のままにすると現在のキャラクターとカメラの向きを維持する |
+| `place_at(marker, turn_camera = true)` | `marker.global_position`へ`marker`の−Z軸方向を向けて`teleport()`を呼ぶ |
+| `controls_enabled` | `false`のとき：アクティブなマウス入力をキャンセルし、ダッシュ要求をクリアし、カメラオービットは有効なまま入力ノードを一時停止する（進行中のクリック移動経路は`mover.stop()`や`teleport()`も呼ばない限り続行）。`true`のとき：入力処理を復元する |
 
-ヒーローのルートは動きません。内部のキャラクターが動き、カメラがそれを追います。ヒーローはレベルコンポーネントなしでも使えます。独自のレベルシステムがあるゲームでは、レベルが準備できたところで`place_at()`を呼びます。
+実行時に`PlayableHero`ルートノード自体を動かさないでください。内部の`Character`が動き、カメラが`Character`を追従します。`PlayableHero`は`LevelHost`なしでも動作するため、独自のレベルローダーが完了したタイミングで`place_at()`を呼べます。
 
 ## デモのレベル
 
-**草原**（`shared/world/world.tscn`。[ワールドとナビゲーション](world-and-navigation.md)を参照）の`Travel`の下には、原点で北を向く`Start`スポーン地点（`default`）、古代の環のそばで開始地点から北へ12 mの位置にあり、そこから見える島行きの`IslandPad`、そしてパッドの隣で東を向き、パッドがヒーローの左やや後ろに来る`FromIsland`スポーン地点（`from_island`）があります。
+**緑の谷**（`shared/world/levels/world/world.tscn`。[ワールドとナビゲーション](world-and-navigation.md)を参照）の`Travel`配下には、原点で北を向く`Start`（`spawn_name = &"default"`）、スポーン地点から北へ12 mの古代の円環の脇にある`IslandPad`、そのパッドの脇で東を向く`FromIsland`（`spawn_name = &"from_island"`）があります。スポーン地点の近くでは`Things/Lever`が`Things/Brazier`をオン・オフします（近くに立ってEを押すかアクションプロンプトを左ボタンでクリック。両プレハブは`shared/world/levels/world/brazier/`にあります）。どちらのレベルも`shared/world/props/teleport_pad/teleport_pad.tscn`を再利用し、インスタンスごとに遷移先を設定しています。
 
-**孤島**（`shared/world/island/island.tscn`）は湖にある直径30 mの丸い島です。草原の小道具、マテリアル、シェーダーを再利用し、独自のファイルは2つのマテリアルだけです。
+**孤島**（`shared/world/levels/island/island.tscn`）は緑の谷の共通小道具とシェーダーに2つの島専用マテリアルを加えて作られた直径30 mの島です。
 
-- 草地の`island_ground.tres`は、草原の地面から未舗装道路（`roads`）をオフにしたものです。道路はワールド座標で描画され、草原用だからです。
-- 湖の`lake_water.tres`は井戸の静かな水を明るい青にし、波紋を強めたもので、地平線まで広がる600 mの平面です。
-- 草地の縁の下には岩の岸があり、浅瀬には大きな岩があります。
-- 半径14.5 mの環状の見えない壁（`Edge`、24個の箱）がヒーローを島に留めます。物理レイヤー`bounds`（4）にあり、キャラクターは衝突しますが、クリックとカメラには見えません。水をクリックしても壁には当たらず、カメラは壁を通過します。島のナビゲーションメッシュはレイヤー1と4からベイクされるため、経路は壁を避けます。
-- 北の隠者のキャンプにはテント、焚き火、樽があり、発見できる場所です（`PointOfInterest`は`Places`の下）。
-- 南にはキャンプへ向けて北を向く`Arrival`スポーン地点（`default`）と、ヒーローの左後ろに草原の`from_island`地点へ戻る`HomePad`があります。
-- 草原と同じ方法でベイクした独自のナビゲーションメッシュがあります（[ナビゲーションメッシュの再ベイク](world-and-navigation.md#ナビゲーションメッシュを再ベイクする)を参照）。
+- `island_ground.tres`：`roads`を無効にした谷の草地シェーダー（未舗装の道は緑の谷のワールド座標で描かれているため）。
+- `lake_water.tres`：明るめの青と強めのさざ波を持つ600 mの水平線プレーン。
+- 岩場の海岸線と花崗岩・石英の野石ボルダー9個。
+- 物理レイヤー4（`bounds`）上の見えない境界リング（`Edge`、半径14.5 mに24個のボックス）。キャラクターを遮りつつ左ボタンクリックと`CameraArm`は通過させます（島のナビゲーションベイクにはレイヤー1と4を含めています）。
+- 北側の隠者の野営地（テント、焚き火、樽、および`Places`配下の`PointOfInterest`）。
+- 南側で北を向く`Arrival`（`spawn_name = &"default"`）と、緑の谷の`from_island`スポーン地点へ戻る`HomePad`。
+- 独自の埋め込み`NavigationMesh`（[ナビゲーションメッシュを再ベイクする](world-and-navigation.md#ナビゲーションメッシュを再ベイクする)を参照）。
 
-両レベルは環境リソース`shared/world/world_environment.tres`（空、霧、環境光）を共有します。太陽（`Sun`）はそれぞれに別のインスタンスがあります。
+`Things/Boat`は島の境界外にある閉じたカーブ`Routes/BoatRoute`上を2 m/秒で航行し、周回するメートル単位のルート距離のみから位置と上下の揺れを算出します。ボートに衝突判定はなく、子ノードの`Sailing`を無効にすれば外部コード（ネットワークスキーマなど）から進行度を直接駆動できます。
 
-パッド（`shared/world/props/teleport_pad.tscn`）は共通のシーンです。`LevelPortal`に石の円盤、光る模様、頭上で回転する結晶、ライト、場所の名前を示す看板が付いています。衝突はないため、その下のナビゲーションメッシュを変える必要はありませんでした。
+どちらのレベルも`shared/world/lighting/world_environment_vibrant.tres`を共有しており、各レベルの`Sun`ノードは**設定（F10）→ 映像**タブ用に`WorldLighting`経由でバインドされています（[設定：映像](../settings.md#映像)を参照）。テレポートパッドのプレハブは下のナビゲーションメッシュが途切れないよう衝突判定を持ちません。
 
 ## レベルを追加する
 
-1. `Node3D`をルートにするシーンを作ります。レベルのライトと環境、地面と小道具を持つ`NavigationRegion3D`、地面上で`spawn_name`を`default`にした`SpawnPoint`を用意します。端の見えない壁はレイヤー4（`bounds`）に置きます。
-2. このレベル用のユニークな`NavigationMesh`を作り、静的コライダー、物理レイヤー1、見えない端の壁があるならレイヤー4も使ってベイクします。マップのセル高0.025 m、セルサイズ0.25 mに合わせ、半径0.5 m、最大登坂高0.3 m、最大斜面40°から始めます。付属の高さ1.8 mのカプセルにはAgent Height 1.8 mを使い、`filter_walkable_low_height_spans`をオンにして低い天井を除きます。デモのメッシュリソースをコピーするなら、再ベイク前にユニークにし、高さとフィルターの設定を確認してください。[ワールドとナビゲーション](world-and-navigation.md#物理レイヤーとナビゲーション)を参照してください。
-3. 別のレベルから入るポータルを追加します。`teleport_pad.tscn`のインスタンスまたは独自の`LevelPortal`で、`target_level`に新しいシーンを設定し、戻り用のポータルも作ります。各パッドの隣にスポーン地点を置き、向こう側のパッドの`target_spawn`にその名前を設定します。
-4. ポータルと場所の名前を翻訳に追加します。`localization_checks.gd`は開始レベルからポータルで到達できる全レベルを調べ、文字列が欠けていると報告します。コードの`change_level()`だけで到達するレベルは検査されません。
+1. ライティング、レイヤー1上の歩行可能な床・障害物コライダーを保持する`NavigationRegion3D`、そして地面上に`spawn_name = &"default"`を設定した`SpawnPoint`を持つ`Node3D`ルートのシーンを作成します。見えない外周壁は物理レイヤー4（`bounds`）に配置してください。
+2. **Scene**（シーン）ドックで`NavigationRegion3D`を選択して新しい固有の`NavigationMesh`を割り当て、プロジェクト設定に合わせて構成します（**Geometry → Parsed Geometry Type**＝`Static Colliders`、**Geometry → Collision Mask**＝レイヤー1（境界を使う場合はレイヤー4も追加）、**Cells → Cell Height**＝`0.025 m`、**Cells → Cell Size**＝`0.25 m`、**Agents → Radius**＝`0.5 m`、**Agents → Height**＝`1.8 m`、**Agents → Max Climb**＝`0.3 m`、**Agents → Max Slope**＝`40°`、**Filters → Walkable Low Height Spans**＝**On**）。3Dビューポートのツールバーで**Bake NavigationMesh**（NavigationMesh をベイク）をクリックして保存します（既存のデモ用`NavigationMesh`をコピーする場合は先に**Make Unique**（ユニーク化）をクリックし、高さとフィルターを確認してください）。[物理レイヤーとナビゲーション](world-and-navigation.md#物理レイヤーとナビゲーション)を参照してください。
+3. `teleport_pad.tscn`（またはカスタム`LevelPortal`）に`target_level`と`target_spawn`を設定してレベル同士をつなぎ、各ポータルのトリガー範囲の外側に帰還用スポーン地点を配置します。
+4. すべてのポータルと`PointOfInterest`のタイトルを`l10n/ui/*.po`に追加します。`tests/localization_checks.gd`は開始レベルからポータル経由で到達可能な全レベルを走査し、未翻訳の項目を報告します（コードから`change_level()`でしか到達できないレベルは自動走査されません）。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*

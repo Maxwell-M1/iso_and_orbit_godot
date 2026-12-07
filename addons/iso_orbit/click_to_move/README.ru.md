@@ -1,44 +1,45 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fe4a0c8606a9 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 91dd9660436e -->
 # Перемещение по щелчку
 
-[← Оглавление документации (репозиторий шаблона)](../../../docs/ru/index.md)
+[← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · **Русский** · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Это перевод [английского оригинала](README.md). При расхождениях верен оригинал.
 
-Перемещение по щелчку для изометрических игр и игр с видом сверху: щёлкните по земле — и персонаж побежит туда по
-навигационному пути и остановится в его достижимом конце; зажмите кнопку — и он побежит за курсором.
-Равномерный разгон и
-торможение, ограниченная скорость поворота, мгновенный разворот с места. При зажатой правой кнопке WASD двигают
-персонажа относительно камеры. Если нажать правую кнопку во время бега за курсором, герой сохранит курс,
-а игрок сможет осмотреться.
+Перемещение по щелчку для изометрических игр и игр с видом сверху: щёлкните ЛКМ по земле, чтобы пройти по
+навигационному пути и остановиться в его достижимом конце без проскакивания; зажмите ЛКМ, чтобы бежать за курсором.
+Обеспечивает постоянные разгон и торможение, ограниченную скорость поворота, мгновенный разворот с места, движение
+ПКМ + WASD относительно камеры и осмотр с помощью ПКМ во время удержания ЛКМ без потери курса.
 
-Часть Iso & Orbit — шаблона камеры и контроллера персонажа для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 
 | Файл | Класс | Назначение |
 |---|---|---|
-| `locomotion_settings.gd` | `LocomotionSettings` (Resource) | Скорость, разгон, торможение, поворот |
-| `ground_motion.gd` | `GroundMotion` (RefCounted) | Математика: направление и оставшееся расстояние → скорость |
-| `navigation_mover.gd` | `NavigationMover` (Node) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`; возвращает скорость, никогда не двигает тело |
-| `point_click_move_input.gd` | `PointClickMoveInput` (Node) | Мышь и ПКМ + WASD → команды контроллеру; `cancel()` сбрасывает текущее нажатие |
-| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (Node3D) | Метка в точке щелчка |
-| `navigation_path_view.gd` | `NavigationPathView` (MeshInstance3D) | Отладочная линия вдоль оставшегося пути |
-| `patrol_controller.gd` | `PatrolController` (Node) | Водит персонажа по маршруту, нарисованному на уровне (`Path3D`): может останавливаться в его точках (`waypoint_wait`), ждёт в начале (`cycle_wait`), останавливается перед персонажем на пути и сообщает об этом |
+| `locomotion_settings.gd` | `LocomotionSettings` (`Resource`) | Базовая скорость, разгон, торможение, скорость поворота, множители ускоренного бега (спринта) и движения назад |
+| `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Кинематика без узлов: желаемое направление и оставшееся расстояние → горизонтальная скорость |
+| `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; возвращает скорость, не перемещая тело. Испускает `command_given` и поддерживает `apply_command()`, `capture_state()` и `restore_state()` для перепрогонов и сети |
+| `mover_state.gd` | `MoverState` (`RefCounted`) | Изменяемый за тик снимок контроллера перемещения вместе с путём; двоичная сериализация с путём или без него |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | ЛКМ, ПКМ и ПКМ + WASD → команды контроллеру; испускает `hold_started`, `hold_ended` (за каждым `hold_started` следует свой `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; предоставляет `is_holding()`, `get_hold_steer()` (что ведёт удержание: курсор, камера или осмотр) и `cancel()` |
+| `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Кольцо на земле в точке назначения (`show_at(point, normal = Vector3.UP)` поддерживает выравнивание по уклону) |
+| `navigation_path_view.gd` | `NavigationPathView` (`MeshInstance3D`) | Необязательная отладочная линия оставшегося навигационного пути |
+| `patrol_controller.gd` | `PatrolController` (`Node`) | Водит персонажа по маршруту `Path3D` уровня с `waypoint_wait`, `cycle_wait` и обнаружением помехи впереди (`state_changed`, `get_blocker()`, `blocked_long_enough`) |
 
-Другие аддоны не нужны. Для готового тела с гравитацией, прыжком и ускорением добавьте
-`addons/iso_orbit/ground_character`.
+Самостоятельный аддон — не требует других аддонов. Для готового тела с гравитацией, прыжками, лестницами, ускоренным
+бегом и защитой от обрывов добавьте `addons/iso_orbit/ground_character/` и
+`addons/iso_orbit/adapter_click_to_move_to_ground_character/` (`NavigationMoverDrive`).
 
 ## Настройка
 
 1. Скопируйте эту папку в `res://addons/iso_orbit/click_to_move/`.
-2. Запеките навигационную сетку уровня (`NavigationRegion3D`). Размер агента и подъём согласуйте с капсулой
-   и ступенями тела. Если сетки нет или результат пути пуст, контроллер бежит прямо к заданной точке; неполный
-   путь может завершиться на ближайшей достижимой точке. Телу по-прежнему нужны коллизии и форма столкновения.
-3. Добавьте `NavigationMover` прямым потомком тела персонажа. Тело вызывает `compute_velocity(delta)` раз в
-   физический тик, до `move_and_slide()`:
+2. Запеките `NavigationMesh` для уровня: выберите `NavigationRegion3D` на панели **Scene** (Сцена), согласуйте
+   **Agents → Radius** и **Max Climb** с персонажем и нажмите **Bake NavigationMesh** (Запечь NavigationMesh) на панели
+   инструментов 3D-окна. Без сетки или при пустом пути контроллер бежит напрямую; неполный путь завершается в ближайшей
+   достижимой точке. Телу по-прежнему нужны собственный физический коллайдер и пол.
+3. Добавьте `NavigationMover` прямым потомком тела персонажа. Вызывайте `compute_velocity(delta)` один раз за физический
+   тик перед `move_and_slide()`:
 
    ```gdscript
    extends CharacterBody3D
@@ -55,36 +56,45 @@
    	move_and_slide()
    ```
 
-   Назначьте `NavigationMover.settings` ресурс `LocomotionSettings` или оставьте пустым для создания ресурса со
-   значениями скрипта. Если персонажам нужны разные настройки, используйте **Make Unique**. Изменение полей ресурса
-   во время игры действует на всех персонажей, которые его используют; замена `mover.settings` во время игры
-   действует сразу. `GroundCharacter` из соседнего аддона обрабатывает ступени, прыжок и защиту от обрывов, если они
-   вам нужны.
+   Назначьте ресурс `LocomotionSettings` в `NavigationMover.settings` (или оставьте пустым для значений скрипта по
+   умолчанию). Нажмите **Make Unique** (Сделать уникальным) в **Inspector** (Инспектор), если каждому персонажу нужна
+   независимая настройка; правка полей влияет на всех персонажей с этим ресурсом, а замена `mover.settings` сразу
+   действует на одного персонажа.
+4. Для управления игроком добавьте `Node` с `point_click_move_input.gd` в любом месте сцены и назначьте `mover` и
+   `camera` в **Inspector** (Инспектор). В **Project → Project Settings → Input Map** (Проект → Настройки проекта →
+   Список действий) добавьте `move_to_cursor` (ЛКМ), `camera_rotate` (ПКМ) и `move_forward`, `move_back`, `move_left`,
+   `move_right` (WASD, физические клавиши); отсутствующие действия выводят одну ошибку при старте и остаются
+   неактивными. Лучи ЛКМ используют `ground_mask` (по умолчанию слой 1) — исключайте из этой маски персонажей и
+   невидимые границы. С `addons/iso_orbit/orbit_camera/` подключите `run_requested` к `OrbitCameraRig.end_follow_wait()`
+   (не подключайте `hold_pending_changed` к `set_follow_paused()`). Опция `look_around_while_held` предполагает, что
+   `camera_steer_action` совпадает с `OrbitCameraRig.rotate_action` (`camera_rotate`).
+5. Для ИИ управляйте `NavigationMover` напрямую через `move_to(point)`, `steer(direction)` и `stop()`, подписываясь на
+   `arrived` и запрашивая `get_distance_left()`.
+6. Для патрулей добавьте `Node` с `patrol_controller.gd` под телом рядом с `NavigationMover`, нарисуйте `Path3D` на
+   уровне по проходимому пространству и назначьте его в `route`. Подключайтесь к `state_changed(state, previous)` и
+   `blocked_long_enough(blocker)` или опрашивайте `get_blocker()`. Для обнаружения мешающих персонажей включите их слой
+   физики в `collision_mask` патрульного тела.
 
-4. Для управления мышью добавьте в любое место `Node` с `point_click_move_input.gd` и задайте его `mover` и `camera`.
-   Ему нужны действия ввода `move_to_cursor` (левая кнопка), `camera_rotate` (правая кнопка) и `move_forward`,
-   `move_back`, `move_left`, `move_right` (WASD). Об отсутствии действия сообщается один раз при запуске; далее оно не
-   читается. Щелчки попадают в физический слой 1 (`ground_mask`): не включайте в него персонажей и невидимые стены,
-   иначе щелчок попадёт в них. Если камера из `addons/iso_orbit/orbit_camera`, соедините `run_requested` с её
-   `end_follow_wait`, но не `hold_pending_changed` с её `set_follow_paused`: каждый щелчок останавливал бы поворот
-   камеры. Осмотр во время бега (`look_around_while_held`) требует, чтобы `camera_steer_action` совпадало с действием
-   вращения камеры (её `rotate_action`; оба по умолчанию `camera_rotate`).
-5. Можно управлять контроллером из ИИ: `move_to(point)`, `steer(direction)`, `stop()`, слушая `arrived`. Сигнал
-   означает конец пути, который может не дойти до запрошенной точки, если она недостижима.
-6. Для патруля добавьте под тело, рядом с его `NavigationMover`, `Node` с `patrol_controller.gd`. Нарисуйте `Path3D` на
-   уровне, вне персонажа и там, где персонаж проходит, и назначьте его в `route`. Персонаж идёт по линии, которую
-   редактор рисует для кривой, возвращается в начало, ждёт `cycle_wait` и идёт снова; `blocked_long_enough` сообщает о
-   персонаже, который простоял у него на пути `blocked_delay` секунд. Чтобы другие персонажи останавливали его, маска
-   коллизий тела должна включать их слой.
+Руководство по переносу собранного героя — в `docs/ru/integration.md`; подробности режимов ввода и работы с курсором — в
+`docs/ru/systems/input.md`.
 
-Чтобы взять собранного героя с готовой сценой и настройками, следуйте `docs/ru/integration.md`, а не собирайте
-это тело вручную. Два режима ввода и настройки героя описаны в `docs/ru/systems/input.md`.
+## Проверки и границы применимости
+
+В репозитории демо запустите `tests/run_checks.gd -- movement input patrol drive` (команда в `docs/ru/testing.md`). Эти
+наборы проверяют прибытие по пути, `get_distance_left()`, разгон, порядок нажатий ЛКМ/ПКМ, `hold_ended`/`is_holding()`,
+`get_hold_steer()`/`hold_steer_changed` для каждого вида удержания, выровненный по уклону `ClickMarker`, движение
+относительно камеры, состояния и помехи патруля, отложенный старт патруля, перестроение пути отсоединённого контроллера
+и `NavigationMoverDrive`.
+
+`NavigationMover` вычисляет только горизонтальную скорость — коллизии и гравитация остаются задачей тела. Карту
+навигации он берёт из мира своего родительского тела. `ground_mask` (слои физических лучей) и `navigation_layers`
+(проходимые области навигации) — независимые маски. На частичном пути `arrived` означает, что закончилась достижимая
+часть пути, а не что персонаж дошёл до запрошенной точки.
 
 ## Документация
 
-В репозитории шаблона: `docs/ru/integration.md`, `docs/ru/systems/locomotion.md` (вместе с патрулями) и
-`docs/ru/systems/input.md`.
+В репозитории демо: `docs/ru/integration.md`, `docs/ru/systems/locomotion.md` и `docs/ru/systems/input.md`.
 
 ---
 
-*Страница соответствует Iso & Orbit 1.3.0.*
+*Страница соответствует Iso & Orbit 2.0.0.*

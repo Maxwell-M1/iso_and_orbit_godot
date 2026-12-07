@@ -1,130 +1,141 @@
-<!-- translation of docs/en/editor_authoring.md @ a4a7c741507e -->
+<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
 # Editörde sahne düzenleme
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/editor_authoring.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Demonun sahneleri editörde düzenlenmek üzere hazırlanmıştır. Düğümler Inspector'da birbirine bağlanır; bileşenler
-kurulumlarını denetler ve bir şey eksik ya da yanlış olduğu sürece Scene panelinde uyarı gösterir; oyunun başlangıçta
-kurduğu şeyler de (kameranın görüntüsü, bir karakterin modeli ve başının üstündeki ad, bir portalın tabelasındaki
-başlık, bir dekor nesnesinin boyutu) editörde görünür. Bu önizlemeler hiçbir zaman kaydedilmez: kaydedilen sahne
-sizin ayarladıklarınızı tutar, bu yüzden diff'inde yalnızca sizin değişiklikleriniz görünür.
+Projenin sahneleri doğrudan Godot editöründe düzenlenecek biçimde kurulmuştur. Bileşenler kardeş düğümlere **Inspector**
+(Denetleyici) özellikleri üzerinden bağlanır, geçersiz kurulumları **Scene** (Sahne) panelinde canlı yapılandırma
+uyarıları olarak bildirir ve çalışma zamanı kadrajını, karakter modellerini, portal tabelalarını ve katı dekor nesnesi
+boyutlarını doğrudan 3B görünüm alanında önizler. Editör önizlemeleri hiçbir zaman `.tscn` dosyalarına kaydedilmez;
+böylece git farklarında hiç görünmezler.
 
 ## Bağlantılar ve uyarılar
 
-Başka düğümlerle çalışan bir bileşenin bu düğümlere özellik olarak bağlantıları vardır: `PlayableHero.character`,
-`GroundCharacter.mover`, `OccludedSilhouette.target` gibi. Bunları Inspector'da bir düğümü alana sürükleyerek
-ayarlayın. Bileşenin ihtiyaç duyduğu bir bağlantı boş olduğu ya da bir düğüm çalışamayacağı bir yerde durduğu sürece
-(hareket ettirdiği gövdenin altında olmayan bir `NavigationMover`, hedef sahnesi olmayan bir `LevelPortal`,
-Input Map'te bulunmayan bir girdi eylemi) Scene paneli düğümün yanında bir uyarı işareti gösterir; nedenini görmek
-için imleci işaretin üzerine getirin. Uyarılar düzenlemelerinizi izler: bir özelliği değiştirdikçe, bir çocuk ekleyip
-kaldırdıkça, bir rotanın eğrisini, bir kenar korumasının `max_drop` değerini veya bir karakterin düşüş ayarlarını
-düzenledikçe belirir ve kaybolurlar. Sahneyi yeniden açmak gerekmez.
+Bileşenler iş birliği yaptıkları düğümlere dışa aktarılmış özellikler (`PlayableHero.character`,
+`GroundCharacter.drive`, `OccludedSilhouette.target` vb.) aracılığıyla bağlanır — bağlamak için **Scene** (Sahne)
+panelinden bir düğümü **Inspector** (Denetleyici) alanına sürükleyin. Gerekli bir başvuru boş kaldığında, bir düğüm
+yanlış yerde durduğunda (örneğin bir `NavigationMover` doğrudan gövdesinin altında değilse veya bir `LevelPortal`
+düğümünde `target_level` eksikse) ya da bir **Input Map** (Girdi Haritası) eylemi eksikse, **Scene** (Sahne) panelinde
+düğümün yanında bir uyarı simgesi belirir; nedeni okumak için simgenin üzerine gelin. Uyarılar özellikleri
+düzenledikçe, düğümlerin üst ögesini değiştirdikçe, devriye eğrilerini düzenledikçe veya `LedgeGuard.max_drop` ve
+`FallSettings` ayarlarını değiştirdikçe sahneyi yeniden yüklemeye gerek kalmadan canlı olarak güncellenir.
 
-Bileşenler editörde kendilerini denetler, çünkü betikleri araç (tool) betikleridir. Editörde yalnızca denetler ve
-önizlerler: orada girdi, fizik veya zamanlayıcı çalışmaz ve hesapladıkları hiçbir şey sahneye yazılmaz. Oyunda her
-zaman olduğu gibi çalışırlar.
+Bu bileşen betikleri `@tool` betikleri olduğundan, oynanış girdisini, fiziği veya zamanlayıcıları çalıştırmadan ve
+kayıtlı sahne verisini değiştirmeden editörde doğrulama ve önizleme yürütürler.
 
 ## Başlangıç seviyesi
 
-`gdscript/main.tscn`, seviye sunucusu `Levels` düğümünü ve onun çocuğu olarak başlangıç seviyesi `World` düğümünü
-tutar; `Levels.initial_level` de bu seviyeyi belirtir. Bu alan boşken sunucu ilk `Node3D` çocuğuyla başlar; birden
-çok 3B çocuk varsa ve hiçbiri belirtilmemişse uyarı gösterir. Bkz. [Seviyeler](systems/levels.md).
+`gdscript/main.tscn`, alt ögesi `World` olan ve `Levels.initial_level` özelliği `World` olarak ayarlanmış `Levels`
+(`LevelHost`) düğümünü barındırır. `initial_level` boşsa `LevelHost` ilk `Node3D` alt ögesini seçer; `initial_level`
+boşken birden çok 3B alt öge varsa **Scene** (Sahne) panelinde bir yapılandırma uyarısı görünür (bkz.
+[Seviyeler](systems/levels.md)).
 
 ## Editörde kamera
 
-`Hero/CameraRig` oyunun başladığı görüntüyü gösterir: düzenek hedefin konumunda, onun `focus_height` kadar üstünde
-durur, `start_yaw` kadar döner, `start_zoom` değerinin belirlediği kadar eğilir ve uzaklaşır; kol da kamerayı o
-uzaklıkta gösterir. Başlangıcın kadrajını ayarlamak için bu özellikleri değiştirin; 3B görünüm hemen izler.
+`Hero/CameraRig`, başlangıç kamera görünümünü 3B görünüm alanında canlı olarak önizler: `target` üzerinde `focus_height`
+kadar yukarıda konumlanır, `start_yaw` açısına döner ve `start_zoom` değerine göre eğilip mesafelenir; `CameraArm` ise
+`Camera3D` düğümünü bu mesafeye yerleştirir. Başlangıç kadrajınızı anında ayarlamak için bu özellikleri **Inspector**
+(Denetleyici) panelinde düzenleyin.
 
-Oyun düzeneğin dönüşümünü, kameranın dönüşümünü ve bir düzeneğin altındaki kolun `length` değerini her karede
-ayarlar; bu yüzden editörde bunlar da önizlemedir: elle taşınan bir düzenek veya kamera oyunun koyduğu yere geri döner
-ve bir düzeneğin altında kolun `length` değeri salt okunurdur. Kaydetme, sahnenin yüklendiği değerleri korur; böylece
-önizleme hiçbir zaman diff'te görünmez ve kahramanı yerleştiren sahne, kamerasının konumunun bir kopyasını hiçbir
-zaman almaz. Hedefi olmayan bir düzenek farklıdır: oyun onu taşımaz, bu yüzden konumu size aittir ve ayarladığınız
-gibi kaydedilir; yalnızca dönüşü önizlenir.
+Oynanış her karede düzeneğin dönüşümünü, `Camera3D` dönüşümünü ve (bir düzenek altındayken) kolun `length` değerini
+sürdüğü için bunlar editörde salt okunur önizlemeler gibi davranır: elle yapılan taşımalar geri döner, bir düzenek
+altında `CameraArm.length` salt okunurdur ve kaydetme işlemi sahnenin özgün değerlerini korur; böylece önizlemeler
+farklarda asla görünmez. `target` atanmamış bir düzenek, sahnede yazılmış editör konumunu korur ve yalnızca yatay açıyı
+önizler.
 
 ## Ayarlar penceresinden gelen ayarlar
 
-`SettingsApplier`, oyuncunun kaydedilmiş ayarlarını (F10) sahnede ayarlanan değerlerin üzerine uygular. Sahnenin
-değerleri aynı zamanda varsayılanlardır: oyuncunun değiştirmediği bir ayar sahnenin değerini korur ve **Tümünü
-sıfırla** bunlara döner. Sahnenin düğümlerini Inspector'da ayarlarken onları tam ayarlandıkları gibi çalıştırmak
-için `SettingsApplier.use_saved_settings` özelliğini kapatın; ayarlar penceresi o zaman onlara dokunmaz ve yalnızca
-motor ayarlarını (tam ekran, kare hızı, V-Sync, fizik enterpolasyonu, arayüz ölçeği, dil, ses düzeyi) değiştirir.
-Bkz. [Ayarlar](settings.md).
+Demoda `SettingsApplier`, kayıtlı `user://settings.cfg` tercihlerini sahnede yazılmış değerlerin üzerine uygular; sahne
+değerleri ise dokunulmamış anahtarlar ve **Tümünü sıfırla** için temel varsayılan görevi görür. Kahraman düğümlerini
+**Inspector** (Denetleyici) panelinde ayarlarken kayıtlı kullanıcı ayarlarının başlangıçta sahne değişikliklerinizi
+ezmemesi için `SettingsApplier.use_saved_settings` (ve seviye aydınlatması için `DemoImageSettings.use_saved_settings`)
+seçeneğini kapatın. `GameSettings` motor ve işleme tercihlerini yine de uygular (bkz. [Ayarlar](settings.md)).
 
 ## Katı dekor nesneleri
 
-Katı bir dekor nesnesi, kökü `StaticProp` olan bir sahnedir; bu kök, `shared/world/props/static_prop.gd` betikli bir
-`StaticBody3D` düğümüdür. Görünen parçaları ve çarpışma şekilleri kökün gruplanmış çocuklarıdır; bu yüzden 3B
-görünümde bir tıklama dekor nesnesinin tamamını seçer.
+Katı dekor nesnesi, kökü `StaticProp` (`shared/world/props/static_prop.gd` çalıştıran `StaticBody3D`) olan bir sahnedir.
+Görünür örgüleri ve `CollisionShape3D` düğümleri gruplanmış alt ögelerdir; böylece 3B görünüm alanında Sol tuşla tıklama
+dekor nesnesinin tamamını seçer:
 
-- Onu kökünden **taşıyın**.
-- Onu `dimensions` ile, dekor nesnesinin kendi eksenleri boyunca metre cinsinden **yeniden boyutlandırın**: görünen
-  parçalar ve çarpışma birlikte değişir. Bir eksende 0, parçaların o eksendeki boyutunu korur; böylece `(0, 0, 0)`
-  değerindeki yeni bir dekor nesnesi yapıldığı boyuttadır, daha uzun yapılan bir sütun için de yalnızca yüksekliğini
-  ayarlamak yeter. Kökü ölçeklendirmeyin, ölçeklendirilirse uyarı gösterir; çocuklarını da ölçeklendirmeyin;
-  büyütülen veya küçültülen bir örgünün çarpışma şekli de onunla birlikte değiştirilmelidir.
-- Onu `surface_material` ile **yeniden renklendirin**: bu malzeme, görünen bütün parçalarının malzemesinin yerine
-  geçer; boşsa parçalar kendi malzemelerini korur.
+- **Taşıma:** `StaticProp` kökünü sürükleyerek taşıyın.
+- **Yeniden boyutlandırma:** Örgüleri ve çarpışma şekillerini birlikte ölçeklemek için **Inspector** (Denetleyici)
+  panelinde `dimensions` (yerel eksenler boyunca metre) özelliğini kullanın. Bir ekseni `0` bırakmak özgün boyutunu
+  korur (örneğin bir sütunu yükseltmek için yalnızca Y değerini artırın). Kökü veya alt düğümleri ölçeklemeyin — kökü
+  ölçeklemek bir yapılandırma uyarısı tetikler.
+- **Yeniden renklendirme:** Tüm alt örgü materyallerini geçersiz kılan `surface_material` özelliğini kullanın (özgün
+  materyalleri korumak için boş bırakın).
 
-Seviyelerin paylaştığı dekor nesneleri `shared/world/props/` içindeki sahnelerdir: `stone_pillar.tscn`,
-`solid_box.tscn` (duvarlar, sandıklar, platform ve rampası), `grove_tree.tscn`, `rock.tscn` ve ormanın, kampın ve
-çiftliğin katı dekor nesneleri (bir çalının çarpışması yoktur ve `StaticProp` değildir). Bir örnek kendi `dimensions`
-ve `surface_material` değerlerini ayarlar; bütün örneklerini değiştirmek için dekor nesnesinin sahnesini düzenleyin.
-Bir kez kullanılan bir parça, kendi `StaticProp` köküyle doğrudan seviyesinde durur: çayırın zemini, platformun
-merdiveni, labirentin çalı çitleri, yerlerdeki figürler, on kahraman görünümü, adanın zemini ve kenar duvarları. Çalı
-çitler örgülerinin boyutunu korur: yaprakları yaklaşık 25 cm'lik hücrelere bölünmüş bir örgü gerektirir; bu yüzden
-başka boyutta bir çalı çite `dimensions` değil, o boyutta bir örgü verilir.
+Etkileşim alanları (`UseZone`, `LevelPortal`, `PointOfInterest`) kendi yazılmış erişim alanlarını korur: şekilleri
+dekor nesnesinin doğal boyutuna sayılmaz ve `dimensions` onları yeniden boyutlandırmaz. Bunları hareket eden görsel
+dalların dışına yerleştirin. Demodaki kol ve mangal aynı bütün nesne sözleşmesini izler: katı şekilleri kendi prefabrik
+sahnelerine aittir ve seviye yalnızca konumlarını ve `Lever.brazier` bağlantısını ayarlar.
 
-Parçaları her zamanki gibi düzenleyin: bir çocuğu taşıyın, bir örgüyü veya şekli değiştirin, bir parça ekleyin. Dekor
-nesnesi değişikliği yeni biçimi olarak alır: `dimensions` değerinin 0 olduğu eksenlerde parçaların yeni boyutunu alır,
-diğerlerinde esnetmesini korur. Yeni bir dekor nesnesi kendiliğinden gruplanmaz: kökünü seçin ve 3B görünümün araç
-çubuğundaki Group düğmesine basın. Kaydetme parçaları sizin yaptığınız gibi korur; yeniden boyutlandırma bir
-önizlemedir ve sahne açıldığında ve oyun başladığında yeniden uygulanır. Yeniden boyutlandırılan bir şekil kendine ait
-bir kopyadır; bu yüzden bir örneği yeniden boyutlandırmak başka bir örneği hiçbir zaman değiştirmez. Eşit olmayan
-biçimde esnetilen yuvarlak veya döndürülmüş bir şekil, aynı biçimde esnetilmiş dışbükey (convex) bir şekle dönüşür.
+Paylaşılan dekor nesnesi sahneleri `shared/world/props/` altındadır: `solid_box.tscn` (duvarlar, sandıklar, platform,
+rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
+`trees/grove_tree.tscn` (ve `trees/` altındaki orman ağaçları ile çalı), `stones/*.tscn`,
+`signal_fire/signal_fire.tscn` ve `teleport_pad/teleport_pad.tscn` (yalnızca çalının çarpışması yoktur ve `StaticProp`
+değildir). Örnek bazlı `dimensions` ve `surface_material` tek bir yerleşimi geçersiz kılar; dekor nesnesi sahnesinin
+kendisini düzenlemek her örneği günceller. Tek seferlik seviye geometrisi kendi seviye klasöründe yaşar
+(`shared/world/levels/world/` ve `island/`). Çalı labirenti kutuları, yaprak gölgelendiricisi `dimensions` esnetmesi
+yerine 25 cm köşe alt bölümleri gerektirdiği için sabit örgü boyutlarını korur.
 
-Hareketli parçaları sıradan bir `Node3D` altında tutun: kendini hareket ettiren bir düğüm, dekor nesnesinin yeniden
-boyutlandırdığı düğüm olmamalıdır. Dağda dekor nesnesi `CrystalAnchor` düğümünü yeniden boyutlandırıp yerleştirir,
-onun çocuğu `Crystal` ise döner ve inip çıkar.
+Bir `StaticProp` içindeki alt parçaları düzenlemek doğal sınırlarını otomatik olarak günceller (`dimensions = 0` olan
+eksenler yeni boyutu benimser; sıfırdan farklı eksenler hedef boyutlarını korur). Yepyeni bir `StaticProp` hazırlarken
+görünüm alanı tıklamalarının tüm dekor nesnesini seçmesi için kökünü seçin ve 3B görünüm alanı araç çubuğundaki **Group
+Selected Node(s)** (Seçilen Düğümleri Grupla) düğmesine tıklayın. Yeniden boyutlandırma, kayıtlı sahneyi kirletmeden
+yükleme/başlangıç sırasında örnek başına şekil kopyaları oluşturur; orantısız esnetilmiş küreler/kapsüller esnetilmiş
+dışbükey şekillere dönüştürülür.
 
-Bir dekor nesnesinin çarpışmasını değiştirdikten sonra (onu taşıyarak, yeniden boyutlandırarak veya düzenleyerek)
-navigasyon örgüsünü yeniden pişirin, bkz.
-[Dünya ve navigasyon](systems/world-and-navigation.md#navigasyon-örgüsünü-yeniden-pişirme).
+`StaticProp` düğümünün canlandırılan bir düğüm yerine çapayı boyutlandırması için animasyonlu parçaları düz bir `Node3D`
+çapasının altında tutun (örneğin Rüzgârlı Doruk üzerindeki `CrystalAnchor/Crystal` ve koldaki `HandleAnchor/Handle`).
+
+Bir çarpıştırıcı dekor nesnesi eklediğinizde, taşıdığınızda, yeniden boyutlandırdığınızda veya sildiğinizde navigasyon
+örgüsünü yeniden fırınlayın (bkz.
+[Navigasyon örgüsünü yeniden fırınlama](systems/world-and-navigation.md#navigasyon-örgüsünü-yeniden-fırınlama)).
 
 ## Devriyeler
 
-Çayırdaki şövalye bir rotada yürür. `shared/world/world.tscn` sahnesini açın ve bir `Path3D` olan `Routes/KnightPatrol`
-düğümünü seçin: eğrisini 3B görünümde eğri araçlarıyla düzenleyin; şövalye orada çizilen çizgide, kavislerinde yumuşakça
-dönerek yürür. Bir köşeyi yuvarlamak için araç çubuğunda **Select Control Points** kipini açın ve noktanın tutamaçlarını
-çıkarmak için noktadan Shift ile sürükleyin. Çizgiyi çitlerden yaklaşık şövalyenin genişliği kadar uzak tutun: çizgi
-boyunca onların çevresinden dolaşacak bir yol aramaz. Şövalye (`NavigationRegion3D/Characters/Knight`, bir
-`gdscript/npc/knight_patrol.tscn` örneği) **Route** alanında ona başvurur. Evin yanındaki yerinden rotanın ilk noktasına
-yürür, sonuncusundan sonra da en kısa yoldan geri döner: bu iki yol çizilen çizginin parçası değildir. Rota seviyeye
-aittir; bu yüzden aynı karakter başka bir seviyede başka bir rotada yürüyebilir. Adanın korucusu (`island_patrol.tscn`)
-adada `Routes/IslandPatrol` rotasında yürür. Noktası olmayan ya da karakterin içinde duran bir rota, karakterin kökü
-olan `Knight` üzerinde uyarı gösterir.
+Yeşil Vadi'deki Şövalye devriyesini düzenlemek için `shared/world/levels/world/world.tscn` sahnesini açın ve **Scene**
+(Sahne) panelinde `Routes/KnightPatrol` (`Path3D`) düğümünü seçin. Eğrisini 3B görünüm alanında Godot'nun eğri
+araçlarıyla düzenleyin: bir köşeyi yuvarlamak için 3B görünüm alanı araç çubuğunda **Select Control Points** (Kontrol
+Noktalarını Seçin) düğmesine tıklayın ve Bézier tutamaçlarını çekmek için bir noktadan Shift ile sürükleyin. Devriye yol
+bulma olmadan doğrudan eğri boyunca yönlendiği için eğriyi çalılardan yaklaşık karakter genişliği kadar uzak tutun.
+`NavigationRegion3D/Characters/Knight` (`gdscript/npc/knight_patrol.tscn`), **Route** özelliği üzerinden eğriye
+başvurur; dinlenme noktasından 0 noktasına gidiş ve dönüşte navigasyon yol bulması kullanılır. Issız Ada'da
+`island_patrol.tscn`, `Routes/IslandPatrol` eğrisini izler. Boş bir rota veya karakterin içine yerleştirilmiş bir
+`Path3D`, devriye kökünde bir yapılandırma uyarısı gösterir.
 
-Editörde devriye gezen bir karakter modelini ve başının üstündeki adını gösterir; ikisi de sahneye kaydedilmez. Kökünde
-**Model Scene**, **Speaker Name** (başın üstünde ve altyazılarda) ve **Blocked Line** (biri yolunda yeterince uzun
-durduğunda söylediği) ayarlanır. Yürüyüşü `Character/PatrolController` üzerinde ayarlanır (**Editable Children**
-seçeneğini açın): **Cycle Wait**, bir turdan sonra kendi yerindeki bekleme (10 sn); **Waypoint Wait**, eğrinin her
-noktasındaki duruş; **Blocked Delay**, replikten önce birinin yolda ne kadar durması gerektiği (şövalye için 2,5 sn);
-**Blocking Distance** ve **Blocking Angle**, önünde birinin onu durdurduğu alan: 1 m ileri, her iki yana 25° açılarak,
-el feneri ışığı gibi. Yanlarında ve arkasında kimse onu durdurmaz. Bkz.
-[Hareket](systems/locomotion.md#patrolcontroller-rotada-yürüme).
+Editörde `PatrolActor`, modelini ve baş üstü adını sahneye yazmadan önizler. Kök üzerinde **Inspector** (Denetleyici)
+panelinden **Model Scene**, **Speaker Name** ve **Blocked Line** özelliklerini yapılandırın. Devriye davranışını ince
+ayarlamak için **Scene** (Sahne) panelinde örneğe sağ tıklayın, **Editable Children** (Düzenlenebilir Alt-ögeler)
+seçeneğini etkinleştirin, `Character/PatrolController` düğümünü seçin ve **Cycle Wait** (10 sn), **Waypoint Wait**,
+**Blocked Delay** (Şövalye için 2,5 sn), **Blocking Distance** (1 m) ve **Blocking Angle** (25°) değerlerini düzenleyin;
+bkz. [PatrolController](systems/locomotion.md#patrolcontroller-bir-rotada-yürüme).
 
-## Editör tarafını denetleme
+## Kol, mangal ve tekne
 
-`tests/run_checks.gd` oyunu denetler, ancak editörü çalıştıramaz. Editör tarafının, yani düzenlemeleri izleyen
-uyarıların, önizlemelerin ve sahnelerin neyle kaydedildiğinin kendi denetimleri vardır:
-`tests/editor_tool_checks.tscn` sahnesini açın ve Inspector'da **Run Checks** düğmesine basın. Sonuç orada **Status**
-ve **Results** alanlarında ve `.godot/editor_tool_checks/results.json` dosyasında görünür; çıktıya durum satırı
-yazılır. Denetimler sahnelerini yalnızca her çalıştırmada temizlenen o klasöre kaydeder: projenin hiçbir sahnesi ve
-oyuncunun hiçbir ayarı yazılmaz. Bkz. [Testler](testing.md#editördeki-denetimler).
+Kol ve mangal prefabrikleri `shared/world/levels/world/brazier/brazier_lever.tscn` ve `start_brazier.tscn`
+sahneleridir; betikleri, `UseZone` ve tekne (`boat.tscn`) `gdscript/things/` klasöründedir. Yeşil Vadi'de
+`Things/Lever.brazier`, `Things/Brazier` düğümüne işaret eder. Kolun `UseZone` düğümü eylem istemi metnini ve izin
+verilen `user_group` grubunu belirlerken `CollisionShape3D` etkileşim erişimini tanımlar. **Inspector** (Denetleyici)
+panelinde başlangıç `on` ve `lit` değerlerini ayarlayın (kol animasyonu ile alev/ışık değişiklikleri editörde
+prefabriği değiştirmeden çalışma zamanında çalışır).
+
+Issız Ada'da `Things/Boat.route`, `Routes/BoatRoute` (`Path3D`) eğrisine işaret eder. Kesintisiz döngü için eğriyi
+kapalı tutun; `speed` (m/sn) ve başlangıç `progress` (eğri boyunca m) değerlerini yapılandırın. `Sailing` alt düğümü
+oyun sırasında ilerlemeyi artırır; tekne yalnızca görseldir ve çarpışması yoktur.
+
+## Editör araçlarını denetleme
+
+Penceresiz `tests/run_checks.gd` yalnızca oynanışı test eder; editör `@tool` davranışının kendi editör içi test sahnesi
+vardır. Godot'da `tests/editor_tool_checks.tscn` sahnesini açın, **Scene** (Sahne) panelinde kökünü seçin ve
+**Inspector** (Denetleyici) panelinde **Run Checks** düğmesine tıklayın. Sonuçlar **Status** ve **Results** alanlarında
+(sahneye kaydedilmez), **Output** (Çıktı) panelinde ve `.godot/editor_tool_checks/results.json` dosyasında görünür.
+Geçici sahneler yalnızca `.godot/editor_tool_checks/` içine yazılır (her çalıştırmada temizlenir) ve tüm proje
+sahnelerine ile kullanıcı ayarlarına dokunulmaz (bkz. [Editörde denetimler](testing.md#editörde-denetimler)).
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

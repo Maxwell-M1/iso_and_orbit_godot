@@ -1,139 +1,148 @@
-<!-- translation of docs/en/systems/camera.md @ b33e90b57ed1 -->
+<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
 # 相机
 
 [← 文档目录](../index.md)
 
 > 本文是[英文原文](../../en/systems/camera.md)的翻译。两者不一致时，以英文版为准。
 
-`OrbitCameraRig` 跟随一个 `Node3D` 目标，允许用鼠标绕目标转动，并用滚轮同时改变距离与倾角。其子节点 `CameraArm` 沿局部 +Z 放置 `Camera3D`，防止相机进入附近的几何体。目标奔跑时自动转向、倾角对齐和缩放对齐是三个彼此独立的选项。
+`OrbitCameraRig` 可以跟随任意 `Node3D` 目标，通过右键 + 鼠标环绕目标旋转，并通过鼠标滚轮联动调节距离和相机俯仰角（pitch）。它的子节点 `CameraArm` 将 `Camera3D` 放置在局部 +Z 方向上，遇到附近几何体时自动缩短臂长以防穿模，并支持在极近距离淡出目标模型。奔跑时的自动水平偏航跟随、俯仰角对齐与缩放高度对齐是三个彼此独立的选项。
 
 ```text
-PlayableHero (模板中固定不动的根节点)
-├── Character (移动的目标)
+PlayableHero (可操控英雄场景中的静止根节点)
+├── Character (移动目标)
 └── CameraRig (OrbitCameraRig; target = ../Character)
     └── CameraArm (CameraArm)
         └── Camera3D (current = true)
 ```
 
-把支架放在移动目标旁边，不要放在其内部：支架会自行设置全局位置和旋转。保持支架、相机臂、相机及其祖先节点的缩放为 `(1, 1, 1)`，使相机臂长度和碰撞半径有确定意义。支架每个渲染帧根据 `target.get_global_transform_interpolated()` 放置相机，并在 `_ready()` 中关闭自身的物理插值；子节点默认继承该模式。如果目标在物理帧中移动，请开启项目物理插值，否则目标会明显地逐帧跳动。模板已开启此设置。`height_follow_time` 可在插值之后平滑目标的竖向台阶移动。
+请将 `OrbitCameraRig` 放置为移动目标的同级节点，不要作为其子节点：支架会自行驱动自己的全局位置与旋转。请将支架、相机臂、相机及其所有祖先节点的 **Transform → Scale** 都保持为 `(1, 1, 1)`，以保证臂长与碰撞半径计算准确。在每个渲染帧（`_process()`）中，支架都会读取 `target.get_global_transform_interpolated()`，并在 `_ready()` 中关闭自身的物理插值（子节点默认继承该模式）。只要目标是在物理刻（physics tick）中移动的，就应启用 **Project → Project Settings → General → Physics → Common → Physics Interpolation**（项目 → 项目设置 → 常规 → 物理 → 通用 → 物理插值，位于 **Advanced Settings**（高级设置）下）；否则目标在画面上会随每个物理刻肉眼可见地步进跳动。`height_follow_time` 可在插值之上额外提供垂直平滑（上下楼梯时尤为有用）。
 
-`Camera3D` 的初始局部变换应保持默认值：相机臂负责设置其局部位置和旋转。模板将它设为 **Current（当前）**，视野角为 45°，远裁剪面为 300 个世界单位。如果稍后场景中出现另一个当前相机，当英雄应掌握视角时，请重新将此相机设为当前。如何复制相机或整个英雄见[集成指南](../integration.md#单独使用相机)，输入动作及物理层见[项目配置](../project-setup.md)。
+请将 `Camera3D` 的局部变换保持为单位变换，因为运行时由 `CameraArm` 控制它的局部位置和旋转。在 `gdscript/player/playable_hero.tscn` 中，`Camera3D` 在 **Inspector**（检查器）中启用了 **Camera3D → Current**，视角（FOV）为 45°，远裁剪面为 300 米。如果之后有其他相机成为当前相机，在需要英雄重新接管画面时请重新启用此相机的 **Current**。独立使用相机的方法见[仅使用相机](../integration.md#仅使用相机)，**Input Map**（输入映射）动作与物理层见[项目配置](../project-setup.md)。
 
-在编辑器中，支架会显示游戏开始时的视角：它位于目标处、高出目标 `focus_height`，按 `start_yaw` 转向，倾角和距离由 `start_zoom` 决定，相机臂则把相机显示在该距离上。支架的变换、相机的变换以及支架下相机臂的 `length` 都由游戏设置，因此它们在编辑器中只是预览：手动移动的支架或相机会回到原位，支架下相机臂的 `length` 为只读，保存时保留场景加载时的值。没有目标的支架会保持你设定的位置。见[在编辑器中编辑场景](../editor_authoring.md#编辑器中的相机)。
+在 Godot 编辑器中，支架会预览启动视角：定位在 `target` 上方 `focus_height` 处，旋转至 `start_yaw`，并按 `start_zoom` 设定俯仰角与距离，同时 `CameraArm` 也会在该臂长下显示 `Camera3D`。由于支架变换、`Camera3D` 变换以及支架下相机臂的 `length` 均由运行时驱动，在编辑器中直接修改它们会自动弹回，支架下的 `CameraArm.length` 为只读，保存场景时会保留场景原本的数值。未指定 `target` 的支架则会保留你在编辑器中摆放的位置（见[编辑器中的相机](../editor_authoring.md#编辑器中的相机)）。
 
-## 当前生效的是哪组参数？
+## 哪些数值正在生效？
 
-以下脚本参数是可复用组件的默认值。`gdscript/player/playable_hero.tscn` 覆盖其中少数参数；主场景启动后，演示的 `SettingsApplier` 再应用已保存的 `Settings` 值（关闭其 `use_saved_settings` 时，它会保留场景中的值）。复制来的英雄场景不需要演示设置窗口或自动加载，会使用场景中保存的值。
+下方的**属性**表列出的是脚本默认值。`gdscript/player/playable_hero.tscn` 覆写了其中几项，而演示项目的 `SettingsApplier` 会在启动时应用 `user://settings.cfg` 中保存的设置（将 `SettingsApplier.use_saved_settings` 设为 `false` 可保留场景中配置的值）。不带演示项目设置窗口或 `Settings` 自动加载的独立 `playable_hero.tscn` 副本也能正常工作，并使用其场景内配置的值。
 
-| 设置 | 脚本默认值 | 可操控英雄场景／全新演示 |
+| 设置 | 脚本默认值 | 可操控英雄场景 / 全新演示项目 |
 |---|---:|---:|
-| 奔跑时转向、倾角、缩放对齐 | 全部关闭 | 全部关闭 |
+| 奔跑时的水平偏航、俯仰角和缩放跟随 | 全部关闭 | 全部关闭 |
 | `follow_time` | 1.5 秒 | 1.1 秒 |
 | `follow_pitch_angle`、`follow_pitch_time` | −40°、1.5 秒 | −22°、1.1 秒 |
 | `follow_zoom_level`、`follow_zoom_time` | 0.55、1.5 秒 | 0.55、1.5 秒 |
-| `follow_wait_after_rotate` | 关闭 | 开启 |
+| `follow_wait_after_rotate` | `false` | `true` |
 | `height_follow_time` | 0 秒 | 0.15 秒 |
 
-转向、倾角和缩放各自的时间与目标值，只有对应跟随开关开启时才生效。`height_follow_time` 则始终平滑跟随目标的竖向移动，手动环绕模式也一样。演示中，以前保存在 `user://settings.cfg` 的选择可以覆盖全新默认值。`SettingsApplier` 将设置窗口中正值的“向下倾角”转换为负俯仰角，并将 0–100% 的“高度”转换为支架的 0–1 缩放级别。
+各项跟随时间与目标值仅在对应的跟随开关启用时生效。`height_follow_time` 则始终对垂直追踪进行平滑，包括手动右键环绕期间。在演示项目中，`SettingsApplier` 会把设置窗口中的正值**向下倾角**度数转换为负的 `follow_pitch_angle` 弧度，并将 0–100% 的**高度**滑块换算到支架的 `0`–`1` 缩放区间。
 
-长度和速度以 Godot 世界单位计量（若场景采用模板的 1 单位 = 1 米比例，也就是米）。标有 `radians_as_degrees` 的角度与角速度在检查器中以度显示，但 GDScript 赋值使用弧度：`follow_pitch_angle` 应写 `deg_to_rad(-22.0)`，`sharp_turn_speed` 应写 `deg_to_rad(360.0)`。`playable_hero.tscn` 中序列化的 `-0.383972...` 等于 −22°。
+距离与速度均采用 Godot 世界单位（演示项目中 1 单位 = 1 米）。标有 `radians_as_degrees` 的角度和角速度在 **Inspector**（检查器）中以度数显示，但 GDScript 读写时使用的是弧度：例如向 `follow_pitch_angle` 赋值 `deg_to_rad(-22.0)`，向 `sharp_turn_speed` 赋值 `deg_to_rad(360.0)`。`playable_hero.tscn` 中序列化保存的 `-0.383972...` 即对应 −22°。
 
-## 环绕、倾斜与缩放
+## 环绕、俯仰角与缩放
 
-按住 `camera_rotate`（模板中为右键）并移动鼠标即可环绕。光标会被捕获，松开后回到原先位置；失去焦点或暂停也会释放它。关闭 `mouse_pitch` 时，鼠标竖向移动不起作用，由滚轮选择倾角；开启后可用鼠标倾斜，`invert_pitch` 反转竖向。滚轮向上使相机降低，向下使其升高。平滑滚动可以按 `zoom_step` 的一部分移动。
+按住 `camera_rotate`（默认为右键）并移动鼠标即可环绕相机。环绕期间会捕获光标，松开按键、暂停游戏或窗口失去焦点时会把光标恢复到原位。当 `mouse_pitch` 为 `false` 时，鼠标垂直移动会被忽略，俯仰角完全跟随鼠标滚轮的缩放曲线变化；启用 `mouse_pitch` 后即可用鼠标上下移动调节俯仰角，`invert_pitch` 用于反转该轴方向。向上滚动鼠标滚轮会压低并拉近相机；向下滚动会抬高并拉远相机。触控板或高分辨率滚轮可以按 `zoom_step` 的小数步进缩放。
 
-缩放值从 0（近）到 1（远），默认滚轮步进为 0.1。相机臂长度在 `near_distance` 5 和 `far_distance` 20 个世界单位之间插值。距离近时倾角更浅，其曲线如下：
+缩放值归一化在 `0`（最近）到 `1`（最远）之间，步长为 `zoom_step`（默认为 `0.1`）。相机臂长在 `near_distance`（5 米）和 `far_distance`（20 米）之间线性插值，而基础俯仰角遵循一段在近处快速放平的双段曲线：
 
-| 缩放 | 距离 | 基础倾角 |
+| 缩放 | 距离 | 基础俯仰角 |
 |---:|---:|---:|
-| 0 | 5 | −22° |
-| 0.2（`flatten_end_zoom`） | 8 | −22° |
-| 0.5（`flatten_start_zoom`） | 12.5 | −38.5° |
-| 0.55（`start_zoom`） | 13.25 | −40.15° |
-| 1 | 20 | −55° |
+| `0` | 5 米 | −22° |
+| `0.2`（`flatten_end_zoom`） | 8 米 | −22° |
+| `0.5`（`flatten_start_zoom`） | 12.5 米 | −38.5° |
+| `0.55`（`start_zoom`） | 13.25 米 | −40.15° |
+| `1` | 20 米 | −55° |
 
-从缩放 0.5 降到 0.2 时，相机的倾角迅速变浅，更容易看清前方地面；低于 0.2 后只改变距离。鼠标倾斜和奔跑时倾角跟随会在曲线上叠加偏移，并受 `min_pitch`、`max_pitch`（−80°、−8°）约束。关闭 `mouse_pitch` 会清除鼠标的偏移，除非 `follow_pitch` 仍保持倾角。`rotation_sharpness` 和 `zoom_sharpness` 平滑鼠标与滚轮变化；设为 0 则相应输入立即生效。
+在缩放 `0.2` 到 `0.5` 之间，俯仰角随相机降低而迅速放平，便于看清更远处的前方地形；低于 `0.2` 时则只改变距离。鼠标俯仰调节和俯仰跟随会在该曲线基础上叠加偏移，并钳制在 `[min_pitch, max_pitch]`（−80° 到 −8°）范围内。关闭 `mouse_pitch` 会清除鼠标俯仰偏移，除非 `follow_pitch` 正在主动维持俯仰目标。`rotation_sharpness` 和 `zoom_sharpness` 用于平滑手动鼠标和鼠标滚轮输入（`0` 表示立即生效）。
 
 ## 跟随模式
 
-可以任意组合开启 `follow_movement`、`follow_pitch` 和 `follow_zoom`，分别让相机转到奔跑方向后方、趋近指定倾角，以及趋近指定缩放级别。支架每个物理帧测量任意 `Node3D` 目标的水平移动，不依赖角色速度属性。低于 `follow_min_speed` 时不跟随；从该速度到其两倍之间，跟随力度平滑增加。目标停下后，下一次奔跑使用新的方向。
+你可以任意组合启用 `follow_movement`、`follow_pitch` 和 `follow_zoom`，使角色奔跑时相机自动转到水平移动方向后方、靠拢目标俯仰角以及靠拢目标缩放高度。支架直接按每个物理刻中 `target` 的变换计算水平位移，因此不要求目标节点提供速度属性。速度低于 `follow_min_speed` 时不会触发跟随，并在达到该速度两倍时平滑递增至全强度。目标停下后会重置所追踪的航向，供下一次奔跑使用。
 
-每种启用的运动都通过各自的弹簧平滑开始、平滑收敛。其用时大致表示满速奔跑中从静止完成 95% 变化所需的时间，前提是未触及转速上限；设为 0 表示立即变化。移动停止或跟随暂停时，进行中的运动会制动，不会生硬中断。`rotation_sharpness` 和 `zoom_sharpness` 决定此时制动的速率。跟随直接移动相机，输入平滑不会再额外叠加一次延迟。
+三个跟随轴各自运行在独立的平滑弹簧上。对应的时间属性表示在全速奔跑时从静止起步完成 95% 变化的大致用时（假设未被 `follow_max_turn_speed` 封顶）；设为 `0` 则请求立即完成变化。当目标停下或跟随暂停时，活动中的弹簧会按 `rotation_sharpness` / `zoom_sharpness` 平滑减速至静止，而不会生硬截断。跟随直接驱动支架，因此手动输入平滑不会带来额外延迟。
 
 | 属性 | 脚本默认值 | 效果 |
 |---|---:|---|
-| `follow_movement`、`follow_time` | 关、1.5 秒 | 转到水平奔跑方向后方；用时表示接近完成转向所需时间 |
-| `follow_max_turn_speed` | 0 | 自动偏航的最大速度，单位 °/秒；0 表示无上限，包括立即转向 |
-| `follow_toward_camera_angle` | 30° | 忽略与正对相机方向夹角不超过此值的奔跑；夹角达到两倍时转向力度完整。0 会取消此例外 |
-| `sharp_turn_speed` | 360°/秒 | 急转或掉头时忽略经过的中间方向，之后接上新方向；0 关闭这一防护 |
-| `teleport_speed` | 50 世界单位/秒 | 两次物理帧间的水平移动超过此速度时按传送处理，不视为奔跑 |
-| `follow_pitch`、`follow_pitch_angle`、`follow_pitch_time` | 关、−40°、1.5 秒 | 让倾角趋近指定的向下角度，与偏航独立 |
-| `follow_zoom`、`follow_zoom_level`、`follow_zoom_time` | 关、0.55、1.5 秒 | 让缩放趋近指定的 0–1 级别，与偏航和倾角独立 |
-| `follow_min_speed` | 1 世界单位/秒 | 开始跟随的最小水平速度；到达其两倍时力度完整 |
-| `follow_wait_after_rotate` | 关 | 鼠标环绕后保持所选视角，直到目标慢于 `follow_min_speed` 或报告新的奔跑 |
+| `follow_movement`、`follow_time` | `false`、1.5 秒 | 自动在水平移动方向后方偏航跟随；大致稳定用时 |
+| `follow_max_turn_speed` | 0°/s | 自动偏航的最大角速度；`0` 表示不限速（包括即时转向） |
+| `follow_toward_camera_angle` | 30° | 忽略正朝相机方向此夹角内的奔跑，并在两倍角度处线性过渡到全强度（`0` 禁用该保护） |
+| `sharp_turn_speed` | 360°/s | 忽略更急转弯或折返过程中的中间航向，待新方向稳定后恢复跟随（`0` 禁用该保护） |
+| `teleport_speed` | 50 米/秒 | 单个物理刻间的水平速度超过此阈值时视为传送而非奔跑 |
+| `follow_pitch`、`follow_pitch_angle`、`follow_pitch_time` | `false`、−40°、1.5 秒 | 独立于偏航，向该向下俯仰角靠拢 |
+| `follow_zoom`、`follow_zoom_level`、`follow_zoom_time` | `false`、0.55、1.5 秒 | 独立于偏航和俯仰角，向该 `0`–`1` 缩放级别靠拢 |
+| `follow_min_speed` | 1 米/秒 | 触发跟随的最低水平速度；达到两倍速度时为全强度 |
+| `follow_wait_after_rotate` | `false` | 松开右键后保持手动环绕选定的视角，直到速度低于 `follow_min_speed` 或调用 `end_follow_wait()` |
 
-朝向相机的例外**只影响转向**。若开启倾角或缩放对齐，正对相机奔跑仍能改变倾角和缩放。急转防护也只影响转向：掉头期间倾角和缩放继续工作，已经开始的转向可能滑行到停止。模板英雄的 `LocomotionSettings.turn_speed` 为 720°/秒，360°/秒的急转阈值会捕获掉头，同时允许较缓的弧线。修改角色转向速度时，保持 `sharp_turn_speed` 不高于其一半；若正阈值达到角色转向速度，`PlayableHero` 会警告。将 `follow_toward_camera_angle` 设为 0，则明确允许相机绕到朝它奔跑的角色身后。
+`follow_toward_camera_angle` 和 `sharp_turn_speed` 都**仅作用于水平偏航跟随**；在朝向相机奔跑或急转折返期间，俯仰角和缩放对齐仍会继续执行，而原有的偏航摆动则会平滑减速停稳。配合英雄默认的 720°/s `LocomotionSettings.turn_speed`，将 `sharp_turn_speed` 设为 360°/s 可以过滤掉突然折返，同时允许正常跟随平滑弧线转弯。每次调整角色转向速度时，都应将 `sharp_turn_speed` 保持在 `turn_speed` 的一半或更低；如果正值阈值达到或超过 `turn_speed`，`PlayableHero` 会在启动时发出警告。将 `follow_toward_camera_angle` 设为 `0` 则允许相机在角色径直朝相机跑来时转到其背后。
 
-同时开启倾角和缩放对齐时，缩放改变距离，倾角对齐会补偿缩放曲线的变化。画面分别收敛到 `follow_pitch_angle` 和 `follow_zoom_level`。奔跑中滚轮和鼠标仍可使用；启用的跟随运动会再把画面带回其目标。`height_follow_time` 与之独立：它平滑支架对目标**世界 Y 坐标**的跟随，尤其用于台阶，不改变缩放级别。设为 0 时精确跟踪目标高度；英雄场景中的 0.15 秒表示约在此时间内完成竖向变化的 95%。
+同时启用 `follow_pitch` 和 `follow_zoom` 时，缩放控制臂长，而俯仰角跟随会补偿缩放曲线带来的俯仰变化，使视角分别独立稳定在 `follow_pitch_angle` 和 `follow_zoom_level`。奔跑期间手动右键环绕与鼠标滚轮缩放依然可用，操作结束后已启用的跟随轴会温和回归。`height_follow_time` 独立于缩放：它平滑追踪目标的**世界 Y 坐标**（走楼梯时效果尤其明显），`0` 表示严格紧跟，`0.15 s`（英雄场景的默认值）会在大约该时间内完成 95% 的垂直高度变化。
 
 ### 跟随何时暂停
 
-按住右键时，三种跟随运动都会停止拉动。开启 `follow_wait_after_rotate` 后，持续至少 0.2 秒或鼠标移动至少 2 像素的一次环绕结束时，会在本次奔跑继续期间保持选定视角。如果松开右键之前失去焦点或游戏暂停，也一样；短促的点击不会开始等待。关闭此选项时，环绕结束就恢复跟随。等待在以下情况结束：移动速度降到 `follow_min_speed` 以下、`end_follow_wait()` 报告新的奔跑、调用 `snap()`、目标改变，或一次移动超过 `teleport_speed`。旧奔跑尚未停下就可能开始新奔跑，因此使用此选项时请将输入的 `run_requested` 信号连接到 `end_follow_wait()`。若目标持续移动而游戏无法报告新奔跑，相机可能无限期等待；此时请关闭等待选项。
+按住右键期间，三个跟随动作都会暂停。启用 `follow_wait_after_rotate` 后，完成一次持续至少 0.2 秒或移动至少 2 像素的右键环绕会保留你选定的相机角度，直到当前这次奔跑结束（如果在松开右键前失去焦点或游戏暂停也同样保留；更短促的轻点不会触发等待）。当目标减速至 `follow_min_speed` 以下、调用 `end_follow_wait()`、调用 `snap()`、更换 `target` 或单刻位移速度超过 `teleport_speed` 时，等待随之结束。因为新的奔跑可能在旧奔跑停稳之前就开始，启用 `follow_wait_after_rotate` 时请把 `PointClickMoveInput.run_requested` 连接到 `OrbitCameraRig.end_follow_wait()`；若缺少该连接，持续移动的目标可能会让相机无限期保持等待。
 
-点击不会中断跟随。输入判断左键按下是点击还是按住期间（最初 0.2 秒），转动、倾角和高度的跟随都会继续，点击新的地点只会给奔跑一个新的跟随方向。若像 1.3.0 之前的模板那样把 `PointClickMoveInput.hold_pending_changed` 连接到 `set_follow_paused()`，在每次按下时暂停跟随，那么每次点击都会让正在进行的转动停下，然后重新开始。在 `playable_hero.tscn` 中，输入的 `run_requested` 则会在新点击、新按住或右键 + 方向键开始行走时结束环绕后的等待。持续按住左键奔跑时按右键可用于环顾四周；右键松开后，那段奔跑并不算新奔跑，因此相机会保持玩家选定的视角，直到之后停下或开始新的奔跑。输入的 `keep_aim_on_camera_turn` 会在相机移动时使光标继续瞄准同一世界位置，避免奔跑方向追着相机转。
+左键点击不会打断相机跟随。在 `hold_delay`（0.2 秒）期间，偏航、俯仰角和高度跟随都照常运行，点击新目的地只会更新跟随航向。不要像 1.3.0 之前的版本那样把 `PointClickMoveInput.hold_pending_changed` 连接到 `set_follow_paused()`：那样会导致每次点击都中断并重启正在进行的相机转向。在 `playable_hero.tscn` 中，新的左键点击、按住左键或右键 + WASD 奔跑都会通过 `run_requested` 结束环绕后的等待，而在已有左键按住期间用右键环顾四周后松开右键，并不算作一次新奔跑。`PointClickMoveInput.keep_aim_on_camera_turn` 会在相机旋转时把隐藏光标钉在地面瞄准点上，防止角色移动反过来追着相机打转。
 
-当 `Engine.time_scale` 为 0 时，跟随运动保持当前状态，时间继续后再恢复。如果手动移动目标，或短距离传送未触发 `teleport_speed` 检查，请调用 `snap()`，使相机及相机臂立即就位并重置运动历史。
+当 `Engine.time_scale` 为 `0` 时，跟随弹簧会冻结状态，并在时间恢复推进时从该状态继续。手动修改目标位置或执行低于 `teleport_speed` 的短距离传送后，请调用 `snap()` 立即定位支架与相机臂并重置运动历史。
 
 ## 属性
 
-| 分类 | 属性 | 脚本默认值 | 含义 |
+| 分组 | 属性 | 脚本默认值 | 说明 |
 |---|---|---:|---|
-| 目标 | `target` | 无 | 要跟随的 `Node3D` |
-| 目标 | `arm`、`camera` | 无 | 未指定时选取第一个类型匹配的直接子节点；只有没有相机臂时才单独使用 `camera` |
-| 输入 | `rotate_action`、`zoom_in_action`、`zoom_out_action` | `camera_rotate`、`camera_zoom_in`、`camera_zoom_out` | 输入映射动作；缺少时启动会报错 |
-| 输入 | `mouse_sensitivity`、`mouse_pitch`、`invert_pitch`、`zoom_step` | 0.25 °/像素、关、关、0.1 | 鼠标环绕速率、鼠标倾角控制、滚轮增量 |
-| 取景 | `focus_height` | 1.2 世界单位 | 目标原点上方的瞄准位置 |
-| 取景 | `near_distance`、`far_distance` | 5、20 | 缩放为 0 和 1 时的相机臂长度 |
-| 取景 | `near_pitch`、`far_pitch` | −22°、−55° | 缩放为 0 和 1 时的基础倾角 |
-| 取景 | `flatten_start_zoom`、`flatten_end_zoom` | 0.5、0.2 | 倾角更快变浅的缩放区间 |
-| 取景 | `min_pitch`、`max_pitch` | −80°、−8° | 最终倾角限制，包括鼠标和跟随的偏移 |
-| 取景 | `start_zoom`、`start_yaw` | 0.55、45° | 初始缩放和相对世界坐标轴的偏航；之后可用 `look_along()` 改变偏航 |
-| 平滑 | `rotation_sharpness`、`zoom_sharpness` | 30、10 | 值越高，越快达到鼠标／滚轮目标；0 为立即变化 |
-| 平滑 | `height_follow_time` | 0 秒 | 跟随目标竖向位置完成约 95% 变化的用时；0 为精确跟踪 |
+| **Target** | `target` | — | 要跟随的 `Node3D` |
+| **Target** | `arm`、`camera` | — | 留空时自动匹配首个直接子节点；仅在省略 `CameraArm` 时指定 `camera` |
+| **Input** | `rotate_action`、`zoom_in_action`、`zoom_out_action` | `camera_rotate`、`camera_zoom_in`、`camera_zoom_out` | **Input Map**（输入映射）动作；缺失动作在启动时记录一次错误 |
+| **Input** | `mouse_sensitivity`、`mouse_pitch`、`invert_pitch`、`zoom_step` | 0.25°/px、`false`、`false`、`0.1` | 右键环绕灵敏度、鼠标垂直俯仰开关、俯仰反转、鼠标滚轮步长 |
+| **Framing** | `focus_height` | 1.2 米 | 瞄准点高于 `target` 原点的高度 |
+| **Framing** | `near_distance`、`far_distance` | 5 米、20 米 | 缩放为 `0` 和 `1` 时的相机臂长 |
+| **Framing** | `near_pitch`、`far_pitch` | −22°、−55° | 缩放为 `0` 和 `1` 时的基础俯仰角 |
+| **Framing** | `flatten_start_zoom`、`flatten_end_zoom` | `0.5`、`0.2` | 俯仰角快速放平的缩放区间 |
+| **Framing** | `min_pitch`、`max_pitch` | −80°、−8° | 计入鼠标与跟随偏移后的最终俯仰角限制 |
+| **Framing** | `start_zoom`、`start_yaw` | `0.55`、45° | 初始缩放与世界坐标轴偏航角（之后可用 `look_along()` 改变偏航） |
+| **Smoothing** | `rotation_sharpness`、`zoom_sharpness` | `30`、`10` | 输入平滑速率（`0` 为即时生效） |
+| **Smoothing** | `height_follow_time` | 0 秒 | 垂直追踪达到约 95% 的用时（`0` 为严格追踪世界 Y） |
 
-`look_along(direction)` 会立即让视角沿**世界空间**方向的水平分量观察，并停止正在进行的自动转向。`snap()` 会立即应用当前偏航、倾角、缩放、目标位置和相机臂的碰撞响应；传送后应调用它。`get_zoom()` 返回当前 0–1 缩放值。`is_rotating()`、`is_follow_paused()`、`is_follow_waiting()` 和 `is_target_turning_sharply()` 报告相应状态。`set_follow_paused(paused)` 会暂停跟随，直到恢复为止，例如屏幕上显示对话时：正在进行的运动会制动，暂停结束后从头开始，因此不适用于点击这样短暂的时刻。`end_follow_wait()` 结束上文所述的环绕后等待。
+`OrbitCameraRig` 的信号与方法：
 
-支架需要相机臂或相机子节点（也可以显式设置 `arm`／`camera` 属性）；调试构建中缺少时会触发断言。它设置全局旋转，因此即使固定的英雄根节点本身被旋转，`start_yaw`、`look_along()` 和自动转向仍使用世界坐标轴。
+- `rotating_changed(rotating)`：右键鼠标环绕开始（`true`）或结束（`false`）时触发，包括通过 `end_rotation()`、暂停或窗口失焦结束的情况。
+- `look_along(direction)`：立即将相机对准给定**世界空间**方向的水平分量，并停止当前任何水平偏航跟随。
+- `snap()`：立即应用目标位置、偏航、俯仰角、缩放及 `CameraArm` 碰撞结果；传送角色后应调用此方法。
+- `set_follow_paused(paused)`：暂停自动跟随直到恢复（例如对话演出期间）；正在进行的跟随会平滑停稳并在恢复后重启，因此不要在点击这类短暂事件中调用它。
+- `end_follow_wait()`：清除环绕后的等待状态，使跟随在收到新的移动命令时恢复。
+- `end_rotation()`：取消当前进行中的右键环绕（如同松开右键）并恢复光标。游戏暂停时会自动调用；在运行中的多人会话之上弹出覆盖窗口时需显式调用。
+- `get_turn_speed_warning(target_turn_speed)`：接收目标以弧度每秒表示的转向速度；当防护开启且 `sharp_turn_speed` 不低于该速度时（目标的转向将不再被视为急转弯），返回警告文本，否则返回空字符串。`PlayableHero` 会将其作为配置警告报告。
+- 查询方法：`get_zoom()`、`is_rotating()`、`is_follow_paused()`、`is_follow_waiting()`、`is_target_turning_sharply()`。
 
-## 障碍物、遮挡与淡化
+支架必须有一个 `CameraArm` 或 `Camera3D` 子节点（或显式指定 `arm`/`camera` 引用），调试构建中两者都缺失会触发断言。由于支架直接写入全局旋转，即使静止父根节点（例如 `PlayableHero`）带有旋转，`start_yaw`、`look_along()` 和水平偏航跟随也始终在世界坐标系下生效。
 
-`CameraArm` 通常启用 `keep_out_of_geometry`：理想相机位置上的球体必须容得下，且不与物理身体相交。如果墙、坡面或屋顶占据该位置，相机臂会立即缩短。目标与相机之间虽然有栅栏，但栅栏后方仍有足够空间时，相机臂不会缩短。若希望目标被栅栏遮挡时，相机主动移到栅栏前方，请开启 `pull_in_on_occlusion`；相机臂会等待持续遮挡，且至少剩余 `min_pull_in_length` 才会拉近。视线恢复后稍作等待，再平滑退回。若返回路线有障碍物，会跳过它，而不是穿过它。
+## 障碍物、遮挡与淡出
 
-### 相机臂如何区分障碍物后方有空间与身处物体内部
+`CameraArm` 默认启用 `keep_out_of_geometry`：在期望相机位置处放置一个半径为 `probe_radius` 的探测球，且该球必须位于被掩码匹配的物理体之外。如果墙体、斜坡或屋顶会与该球重叠，相机臂会立即缩短。只要目标与相机之间的薄障碍物（如栅栏）后方仍有足够空间，相机臂就不会缩短。如果希望在障碍物遮挡目标时把相机拉到障碍物前方，请启用 `pull_in_on_occlusion`：经过 `occlusion_delay` 后，相机臂会向前拉近（最短不低于 `min_pull_in_length`），遮挡消除并等待 `return_delay` 后平滑伸回（回退路径上若存在障碍物会直接跨过，不会穿模穿过）。
 
-相机臂先检查理想终点处的相机球体能否放入。如果目标与相机之间有栅栏，但终点空旷，相机便能留在栅栏后方。如果终点接触或位于物体内部，相机臂就寻找更靠近目标的空位。Jolt 形状投射不会报告投射起点已经接触或进入的物体，所以相机臂会单独检查起点空间；两个物体紧挨着时，从更靠近目标的位置开始搜索。这也能防止相机进入后方紧贴悬崖的栅栏。
+### 相机臂如何区分“障碍物后方有空位”与“身处物体内部”
 
-球体和可见性射线都使用 `collision_mask`（二进制 `0b101`，即第 1 和第 3 层）。模板中，第 1 层是实体世界几何体，第 3 层是 `RoofCameraBlocker` 等仅挡相机的几何体；第 2 层的角色和第 4 层的隐形角色边界不会移动相机臂。位于 `camera_ignore` 分组中的身体，或该分组节点下的身体，会被忽略。将此分组放在道具根节点上，即可影响每个实例。复制到其他项目时，掩码编号很重要；层名称只是标签。关闭 `keep_out_of_geometry` 后，不论是否开启遮挡拉近，相机臂都不再防止相机进入其后方几何体。
+相机臂会先测试期望末端处是否能容纳相机探测球，这样当末端本身处于空旷处时，相机可以留在栅栏后方。如果期望末端接触或落入碰撞体内部，相机臂就会朝更靠近目标的方向搜索空位。由于 Jolt 形状投射会忽略起始位置已经重叠的碰撞体，`CameraArm` 会单独检测起始球体体积，并在两个碰撞体紧挨在一起（例如紧贴悬崖前方的栅栏）时从更靠近目标的位置重新搜索。
 
-默认的五个 `occlusion_points` 会采样目标胸部、头部、膝盖和两侧。坐标相对于**相机臂起点**；支架将起点放在目标原点上方 `focus_height` 处。x 是相机右侧，y 向上，z 水平指向相机。`occlusion_share = 0.75` 表示五个点至少要有四个被遮挡。较高或悬浮的模型需要调整采样点和 `focus_height`。模板的 `CharacterHover` 可将可见模型抬高到身体上方 0.35 个世界单位。
+球体探测和可见性射线共用 `collision_mask`（默认为 `0b101`，即层 1 和层 3）。在演示项目中，层 1 存放世界几何体，层 3 存放仅阻挡相机的物体（例如 `RoofCameraBlocker`）；角色（层 2）和隐形边界（层 4）绝不会推动相机臂。位于 `ignored_groups`（默认为 `camera_ignore`）中的刚体或处于该分组节点之下的刚体都会被跳过——只要把 `camera_ignore` 添加到道具根节点上即可排除该道具的所有实例。请注意运行时掩码取决于层编号而非层名称。关闭 `keep_out_of_geometry` 会直接禁用相机后方的防穿墙保护，无论 `pull_in_on_occlusion` 是否开启。
 
-`fade_target` 可选。指定后，相机臂短于 `fade_start_length` 时，会调整目标下各 `GeometryInstance3D` 的 `transparency`；达到 `fade_end_length` 时为 `fade_transparency`。英雄将 `Character/Visual` 指定为淡化目标。这种近距离淡化不同于可选的 `OccludedSilhouette` 插件：后者让角色透过障碍物显示。
+默认的五个 `occlusion_points` 相对于**相机臂原点**（`target` 原点上方 `focus_height` 处：+X 为相机右侧，+Y 为向上，+Z 为水平指向相机）采样胸口、头部、膝盖和左右两侧。`occlusion_share = 0.75` 要求五个点中至少四个被遮挡才算触发遮挡。面对更高大或悬浮的模型时请相应调整 `focus_height` 和 `occlusion_points`（`CharacterHover` 默认会将英雄模型抬高 0.35 米）。
 
-| 属性 | 脚本默认值 | 含义 |
+`fade_target` 为可选项。指定后，当相机臂长短于 `fade_start_length` 时，`CameraArm` 会淡化其下所有 `GeometryInstance3D` 后代的 `transparency`，并在 `fade_end_length` 处达到 `fade_transparency`（`playable_hero.tscn` 指定为 `Character/Visual`）。运行时重新赋值 `fade_target` 会自动把前一个目标的透明度恢复为 `0`，并对新目标应用当前淡出值。即使未设置 `fade_target`，`get_fade()` 也会返回当前淡出系数（`0` 到 `fade_transparency`），便于自定义着色器或 3D 覆盖元素（例如网络演示中的断线徽章）与角色保持一致的淡出。近距淡出与可选的 `OccludedSilhouette` 插件相互独立。
+
+| 属性 | 脚本默认值 | 说明 |
 |---|---:|---|
-| `length`、`camera` | 10、无 | 理想相机臂长度（通常由支架设置），以及未指定时找到的第一个直接 `Camera3D` 子节点 |
-| `keep_out_of_geometry`、`probe_radius` | 开、0.3 | 让相机球体留在掩码内各身体之外 |
-| `collision_mask`、`ignored_groups` | 第 1 + 第 3 层、`camera_ignore` | 碰撞与遮挡检查考虑的身体，以及要排除的分组 |
-| `pull_in_on_occlusion`、`min_pull_in_length`、`pull_in_sharpness` | 关、2.5、10 | 拉近开关、最短长度和接近速率（0 表示立即） |
-| `occlusion_points`、`occlusion_share`、`occlusion_delay` | 五个点、0.75、0.25 秒 | 可见性采样、遮挡比例、开始拉近或退回前的延迟 |
-| `return_delay`、`return_sharpness` | 0.3 秒、4 | 相机臂伸长前的等待与伸长速度（平滑度为 0 表示等待后立即伸长） |
-| `fade_target`、`fade_start_length`、`fade_end_length`、`fade_transparency` | 无、1.5、0.7、0.75 | 可选的模型淡化；相机臂长度不超过 0.7 时达到完整淡化值 |
-| `debug_draw` | 关 | 绘制理想／实际相机臂长度、相机球体和可见性射线；可从另一台相机观察 |
+| `length`、`camera` | 10 米、— | 期望臂长（作为支架子节点时由 `OrbitCameraRig` 驱动），留空时自动匹配直接 `Camera3D` 子节点 |
+| `keep_out_of_geometry`、`probe_radius` | `true`、0.3 米 | 保持相机探测球位于被掩码匹配的几何体之外 |
+| `collision_mask`、`ignored_groups` | 层 1 + 3、`camera_ignore` | 碰撞与遮挡检测使用的物理层与排除节点分组 |
+| `pull_in_on_occlusion`、`min_pull_in_length`、`pull_in_sharpness` | `false`、2.5 米、`10` | 遮挡拉近开关、最小拉近臂长及拉近平滑度（`0` 为即时生效） |
+| `occlusion_points`、`occlusion_share`、`occlusion_delay` | 5 个点、`0.75`、0.25 秒 | 可见性采样偏移点、遮挡比例阈值及拉近前延迟 |
+| `return_delay`、`return_sharpness` | 0.3 秒、`4` | 遮挡消失后回伸的等待延迟与平滑度（`0` 为延迟结束后即时回伸） |
+| `fade_target`、`fade_start_length`、`fade_end_length`、`fade_transparency` | —、1.5 米、0.7 米、`0.75` | 可选近距目标淡出；在 `fade_end_length` 处达到完整的 `fade_transparency` |
+| `debug_draw` | `false` | 绘制期望/当前臂长、探测球和可见性射线（建议从另一台相机观察） |
 
-`CameraArm.snap()` 会重新计算碰撞并立即放置相机，不等待返回延迟。`get_current_length()` 给出受障碍物影响后的实际长度；`is_pulled_in_by_occlusion()` 表示目标遮挡是否正使相机臂拉近。
+`CameraArm` 的方法与查询：`snap()` 立即重算碰撞并定位相机，不等待回伸延迟；`get_current_length()` 返回避开障碍物后的实际臂长；`is_pulled_in_by_occlusion()` 报告当前是否因目标被遮挡而拉近了相机臂；`get_fade()` 返回当前的近距淡出透明度（`0` 到 `fade_transparency`）。
 
-上述行为由 [`tests/camera_checks.gd`](../../../tests/camera_checks.gd) 和 [`tests/camera_arm_checks.gd`](../../../tests/camera_arm_checks.gd) 验证：涵盖跟随用时、朝相机与急转防护、鼠标环绕后的等待、倾角／缩放对齐、台阶竖向平滑、避障、可选拉近、忽略分组和淡化。
+自动化测试位于 `tests/camera_checks.gd` 和 `tests/camera_arm_checks.gd`，覆盖跟随计时、朝相机与急转保护、环绕后等待、`rotating_changed`、俯仰/缩放对齐、楼梯垂直平滑、障碍物避让、遮挡拉近、忽略分组、`get_fade()` 以及运行时切换 `fade_target`。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

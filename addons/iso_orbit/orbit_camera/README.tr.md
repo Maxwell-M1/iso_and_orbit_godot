@@ -1,77 +1,93 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 920ed88160c2 -->
-# Yörünge kamerası
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
+# Yörünge Kamerası
 
-[← Belge dizini (şablon deposu)](../../../docs/tr/index.md)
+[← Belge dizini (demo deposu)](../../../docs/tr/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-İzometrik ve yukarıdan bakışlı oyunlar için yörünge kamerası. Herhangi bir `Node3D` hedefi izler, fareyle çevresinde
-döner ve tekerlekle yakınlaşır. Koşuda ayrı ayrı hedefin arkasına dönebilir, eğimini hizalayabilir ve seçilen
-yakınlaştırmaya dönebilir. Kolu kamerayı duvarların dışında tutar; engel hedefi gizlediğinde isteğe bağlı yaklaşır.
+İzometrik ve yukarıdan bakışlı oyunlar için bir yörünge kamerası. Herhangi bir `Node3D` hedefini izler, Sağ tuş + fare
+ile yörüngede döner ve fare tekerleği ile bağlı bir mesafe/dikey kamera açısı (pitch) eğrisi boyunca yakınlaşır.
+Koşarken bağımsız otomatik yatay dönüş takibi, pitch hizalaması ve yakınlaştırma hizalaması ile engel çarpışması, isteğe
+bağlı kapanmada öne çekme ve yakın mesafe hedef soluklaşması sunar.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bu klasör tek başına başka eklenti istemez.
+Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
 
-| Betik | Sınıf | Görev |
+| Betik | Sınıf | Sorumluluk |
 |---|---|---|
-| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Hedef takibi, girdi, yakınlaştırma ve isteğe bağlı koşu hizalaması |
-| `camera_arm.gd` | `CameraArm` (`Node3D`) | Kamera yerleşimi, engel tepkisi ve isteğe bağlı yakında saydamlaşma |
+| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Hedef takibi, Sağ tuş yörüngesi (`rotating_changed`), fare tekerleği yakınlaştırması ve isteğe bağlı otomatik takip |
+| `camera_arm.gd` | `CameraArm` (`Node3D`) | Kamera yerleşimi, geometriden kaçınma, isteğe bağlı kapanmada öne çekme ve yakın mesafe soluklaşması (`get_fade()`) |
 
-## Sahneye ekleme
+## Kurulum
 
 1. Bu klasörü `res://addons/iso_orbit/orbit_camera/` konumuna kopyalayın.
-2. **Project Settings → Input Map** bölümüne `camera_rotate` (sağ fare tuşu), `camera_zoom_in` (tekerlek yukarı) ve
-   `camera_zoom_out` (tekerlek aşağı) eylemlerini ekleyin. Düzeneğin dışa aktardığı eylem adları değiştirilebilir.
-   Eksik eylem başlangıçta hata verir ve girdi tetiklemez.
-3. Aşağıdaki düğümleri hareket eden hedefin yanına ekleyin. `CameraRig.target` alanına karakterinizi veya başka
-   `Node3D` hedefi atayın. Kamera alt ağacını ve üst düğümlerini ölçeklendirmeyin.
+2. **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası) penceresini açın ve
+   `camera_rotate` (Sağ tuş), `camera_zoom_in` (fare tekerleği yukarı) ile `camera_zoom_out` (fare tekerleği aşağı)
+   eylemlerini ekleyin. Eylem adları dışa aktarılan özelliklerdir; eksik eylemler başlangıçta bir kez hata yazar ve
+   etkin olmaz.
+3. Kamera alt ağacını hareket eden hedefinizin yanına (altına değil) ekleyin, **Inspector** (Denetleyici) içinde
+   `CameraRig.target` alanını atayın ve düzenek, kol, kamera ile tüm üst düğümleri **Transform → Scale** `(1, 1, 1)`
+   değerinde tutun:
 
    ```text
    Scene
    ├── Character (hareket eden hedef)
    └── CameraRig (Node3D + orbit_camera_rig.gd; target = ../Character)
        └── CameraArm (Node3D + camera_arm.gd)
-           └── Camera3D (Current = on)
+           └── Camera3D (Current = On)
    ```
 
-   Düzenek ve kol sırasıyla ilk doğrudan `CameraArm` ve `Camera3D` çocuklarını bulur; dışa aktarılan `arm` ve
-   `camera` başvurularını da atayabilirsiniz. Kolu kamerayı yerleştirdiğinden `Camera3D` varsayılan yerel dönüşümde
-   kalsın; editörde düzenek onu oyunun başlattığı yerde gösterir (`start_zoom`, `start_yaw`), kaydetme ise sahnenin
-   kendi değerlerini korur. Etkin görüntü olması gerektiğinde Current özelliğini açın. Şablon kadrajı için görüş
-   açısını 45°, uzak düzlemi 300 dünya birimi yapın.
-4. Katı dünya çarpışmasını 1. fizik katmanına koyun. Kolun varsayılan `collision_mask` değeri 1 ve 3. katmanlardır
-   (`0b101`); 3. katmanda yalnız kameraya engel olan çatılar bulunabilir. Karakterleri bu maskeden çıkarın ki
-   kamerayı itmesinler. Gövdeyi hariç tutmak için kendisine veya üst düğümüne `camera_ignore` ekleyin. İsterseniz
-   yakında saydamlaşacak model kökünü `CameraArm.fade_target` alanına atayın.
-5. Hedef fizik tiklerinde hareket ediyorsa **Project Settings → Physics → Common → Physics Interpolation** ayarını
-   açın. Düzenek her çizilen karede enterpolasyonlu hedef konumunu izler, kendi enterpolasyonunu kapatır. Kolu ve
-   kamerası bu modu varsayılan olarak devralır.
+   Düzenek ve kol ilk doğrudan `CameraArm` ve `Camera3D` alt düğümlerini otomatik algılar (veya `arm`/`camera` açıkça
+   atanabilir). `CameraArm` çalışma zamanında kontrol ettiği için `Camera3D` yerel dönüşümünü birim olarak bırakın;
+   editörde düzenek başlangıç kadrajını (`start_zoom`, `start_yaw`) önizleme dönüşümlerini kayıtlı sahneye yazmadan
+   önizler. **Inspector** (Denetleyici) → **Camera3D → Current** seçeneğini açın (demo kadrajı 45° FOV ve 300 m uzak
+   düzlem kullanır).
+4. Katı dünya geometrisini 1. fizik katmanına koyun (`CameraArm.collision_mask` varsayılan olarak 1 ve 3. katmanlardır,
+   `0b101`; 3. katman çatılar gibi yalnızca kamerayı engelleyen yapıları tutar). Karakterleri bu maskenin dışında tutun
+   veya yoksayılmasını istediğiniz gövdelere ya da dekor köklerine `camera_ignore` ekleyin. Yakından bir model kökünü
+   soluklaştırmak için isteğe bağlı olarak `CameraArm.fade_target` atayın (çalışma zamanında `fade_target` yeniden
+   atandığında önceki hedefteki saydamlık otomatik temizlenir; `get_fade()`, `fade_target` olmadan da geçerli soluklaşma
+   değerini döndürür).
+5. `target` fizik adımlarında (physics tick) hareket ediyorsa **Project → Project Settings → General → Physics → Common
+   → Physics Interpolation** (Proje → Proje Ayarları → Genel → Fizik → Ortak → Fizik Ara Değerleme) yolunu açın (önce
+   sağ üst köşeden **Advanced Settings** (Gelişmiş Ayarlar) anahtarını açın) ve etkinleştirin. Düzenek `_process()`
+   içinde `target.get_global_transform_interpolated()` izler ve kendi fizik ara değerlemesini kapatır (kol ve kamera
+   bunu devralır).
 
-Betik varsayılanları elle döndürülen kamerayı verir: koşudaki üç hizalama anahtarı da kapalıdır, süre ve hedefleri
-tanımlı olsa bile. Şablon kahramanının ayarlanmış isteğe bağlı takibi için `follow_time = 1.1` s,
-`follow_pitch_angle = -22°`, `follow_pitch_time = 1.1` s, `follow_zoom_level = 0.55`,
-`follow_zoom_time = 1.5` s, `follow_wait_after_rotate = true` ve `height_follow_time = 0.15` s kullanın.
-Koşunun arkasına dönmek için `follow_movement`; yalnız istediğiniz hizalamalar için `follow_pitch` ve/veya
-`follow_zoom` açın. Kahraman sahnesi başlangıçta üçünü de kapalı tutar. Açılar Inspector'da derece, GDScript
-atamalarında `deg_to_rad()` ile radyan kullanır.
+Betik varsayılanları elle yörünge dönüşünü yapılandırır (üç takip anahtarı da kapalıdır). Demo kahramanının ayarlanmış
+takip parametreleri için `follow_time = 1.1 s`, `follow_pitch_angle = −22°`, `follow_pitch_time = 1.1 s`,
+`follow_zoom_level = 0.55`, `follow_zoom_time = 1.5 s`, `follow_wait_after_rotate = true` ve
+`height_follow_time = 0.15 s` ayarlayın; ardından istediğiniz `follow_movement`, `follow_pitch` ve/veya `follow_zoom`
+anahtarlarını açın. Açılar **Inspector** (Denetleyici) panelinde derece görünür ve GDScript içinde radyan
+(`deg_to_rad()`) kullanır.
 
-`follow_wait_after_rotate` açıkken bilinçli fare dönüşü sonrasında hedef yavaşlayana veya yeni koşu başlayana dek takip
-bekler. Girdi, hedef durmadan yeni koşu başlatıyorsa o anda `end_follow_wait()` çağırın. Şablon,
-`gdscript/player/playable_hero.tscn` içinde `PointClickMoveInput.run_requested` sinyalini buna bağlar. Fare tuşuna
-basışlarda takibi duraklatmaz (`set_follow_paused()`): tıklama süren dönüşü durdurur ve dönüş baştan başlardı. Hedef
-sürekli hareket edip yeni koşuyu bildiremiyorsa bekleme seçeneğini kapalı bırakın. Ters yöne dönme sırasında kamera ara
-yönleri izlemesin diye `sharp_turn_speed` eşiğini karakter dönüş hızının yarısında veya altında tutun; şablonda
-kahramanın 720°/s dönüşüne karşı 360°/s kullanılır.
+`follow_wait_after_rotate = true` iken otomatik takip, elle bir Sağ tuş yörünge dönüşünden sonra hedef yavaşlayana veya
+`end_follow_wait()` yeni hareket komutu bildirene kadar duraklar (`playable_hero.tscn`,
+`PointClickMoveInput.run_requested` sinyalini `end_follow_wait()` yöntemine bağlar; `hold_pending_changed` sinyalini
+`set_follow_paused()` yöntemine bağlamayın). `sharp_turn_speed` değerini karakter dönüş hızının yarısı veya daha düşük
+tutun (demonun 720°/sn hızı için 360°/sn). `get_turn_speed_warning(target_turn_speed)` bunu hedefin saniyede radyan
+cinsinden dönüş hızına göre denetler: bir uyarı metni, ayarlar uygunsa boş bir dize döndürür.
 
-Kol olmadan düzeneğin doğrudan `Camera3D` çocuğu da çalışır. Yakınlaştırma uzaklığında kalır ve duvarların
-içinden geçebilir; engel tepkisi ve saydamlaşma için `CameraArm` gerekir.
+Duraklatma etkin Sağ tuş yörüngesini sonlandırır ve imleci serbest bırakır; duraklatılmamış bir oyun (çok oyunculu gibi)
+üzerinde açılan katman pencereleri `end_rotation()` çağırır. Fare yörüngesinin başladığını veya bittiğini yakalamak için
+`rotating_changed(rotating)` sinyalini dinleyin. Engel kaçınma ve soluklaşma gerekmiyorsa `CameraArm` düğümünü atlayıp
+`Camera3D` düğümünü doğrudan `OrbitCameraRig` altına koyabilirsiniz.
 
-Yakınlaştırma eğrisi, bütün özellikler, örtülme davranışı ve denenen etkileşimler için
-[Kamera](../../../docs/tr/systems/camera.md); hazır kahramanı aktarmak için
-[Aktarma](../../../docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) ve
+## Denetimler ve kapsam
+
+Demo deposunda `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` çalıştırın (komut `docs/tr/testing.md`
+içindedir); yörüngeyi, `rotating_changed` sinyalini, takibi, yakınlaştırmayı, çarpışmayı, kapanmada öne çekmeyi,
+`get_fade()` sorgusunu, çalışma zamanı `fade_target` temizliğini, girdi sıralamasını ve bozmayan editör önizlemelerini
+kapsar.
+
+`OrbitCameraRig` bir `Node3D` hedefi ve ölçeklenmemiş üst düğümler gerektirir; `CameraArm` fizik çarpıştırıcılarını
+sorgular (çarpışma şekli olmayan görsel örgüler onu engellemez).
+
+Tam yakınlaştırma eğrisi, özellikler ve kapanma ayrıntıları için [Kamera](../../../docs/tr/systems/camera.md); kahramanı
+aktarmak için [Entegrasyon](../../../docs/tr/integration.md#demonun-kahramanını-projenize-aktarma) ve
 [Proje yapılandırması](../../../docs/tr/project-setup.md) sayfalarına bakın.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

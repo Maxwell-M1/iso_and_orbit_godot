@@ -1,81 +1,93 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 920ed88160c2 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 31807c126b01 -->
 # Cámara orbital
 
-[← Índice de documentación (repositorio de la plantilla)](../../../docs/es/index.md)
-
-> Esta es una traducción del [original en inglés](README.md).
-> Si hay diferencias, la versión en inglés es la referencia.
+[← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Una cámara orbital para juegos isométricos y cenitales. Sigue cualquier `Node3D`, gira con el ratón y cambia el
-zoom con la rueda. Durante una carrera puede girar detrás del objetivo, alinear su inclinación y volver a un zoom
-elegido, de forma independiente. El brazo evita que la cámara entre en las paredes y, opcionalmente, la acerca
-cuando un obstáculo oculta al objetivo.
+> Esta es una traducción del [original en inglés](README.md).
+> Si hay diferencias, la versión en inglés es la correcta.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Esta carpeta no necesita otros addons.
+Una cámara orbital para juegos isométricos y cenitales. Sigue a cualquier objetivo `Node3D`, orbita con Clic der. +
+ratón y hace zoom con la rueda del ratón siguiendo una curva enlazada de distancia e inclinación vertical (pitch).
+Admite seguimiento automático independiente del giro horizontal, alineación de pitch y alineación de zoom al correr,
+además de colisión con obstáculos, acercamiento opcional por oclusión y desvanecimiento del objetivo a corta distancia.
 
-| Script | Clase | Función |
+Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independiente: no requiere ningún otro addon.
+
+| Script | Clase | Responsabilidad |
 |---|---|---|
-| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Sigue al objetivo, procesa entrada y zoom, y alinea la vista opcionalmente al correr |
-| `camera_arm.gd` | `CameraArm` (`Node3D`) | Coloca la cámara, responde a obstáculos y puede hacer transparente el modelo de cerca |
+| `orbit_camera_rig.gd` | `OrbitCameraRig` (`Node3D`) | Seguimiento del objetivo, órbita con Clic der. (`rotating_changed`), zoom con la rueda del ratón y seguimiento automático opcional |
+| `camera_arm.gd` | `CameraArm` (`Node3D`) | Colocación de cámara, evasión de geometría, acercamiento opcional por oclusión y desvanecimiento cercano (`get_fade()`) |
 
-## Colocarla en una escena
+## Configuración
 
 1. Copia esta carpeta en `res://addons/iso_orbit/orbit_camera/`.
-2. En **Ajustes del proyecto → Mapa de entrada**, agrega `camera_rotate` (botón derecho), `camera_zoom_in`
-   (rueda arriba) y `camera_zoom_out` (rueda abajo). Puedes cambiar los nombres de acciones exportados por el rig.
-   Si falta una acción, se informa del error al iniciar y no puede activar su entrada.
-3. Añade los nodos siguientes junto al objetivo móvil. Asigna tu personaje u otro `Node3D` a
-   `CameraRig.target`. Mantén sin escalar el subárbol de cámara y sus ancestros.
+2. Abre **Project → Project Settings → Input Map** (Proyecto → Configuración del Proyecto → Mapa de Entrada) y añade
+   `camera_rotate` (Clic der.), `camera_zoom_in` (rueda del ratón arriba) y `camera_zoom_out` (rueda del ratón abajo).
+   Los nombres de acción son propiedades exportadas; las acciones ausentes registran un error al iniciar y permanecen
+   inactivas.
+3. Añade el subárbol de cámara junto a tu objetivo en movimiento (no como su hijo), asigna `CameraRig.target` en el
+   **Inspector** (Inspector) y mantén el rig, el brazo, la cámara y sus ancestros con **Transform → Scale** `(1, 1, 1)`:
 
    ```text
    Scene
    ├── Character (objetivo en movimiento)
    └── CameraRig (Node3D + orbit_camera_rig.gd; target = ../Character)
        └── CameraArm (Node3D + camera_arm.gd)
-           └── Camera3D (Current = on)
+           └── Camera3D (Current = On)
    ```
 
-   El rig y el brazo encuentran respectivamente sus primeros hijos directos `CameraArm` y `Camera3D`; también
-   puedes asignar las referencias exportadas `arm` y `camera`. Deja la transformación local de `Camera3D` en su
-   valor predeterminado porque el brazo la coloca; en el editor el rig la muestra donde el juego la sitúa al empezar
-   (`start_zoom`, `start_yaw`), y al guardar se conservan los valores propios de la escena. Hazla actual cuando deba
-   ser la vista activa. Para el encuadre de la plantilla, usa campo visual de 45° y plano lejano a 300 unidades del
-   mundo.
-4. Coloca la colisión sólida del mundo en la capa de física 1. `collision_mask` del brazo incluye por defecto
-   las capas 1 y 3 (`0b101`); la capa 3 puede contener obstáculos solo para la cámara, como techos. No incluyas
-   personajes en esa máscara para que no empujen la cámara. Agrega `camera_ignore` a un cuerpo o ancestro para
-   excluirlo. Puedes asignar la raíz de un modelo a `CameraArm.fade_target` para hacerlo translúcido de cerca.
-5. Si el objetivo se mueve en ticks de física, activa **Ajustes del proyecto → Física → Común → Interpolación de
-   física**. El rig sigue la posición interpolada del objetivo en cada fotograma y desactiva su propia
-   interpolación. Brazo y cámara heredan ese modo de forma predeterminada.
+   El rig y el brazo detectan automáticamente sus primeros hijos directos `CameraArm` y `Camera3D` (o asigna
+   `arm`/`camera` explícitamente). Deja la transformación local de `Camera3D` en identidad porque `CameraArm` la
+   controla en tiempo de ejecución; en el editor, el rig previsualiza su encuadre inicial (`start_zoom`, `start_yaw`)
+   sin escribir transformaciones de vista previa en la escena guardada. Activa **Current** en **Inspector** (Inspector)
+   → **Camera3D** (el encuadre de la demo usa 45° de FOV y 300 m de plano lejano).
+4. Coloca la geometría sólida del mundo en la capa de física 1 (`CameraArm.collision_mask` usa por defecto las capas 1
+   y 3, `0b101`, donde la capa 3 aloja bloqueadores exclusivos de cámara como techos). Deja a los personajes fuera de
+   esta máscara, o añade `camera_ignore` a los cuerpos o raíces de objetos que quieras ignorar. Opcionalmente asigna
+   `CameraArm.fade_target` para desvanecer la raíz de un modelo de cerca (reasignar `fade_target` en ejecución limpia
+   automáticamente la transparencia del objetivo anterior; `get_fade()` devuelve el valor actual de desvanecimiento
+   incluso sin `fade_target`).
+5. Si `target` se mueve en ticks de física, abre **Project → Project Settings → General → Physics → Common → Physics
+   Interpolation** (Proyecto → Configuración del Proyecto → General → Físicas → Común → Interpolación de Física)
+   (activa primero **Advanced Settings** (Ajustes Avanzados) en la esquina superior derecha) y actívalo. El rig sigue
+   `target.get_global_transform_interpolated()` en `_process()` y desactiva su propia interpolación de física (heredada
+   por brazo y cámara).
 
-Los valores del script producen órbita manual: los tres interruptores de alineación al correr están desactivados,
-aunque tiempos y destinos tengan valores. Para el seguimiento opcional ajustado del héroe, usa
-`follow_time = 1.1` s, `follow_pitch_angle = -22°`, `follow_pitch_time = 1.1` s,
-`follow_zoom_level = 0.55`, `follow_zoom_time = 1.5` s, `follow_wait_after_rotate = true` y
-`height_follow_time = 0.15` s. Activa `follow_movement` para girar detrás de la carrera; activa `follow_pitch`
-y/o `follow_zoom` si quieres esas alineaciones. El héroe deja los tres desactivados inicialmente. Los ángulos
-se escriben en grados en el Inspector y en radianes con `deg_to_rad()` en GDScript.
+Los valores por defecto del script configuran órbita manual (los tres interruptores de seguimiento desactivados). Para
+los parámetros de seguimiento afinados del héroe de la demo, establece `follow_time = 1.1 s`,
+`follow_pitch_angle = −22°`, `follow_pitch_time = 1.1 s`, `follow_zoom_level = 0.55`, `follow_zoom_time = 1.5 s`,
+`follow_wait_after_rotate = true` y `height_follow_time = 0.15 s`, y luego activa `follow_movement`, `follow_pitch` y/o
+`follow_zoom` según quieras. Los ángulos se muestran en grados en el **Inspector** (Inspector) y usan radianes
+(`deg_to_rad()`) en GDScript.
 
-Con `follow_wait_after_rotate`, el seguimiento espera tras una órbita deliberada hasta que el objetivo reduzca la
-velocidad o comience otra carrera. Si tu entrada inicia una carrera antes de que se detenga, llama entonces a
-`end_follow_wait()`. La plantilla conecta `PointClickMoveInput.run_requested` con ese método en
-`gdscript/player/playable_hero.tscn`. No pausa el seguimiento con las pulsaciones del botón del ratón
-(`set_follow_paused()`): un clic detendría un giro en curso, y el giro empezaría de nuevo. Si el objetivo se mueve
-continuamente sin poder anunciar carreras nuevas, deja desactivada la espera. Mantén `sharp_turn_speed` como máximo en
-la mitad de la velocidad de giro del personaje para que un cambio de sentido no arrastre la cámara por direcciones
-intermedias; la plantilla combina 360°/s con 720°/s del héroe.
+Con `follow_wait_after_rotate = true`, el seguimiento automático se pausa tras una órbita manual con Clic der. hasta que
+el objetivo reduce la velocidad o `end_follow_wait()` informa de una nueva orden de movimiento (`playable_hero.tscn`
+conecta `PointClickMoveInput.run_requested` a `end_follow_wait()`; no conectes `hold_pending_changed` a
+`set_follow_paused()`). Mantén `sharp_turn_speed` en la mitad de la velocidad de giro del personaje o menos (360°/s para
+los 720°/s de la demo). `get_turn_speed_warning(target_turn_speed)` comprueba esto con la velocidad de giro del objetivo
+en radianes por segundo: devuelve un texto de advertencia, o una cadena vacía cuando los ajustes son correctos.
 
-Sin brazo también funciona una `Camera3D` hija directa del rig. Permanece a la distancia del zoom y atraviesa
-paredes; evitar obstáculos y hacer transparente el modelo requiere `CameraArm`.
+Pausar termina cualquier órbita activa con Clic der. y libera el cursor; las ventanas superpuestas que se abren sobre un
+juego sin pausar (como en multijugador) llaman a `end_rotation()`. Escucha `rotating_changed(rotating)` para reaccionar
+cuando empieza o termina la órbita con ratón. Puedes omitir `CameraArm` y colocar `Camera3D` directamente bajo
+`OrbitCameraRig` si no necesitas evasión de obstáculos ni desvanecimiento.
 
-Para la curva de zoom, todas las propiedades, la oclusión y las interacciones probadas, consulta
-[Cámara](../../../docs/es/systems/camera.md). Para transferir el héroe preparado, consulta
+## Pruebas y alcance
+
+En el repositorio de la demo, ejecuta `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` (comando en
+`docs/es/testing.md`), cubriendo órbita, `rotating_changed`, seguimiento, zoom, colisión, acercamiento por oclusión,
+`get_fade()`, limpieza de `fade_target` en ejecución, orden de entrada y vistas previas no destructivas en el editor.
+
+`OrbitCameraRig` requiere un objetivo `Node3D` y ancestros sin escala; `CameraArm` consulta colisionadores físicos (las
+mallas visuales sin formas de colisión no lo bloquean).
+
+Para la curva completa de zoom, propiedades y detalles de oclusión, consulta
+[Cámara](../../../docs/es/systems/camera.md); para transferir el héroe, consulta
 [Integración](../../../docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) y
 [Preparación del proyecto](../../../docs/es/project-setup.md).
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

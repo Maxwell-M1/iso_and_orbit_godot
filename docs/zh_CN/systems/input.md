@@ -1,143 +1,161 @@
-<!-- translation of docs/en/systems/input.md @ 64c53fd9a7b2 -->
+<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
 # 输入
 
 [← 文档目录](../index.md)
 
 > 本文是[英文原文](../../en/systems/input.md)的翻译。两者不一致时，以英文版为准。
 
-两个节点将玩家输入转换为命令。它们自己都不移动任何东西。
+两个节点负责将玩家输入转换为移动与动作命令，两者本身都不会移动角色刚体。
 
-- `PointClickMoveInput`：鼠标，以及按住右键时的 WASD → `NavigationMover.move_to()`、`steer()` 和 `stop()`。
-- `CharacterActionInput`：冲刺和跳跃按键 → `GroundCharacter.sprint_requested` 和 `jump()`。
+- `PointClickMoveInput`：左键、右键和右键 + WASD → `NavigationMover.move_to()`、`steer()` 和 `stop()`。
+- `CharacterActionInput`：Shift 和 Space（空格） → `GroundCharacter.sprint_requested` 和 `jump()`。
 
-两者都位于可操控英雄场景（`playable_hero.tscn`）中，而不在角色场景中，因此同一个角色也可以改由 AI 驱动。玩家操作说明见[操作](../controls.md)。复制装配好的英雄见[在你的项目中使用](../integration.md#将演示中的英雄迁移到你的项目)；推荐的参数组合见[配置方案](../configurations.md)。
+这两个节点都位于可操控英雄场景（`gdscript/player/playable_hero.tscn`）中，而不是放在 `player.tscn` 里，因此同一个角色场景也可以直接改由 AI 驱动。面向玩家的操作说明见[操作](../controls.md)。将装配好的英雄复制到其他项目的方法见[将演示中的英雄迁移到你的项目](../integration.md#将演示中的英雄迁移到你的项目)；预设参数组合见[配置方案](../configurations.md)。
 
 ## PointClickMoveInput
 
 | 输入 | 命令 |
 |---|---|
-| 点击地面 | `move_to(point)`：从相机发出、针对 `ground_mask` 的射线找到该点 |
-| 按住左键 | 根据 `hold_mode`，`steer()` 朝向光标，或 `move_to()` 前往光标下的点 |
-| 先按右键再按左键，或在 `hold_delay` 内同时按下 | `steer()` 朝相机所看方向；A 和 D 斜向前偏转（`keys_with_camera_steer`） |
-| 已按住左键，再按右键 | 不下达新命令：按住状态继续朝瞄准点引导，右键只环绕相机（`look_around_while_held`） |
-| 右键加 WASD | 相对相机 `steer()`，侧移或转向（`keys_with_camera`）；松开时 `stop()` |
+| 左键点击地面 | `move_to(point)`：从相机向 `ground_mask` 发射一条物理射线以拾取地面点 |
+| 按住左键 | 根据 `hold_mode`，执行 `steer()` 朝向光标方向，或执行 `move_to()` 前往光标下方的地面点 |
+| 先按住右键，再按左键（或在 `hold_delay` 内同时按下） | 沿相机正前方执行 `steer()`；A 和 D 控制斜向前方偏转（`keys_with_camera_steer`） |
+| 先按住左键，再按右键 | 不下达新命令：按住左键继续沿当前瞄准方向引导，右键仅环绕旋转相机（`look_around_while_held`） |
+| 右键 + WASD | 以 `SIDESTEP` 或 `TURN` 模式相对相机执行 `steer()`（`keys_with_camera`）；松开时执行 `stop()` |
 
-每个物理帧由谁驱动角色，在 `_physics_process` 这一处决定：优先是按住的左键，其具体方式由 `hold_mode` 决定；否则是配合右键的按键。因此在按住右键和 W 时松开左键，角色不会停下：按键会立即接管。
+每个物理刻（physics tick）的命令优先级都在一处集中裁决（`_physics_process()`）：生效中的左键按住优先，否则由右键 + WASD 驱动角色。因此，在按住右键和 W 时松开左键，角色不会停下——右键 + W 会立即接管控制。
 
-反过来，在双键奔跑中松开右键，角色会保持相机原先所看的路线（`keep_camera_course`）。鼠标移动超过 8 像素之后，光标才接管；在松开后的前 `cursor_takeover_delay`（0.2 秒）内不接管，因为手可能还在转动相机。接管时光标从角色沿奔跑方向前方 4 米处开始引导。此前若松开左键，角色沿原路线停下，就像两键同时松开一样，不受两次松手间隔影响；人很难真正同时松开两个键。关闭 `keep_camera_course` 后，右键一松开，光标就以环绕前的位置立即接管，可能让角色急转。
+反过来，在左键 + 右键奔跑期间松开右键时，角色会保持原先的相机正前航向（`keep_camera_course`）。在经过 `cursor_takeover_delay`（0.2 秒，避免手刚结束环绕相机时误触发接管）之后，只要鼠标移动超过 8 像素，光标就会接管引导，且从角色当前航向前方 4 米处的瞄准点起算。在此之前松开左键会沿该航向平滑制动，因此无论按哪种顺序松开左键和右键都能停下，而不会突然转向旧的光标位置。当 `keep_camera_course` 为 `false` 时，松开右键瞬间光标会从环绕前的屏幕位置立刻接管，可能导致角色猛然转向。
 
-### 奔跑中环顾四周
+### 奔跑时环顾四周
 
-跟随光标持续奔跑时，再按右键只会环绕相机（`look_around_while_held` 默认开启）：玩家已在朝目标奔跑，此时只是想四处观察，不想把奔跑方向交给相机。没有这个设置时，角色会立刻转向相机所看方向；关闭相机跟随时，那通常不是原奔跑方向。按下右键的瞬间会确定此次行为：
+当按住左键已经进入光标引导状态时，再按下右键只会环绕相机（`look_around_while_held` 默认为 `true`）：此时玩家是想环顾四周，而不是把移动方向交给相机。禁用该选项后，按下右键会立刻让角色转向相机正前方；在相机自动跟随关闭时，这很少是玩家想要奔跑的方向。按下顺序会在按下右键的那一刻确定：
 
-- 已进入跟随光标引导的按住状态：环顾四周；
-- 左键尚未超过 `hold_delay`（0.2 秒）而成为按住，即两键几乎同时按下，或先按右键：朝相机所看方向奔跑；
-- 松开右键后，按住状态仍保持相机路线（`keep_camera_course`）：再次朝相机所看方向奔跑。鼠标移动后若已由光标引导，下一次按右键则改为环顾四周。
+- **光标引导期间（左键按住已超过 `hold_delay`）：** 进入环顾模式——右键仅环绕相机。
+- **左键尚未成为按住状态（处于 `hold_delay` 的 0.2 秒内）或先按下右键：** 进入相机引导奔跑，沿相机正前方前进。
+- **松开右键后左键按住仍在保持相机航向期间（`keep_camera_course`）：** 恢复相机引导奔跑。一旦鼠标移动并由光标接管引导，下一次按下右键则会进入环顾模式。
 
-此行为依赖 `camera_steer_action` 同时转动相机，就像 `OrbitCameraRig.rotate_action`（两者均为 `camera_rotate`）：按住该键时，鼠标不会移动瞄准点。如果另用不同动作，或相机不会随它转动，请关闭 `look_around_while_held`。环顾四周时方向键不起作用：跟平常一样，左键持续引导奔跑。
+此行为假设 `camera_steer_action` 通过 `OrbitCameraRig.rotate_action` 环绕相机（两者默认均为 `camera_rotate`），因此按住右键移动鼠标时不会改变光标瞄准位置。如果你使用了不同的动作，或相机不会在 `camera_steer_action` 时环绕，请将 `look_around_while_held` 设为 `false`。环顾期间由于左键按住仍掌握控制权，WASD 不会产生效果。
 
-环顾四周时，瞄准点不会随鼠标移动：它是相对角色脚下的地面点，也用于相机自行转动时保持路线（`keep_aim_on_camera_turn`）。鼠标只转动相机，在 `STEER` 模式下角色继续朝瞄准点跑。松开右键后，光标回到该点，鼠标移动又能引导。若大幅环绕使瞄准点超出屏幕，组件会沿同一方向将其拉近，以免到达窗口边缘时突然转向。
+环顾期间，引导并不跟随原始鼠标移动量，而是追踪相对于角色脚底的地面瞄准点（与 `keep_aim_on_camera_turn` 使用同一机制）。在 `STEER` 模式下，鼠标环绕相机时角色会继续朝该地面点奔跑；松开右键后，隐藏的光标会回到该位置，鼠标移动随之恢复引导。如果大幅环绕使该瞄准点移出屏幕，组件会沿同一航向将其拉近，以避免在窗口边缘突然转向。
 
-在 `FOLLOW_POINT` 模式下，环顾四周期间及之后直到鼠标移动，奔跑目标点相对角色脚下保持原位（与 `keep_camera_course` 相同：在 `cursor_takeover_delay` 过后移动超过 8 像素才接管），因此角色保持路线，不会到达目标。从另一个角度看，即使光标指向地面上相同的位置，射线也可能先碰到坡道或平台，光标下的点并非同一个。若按住奔跑已到达目标（光标在脚下），便没有可保持的目标点，环顾四周时也仍留在那里。松开右键后，除非新障碍物挡住，从新相机角度看，光标仍瞄准同一点。
+在 `FOLLOW_POINT` 模式下，环顾期间以及环顾结束后鼠标移动之前（同样需在 `cursor_takeover_delay` 后移动超过 8 像素，与 `keep_camera_course` 一致），目的地会相对于角色脚底保持固定，使角色维持当前航向而不会提前到达。如果从新相机视角对同一片地面重新发射射线，可能会改命中挡在中间的坡道或平台。如果按住前就已经到达脚底位置，则没有需要保留的偏移，角色会保持原地不动。松开右键后，除非有障碍物挡住，光标会从新的视角瞄准该保留点。
 
-若仍按着右键转相机时松开左键，隐藏的光标会在相机释放时出现在瞄准点，而非相机还原的位置（即按下右键时隐藏光标所在的位置）。
+如果在右键仍在环绕相机时松开左键，隐藏的光标会在松开右键后重新出现在保留的瞄准点上，而不是相机支架在环绕前记录的旧位置。
 
-关闭 `keep_aim_on_camera_turn` 后，光标固定在屏幕上，环绕会带着奔跑路线一起转动（环绕 90°，路线也转 90°），与相机自动转动时一样。要不停下地从环顾四周切换成朝相机方向奔跑，可按住右键再次按左键：右键已按下时，左键会立即朝相机方向奔跑。关闭 `look_around_while_held` 后，无论按键顺序如何，右键都会引导奔跑。
+当 `keep_aim_on_camera_turn` 为 `false` 时，光标固定在屏幕上，环绕相机会带动奔跑方向一起旋转（环绕 90° 则奔跑方向偏转 90°），与自动相机跟随的表现一致。若要在不停步的情况下从环顾切换到相机引导奔跑，请保持按住右键并松开再重新按下左键。当 `look_around_while_held` 为 `false` 时，无论按下顺序如何，同时按住左键和右键都会沿相机朝向引导。
 
 ### 点击还是按住
 
-按下经过 `hold_delay`（0.2 秒）后变为按住。在此之前，角色继续做原来的事（站着，或继续朝原来的方向跑），既没有标记，也没有通往按下位置的路径。
+按下左键（`move_action`）持续超过 `hold_delay`（0.2 秒）后会转为按住状态。在该延迟到期前，角色保持当前状态（站立或延续已有移动），既不显示点击标记，也不生成新路径。
 
-- **提前松开：点击。** 角色沿路径跑向按下按键时的位置。该点在按下的瞬间确定，即使之后鼠标移动过也是如此。标记出现（`destination_picked`）。角色到达，或这次奔跑因改用按键或按住而被放弃时，标记淡出。
-- **按得更久：按住。** 角色立即跟随光标奔跑（`hold_started`），而不会先转向按下的位置。否则它会先沿着通往那个点的路径出发，而绕开障碍物的路径可能通向与光标完全不同的地方。
+- **在 `hold_delay` 内松开（点击）：** 角色沿导航路径跑向按下左键那一刻采样的地面点，即使按下后光标移动过也是如此。此时会触发 `destination_picked(point)` 并显示点击标记，直到角色到达终点，或被按住操作/移动按键取消路径。
+- **按住超过 `hold_delay`（按住）：** 触发 `hold_started`，角色立即跟随光标移动，不会先转向按下时的点。如果在按下瞬间就采样路径，角色可能会先绕向附近障碍物的另一侧，反而偏离光标方向。
 
-代价是点击在松开时才生效，比按下即生效晚约 0.1 秒。在此期间，即使相机正在转到奔跑的角色身后，光标也会停留在鼠标放置的位置，相机的跟随也会继续：点击既不会移动光标，也不会中断相机正在进行的转动。变为按住的按下会从此刻光标所在的位置开始瞄准。`hold_pending_changed(true)` 会报告这样的按下，模板并不需要它。不要像 1.3.0 之前的模板那样把它连接到 `OrbitCameraRig.set_follow_paused()`：否则每次点击都会让相机的转动停下并重新开始。
+由于点击判定需要等待左键松开，点击起步会比按下瞬间晚约 0.1 秒。在 `hold_delay` 期间，光标留在鼠标移到的位置，自动相机跟随也不会被打断。当按下转为按住后，引导从当前光标位置开始。`hold_pending_changed(true)` 会报告这段等待窗口，`hold_pending_changed(false)` 则表示等待结束；可操控英雄场景未连接该信号。不要像 1.3.0 之前的版本那样把 `hold_pending_changed` 连接到 `OrbitCameraRig.set_follow_paused()`，否则每次点击都会暂停并重启正在进行的相机跟随转向。
 
-如果按下左键时右键已经按住，就不会产生点击：角色立即朝相机所看方向奔跑。
+如果按下左键时已经按住了右键（`camera_steer_action`），则会跳过点击判定，角色立即沿相机正前方引导。
 
 ### 按住模式
 
-`hold_mode`（设置 → 操作 → **按住左键**）：
+`hold_mode`（**设置 (F10) → 操作 → 按住左键**）：
 
-- `STEER`（默认）：不使用路径，直奔光标。角色沿障碍物滑行，无论你指向坡道的哪里都能跑上去。光标距角色在 `steer_dead_zone`（0.5 米）以内时方向不变：离得这么近，方向对光标过于敏感。松开时角色平稳停下。
-- `FOLLOW_POINT`：沿导航路径前往光标下的点。该点移动时路径会重建，因此在高度变化处（坡道、平台）附近，路径可能从一条路线跳到另一条。松开后角色继续跑到最后一个点，并由标记显示该点（`destination_picked`）；开启 `stop_on_release` 时，角色就地制动停下。此设置只影响按住操作：短按仍会跑到点击的点。空路径会直线奔跑，部分路径可能在请求的目标点前结束，详见[移动](locomotion.md#navigationmover)。
+- `STEER`（默认）：不经寻路直接朝光标引导。角色会沿障碍物滑动并朝光标跑上坡道。在 `steer_dead_zone`（角色周围 0.5 米）内会锁定引导方向，防止光标微小晃动引起抖动。松开左键后平滑制动直至停下。
+- `FOLLOW_POINT`：沿导航路径前往光标下方的地面点。随着光标移动，路径会不断重建，因此在高度变化附近（例如坡道或平台边缘），路线可能在多条备选路径之间切换。松开左键后，角色会继续跑完前往最后采样点的路径，并触发 `destination_picked(point)`。当 `stop_on_release` 为 `true` 时，松开左键会改为原地制动；短促的左键点击仍会跑向选中的目标点。如果找不到路径，移动控制器会回退为直线移动，且部分路径可能会在目标点之前提前停下（见[移动](locomotion.md#navigationmover)）。
 
 ### 配合右键的按键
 
-按键只在按住右键时有效：此时相机随鼠标转动，光标被捕获。不按右键时 WASD 不起作用。每个模式为 `OFF` 或两种变体之一，分别针对单独按住右键（`keys_with_camera`）和同时按住两键（`keys_with_camera_steer`）设置。
+移动按键（默认为 WASD）仅在按住右键（`camera_steer_action`）、即鼠标环绕相机且光标被捕获时生效。未按右键时，WASD 无效。可在 **Inspector**（检查器）的 **Keys** 分组中分别为单独按住右键（`keys_with_camera`）以及同时按住左键 + 右键（`keys_with_camera_steer`）选择 `OFF`、`SIDESTEP` 或 `TURN`。
 
-| | `SIDESTEP` | `TURN` |
+| 输入 | `SIDESTEP` | `TURN` |
 |---|---|---|
-| 右键 + W | 向前，朝相机所看方向 | 相同 |
-| 右键 + A / D | 向侧面移动，面朝前方 | 向左 / 右转身并朝那里走 |
-| 右键 + S | 后退，面朝前方，速度较慢 | 转身走向相机 |
-| 两个键（W + A、S + D…） | 斜向移动，面朝前方 | 斜向移动，面朝前进方向 |
-| 左键 + 右键 + A / D | 斜向前，面朝前方 | 斜向前，面朝前进方向 |
+| 右键 + W | 沿相机朝向前进 | 沿相机朝向前进 |
+| 右键 + A / D | 横向侧移，面朝相机前方 | 向左 / 向右转身并朝该方向移动 |
+| 右键 + S | 向后倒退，面朝相机前方（较慢） | 转身朝向相机奔跑 |
+| 同时按两个键（W + A、S + D 等） | 斜向移动，面朝相机前方 | 斜向移动，面朝前进方向 |
+| 左键 + 右键 + A / D | 斜向前进，面朝相机前方 | 斜向前进，面朝前进方向 |
 
-两者的脚本默认值都是 `SIDESTEP`；演示的设置和 `playable_hero.tscn` 都将两者设为 `TURN`。`keys_with_camera_steer = OFF` 会禁用双键按住时的 A/D，但两键仍会朝相机方向奔跑。若也要禁用这个命令，就得修改 `camera_steer_action`，这还会影响环顾四周及需要右键的方向键。
+这两个属性在脚本中均默认为 `SIDESTEP`；演示项目与 `playable_hero.tscn` 将两者都覆写为 `TURN`。将 `keys_with_camera_steer` 设为 `OFF` 会在左键 + 右键移动期间禁用 A 和 D，但左键 + 右键本身仍会沿相机朝向引导。若要禁用左键 + 右键引导本身，需要清空 `camera_steer_action`，这也会同时禁用环顾模式和右键 + WASD 移动。
 
-斜向移动与直线移动一样快。后退更慢：`NavigationMover` 按移动方向与朝向相反的程度缩放速度，见[移动](locomotion.md#navigationmover)。朝向作为 `steer(direction, facing)` 的第二个参数传入：侧移时它就是相机的前方方向。停下后角色保持原来的朝向；点击或按住会让它重新面朝奔跑方向。
+斜向移动保持全速奔跑。后退移动更慢：`NavigationMover` 会根据移动方向与面朝向量的反向程度按比例缩放速度（见[移动](locomotion.md#navigationmover)）。在 `SIDESTEP` 模式下，`PointClickMoveInput` 会将相机前方方向作为 `steer(direction, facing)` 的 `facing` 参数传入。停下后角色会维持这一朝向，直到下一次左键点击或按住将其转向新的奔跑方向。
 
-松开按键或右键，角色平稳停下。只按住右键而不按任何键，不会打断跑向点击位置的过程，因此可以在奔跑中转动相机。按键会打断它，标记随之淡出。这些按键对应动作 `move_forward`、`move_back`、`move_left`、`move_right`，按物理位置绑定。
+松开移动按键或松开右键都会让角色平滑制动。仅按住右键（不按移动按键）不会取消已有的点击移动路径，因此你可以在跑向点击目标的途中环绕相机。按住右键的同时按下任意移动按键会取消该路径并淡出点击标记。移动按键读取 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中的 `move_forward`、`move_back`、`move_left` 和 `move_right` 动作，按物理键位绑定（见[项目配置](../project-setup.md#输入动作)）。
 
-### 按住按键时的光标
+### 按住左键时的光标行为
 
-**隐藏**（`hide_cursor_while_held`，默认开启）。奔跑时光标只会闪来闪去，尤其是在相机转动、光标随世界移动的时候。按下一旦变为按住，光标即隐藏（短按不会影响它），松开后在瞄准位置重新出现。组件使隐藏的光标留在游戏窗口内；在 macOS 上使用 `MOUSE_MODE_HIDDEN`，其他系统使用 `MOUSE_MODE_CONFINED_HIDDEN`，避免平台移动光标造成瞄准偏移。右键环绕相机时，由相机捕获光标；仍按住左键时松开右键，光标会再次隐藏。暂停或切换窗口会立即显示光标。`is_cursor_hidden()` 可查询组件是否隐藏了光标。
+**隐藏光标（`hide_cursor_while_held`，默认为 `true`）：** 当左键按下超过 `hold_delay` 后隐藏光标（短点击保持可见），松开后在瞄准位置恢复显示。在 macOS 上使用 `MOUSE_MODE_HIDDEN`，在其他平台上使用 `MOUSE_MODE_CONFINED_HIDDEN` 以防止平台级指针漂移。右键环绕相机期间由 `OrbitCameraRig` 捕获光标；如果松开右键时仍按住左键，则会再次隐藏光标。游戏暂停或窗口失去焦点时会立即恢复光标。`is_cursor_hidden()` 用于查询当前组件是否正隐藏光标。
 
-**保持瞄准**（`keep_aim_on_camera_turn`，默认开启）。按住左键时，奔跑方向来自光标这个屏幕上的点。如果相机转动时光标仍固定在屏幕上，光标下的地面位置便会改变，角色随之转向，相机又跟着角色转，结果可能绕圈。因此从按下变为按住的那一刻起，组件让瞄准点随世界移动：相机平滑转到角色身后时，角色继续朝原先瞄准方向奔跑；移动鼠标仍可引导。奔跑中用右键环绕时，也用相同的瞄准点保持路线。在此之前，按下仍可能是点击时，光标保持原位。
+**保持瞄准（`keep_aim_on_camera_turn`，默认为 `true`）：** 按住左键时，引导方向来自光标的屏幕位置。如果光标停在屏幕原地不动而相机旋转，光标下方就会换到另一处地面，导致角色与相机互相追逐打转。开启此选项后，左键进入按住状态时瞄准点会随世界同步移动，从而在相机旋转期间（无论是自动跟随还是右键环顾）保持稳定的奔跑航向；主动移动鼠标仍可正常转向。在 `hold_delay` 期间、按住尚未开始之前，光标不会被改动。
 
-关闭时，光标像驾驶汽车一样操控方向：把光标放在角色右侧，角色就会向右偏转，直到光标位于正前方。在系统无法移动光标的地方（例如 Wayland），奔跑方向依然保持，但光标停在原处。
+当 `keep_aim_on_camera_turn` 为 `false` 时，引导表现类似方向盘：把光标保持在右侧会让角色一直向右拐弯，直到光标落在正前方。在不允许强制移动光标位置的平台（如 Wayland）上，奔跑航向仍会保持稳定，而可见光标停留在原地。
 
-光标在相机本帧就位后，于 `_process` 中修正：该组件的 `process_priority` 为 1，相机的为 0。输入组件直接读取 `Camera3D`，对相机支架一无所知。
+光标校准在相机完成当前渲染帧更新之后的 `_process()` 中执行（`process_priority = 1`，而相机支架为 `0`）。`PointClickMoveInput` 直接读取 `Camera3D`，不依赖 `OrbitCameraRig`。
 
 ### 属性
 
-| 属性 | 默认值 | 含义 |
+| 分组 | 属性 | 默认值 | 说明 |
+|---|---|---|---|
+| | `mover` | — | 要下达命令的 `NavigationMover`（必填） |
+| | `camera` | — | 用于射线检测与视角方向的 `Camera3D`；留空时使用视口当前相机 |
+| | `move_action` | `move_to_cursor` | 左键点击与按住对应的输入动作 |
+| | `hold_mode` | `STEER` | 按住左键时的行为（`STEER` 或 `FOLLOW_POINT`） |
+| | `keep_aim_on_camera_turn` | `true` | 相机旋转时让瞄准保持在同一地面点上 |
+| | `hide_cursor_while_held` | `true` | 在生效的左键按住期间隐藏系统光标 |
+| | `camera_steer_action` | `camera_rotate` | 与左键配合实现相机引导奔跑、环顾四周以及右键 + WASD 的动作；清空将同时禁用三者 |
+| | `look_around_while_held` | `true` | 光标引导期间按右键仅环绕相机并保持航向；`false` 则无论顺序均沿相机朝向引导 |
+| | `keep_camera_course` | `true` | 左键 + 右键期间松开右键后先维持相机航向，直到鼠标移动再从角色前方接管引导；`false` 则立即从环绕前的光标位置接管 |
+| | `cursor_takeover_delay` | 0.2 秒 | 松开右键后允许鼠标移动接管 `keep_camera_course` 奔跑的最短延迟 |
+| | `ground_mask` | 层 1 | 左键点击射线检测的物理层。请排除角色层（层 2）和隐形边界（层 4） |
+| | `hold_delay` | 0.2 秒 | 左键按下转为按住状态的时长 |
+| | `steer_dead_zone` | 0.5 米 | `STEER`：角色周围锁定引导方向的半径 |
+| | `stop_on_release` | `false` | `FOLLOW_POINT`：松开左键时立即制动，而不是继续走完到最后一点的路径 |
+| | `ray_length` | 1000 米 | 相机射线的最大长度 |
+| **Keys** | `keys_with_camera` | `SIDESTEP`（演示项目中为 `TURN`） | 右键 + WASD 模式（`OFF`、`SIDESTEP` 或 `TURN`） |
+| **Keys** | `keys_with_camera_steer` | `SIDESTEP`（演示项目中为 `TURN`） | 左键 + 右键 + A/D 模式（`OFF`、`SIDESTEP` 或 `TURN`） |
+| **Keys** | `move_forward_action` … `move_right_action` | `move_forward` … `move_right` | 移动按键在 **Input Map**（输入映射）中的动作名 |
+
+`ground_mask` 用于过滤左键射线检测的物理碰撞体，而 `NavigationMover.navigation_layers` 用于过滤可行走的导航区域——两者是相互独立的掩码。务必从 `ground_mask` 中排除角色和隐形边界，以免点击被阻挡体截断而无法落到地面上。
+
+上表列出的是脚本默认值，并注明了演示项目中覆写为 `TURN` 的项。在演示项目中，`SettingsApplier` 会在启动时把 `user://settings.cfg` 里保存的设置应用到 `hold_mode`、`hide_cursor_while_held`、两种按键模式、`look_around_while_held` 以及 `keep_aim_on_camera_turn`。脱离 `SettingsApplier` 单独使用 `playable_hero.tscn` 副本时，会使用场景中配置的值。
+
+### 信号、查询与取消
+
+| 成员 | 类型 | 说明 |
 |---|---|---|
-| `mover` | — | 要下达命令的 `NavigationMover`；必需 |
-| `camera` | — | 用于射线和方向的相机；为空时使用视口的当前相机 |
-| `move_action` | `move_to_cursor` | 点击和按住 |
-| `hold_mode` | `STEER` | 见上文 |
-| `keep_aim_on_camera_turn` | 开 | 见上文 |
-| `hide_cursor_while_held` | 开 | 见上文 |
-| `camera_steer_action` | `camera_rotate` | 按住它时，左键可朝相机所看方向奔跑（先按右键或左键尚未变为按住时；见 `look_around_while_held`）。留空会关闭朝相机方向奔跑、环顾四周和依赖该动作的按键 |
-| `look_around_while_held` | 开 | 跟随光标的按住状态中再按相机键，只转动相机，奔跑保持路线。关：不论按键顺序，双键都朝相机方向奔跑 |
-| `keep_camera_course` | 开 | 双键按住时松开相机键，保持相机路线直到移动鼠标；随后光标从角色前方开始引导。关：光标立即从原位置接管 |
-| `cursor_takeover_delay` | 0.2 秒 | 启用 `keep_camera_course` 时，松开相机键后这么快发生的鼠标移动尚不会接管路线 |
-| `ground_mask` | 第 1 层 | 可以点击的物理层。不得包含角色层，也不得包含第 4 层隐形墙（`bounds`） |
-| `hold_delay` | 0.2 秒 | 按下变为按住的时间 |
-| `steer_dead_zone` | 0.5 米 | `STEER`：光标距角色这么近时不改变方向 |
-| `stop_on_release` | 关 | `FOLLOW_POINT`：松开时制动停下，而不是继续跑到最后一个点 |
-| `ray_length` | 1000 米 | 从相机发出的射线长度 |
-| `keys_with_camera` | `SIDESTEP`（演示中 `TURN`） | 右键 + WASD 模式 |
-| `keys_with_camera_steer` | `SIDESTEP`（演示中 `TURN`） | 左键 + 右键 + A/D 模式 |
-| `move_forward_action` … `move_right_action` | `move_forward` … `move_right` | 按键 |
+| `destination_picked(point)` | 信号 | 左键点击选中地面点时触发，或在 `FOLLOW_POINT` 模式下（`stop_on_release` 为 `false`）松开左键时触发 |
+| `hold_started` | 信号 | 左键按下超过 `hold_delay`（或按住右键时立即按下左键）时触发 |
+| `hold_ended` | 信号 | 生效中的按住状态结束时触发：松开左键、调用 `cancel()`，或在察觉到松开之前就收到新的左键按下（松开与按下发生在两个物理刻之间）。每个 `hold_started` 都有对应的 `hold_ended` |
+| `hold_pending_changed(pending)` | 信号 | 左键按下并等待 `hold_delay` 时传入 `true` 触发；判定为点击、按住或被取消时传入 `false` 触发 |
+| `run_requested` | 信号 | 玩家输入发起新的移动命令时触发：点击新目标点、开始新的按住操作，或从静止通过右键 + WASD 起步。点击当前目的地，或右键 + WASD 接管刚松开的按住状态时不会触发。在 `playable_hero.tscn` 中连接到 `CameraRig.end_follow_wait()`（见[相机](camera.md#跟随模式)） |
+| `hold_steer_changed(steer)` | 信号 | 按住期间引导奔跑的来源（`get_hold_steer()`）改变时触发：按住开始或结束、按住期间按下或松开右键，或光标接管相机的方向。在 `hold_started` 之后以及 `hold_ended` 之后到达 |
+| `is_holding()` | 查询 | 左键按住处于生效状态（`hold_started` 与 `hold_ended` 之间）时返回 `true` |
+| `get_hold_steer()` | 查询 | 当前引导按住奔跑的来源（`HoldSteer`）：`NONE`（没有按住，包括按下仍在等待 `hold_delay` 时）、`CURSOR`（奔跑跟随光标）、`CAMERA`（先按住右键，或在按下变为按住之前按下右键，或在 `look_around_while_held` 关闭时于按住期间按下；松开右键后，直到鼠标接管相机的方向为止）、`LOOK_AROUND`（在跟随光标奔跑时按下的右键只转动相机）。奔跑本身也按同一答案引导 |
+| `is_cursor_hidden()` | 查询 | 当前组件正在隐藏系统光标时返回 `true` |
 
-`ground_mask` 选择点击射线可命中的物理表面；`NavigationMover.navigation_layers` 则选择供路线使用的导航区域，两者是不同的掩码。角色和隐形墙都不应处于点击掩码中，否则射线可能先选中它们而非地面。
+调用 `cancel()` 会重置 `PointClickMoveInput` 当前处理的任何按下或按住状态：
 
-表格列出组件默认值，也注明了英雄场景中覆盖为 `TURN` 的值。在演示中，`SettingsApplier` 会在启动时将已保存的按住模式、光标隐藏、两种按键模式、环顾四周和保持瞄准设置应用到组件。复制 `playable_hero.tscn` 而不复制设置系统时，保留场景本身的值。
+- 处于 `hold_delay` 内的待判定左键按下会被丢弃，松开时不再触发 `destination_picked(point)`。
+- 生效中的左键按住引导（包括 `FOLLOW_POINT`，且不会继续跑向最后一点）以及右键 + WASD 引导都会平滑制动停下；如果此前处于按住状态，会触发 `hold_ended`。
+- 如果光标正由本组件隐藏，光标会在上次瞄准位置重新显示。
+- 此时仍按着不放的左键会被忽略，直到重新按下；右键 + WASD 按键会在每个物理刻轮询，只要操作仍处于启用状态就会立即恢复响应。
+- 已经启动的点击移动路径归 `NavigationMover` 管理，会持续运行直到调用 `NavigationMover.stop()` 或 `NavigationMover.halt()`。`PlayableHero` 会在传送前以及将 `controls_enabled` 设为 `false` 时自动调用 `cancel()`。
 
-信号：`destination_picked(point)`、`hold_started`、`hold_pending_changed(pending)` 和 `run_requested`。后者表示玩家开始一段新的奔跑：点击新目标、按下变为按住，或配合右键按方向键开始行走。若点击的仍是当前目标，或方向键在按住操作结束后接着驱动，则不会发出。`playable_hero.tscn` 用它结束相机环绕后的等待（`CameraRig.end_follow_wait()`，见[相机](camera.md#跟随模式)）。
-
-`cancel()` 会忘记正在进行的按下：尚未松开的短按不会跑向该点；由按住或配合右键按键驱动的奔跑会平稳停下（`FOLLOW_POINT` 模式也不会继续奔向最后的点）；隐藏的光标重新出现在瞄准处。一直按着的鼠标键须重新按下才算新的操作；配合右键的方向键每帧都读取，因此立即又可行走。已点击的目标属于移动器，奔跑会继续（`NavigationMover.halt()` 也能停下）。可操控的英雄在传送前或禁用操控时会调用此方法。
-
-组件在启动时检查其输入动作是否存在，缺少时报告错误。之后不会再读取缺少的动作：对应按键不起作用，引擎也不再报错。即使缺少部分移动键，其余键仍可行走。`CharacterActionInput` 和相机支架也这样处理。
+启动时，`PointClickMoveInput` 会检查每个已配置的动作是否存在于 **Input Map**（输入映射）中，并对每个缺失动作记录一次错误；此后会跳过缺失动作，避免反复刷屏报错；如果只有部分移动按键缺失，其余按键仍能正常工作。`CharacterActionInput` 和 `OrbitCameraRig` 也遵循同一规则。
 
 ## CharacterActionInput
 
-| 属性 | 默认值 | 含义 |
+| 属性 | 默认值 | 说明 |
 |---|---|---|
 | `character` | — | 要下达命令的 `GroundCharacter` |
 | `sprint_action` | `sprint` | Shift |
-| `jump_action` | `jump` | 空格 |
-| `sprint_mode` | `HOLD` | `HOLD`：按住按键时冲刺。`TOGGLE`：按一下开启冲刺，再按一下关闭；角色力竭时冲刺也会自动关闭，休息后不会自动恢复 |
+| `jump_action` | `jump` | Space |
+| `sprint_mode` | `HOLD` | `HOLD`：按住 Shift 期间冲刺。`TOGGLE`：按一次开启冲刺，再按一次关闭；体力力竭时也会自动关闭，体力恢复后保持关闭 |
 
-该组件只负责传递输入；是否有足够的体力冲刺、当前能否跳跃，由角色决定。它在物理帧中先于角色运行（`process_physics_priority = -1`），因此按下和松开都能传到角色，不会多出一个物理帧的延迟。`is_sprint_toggled()` 返回 `TOGGLE` 模式下的状态。
+`CharacterActionInput` 只负责转发请求；是否允许因体力而冲刺以及是否允许跳跃由 `GroundCharacter` 决定。它的物理处理优先级比 `GroundCharacter` 早一级（`process_physics_priority = -1`），因此按键的按下与松开都能在当前物理刻抵达角色刚体，不会多出 1 刻延迟。`is_sprint_toggled()` 返回当前的 `TOGGLE` 切换状态。
 
-### Shift 不会卡住
+### 避免 Shift 卡键
 
-在 `HOLD` 模式下，每个物理帧都读取冲刺请求，因此正常松开 Shift 会立即结束冲刺。有时嵌入编辑器的“游戏”选项卡收不到松开事件，或事件被系统拦截。若 `sprint_action` 绑定的全部按键都是修饰键（Shift、Ctrl、Alt 或 Meta），`CharacterActionInput` 还会检查后续鼠标及键盘事件携带的修饰键状态，释放残留的冲刺按下状态。它读取当前绑定，因此运行时重新绑定也适用。若冲刺绑定的是非修饰键，则只能依靠常规动作状态。
+在 `HOLD` 模式下，冲刺状态每个物理刻都会读取，因此松开 Shift 通常会立即结束冲刺。不过，在编辑器内嵌的 **Game**（游戏）选项卡中，或按键事件被操作系统拦截时，偶尔会出现按键释放事件丢失的情况。当绑定到 `sprint_action` 的所有按键都是修饰键（Shift、Ctrl、Alt 或 Meta）时，`CharacterActionInput` 会在后续鼠标和键盘事件中交叉核对修饰键标志位，从而清除任何卡住的冲刺状态。当前绑定是动态查询的，因此也支持运行时改键；非修饰键绑定的冲刺按键则使用标准的动作轮询。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

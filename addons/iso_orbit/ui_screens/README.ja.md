@@ -1,45 +1,61 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ 6e5afc9c199d -->
-# UI画面
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+# UIスクリーン
 
-[← ドキュメント目次（テンプレートのリポジトリ）](../../../docs/ja/index.md)
+[← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > これは[英語の原文](README.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-ゲーム上のウィンドウをスタックとして扱います。重ねて開き、Escで最前面を閉じ、1つでも開いている間はゲームを一時停止してカーソルを表示し、キーボードフォーカスをウィンドウへ渡して閉じたら戻します。さらに、一時停止中も動くFPSカウンターと、画面の文に現在割り当てられたキー名を埋め込む機能があります。
+ゲームプレイ上に重ねるスタックベースのモーダルウィンドウ群です。ウィンドウを積み重ねて開き、Escで最上位のウィンドウを閉じ、いずれかのウィンドウが開いている間は自動でゲームを一時停止してマウスカーソルを表示し、キーボードフォーカスをアクティブなウィンドウへ移して閉じたときに元の場所へ戻します。一時停止中も動作するFPSカウンターと、画面テキスト向けのローカライズ対応キー/マウスボタン名フォーマッターも含みます。
 
-Godot 4.7用のカメラとキャラクターコントローラーのテンプレート、Iso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 
 | ファイル | クラス | 役割 |
 |---|---|---|
-| `ui_root.gd` | `UiRoot`（CanvasLayer） | ウィンドウのスタック：`open()`、`close_top()`、`toggle()`。一時停止、カーソル、フォーカス |
-| `ui_screen.gd` | `UiScreen`（Control） | ウィンドウの基底：`initial_focus`、`close_requested`シグナル |
-| `fps_counter.gd`、`fps_counter.tscn` | `FpsCounter`（Label） | 毎秒のフレーム数。一時停止中も表示する |
-| `input_names.gd` | `InputNames`（RefCounted、static） | プレイヤーの配列と翻訳に従うアクションのキー名・マウスボタン名。`of_action()`、`of_event()`。`format()`は`{sprint}`などのトークンを文中で置き換える |
-| `action_texts.gd` | `ActionTexts`（Node） | 親ノードの下にあるコントロールの文中トークンを埋め、言語変更時や`refresh()`で更新する |
+| `ui_root.gd` | `UiRoot`（`CanvasLayer`） | ウィンドウスタック（`open()`、`close_top()`、`toggle()`）、一時停止の所有管理、カーソル表示、フォーカス制御 |
+| `ui_screen.gd` | `UiScreen`（`Control`） | モーダル画面の基底クラス：`initial_focus`と`close_requested`シグナル |
+| `fps_counter.gd`、`fps_counter.tscn` | `FpsCounter`（`Label`） | 一時停止中でも更新されるフレームレート表示 |
+| `input_names.gd` | `InputNames`（`RefCounted`、静的） | アクティブなキーボード配列と言語に応じてアクションに割り当てられたキーまたはマウスボタンを解決（`of_action()`、`of_event()`）。`format()`は`{sprint}`のようなアクショントークンを文章内へ展開 |
+| `action_texts.gd` | `ActionTexts`（`Node`） | 親配下のコントロール内の`{action}`トークンを展開し、言語変更時と`refresh()`時に自動更新 |
 
-ほかのアドオンは必要ありません。
+単体で動作し、他のアドオンは不要です。
 
 ## セットアップ
 
 1. このフォルダーを`res://addons/iso_orbit/ui_screens/`にコピーします。
-2. `ui_root.gd`を付けた`CanvasLayer`をメインシーンに追加します。これはゲームの一時停止中も動作します。
-3. 各ウィンドウを、ルートが`UiScreen`を継承するシーンとして作ります。ウィンドウが自分で閉じることはありません。`request_close()`を呼び、`UiRoot`がそれを閉じます。
-4. ウィンドウは`UiRoot.open(scene)`で開きます。キーで開くには`settings_screen`にそのシーンを設定し、入力アクション`toggle_settings`を追加します（または`settings_action`を設定）。欠けていれば`UiRoot`は開始時に一度報告し、キーは効きません。Escは組み込みの`ui_cancel`です。
-5. 任意：`fps_counter.tscn`をHUDに追加します。
-6. 任意：`{jump} — jump`のように文中にアクショントークンを書き、シーンに`ActionTexts`ノードを追加します（その親の下のコントロールを処理します）。キーを変更した後は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます。自身で文章を作るコントロールも`refresh()`を実装して同じグループに加われます。マウスボタン、「Space」、未割り当てアクションを多言語で表示するには、翻訳に`InputNames.get_mouse_names()`の名前、「Space」、`InputNames.UNBOUND`、`InputNames.LEFT_KEY`、`InputNames.RIGHT_KEY`を登録します。最後の2つはキー名用の`%s`を保ちます。
+2. メインシーンに`ui_root.gd`を付けた`CanvasLayer`を追加します。シーンツリーが一時停止している間も処理を続けます。
+3. 各モーダルウィンドウはルートが`UiScreen`を継承するシーンとして作成します。画面自身が直接解放せず、`request_close()`を呼んで`UiRoot`に閉じさせてください。
+4. 画面は`UiRoot.open(scene)`で開きます。トグルキー（F10など）を割り当てるには、**Inspector**（インスペクター）で`settings_screen`を指定し、**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）に`toggle_settings`アクションを定義します（または既存のアクションを`settings_action`に指定します）。アクションが欠けている場合、`UiRoot`は起動時に一度警告を出力し、トグルショートカットは何もしません。最上位ウィンドウを閉じる操作にはGodot組み込みの`ui_cancel`アクション（Esc）を使います。
+5. 任意：HUD配下に`fps_counter.tscn`をインスタンス化します。
+6. 任意：UIラベルやツールチップに`{action}`トークンを使って入力ヒントを記述し（例：`{jump} — jump`）、それらのコントロールを収めるコンテナ配下に`ActionTexts`ノードを置きます。プレイヤーがキー割り当てを変更したら`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます。独自に整形文字列を組み立てるカスタムコントロールは`refresh()`を実装して`ActionTexts.GROUP`へ参加できます。マウスボタン名、`"Space"`、未割り当てアクションをローカライズするには、`InputNames.get_mouse_names()`、`"Space"`、`InputNames.UNBOUND`、`InputNames.LEFT_KEY`、`InputNames.RIGHT_KEY`（後ろ2つはキー名用の`%s`を維持）の翻訳項目を用意します。
 
-`UiRoot`は実行中のゲームだけを一時停止し、自分で始めた一時停止だけを終わらせます。レベル切り替えなどですでに停止していれば、元の処理が停止を管理します。その処理が解除すると、ウィンドウの背後でゲームは再開します。
+### 一時停止の所有とライフサイクル
 
-見た目はプロジェクトのテーマから取られます。`FpsCounter`はテーマタイプバリエーション`FpsCounter`を使います。
+`UiRoot`が一時停止するのは一時停止していないゲームだけであり、解除するのも自身が作成した一時停止だけです。ウィンドウを開いた時点でゲームがすでに一時停止していた場合（レベル遷移中など）、元の一時停止所有者が引き続き管理し、その所有者が解除すればウィンドウの背後でゲームプレイが再開します。
+
+`UiRoot`がシーンツリーから離れると、自身が所有していた一時停止を解放し保留中のフォーカス処理をキャンセルします。ツリーへ再入すると、保持していた開いたままのウィンドウ向けに両方を復元します。外部所有の一時停止は保持され、同一フレーム内での再入でもキュー済みのフォーカス復元が安全に差し替えられます。
+
+ネットワークゲームでは開いたウィンドウの背後でもワールドが動き続けるよう`pause_game`を`false`にし、`screen_opened`と`screen_closed`に応じてゲーム側でローカルのゲームプレイ操作を無効化してください。
+
+見た目のスタイルはプロジェクトテーマから継承され、`FpsCounter`は`FpsCounter`テーマタイプバリエーションを使います。
+
+## 例、テスト、および範囲
+
+ルートが`UiScreen`を継承する任意の`PackedScene`に対して、`ui_root.open(menu_scene)`でスタックへ積み、`ui_root.close_top()`で閉じます。画面の閉じるボタンを`request_close()`へ接続し、**Inspector**（インスペクター）の`initial_focus`に最初にフォーカスを受け取るコントロールを指定します。自動フォーカスはレイアウト完了後の次フレームで実行され、`screen_opened`ハンドラーが画面内の別コントロールへすでにフォーカスを移していた場合は`UiRoot`がそのフォーカスを尊重します。
+
+`screen_opened`や`_ready()`のフックから即座に`request_close()`を呼ぶこともできます。キャンセルされた`open()`は古い`screen_opened`シグナルを発火せずに`null`を返します。リフレッシュや言語変更の際、`ActionTexts`は編集可能コントロールのユーザー入力テキストを上書きせずアクション付きツールチップだけを更新し、静的キャプションやプレースホルダーの翻訳を維持します。
+
+デモリポジトリでは、`docs/ja/testing.md`のコマンドを用いて`tests/run_checks.gd -- settings_window localization input`を実行します。これらのスイートはウィンドウスタッキング、一時停止の所有権、キーボードフォーカス、ローカライズされたアクション名、およびUIによる入力消費を検証します。
+
+このアドオンが担うのはウィンドウのライフサイクル管理と入力名の整形だけです。設定の永続化やゲームシステムへの反映は行いません。`pause_game`が`false`のとき、モーダルウィンドウ表示中のゲームプレイ入力の遮断はゲーム側の責務です。
 
 ## ドキュメント
 
-テンプレートリポジトリ：`docs/ja/systems/ui.md`、およびレベル切り替え中のウィンドウについては`docs/ja/systems/levels.md`。
+デモリポジトリ内：`docs/ja/systems/ui.md`、およびレベル遷移との連携については`docs/ja/systems/levels.md`。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*

@@ -1,60 +1,64 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ bbedeba37f15 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
 # Engel Arkası Siluet
 
-[← Belge dizini (şablon deposu)](../../../docs/tr/index.md)
+[← Belge dizini (demo deposu)](../../../docs/tr/index.md)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Bir karakteri, onu gizleyen her şeyin ardından gösterir: gövde tek bir düz şekil olarak, ellerindeki nesneler üstte
-kendi hatlarıyla ve her şeyin çevresinde bir kontur. Karakterin görünür olduğu yerde hiçbir şey çizilmez. Modelin
-kendi malzemelerine dokunulmaz; bu yüzden aynı modelin başka yerlerde silueti olmaz.
+Bir karakteri kapatan geometrinin arkasından, elde tutulan ekipman üstte konturlu ve tüm figürün etrafında parlak bir
+dış kenar bulunan düz bir gövde silueti olarak çizer. Kapanmayan piksellere dokunulmaz ve modelin taban malzemeleri
+hiçbir zaman değiştirilmez; bu nedenle aynı modeli başka bir yerde yeniden kullanmak siluet göstermez.
 
-Godot 4.7 için bir kamera ve karakter kontrolcüsü şablonu olan Iso & Orbit'in parçasıdır. MIT lisansı (bkz.
-`LICENSE`).
+Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
 
 ## İçerik
 
-| Dosya | Görev |
+| Dosya | Sorumluluk |
 |---|---|
-| `occluded_silhouette.gd` | `OccludedSilhouette` (Node): geçişleri, sonradan eklenenler dahil modelin her örgüsüne `material_overlay` olarak koyar |
-| `silhouette_mask.gdshader`, `.tres` | Karakterin kendisinin görünür olduğu yeri işaretler |
-| `silhouette_body.gdshader`, `.tres` | Düz gövde dolgusu |
-| `silhouette_gear.gdshader`, `.tres` | Eldeki nesnelerin daha açık dolgusu |
-| `silhouette_outline.gdshader`, `.tres` | Bütün şeklin çevresindeki kontur |
-| `silhouette_common.gdshaderinc` | Ortak kod: metre cinsinden derinlik, stencil düzeni |
-
-Başka bir eklenti gerekmez.
+| `occluded_silhouette.gd` | `OccludedSilhouette` (`Node`): sonradan eklenenler dâhil `target` altındaki her örgüye `material_overlay` üzerinden geçiş zincirleri uygular |
+| `silhouette_mask.gdshader`, `.tres` | Görünür karakter piksellerini işaretleyen derinlik sınamalı şablon maskesi |
+| `silhouette_body.gdshader`, `.tres` | Düz gövde siluet dolgusu |
+| `silhouette_gear.gdshader`, `.tres` | `gear_nodes` altındaki elde tutulan ekipman için daha açık dolgu |
+| `silhouette_outline.gdshader`, `.tres` | Köşe normalleri boyunca şişirilen dış kenar |
+| `silhouette_common.gdshaderinc` | Ortak derinlik doğrusallaştırma ve şablon yardımcıları |
 
 ## Kurulum
 
-1. Bu klasörü `res://addons/iso_orbit/occluded_silhouette/` konumuna kopyalayın; malzemeler gölgelendiricilere bu
-   yolla başvurur.
-2. Karaktere `occluded_silhouette.gd` betikli bir `Node` ekleyin. `target` özelliğine modeli tutan düğümü
-   (sağlanan kahramanda `Character/Visual`) atayın
-   ve `silhouette_mask.tres`, `silhouette_body.tres`, `silhouette_gear.tres` ve `silhouette_outline.tres` dosyalarını
-   `mask`, `body_fill`, `gear_fill` ve `outline` özelliklerine atayın.
-3. `gear_nodes` içinde adı geçen düğümlerin (`RightHand`, `LeftHand`) altındaki örgüler eldeki nesne sayılır.
-   Bu düğümler yoksa bütün örgüler gövde dolgusunu alır; ekipmanın hiyerarşisi farklıysa adları değiştirin.
+1. Bu klasörü `res://addons/iso_orbit/occluded_silhouette/` konumuna kopyalayın (paketteki malzemeler gölgelendiricilere
+   bu yolla başvurur).
+2. Karakterinize `occluded_silhouette.gd` betikli bir `Node` ekleyin. **Inspector** (Denetleyici) içinde `target`
+   alanını model köküne ayarlayın (demo `Character/Visual` kullanır) ve `mask`, `body_fill`, `gear_fill` ile `outline`
+   alanlarına `silhouette_mask.tres`, `silhouette_body.tres`, `silhouette_gear.tres` ve `silhouette_outline.tres`
+   kaynaklarını atayın.
+3. `gear_nodes` listesinde belirtilen düğümlerin (`RightHand`, `LeftHand` varsayılan) altındaki örgüler ekipman
+   zincirini, diğer tüm örgüler gövde dolgusunu alır. İskeletiniz farklı el yuva adları kullanıyorsa `gear_nodes`
+   listesini güncelleyin.
 
-Renkler malzemelerin `color` parametreleridir, kontur genişliği `silhouette_outline.tres` içindeki `width` değeridir
-ve `outline_enabled` konturu kapatır. Siluet için karakterin en az 30 cm önünde bir engel gerekir
-(`min_gap`: `silhouette_common.gdshaderinc` dosyasından gelen gövde, ekipman ve kontur malzemelerinin parametresi;
-üçünde de değiştirin).
+Geçiş malzemelerindeki `color` ile renkleri, `silhouette_outline.tres` içindeki `width` ile kenar kalınlığını
+özelleştirin ve çalışma zamanında `outline_enabled` ile dış kenarı açıp kapatın. Kapanma için geometrinin parçacıktan
+en az 30 cm önde olması gerekir (`silhouette_body`, `silhouette_gear` ve `silhouette_outline` içindeki `min_gap` — geçiş
+zincirleri sahneye girişte kurulduğu için üçünü birden `_ready()` öncesinde değiştirin).
 
-Bileşen, görünüm değişince sonradan eklenen örgüler dahil her örgünün `material_overlay` özelliğini atar. Modeliniz
-bu özelliği başka etki için kullanıyorsa hangisinin sahibi olacağını seçin. Bileşen hazır olunca malzemeleri geçiş
-zincirlerine kopyalar; renkleri ve `min_gap` değerini sahne başlamadan malzemelerde ayarlayın.
-`outline_enabled` çalışma sırasında değişebilir.
+`OccludedSilhouette`, `target` altındaki örgülerde (sonradan `SceneTree.node_added` ile eklenen değiştirilmiş modeller
+dâhil) `material_overlay` özelliğini sahiplenir ve önceki kaplamayı değiştirir. Godot 4.5+'ın deneysel şablon
+arabelleğini kullanır; Forward+ işleyicisinde doğrulanmıştır.
 
-Godot 4.5+ sürümlerinde deneysel olan stencil arabelleğini kullanır. Forward+ işleyicisiyle test edilmiştir.
+## Örnek ve denetimler
+
+`Visual` altında bir model ve `RightHand`/`LeftHand` altında silahlar varken ayrı gövde ve ekipman dolguları almak için
+`target = Visual` atayın. Dış kenar olmadan düz dolguları korumak için çalışma zamanında `outline_enabled = false`
+yapın.
+
+Demo deposunda görünüm değiştirme ve ayarlar entegrasyonu için `tests/run_checks.gd -- hero_look` çalıştırın (komut
+`docs/tr/testing.md` içindedir); başsız çalıştırmalar şablon çıktısını doğrulamadığından işlenen silueti canlı bir
+Forward+ penceresinde de inceleyin.
 
 ## Belgeler
 
-Şablon deposunda: model değişimi dahil `docs/tr/systems/characters.md` ve oynanabilir kahramanı kopyalamak için
-`docs/tr/integration.md`.
+Demo deposunda: `docs/tr/systems/characters.md` ve `docs/tr/integration.md`.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

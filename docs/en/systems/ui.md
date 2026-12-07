@@ -2,197 +2,207 @@
 
 [← Documentation index](../index.md)
 
-Windows over the game, the settings system, the HUD and interface translations.
+Pauseable window stack (`UiRoot` / `UiScreen`), the demo settings system and window, HUD widgets, theme variations, and
+dynamic localization with live key-name substitution.
 
 ## Windows: UiRoot and UiScreen
 
-`UiRoot` (a `CanvasLayer`, `addons/iso_orbit/ui_screens/ui_root.gd`; the demo's instance is `gdscript/ui/ui_root.tscn`)
-shows windows as a stack:
+`UiRoot` (`CanvasLayer`, `addons/iso_orbit/ui_screens/ui_root.gd`; instanced in the demo as `gdscript/ui/ui_root.tscn`)
+manages overlay windows as a stack:
 
-- `open(scene)` puts a window on top, `close_top()` closes the top one, `toggle(scene)` closes a window that is open
-  (and everything above it) or opens it. Esc (`ui_cancel`) closes the top window; F10 (`toggle_settings`) toggles the
-  settings window (`settings_screen`).
-- While any window is open the game is paused (`pause_game`) and the mouse cursor is visible. `UiRoot` pauses only a
-  running game and ends only its own pause: a game already paused when a window opens stays with whoever paused it,
-  and if that ends the pause, the game goes on behind the window (see [Levels](levels.md#a-level-change)). `UiRoot`
-  runs in `PROCESS_MODE_ALWAYS` and its windows inherit that.
-- Keyboard focus goes to the window's `initial_focus` when it opens and returns to where it was when it closes.
+- `open(scene)` pushes a window onto the stack, `close_top()` closes the top window, and `toggle(scene)` closes that
+  window (plus any above it) if open or opens it otherwise. Esc (`ui_cancel`) closes the top window; F10
+  (`toggle_settings`) toggles `settings_screen`.
+- While any window is open and `pause_game` is `true`, `UiRoot` pauses the scene tree and reveals the mouse cursor. It
+  pauses only a running game and releases only a pause it started itself: if something else already paused the game
+  when a window opened, that owner retains control of the pause (see [A level change](levels.md#a-level-change)).
+  `UiRoot` runs in `PROCESS_MODE_ALWAYS` and its windows inherit it. When `pause_game` is `false` (for example, during
+  multiplayer), the game keeps running behind open windows while the game shell disables character controls on
+  `screen_opened` / `screen_closed`. On the same signals, the host's game and the single-player game request a pause
+  from their own process's server session (`NetSession.request_pause()`); it holds only while no player from another
+  computer is in the game.
+- Keyboard focus moves to the window's `initial_focus` on the frame after opening (once layout finishes, so a
+  `ScrollContainer` scrolls accurately). A `screen_opened` handler may move focus elsewhere inside the window. Closing
+  the window restores focus to the previously focused `Control` if it is still valid and visible; a freed one does not
+  keep the window from closing or the game from resuming.
+- Removing `UiRoot` from the tree releases its owned pause and cancels pending focus work; re-entering with open
+  windows reacquires the pause and reschedules focus (even within the same frame). A pause started elsewhere stays
+  with its owner, and closing a window releases the root's own pause even if `pause_game` changed meanwhile.
 - Signals: `screen_opened(screen)`, `screen_closed(screen)`. Queries: `has_open_screens()`, `get_top_screen()`.
 
-A window is a scene whose root extends `UiScreen`, a full-screen `Control`. A window never closes itself: it asks
-with the `close_requested` signal (`request_close()`), and `UiRoot` closes it. Calls go down the tree and signals go
-up, so `UiRoot` always knows which windows are open and restores focus and the pause correctly. Override
-`_screen_opened()` and `_screen_closed()` to react.
+Each window scene uses a root extending `UiScreen` (full-screen `Control`). Windows never free themselves directly—they
+call `request_close()`, emitting `close_requested` so `UiRoot` closes them, keeps the stack accurate, and restores
+focus and pause state. Override `_screen_opened()` and `_screen_closed()` to react to lifecycle transitions. If
+`_screen_opened()` calls `request_close()`, `open()` returns `null` without emitting a stale `screen_opened`.
 
-**A new window:** a scene with a `UiScreen` root, laid out with containers and styled by the theme; open it with
-`UiRoot.open(scene)`.
+**Adding a window:** Create a scene with a `UiScreen` root laid out with containers and styled by the theme, then open
+it via `UiRoot.open(scene)`.
 
 ## Settings
 
 ### GameSettings
 
-The `Settings` autoload (`gdscript/settings/game_settings.gd`, class `GameSettings`) holds the values:
+The `Settings` autoload (`gdscript/settings/game_settings.gd`, `class_name GameSettings`) stores and applies settings:
 
-- Keys are constants of the class (`GameSettings.LEDGE_GUARD` is `&"gameplay/ledge_guard"`), so they work in `match`.
-  The part before the slash is the section in the file.
-- `DEFAULTS` holds every key with its default; the default's type is the setting's type. A value of the wrong type in
-  the file (edited by hand) falls back to the default.
-- `get_value(key)`, `set_value(key, value)`, `reset_to_defaults()`, `set_scene_defaults(values)`, and the signal
-  `changed(key, value)`. `set_scene_defaults()` takes the values a scene was set up with: they replace `DEFAULTS` where
-  the player has saved nothing, and `reset_to_defaults()` returns to them.
-- Values load from `path` (`user://settings.cfg`) at their first use, at the latest in the autoload's `_ready()`, before
-  any scene node's `_ready()`, and are saved there when the settings window closes and when the game exits.
-  `persistent = false` stops saving; the tests set it and reset everything to the defaults, so they ignore the player's
-  settings and never overwrite them.
-- Keys listed in `_OBSOLETE_KEYS` are removed from the file on load.
-- Engine-level settings are applied by the class itself (`_apply_to_engine()`): full screen, frame rate cap and V-Sync,
-  physics interpolation, interface scale, language, volume. Settings of scene nodes are applied by the scene: in the
-  demo, `gdscript/demo/settings_applier.gd` reads `get_value()` at startup and listens to `changed`.
+- Keys are `StringName` constants (such as `GameSettings.LEDGE_GUARD = &"gameplay/ledge_guard"`) so they work in
+  `match` blocks. The prefix before `/` is the `ConfigFile` section name.
+- `DEFAULTS` maps every key to its default value and expected type; mismatched hand-edited values in
+  `user://settings.cfg` fall back to the default.
+- Public API: `get_value(key)`, `set_value(key, value)`, `reset_to_defaults()`, `set_scene_defaults(values)`, and
+  signal `changed(key, value)`. `set_scene_defaults()` lets scene-authored property values act as defaults whenever no
+  saved override exists, and **Reset all** returns to them.
+- Values load lazily on first access (and no later than `Settings._ready()`, ahead of scene nodes) from `path`
+  (`user://settings.cfg`) and save on settings-window close and application exit. Setting `persistent = false` disables
+  disk writes (used by automated tests so player preferences are never touched).
+- Keys listed in `_OBSOLETE_KEYS` are stripped automatically on load.
+- Engine and rendering settings apply directly inside `_apply_to_engine()` (fullscreen, FPS cap, V-Sync, physics
+  interpolation, interface scale, language, master volume, and the `graphics/*` settings of the root viewport and the
+  rendering server, whose defaults are the values the project and the viewport start with). Scene-level properties are
+  applied by `gdscript/demo/settings_applier.gd` (hero/camera/HUD) and `gdscript/demo/image_settings_applier.gd`
+  (`DemoImageSettings`: the `image/*` settings and the level's part of the graphics settings, such as sun shadows and
+  environment effects, applied to the current level).
+- Loaded and UI-edited numeric values are clamped to `GRAPHICS_RANGES` / `IMAGE_RANGES`, and invalid enum choices fall
+  back to defaults via `GRAPHICS_CHOICES`.
 
-**A new setting:**
+**Adding a setting:**
 
-1. A key constant and a default in `DEFAULTS` in `GameSettings`.
-2. A control with that key in `settings_screen.tscn` (see below). The window's code does not change.
-3. A branch in `settings_applier.gd` that sets the property and an entry in its `_capture_scene_defaults()` that reads
-   the property's value in the scene, or a branch in `GameSettings._apply_to_engine()` if the engine applies it.
-4. Its texts in the translations, see [Translations](#translations).
+1. Add a key constant and default entry to `DEFAULTS` in `gdscript/settings/game_settings.gd`.
+2. Add a bound control in `gdscript/ui/settings/settings_screen.tscn` (the window script itself needs no edits).
+3. Apply the key in `gdscript/demo/settings_applier.gd` (and record its initial scene value in
+   `_capture_scene_defaults()`), or handle it in `GameSettings._apply_to_engine()` for engine-level preferences.
+4. Add its UI strings to `l10n/ui/*.po` (see [Translations](#translations)).
 
 ### The settings window
 
-`gdscript/ui/settings/settings_screen.tscn` has six tabs: Controls, Character, Camera, Display, Interface, Sound. All
-settings and their defaults are listed in [Settings](../settings.md).
+`gdscript/ui/settings/settings_screen.tscn` organizes options into ten tabs: **Controls**, **Character**, **Camera**,
+**Display**, **Graphics**, **Image**, **Interface**, **Sound**, **Updates**, and **Network** (hidden automatically when
+the optional network module is absent; full table in [Settings](../settings.md)).
 
-- Each control binds itself to one key and updates when the setting changes anywhere:
-  - `SettingCheckButton`: a boolean setting.
-  - `SettingOptionButton`: an integer setting; an item's value is its ID, set in the inspector with its text, so the
-    items can be reordered freely.
-  - `SettingSlider`: a number. `value_label` shows the value with `value_format`; `zero_text` replaces zero (for
-    example "instant"); `apply_on_release` applies a mouse drag only on release, for settings that resize the
-    interface itself. The limits and step are the `Range` properties.
-  - `SettingLanguageButton`: the interface language, see below.
-- Controls that make no sense without another setting are dimmed and locked: the backward slowdown without the
-  sidestep mode, the jump height without the jump, everything about sprint without sprint, stamina duration without
-  fatigue, the turn's time without the turn, the tilt angle and its time without tilt alignment, the height and its
-  time without height alignment, the footsteps sound while the hero floats (`_update_dependent_rows()`).
-- Each tab page is a `ScrollContainer`: a long tab scrolls (also following keyboard focus) and the window does not
-  grow. The window height is the `custom_minimum_size` of the `TabContainer` (440). The long tabs (Camera, the
-  longest, and Character) scroll, and the whole window stays on screen at 100% interface scale.
-- **Reset all** calls `reset_to_defaults()`. The window saves the settings when it closes.
-- The V-Sync hint is composed by the code from a translated sentence and the monitor's refresh rate.
+- Self-binding control scripts sync bidirectionally with `GameSettings`:
+  - `SettingCheckButton`: boolean toggle.
+  - `SettingOptionButton`: integer enum mapped by each option's **Inspector** item ID (allowing items to be reordered).
+  - `SettingSlider`: numeric range with formatted `value_label` (`value_format`), optional `zero_text` (such as
+    "instant"), and `apply_on_release` for layout-resizing sliders. Its limits and step are its `Range` properties.
+  - `SettingLanguageButton`: interface locale selector populated from loaded translations.
+- Dependent controls dim and disable automatically when their parent feature is off (`_update_dependent_rows()`,
+  `_update_render_controls()`, and `GameSettings.supports_render_setting()`): backward slowdown without **Sidestep**,
+  jump height without jump, sprint sub-options without sprint, stamina duration without fatigue, camera follow times
+  and pitch/height targets without their switches, footsteps while floating, Glow/fog/shadow/SSAO/volumetric fog
+  sub-options when disabled, TAA under FSR 2.2, FSR sharpness under Bilinear, and renderer-unsupported effects.
+- `DemoUiRoot` preserves the active tab and each tab's scroll offset across opens (`get_view_state()` /
+  `restore_view_state()`), focusing the first visible row without jumping scroll position. **Graphics** and **Image**
+  hide the dark backdrop so live visual changes remain clear.
+- Each page sits inside a `ScrollContainer` (`TabContainer` `custom_minimum_size.y = 440`) so long tabs (**Camera**,
+  **Character**) scroll within the screen at 100% scale.
+- **Reset all** calls `reset_to_defaults()`. Closing the window writes `user://settings.cfg`.
+- The V-Sync hint string dynamically inserts the monitor's refresh rate.
 
 ### Interface scale
 
-The interface scale is the root window's `content_scale_factor`. With the `canvas_items` stretch mode it scales all
-2D (the hint, the FPS counter, the stamina bar, windows) and leaves the 3D view alone. 100% is the size as authored in
-the scenes, 50% half of it. The slider dragged with the mouse applies the scale only on release
-(`apply_on_release`); otherwise the window would resize under the mouse and the slider would slide away from it. The
-keyboard and the wheel change the scale at once.
+**Settings (F10) → Interface → Interface scale** sets the root window's `content_scale_factor`. Combined with
+`display/window/stretch/mode = "canvas_items"`, this scales all 2D UI without touching 3D rendering (`100%` is
+authored size, `50%` is half). Dragging the slider with the mouse applies on release (`apply_on_release`) so the slider
+never shifts under the pointer; keyboard and mouse wheel changes apply immediately.
 
 ## HUD
 
-| Node in `main.tscn` | Script | What it shows |
+| Node in `gdscript/main.tscn` | Script | What it shows |
 |---|---|---|
-| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` on `Hud` | The controls hint, naming the keys bound now (`Hud/ActionTexts`, see [Key names in texts](#key-names-in-texts)), and the speed: how fast the hero really moves (`GroundCharacter.get_move_speed()`; against a wall it is 0). The script only updates the speed; `settings_applier.gd` shows or hides the panel and hides the lines for disabled features (looking around on the run, the keys with RMB, both buttons + A/D, sprint, jump) |
-| `Hud/FpsCounter` | `FpsCounter` (Label) | Frames per second in the top-right corner; works while paused |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor` (Label) | Under the FPS counter: what the hero is doing (state, speed and blend, movement, turning, ground or air, steps and feet, stamina) and the latest events. Hidden by default. See [Locomotion](locomotion.md#charactermonitor-the-state-as-text) |
-| `Hud/DiscoveryToast` | `DiscoveryToast` (Label) | "Discovered: …" for `show_time` (3.5 s) when the player first enters a `PointOfInterest`. Finds all places through the `points_of_interest` group, also those added later, a level loaded during the game (`watch_added_places`, on; off: only the places there at startup); `show_discovery(title)` shows one by hand |
-| `Hud/StaminaBar` | `StaminaBar` (ProgressBar) | Appears when stamina starts to be spent, turns red while the character is exhausted (`StaminaBarExhausted` variation) and fades over 0.6 s when full again |
-| `Hud/Subtitles` | `SubtitleDisplay` (PanelContainer), `gdscript/ui/subtitle_display.gd` | What a character says, at the bottom of the screen with its name, for `display_time` (5 s): the knight's line when the hero blocks his way. `main.gd` connects the `speech_requested` signal of the characters of each level to `show_line()`; a change of level clears the line. The name, the line and the way they are joined (`%s: %s`) are translated |
-| `Hud/TravelPrompt` | `TravelPrompt` (Control), `gdscript/ui/travel_prompt.gd` | The offer to travel on a teleport pad, above the stamina bar: the key of `interact` in a badge (`InputNames.of_action()`, as the hints name their keys) and "Teleport to <place>". The key or a click confirms (`confirmed(portal)`), the key also with Shift or another modifier held (the hero often sprints onto the pad); the button never takes the keyboard focus, so Space jumps and does not press it. Not a window: the game goes on |
+| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` on `Hud` | Top-left controls hint with live key names (`Hud/ActionTexts`; see [Key names in texts](#key-names-in-texts)) plus actual speed (`GroundCharacter.get_move_speed()`, appending remaining path distance from `NavigationMover.get_distance_left()` during click-to-move runs). `settings_applier.gd` toggles visibility and hides lines for disabled features |
+| `Hud/FpsCounter` | `FpsCounter` (`Label`) | Top-right frame rate counter; updates even while paused |
+| `Hud/CharacterState/Monitor` | `CharacterMonitor` (`Label`) | Below the FPS counter: live character state, speed/blend, local movement, turn rate, slope (`get_ground_angle()`), steps/gait, stamina, and recent events. Hidden by default; see [CharacterMonitor](locomotion.md#charactermonitor-the-state-as-text) |
+| `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Displays "Discovered: …" for `show_time` (3.5 s) when entering a `PointOfInterest` for the first time. Discovers places via group `points_of_interest` (including dynamically loaded levels when `watch_added_places` is `true`), scoped to its own 3D world (`own_world_only = true` keeps co-hosted server levels silent); call `show_discovery(title)` manually if needed |
+| `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Appears when stamina drops below full, switches to theme variation `StaminaBarExhausted` while exhausted, and fades out over 0.6 s after refilling |
+| `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Timed bottom-center speech line (`display_time = 5 s`) with translated speaker name (`%s: %s`), positioned dynamically above any visible bottom HUD indicators. `main.gd` connects level characters' `speech_requested` signals to `show_line()` and clears on level change |
+| `Hud/ActionPrompt` | `ActionPrompt` (`Control`, `gdscript/ui/action_prompt.gd`) | Single active action prompt above the stamina bar showing the `interact` key badge and translated label (such as "Teleport to <place>" or "Pull the lever"). Pressing E (even with modifiers held) or LMB clicking confirms only that source (`confirmed(source)`). Never grabs keyboard focus so Space still jumps |
 
-The loading screen (`LoadingScreen` in `main.tscn`, from the `levels` addon) is not part of the HUD: it covers the game
-while a level changes, see [Levels](levels.md#the-loading-screen). The HUD hides while it takes its picture and comes
-back under it.
+`LoadingScreen` (`gdscript/main.tscn`, from `addons/iso_orbit/levels/`) is separate from `Hud` and covers the full
+viewport during level transitions (see [The loading screen](levels.md#the-loading-screen)). `Hud` hides briefly while
+`LoadingScreen` captures its backdrop frame, then returns behind it.
 
-The hint panel, the FPS counter, the path line and the character state panel are switched in Settings → Interface.
+Toggle the controls hint, FPS counter, path line, and character state monitor under **Settings (F10) → Interface**.
 
 ## Theme
 
-`shared/ui/ui_theme.tres` is the project theme (`gui/theme/custom`): panels, the window, buttons and these type
-variations: `WindowPanel`, `WindowLayout`, `TabPage`, `SettingsList`, `HintLabel`, `FpsCounter`, `DiscoveryToast`,
-`StaminaBar`, `StaminaBarExhausted`, `KeyBadge`, `TravelButton`, `SubtitlePanel`, `SubtitleText`. Nodes pick a variation
-by `theme_type_variation` instead of overriding styles one by one. The loading screen brings its own theme,
-`loading_screen_theme.tres` in its addon, so it looks the same in any project.
+`shared/ui/ui_theme.tres` (`gui/theme/custom`) styles all demo windows and HUD elements via `theme_type_variation`:
+`WindowPanel`, `WindowLayout`, `TabPage`, `SettingsList`, `HintLabel`, `FpsCounter`, `DiscoveryToast`, `StaminaBar`,
+`StaminaBarExhausted`, `KeyBadge`, `TravelButton`, `SubtitlePanel`, and `SubtitleText`. `LoadingScreen` ships its own
+self-contained `loading_screen_theme.tres` inside `addons/iso_orbit/levels/` so it renders consistently in any project.
 
 ## Translations
 
-English is the language of the scenes and scripts themselves. Other languages are gettext translations in
-`l10n/ui/<locale>.po`, registered in `project.godot` (`internationalization/locale/translations`). The language is
-the setting `interface/language` (Settings → Interface → **Language**, English by default); `GameSettings` passes it
-to `TranslationServer.set_locale()`, and the interface switches at once, without a restart.
+Scenes and scripts are authored in English. Translations are gettext `.po` files in `l10n/ui/<locale>.po`, registered
+under **Project → Project Settings → Localization → Translations** (`internationalization/locale/translations`).
+Switching **Settings (F10) → Interface → Language** (`interface/language`, English by default) calls
+`TranslationServer.set_locale()` and updates the UI immediately without restarting.
 
-How texts get translated:
+How strings translate:
 
-- **Texts in scenes** are translated by the engine: `Label`, `Button` and `CheckButton` texts, `OptionButton` items,
-  tooltips, tab titles and `Label3D` texts above the NPCs and on the teleport pads' signs (`auto_translate_mode`). The
-  loading screen's title, which its script writes into its label, is translated the same way; its tips are translated
-  by its script, which then puts the keys in (`tip_format`).
-- **Texts composed by code** use `tr()`: "Discovered: …" with the place name, the travel offer "Teleport to %s",
-  slider values with units and the V-Sync hint are rebuilt on `NOTIFICATION_TRANSLATION_CHANGED`; the speed readout is
-  rebuilt every frame anyway.
-  Such nodes turn auto-translation off for themselves, so the engine does not try to translate the composed
-  result.
-- **Language names** in the language list are written in their own language ("English", "Русский") and are never
-  translated (`SettingLanguageButton.NATIVE_NAMES`).
+- **Scene-authored texts:** Translated automatically by Godot (`Label`, `Button`, `CheckButton`, `OptionButton` items,
+  tooltips, tab titles, NPC/portal `Label3D` signs, and `LoadingScreen` titles via `auto_translate_mode`).
+- **Script-composed texts:** Use `tr()` (discovery banners, action prompts like `"Teleport to %s"`, formatted slider
+  units, V-Sync hints, and HUD speed/distance readouts) and rebuild on `NOTIFICATION_TRANSLATION_CHANGED` with
+  `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` so Godot does not double-translate composed strings.
+- **Language names:** Kept in their native script (`"English"`, `"Русский"`, etc.) via `GameSettings.LOCALE_NAMES`
+  (aliased as `SettingLanguageButton.NATIVE_NAMES`).
 
-**A new language:**
+`LanguagePrompt` (`CanvasLayer`, `gdscript/ui/language_prompt.tscn`, `gdscript/ui/language_prompt.gd`) is a reusable
+first-run language selector that can be instanced onto any scene. With `enabled` and `auto_show` on (default, as in
+`gdscript/main.tscn`), it opens on `_ready()` when `interface/language_chosen` is `false`, pre-focuses the operating
+system locale via `LanguagePrompt.detect_system_locale()`, pauses the tree while `pause_tree` is `true`, and saves the
+choice when `remember_choice` is `true`. Scenes that gate their own startup (`gdscript/boot.tscn`,
+`gdscript/network/net_launcher.tscn`) disable `auto_show` and `pause_tree`, call `prompt_if_needed()`, and wait for
+`completed(locale)` before continuing (so the launcher opens its first-run DTLS dialog already translated).
 
-1. Copy `l10n/ui/ru.po` to `l10n/ui/<locale>.po`, set `Language` and `Plural-Forms` in the header and translate every
-   `msgstr`. A PO editor such as Poedit helps.
-2. Add the file to `internationalization/locale/translations` (Project Settings → Localization → Translations).
-3. Add the language's own name to `NATIVE_NAMES` in `gdscript/ui/settings/setting_language_button.gd`. The list in
-   the settings window is built from the loaded translations, so nothing else changes.
-4. Run the tests: `tests/localization_checks.gd` reports every interface string missing from a translation, every
-   translation entry the game no longer shows and every translation that loses a key token.
+**Adding a new language:**
 
-**A new string:** write it in English in the scene or in `tr("...")`, naming keys by tokens (see below), then add a
-`msgid` with its translation to every `.po` file. The test collects strings from the scenes, also the templates of
-`ActionTexts`; strings that only scripts pass to `tr()` are listed in `SCRIPT_STRINGS` in
-`tests/localization_checks.gd`, so add new ones there.
+1. Copy `l10n/ui/ru.po` to `l10n/ui/<locale>.po`, update `Language` and `Plural-Forms` headers, and translate every
+   `msgstr` (for example, in Poedit).
+2. Register the `.po` file under **Project → Project Settings → Localization → Translations**.
+3. Add the native display name to `LOCALE_NAMES` in `gdscript/settings/game_settings.gd`.
+4. Run `tests/localization_checks.gd` to catch missing strings, obsolete entries, or broken `{action}` tokens.
+
+**Adding a new UI string:** Author it in English (using `{action}` tokens for input names), add matching `msgid` /
+`msgstr` entries to every `l10n/ui/*.po`, and—if the string exists only inside a `tr()` call in code—register it in
+`SCRIPT_STRINGS` in `tests/localization_checks.gd`.
 
 ### Key names in texts
 
-A text never writes a key: it writes the input action in braces, and the key bound to it now goes in when the text is
-shown. `{sprint} — run faster` shows "Shift — run faster", and "Ctrl — run faster" once sprint is on Ctrl. So the
-hints stay right when a game changes the keys in the Input Map, or lets the player change them. `InputNames` (in the
-`ui_screens` addon) names the keys:
+Templates never hardcode physical keys; they embed **Input Map** action names in braces so labels stay accurate after
+rebinding. For example, `{sprint} — run faster` renders as "Shift — run faster", or "Ctrl — run faster" if `sprint`
+is bound to Ctrl. `InputNames` (`addons/iso_orbit/ui_screens/`) formats three token forms:
 
-- `{action}`: the first key or mouse button of the action. A key is named by the letter on it in the player's
-  keyboard layout (W on a QWERTY keyboard and on a Russian one, Z on an AZERTY one), with its modifiers (`Ctrl+S`); a
-  mouse button by a short name: LMB, RMB, MMB, Wheel up and so on. Physical bindings restricted to a left or right
-  modifier also name its side, for example `Ctrl+Right Shift`; logical key bindings match either side.
-- `{a/b}`: several actions with slashes between them: `{move_left/move_right}` is "A/D". Two actions on the wheel,
-  one up and one down, are "Wheel".
-- `{a+b+c+d}`: the names written together when each is a single letter:
-  `{move_forward+move_left+move_back+move_right}` is "WASD"; otherwise with slashes.
-- An action without events is shown as "Unbound" ("Не назначено" in Russian). A token of an action that is not in
-  the Input Map stays as it is, so that the gap shows.
+- `{action}`: First key or mouse button bound to `action`, displayed using the player's active keyboard layout (W on
+  QWERTY/Russian, Z on AZERTY) with modifiers (`Ctrl+S`), or short mouse names ("LMB", "RMB", "MMB", "Wheel up").
+  Physical bindings restricted to a left/right modifier include side (Ctrl+Right Shift); logical bindings do not.
+- `{a/b}`: Joins multiple actions with `/` (`{move_left/move_right}` → `"A/D"`). Paired wheel-up and wheel-down actions
+  collapse to "Wheel".
+- `{a+b+c+d}`: Concatenates single-letter names (`{move_forward+move_left+move_back+move_right}` → `"WASD"`); otherwise
+  joins with `/`.
+- An action with no events renders as "Unbound". An unknown action stays as a raw `{token}` so typos are visible.
 
-The names are translated as well: the mouse names (`InputNames.get_mouse_names()`), "Space", "Unbound", "Left %s"
-and "Right %s" have entries in the `.po` files ("ЛКМ", "Пробел", "Правый Shift"); the other key names are the same
-in every language. A translation keeps the tokens of its string; `localization_checks.gd` fails one that loses or
-changes a token.
+Mouse names (`InputNames.get_mouse_names()`), `"Space"`, `"Unbound"`, `"Left %s"`, and `"Right %s"` are localized via
+`l10n/ui/*.po` (for example `"ЛКМ"`, `"Пробел"`, `"Правый Shift"` in Russian); standard key labels stay consistent
+across locales. Every translation must preserve all `{action}` tokens intact (`tests/localization_checks.gd` enforces
+this).
 
-Who puts the names in:
+Where tokens are resolved:
 
-- **`ActionTexts`**, a `Node` in the scene. It takes over every control under its parent (or under `root`) whose
-  text, tooltip or `OptionButton` items hold a token: it keeps those texts as templates, turns the control's own
-  translation off and sets the translated text with the names in, again when the language changes. The HUD
-  (`Hud/ActionTexts`) and the settings window (`ActionTexts` at its root) each have one. Controls without tokens stay
-  as they are, including children that inherit translation. An explicitly untranslated control keeps its literal
-  template while its key names are localized. Leave out controls whose text a script sets, since a refresh puts the
-  template back. After the keys change, refresh them all: `get_tree().call_group(ActionTexts.GROUP, &"refresh")`.
-- **Code**: `InputNames.format(tr(text))` for a whole text, `InputNames.of_action(&"interact")` for one key (the
-  travel offer's badge). `TravelPrompt` joins `ActionTexts.GROUP`, so the same refresh updates its visible badge.
-- **The loading screen's tips**: `LoadingScreen.tip_format` is a `Callable` that turns a translated tip into the text
-  shown; `gdscript/main.gd` sets it to `InputNames.format` and adds the loading screen to `ActionTexts.GROUP`.
-  `LoadingScreen.refresh()` reformats the current tip without changing its timer. The `levels` addon does not need
-  `ui_screens`: without `tip_format` a tip is shown as translated.
+- **`ActionTexts` node:** Scans descendants of its parent (or `root`), caches templates on controls containing tokens,
+  disables auto-translation on those controls, and re-formats them on startup and language changes (used on `Hud` and
+  `settings_screen.tscn`). Controls without tokens stay untouched; editable `LineEdit` and `TextEdit` contents remain
+  user-owned while their tooltips and placeholders update. Exclude labels whose text is written dynamically by scripts.
+  After editing `InputMap` at runtime, call `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (works while paused
+  too).
+- **Direct code:** Call `InputNames.format(tr(text))` for full strings or `InputNames.of_action(&"interact")` for a
+  single badge (`ActionPrompt` joins `ActionTexts.GROUP` so refreshes update its badge).
+- **`LoadingScreen` tips:** `gdscript/main.gd` sets `LoadingScreen.tip_format = InputNames.format` and registers
+  `LoadingScreen` in `ActionTexts.GROUP` (`LoadingScreen.refresh()` updates the active tip without resetting its timer).
+  Because `levels` does not depend on `ui_screens`, an unset `tip_format` displays translated tips verbatim.
 
-For changes made in Project Settings → Input Map before starting the game, the initial texts already use the new
-bindings. For changes through `InputMap` during play, call the group refresh after editing the bindings; it also
-works while the game is paused. There is no key rebinding tab in the demo's settings window.
+Changes made in **Project → Project Settings → Input Map** before launch take effect automatically; changes made via
+`InputMap` at runtime update immediately after calling the `ActionTexts.GROUP` refresh.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

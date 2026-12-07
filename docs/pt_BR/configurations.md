@@ -1,143 +1,141 @@
-<!-- translation of docs/en/configurations.md @ ced3a1b9ab87 -->
+<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
 # Configurando o herói jogável
+
+> Esta é uma tradução do [original em inglês](../en/configurations.md).
+> Onde houver diferenças, a versão em inglês é a correta.
 
 [← Índice da documentação](index.md)
 
-> Esta é uma tradução do [original em inglês](../en/configurations.md).
-> Em caso de divergência, consulte a versão em inglês.
+Parta de `gdscript/player/playable_hero.tscn` após concluir
+[Transferindo o herói da demo para o seu projeto](integration.md#transferindo-o-herói-da-demo-para-o-seu-projeto). As
+três predefinições abaixo mantêm intactas as dimensões da cápsula fornecida, o recurso `LocomotionSettings` e as
+máscaras de colisão da câmera, mudando apenas como o jogador guia o herói e controla a câmera.
 
-Comece por `gdscript/player/playable_hero.tscn` depois de seguir o [guia de transferência](integration.md). As três
-configurações abaixo mantêm o tamanho do personagem, o recurso de movimento e os ajustes de colisão da câmera
-fornecidos. Elas mudam como você controla e vê o herói, sem introduzir valores arbitrários de velocidade ou suavização.
-
-| Configuração | Quando usar | Principal contrapartida |
+| Configuração | Ideal para | Principal compromisso |
 |---|---|---|
-| [Padrão: órbita manual](#padrão-órbita-manual) | Visão estável da área, com movimento por clique e controle direto | O jogador escolhe a direção da câmera |
-| [Movimento pelo mouse com caminhos](#movimento-pelo-mouse-com-caminhos) | Contornar obstáculos da malha de navegação enquanto segura o mouse | Perto de rampas e alturas sobrepostas, o caminho pode mudar |
-| [Exploração com câmera que acompanha](#exploração-com-câmera-que-acompanha) | Trajetos longos em que a câmera deve voltar para trás do personagem | A visão gira conforme o percurso muda |
+| [Padrão: órbita manual](#padrão-órbita-manual) | Enquadramento estável com clique com BEM por caminho e condução direta ao segurar BEM | O jogador gira a câmera manualmente com BDM |
+| [Movimento com mouse guiado por caminho](#movimento-com-mouse-guiado-por-caminho) | Contornar obstáculos pré-calculados enquanto segura BEM | Os caminhos podem alternar de rota perto de rampas e saliências |
+| [Exploração com câmera em acompanhamento](#exploração-com-câmera-em-acompanhamento) | Percursos longos em que a câmera deve girar suavemente atrás da corrida | A câmera gira automaticamente quando a direção de deslocamento muda |
 
-## Onde alterar cada ajuste
+## Onde alterar uma configuração
 
-Os valores vêm de três fontes. Confira qual delas você está alterando:
+Os valores vêm de três camadas — confirme qual delas você está editando:
 
-| Fonte | Quando se aplica | Exemplo |
+| Origem | Quando se aplica | Exemplo |
 |---|---|---|
-| Padrões do script | Componente recém-adicionado, sem substituição na cena | `PointClickMoveInput.keys_with_camera` começa como `SIDESTEP` |
-| Cena ou recurso salvo | Instância da cena fornecida | `playable_hero.tscn` seleciona `TURN`; sua câmera usa 1.1 s para acompanhar |
-| Configurações da demo | `SettingsApplier` roda na inicialização e quando um ajuste do menu muda | `user://settings.cfg` pode ativar o acompanhamento da câmera mesmo que ele esteja desativado na cena |
+| Padrões do script | Um nó recém-criado sem substituição na cena | `PointClickMoveInput.keys_with_camera` tem padrão `SIDESTEP` |
+| Cena salva ou recurso `.tres` | Uma instância de `playable_hero.tscn` / `player_locomotion.tres` | `playable_hero.tscn` define `TURN` e `follow_time = 1.1 s` |
+| Configurações da demo (`SettingsApplier`) | Inicialização e edições em **Configurações (F10)** dentro da demo | `user://settings.cfg` pode ativar o acompanhamento da câmera mesmo desligado na cena |
 
-Na demo, use **Configurações → Redefinir tudo** antes de comparar configurações. As alterações feitas no menu são
-salvas; alterações na cena em execução pelo inspetor **Remote** são temporárias. Para um herói independente, edite as
-cenas copiadas ou crie uma cena herdada de `playable_hero.tscn` e salve cada variante separadamente. Ative **Editable
-Children** nas instâncias de cena para acessar os nós internos. Só copie `SettingsApplier` se quiser que ele controle
-esses valores.
+Na demo, clique em **Configurações (F10) → Redefinir tudo** antes de comparar predefinições. Mudanças no menu ficam
+salvas em `user://settings.cfg`; edições em tempo real feitas em **Scene → Remote** (Cena → Remota) são temporárias.
+Para um herói independente, edite a cena copiada ou crie uma cena herdada para cada variação (clique com BDM em uma
+instância no painel **Scene** (Cena) e ative **Editable Children** (Filhos Editáveis) ao editar nós internos). Omita
+`SettingsApplier`, salvo se quiser que configurações salvas da demo sobrescrevam as propriedades da cena.
 
-Os caminhos abaixo são relativos à instância do herói:
+Os caminhos de nó abaixo são relativos à raiz `PlayableHero`:
 
 | O que ajustar | Nó ou recurso |
 |---|---|
-| Clique, botão segurado, teclas e cursor | `PlayerInput` (`PointClickMoveInput`) |
-| Modo da tecla de corrida rápida e entrada do pulo | `PlayerActionInput` (`CharacterActionInput`) |
-| Velocidade, aceleração, frenagem e velocidade de giro | `Character/NavigationMover` → `settings`, normalmente `player_locomotion.tres` |
-| Pulo, gravidade, degraus e gasto de fôlego | `Character` (`GroundCharacter`) |
-| Proteção contra quedas / recuperação do fôlego | `Character/LedgeGuard` / `Character/Stamina` |
-| Órbita, acompanhamento, inclinação e zoom | `CameraRig` (`OrbitCameraRig`) |
-| Obstáculos da câmera e transparência | `CameraRig/CameraArm` (`CameraArm`) |
-| Modelo flutuante | `Character/Visual/Hover` (`CharacterHover`) |
+| Clique/segurar BEM, BDM + WASD, cursor | `PlayerInput` (`PointClickMoveInput`) |
+| Modo de tecla de corrida rápida (sprint) e entrada de pulo | `PlayerActionInput` (`CharacterActionInput`) |
+| Velocidade, aceleração, frenagem, taxa de giro | `Character/NavigationMover` → `settings` (`player_locomotion.tres`) |
+| Ponte do controlador de deslocamento para o personagem | `Character/Drive` (`NavigationMoverDrive`, `mover = Character/NavigationMover`) |
+| Pulo, gravidade, degraus, uso de fôlego | `Character` (`GroundCharacter`) |
+| Proteção contra quedas de bordas / recuperação de fôlego | `Character/LedgeGuard` / `Character/Stamina` |
+| Órbita com BDM, acompanhamento, inclinação vertical da câmera (pitch) e zoom | `CameraRig` (`OrbitCameraRig`) |
+| Colisão da câmera, aproximação sob oclusão e transparência gradual | `CameraRig/CameraArm` (`CameraArm`) |
+| Modo visual de flutuação | `Character/Visual/Hover` (`CharacterHover`) |
 
-Os ângulos do rig e a velocidade de giro do recurso de movimento aparecem em **graus no Inspector**, mas atribuições
-em GDScript usam **radianos** (`deg_to_rad(30.0)`). `Camera3D.fov` é diferente: usa graus também no código. A
-inclinação da câmera para baixo é negativa. O controle **Inclinação para baixo** da demo usa graus positivos, e
-**Altura** usa porcentagem: 55% no menu significa `follow_zoom_level = 0.55`, não altura em metros.
+As propriedades angulares de `OrbitCameraRig` e `LocomotionSettings.turn_speed` aparecem em **graus no Inspetor**,
+enquanto em GDScript recebem **radianos** (`deg_to_rad(30.0)`). `Camera3D.fov` usa graus tanto no **Inspector**
+(Inspetor) quanto no código. O pitch voltado para baixo é negativo no código, enquanto **Configurações (F10) → Câmera →
+Inclinação para baixo** exibe graus positivos, e **Altura** exibe 0–100% (`55%` corresponde a
+`follow_zoom_level = 0.55`, não a metros).
 
 ## Padrão: órbita manual
 
-É a configuração da cena fornecida e da demo após **Redefinir tudo**. Você pode clicar para contornar obstáculos,
-segurar o botão esquerdo para controlar a direção diretamente ou usar o botão direito com WASD para se mover em
-relação à câmera. A câmera acompanha a posição do corpo, mas não gira automaticamente para trás da corrida.
+Corresponde ao arquivo `playable_hero.tscn` sem modificações e à demo após **Redefinir tudo**. Clique com BEM traça
+caminhos ao redor de obstáculos, segurar BEM guia diretamente e BDM + WASD move em relação à câmera. A câmera acompanha
+a posição do corpo sem girar automaticamente.
 
-| Parte | Valores a manter |
+| Parte | Valores principais |
 |---|---|
-| Recurso de movimento | `max_speed = 5.5`, `sprint_speed_multiplier = 1.5`, `acceleration_time = 0.18`, `stop_time = 0.22`, `turn_speed = 720°/s` |
-| Personagem | `jump_height = 1.0`, `gravity_scale = 3.0`, `max_step_height = 0.3`, `sprint_tires = true`, `sprint_duration = 5.0` |
-| Entrada | `hold_mode = STEER`, `hold_delay = 0.2`, ambos os modos de teclas em `TURN`, `look_around_while_held = true`, `keep_aim_on_camera_turn = true` |
-| Câmera | `follow_movement = false`, `follow_pitch = false`, `follow_zoom = false`, `mouse_pitch = false`; a suavização da altura do alvo continua ativa com `height_follow_time = 0.15 s` |
-| Visão inicial | `start_yaw = 45°`, `start_zoom = 0.55`, campo de visão da câmera de 45° |
-| Braço da câmera | `keep_out_of_geometry = true`, `pull_in_on_occlusion = false`, camadas de colisão 1 e 3 |
+| `LocomotionSettings` | `max_speed = 5.5`, `sprint_speed_multiplier = 1.5`, `acceleration_time = 0.18`, `stop_time = 0.22`, `turn_speed = 720°/s` |
+| `GroundCharacter` | `jump_height = 1.0`, `gravity_scale = 3.0`, `max_step_height = 0.3`, `sprint_tires = true`, `sprint_duration = 5.0` |
+| `PointClickMoveInput` | `hold_mode = STEER`, `hold_delay = 0.2`, ambos os modos de tecla em `TURN`, `look_around_while_held = true`, `keep_aim_on_camera_turn = true` |
+| `OrbitCameraRig` | `follow_movement = false`, `follow_pitch = false`, `follow_zoom = false`, `mouse_pitch = false`, `height_follow_time = 0.15 s` |
+| Enquadramento inicial | `start_yaw = 45°`, `start_zoom = 0.55`, `Camera3D.fov = 45°` |
+| `CameraArm` | `keep_out_of_geometry = true`, `pull_in_on_occlusion = false`, `collision_mask` = camadas 1 e 3 |
 
-Mantenha a proteção contra bordas ativada e o `Visual` fornecido como alvo de transparência do braço da câmera.
-Atrás de uma parede, a silhueta mantém o herói visível; o braço impede que a câmera atravesse a geometria. São
-funções diferentes.
+Mantenha `LedgeGuard.enabled = true` e `CameraArm.fade_target = Character/Visual`. `OccludedSilhouette` renderiza o
+herói através de paredes, enquanto `CameraArm` mantém a câmera fora da geometria — são papéis distintos.
 
-**Confira:** clique além de uma parede que tenha um caminho ao redor, segure o mouse apontando para a parede e
-depois gire a câmera enquanto se move. O clique deve seguir o caminho; com o botão segurado, o herói deve deslizar
-ou parar na colisão. Olhar em volta deve preservar a direção da corrida. Teste separadamente um degrau de 0.2 m e
-um pulo antes de alterar os valores de movimento.
+**Verificação:** Dê um clique com BEM além de uma parede com rota ao redor dela, segure BEM em direção à parede e depois
+segure BDM durante segurar BEM para olhar em volta. O clique deve contornar a parede, segurar BEM deve deslizar ou parar
+na colisão, e olhar em volta deve manter o rumo. Teste um degrau de 0,2 m e um pulo com Space (Espaço) antes de alterar
+valores de locomoção.
 
-## Movimento pelo mouse com caminhos
+## Movimento com mouse guiado por caminho
 
-Parta da configuração padrão. Altere estas propriedades em `PlayerInput`:
+Comece pela predefinição padrão e atualize estas propriedades em `PlayerInput`:
 
 | Propriedade | Valor | Efeito |
 |---|---|---|
-| `hold_mode` | `FOLLOW_POINT` | O botão do mouse segurado atualiza um destino de navegação em vez de controlar a direção em linha reta |
-| `stop_on_release` | `true` | Soltar o botão durante a corrida freia o personagem onde ele está |
-| `keys_with_camera` | `OFF` | Desativa botão direito + WASD |
-| `keys_with_camera_steer` | `OFF` | Desativa o controle de direção por A/D com os dois botões do mouse segurados |
+| `hold_mode` | `FOLLOW_POINT` | Segurar BEM atualiza um destino de navegação em vez de conduzir diretamente |
+| `stop_on_release` | `true` | Soltar BEM freia no lugar em vez de concluir o caminho |
+| `keys_with_camera` | `OFF` | Desativa BDM + WASD |
+| `keys_with_camera_steer` | `OFF` | Desativa desvio diagonal com A / D durante BEM + BDM |
 
-Mantenha desligadas as três opções de acompanhamento da câmera: assim, a direção da câmera continua sob controle
-manual. O recurso de movimento padrão já acelera e para rapidamente; este estilo de entrada não exige mudar a
-velocidade.
+Deixe os três interruptores de acompanhamento da câmera desligados para manter manual o ângulo da câmera. Não é preciso
+alterar `LocomotionSettings`.
 
-Cliques curtos ainda levam a corrida até o fim. `stop_on_release` afeta **apenas o botão segurado** e não aparece no
-menu da demo; defina-o na cena ou no código. Desativar os dois modos de teclas **não** desativa o movimento com os
-dois botões: apertar o direito e depois o esquerdo ainda faz o herói correr em linha reta na direção da câmera, sem
-um caminho de navegação.
+Cliques curtos com BEM continuam concluindo a corrida até o ponto clicado. `stop_on_release` vale **apenas ao segurar**
+e é configurado no **Inspector** (Inspetor) ou por código (não aparece no menu de configurações da demo). Definir ambos
+os modos de tecla como `OFF` **não** desativa a corrida guiada pela câmera com BEM + BDM (que continua em linha reta sem
+busca de caminho).
 
-Use esta configuração em níveis com malha de navegação bem gerada e chão geralmente inequívoco sob o cursor. Perto
-de uma rampa ou plataforma, o raio pode selecionar outra altura e reconstruir o caminho. Para controle direto e
-preciso nesse terreno, use o modo padrão `STEER`. Um caminho vazio não significa, com segurança, «não se mover»
-neste controlador; examine a malha de navegação se o herói seguir direto para um obstáculo.
+Escolha esta predefinição quando seus níveis tiverem malhas pré-calculadas sem lacunas e raycasts de chão sem
+ambiguidade. Perto de rampas ou plataformas sobrepostas, os raycasts podem mudar de altura e reconstruir rotas — prefira
+`STEER` se quiser controle manual direto nesses trechos.
+Lembre que um caminho vazio recai em movimento reto; inspecione a malha
+gerada se o herói andar contra uma parede.
 
-**Confira:** mantenha o botão pressionado do outro lado de uma parede, mova o cursor para outro ponto alcançável e
-solte o botão no meio do trajeto. O herói deve contornar a parede, mudar de destino e frear ao soltar. Depois, faça
-um clique curto e confira que ele continua até o destino.
+**Verificação:** Segure BEM no lado oposto de uma parede, deslize o cursor até outro ponto alcançável e solte no meio do
+trajeto: o herói deve contornar a parede, atualizar o destino e frear ao soltar. Depois faça um clique curto com BEM e
+confirme que ele corre até o marcador.
 
-## Exploração com câmera que acompanha
+## Exploração com câmera em acompanhamento
 
-Parta dos modos padrão `STEER` e `TURN`. Ative estas propriedades em `CameraRig`:
+Comece pelos ajustes padrão `STEER` e `TURN` de entrada e ative estas propriedades em `CameraRig`:
 
 | Propriedade | Valor | Motivo |
 |---|---|---|
-| `follow_movement` | `true` | Gira para trás do herói ao correr após um clique ou o cursor |
-| `follow_time` | 1.1 s | Tempo de giro ajustado na cena fornecida; aproxima-se suavemente da nova direção |
-| `follow_toward_camera_angle` | 30° | Correr quase diretamente em direção à câmera não faz a visão dar a volta |
-| `sharp_turn_speed` | 360°/s | Metade da velocidade de giro de 720°/s do personagem fornecido; evita seguir direções intermediárias numa meia-volta |
-| `follow_wait_after_rotate` | `true` | Mantém a visão escolhida manualmente até parar ou começar uma nova corrida |
-| `follow_pitch` / `follow_pitch_angle` / `follow_pitch_time` | `true` / −22° / 1.1 s | Volta a uma visão pouco inclinada do caminho à frente |
-| `follow_zoom` / `follow_zoom_level` / `follow_zoom_time` | `true` / 0.55 / 1.5 s | Volta ao zoom inicial fornecido durante o movimento |
+| `follow_movement` | `true` | Suaviza a rotação horizontal da câmera atrás de corridas por clique com BEM e condução pelo cursor |
+| `follow_time` | `1.1 s` | Tempo de acomodação ajustado na cena do herói |
+| `follow_toward_camera_angle` | `30°` | Ignora corridas quase retas em direção à câmera |
+| `sharp_turn_speed` | `360°/s` | Metade de `LocomotionSettings.turn_speed` (720°/s), filtrando meias-voltas bruscas |
+| `follow_wait_after_rotate` | `true` | Mantém uma visão orbitada manualmente até o herói parar ou receber um novo comando de movimento |
+| `follow_pitch` / `follow_pitch_angle` / `follow_pitch_time` | `true` / `−22°` / `1.1 s` | Nivela o pitch para um ângulo voltado à frente durante a corrida |
+| `follow_zoom` / `follow_zoom_level` / `follow_zoom_time` | `true` / `0.55` / `1.5 s` | Retorna suavemente ao zoom padrão durante a corrida |
 
-Os ângulos, o zoom e os tempos vêm da cena fornecida e das configurações da demo. O giro, o alinhamento da
-inclinação e o do zoom são independentes. Se o jogador deve manter o zoom escolhido com a roda do mouse, deixe
-`follow_zoom` desligado; desligue também `follow_pitch` se a roda deve continuar controlando a inclinação da forma
-habitual.
+Os acompanhamentos de guinada, pitch e zoom são independentes: deixe `follow_zoom` desligado se o zoom da roda do mouse
+dever permanecer fixo, e deixe `follow_pitch` desligado se a roda do mouse dever continuar controlando o pitch sozinha.
 
-Na demo, são os controles **Virar a câmera para seguir a corrida**, **Alinhar a inclinação da câmera na corrida** e
-**Alinhar a altura da câmera na corrida** da aba **Câmera**. Seus valores de destino padrão já correspondem à tabela.
+Na demo, ative **Virar a câmera para seguir a corrida**, **Alinhar a inclinação da câmera na corrida** e **Alinhar a
+altura da câmera na corrida** em **Configurações (F10) → Câmera** (os alvos padrão coincidem com a tabela).
 
-Girar com o botão direito tem prioridade sobre o acompanhamento automático. Como WASD exige esse botão, a câmera
-não gira automaticamente para trás do movimento com botão direito + WASD. Depois de girá-la, apenas soltar o botão
-direito não encerra a espera: pare, clique em outro destino ou comece a segurar o botão de novo. Mantenha a conexão
-`run_requested → end_follow_wait` da cena e `keep_aim_on_camera_turn = true`; do contrário, o acompanhamento pode
-continuar esperando ou o movimento da câmera pode desviar o cursor enquanto o botão fica pressionado.
+A órbita manual com BDM sempre tem prioridade sobre o acompanhamento, e corridas com BDM + WASD nunca são acompanhadas
+porque BDM está segurado. Mantenha `PlayerInput.run_requested` conectado a `CameraRig.end_follow_wait` e
+`PlayerInput.keep_aim_on_camera_turn = true` para encerrar a espera pós-órbita em novos comandos com BEM e impedir que a
+rotação da câmera curve a condução pelo cursor.
 
-**Confira:** corra atravessando a visão, vire 90° e depois inverta o sentido em direção à câmera. No primeiro giro,
-a câmera deve acompanhar o trajeto por trás; na inversão, não deve dar uma volta brusca. Gire-a manualmente durante
-a corrida e solte o botão direito: a visão escolhida deve ficar até a parada ou uma nova corrida. Repita perto de
-uma parede para conferir o braço da câmera.
+**Verificação:** Corra atravessando a tela, vire 90° e depois dê meia-volta direto em direção à câmera: a curva de 90°
+deve levar a câmera suavemente atrás de você, enquanto a meia-volta não deve girá-la bruscamente. Orbite manualmente com
+BDM no meio da corrida e solte: o ângulo escolhido deve permanecer até parar ou dar um novo comando com BEM. Repita ao
+lado de uma parede para verificar o `CameraArm`.
 
-Para um herói independente, este código ativa a configuração. Execute-o no `_ready()` da cena do seu jogo, depois
-que os filhos do herói estiverem prontos:
+Equivalente em código para um herói independente (executado no `_ready()` da cena do seu jogo):
 
 ```gdscript
 extends Node3D
@@ -161,47 +159,40 @@ func _ready() -> void:
     rig.follow_zoom_time = 1.5
 ```
 
-O exemplo pressupõe o movimento e a entrada do herói sem alterações. Na demo completa, use o menu de configurações
-ou `Settings.set_value()` para manter os ajustes salvos e os controles coerentes.
+Na demo completa, altere preferências por **Configurações (F10)** ou `Settings.set_value()` para manter as configurações
+salvas sincronizadas.
 
-## Opcional: herói flutuante
+## Opcional: um herói flutuante
 
-Qualquer uma dessas configurações pode usar o sistema de flutuação existente: defina
-`Character/Visual/Hover.enabled = true` ou ative **Personagem → Flutuar acima do chão** na demo. Mantenha
-`height = 0.35 m`, `glide_time = 0.3 s` e o recurso `player_floating_fall.tres` atribuído (escala da gravidade da
-queda de 0.5 e velocidade máxima de queda de 2 m/s).
+Qualquer predefinição acima combina com flutuação: ative `Character/Visual/Hover.enabled = true` no **Inspector**
+(Inspetor), ou marque **Configurações (F10) → Personagem → Flutuar acima do chão** na demo. Mantenha `height = 0.35 m`,
+`glide_time = 0.3 s` e `player_floating_fall.tres` (`gravity_scale = 0.5`, `max_speed = 2 m/s`).
 
-O modelo flutua; o corpo de colisão ainda sobe degraus e cai. Isso não permite atravessar vãos nem voar. O pulo
-chega à mesma altura e a descida é mais lenta. Os eventos de passos param durante a flutuação, e uma aterrissagem
-suave a 2 m/s fica abaixo do limite padrão de 2.5 m/s para o evento de aterrissagem. O collider do corpo não cresce
-com o modelo elevado: teste tetos baixos. Detalhes sobre modelo e queda: [Personagens](systems/characters.md) e
-[Locomoção](systems/locomotion.md).
+Flutuar move apenas o modelo visual — o corpo de colisão ainda sobe degraus, cai em desníveis e obedece ao `LedgeGuard`.
+Pulos atingem o mesmo ápice e descem suavemente a 2 m/s (abaixo de `landing_min_speed = 2.5 m/s`), suprimindo passos e
+som de aterrissagem. Verifique a folga do teto porque o modelo elevado sobe acima da cápsula. Detalhes:
+[Personagens](systems/characters.md) e [Locomoção](systems/locomotion.md).
 
-## Ajustes sem perder a configuração
+## Ajustes sem quebrar a configuração
 
-- **Mantenha recursos separados quando os valores precisarem diferir.** No Inspector, torne único o recurso de
-  ajustes do movimentador e salve-o com outro nome antes de editar um personagem. Atribua outro recurso antes de o
-  movimentador entrar na árvore de cenas. Durante a execução, edite os campos do recurso existente: substituir
-  `mover.settings` após `_ready()` não troca o recurso já retido por `GroundMotion`.
-- **Ajuste velocidade e frenagem em conjunto.** `acceleration_time` e `stop_time` são tempos na velocidade básica.
-  A corrida rápida a 1.5× usa a mesma aceleração e frenagem; por isso, leva 1.5× mais tempo para parar: cerca de
-  0.33 s, em
-  vez de 0.22 s. A distância ideal de parada em linha reta é de cerca de 0.61 m a 5.5 m/s e de 1.36 m a 8.25 m/s.
-  Reserve espaço nas bordas.
-- **Combine a detecção de giros da câmera com o movimento.** Mantenha `sharp_turn_speed` na metade de
-  `LocomotionSettings.turn_speed` ou menos. Ao reduzir a velocidade de giro do personagem, reveja esse limite da
-  câmera.
-- **Combine corpo, proteção e navegação.** Alterar o tamanho da cápsula, a altura máxima de degraus ou o limite de
-  inclinação exige rever raio, altura, escalada e inclinação da navegação e gerar a malha novamente. O limite de
-  queda da proteção ainda deve permitir os degraus pretendidos. Camadas de física e de navegação são ajustes
-  diferentes.
-- **Mude um comportamento e refaça sua verificação.** Use os painéis **Linha do caminho do personagem** e
-  **Estado do personagem e eventos** da demo para descobrir se o problema está no caminho, na colisão, na entrada
-  ou na câmera. Guarde uma cena de referência, em vez de tentar reconstruí-la de memória.
+- **Torne recursos compartilhados únicos antes de editar por personagem:** No **Inspector** (Inspetor), clique em **Make
+  Unique** (Tornar Único) em `NavigationMover.settings` e salve em um novo caminho `.tres` antes de alterar um único
+  personagem; editar um recurso compartilhado afeta todos os controladores que o usam, enquanto substituir
+  `mover.settings` afeta apenas aquele controlador imediatamente.
+- **Considere a distância de frenagem na corrida rápida:** `acceleration_time` e `stop_time` referem-se à velocidade
+  base. Como a corrida rápida mantém a mesma taxa de frenagem, uma corrida rápida de 1,5× leva 1,5× mais tempo para
+  parar (~0,33 s e ~1,36 m a 8,25 m/s contra ~0,22 s e ~0,61 m a 5,5 m/s).
+- **Mantenha `sharp_turn_speed` acoplado a `turn_speed`:** Conserve `OrbitCameraRig.sharp_turn_speed` em metade de
+  `LocomotionSettings.turn_speed` ou menos sempre que ajustar a velocidade de giro.
+- **Mantenha corpo, proteção de borda e navegação alinhados:** Redimensionar a cápsula ou mudar `max_step_height` /
+  `floor_max_angle` exige revisar `LedgeGuard.max_drop` e as propriedades de **Agents** da `NavigationMesh`, e depois
+  gerar a malha novamente.
+- **Mude uma variável por vez:** Use **Configurações (F10) → Interface → Linha do caminho do personagem** e **Estado do
+  personagem e eventos** (além de **Debug → Visible Navigation** / Depuração → Navegação Visível no editor) para isolar
+  problemas de rota, colisão, entrada e câmera.
 
-Referência completa das propriedades: [Entrada](systems/input.md), [Locomoção](systems/locomotion.md) e
-[Câmera](systems/camera.md).
+Referências completas: [Entrada](systems/input.md), [Locomoção](systems/locomotion.md) e [Câmera](systems/camera.md).
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

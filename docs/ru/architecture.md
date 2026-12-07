@@ -1,256 +1,272 @@
-<!-- translation of docs/en/architecture.md @ 808ba6991a13 -->
+<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
 # Архитектура
 
 [← Оглавление документации](index.md)
 
 > Это перевод [английского оригинала](../en/architecture.md). При расхождениях верен оригинал.
 
-Демо начинается в одной сцене, `gdscript/main.tscn`: оболочке игры с текущим уровнем, героем и интерфейсом.
-Каждое поведение — отдельный узел с одной задачей: компонент читает
-собственные экспортируемые свойства, предоставляет методы и сигналы и связан с соседями в сцене через ссылки на узлы и
-подключения сигналов. Немногие оставшиеся поиски настраиваются: `DiscoveryToast` и оболочка демо находят места
-по группе,
-`LevelHost` находит порталы и точки появления своего уровня по группам, `PointOfInterest` и `LevelPortal`
-определяют тело игрока по группе `player` (`player_group`, `traveller_group`),
-`CharacterAppearance` находит модель и её руку по экспортируемым именам, а `CharacterSounds` с пустым свойством
-`character` берёт своего родителя.
+Постоянная сцена демо — `gdscript/main.tscn`, содержащая активный уровень, игрового героя и интерфейс. Главная сцена
+проекта (`gdscript/boot.tscn`) запускает эту игру поверх локальной одиночной сессии, если присутствуют
+`gdscript/network/` и аддон `network`, и открывает `gdscript/main.tscn` напрямую в противном случае. Каждая зона
+ответственности вынесена в отдельный узел, читающий экспортируемые свойства, предоставляющий типизированные методы и
+сигналы и связывающийся с соседями через ссылки в **Inspector** (Инспектор) и соединения сигналов. Лишь несколько
+настраиваемых поисков опираются на группы или имена: `DiscoveryToast` и `main.gd` находят узлы `PointOfInterest` по
+группе, `LevelHost` находит `LevelPortal` и `SpawnPoint` по группе, `PointOfInterest` и `LevelPortal` фильтруют группу
+`player` (`player_group`, `traveller_group`), `CharacterAppearance` находит модели и руки по экспортируемым именам, а
+`CharacterSounds` при пустом `character` берёт родителя.
 
 ## Главная сцена
 
 ```
-Main (Node3D, main.gd)   the game shell: connects the levels, the hero and the interface
-├── Levels             LevelHost: the current level, changed behind the loading screen; initial_level = World
-│   └── World          shared/world/world.tscn: the start level, its navigation mesh, places, NPCs and the pad
-├── Hero               gdscript/player/playable_hero.tscn: PlayableHero, the hero the player controls
-│   ├── Character          gdscript/player/player.tscn: GroundCharacter, group "player"
-│   │   ├── CollisionShape3D   capsule, radius 0.35 m, height 1.8 m
-│   │   ├── Visual             turned to face the way the character goes
-│   │   │   └── Hover          CharacterHover: floats the model, off by default
-│   │   │       └── Model      the current hero look; its RightHand holds the staff
-│   │   ├── Silhouette         OccludedSilhouette: the hero seen through obstacles
-│   │   ├── Appearance         CharacterAppearance: swaps Visual/Hover/Model at runtime
-│   │   ├── RightHandSway      HandSway: swings the right hand with the steps
-│   │   ├── NavigationMover    paths and velocity
-│   │   ├── LedgeGuard         keeps the body from walking off a drop
-│   │   ├── Stamina            sprint reserve
-│   │   └── Sounds             CharacterSounds and five AudioStreamPlayer3D
-│   ├── PlayerInput        PointClickMoveInput: mouse and WASD → Character/NavigationMover
-│   ├── PlayerActionInput  CharacterActionInput: Shift and Space → Character
-│   ├── CameraRig          OrbitCameraRig: follows Character, orbit and zoom
-│   │   └── CameraArm      CameraArm: shortens at obstacles
+Main (Node3D, main.gd)          оболочка игры, связывающая уровни, героя и UI
+├── Levels                      LevelHost: активный уровень за LoadingScreen (initial_level = World)
+│   └── World                   shared/world/levels/world/world.tscn: WorldLighting, навигация, места, NPC, площадка
+├── Hero                        gdscript/player/playable_hero.tscn: PlayableHero
+│   ├── Character               gdscript/player/player.tscn: GroundCharacter (группа "player")
+│   │   ├── CollisionShape3D    капсула (радиус 0,35 м, высота 1,8 м)
+│   │   ├── Visual              поворачивается по направлению взгляда
+│   │   │   └── Hover           CharacterHover: визуальное парение (выкл. по умолчанию)
+│   │   │       └── Model       активный облик героя; RightHand держит посох
+│   │   ├── Silhouette          OccludedSilhouette: силуэт за препятствиями
+│   │   ├── Appearance          CharacterAppearance: смена Visual/Hover/Model во время игры
+│   │   ├── RightHandSway       HandSway: размах шагов и инерция на RightHand
+│   │   ├── NavigationMover     пути и математика горизонтальной скорости
+│   │   ├── Drive               NavigationMoverDrive: адаптер CharacterDrive поверх NavigationMover
+│   │   ├── LedgeGuard          защита от обрывов и скольжение вдоль края
+│   │   ├── Stamina             запас выносливости для ускоренного бега
+│   │   └── Sounds              CharacterSounds и пять узлов AudioStreamPlayer3D
+│   ├── PlayerInput             PointClickMoveInput: ЛКМ, ПКМ и ПКМ + WASD → Character/NavigationMover
+│   ├── PlayerActionInput       CharacterActionInput: Shift и Space → Character
+│   ├── CameraRig               OrbitCameraRig: следует за Character, вращение ПКМ, зум колесом
+│   │   └── CameraArm           CameraArm: коллизия с препятствиями, подтягивание, затухание вблизи
 │   │       └── Camera3D
-│   ├── ClickMarker        the ring on the ground at a clicked point
-│   └── PathView           NavigationPathView: the debug path line, hidden by default
-├── Hud                controls hint and speed, FpsCounter, CharacterState, DiscoveryToast, StaminaBar,
-│                      TravelPrompt (the offer to travel on a pad), Subtitles (what the characters say)
-├── SettingsApplier    settings → node properties (demo only)
-├── UiRoot             windows over the game: the settings window
-└── LoadingScreen      LoadingScreen: the screen while a level loads
+│   ├── ClickMarker             кольцо на земле с выравниванием по уклону в точке щелчка
+│   └── PathView                NavigationPathView: необязательная линия пути (скрыта по умолчанию)
+├── Hud                         подсказка управления, скорость/дистанция, FpsCounter, CharacterState, DiscoveryToast,
+│                               StaminaBar, ActionPrompt, Subtitles
+├── SettingsApplier             автозагрузка Settings → свойства героя/камеры/HUD (только демо)
+├── UiRoot                      DemoUiRoot (это UiRoot): стек окон с паузой; окно настроек по F10
+│   └── UpdateChecker           необязательная проверка обновлений (только демо)
+├── LoadingScreen               LoadingScreen: полноэкранный экран загрузки
+└── ImageSettings               DemoImageSettings: настройки изображения → свет уровня (только демо)
 ```
 
-`player.tscn` содержит только персонажа. Узлы ввода находятся в `playable_hero.tscn`, поэтому той же сценой
-персонажа может управлять ИИ, катсцена или сетевой узел. Герой — сосед хоста уровней, а не часть уровня:
-уровни сменяются вокруг него. Как это происходит: [Уровни](systems/levels.md).
+`player.tscn` содержит только тело персонажа и компоненты представления; узлы ввода игрока находятся в
+`playable_hero.tscn`, чтобы ИИ, кат-сцены и сетевой слой могли управлять той же сценой персонажа. `Hero` расположен
+рядом с `Levels`, а не внутри уровня, поэтому смена уровня его не затрагивает (см. [Уровни](systems/levels.md)).
 
 ## Поток данных
 
 ```
-mouse, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
-                                    ──steer(direction)──► (path or            (acceleration, braking,
-                                    ──stop()────────────►  direction)          turning: plain math)
-                                                               ▲
-                                                               │ compute_velocity(delta)
-                                                               │ returns a horizontal velocity
-Shift, Space ──► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
-                                      ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
-                                                                   │
-     signals: state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
-              teleported
-                                                                   ▼
-                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, animations, anything else
+ЛКМ, ПКМ, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+                                       ──steer(direction)──► (путь или           (разгон, торможение,
+                                       ──stop()────────────►  направление)        поворот: чистая математика)
+                                                                   ▲
+                                                                   │ compute_velocity(delta) через NavigationMoverDrive
+Shift, Space ───► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
+                                       ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
+                                                                       │
+        сигналы: state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
+                 teleported (плюс LedgeGuard.constraining_changed)
+                                                                       ▼
+                       CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, анимации
 
-mouse ──► OrbitCameraRig ──► CameraArm ──► Camera3D
-          (follows the target's interpolated position, orbit, zoom, optional follow)
+ПКМ, колесо мыши ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+                     (следит за интерполированным трансформом цели, вращение, зум, автоследование)
 
-LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► TravelPrompt
-     ▲                                  │                                       │ E or a click
+LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
+     ▲                                  │                                       │ E или щелчок ЛКМ
      └───────────── travel() ───────────┼─────────── main.gd ◄── confirmed ─────┘
                                         ▼
-    change_level(): paused, LoadingScreen, threaded load, swap ──level_loaded──► main.gd ──► PlayableHero.place_at()
+    change_level(): пауза, LoadingScreen, фоновая загрузка, подмена ──level_loaded──► main.gd ──► PlayableHero.place_at()
 ```
 
-Ввод никогда не трогает тело. Он отправляет команды `NavigationMover`. Контроллер перемещения тоже никогда не трогает
-тело: он возвращает скорость, когда тело её запрашивает. Камера и ввод друг о друге не знают.
+Ввод никогда не трогает тело напрямую — он подаёт команды в `NavigationMover`. Контроллер перемещения никогда не
+двигается сам — он отдаёт горизонтальную скорость через `CharacterDrive`. `GroundCharacter` знает только свой
+`CharacterDrive` (а не `NavigationMover`), а `OrbitCameraRig` и `PointClickMoveInput` не зависят друг от друга напрямую.
 
 ## Один физический тик
 
-1. `CharacterActionInput` выполняется раньше персонажа (`process_physics_priority = -1`): он выставляет
-   `GroundCharacter.sprint_requested` и вызывает `jump()`, так что нажатие клавиши доходит до тела в том же тике.
-2. `GroundCharacter._physics_process` — единственное место, где тело движется:
-   1. решает, ускоряется ли персонаж (запрошено, разрешено, движется, не выдохся), и тратит силы;
-   2. вызывает `mover.compute_velocity(delta)` и берёт X и Z результата как горизонтальную скорость;
-   3. начинает прыжок, если он в буфере, а тело стоит на полу или только что сошло с него (время койота, coyote time);
-   4. применяет гравитацию в воздухе: подъём прыжка замедляет `gravity_scale`, спуск подчиняется действующим
-      настройкам падения (`get_fall_settings()`);
-   5. даёт `LedgeGuard.constrain()` повернуть скорость вдоль края, если персонаж не прыгает, и измеряет
-      ускорение заданной телу скорости (`get_local_acceleration()`);
-   6. вызывает `move_and_slide()`, перед ним шагая на ступень вверх, а после него — на ступень вниз (`max_step_height`);
-   7. испускает `left_floor`, `touched_floor`, `landed`, `stair_taken` и `stepped`, поворачивает `Visual`
-      к `mover.get_facing()` и,
-      если состояние изменилось, испускает `state_changed`.
-3. `HandSway` и `CharacterHover` выполняются после тела (`process_physics_priority = 1`) и двигают руку
-   и модель по его новому состоянию.
+1. Первым исполняется `PatrolController` (`process_physics_priority = -2`), чтобы команды патрульных NPC применялись в
+   том же тике.
+2. Следом исполняется `CharacterActionInput` (`process_physics_priority = -1`), передавая `sprint_requested` и `jump()`
+   в `GroundCharacter` без задержки на лишний тик.
+3. `GroundCharacter.simulate(delta)` (вызывается из `_physics_process()` в режиме `AUTOMATIC`):
+   1. Оценивает возможность ускоренного бега (спринта: запрошен, разрешён, есть движение, нет истощения) и тратит
+      `Stamina`.
+   2. Вызывает `drive.compute_velocity(delta)` (`NavigationMoverDrive` → `NavigationMover`) для горизонтальной скорости
+      X/Z.
+   3. Выполняет буферизованный прыжок, если персонаж на земле или в окне запаса после схода с уступа (coyote time).
+   4. Применяет гравитацию в воздухе (`gravity_scale` на подъёме; активный `get_fall_settings()` на спуске).
+   5. Вызывает `LedgeGuard.constrain()` (кроме прыжка) и вычисляет `get_local_acceleration()` из заданной скорости.
+   6. Выполняет `move_and_slide()` с подъёмом на ступень до и спуском после (`max_step_height`).
+   7. Испускает `left_floor`, `touched_floor`, `landed`, `stair_taken` и `stepped`, поворачивает `Visual` к
+      `drive.get_facing()` и испускает `state_changed`, если состояние изменилось.
+   8. Продвигает зарегистрированные `CharacterTickComponent` (включая подъём/опускание `CharacterHover`), чтобы
+      перепрогоны отката оставались детерминированными.
+4. `HandSway` и `CharacterHover` исполняются после тела (`process_physics_priority = 1`), обновляя визуальные смещения
+   и пружины по новому состоянию тела.
 
-`PointClickMoveInput._physics_process` в одном месте решает, кто ведёт персонажа: зажатая кнопка мыши, а если её нет —
-клавиши с правой кнопкой. Он вызывает `move_to()`, `steer()` или `stop()`. Контроллер перемещения хранит последнюю
-команду, и тело подхватывает её при следующем вызове `compute_velocity()`.
+В режиме `SimulationMode.MANUAL` внешний перепрогон или сетевой предиктор вызывает `simulate(delta)` напрямую (раз за
+тик или несколько раз за тик при откате). В режиме `SimulationMode.REPLICA` внешний код передаёт снимки через
+`show_state()`.
 
-Каждый отрисованный кадр `OrbitCameraRig._process` ставит риг камеры в интерполированную трансформацию цели, а его
-дочерний `CameraArm` обновляется сразу после него. У `PointClickMoveInput` `process_priority = 1`, поэтому он поправляет
-позицию курсора, когда камера в этом кадре уже встала на место.
+`PointClickMoveInput._physics_process()` разрешает приоритет команд в одном месте (сначала активное удержание ЛКМ, иначе
+ПКМ + WASD) и передаёт `move_to()`, `steer()` или `stop()` в `NavigationMover`.
+
+В каждом кадре рендера (`_process()`) сначала `OrbitCameraRig` (`process_priority = 0`) ставит себя в интерполированный
+трансформ цели и обновляет `CameraArm`, затем `PointClickMoveInput` (`process_priority = 1`) корректирует точку
+прицеливания скрытого курсора после установки камеры.
 
 ## Компоненты
 
-Переиспользуемые компоненты лежат в `addons/iso_orbit/`, по папке на каждую часть, которую можно взять отдельно.
-Каждый скрипт назван по своему классу в snake_case: `OrbitCameraRig` — это
-`addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`.
+Переиспользуемые пакеты находятся в `addons/iso_orbit/`, по одной самостоятельной папке на аддон; каждый скрипт назван
+в snake_case от своего `class_name` (например, `OrbitCameraRig` → `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`).
 
 | Аддон | Класс | Назначение |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (Node3D) | Следует за целью, вращается с ПКМ, меняет зум колесом; по желанию плавно поворачивается за бегом и выравнивает наклон и высоту |
-| | `CameraArm` (Node3D) | Держит камеру на конце и укорачивается у препятствий; вблизи делает цель полупрозрачной |
-| `click_to_move` | `LocomotionSettings` (Resource) | Скорость, разгон, торможение и поворот. Один ресурс можно разделить между многими персонажами |
-| | `GroundMotion` (RefCounted) | Кинематика без узлов: желаемое направление и оставшееся расстояние → горизонтальная скорость |
-| | `NavigationMover` (Node) | `move_to()` по навигационному пути с точной остановкой, `steer()` по направлению, `stop()`; возвращает скорость, никогда не двигает тело |
-| | `PointClickMoveInput` (Node) | Мышь и ПКМ + WASD → команды контроллеру перемещения; прячет курсор и удерживает его на цели |
-| | `ClickMarker` (Node3D) | Метка в точке щелчка (`click_marker.tscn`) |
-| | `NavigationPathView` (MeshInstance3D) | Рисует оставшийся путь контроллера перемещения |
-| | `PatrolController` (Node) | Водит персонажа по маршруту, нарисованному на уровне (`Path3D`): ждёт, возвращается, останавливается перед персонажем на пути |
-| `ground_character` | `GroundCharacter` (CharacterBody3D) | Гравитация, прыжок, ускорение с запасом сил, ступени, `move_and_slide()`, поворот модели; сообщает о своём состоянии, шагах, отрывах от земли и приземлениях для анимаций, звуков и интерфейса |
-| | `FallSettings` (Resource) | Падение персонажа: гравитация, предел скорости и торможение до него. Один ресурс может использоваться несколькими персонажами |
-| | `LedgeGuard` (Node) | Останавливает тело у обрыва или ведёт его вдоль края |
-| | `Stamina` (Node) | Запас, который тратится и восстанавливается; ничего не знает о том, кто его тратит |
-| | `CharacterActionInput` (Node) | Клавиши ускорения и прыжка → персонаж |
-| | `CharacterSounds` (Node3D) | Проигрывает звуки по сигналам персонажа |
-| | `HandSway` (Node) | Покачивает узел руки в такт шагам, с инерцией при старте, остановке, поворотах и приземлении |
-| | `CharacterHover` (Node3D) | Поднимает модель: сглаживает ступени, качает и наклоняет её; отключает шаги и может замедлять падение при парении |
-| | `DampedSpring` (RefCounted) | Затухающая пружина для одного значения, создающая инерцию в `HandSway` и `CharacterHover` |
-| | `CharacterMonitor` (Label) | Показывает текстом состояние персонажа и последние события; может выводить события в панель вывода |
-| | `CharacterAppearance` (Node) | Меняет модель персонажа во время игры |
-| | `StaminaBar` (ProgressBar) | Полоса сил в HUD (`stamina_bar.tscn`) |
-| `occluded_silhouette` | `OccludedSilhouette` (Node) | Рисует персонажа силуэтом там, где его что-то закрывает; его шейдеры и материалы лежат в той же папке |
-| `points_of_interest` | `PointOfInterest` (Area3D) | Место для открытия: испускает `discovered(title)`, когда игрок впервые входит в него |
-| | `DiscoveryToast` (Label) | «Открыто место: …» на экране на несколько секунд (`discovery_toast.tscn`) |
-| `ui_screens` | `UiRoot` (CanvasLayer) | Стек окон: открытие, закрытие верхнего по Esc, пауза, курсор, фокус клавиатуры |
-| | `UiScreen` (Control) | Основа окна: `initial_focus`, `close_requested` |
-| | `FpsCounter` (Label) | Кадры в секунду, в том числе на паузе (`fps_counter.tscn`) |
-| | `InputNames` (RefCounted) | Имена клавиш, назначенных действиям, для текстов: `{sprint}` → «Shift» |
-| | `ActionTexts` (Node) | Подставляет эти имена в тексты дочерних элементов, в том числе после смены языка |
-| `levels` | `LevelHost` (Node3D) | Хранит текущий уровень и сменяет его за экраном загрузки: фоновая загрузка, замена, карта навигации, прогрев; о каждом шаге сообщает сигналом |
-| | `LevelPortal` (Area3D) | Путь на другой уровень: сообщает о путешественнике, переносит по `travel()` или автоматически |
-| | `SpawnPoint` (Marker3D) | Именованное место появления персонажа на уровне |
-| | `LoadingScreen` (CanvasLayer) | Размытый последний кадр, название места, шкала прогресса и подсказки (`loading_screen.tscn`) |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Следит за любой целью `Node3D`, вращение ПКМ (`rotating_changed`), зум колесом мыши, необязательное автоследование |
+| | `CameraArm` (`Node3D`) | Размещает `Camera3D`, защищает от проникновения в геометрию, необязательное подтягивание при перекрытии, затухание вблизи (`get_fade()`) |
+| `click_to_move` | `LocomotionSettings` (`Resource`) | Скорость, разгон, торможение, скорость поворота, множители ускоренного бега и движения назад (общий для персонажей) |
+| | `GroundMotion` (`RefCounted`) | Кинематика без узлов: направление и оставшееся расстояние → горизонтальная скорость |
+| | `NavigationMover` (`Node`) | Поиск пути (`move_to()`, `get_distance_left()`), прямое ведение (`steer()`), торможение (`stop()`/`halt()`); тело не перемещает |
+| | `MoverState` (`RefCounted`) | Изменяемый за тик снимок контроллера перемещения вместе с путём для перепрогонов и сети |
+| | `PointClickMoveInput` (`Node`) | ЛКМ, ПКМ и ПКМ + WASD → команды контроллеру; скрытие курсора, удержание цели, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
+| | `ClickMarker` (`Node3D`) | Кольцо на земле (`click_marker.tscn`) с поддержкой выравнивания по уклону (`show_at(point, normal)`) |
+| | `NavigationPathView` (`MeshInstance3D`) | Рисует оставшийся навигационный путь контроллера |
+| | `PatrolController` (`Node`) | Водит персонажа по маршруту `Path3D` уровня, сообщая `state_changed`, `get_blocker()`, `cycle_completed` и `blocked_long_enough` |
+| `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Гравитация, прыжок, ускоренный бег, лестницы, `move_and_slide()`, поворот модели, сигналы и запросы состояния, запросы поверхности/нормали/уклона |
+| | `GroundSurface` (`RefCounted`) | Попадание луча в проходимую поверхность (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |
+| | `CharacterDrive` (`Node`, абстрактный) | Контракт источника горизонтальной скорости, взгляда и команд для `GroundCharacter` |
+| | `CharacterState`, `CharacterDriveState`, `StaminaState` (`RefCounted`) | Сериализуемые снимки для перепрогона отката и сетевой репликации |
+| | `CharacterTickComponent`, `CharacterComponentState` | Вспомогательное состояние, синхронизированное с тиками (используется в `CharacterHover`) |
+| | `FallSettings` (`Resource`) | Множитель гравитации вниз, предельная скорость падения и время торможения (общий для персонажей) |
+| | `LedgeGuard` (`Node`) | Защита от обрывов и скольжение вдоль края с `constraining_changed`, `is_constraining()` и `reset()` |
+| | `Stamina` (`Node`) | Независимый запас выносливости с задержкой восстановления и порогом истощения |
+| | `CharacterActionInput` (`Node`) | Shift и Space (Пробел) → `GroundCharacter.sprint_requested` и `jump()` |
+| | `CharacterSounds` (`Node3D`) | Пространственный 3D-звук по сигналам `GroundCharacter` |
+| | `HandSway` (`Node`) | Размах в такт шагам и пружинная инерция для предметов в руках |
+| | `CharacterHover` (`Node3D`) | Визуальное парение над землёй, плавное скольжение по лестницам, покачивание, наклон, подавление шагов и необязательное переопределение падения |
+| | `DampedSpring` (`RefCounted`) | Демпфированная пружина с дроблением шага, общая для `HandSway` и `CharacterHover` |
+| | `CharacterMonitor` (`Label`) | Текстовая панель текущих запросов и истории событий персонажа (поддерживает смену `character` во время игры и сетевые копии) |
+| | `CharacterAppearance` (`Node`) | Переключает сцены моделей персонажа во время игры |
+| | `StaminaBar` (`ProgressBar`) | Полоса выносливости в HUD (`stamina_bar.tscn`) |
+| `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Плоский трафаретный силуэт, контур снаряжения и внешняя кайма за препятствиями |
+| `points_of_interest` | `PointOfInterest` (`Area3D`) | Зона открытия, испускающая `discovered(title)` при первом входе игрока |
+| | `DiscoveryToast` (`Label`) | Временный баннер «Открыто место: …» (`discovery_toast.tscn`) |
+| `ui_screens` | `UiRoot` (`CanvasLayer`) | Стек окон: Esc/F10, владение паузой, видимость курсора и фокус |
+| | `UiScreen` (`Control`) | Базовый класс окна (`initial_focus`, `close_requested`) |
+| | `FpsCounter` (`Label`) | Живой счётчик FPS (`fps_counter.tscn`) |
+| | `InputNames` (`RefCounted`) | Форматирует токены `{action}` из текущих привязок **Input Map** (Список действий) |
+| | `ActionTexts` (`Node`) | Заполняет и обновляет токены клавиш в элементах UI на старте и при смене языка |
+| `levels` | `LevelHost` (`Node3D`) | Фоновые переходы уровней за `LoadingScreen` с синхронизацией навигации и прогревом |
+| | `LevelSet` (`Node`) | Серверный контейнер нескольких уровней, изолирующий каждый уровень в собственном 3D-мире `SubViewport` |
+| | `LevelPortal` (`Area3D`) | Триггер перехода с подтверждением или мгновенным `auto_travel` |
+| | `SpawnPoint` (`Marker3D`) | Именованный маркер прибытия с поиском свободных мест для нескольких игроков (`find_free_place()`) |
+| | `LoadingScreen` (`CanvasLayer`) | Размытый фон, заголовок места, полоса прогресса и локализованные советы (`loading_screen.tscn`) |
+| `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetConnectionOverlay` | Авторитативная серверно-клиентская сессия, переподключение, таймеры, координация паузы и панель связи |
+| | `NetTransport`, `NetHost`, `ENetTransport`, `LoopbackNetwork` | Абстракция транспорта: реальный ENet UDP или детерминированная внутрипроцессная петлевая сеть (in-process loopback) с имитацией сбоев |
+| | `NetWorld`, `NetSpace`, `NetOperation` | Реестр сетевых объектов, пространства, владение, изменения в фазах применения и отменяемая долгая работа |
+| | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Каталог динамического спавна, схемы сцен, репликация свойств, кодеки и потиковые потоки ввода |
+| | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Потоки снимков, видимость и бюджеты, интерполяция/экстраполяция и клиентское предсказание |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | Связывает `NavigationMover` с `GroundCharacter` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | Реплицирует `GroundCharacter` в сетевые копии и передаёт/предсказывает ввод владельца |
+| `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Связывает серверный `LevelSet` и клиентский `LevelHost` с `NetSession` |
 
-`ground_character` нужен `click_to_move` (тело управляет `NavigationMover`); остальным аддонам не нужно ничего,
-кроме движка. Что каждый из них ждёт от проекта: [Использование в своём проекте](integration.md).
+Самостоятельные аддоны не имеют взаимных зависимостей; только пакеты `adapter_<one>_to_<other>` зависят от двух
+аддонов, указанных в имени их папки. Требования каждого аддона — в [Использование в своём проекте](integration.md).
 
-Демо в `gdscript/` собирает их вместе:
+Демо в `gdscript/` собирает эти пакеты:
 
 | Файл | Назначение |
 |---|---|
-| `main.tscn`, `main.gd` | Оболочка игры: хост с начальным уровнем, герой, интерфейс и экран загрузки; `main.gd` соединяет их |
-| `player/player.tscn`, `player_locomotion.tres` | Персонаж героя: `GroundCharacter` со всеми частями и его настройки бега |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: персонаж с вводом, камерой, маркером щелчка и линией пути, готовый для игровой сцены |
-| `ui/travel_prompt.tscn`, `.gd` | `TravelPrompt`: приглашение к переходу на площадке с клавишей и названием места |
-| `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: что говорит персонаж, с его именем, внизу экрана |
-| `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: персонаж, который ходит по маршруту уровня, с моделью и именем над головой; рыцарь и следопыт острова |
-| `demo/hud.gd` | Подсказка по управлению и показ скорости |
-| `demo/settings_applier.gd` | Применяет настройки к узлам демо, единое место для «настройка → свойство» |
-| `settings/game_settings.gd` | `GameSettings`, автозагрузка `Settings`: значения по умолчанию, `user://settings.cfg`, сигнал `changed`; настройки движка применяет сама |
-| `ui/ui_root.tscn` | `UiRoot` с окном настроек и F10 |
-| `ui/settings/settings_screen.tscn`, `.gd` | Окно настроек |
-| `ui/settings/setting_*.gd` | `SettingCheckButton`, `SettingOptionButton`, `SettingSlider`, `SettingLanguageButton`: элементы, привязанные к ключу настройки |
-
-У каждой системы своя страница: [Передвижение](systems/locomotion.md), [Камера](systems/camera.md),
-[Ввод](systems/input.md), [Персонажи](systems/characters.md), [Звук](systems/audio.md), [Интерфейс](systems/ui.md),
-[Мир и навигация](systems/world-and-navigation.md), [Уровни](systems/levels.md).
+| `boot.tscn`, `boot.gd` | `DemoBoot` (главная сцена): запускает одиночную игру через локальный `network/net_host.tscn`, если он доступен, иначе `main.tscn` (без статической зависимости от сетевых классов) |
+| `main.tscn`, `main.gd` | Постоянная оболочка игры, связывающая `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay` и `LoadingScreen`. `use_action` — единственное место, где подтверждённое «использование» превращается в действие (если оно пустое, герой сразу использует зону), а `places_hero = false` оставляет размещение героя другому коду, например сетевому серверу |
+| `player/player.tscn`, `player_locomotion.tres` | Переиспользуемая сборка тела персонажа и стандартный `LocomotionSettings` |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: персонаж, ввод, камера, выровненная по уклону метка щелчка и линия пути |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: общая подсказка для порталов и объектов с `UseZone` |
+| `things/` | `UseZone`, скрипты рычага и жаровни (их префабы лежат в `shared/world/levels/world/brazier/`), сцена парусной лодки и `DemoBoatSailing`, который продвигает лодку в физических тиках |
+| `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: субтитры реплик персонажей внизу экрана |
+| `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: патрульный NPC с предпросмотром модели/имени и поворотом к помехе (`state_changed` + `get_blocker()`) |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: правила переходов демо поверх `NetLevels`: команда портала, одиночный или групповой переход (`travel_together`), место появления новичков и момент выгрузки уровня без игроков |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: клиент просит сервер использовать `UseZone` (через `use_action` в `main.gd`), и сервер использует её персонажем этого игрока; игра игрока никогда не использует свои зоны сама: они — части сетевых копий |
+| `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: на каждом клиенте значок над каждым объектом игрока, с которым сервер потерял связь, по данным таблицы игроков; вблизи значок затухает вместе с `CameraArm.get_fade()` |
+| `network/demo_net_game.gd` | `DemoNetGame`: общее для сервера и клиентов: вид героя с выбором игрока, схемы рычага/жаровни/лодки/патрулей (включая `look_offset` патрулей), версия и опции запуска |
+| `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: стартовый экран сетевого демо: локальный тест, подключение, хост, сервер в этом окне и возврат после сбоя |
+| `network/net_host.tscn`, `.gd` | `DemoNetHost`: сервер и клиент его игрока в одном процессе через транспорт в памяти; остальные подключаются через ENet, если это не одиночная игра (`single`); клиент просит паузу у своего сервера |
+| `network/net_server.tscn`, `.gd` | `DemoNetServer`: выделенный сервер с уровнями, правилами и репликами патрулей, отправляемыми как события; с `--headless` работает без окна |
+| `network/net_client.tscn`, `.gd` | `DemoNetClient`: клиент — `main.tscn` без встроенного уровня, а также сессия, правила, панель связи, значки, столбы света, строка состояния и наблюдение по Tab (синхронизирует `CameraArm.fade_target` и `CharacterMonitor.character`); внутри хоста он просит паузу у своего сервера (`pause_session`) |
+| `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: столб света там, где игрок появляется или исчезает |
+| `demo/hud.gd` | Подсказка управления и вывод скорости и оставшейся дистанции пути |
+| `demo/settings_applier.gd`, `image_settings_applier.gd` | Связка демо, передающая ключи `Settings` в свойства узлов (`SettingsApplier`) и освещение уровня (`DemoImageSettings`) |
+| `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | Автозагрузка `Settings`, `DemoUiRoot` (окно настроек, необязательная проверка обновлений) и самопривязывающиеся элементы |
 
 ## Соединения в сцене
 
-Ссылки на узлы — экспортируемые свойства в `main.tscn`, `playable_hero.tscn` и `player.tscn`.
-Подключения сигналов в `playable_hero.tscn`:
+Ссылки на узлы заданы экспортируемыми свойствами в `main.tscn`, `playable_hero.tscn` и `player.tscn`. Соединения
+сигналов в `PlayableHero`:
 
-| Сигнал | Подключён к | Эффект |
+| Сигнал | Подключён к | Действие |
 |---|---|---|
-| `PlayerInput.destination_picked(point)` | `ClickMarker.show_at` | Метка появляется в точке щелчка |
-| `PlayerInput.hold_started` | `ClickMarker.fade_out` | Удержание заменяет щелчок, метка гаснет |
-| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` | Персонаж дошёл до точки |
-| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` | От точки отказались |
-| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` | Новый бег: камера перестаёт ждать после ручного поворота и снова следует |
+| `PlayerInput.destination_picked(point)` | `PlayableHero._on_destination_picked` (в `playable_hero.gd`) | Запрашивает `character.get_ground_surface(point, 0.5, 1.0)` и вызывает `ClickMarker.show_at(point, normal)`, чтобы кольцо ложилось ровно на склоны |
+| `PlayerInput.hold_started` | `ClickMarker.fade_out` (в `playable_hero.tscn`) | Гасит метку щелчка, когда удержание ЛКМ сменяет путь по щелчку |
+| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` (в `playable_hero.gd`) | Гасит метку по прибытии |
+| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` (в `playable_hero.gd`) | Гасит метку при отмене пути |
+| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` (в `playable_hero.tscn`) | Снимает ожидание камеры после вращения при новой команде движения |
 
-`main.gd` соединяет хост уровней, приглашение к переходу и субтитры в коде; см.
-[Уровни](systems/levels.md#оболочка-игры).
+Соединения, исходящие из узлов внутри инстанцированной `player.tscn` (`NavigationMover`), выполняются в
+`playable_hero.gd`, потому что Godot при сохранении сцены не удерживает созданные в редакторе соединения от внутренних
+узлов вложенной сцены. `main.gd` связывает `LevelHost`, `UseZone`, `ActionPrompt` и `SubtitleDisplay` в коде (см.
+[Оболочка игры](systems/levels.md#оболочка-игры)).
 
 ## Настройки
 
-Автозагрузка `Settings` (`GameSettings`) хранит значения и испускает `changed(key, value)`. Настройки уровня движка она
-применяет сама: полноэкранный режим, ограничение частоты кадров, V-Sync, интерполяцию физики, масштаб интерфейса, язык и
-громкость. Всё остальное применяет `gdscript/demo/settings_applier.gd`, который сопоставляет каждый ключ свойству узла.
-Сами компоненты никогда не читают настройки, см. [Настройки](settings.md).
+`Settings` (`GameSettings`) хранит параметры и испускает `changed(key, value)`, напрямую применяя опции движка,
+вьюпорта и рендера. `gdscript/demo/settings_applier.gd` передаёт ключи персонажа, движения, ввода, камеры и HUD в узлы
+сцены, а `gdscript/demo/image_settings_applier.gd` (`DemoImageSettings`) применяет пресеты освещения, коррекцию
+изображения и относящиеся к уровню настройки графики (тени от солнца, интенсивность SSAO, SSR, SSIL, объёмный туман) к
+окружению и солнцу активного уровня. `DemoUiRoot` читает необязательную проверку обновлений, а элементы окна настроек
+сами привязываются к своим ключам. Переиспользуемые аддоны никогда не зависят от `Settings` (см.
+[Настройки](settings.md)).
 
-## Почему так устроено
+## Почему сделано именно так
 
-- **Тело двигает только `GroundCharacter`.** Компоненты движения возвращают скорость и никогда не вызывают
-  `move_and_slide()`. Гравитация, прыжки и любое будущее отбрасывание складываются в одном месте и не могут мешать
-  друг другу.
-- **`GroundMotion` — математика без узлов.** Разгон и торможение — чистая функция состояния: её легко тестировать
-  отдельно и переносить на другой язык строка за строкой.
-- **Персонаж ничего не знает о мыши.** Персонажем игрока он становится потому, что его контроллером перемещения
-  управляет `PlayerInput` в сцене игрового героя (`playable_hero.tscn`). Для NPC создайте экземпляр `player.tscn`
-  без узлов `Silhouette` и
-  `Appearance`, нужных только игроку, и вызывайте `NavigationMover.move_to()` из своего ИИ.
-- **Герой — сосед хоста уровней, а не часть уровня.** Уровень содержит только мир: землю, декорации, навигацию,
-  свет и порталы. Герой, камера и интерфейс остаются при смене уровня. Новому уровню не нужны их копии,
-  а выносливость и высота камеры сохраняются.
-- **Хост уровней ничего не знает о герое.** Он сигналами сообщает шаги смены, а оболочка ставит героя туда,
-  куда указывает новый уровень. Игровой герой работает и без хоста уровней.
-- **Камера — соседний узел персонажа, а не его потомок.** Она перемещается в `_process` в интерполированную позицию цели
-  и сама не интерполируется, поэтому с интерполяцией физики (по умолчанию включена, Настройки → Изображение) бег
-  выглядит плавным при любой частоте кадров. Для режима следования камера вычисляет скорость цели по её перемещению за
-  физический тик, так что целью может быть любой `Node3D`. По этому же движению камера отличает резкий
-  разворот от плавной дуги и не вращается за промежуточным направлением. Её пружины вычисляются короткими
-  шагами и работают одинаково при любой частоте кадров.
-- **Компоненты проверяют себя в редакторе, а редактор сохраняет только то, что задали вы.** Их скрипты —
-  tool-скрипты: в редакторе они выдают предупреждения, пока чего-то не хватает или что-то настроено неверно, и
-  показывают в предпросмотре то, что игра настраивает при запуске (вид камеры, модель и имя персонажа), но игру там не
-  запускают, и предпросмотр никогда не записывается в сцену. См. [Работа со сценами в редакторе](editor_authoring.md).
-- **Компоненты ничего не знают о настройках.** `LedgeGuard`, `PointClickMoveInput`, `OrbitCameraRig` и остальные
-  читают собственные свойства; с автозагрузкой `Settings` работают только `settings_applier.gd` и окно настроек.
-  Компонент переносится в другой проект без системы настроек.
-- **Окна следуют соглашениям Godot.** Вёрстка — только контейнерами; внешний вид задают тема проекта и её вариации
-  типов, а не переопределения на каждом узле. Окно просит закрыть его сигналом, и `UiRoot` его закрывает (вызовы идут
-  вниз по дереву, сигналы — вверх). Клавиши — это действия ввода. Фокус клавиатуры ставится при открытии окна и
-  восстанавливается при закрытии. Пока окно открыто, игра стоит на паузе (`UiRoot` работает в
-  `PROCESS_MODE_ALWAYS`), а камера отпускает захваченный курсор.
+- **Единственный перемещающий узел (`GroundCharacter`):** источники движения возвращают горизонтальную скорость и не
+  вызывают `move_and_slide()`, поэтому гравитация, прыжки, ограничения у обрывов и отбрасывание сходятся в одном месте.
+- **Кинематика без узлов (`GroundMotion`):** чистая математика, которую легко покрыть модульными тестами и перенести на
+  C#.
+- **Персонаж без привязки к вводу:** управление игрока вынесено в `playable_hero.tscn`, позволяя ИИ, патрулям,
+  кат-сценам и сетевому воспроизведению использовать `player.tscn` без изменений.
+- **Герой вне уровней:** `PlayableHero` стоит рядом с `LevelHost`, сохраняя выносливость, облик и состояние камеры при
+  смене уровней без дублирования на каждом уровне.
+- **Детерминированная симуляция и сетевые копии:** внешний код может продвигать `GroundCharacter` через `simulate()`,
+  сохранять/восстанавливать/перепрогонять через `CharacterState` или вести удалённых персонажей через `REPLICA` и
+  `show_state()`.
+- **Соседняя камера, независимая от FPS:** `OrbitCameraRig` обновляется в `_process()` по интерполированному трансформу
+  цели с дроблением шага пружин и остаётся плавной на любой частоте обновления экрана.
+- **Неразрушающий предпросмотр в редакторе:** `@tool`-скрипты проверяют настройку и показывают игровое состояние прямо
+  в редакторе, не засоряя сохранённые файлы `.tscn`.
+- **Развязанные настройки:** компоненты читают только свои экспортируемые свойства, сохраняя полную автономность каждого
+  аддона.
+- **Контейнерный интерфейс:** окна используют контейнеры Godot, вариации темы, токены действий **Input Map** (Список
+  действий), корректный возврат фокуса и контролируемое владение паузой.
 
 ## Папки
 
 | Папка | Содержимое |
 |---|---|
-| `addons/iso_orbit/` | Переиспользуемые компоненты, по папке на каждую часть |
-| `gdscript/` | Демо на GDScript: главная сцена, герой, патрулирующие NPC, система и окно настроек, подсказка в HUD, субтитры |
-| `shared/` | Содержимое демо, не зависящее от языка скриптов: уровни, персонажи и снаряжение, шейдеры и текстуры мира, звуки, тема интерфейса |
-| `l10n/` | Переводы интерфейса |
-| `tests/` | Тесты в режиме headless, см. [Тесты](testing.md) |
-| `docs/` | Эта документация |
+| `addons/iso_orbit/` | Самостоятельные переиспользуемые аддоны и пакеты `adapter_*` |
+| `gdscript/` | Демо на GDScript: стартовая сцена и оболочка, герой, патрули, интерактивные объекты, настройки, HUD и сетевое демо |
+| `shared/` | Общее содержимое демо для GDScript и будущего примера на C#: уровни, декорации, персонажи, шейдеры, текстуры, звук и тема интерфейса (см. [shared/README.ru.md](../../shared/README.ru.md)) |
+| `l10n/` | Переводы интерфейса (`.po`) |
+| `tests/` | Наборы проверок в headless-режиме и редакторе (см. [Тесты](testing.md)) |
+| `docs/` | Многоязычная документация |
 
-`shared/` рассчитана на будущую версию демо на C#, которая получит свою папку рядом с `gdscript/`. Пока остаются три
-исключения: уровни и площадка используют скрипты компонентов (`world.tscn`, `island.tscn` и `mountain.tscn`
-используют `point_of_interest.gd`, уровни — `spawn_point.gd`, а `teleport_pad.tscn` — `level_portal.gd`), уровни
-расставляют патрулирующих персонажей демо (`gdscript/npc/knight_patrol.tscn`, `island_patrol.tscn`), а три скрипта
-декораций (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`) лежат в `shared/world/props/`. См.
-[Известные проблемы](known-issues.md).
+Внутри `shared/` остаются три временные привязки к GDScript (скрипты `PointOfInterest`/`SpawnPoint`/`LevelPortal` на
+уровнях, патрули демо из `gdscript/npc/` и объекты из `gdscript/things/`, которые используют уровни и префабы демо, а
+также `WorldLighting`, `shader_includes.gd` и скрипты декораций); см.
+[Известные проблемы](known-issues.md#файлы-проекта).
 
 ---
 
-*Страница соответствует Iso & Orbit 1.3.0.*
+*Страница соответствует Iso & Orbit 2.0.0.*

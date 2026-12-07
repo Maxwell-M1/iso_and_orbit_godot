@@ -1,121 +1,126 @@
-<!-- translation of docs/en/systems/ui.md @ 9204acfc18b7 -->
-# UI
+<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+# 界面
 
 [← 文档目录](../index.md)
 
 > 本文是[英文原文](../../en/systems/ui.md)的翻译。两者不一致时，以英文版为准。
 
-游戏上层的窗口、设置系统、HUD 和界面翻译。
+可暂停的窗口栈（`UiRoot` / `UiScreen`）、演示项目设置系统与设置窗口、HUD 组件、主题变体，以及支持实时按键名称替换的动态本地化系统。
 
 ## 窗口：UiRoot 与 UiScreen
 
-`UiRoot`（一个 `CanvasLayer`，`addons/iso_orbit/ui_screens/ui_root.gd`；演示中的实例是 `gdscript/ui/ui_root.tscn`）以栈的形式显示窗口：
+`UiRoot`（`CanvasLayer`，`addons/iso_orbit/ui_screens/ui_root.gd`；在演示项目中实例化为 `gdscript/ui/ui_root.tscn`）以栈结构管理覆盖窗口：
 
-- `open(scene)` 将窗口放到最上层，`close_top()` 关闭最上层窗口，`toggle(scene)` 关闭已打开的窗口（以及它上面的所有窗口），或者打开它。Esc（`ui_cancel`）关闭最上层窗口；F10（`toggle_settings`）切换设置窗口（`settings_screen`）。
-- 只要有窗口打开，游戏就会暂停（`pause_game`），鼠标光标可见。`UiRoot` 只会暂停正在运行的游戏，也只会结束自己发起的暂停：如果打开窗口时游戏已经暂停，暂停仍归原管理者；若后者结束暂停，游戏便会在窗口后方继续运行（见[关卡](levels.md#一次关卡切换)）。`UiRoot` 以 `PROCESS_MODE_ALWAYS` 运行，其窗口继承这一模式。
-- 窗口打开时键盘焦点移到其 `initial_focus`，关闭时焦点回到原处。
+- `open(scene)` 将窗口压入栈顶，`close_top()` 关闭栈顶窗口，`toggle(scene)` 在该窗口已打开时将其（连同其上方所有窗口）一并关闭，否则打开它。Esc（`ui_cancel`）关闭栈顶窗口；F10（`toggle_settings`）切换 `settings_screen`。
+- 只要有窗口打开且 `pause_game` 为 `true`，`UiRoot` 会暂停场景树并显示鼠标光标。它只暂停正在运行的游戏，也只释放由自己发起的暂停：如果打开窗口时游戏已被其他模块暂停，原持有者仍保留暂停控制权（见[关卡切换](levels.md#关卡切换)）。`UiRoot` 以 `PROCESS_MODE_ALWAYS` 运行，其窗口默认继承该模式。当 `pause_game` 为 `false`（例如多人游戏期间）时，游戏会在打开的窗口背后继续运行，而游戏外壳通过 `screen_opened` / `screen_closed` 禁用角色操作。在同样的信号上，主机的游戏和单人游戏会向本进程内的服务端会话请求暂停（`NetSession.request_pause()`）；只有当游戏中没有来自其他计算机的玩家时，暂停才会生效。
+- 键盘焦点会在窗口打开后的下一帧移至窗口的 `initial_focus`（待布局完成后执行，以确保 `ScrollContainer` 准确滚动）。`screen_opened` 处理函数也可以把焦点改移到窗口内的其他控件。关闭窗口时，若此前持有焦点的 `Control` 仍然有效且可见，则自动恢复其焦点；即使该控件已被释放，也不会妨碍窗口关闭或游戏恢复。
+- 将 `UiRoot` 移出场景树会释放它拥有的暂停并取消待处理的焦点任务；带着打开窗口重新入树时会重新获取暂停并重新调度焦点（即使在同一帧内重新入树亦然）。由其他模块发起的暂停仍归其持有者所有；即使 `pause_game` 在此期间发生变化，关闭窗口时也会释放根节点自己的暂停。
 - 信号：`screen_opened(screen)`、`screen_closed(screen)`。查询：`has_open_screens()`、`get_top_screen()`。
 
-窗口是一个根节点继承 `UiScreen`（全屏 `Control`）的场景。窗口从不自行关闭：它通过 `close_requested` 信号（`request_close()`）请求关闭，由 `UiRoot` 关闭它。调用沿树向下，信号沿树向上，因此 `UiRoot` 始终知道哪些窗口是打开的，并能正确恢复焦点和暂停状态。要对打开和关闭作出响应，请重写 `_screen_opened()` 和 `_screen_closed()`。
+每个窗口场景都使用继承自 `UiScreen`（全屏 `Control`）的根节点。窗口绝不自行销毁——而是调用 `request_close()` 发出 `close_requested`，交由 `UiRoot` 规范关闭、维护栈状态并恢复焦点与暂停状态。可覆写 `_screen_opened()` 和 `_screen_closed()` 来响应生命周期转换。如果 `_screen_opened()` 中直接调用了 `request_close()`，`open()` 会返回 `null` 且不会发出无效的 `screen_opened`。
 
-**新建窗口：** 一个以 `UiScreen` 为根节点的场景，用容器布局，由主题提供样式；用 `UiRoot.open(scene)` 打开。
+**添加新窗口：** 创建一个以 `UiScreen` 为根节点的场景，用容器排版并套用主题样式，然后通过 `UiRoot.open(scene)` 打开即可。
 
 ## 设置
 
 ### GameSettings
 
-`Settings` 自动加载（`gdscript/settings/game_settings.gd`，类 `GameSettings`）保存设置值：
+`Settings` 自动加载（`gdscript/settings/game_settings.gd`，`class_name GameSettings`）负责存储并应用设置：
 
-- 键是该类的常量（`GameSettings.LEDGE_GUARD` 即 `&"gameplay/ledge_guard"`），因此可以用在 `match` 中。斜杠之前的部分是文件中的节（section）。
-- `DEFAULTS` 包含每个键及其默认值；默认值的类型就是该设置的类型。文件中类型错误的值（手动编辑造成）会回退为默认值。
-- `get_value(key)`、`set_value(key, value)`、`reset_to_defaults()`、`set_scene_defaults(values)`，以及信号 `changed(key, value)`。`set_scene_defaults()` 接收场景配置时所设的值：在玩家没有保存值的地方，它们代替 `DEFAULTS`，`reset_to_defaults()` 也会恢复到这些值。
-- 设置值在首次使用时从 `path`（`user://settings.cfg`）加载，最迟在自动加载的 `_ready()` 中，早于任何场景节点的 `_ready()`；并在设置窗口关闭和游戏退出时保存到该文件。`persistent = false` 会停止保存；测试会设置它并将所有设置重置为默认值，因此测试会忽略玩家的设置，也永远不会覆盖它们。
-- `_OBSOLETE_KEYS` 中列出的键会在加载时从文件中移除。
-- 引擎层面的设置由该类自行应用（`_apply_to_engine()`）：全屏、帧率上限和 V-Sync、物理插值、界面缩放、语言、音量。场景节点的设置由场景应用：在演示中，`gdscript/demo/settings_applier.gd` 在启动时读取 `get_value()`，并监听 `changed`。
+- 键名为 `StringName` 常量（例如 `GameSettings.LEDGE_GUARD = &"gameplay/ledge_guard"`），因此可以在 `match` 块中使用。`/` 之前的前缀即 `ConfigFile` 的节名。
+- `DEFAULTS` 将每个键映射到其默认值与期望类型；手动编辑 `user://settings.cfg` 导致类型不匹配的值会自动回退到默认值。
+- 公开 API：`get_value(key)`、`set_value(key, value)`、`reset_to_defaults()`、`set_scene_defaults(values)` 以及信号 `changed(key, value)`。`set_scene_defaults()` 让场景中配置的属性值在无保存覆写时充当默认值，点击**全部重置**也会恢复到这些值。
+- 数值在首次访问时惰性加载（且不晚于 `Settings._ready()`，早于场景节点）自 `path`（`user://settings.cfg`），并在关闭设置窗口或退出应用时保存。将 `persistent = false` 可禁止写盘（自动化测试以此避免改动玩家偏好）。
+- 列在 `_OBSOLETE_KEYS` 中的废弃键会在加载时自动清理。
+- 引擎与渲染设置直接在 `_apply_to_engine()` 中生效（全屏、FPS 上限、垂直同步、物理插值、界面缩放、语言、主音量，以及根视口和渲染服务器的 `graphics/*` 设置，其默认值就是项目和视口启动时的值）。场景级属性由 `gdscript/demo/settings_applier.gd`（英雄/相机/HUD）和 `gdscript/demo/image_settings_applier.gd`（`DemoImageSettings`：`image/*` 设置以及图形设置中属于关卡的部分，如太阳阴影和环境效果，应用到当前关卡）应用。
+- 读取及界面修改的数值会按 `GRAPHICS_RANGES` / `IMAGE_RANGES` 钳制，无效枚举选项则按 `GRAPHICS_CHOICES` 回退到默认值。
 
-**新建设置：**
+**添加新设置：**
 
-1. 在 `GameSettings` 中添加一个键常量，并在 `DEFAULTS` 中添加默认值。
-2. 在 `settings_screen.tscn` 中添加一个使用该键的控件（见下文）。窗口的代码无需修改。
-3. 在 `settings_applier.gd` 中添加设置该属性的分支，并在其 `_capture_scene_defaults()` 中添加一项，读取该属性在场景中的值；如果由引擎应用，则在 `GameSettings._apply_to_engine()` 中添加分支。
-4. 在翻译中添加其文本，见[翻译](#翻译)。
+1. 在 `gdscript/settings/game_settings.gd` 的 `DEFAULTS` 中添加键常量与默认值条目。
+2. 在 `gdscript/ui/settings/settings_screen.tscn` 中添加一个自绑定控件（窗口脚本本身无需改动）。
+3. 在 `gdscript/demo/settings_applier.gd` 中应用该键（并在 `_capture_scene_defaults()` 中记录其场景初始值），若为引擎级偏好则在 `GameSettings._apply_to_engine()` 中处理。
+4. 将其界面文本添加到 `l10n/ui/*.po`（见[翻译](#翻译)）。
 
 ### 设置窗口
 
-`gdscript/ui/settings/settings_screen.tscn` 有六个选项卡：操作、角色、相机、显示、界面、声音。所有设置及其默认值列在[设置](../settings.md)中。
+`gdscript/ui/settings/settings_screen.tscn` 将选项归类为十个选项卡：**操作**、**角色**、**相机**、**显示**、**图形**、**画面**、**界面**、**声音**、**更新**与**网络**（缺少可选网络模块时自动隐藏；完整对照表见[设置](../settings.md)）。
 
-- 每个控件自行绑定到一个键，无论该设置在何处更改，控件都会随之更新：
-  - `SettingCheckButton`：布尔设置。
-  - `SettingOptionButton`：整数设置；选项的值就是它的 ID，在检查器（Inspector）中与文本一起设置，因此选项可以随意重新排序。
-  - `SettingSlider`：数值。`value_label` 按 `value_format` 显示数值；`zero_text` 替代零值（例如“立即”）；`apply_on_release` 让鼠标拖动只在松开时生效，用于会改变界面自身大小的设置。上下限和步长是 `Range` 的属性。
-  - `SettingLanguageButton`：界面语言，见下文。
-- 离开另一项设置就没有意义的控件会变暗并锁定：未选侧移模式时的后退减速、关闭跳跃时的跳跃高度、关闭冲刺时所有相关设置、关闭疲劳时的体力持续时间、关闭相机转向时的转动用时、关闭倾角对齐时的倾角及其用时、关闭高度对齐时的高度及其用时，以及英雄悬浮时的脚步声（`_update_dependent_rows()`）。
-- 每个选项卡页面都是一个 `ScrollContainer`：内容较长的选项卡可以滚动（也会跟随键盘焦点滚动），窗口不会变大。窗口高度是 `TabContainer` 的 `custom_minimum_size`（440）。最长的是“相机”选项卡，它和“角色”选项卡可以滚动；即使界面缩放为 100%，整个窗口也留在屏幕内。
-- **全部重置**调用 `reset_to_defaults()`。窗口在关闭时保存设置。
-- V-Sync 提示由代码用一句翻译后的文本和显示器刷新率拼接而成。
+- 自绑定控件脚本与 `GameSettings` 双向同步：
+  - `SettingCheckButton`：布尔开关。
+  - `SettingOptionButton`：按 **Inspector**（检查器）中每个选项的 item ID 映射整数枚举（允许自由调整选项排列顺序）。
+  - `SettingSlider`：带格式化 `value_label`（`value_format`）、可选 `zero_text`（如“立即”）的数值滑块，以及适用于会触发布局重排滑块的 `apply_on_release`。其上下限和步长取自它的 `Range` 属性。
+  - `SettingLanguageButton`：根据已加载翻译填充的界面语言选择器。
+- 当父级功能关闭时，依赖项会自动变灰并禁用（`_update_dependent_rows()`、`_update_render_controls()` 和 `GameSettings.supports_render_setting()`）：未选**侧移**时的后退减速、关闭跳跃时的跳跃高度、关闭冲刺时的冲刺子项、关闭疲劳时的体力持续时间、对应跟随开关关闭时的相机跟随用时与倾角/高度目标、悬浮时的脚步声、对应开关关闭时的辉光/雾/阴影/SSAO/体积雾子项、启用 FSR 2.2 时的 TAA、双线性缩放时的 FSR 锐度，以及当前渲染器不支持的效果。
+- `DemoUiRoot` 会在多次打开之间记住当前选项卡及各选项卡的滚动偏移（`get_view_state()` / `restore_view_state()`），并将焦点放在首个可见行而不跳动滚动条。**图形**与**画面**选项卡会隐藏深色背景遮罩，便于直接观察实时画面变化。
+- 每个页面都位于 `ScrollContainer` 内（`TabContainer` 的 `custom_minimum_size.y = 440`），确保较长的选项卡（**相机**、**角色**）在 100% 缩放下也能在屏幕内滚动。
+- **全部重置**调用 `reset_to_defaults()`。关闭窗口时写入 `user://settings.cfg`。
+- 垂直同步提示文案会动态插入显示器刷新率。
 
 ### 界面缩放
 
-界面缩放就是根窗口的 `content_scale_factor`。在 `canvas_items` 拉伸模式下，它缩放所有 2D 内容（提示、FPS 计数器、体力条、窗口），不影响 3D 视图。100% 是场景中制作时的原始尺寸，50% 是其一半。用鼠标拖动滑块时，缩放只在松开时应用（`apply_on_release`）；否则窗口会在鼠标下改变大小，滑块也会从鼠标下滑走。键盘和滚轮则会立即改变缩放。
+**设置 (F10) → 界面 → 界面缩放**会设置根窗口的 `content_scale_factor`。配合 `display/window/stretch/mode = "canvas_items"`，它能缩放所有 2D UI 而不影响 3D 渲染（`100%` 为设计原尺寸，`50%` 为一半）。用鼠标拖动滑块时会在松开后才生效（`apply_on_release`），防止滑块在光标下移位；键盘和鼠标滚轮调整则立即生效。
 
 ## HUD
 
-| `main.tscn` 中的节点 | 脚本 | 显示内容 |
+| `gdscript/main.tscn` 中的节点 | 脚本 | 显示内容 |
 |---|---|---|
-| `Hud`、`Hud/Panel` | `Hud` 上的 `gdscript/demo/hud.gd` | 操作提示（`Hud/ActionTexts` 根据当前绑定显示按键，见[文本中的按键名称](#文本中的按键名称)）和实际移动速度（`GroundCharacter.get_move_speed()`；撞墙时为 0）。脚本只更新速度；`settings_applier.gd` 显示或隐藏面板，并隐藏已禁用功能对应的行（奔跑中环顾四周、右键配合按键、两键 + A/D、冲刺、跳跃） |
-| `Hud/FpsCounter` | `FpsCounter`（Label） | 右上角的每秒帧数；暂停时也工作 |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor`（Label） | 位于 FPS 计数器下方：英雄在做什么（状态、速度和混合值、移动、转向、在地面还是空中、脚步和左右脚、体力）以及最近的事件。默认隐藏。见[移动](locomotion.md#charactermonitor以文本显示状态) |
-| `Hud/DiscoveryToast` | `DiscoveryToast`（Label） | 玩家首次进入 `PointOfInterest` 时显示“发现地点：……”，持续 `show_time`（3.5 秒）。通过 `points_of_interest` 分组找到所有地点，包括以后加载的关卡所新增的地点（`watch_added_places` 默认开启；关闭后只关注启动时已有地点）；`show_discovery(title)` 可手动显示一条 |
-| `Hud/StaminaBar` | `StaminaBar`（ProgressBar） | 开始消耗体力时出现，角色力竭期间变红（`StaminaBarExhausted` 变体），重新充满后在 0.6 秒内淡出 |
-| `Hud/Subtitles` | `SubtitleDisplay`（PanelContainer），`gdscript/ui/subtitle_display.gd` | 在屏幕底部显示角色说的话及其名字，持续 `display_time`（5 秒）：例如英雄挡住骑士的路时骑士的台词。`main.gd` 把每个关卡中角色的 `speech_requested` 信号连接到 `show_line()`；切换关卡会清除台词。名字、台词以及两者的连接方式（`%s: %s`）都会翻译 |
-| `Hud/TravelPrompt` | `TravelPrompt`（Control），`gdscript/ui/travel_prompt.gd` | 传送台上的旅行提示，位于体力条上方：徽章中的 `interact` 按键（`InputNames.of_action()`，与操作提示一样）和“传送至<地点>”。按键或点击都会确认（`confirmed(portal)`），即使同时按住 Shift 等修饰键也可以（英雄常常冲刺跑上传送台）；按钮不会夺取键盘焦点，因此空格只会跳跃，不会触发它。它不是窗口，游戏会继续运行 |
+| `Hud`、`Hud/Panel` | 挂在 `Hud` 上的 `gdscript/demo/hud.gd` | 左上角带实时按键名的操作提示（`Hud/ActionTexts`；见[文本中的按键名称](#文本中的按键名称)）以及实际速度（`GroundCharacter.get_move_speed()`，点击移动期间还会附加来自 `NavigationMover.get_distance_left()` 的剩余路径距离）。`settings_applier.gd` 控制可见性并隐藏已禁用功能的提示行 |
+| `Hud/FpsCounter` | `FpsCounter`（`Label`） | 右上角帧率计数器；暂停时仍持续更新 |
+| `Hud/CharacterState/Monitor` | `CharacterMonitor`（`Label`） | 位于 FPS 计数器下方：实时显示角色状态、速度/混合值、局部移动、转向率、坡度（`get_ground_angle()`）、脚步/步态、体力与近期事件。默认隐藏；见 [CharacterMonitor](locomotion.md#charactermonitor文本形式的状态面板) |
+| `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | 首次进入 `PointOfInterest` 时在 `show_time`（3.5 秒）内显示“发现地点：…”。通过 `points_of_interest` 分组自动发现地点（当 `watch_added_places` 为 `true` 时覆盖动态加载的关卡），并限定在自身 3D 世界内（`own_world_only = true` 使同进程托管的服务端关卡保持静音）；需要时也可手动调用 `show_discovery(title)` |
+| `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | 体力低于满槽时出现，力竭时切换为 `StaminaBarExhausted` 主题变体，回满后在 0.6 秒内淡出 |
+| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`，`gdscript/ui/subtitle_display.gd`） | 底部居中的定时语音字幕（`display_time = 5 s`），带已翻译的说话人名称（`%s: %s`），并自动定位在所有可见底部 HUD 指示器之上。`main.gd` 将关卡角色的 `speech_requested` 信号连接到 `show_line()`，切换关卡时自动清空 |
+| `Hud/ActionPrompt` | `ActionPrompt`（`Control`，`gdscript/ui/action_prompt.gd`） | 体力条上方的单一活动操作提示，展示 `interact` 按键徽章与已翻译标签（例如“传送至<地点>”或“拉动拉杆”）。按下 E（即使同时按住修饰键）或左键点击仅确认该来源（`confirmed(source)`）。绝不抢占键盘焦点，以免影响 Space（空格）跳跃 |
 
-加载画面（`main.tscn` 中的 `LoadingScreen`，来自 `levels` 插件）不属于 HUD：切换关卡时它盖住游戏，见[关卡](levels.md#加载画面)。画面取得截图时 HUD 会隐藏，然后在画面下方恢复。
+`LoadingScreen`（位于 `gdscript/main.tscn`，来自 `addons/iso_orbit/levels/`）独立于 `Hud`，在关卡切换期间覆盖整个视口（见[加载画面](levels.md#加载画面)）。`LoadingScreen` 截取背景帧时 `Hud` 会短暂隐藏，随后在其背后恢复显示。
 
-提示面板、FPS 计数器、路径线和角色状态面板在设置 → 界面中开关。
+可在 **设置 (F10) → 界面** 中开关操作提示、FPS 计数器、路径线和角色状态监视器。
 
 ## 主题
 
-`shared/ui/ui_theme.tres` 是项目主题（`gui/theme/custom`）：包括面板、窗口、按钮，以及以下类型变体：`WindowPanel`、`WindowLayout`、`TabPage`、`SettingsList`、`HintLabel`、`FpsCounter`、`DiscoveryToast`、`StaminaBar`、`StaminaBarExhausted`、`KeyBadge`、`TravelButton`、`SubtitlePanel`、`SubtitleText`。节点通过 `theme_type_variation` 选择变体，而不是逐个覆盖样式。加载画面使用插件中自己的主题 `loading_screen_theme.tres`，因此放进其他项目外观也相同。
+`shared/ui/ui_theme.tres`（`gui/theme/custom`）通过 `theme_type_variation` 为所有演示项目窗口与 HUD 元素定义样式：`WindowPanel`、`WindowLayout`、`TabPage`、`SettingsList`、`HintLabel`、`FpsCounter`、`DiscoveryToast`、`StaminaBar`、`StaminaBarExhausted`、`KeyBadge`、`TravelButton`、`SubtitlePanel` 和 `SubtitleText`。`LoadingScreen` 在 `addons/iso_orbit/levels/` 内自带独立的 `loading_screen_theme.tres`，确保在任何项目中呈现一致的外观。
 
 ## 翻译
 
-英语是场景和脚本本身使用的语言。其他语言是 `l10n/ui/<locale>.po` 中的 gettext 翻译，在 `project.godot` 中注册（`internationalization/locale/translations`）。语言由设置 `interface/language` 决定（设置 → 界面 → **语言**，默认为英语）；`GameSettings` 将其传给 `TranslationServer.set_locale()`，界面立即切换，无需重启。
+场景与脚本均以英文编写。翻译文件为 `l10n/ui/<locale>.po` 中的 gettext `.po` 文件，注册在 **Project → Project Settings → Localization → Translations**（项目 → 项目设置 → 本地化 → 翻译，`internationalization/locale/translations`）下。切换 **设置 (F10) → 界面 → 语言**（`interface/language`，默认英文）会调用 `TranslationServer.set_locale()`，无需重启即可立即更新界面。
 
-文本的翻译方式：
+文本翻译机制：
 
-- **场景中的文本**由引擎翻译：`Label`、`Button` 和 `CheckButton` 的文本、`OptionButton` 选项、工具提示、选项卡标题，以及 NPC 头顶和传送台标牌上的 `Label3D` 文本（`auto_translate_mode`）。加载画面脚本写入标签的标题也以这种方式翻译；其提示由脚本翻译后再插入按键名（`tip_format`）。
-- **由代码拼接的文本**使用 `tr()`：带地点名称的“发现地点：……”、旅行提示“传送至%s”、带单位的滑块数值和 V-Sync 提示会在 `NOTIFICATION_TRANSLATION_CHANGED` 时重新生成；速度读数本来就每帧重新生成。这些节点会关闭自身的自动翻译，以免引擎尝试翻译拼接后的结果。
-- 语言列表中的**语言名称**以各自的语言书写（“English”“Русский”），永远不翻译（`SettingLanguageButton.NATIVE_NAMES`）。
+- **场景内编写的文本：** 由 Godot 自动翻译（`Label`、`Button`、`CheckButton`、`OptionButton` 选项、提示气泡、选项卡标题、NPC/传送门 `Label3D` 标牌，以及通过 `auto_translate_mode` 翻译的 `LoadingScreen` 标题）。
+- **脚本拼接的文本：** 使用 `tr()`（发现横幅、如 `"Teleport to %s"` 的操作提示、格式化滑块单位、垂直同步提示以及 HUD 速度/距离读数），在收到 `NOTIFICATION_TRANSLATION_CHANGED` 时重建，并设置 `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` 以免 Godot 对拼接结果重复翻译。
+- **语言名称：** 通过 `GameSettings.LOCALE_NAMES`（别名 `SettingLanguageButton.NATIVE_NAMES`）保留各语言自身的母语书写形式（`"English"`、`"Русский"` 等）。
 
-**新增语言：**
+`LanguagePrompt`（`CanvasLayer`，`gdscript/ui/language_prompt.tscn`，`gdscript/ui/language_prompt.gd`）是一个可复用的首次启动语言选择器，可实例化添加到任意场景中。当开启 `enabled` 与 `auto_show` 时（默认值，与 `gdscript/main.tscn` 一致），若 `interface/language_chosen` 为 `false`，它会在 `_ready()` 中自动打开，通过 `LanguagePrompt.detect_system_locale()` 将焦点预先定位到操作系统语言，在 `pause_tree` 为 `true` 时暂停场景树，并在 `remember_choice` 为 `true` 时保存选择。自行编排启动流程的场景（`gdscript/boot.tscn`、`gdscript/network/net_launcher.tscn`）会关闭 `auto_show` 与 `pause_tree`，改为调用 `prompt_if_needed()` 并等待 `completed(locale)` 信号后再继续执行（从而让启动器以已翻译好的界面打开首次 DTLS 提示）。
 
-1. 将 `l10n/ui/ru.po` 复制为 `l10n/ui/<locale>.po`，在文件头中设置 `Language` 和 `Plural-Forms`，并翻译每一条 `msgstr`。Poedit 之类的 PO 编辑器会有帮助。
-2. 将该文件添加到 `internationalization/locale/translations`（项目设置 → 本地化 → 翻译（Project Settings → Localization → Translations））。
-3. 将该语言的自称名称添加到 `gdscript/ui/settings/setting_language_button.gd` 的 `NATIVE_NAMES` 中。设置窗口中的列表根据已加载的翻译生成，因此无需修改其他内容。
-4. 运行测试：`tests/localization_checks.gd` 会报告缺失的界面字符串、游戏中不再使用的翻译条目，以及丢失按键标记的译文。
+**添加新语言：**
 
-**新增字符串：**在场景中或在 `tr("...")` 中用英语书写，并用标记表示按键（见下文），然后在每个 `.po` 文件中添加对应的 `msgid` 及其翻译。测试会从场景收集字符串，包括 `ActionTexts` 的模板；只由脚本传给 `tr()` 的字符串列在 `tests/localization_checks.gd` 的 `SCRIPT_STRINGS` 中，因此新的此类字符串也要加到那里。
+1. 复制 `l10n/ui/ru.po` 为 `l10n/ui/<locale>.po`，更新文件头中的 `Language` 和 `Plural-Forms`，并翻译所有 `msgstr`（例如使用 Poedit）。
+2. 在 **Project → Project Settings → Localization → Translations**（项目 → 项目设置 → 本地化 → 翻译）中注册该 `.po` 文件。
+3. 在 `gdscript/settings/game_settings.gd` 的 `LOCALE_NAMES` 中添加该语言的母语显示名。
+4. 运行 `tests/localization_checks.gd` 检查缺失文本、废弃条目或损坏的 `{action}` 占位符。
+
+**添加新的 UI 文本：** 用英文编写（按键名用 `{action}` 占位符），在每个 `l10n/ui/*.po` 中补全对应的 `msgid` / `msgstr` 条目；如果该文本仅出现在代码里的 `tr()` 调用中，请将其登记到 `tests/localization_checks.gd` 的 `SCRIPT_STRINGS` 里。
 
 ### 文本中的按键名称
 
-文字不直接写死按键，而是在花括号中写输入动作，显示时再插入当前绑定的按键。`{sprint} — run faster` 会显示为“Shift — run faster”；把冲刺改绑到 Ctrl 后会变成“Ctrl — run faster”。因此游戏在输入映射中换键，或允许玩家自行换键时，提示仍然准确。`ui_screens` 插件中的 `InputNames` 负责命名：
+文案模板从不硬编码物理按键，而是在花括号中嵌入 **Input Map**（输入映射）动作名，使改键后显示依然准确。例如 `{sprint} — run faster` 会渲染为“Shift — 加速奔跑”，如果将 `sprint` 改绑到 Ctrl，则会显示为“Ctrl — 加速奔跑”。`InputNames`（`addons/iso_orbit/ui_screens/`）支持三种占位符格式：
 
-- `{action}`：动作的第一个按键或鼠标按钮。按键名称取自玩家键盘布局上实际显示的字母（QWERTY 和俄语键盘上同一位置显示 W，AZERTY 上显示 Z），并带有修饰键（`Ctrl+S`）；鼠标按钮使用左键、右键、中键、滚轮向上等短名称。只绑定左侧或右侧修饰键的物理按键会注明侧别，例如 `Ctrl+Right Shift`；逻辑按键绑定则匹配两侧。
-- `{a/b}`：用斜杠分隔多个动作：`{move_left/move_right}` 会显示为“A/D”。如果两个动作分别绑定滚轮向上和向下，则显示为“滚轮”。
-- `{a+b+c+d}`：如果各按键都只有一个字母，就连写其名称：`{move_forward+move_left+move_back+move_right}` 显示为“WASD”；否则用斜杠分隔。
-- 没有事件的动作显示为“未绑定”（俄语为“Не назначено”）。输入映射中不存在的动作标记则保持原样，方便发现缺项。
+- `{action}`：绑定到 `action` 的首个按键或鼠标按钮，按玩家当前键盘布局显示（QWERTY/俄语布局显示 W，AZERTY 显示 Z），附带修饰键（`Ctrl+S`），或短鼠标键名（“左键”、“右键”、“中键”、“滚轮上”）。限定左右侧修饰键的物理绑定会标出左右（Ctrl+右 Shift），逻辑绑定则不区分左右。
+- `{a/b}`：用 `/` 连接多个动作（`{move_left/move_right}` → `"A/D"`）。成对的滚轮上与滚轮下动作会折叠为“滚轮”。
+- `{a+b+c+d}`：将单字母键名直接拼合（`{move_forward+move_left+move_back+move_right}` → `"WASD"`）；否则用 `/` 连接。
+- 未绑定任何事件的动作显示为“未绑定”。未知动作会原样保留为 `{token}`，以便一眼发现拼写错误。
 
-名称本身也会翻译：鼠标名称（`InputNames.get_mouse_names()`）、“Space”、“Unbound”、“Left %s”和“Right %s”都在 `.po` 文件中有对应条目（例如“左键”“空格”“右 Shift”）；其他按键名称在各种语言中相同。译文必须保留原字符串中的动作标记；`localization_checks.gd` 会使丢失或改动标记的译文检查失败。
+鼠标键名（`InputNames.get_mouse_names()`）、`"Space"`、`"Unbound"`、`"Left %s"` 与 `"Right %s"` 通过 `l10n/ui/*.po` 本地化（例如俄语中的 `"ЛКМ"`、`"Пробел"`、`"Правый Shift"`）；常规按键标签在各语言间保持一致。每份翻译都必须完整保留所有 `{action}` 占位符（由 `tests/localization_checks.gd` 强制检查）。
 
-负责插入按键名称的部分：
+占位符的解析位置：
 
-- **`ActionTexts`**：场景中的一个 `Node`。它接管父节点下（或指定的 `root` 下）文字、提示或 `OptionButton` 选项包含动作标记的控件：保存文字模板，关闭控件自身的翻译，并写入翻译且插入按键名称后的文字；语言变化时再次更新。HUD（`Hud/ActionTexts`）和设置窗口（根节点上的 `ActionTexts`）各有一个。没有标记的控件保持原样，包括继承翻译设置的子节点。明确设为不翻译的控件会保留其文字模板，但按键名称仍本地化。脚本自行设置文字的控件不要交给它，否则刷新会把文字改回模板。按键改变后统一刷新：`get_tree().call_group(ActionTexts.GROUP, &"refresh")`。
-- **代码**：用 `InputNames.format(tr(text))` 处理整段文字，用 `InputNames.of_action(&"interact")` 获取单个按键（旅行提示中的徽章）。`TravelPrompt` 加入 `ActionTexts.GROUP`，因此同一刷新调用也会更新当前显示的按键徽章。
-- **加载画面的提示**：`LoadingScreen.tip_format` 是将翻译后的提示转换为最终文字的 `Callable`；`gdscript/main.gd` 将其设为 `InputNames.format`，并把加载画面加入 `ActionTexts.GROUP`。`LoadingScreen.refresh()` 会重新格式化当前提示，但不重置计时器。`levels` 插件不依赖 `ui_screens`；未设置 `tip_format` 时，提示直接显示翻译后的内容。
+- **`ActionTexts` 节点：** 扫描父节点（或 `root`）下的所有后代，缓存含占位符控件的模板、禁用这些控件的自动翻译，并在启动与语言切换时重新格式化（用于 `Hud` 和 `settings_screen.tscn`）。不含占位符的控件保持原样；可编辑的 `LineEdit` 和 `TextEdit` 内容仍归用户所有，仅更新其提示气泡和占位文本。由脚本动态写入文本的标签应排除在外。运行时修改 `InputMap` 后，调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")`（暂停状态下同样有效）。
+- **代码直调：** 完整文本调用 `InputNames.format(tr(text))`，单个按键徽章调用 `InputNames.of_action(&"interact")`（`ActionPrompt` 已加入 `ActionTexts.GROUP`，刷新时会同步更新徽章）。
+- **`LoadingScreen` 提示：** `gdscript/main.gd` 将 `LoadingScreen.tip_format = InputNames.format` 并把 `LoadingScreen` 注册进 `ActionTexts.GROUP`（`LoadingScreen.refresh()` 会刷新当前提示而不重置计时器）。由于 `levels` 不依赖 `ui_screens`，未设置 `tip_format` 时会原样显示翻译后的提示。
 
-在游戏启动前通过“项目设置 → 输入映射”修改绑定，初始文字便会使用新绑定。在运行中通过 `InputMap` 修改后，请调用该分组的刷新方法；暂停期间也有效。演示的设置窗口没有按键重新绑定选项卡。
+启动前在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中所做的修改会自动生效；运行时通过 `InputMap` 所做的修改会在调用 `ActionTexts.GROUP` 刷新后立即更新。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

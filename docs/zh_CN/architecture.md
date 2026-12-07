@@ -1,197 +1,223 @@
-<!-- translation of docs/en/architecture.md @ 808ba6991a13 -->
+<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
 # 架构
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/architecture.md)的翻译。两者不一致时，以英文版为准。
 
-演示从 `gdscript/main.tscn` 这一个场景启动：它是容纳当前关卡、英雄和界面的游戏框架。每种行为都是一个只负责一件事的独立节点：组件读取自己的导出属性，对外提供方法和信号，并通过节点引用和信号连接与相邻节点相连。剩余几处查找也是可配置的：`DiscoveryToast` 和演示框架按分组查找地点，`LevelHost` 按分组查找关卡内的传送门与出生点，`PointOfInterest` 和 `LevelPortal` 通过 `player` 分组（`player_group`、`traveller_group`）识别玩家身体，`CharacterAppearance` 按导出的名称查找模型与手部节点，`CharacterSounds` 的 `character` 属性为空时使用其父节点。
+演示项目的常驻场景是 `gdscript/main.tscn`，承载当前活动关卡、可操控英雄和 UI。项目的主场景（`gdscript/boot.tscn`）在存在 `gdscript/network/` 和 `network` 插件时通过本地单人会话运行游戏，否则直接回退到 `gdscript/main.tscn`。每项职责都归属各自独立的节点：节点读取自身导出的属性，暴露带类型的方法与信号，并通过 **Inspector**（检查器）引用和信号连接与相邻节点协作。只有少数可配置的查找依赖分组或名称：`DiscoveryToast` 和 `main.gd` 通过分组发现 `PointOfInterest` 节点，`LevelHost` 通过分组发现 `LevelPortal` 和 `SpawnPoint` 节点，`PointOfInterest` 和 `LevelPortal` 按 `player` 分组过滤（`player_group`、`traveller_group`），`CharacterAppearance` 通过导出的名称定位模型与手部节点，而 `CharacterSounds` 在 `character` 为空时回退到父节点。
 
 ## 主场景
 
 ```
-Main (Node3D, main.gd)   游戏框架：连接关卡、英雄和界面
-├── Levels             LevelHost：当前关卡，在加载画面后方更换；initial_level = World
-│   └── World          shared/world/world.tscn：初始关卡及其导航网格、地点、NPC 和传送台
-├── Hero               gdscript/player/playable_hero.tscn：PlayableHero，玩家操控的英雄
-│   ├── Character          gdscript/player/player.tscn：GroundCharacter，分组 "player"
-│   │   ├── CollisionShape3D   胶囊体，半径 0.35 米，高 1.8 米
-│   │   ├── Visual             转向角色前进的方向
-│   │   │   └── Hover          CharacterHover：让模型悬浮，默认关闭
-│   │   │       └── Model      当前英雄外观；其 RightHand 握着法杖
-│   │   ├── Silhouette         OccludedSilhouette：透过障碍物看到英雄
-│   │   ├── Appearance         CharacterAppearance：运行时替换 Visual/Hover/Model
-│   │   ├── RightHandSway      HandSway：随脚步摆动右手
-│   │   ├── NavigationMover    路径与速度
-│   │   ├── LedgeGuard         防止身体走下落差
-│   │   ├── Stamina            冲刺体力储备
-│   │   └── Sounds             CharacterSounds 和五个 AudioStreamPlayer3D
-│   ├── PlayerInput        PointClickMoveInput：鼠标和 WASD → Character/NavigationMover
-│   ├── PlayerActionInput  CharacterActionInput：Shift 和空格 → Character
-│   ├── CameraRig          OrbitCameraRig：跟随 Character、环绕和缩放
-│   │   └── CameraArm      CameraArm：遇到障碍物时缩短
+Main (Node3D, main.gd)          连接关卡、英雄与 UI 的游戏框架
+├── Levels                      LevelHost：在 LoadingScreen 后方切换活动关卡（initial_level = World）
+│   └── World                   shared/world/levels/world/world.tscn：WorldLighting、导航网格、地点、NPC、传送台
+├── Hero                        gdscript/player/playable_hero.tscn：PlayableHero
+│   ├── Character               gdscript/player/player.tscn：GroundCharacter（分组 "player"）
+│   │   ├── CollisionShape3D    胶囊体（半径 0.35 米，高 1.8 米）
+│   │   ├── Visual              朝向移动朝向旋转
+│   │   │   └── Hover           CharacterHover：视觉悬浮模式（默认关闭）
+│   │   │       └── Model       当前英雄外观；RightHand 握持法杖
+│   │   ├── Silhouette          OccludedSilhouette：障碍物后的剪影
+│   │   ├── Appearance          CharacterAppearance：运行时切换 Visual/Hover/Model
+│   │   ├── RightHandSway       HandSway：RightHand 的步幅摆动与惯性
+│   │   ├── NavigationMover     寻路与水平速度数学计算
+│   │   ├── Drive               NavigationMoverDrive：包装 NavigationMover 的 CharacterDrive 适配器
+│   │   ├── LedgeGuard          防跌落保护与沿边滑动
+│   │   ├── Stamina             冲刺体力池
+│   │   └── Sounds              CharacterSounds + 五个 AudioStreamPlayer3D 节点
+│   ├── PlayerInput             PointClickMoveInput：左键、右键和右键 + WASD → Character/NavigationMover
+│   ├── PlayerActionInput       CharacterActionInput：Shift 和 Space → Character
+│   ├── CameraRig               OrbitCameraRig：跟随 Character，右键环绕，鼠标滚轮缩放
+│   │   └── CameraArm           CameraArm：障碍物碰撞、可选遮挡拉近、近距离淡化
 │   │       └── Camera3D
-│   ├── ClickMarker        点击位置地面上的圆环
-│   └── PathView           NavigationPathView：调试路径线，默认隐藏
-├── Hud                操作提示和速度、FpsCounter、CharacterState、DiscoveryToast、StaminaBar、
-│                      TravelPrompt（传送台上的旅行提示）、Subtitles（角色说的话）
-├── SettingsApplier    设置 → 节点属性（仅限演示）
-├── UiRoot             游戏上层的窗口：设置窗口
-└── LoadingScreen      LoadingScreen：关卡加载时显示的画面
+│   ├── ClickMarker             点击目的地处贴合坡度的地面圆环
+│   └── PathView                NavigationPathView：可选调试路径线（默认隐藏）
+├── Hud                         操作提示、速度／距离读数、FpsCounter、CharacterState、DiscoveryToast、
+│                               StaminaBar、ActionPrompt、Subtitles
+├── SettingsApplier             Settings 自动加载 → 英雄／相机／HUD 属性（仅演示）
+├── UiRoot                      DemoUiRoot（一种 UiRoot）：带暂停的窗口栈；F10 打开设置窗口
+│   └── UpdateChecker           可选开启的版本更新检查器（仅演示）
+├── LoadingScreen               LoadingScreen：全屏关卡切换浮层
+└── ImageSettings               DemoImageSettings：画面设置 → 当前关卡光照（仅演示）
 ```
 
-`player.tscn` 只包含角色。输入节点位于 `playable_hero.tscn` 中，因此同一个角色场景也可由 AI、过场动画或网络对端驱动。英雄与关卡容器并列，不属于某个关卡：关卡在它周围更换。切换过程见[关卡](systems/levels.md)。
+`player.tscn` 仅包含角色身体与表现组件；玩家输入节点放在 `playable_hero.tscn` 中，使 AI、过场动画或网络层能够直接驱动同一份角色场景。`Hero` 与 `Levels` 同级而非置于任何关卡内部，因此切换关卡时它保持原位（见[关卡](systems/levels.md)）。
 
 ## 数据流
 
 ```
-鼠标、WASD  ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
-                                    ──steer(direction)──► (路径或方向)        (加速、制动、
-                                    ──stop()────────────►  方向)              转向：纯数学)
-                                                               ▲
-                                                               │ compute_velocity(delta)
-                                                               │ 返回水平速度
-Shift, Space ──► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
-                                      ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
-                                                                   │
-     信号：state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
-              teleported
-                                                                   ▼
-                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, 动画及其他对象
+左键, 右键, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+                                         ──steer(direction)──► （路径或方向）       （加速、制动、
+                                         ──stop()────────────►                      转向：纯数学）
+                                                                      ▲
+                                                                      │ 经由 NavigationMoverDrive 调用 compute_velocity(delta)
+Shift, Space ────► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
+                                        ──jump()────────────►  （CharacterBody3D） ──► move_and_slide()
+                                                                         │
+          信号：state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
+                teleported（以及 LedgeGuard.constraining_changed）
+                                                                         ▼
+                          CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, 动画
 
-鼠标 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
-          (跟随目标插值位置、环绕、缩放、可选的自动跟随)
+右键, 鼠标滚轮 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+                  （跟踪目标插值变换、环绕、缩放、可选跟随）
 
-LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► TravelPrompt
-     ▲                                  │                                       │ E 或点击
+LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
+     ▲                                  │                                       │ E 或左键点击
      └───────────── travel() ───────────┼─────────── main.gd ◄── confirmed ─────┘
                                         ▼
-    change_level(): 暂停、LoadingScreen、后台加载、替换 ──level_loaded──► main.gd ──► PlayableHero.place_at()
+    change_level()：暂停、LoadingScreen、多线程加载、切换 ──level_loaded──► main.gd ──► PlayableHero.place_at()
 ```
 
-输入从不直接操作身体，它向 `NavigationMover` 发送命令。移动器也从不操作身体：身体请求时，它返回一个速度。相机和输入互不知晓。
+输入绝不直接操作身体——它只向 `NavigationMover` 发送命令。移动控制器绝不移动身体——它通过 `CharacterDrive` 返回水平速度。`GroundCharacter` 只认识它的 `CharacterDrive`（不认识 `NavigationMover`），而 `OrbitCameraRig` 与 `PointClickMoveInput` 之间也没有直接依赖。
 
-## 一个物理帧
+## 一个物理刻
 
-1. `CharacterActionInput` 在角色之前运行（`process_physics_priority = -1`）：它设置 `GroundCharacter.sprint_requested` 并调用 `jump()`，因此按键在同一个物理帧内就能传到身体。
-2. `GroundCharacter._physics_process` 是身体移动的唯一位置：
-   1. 判断角色是否冲刺（已请求、已允许、正在移动、未力竭），并消耗体力；
-   2. 调用 `mover.compute_velocity(delta)`，取其 X 和 Z 作为水平速度；
-   3. 如果缓冲了跳跃，且身体在地面上或刚离开地面（土狼时间），则开始跳跃；
-   4. 在空中应用重力：跳跃上升时由 `gravity_scale` 减速，下落时使用当前生效的下落设置（`get_fall_settings()`）；
-   5. 除非角色正在跳跃，否则让 `LedgeGuard.constrain()` 将速度转为沿边缘方向，并测量驱动速度的加速度（`get_local_acceleration()`）；
-   6. 调用 `move_and_slide()`，在它之前走上台阶，在它之后走下台阶（`max_step_height`）；
-   7. 发出 `left_floor`、`touched_floor`、`landed`、`stair_taken` 和 `stepped`，将 `Visual` 转向 `mover.get_facing()`，如果状态发生变化，再发出 `state_changed`。
-3. `HandSway` 和 `CharacterHover` 在身体之后运行（`process_physics_priority = 1`），根据身体的新状态移动手部和模型。
+1. `PatrolController` 最先运行（`process_physics_priority = -2`），使 NPC 的巡逻命令在同一物理刻（physics tick）内生效。
+2. `CharacterActionInput` 紧随其后（`process_physics_priority = -1`），将 `sprint_requested` 和 `jump()` 转发给 `GroundCharacter`，不引入额外的物理刻延迟。
+3. `GroundCharacter.simulate(delta)`（在 `AUTOMATIC` 模式下由 `_physics_process()` 调用）：
+   1. 评估冲刺资格（是否请求、是否允许、是否在移动、是否未力竭）并消耗 `Stamina`。
+   2. 调用 `drive.compute_velocity(delta)`（`NavigationMoverDrive` → `NavigationMover`）计算水平 X/Z 速度。
+   3. 若处于地面或离地宽限时间（coyote time，土狼时间）内，则执行任何已缓冲的跳跃。
+   4. 在空中施加重力（上升阶段用 `gravity_scale`；下落阶段用生效中的 `get_fall_settings()`）。
+   5. 非跳跃状态下执行 `LedgeGuard.constrain()`，并根据驱动速度计算 `get_local_acceleration()`。
+   6. 执行 `move_and_slide()`，并在之前处理上台阶、之后处理下台阶（`max_step_height`）。
+   7. 发出 `left_floor`、`touched_floor`、`landed`、`stair_taken` 和 `stepped` 信号，将 `Visual` 转向 `drive.get_facing()`，并在状态变化时发出 `state_changed`。
+   8. 推进已注册的 `CharacterTickComponent` 条目（含 `CharacterHover` 的升起／回落），确保回滚重放保持确定性。
+4. `HandSway` 和 `CharacterHover` 在身体之后运行（`process_physics_priority = 1`），依据身体的最新状态更新视觉偏移与弹簧。
 
-`PointClickMoveInput._physics_process` 在一处决定由谁驱动角色：按住的鼠标按键，否则是配合右键的按键。它调用 `move_to()`、`steer()` 或 `stop()`。移动器保存最后一条命令，身体在下次调用 `compute_velocity()` 时取用。
+在 `SimulationMode.MANUAL` 模式下，外部重放器或网络预测器直接调用 `simulate(delta)`（每个物理刻一次，或回滚时在单刻内调用多次）。在 `SimulationMode.REPLICA` 模式下，外部代码通过 `show_state()` 喂入快照。
 
-每个渲染帧中，`OrbitCameraRig._process` 将相机支架放到目标的插值变换处，其子节点 `CameraArm` 紧接着更新。`PointClickMoveInput` 的 `process_priority = 1`，因此它在相机本帧就位之后才修正光标位置。
+`PointClickMoveInput._physics_process()` 在同一处解析命令优先级（正在进行的按住左键优先，其次是右键 + WASD），并向 `NavigationMover` 发出 `move_to()`、`steer()` 或 `stop()`。
+
+每个渲染帧（`_process()`）中，`OrbitCameraRig`（`process_priority = 0`）将自身定位到目标的插值变换并更新 `CameraArm`，随后 `PointClickMoveInput`（`process_priority = 1`）在相机落位后调整隐藏光标的瞄准点。
 
 ## 组件
 
-可复用的组件位于 `addons/iso_orbit/`，每个可单独取用的部分一个文件夹。每个脚本都以其类名的蛇形命名（snake case）命名：`OrbitCameraRig` 对应 `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`。
+可复用包位于 `addons/iso_orbit/`，每个独立插件占一个文件夹；每个脚本文件名都是其 `class_name` 的蛇形命名形式（例如 `OrbitCameraRig` → `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`）。
 
 | 插件 | 类 | 职责 |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`（Node3D） | 跟随目标，右键环绕，滚轮缩放；可选地平滑转到奔跑方向并对齐倾角和高度 |
-| | `CameraArm`（Node3D） | 在末端持有相机，遇到障碍物时缩短；近距离时淡化目标 |
-| `click_to_move` | `LocomotionSettings`（Resource） | 速度、加速、制动和转向。一个资源可由多个角色共享 |
-| | `GroundMotion`（RefCounted） | 不依赖节点的运动学：期望方向和剩余距离 → 水平速度 |
-| | `NavigationMover`（Node） | `move_to()` 沿导航路径移动并停在可达终点，`steer()` 朝某方向移动，`stop()`；返回速度，从不移动身体 |
-| | `PointClickMoveInput`（Node） | 鼠标和右键 + WASD → 移动器命令；隐藏光标并修正其瞄准 |
-| | `ClickMarker`（Node3D） | 点击位置的标记（`click_marker.tscn`） |
-| | `NavigationPathView`（MeshInstance3D） | 绘制移动器的剩余路径 |
-| | `PatrolController`（Node） | 让角色沿关卡中绘制的路线（`Path3D`）行走：等待、返回，遇到挡路的角色时停下 |
-| `ground_character` | `GroundCharacter`（CharacterBody3D） | 重力、跳跃、带体力的冲刺、台阶、`move_and_slide()`、转动模型；报告自身的状态、脚步、起跳和落地，供动画、声音和界面使用 |
-| | `FallSettings`（Resource） | 下落重力、速度上限及趋近上限的制动方式；同一资源可由多个角色共享 |
-| | `LedgeGuard`（Node） | 在落差处让身体停下，或让它沿边缘滑行 |
-| | `Stamina`（Node） | 会消耗和恢复的储备值；不关心是什么在消耗它 |
-| | `CharacterActionInput`（Node） | 冲刺和跳跃按键 → 角色 |
-| | `CharacterSounds`（Node3D） | 根据角色的信号播放声音 |
-| | `HandSway`（Node） | 随脚步摆动手部节点，起步、停下、转向和落地时带有惯性 |
-| | `CharacterHover`（Node3D） | 让模型悬浮：平滑滑过台阶、摇摆与倾斜；悬浮时停止计步，可减慢下落 |
-| | `DampedSpring`（RefCounted） | 单值阻尼弹簧，用于 `HandSway` 与 `CharacterHover` 的惯性效果 |
-| | `CharacterMonitor`（Label） | 以文本显示角色的状态和最近的事件；可以把事件记录到输出中 |
-| | `CharacterAppearance`（Node） | 在运行时替换角色模型 |
-| | `StaminaBar`（ProgressBar） | HUD 上的体力条（`stamina_bar.tscn`） |
-| `occluded_silhouette` | `OccludedSilhouette`（Node） | 在角色被遮挡处将其绘制为剪影；其着色器和材质位于同一文件夹 |
-| `points_of_interest` | `PointOfInterest`（Area3D） | 可发现的地点：玩家首次进入时发出 `discovered(title)` |
-| | `DiscoveryToast`（Label） | 在屏幕上显示“发现地点：……”几秒钟（`discovery_toast.tscn`） |
-| `ui_screens` | `UiRoot`（CanvasLayer） | 窗口栈：打开窗口、按 Esc 关闭最上层窗口、暂停、光标、键盘焦点 |
-| | `UiScreen`（Control） | 窗口的基类：`initial_focus`、`close_requested` |
-| | `FpsCounter`（Label） | 每秒帧数，暂停时也工作（`fps_counter.tscn`） |
-| | `InputNames`（RefCounted） | 屏幕文字中当前绑定的按键名：`{sprint}` → “Shift” |
-| | `ActionTexts`（Node） | 把按键名填入其下方控件的文字，切换语言后也会更新 |
-| `levels` | `LevelHost`（Node3D） | 容纳当前关卡，在加载画面后方切换：后台加载、替换、等待导航地图、预热；用信号报告每一步 |
-| | `LevelPortal`（Area3D） | 通往另一关卡：报告旅行者，调用 `travel()` 时或自动旅行 |
-| | `SpawnPoint`（Marker3D） | 按名称指定角色在关卡中的出生位置 |
-| | `LoadingScreen`（CanvasLayer） | 模糊的最后一帧、地名、进度条和提示（`loading_screen.tscn`） |
+| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 跟踪任意 `Node3D` 目标，右键环绕（`rotating_changed`）、鼠标滚轮缩放、可选平滑跟随 |
+| | `CameraArm`（`Node3D`） | 放置 `Camera3D`，防止穿透几何体，可选遮挡拉近，近距离淡化（`get_fade()`） |
+| `click_to_move` | `LocomotionSettings`（`Resource`） | 速度、加速度、制动、转向速率、冲刺／后退倍率（可在角色间共享） |
+| | `GroundMotion`（`RefCounted`） | 无节点运动学：方向与剩余距离 → 水平速度 |
+| | `NavigationMover`（`Node`） | 寻路（`move_to()`、`get_distance_left()`）、直接引导（`steer()`）、制动（`stop()`/`halt()`）；绝不直接移动身体 |
+| | `MoverState`（`RefCounted`） | 包含路径在内的物理刻可变移动控制器快照，用于重放与网络同步 |
+| | `PointClickMoveInput`（`Node`） | 将左键、右键和右键 + WASD 转为移动控制器命令；光标隐藏、瞄准跟踪、`hold_started`/`hold_ended`/`is_holding()`、`get_hold_steer()`/`hold_steer_changed` |
+| | `ClickMarker`（`Node3D`） | 支持贴合坡度的地面圆环（`click_marker.tscn`，`show_at(point, normal)`） |
+| | `NavigationPathView`（`MeshInstance3D`） | 绘制移动控制器剩余的导航路径 |
+| | `PatrolController`（`Node`） | 沿关卡 `Path3D` 驱动角色巡逻，报告 `state_changed`、`get_blocker()`、`cycle_completed` 和 `blocked_long_enough` |
+| `ground_character` | `GroundCharacter`（`CharacterBody3D`） | 重力、跳跃、冲刺、台阶、`move_and_slide()`、视觉转向、状态信号／查询、地面表面／法线／坡度查询 |
+| | `GroundSurface`（`RefCounted`） | 可站立地面射线命中结果（`position`、`height`、`normal`、`collider`、`get_slope_angle()`） |
+| | `CharacterDrive`（`Node`，抽象类） | 向 `GroundCharacter` 提供水平速度、朝向与命令的移动驱动源（drive）契约 |
+| | `CharacterState`、`CharacterDriveState`、`StaminaState`（`RefCounted`） | 用于回滚重放与网络复制的可序列化快照 |
+| | `CharacterTickComponent`、`CharacterComponentState` | 辅助的物理刻同步状态（供 `CharacterHover` 使用） |
+| | `FallSettings`（`Resource`） | 向下重力缩放、终端下落速度与制动时间（可在角色间共享） |
+| | `LedgeGuard`（`Node`） | 防跌落保护与沿边滑动，提供 `constraining_changed`、`is_constraining()` 与 `reset()` |
+| | `Stamina`（`Node`） | 解耦的体力池，支持恢复延迟与力竭阈值 |
+| | `CharacterActionInput`（`Node`） | 将 Shift 和 Space（空格）转发给 `GroundCharacter.sprint_requested` 与 `jump()` |
+| | `CharacterSounds`（`Node3D`） | 由 `GroundCharacter` 信号驱动的空间 3D 音频 |
+| | `HandSway`（`Node`） | 手持物品的步幅摆动与弹簧惯性 |
+| | `CharacterHover`（`Node3D`） | 离地视觉悬浮、平滑滑过台阶、上下浮动、模型倾斜、抑制脚步及可选下落覆盖 |
+| | `DampedSpring`（`RefCounted`） | `HandSway` 与 `CharacterHover` 共用的子步阻尼弹簧 |
+| | `CharacterMonitor`（`Label`） | 实时显示角色查询与事件历史的文本浮层（支持运行时切换 `character` 及观测网络副本（network replica）） |
+| | `CharacterAppearance`（`Node`） | 在运行时切换角色模型场景 |
+| | `StaminaBar`（`ProgressBar`） | HUD 体力条（`stamina_bar.tscn`） |
+| `occluded_silhouette` | `OccludedSilhouette`（`Node`） | 基于模板缓冲的障碍物后纯色剪影、装备描边和边缘光浮层 |
+| `points_of_interest` | `PointOfInterest`（`Area3D`） | 玩家首次进入时发出 `discovered(title)` 的发现区域 |
+| | `DiscoveryToast`（`Label`） | 限时显示的“发现地点：……”横幅（`discovery_toast.tscn`） |
+| `ui_screens` | `UiRoot`（`CanvasLayer`） | 管理 Esc/F10、暂停归属、光标可见性与焦点的窗口栈 |
+| | `UiScreen`（`Control`） | 窗口基类（`initial_focus`、`close_requested`） |
+| | `FpsCounter`（`Label`） | 实时 FPS 显示（`fps_counter.tscn`） |
+| | `InputNames`（`RefCounted`） | 根据当前 **Input Map**（输入映射）绑定格式化 `{action}` 占位符 |
+| | `ActionTexts`（`Node`） | 在启动及语言切换时填充并刷新 UI 控件中的按键占位符 |
+| `levels` | `LevelHost`（`Node3D`） | 在 `LoadingScreen` 后方执行多线程关卡切换，包含导航同步与预热 |
+| | `LevelSet`（`Node`） | 多关卡服务器容器，将每个关卡隔离在各自的 `SubViewport` 3D 世界中 |
+| | `LevelPortal`（`Area3D`） | 支持确认提示或即时 `auto_travel` 的传送触发区域 |
+| | `SpawnPoint`（`Marker3D`） | 带名称的到达标记，提供无碰撞多人落点查找（`find_free_place()`） |
+| | `LoadingScreen`（`CanvasLayer`） | 模糊背景、目的地标题、进度条与本地化操作提示（`loading_screen.tscn`） |
+| `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetConnectionOverlay` | 权威服务器／客户端会话生命周期、重连、超时截止、暂停协调与连接横幅 |
+| | `NetTransport`、`NetHost`、`ENetTransport`、`LoopbackNetwork` | 数据包传输抽象：真实 ENet UDP 或可注入故障的确定性进程内回环网络（in-process loopback） |
+| | `NetWorld`、`NetSpace`、`NetOperation` | 网络对象注册表、空间、所有权、应用阶段变更与可取消异步操作 |
+| | `NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource` | 动态生成目录、场景模式、属性复制、自定义编解码器与逐刻输入流 |
+| | `NetServerStream`、`NetClientStream`、`NetClock`、`NetPredictor` | 快照流、兴趣与带宽预算管理、插值／外推以及客户端预测 |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`（`Node`） | 将 `NavigationMover` 桥接到 `GroundCharacter` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput`（`Resource`） | 将 `GroundCharacter` 复制到网络副本，并传输／预测拥有者输入 |
+| `adapter_levels_to_network` | `NetLevels`（`Node`）、`NetLevelLoad`（`RefCounted`） | 将服务器 `LevelSet` 和客户端 `LevelHost` 桥接到 `NetSession` |
 
-`ground_character` 需要 `click_to_move`（身体驱动一个 `NavigationMover`）；其他插件除引擎外不需要任何东西。各插件对项目的要求：[在你的项目中使用](integration.md)。
+独立插件彼此之间零依赖；只有 `adapter_<one>_to_<other>` 包依赖文件夹名中所指明的两个插件。各插件的具体前置要求见[在你的项目中使用](integration.md)。
 
-`gdscript/` 中的演示将它们组装起来：
+`gdscript/` 下的演示应用将这些包组装在一起：
 
 | 文件 | 职责 |
 |---|---|
-| `main.tscn`、`main.gd` | 游戏框架：带初始关卡的关卡容器、英雄、界面和加载画面；`main.gd` 负责连接 |
-| `player/player.tscn`、`player_locomotion.tres` | 英雄的角色：带有全部部件的 `GroundCharacter` 及奔跑设置 |
-| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：包含角色、输入、相机、点击标记和路径线，可直接放入游戏场景 |
-| `ui/travel_prompt.tscn`、`.gd` | `TravelPrompt`：传送台上的旅行提示，显示按键与地名 |
-| `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：在屏幕底部显示角色说的话及其名字 |
-| `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：沿关卡路线行走的角色，带有模型和头顶的名字；即骑士和孤岛上的游侠 |
-| `demo/hud.gd` | 操作提示和速度读数 |
-| `demo/settings_applier.gd` | 将设置应用到演示的节点，“设置 → 属性”集中在一处 |
-| `settings/game_settings.gd` | `GameSettings`，即 `Settings` 自动加载：默认值、`user://settings.cfg`、`changed` 信号；自行应用引擎设置 |
-| `ui/ui_root.tscn` | 配置了设置窗口和 F10 的 `UiRoot` |
-| `ui/settings/settings_screen.tscn`、`.gd` | 设置窗口 |
-| `ui/settings/setting_*.gd` | `SettingCheckButton`、`SettingOptionButton`、`SettingSlider`、`SettingLanguageButton`：绑定到设置键的控件 |
-
-每个系统都有自己的页面：[移动](systems/locomotion.md)、[相机](systems/camera.md)、[输入](systems/input.md)、[角色](systems/characters.md)、[音频](systems/audio.md)、[UI](systems/ui.md)、[世界与导航](systems/world-and-navigation.md)、[关卡](systems/levels.md)。
+| `boot.tscn`、`boot.gd` | `DemoBoot`（主场景）：若存在本地 `network/net_host.tscn` 则借其启动单人游戏，否则直接运行 `main.tscn`（对网络类无静态依赖） |
+| `main.tscn`、`main.gd` | 常驻游戏框架，连接 `LevelHost`、`PlayableHero`、`ActionPrompt`、`UseZone`、`SubtitleDisplay` 和 `LoadingScreen`。`use_action` 是把已确认的“使用”变为动作的唯一位置（为空时英雄立即使用该区域），`places_hero = false` 则把英雄的摆放交给其他部分，例如网络服务器 |
+| `player/player.tscn`、`player_locomotion.tres` | 可复用角色身体组件装配与默认 `LocomotionSettings` |
+| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：角色 + 输入 + 相机 + 贴合坡度的点击标记 + 路径预览 |
+| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：传送门与 `UseZone` 对象共用的操作提示 |
+| `things/` | `UseZone`、拉杆与火盆的脚本（其预制体位于 `shared/world/levels/world/brazier/`）、帆船场景，以及按物理刻推进帆船的 `DemoBoatSailing` |
+| `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：屏幕底部的角色台词字幕 |
+| `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：带模型／名称预览及受阻时转头／转身注视阻挡者的巡逻 NPC（`state_changed` + `get_blocker()`） |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：演示在 `NetLevels` 上的传送规则：传送门命令、单独或集体传送（`travel_together`）、新加入者出现的位置，以及何时卸载没有玩家的关卡 |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`：客户端请求服务器使用某个 `UseZone`（通过 `main.gd` 的 `use_action`），服务器用该玩家的角色来使用它；玩家的游戏从不自行使用这些区域，因为它们属于网络副本的一部分 |
+| `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：在每个客户端上，为服务器已失去连接的玩家的每个对象显示头顶标记（从玩家表读取）；近距离时随 `CameraArm.get_fade()` 淡出 |
+| `network/demo_net_game.gd` | `DemoNetGame`：服务器与客户端共享的内容：英雄类型及玩家的选择、拉杆／火盆／小船／巡逻模式（含巡逻 `look_offset`）、版本与启动器选项 |
+| `network/net_launcher.tscn`、`.gd` | `DemoNetLauncher`：网络演示的启动界面：本地测试、加入、主持、在本窗口运行服务器，以及崩溃后返回 |
+| `network/net_host.tscn`、`.gd` | `DemoNetHost`：在同一进程中通过内存传输运行服务器及其玩家的客户端；除非是单人游戏（`single`），其他玩家通过 ENet 加入；客户端向自己的服务器请求暂停 |
+| `network/net_server.tscn`、`.gd` | `DemoNetServer`：专用服务器，包含关卡、各项规则，并以事件形式发送巡逻台词；使用 `--headless` 时无窗口运行 |
+| `network/net_client.tscn`、`.gd` | `DemoNetClient`：客户端：不含内置关卡的 `main.tscn`，加上会话、各项规则、连接浮层、标记、光柱、状态行以及按 Tab 观战（同步 `CameraArm.fade_target` 和 `CharacterMonitor.character`）；在主机内部时向自己的服务器请求暂停（`pause_session`） |
+| `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：玩家出现或消失处的光柱 |
+| `demo/hud.gd` | 操作提示，以及速度与剩余路径距离读数 |
+| `demo/settings_applier.gd`、`image_settings_applier.gd` | 演示胶水层，将 `Settings` 键映射到节点属性（`SettingsApplier`）与关卡光照（`DemoImageSettings`） |
+| `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings` 自动加载、`DemoUiRoot`（设置窗口、可选开启的更新检查）和自绑定设置控件 |
 
 ## 场景中建立的连接
 
-节点引用是 `main.tscn`、`playable_hero.tscn` 和 `player.tscn` 中设置的导出属性。`playable_hero.tscn` 中的信号连接：
+节点引用是在 `main.tscn`、`playable_hero.tscn` 和 `player.tscn` 中配置的导出属性。`PlayableHero` 中的信号连接如下：
 
-| 信号 | 连接到 | 效果 |
+| 信号 | 连接目标 | 效果 |
 |---|---|---|
-| `PlayerInput.destination_picked(point)` | `ClickMarker.show_at` | 标记出现在点击位置 |
-| `PlayerInput.hold_started` | `ClickMarker.fade_out` | 按住取代了点击，标记淡出 |
-| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` | 角色到达了该点 |
-| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` | 该点被放弃 |
-| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` | 新的奔跑开始：相机结束环绕后的等待，再次跟随 |
+| `PlayerInput.destination_picked(point)` | `PlayableHero._on_destination_picked`（位于 `playable_hero.gd`） | 查询 `character.get_ground_surface(point, 0.5, 1.0)` 并调用 `ClickMarker.show_at(point, normal)`，使圆环平整贴合斜坡 |
+| `PlayerInput.hold_started` | `ClickMarker.fade_out`（位于 `playable_hero.tscn`） | 按住左键取代点击路径时淡出点击标记 |
+| `Character/NavigationMover.arrived` | `ClickMarker.fade_out`（位于 `playable_hero.gd`） | 到达目的地时淡出标记 |
+| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out`（位于 `playable_hero.gd`） | 路径被取消时淡出标记 |
+| `PlayerInput.run_requested` | `CameraRig.end_follow_wait`（位于 `playable_hero.tscn`） | 发起新的移动命令时结束相机手动环绕后的等待 |
 
-`main.gd` 在代码中连接关卡容器、旅行提示和字幕，见[关卡](systems/levels.md#游戏框架)。
+源自实例化子场景 `player.tscn` 内部（`NavigationMover`）的信号连接在 `playable_hero.gd` 中建立，因为 Godot 保存场景时不会保留编辑器中从嵌套场景实例内部发起的信号连接。`main.gd` 在代码中连接 `LevelHost`、`UseZone`、`ActionPrompt` 和 `SubtitleDisplay`（见[外壳场景](systems/levels.md#外壳场景)）。
 
 ## 设置
 
-`Settings` 自动加载（`GameSettings`）存储设置值并发出 `changed(key, value)`。它自行应用引擎层面的设置：全屏、帧率上限、V-Sync、物理插值、界面缩放、语言和音量。其余设置由 `gdscript/demo/settings_applier.gd` 应用，它将每个键映射到一个节点属性。组件本身从不读取设置，见[设置](settings.md)。
+`Settings`（`GameSettings`）保存偏好并发出 `changed(key, value)`，直接应用引擎／视口／渲染器选项。`gdscript/demo/settings_applier.gd` 将角色、移动、输入、相机和 HUD 键映射到场景节点，`gdscript/demo/image_settings_applier.gd`（`DemoImageSettings`）将光照预设、画面调整以及关卡侧的图形偏好（太阳阴影、SSAO 强度、SSR、SSIL、体积雾）应用到当前活动关卡的环境和太阳上。`DemoUiRoot` 读取可选开启的更新检查设置，设置窗口中的控件则绑定到各自的键。可复用插件从不依赖 `Settings`（见[设置](settings.md)）。
 
-## 为什么这样构建
+## 为何如此设计
 
-- **只有 `GroundCharacter` 移动身体。** 移动组件只返回速度，从不调用 `move_and_slide()`。重力、跳跃以及将来可能加入的击退都在同一处合并，不会相互冲突。
-- **`GroundMotion` 是不依赖节点的纯数学。** 加速和制动是状态的纯函数：便于单独测试，也便于逐行移植到其他语言。
-- **角色对鼠标一无所知。** 它之所以成为玩家角色，是因为可操控英雄场景（`playable_hero.tscn`）中的 `PlayerInput` 驱动着它的移动器。制作 NPC 时，实例化 `player.tscn`，去掉玩家专用的 `Silhouette` 和 `Appearance` 节点，然后在 AI 中调用 `NavigationMover.move_to()`。
-- **英雄与关卡容器并列，不属于某个关卡。** 关卡只包含世界的地面、道具、导航、光源和传送门。切换关卡时英雄、相机和界面持续存在，新关卡不用再复制它们，英雄携带的状态（体力、相机高度）也不会丢失。
-- **关卡容器不需要知道英雄的实现。** 它用信号报告切换的各阶段，游戏框架根据新关卡的信息放置英雄。可操控英雄也可以不使用关卡容器。
-- **相机是角色的兄弟节点，而不是子节点。** 它在 `_process` 中移动到目标的插值位置，自身不参与插值，因此开启物理插值（默认开启，设置 → 显示）后，在任何帧率下奔跑都很平滑。跟随模式根据目标每个物理帧的移动计算速度，因此任何 `Node3D` 都能作为目标；同一运动数据还能区分急转和弧线，使掉头不会带着相机绕转。相机的弹簧以短时间步计算，不同帧率下行为一致。
-- **组件在编辑器中检查自身，编辑器只保存你设置的内容。** 它们的脚本是工具脚本：在编辑器中，缺少什么或设置有误时会显示警告，并预览游戏开始时设置的内容（相机的视角、角色的模型和名字），但不会在编辑器里运行游戏，预览也从不写入场景。见[在编辑器中编辑场景](editor_authoring.md)。
-- **组件对设置一无所知。** `LedgeGuard`、`PointClickMoveInput`、`OrbitCameraRig` 等组件只读取自己的属性；只有 `settings_applier.gd` 和设置窗口与 `Settings` 自动加载通信。组件可以不带设置系统移植到其他项目。
-- **窗口遵循 Godot 的惯例。** 布局只使用容器；外观来自项目主题及其类型变体，而不是每个节点上的覆盖项。窗口通过信号请求关闭，由 `UiRoot` 关闭它（调用沿树向下，信号沿树向上）。按键都是输入动作。窗口打开时设置键盘焦点，关闭时恢复。窗口打开期间游戏暂停（`UiRoot` 以 `PROCESS_MODE_ALWAYS` 运行），相机会释放已捕获的光标。
+- **单一身体移动者（`GroundCharacter`）：** 移动驱动源只返回水平速度而不调用 `move_and_slide()`，让重力、跳跃、边缘限制和击退在同一处整合。
+- **无节点运动学（`GroundMotion`）：** 纯数学实现，极易进行单元测试或移植到 C#。
+- **与输入解耦的角色：** 玩家控制逻辑位于 `playable_hero.tscn` 中，使 AI、巡逻、过场动画或网络回放都能原样复用 `player.tscn`。
+- **英雄位于关卡之外：** `PlayableHero` 是 `LevelHost` 的兄弟节点，跨关卡切换时自动保留体力、外观与相机状态，且无需在每个关卡中重复放置。
+- **确定性模拟与网络副本：** 外部调用方可通过 `simulate()` 推进 `GroundCharacter`，通过 `CharacterState` 捕获／恢复／重放，或通过 `REPLICA` + `show_state()` 驱动远程角色。
+- **与帧率无关的同级相机：** `OrbitCameraRig` 在 `_process()` 中根据目标的插值变换配合子步弹簧更新，在任意显示器刷新率下都保持顺滑。
+- **无损编辑器预览：** `@tool` 脚本在编辑器中实时校验配置并预览运行时状态，不会向保存的 `.tscn` 文件写入预览噪声。
+- **解耦的设置体系：** 各组件只读取导出属性，保持每个插件自包含。
+- **容器驱动的 UI：** 窗口使用 Godot 容器、主题变体、**Input Map**（输入映射）动作占位符、规范的焦点恢复以及带归属权的暂停管理。
 
 ## 文件夹
 
 | 文件夹 | 内容 |
 |---|---|
-| `addons/iso_orbit/` | 可复用的组件，每个部分一个文件夹 |
-| `gdscript/` | GDScript 版演示：主场景、英雄、巡逻的 NPC、设置系统和设置窗口、HUD 提示、字幕 |
-| `shared/` | 不依赖脚本语言的演示内容：关卡、角色和装备、世界着色器和纹理、声音、UI 主题 |
-| `l10n/` | 界面翻译 |
-| `tests/` | 无头测试，见[测试](testing.md) |
-| `docs/` | 本文档 |
+| `addons/iso_orbit/` | 独立可复用插件与 `adapter_*` 适配器包 |
+| `gdscript/` | GDScript 演示：启动／框架场景、英雄、巡逻、交互对象、设置、HUD 与网络演示 |
+| `shared/` | 供 GDScript 与未来 C# 示例共用的演示内容：关卡、道具、角色、着色器、纹理、音频与 UI 主题（见 [shared/README.zh_CN.md](../../shared/README.zh_CN.md)） |
+| `l10n/` | 界面翻译（`.po`） |
+| `tests/` | 无头与编辑器内验证套件（见[测试](testing.md)） |
+| `docs/` | 多语言文档 |
 
-`shared/` 旨在供将来的 C# 版演示复用，C# 版会在 `gdscript/` 旁边拥有自己的文件夹。目前还有三个例外：关卡与传送台使用组件脚本（`world.tscn`、`island.tscn`、`mountain.tscn` 使用 `point_of_interest.gd`，关卡使用 `spawn_point.gd`，`teleport_pad.tscn` 使用 `level_portal.gd`），关卡中放置了演示的巡逻角色（`gdscript/npc/knight_patrol.tscn`、`island_patrol.tscn`），另有三个道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）位于 `shared/world/props/`。见[已知问题](known-issues.md)。
+`shared/` 中目前仍保留三处临时的 GDScript 耦合（关卡中的 `PointOfInterest`/`SpawnPoint`/`LevelPortal` 脚本、演示关卡和预制体使用的演示巡逻角色（来自 `gdscript/npc/`）与对象（来自 `gdscript/things/`），以及 `WorldLighting`/`shader_includes.gd`/道具脚本）；见[已知问题](known-issues.md#项目文件)。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

@@ -1,108 +1,137 @@
-<!-- translation of docs/en/project-setup.md @ 2f3486026502 -->
+<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
 # Preparación del proyecto
 
 [← Índice de documentación](index.md)
 
-> Esta es una traducción del [original en inglés](../en/project-setup.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/project-setup.md). Si hay diferencias, la versión en inglés es
+> la correcta.
 
-Qué esperan los componentes de `project.godot` y de la escena. Cuando pases componentes a otro proyecto, copia las
-partes de esta preparación que usan.
+Todo lo que los componentes del framework esperan de `project.godot` y de tu escena. Al llevar addons independientes a
+otro proyecto, copia solo los elementos de configuración que usen los addons que elijas.
 
-Para el héroe montado, sigue primero los
-[pasos de transferencia](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto).
-Necesita las acciones de movimiento, cámara, sprint y salto, ajustes de navegación compatibles y capas de colisión.
-Autoload, tema, traducciones, pantalla y sistema de niveles de la demo son opcionales.
+Si estás transfiriendo el héroe ensamblado, sigue primero
+[Transferir el héroe de la demo](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto). Requiere las acciones de
+**Input Map** (Mapa de Entrada) para movimiento, cámara, esprint y salto, ajustes de navegación coherentes y capas de
+física alineadas. Los autoloads, el tema de interfaz, las traducciones, los ajustes de pantalla y el sistema de niveles
+de la demo son totalmente opcionales.
 
 ## Capas de física
 
+Se pueden configurar nombres de capa opcionales en **Project → Project Settings → General → Layer Names → 3D Physics**
+(Proyecto → Configuración del Proyecto → General → Nombres de las Capas → Física 3D) (solo los números de capa afectan
+a las colisiones en tiempo de ejecución):
+
 | Capa | Nombre | Qué hay en ella | Quién la lee |
 |---|---|---|---|
-| 1 | `world` | Suelo, paredes, objetos, montaña y PNJ del nivel | Rayo del clic (`PointClickMoveInput.ground_mask`), cuerpos del jugador y de los personajes que patrullan, el `LedgeGuard` del jugador (`floor_mask` 0 toma la máscara del cuerpo), `CameraArm.collision_mask` y horneado de navegación |
-| 2 | `characters` | Cuerpo del jugador y personajes que patrullan (`collision_layer = 2`) | Áreas `PointOfInterest` y `LevelPortal` (`collision_mask = 2`); los cuerpos del héroe y de los personajes que patrullan, para que se detengan entre sí, y, a través de la máscara del héroe, su `LedgeGuard`; el brazo la ignora |
-| 3 | `camera` | Cuerpos que solo detienen la cámara, como `RoofCameraBlocker` en `shared/world/props/house.tscn` | Solo `CameraArm.collision_mask` |
-| 4 | `bounds` | Paredes invisibles en el borde de un nivel, como `Edge` en la isla | Cuerpos del jugador y de los personajes que patrullan (`collision_mask` = capas 1, 2 y 4), el `LedgeGuard` del jugador; horneado de malla donde se solicite, como la isla |
+| 1 | `world` | Suelo, paredes, objetos sólidos, la montaña y PNJ estáticos del nivel | Raycast del Clic izq. (`PointClickMoveInput.ground_mask`), cuerpos del jugador y patrullas, `LedgeGuard` (cuyo `floor_mask = 0` hereda la máscara del cuerpo), `CameraArm.collision_mask` y el horneado de la malla de navegación |
+| 2 | `characters` | Cuerpo del jugador y personajes en patrulla (`collision_layer = 2`) | Áreas `PointOfInterest` y `LevelPortal` (`collision_mask = 2`); cuerpos del jugador y patrullas (para bloquearse entre sí e indirectamente `LedgeGuard` a través de la máscara del cuerpo); ignorada por `CameraArm` |
+| 3 | `camera` | Bloqueadores exclusivos de cámara como `RoofCameraBlocker` en `shared/world/props/house/house.tscn` | Solo `CameraArm.collision_mask` |
+| 4 | `bounds` | Muros invisibles de límite de nivel como `Edge` en Isla Solitaria | Cuerpos del jugador y patrullas (`collision_mask` = capas 1, 2 y 4), `LedgeGuard` y el horneado de la malla de navegación donde se active explícitamente (Isla Solitaria) |
 
-`CameraArm.collision_mask` incluye por defecto las capas 1 y 3 (`0b101`). Los personajes en la capa 2 nunca empujan
-la cámara. Un cuerpo en la capa 3 detiene la cámara pero es invisible para los clics, la navegación y los
-personajes, así que puedes mantener la cámara fuera de un techo sin que nadie pueda trazar una ruta hasta él. Un
-cuerpo en la capa 4 hace lo contrario: detiene al personaje, pero clics y cámara lo atraviesan. Un clic en suelo o
-agua tras una pared invisible no apunta a la propia pared.
+`CameraArm.collision_mask` usa por defecto las capas 1 y 3 (`0b101`), así que los personajes de la capa 2 nunca empujan
+la cámara. Un cuerpo en la capa 3 detiene la cámara mientras permanece invisible para el Clic izq., el horneado de
+navegación y los personajes (útil para mantener la cámara fuera de los tejados sin hacerlos transitables). La capa 4
+funciona al revés: bloquea personajes mientras el Clic izq. y `CameraArm` la atraviesan, de modo que hacer clic en
+el suelo o el agua detrás de un límite invisible nunca impacta contra el muro límite.
 
-La capa de navegación 1 se llama `ground`; `NavigationMover.navigation_layers` la usa por defecto.
-Las capas de física y de navegación son independientes: la capa física de un colisionador determina qué rayos y
-cuerpos chocan, y las capas de una región determinan qué rutas puede consultar el componente de movimiento. En
-código son campos de bits: capas 1, 2 y 4 son `1 | 2 | 8 = 11`; capas 1 y 3 son `1 | 4 = 5`. En el Inspector marca
-las casillas numeradas.
+La capa de navegación 1 se llama `ground` (**General → Layer Names → 3D Navigation** (General → Nombres de las Capas →
+Navegación 3D)), y `NavigationMover.navigation_layers` apunta a ella por defecto. Las capas de física y las de
+navegación son independientes: la capa de física de un colisionador rige los raycasts y las colisiones de cuerpos,
+mientras que las capas de navegación de un `NavigationRegion3D` rigen por qué regiones puede trazar rutas
+`NavigationMover`. En código, las máscaras son campos de bits: las capas 1, 2 y 4 equivalen a `1 | 2 | 8 = 11`, y las
+capas 1 y 3 equivalen a `1 | 4 = 5`. En el **Inspector** (Inspector), marca directamente las casillas numeradas.
 
 ## Acciones de entrada
 
-| Acción | Por defecto | La usa |
+Añade estas acciones en **Project → Project Settings → Input Map** (Proyecto → Configuración del Proyecto → Mapa de
+Entrada), usando eventos de tecla física para las teclas de letras:
+
+| Acción | Predeterminado | Usada por |
 |---|---|---|
-| `move_to_cursor` | Botón izquierdo del mouse | `PointClickMoveInput.move_action` |
-| `camera_rotate` | Botón derecho del mouse | `OrbitCameraRig.rotate_action`, `PointClickMoveInput.camera_steer_action` |
-| `camera_zoom_in` | Rueda hacia arriba | `OrbitCameraRig.zoom_in_action` |
-| `camera_zoom_out` | Rueda hacia abajo | `OrbitCameraRig.zoom_out_action` |
-| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | `PointClickMoveInput`, con el botón derecho mantenido |
+| `move_to_cursor` | Clic izq. | `PointClickMoveInput.move_action` |
+| `camera_rotate` | Clic der. | `OrbitCameraRig.rotate_action`, `PointClickMoveInput.camera_steer_action` |
+| `camera_zoom_in` | Rueda del ratón arriba | `OrbitCameraRig.zoom_in_action` |
+| `camera_zoom_out` | Rueda del ratón abajo | `OrbitCameraRig.zoom_out_action` |
+| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | `PointClickMoveInput` (activas mientras se mantiene Clic der.) |
 | `sprint` | Shift | `CharacterActionInput.sprint_action` |
-| `jump` | Espacio | `CharacterActionInput.jump_action` |
+| `jump` | Space (Espacio) | `CharacterActionInput.jump_action` |
 | `toggle_settings` | F10 | `UiRoot.settings_action` |
-| `interact` | E | `TravelPrompt.action`: confirma la invitación a viajar en una plataforma (demo) |
-| `ui_cancel` | Esc (integrada) | `UiRoot`: cierra la ventana de arriba |
+| `interact` | E | `ActionPrompt.action`: confirma el aviso de acción activo (plataforma de teletransporte u objeto utilizable en la demo) |
+| `ui_cancel` | Esc (integrada) | `UiRoot`: cierra la ventana superior |
+| `watch_player` | Tab | Demo en red `DemoNetClient`: alterna la cámara por otros jugadores del nivel y vuelve al propio |
 
-Agrega estas acciones en **Proyecto → Ajustes del proyecto → Mapa de entrada**, usando eventos de tecla física
-para las letras. El héroe independiente necesita las siete primeras filas (diez acciones); `toggle_settings`,
-`interact` y `ui_cancel` pertenecen a la interfaz y el viaje opcionales. También puedes incorporar a tu proyecto
-las entradas necesarias de la sección `[input]` de este `project.godot`; no reemplaces todo tu archivo.
+El héroe jugable independiente requiere las siete primeras filas (diez acciones). `toggle_settings`, `interact` y
+`ui_cancel` pertenecen a la interfaz opcional y al contenedor interactivo de la demo, y `watch_player` pertenece a la
+demo en red. También puedes copiar las entradas necesarias de la sección `[input]` de este repositorio en tu propio
+`project.godot`; nunca sobrescribas todo el archivo de tu proyecto.
 
-Las teclas están asignadas por posición física, así que WASD queda en su lugar con cualquier distribución de
-teclado. Cada componente recibe el nombre de la acción como propiedad exportada, así que puedes usar tus propias
-acciones. Si falta alguna, el componente que la necesita (también la raíz de ventanas y la invitación a viajar)
-informa una vez al inicio y luego no la lee: sus botones no actúan, no repite errores y las demás teclas funcionan.
+Las teclas de letras se enlazan por posición física de tecla para que WASD permanezcan en el mismo bloque físico en
+todas las distribuciones de teclado. Cada componente expone sus nombres de acción como propiedades exportadas, así que
+puedes enlazar tus propios nombres de acción en su lugar. Si falta una acción configurada en **Input Map** (Mapa de
+Entrada), el componente (así como `UiRoot` y `ActionPrompt`) registra un único error al iniciar y omite la lectura de
+esa acción después: su asignación no hace nada sin inundar de errores, y el resto de teclas de movimiento existentes
+siguen funcionando.
 
-Las indicaciones del HUD, ajustes y consejos de carga obtienen los nombres de estas acciones. Tras cambiar
-`InputMap` durante una partida, llama a `get_tree().call_group(ActionTexts.GROUP, &"refresh")` si usas esos textos.
-La demo no tiene menú de reasignación ni guarda las teclas; consulta
-[nombres de teclas en los textos](systems/ui.md#nombres-de-teclas-en-los-textos).
+El HUD, la ventana de configuración y los consejos de carga derivan dinámicamente las etiquetas de teclas desde estas
+acciones. Si modificas `InputMap` en tiempo de ejecución, llama a `get_tree().call_group(ActionTexts.GROUP, &"refresh")`
+para actualizar esas etiquetas. La demo no incluye un menú de reasignación de teclas en partida (consulta
+[Nombres de teclas en los textos](systems/ui.md#nombres-de-teclas-en-textos)).
 
 ## Grupos
 
 | Grupo | Significado |
 |---|---|
-| `player` | Cuerpo del jugador. `PointOfInterest` (`player_group`) y `LevelPortal` (`traveller_group`) solo reaccionan a ese grupo. Se asigna a `Character` en `playable_hero.tscn` |
-| `camera_ignore` | Cuerpos que el brazo de la cámara atraviesa (`CameraArm.ignored_groups`). Se aplica a todo lo que está bajo un nodo del grupo, así que asígnalo una vez en la raíz de una escena de prop o en un nodo carpeta del nivel. La demo no lo usa |
-| `points_of_interest` | Cada `PointOfInterest` se agrega a sí mismo; `DiscoveryToast` y la escena principal encuentran los lugares por este grupo |
-| `level_portals`, `spawn_points` | Se agregan automáticamente por cada `LevelPortal` y `SpawnPoint`; `LevelHost` encuentra los de su nivel |
+| `player` | Cuerpo del personaje del jugador. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) y `UseZone` de la demo (`user_group`) filtran por él. Asignado a `Character` en `gdscript/player/playable_hero.tscn` |
+| `camera_ignore` | Cuerpos ignorados por `CameraArm` (`CameraArm.ignored_groups`). Se aplica recursivamente a todos los descendientes, así que basta asignarlo una vez en la raíz de un objeto sólido o nodo carpeta de nivel (no usado por la demo) |
+| `points_of_interest` | Añadido automáticamente por cada `PointOfInterest`; `DiscoveryToast` y el contenedor de la demo descubren lugares a través de él |
+| `level_portals`, `spawn_points` | Añadidos automáticamente por cada `LevelPortal` y `SpawnPoint`; `LevelHost` descubre los portales y puntos de aparición del nivel a través de ellos |
+| `demo_use_zones` | Añadido automáticamente por cada `UseZone` de la demo; el contenedor de la demo descubre las zonas utilizables del nivel activo a través de él |
 
-## Autoload
+## Autoloads
 
-`Settings` → `res://gdscript/settings/game_settings.gd`. Solo lo necesitan la ventana de configuración, sus controles
-y `gdscript/demo/settings_applier.gd`. Los componentes funcionan sin él. Ver [Configuración](settings.md).
+Configurados en **Project → Project Settings → Globals → Autoload** (Proyecto → Configuración del Proyecto → Globales →
+Autoload):
+
+- `Settings` → `res://gdscript/settings/game_settings.gd`: usado por la ventana de configuración de la demo y sus
+  controles (`gdscript/ui/settings/`), `DemoUiRoot` (`gdscript/ui/demo_ui_root.gd`, para la comprobación opcional de
+  actualizaciones) y los aplicadores de ajustes e imagen (`gdscript/demo/settings_applier.gd`,
+  `image_settings_applier.gd`). El `UiRoot` del addon, el comprobador de actualizaciones, los demás addons reutilizables
+  y el héroe jugable independiente funcionan sin él (consulta [Configuración](settings.md)).
+- `ShaderIncludes` → `res://shared/world/shaders/shader_includes.gd` (sin `class_name` global): mantiene cargados al
+  inicio los archivos include de shaders del mundo para que la carga de niveles en segundo plano nunca dispare la fuga
+  del cargador de includes en hilos de Godot 4.7 (consulta
+  [Problemas conocidos](known-issues.md#archivos-del-proyecto)). Nada lo referencia en código; los proyectos propios con
+  niveles en segundo plano pueden precargar sus propios archivos `.gdshaderinc` de la misma manera.
 
 ## Otros ajustes del proyecto
 
+Configurados en **Project → Project Settings → General** (Proyecto → Configuración del Proyecto → General) (activa
+**Advanced Settings** (Ajustes Avanzados) en la esquina superior derecha del diálogo para ver
+`physics/common/physics_interpolation`):
+
 | Ajuste | Valor | Notas |
 |---|---|---|
-| `application/run/main_scene` | `res://gdscript/main.tscn` | La demo |
-| `physics/3d/physics_engine` | Jolt Physics | Integrado en el motor; el brazo de la cámara y las pruebas se verifican con él |
-| `navigation/3d/default_cell_height` | 0.025 | Debe coincidir con `cell_height` de la malla. La demo usa celdas verticales finas para escalones; un mapa y malla nuevos también deben coincidir. Consulta [Mundo y navegación](systems/world-and-navigation.md) |
-| `display/window/stretch/mode` | `canvas_items` | La opción de escala de la interfaz escala todo el 2D mediante `content_scale_factor` y deja intacta la vista 3D |
-| `display/window/stretch/aspect` | `expand` | Cualquier forma de ventana |
-| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | Aspecto de todas las ventanas y los elementos del HUD |
-| `internationalization/locale/translations` | `res://l10n/ui/*.po` | Traducciones de la interfaz; ver [Interfaz de usuario](systems/ui.md) |
-| `rendering/rendering_device/driver.windows` | `d3d12` | Direct3D 12 en Windows |
-| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | 5 (Ultra) | Sombras suaves; el sol en `world.tscn` también tiene `shadow_blur = 1.25` y una distancia de sombra de 70 m |
-| `rendering/anti_aliasing/quality/msaa_3d` | 2 (4×) | Antialiasing multimuestra |
+| `application/run/main_scene` | `res://gdscript/boot.tscn` | Lanzador de la demo: inicia un jugador en sesión local y recurre a `res://gdscript/main.tscn` si falta el módulo de red |
+| `physics/3d/physics_engine` | `Jolt Physics` | Integrado en Godot 4.7; `CameraArm` y la suite de pruebas están verificados con él |
+| `physics/common/physics_interpolation` | `true` (**Advanced Settings** (Ajustes Avanzados)) | Suaviza los cuerpos físicos entre ticks a los FPS de pantalla; conmutable en tiempo de ejecución desde **Configuración (F10) → Pantalla** |
+| `navigation/3d/default_cell_height` | `0.025` | Debe coincidir con **Cells → Cell Height** de cada `NavigationMesh` para escaleras; consulta [Mundo y navegación](systems/world-and-navigation.md) |
+| `display/window/stretch/mode` | `canvas_items` | La escala de interfaz ajusta el 2D mediante `content_scale_factor` sin escalar el viewport 3D |
+| `display/window/stretch/aspect` | `expand` | Compatible con cualquier relación de aspecto de ventana |
+| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | Tema para ventanas y widgets de HUD de la demo |
+| `internationalization/locale/translations` | `res://l10n/ui/*.po` | Traducciones de interfaz; consulta [Interfaz de usuario](systems/ui.md) |
+| `rendering/rendering_device/driver.windows` | `d3d12` | Backend Direct3D 12 en Windows |
+| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | `5` (`Ultra`) | Sombras suaves; el sol en `shared/world/levels/world/world.tscn` también usa `shadow_blur = 1.25` y una distancia de 70 m |
+| `rendering/anti_aliasing/quality/msaa_3d` | `2` (`4×`) | Suavizado multimuestra |
 
-La física funciona a los 60 ticks por segundo por defecto. La interpolación de física está activada en `project.godot`
-(`physics/common/physics_interpolation`) y se cambia en tiempo de ejecución con una opción (Configuración → Pantalla).
+La física se ejecuta a los 60 ticks por segundo predeterminados (`physics/common/physics_ticks_per_second`).
 
 ## Datos guardados
 
-La configuración se guarda en `user://settings.cfg`, en la carpeta de datos de usuario del proyecto (en el editor:
-Proyecto → Abrir Carpeta de Datos del Usuario, en inglés Project → Open User Data Folder). Borra el archivo para
-volver a los valores por defecto, o usa **Restablecer todo** en la ventana de configuración.
+Los ajustes de la demo se guardan en `user://settings.cfg` dentro de la carpeta de datos del usuario del proyecto
+(ábrela desde el editor mediante **Project → Open User Data Folder** (Proyecto → Abrir Carpeta de Datos del Usuario)).
+Borra el archivo para restablecer los valores predeterminados o haz clic en **Restablecer todo** en **Configuración
+(F10)**.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

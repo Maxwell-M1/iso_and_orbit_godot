@@ -1,44 +1,51 @@
 # Points of Interest
 
-[← Documentation index (template repository)](../../../docs/en/index.md)
+[← Documentation index (demo repository)](../../../docs/en/index.md)
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Places to discover: an area that reports the first time the player enters it, and an on-screen message
-"Discovered: …" that finds every place by itself.
+Location discovery areas (`PointOfInterest`) that announce first-time entry and a self-wiring HUD banner
+(`DiscoveryToast`) displaying "Discovered: …".
 
-Part of Iso & Orbit, a camera and character controller template for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
 
 ## Contents
 
-| File | Class | Job |
+| File | Class | Responsibility |
 |---|---|---|
-| `point_of_interest.gd` | `PointOfInterest` (Area3D) | Emits `discovered(title)` the first time a body in the group `player` enters; joins the group `points_of_interest`; `is_discovered()` tells whether it is found; `mark_discovered()` counts it as found without the signal (a level loaded again, a saved game) |
-| `discovery_toast.gd`, `discovery_toast.tscn` | `DiscoveryToast` (Label) | Shows "Discovered: …" for a few seconds when any place is discovered, also a place of a level loaded later (`watch_added_places`; off: only the places there at startup) |
-
-No other addon is needed.
+| `point_of_interest.gd` | `PointOfInterest` (`Area3D`) | Emits `discovered(title)` once when a body in `player_group` (`player`) enters; joins group `points_of_interest`; exposes `is_discovered()` and `mark_discovered()` (marks found without emitting, for reloads or saves) |
+| `discovery_toast.gd`, `discovery_toast.tscn` | `DiscoveryToast` (`Label`) | Displays "Discovered: …" for `show_time` seconds on discovery, watching dynamically added places (`watch_added_places = true`) and scoping to its own 3D world (`own_world_only = true`) |
 
 ## Setup
 
 1. Copy this folder to `res://addons/iso_orbit/points_of_interest/`.
-2. Put the player's body in the group `player` (or set `player_group`).
-3. For each place, add an `Area3D` with `point_of_interest.gd` and a collision shape, set its `title`, and make its
-   `collision_mask` include the player's physics layer.
-4. Add `discovery_toast.tscn` to your HUD. It connects to every place in the scene at startup, and to the places
-   added later unless `watch_added_places` is off; no wiring needed.
+2. Add your player body to group `player` (or customize `PointOfInterest.player_group` in the **Inspector**).
+3. For each landmark, add an `Area3D` with `point_of_interest.gd` and a `CollisionShape3D`, set `title`, and include
+   the player's physics layer in `collision_mask`.
+4. Instance `discovery_toast.tscn` in your HUD. It auto-connects to all `points_of_interest` nodes at startup and on
+   level loads (`watch_added_places = true`) with zero manual wiring. `own_world_only = true` keeps co-hosted server
+   worlds silent; set it to `false` only if your HUD renders in a different `World3D` than its places.
 
-A place remembers that it was found only while it exists: when its level is freed, the place goes with it, and the
-same level loaded again has it not found. Remembering what was found is the game's job: the template's
-`gdscript/main.gd` keeps the found places per level and calls `mark_discovered()` when a level is loaded again.
+Discovery state lives on each `PointOfInterest` instance: freeing and reloading a level resets it unless your game
+records discovered IDs (as `gdscript/main.gd` does per level) and calls `mark_discovered()` on reload. Banner text and
+place titles localize automatically through `TranslationServer`, styled via theme type variation `DiscoveryToast`.
 
-The message text and the titles go through the translation server, so they can be localized. The look comes from the
-theme type variation `DiscoveryToast`.
+## Example and checks
+
+Call `place.mark_discovered()` after instantiating a level to restore saved discoveries silently; connect
+`place.discovered` to persist new discoveries (for example, by level scene path and node path).
+
+In the demo repository, run `tests/run_checks.gd -- world_checks level_checks localization` (command in
+`docs/en/testing.md`), verifying detection, multi-world isolation, localization, and persistence across level changes.
+
+Detection needs both the body group and a matching physics mask. Saving discoveries and per-player discovery rules in
+a network game belong to your game.
 
 ## Documentation
 
-In the template repository: `docs/en/systems/world-and-navigation.md`, `docs/en/systems/ui.md` and
+In the demo repository: `docs/en/systems/world-and-navigation.md`, `docs/en/systems/ui.md`, and
 `docs/en/systems/levels.md`.
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

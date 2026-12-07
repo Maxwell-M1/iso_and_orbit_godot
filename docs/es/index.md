@@ -1,89 +1,102 @@
-<!-- translation of docs/en/index.md @ fa07b3336a5f -->
+<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
 # Documentación
 
 [English](../en/index.md) · **Español** · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
 
-> Esta es una traducción del [original en inglés](../en/index.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/index.md). Si hay diferencias, la versión en inglés es la
+> correcta.
 
-Un controlador de personaje con movimiento por clic y una cámara orbital para RPG isométricos y cenitales en
-Godot 4.7, con dos niveles de demo. Empieza por el [README](../../README.es.md) para una visión general.
+Un framework de controlador de personaje con movimiento por clic y cámara orbital para RPG isométricos y cenitales en
+Godot 4.7, distribuido con una demo de dos niveles para un jugador y en red. Empieza por el [README](../../README.es.md)
+para obtener una visión general.
 
-La documentación en inglés es la original. Las traducciones la siguen y pueden quedar desactualizadas; donde
-difieran, la página en inglés es la correcta.
+La documentación en inglés se mantiene primero y sirve como referencia para las traducciones, que pueden ir por detrás.
 
 ## Primera integración funcional
 
-1. [Ejecuta la demo](getting-started.md) para probar los controles predeterminados.
-2. [Transfiere el héroe](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) a un nivel pequeño de tu
-   proyecto. Sigue la lista de archivos, el mapa de entrada y los pasos de navegación antes de cambiar el personaje.
-3. [Elige una configuración](configurations.md): órbita manual, ratón guiado por rutas o cámara de seguimiento.
-4. Consulta las referencias de [movimiento](systems/locomotion.md), [entrada](systems/input.md) y
-   [cámara](systems/camera.md) para ajustar propiedades concretas. [Personajes](systems/characters.md) explica
-   cómo sustituir el modelo y agregar animación.
+1. [Ejecuta la demo](getting-started.md) para probar los controles predeterminados y los niveles de demostración.
+2. [Transfiere el héroe de la demo](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) a un nivel de prueba
+   mínimo en tu proyecto. Completa la copia de archivos, el **Input Map** (Mapa de Entrada) y los pasos de la malla de
+   navegación antes de personalizar el personaje.
+3. [Elige una configuración](configurations.md): órbita manual, movimiento con ratón guiado por rutas o exploración con
+   seguimiento de cámara.
+4. Usa las referencias de [Locomoción](systems/locomotion.md), [Entrada](systems/input.md) y [Cámara](systems/camera.md)
+   para ajustar propiedades individuales, y [Personajes](systems/characters.md) para sustituir el modelo o conectar
+   efectos visuales.
 
 ## Menú de documentación
 
-Elige una página. Las guías de instalación de los addons figuran después de las referencias de sistemas.
+Elige un tema a continuación. Las guías de instalación de los addons independientes aparecen después de las referencias
+de sistemas.
 
 ### Inicio
 
-- [Primeros pasos](getting-started.md): requisitos, cómo abrir el proyecto, qué hay en la demo.
-- [Controles](controls.md): cada entrada, clic frente a pulsación mantenida, las teclas con el botón derecho,
-  la cámara.
-- [Configuración](settings.md): cada opción de la ventana de configuración, su clave, su valor por defecto
-  y qué cambia.
-- [Configuraciones del héroe](configurations.md): origen de los valores, rutas exactas de nodos, tres opciones
-  coherentes y cómo comprobar el resultado.
-- [Edición de escenas en el editor](editor_authoring.md): referencias y advertencias, la vista inicial de la cámara,
-  los objetos sólidos y su tamaño, los recorridos de patrulla, las comprobaciones propias del editor.
+- [Primeros pasos](getting-started.md): requisitos, apertura y ejecución de la demo (un jugador y en red), y ejecución
+  de la suite de pruebas.
+- [Controles](controls.md): referencia completa de ratón y teclado, Clic izq. frente a mantener Clic izq., modos
+  Clic der. + WASD, controles de cámara y avisos de acción.
+- [Configuración](settings.md): cada opción de la ventana **Configuración (F10)** dentro del juego, su clave guardada,
+  su valor predeterminado y la propiedad de nodo que controla.
+- [Configuraciones](configurations.md): cómo interactúan los valores predeterminados de script, las anulaciones de
+  escena y la configuración guardada, rutas exactas de nodos y tres configuraciones listas para usar.
+- [Edición de escenas en el editor](editor_authoring.md): referencias de nodos, advertencias de configuración, vista
+  previa de cámara en el editor, objetos sólidos redimensionables, rutas de patrulla y comprobaciones del lado del
+  editor.
 
 ### Código
 
-- [Arquitectura](architecture.md): la escena principal, cómo fluyen los datos en un tick de física, los
-  componentes y por qué están divididos así.
-- [Uso en tu proyecto](integration.md): los addons y lo que necesita cada uno, la cámara sola, el movimiento
-  por clic, tu propio cuerpo, los NPC.
-- [Preparación del proyecto](project-setup.md): capas de física, acciones de entrada, grupos y ajustes del
-  proyecto que esperan los componentes.
+- [Migración de 1.3.0 a 2.0.0](migration-2.0.md): añadir `NavigationMoverDrive`, actualizar escenas y código copiados y
+  adoptar nuevas API de 2.0.0.
+- [Arquitectura](architecture.md): jerarquía de escenas, flujo de datos en un tick de física, límites de paquetes y
+  justificación del diseño.
+- [Uso en tu proyecto](integration.md): tabla de dependencias de addons, cámara independiente, cuerpo listo para usar,
+  transferencia completa del héroe, cuerpos propios y PNJ.
+- [Preparación del proyecto](project-setup.md): capas de física, acciones de **Input Map** (Mapa de Entrada), grupos de
+  nodos, autoloads y ajustes en **Project Settings** (Configuración del Proyecto) esperados por los componentes.
 
 ### Sistemas
 
-- [Locomoción](systems/locomotion.md): `LocomotionSettings`, `GroundMotion`, `NavigationMover`, patrullas
-  (`PatrolController`), `GroundCharacter`, lo que el personaje informa para las animaciones y la interfaz,
-  `CharacterMonitor`, escalones y pendientes, sprint y resistencia, el salto, la caída (`FallSettings`) y la protección
-  de bordes.
-- [Cámara](systems/camera.md): `OrbitCameraRig` (órbita, curva de zoom, seguimiento) y `CameraArm`
-  (obstáculos, acercamiento, desvanecimiento).
-- [Entrada](systems/input.md): `PointClickMoveInput` (clic, pulsación mantenida, teclas, el cursor) y
-  `CharacterActionInput`.
-- [Personajes](systems/characters.md): modelos y equipo, aspectos del héroe, el balanceo de la mano, la
-  silueta.
-- [Audio](systems/audio.md): los sonidos del personaje y cómo se sintetizan.
-- [Interfaz de usuario](systems/ui.md): ventanas, el sistema y la ventana de configuración, el HUD, el tema,
-  las traducciones.
-- [Mundo y navegación](systems/world-and-navigation.md): el nivel, los lugares, las superficies y las
-  texturas horneadas, la montaña, la malla de navegación y cómo volver a hornearla.
-- [Niveles](systems/levels.md): escena principal, host y pantalla de carga, portales, puntos de aparición,
-  héroe jugable e isla.
+- [Locomoción](systems/locomotion.md): `LocomotionSettings`, `GroundMotion`, `NavigationMover`, `PatrolController`,
+  `CharacterDrive`, `GroundCharacter`, señales y consultas de estado (incluidas superficies del suelo y
+  `CharacterMonitor`), escaleras, pendientes, salto, `FallSettings`, resistencia, `LedgeGuard` y repeticiones/réplicas
+  de red.
+- [Cámara](systems/camera.md): `OrbitCameraRig` (órbita con Clic der., curva de zoom con rueda del ratón, seguimiento
+  automático) y `CameraArm` (colisión, acercamiento por oclusión, desvanecimiento de cerca).
+- [Entrada](systems/input.md): `PointClickMoveInput` (clic/mantener Clic izq., mirar alrededor con Clic der.,
+  Clic der. + WASD, gestión del cursor) y `CharacterActionInput`.
+- [Personajes](systems/characters.md): modelos y equipo independientes, diez aspectos del héroe (`CharacterAppearance`),
+  `HandSway`, `CharacterHover` y `OccludedSilhouette`.
+- [Audio](systems/audio.md): `CharacterSounds` y recursos de audio sintetizados.
+- [Interfaz de usuario](systems/ui.md): pila de ventanas `UiRoot`, ventana de configuración, widgets de HUD, variantes
+  de tema y traducciones.
+- [Mundo y navegación](systems/world-and-navigation.md): niveles de demo, lugares y PNJ, materiales de superficie y
+  texturas horneadas, la montaña y horneado de la malla de navegación.
+- [Niveles](systems/levels.md): contenedor del juego, `LevelHost`, `LoadingScreen`, `LevelPortal`, `SpawnPoint`,
+  `PlayableHero` e Isla Solitaria.
 
 ### Guías de instalación de los addons
 
-- [Movimiento por clic](../../addons/iso_orbit/click_to_move/README.es.md)
+- [Componentes de movimiento por clic](../../addons/iso_orbit/click_to_move/README.es.md)
 - [Personaje terrestre](../../addons/iso_orbit/ground_character/README.es.md)
+- [Movimiento por clic → personaje
+  terrestre](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.es.md)
+- [Juego en red](../../addons/iso_orbit/network/README.es.md)
+- [Personaje terrestre → red](../../addons/iso_orbit/adapter_ground_character_to_network/README.es.md)
+- [Niveles → red](../../addons/iso_orbit/adapter_levels_to_network/README.es.md)
 - [Cámara orbital](../../addons/iso_orbit/orbit_camera/README.es.md)
 - [Silueta tras obstáculos](../../addons/iso_orbit/occluded_silhouette/README.es.md)
 - [Puntos de interés](../../addons/iso_orbit/points_of_interest/README.es.md)
-- [Ventanas de interfaz](../../addons/iso_orbit/ui_screens/README.es.md)
+- [Pantallas de interfaz](../../addons/iso_orbit/ui_screens/README.es.md)
 - [Transiciones entre niveles](../../addons/iso_orbit/levels/README.es.md)
 
 ### Mantenimiento
 
-- [Pruebas](testing.md): cómo ejecutarlas, qué cubre cada suite, cómo escribir una comprobación.
-- [Problemas conocidos](known-issues.md): limitaciones y peculiaridades del motor, con qué hacer al respecto.
-- [Glosario](glossary.md): términos usados en el código y en la documentación.
-- [Hoja de ruta](roadmap.md): trabajo planificado.
+- [Pruebas](testing.md): ejecución de la suite de pruebas headless, cobertura por suite y escritura de nuevas
+  comprobaciones.
+- [Problemas conocidos](known-issues.md): limitaciones actuales, peculiaridades del motor y soluciones alternativas.
+- [Glosario](glossary.md): términos canónicos usados en el código y la documentación.
+- [Hoja de ruta](roadmap.md): trabajo futuro planificado.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

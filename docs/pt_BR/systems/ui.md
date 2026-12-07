@@ -1,205 +1,231 @@
-<!-- translation of docs/en/systems/ui.md @ 9204acfc18b7 -->
-# UI
+<!-- translation of docs/en/systems/ui.md @ 8eca2b5e4db7 -->
+# Interface (UI)
 
 [← Índice da documentação](../index.md)
 
-> Esta é uma tradução do [original em inglês](../../en/systems/ui.md).
-> Onde houver diferenças, a versão em inglês é a correta.
+> Esta é uma tradução do [original em inglês](../../en/systems/ui.md). Onde houver diferenças, a versão em inglês é a
+> correta.
 
-Janelas sobre o jogo, o sistema de configurações, o HUD e as traduções da interface.
+Pilha de janelas com suporte a pausa (`UiRoot` / `UiScreen`), sistema e janela de configurações da demo, widgets do HUD,
+variações de tema e localização dinâmica com substituição ao vivo de nomes de teclas.
 
 ## Janelas: UiRoot e UiScreen
 
-`UiRoot` (um `CanvasLayer`, `addons/iso_orbit/ui_screens/ui_root.gd`; a instância da demo é
-`gdscript/ui/ui_root.tscn`) mostra as janelas como uma pilha:
+`UiRoot` (`CanvasLayer`, `addons/iso_orbit/ui_screens/ui_root.gd`; instanciado na demo como `gdscript/ui/ui_root.tscn`)
+gerencia janelas sobrepostas como uma pilha:
 
-- `open(scene)` coloca uma janela no topo, `close_top()` fecha a do topo, `toggle(scene)` fecha uma janela que está
-  aberta (e tudo acima dela) ou a abre. Esc (`ui_cancel`) fecha a janela do topo; F10 (`toggle_settings`) abre e fecha
-  a janela de configurações (`settings_screen`).
-- Enquanto qualquer janela está aberta, o jogo fica pausado (`pause_game`) e o cursor fica visível. `UiRoot` pausa
-  apenas um jogo em execução e encerra só a pausa que iniciou: se o jogo já estava pausado ao abrir a janela,
-  continua sob responsabilidade de quem o pausou. Se essa outra pausa acabar, o jogo corre atrás da janela (veja
-  [Níveis](levels.md#uma-mudança-de-nível)). `UiRoot` roda em `PROCESS_MODE_ALWAYS`, herdado pelas janelas.
-- O foco do teclado vai para o `initial_focus` da janela quando ela abre e volta para onde estava quando ela fecha.
+- `open(scene)` empilha uma janela, `close_top()` fecha a janela do topo e `toggle(scene)` fecha essa janela (e qualquer
+  outra acima dela) se estiver aberta, ou a abre caso contrário. Esc (`ui_cancel`) fecha a janela do topo; F10
+  (`toggle_settings`) alterna `settings_screen`.
+- Enquanto alguma janela estiver aberta e `pause_game` for `true`, `UiRoot` pausa a árvore de cena e mostra o cursor do
+  mouse. Ele só pausa um jogo em execução e só libera uma pausa que ele próprio iniciou: se algo mais já pausou o jogo
+  quando uma janela abriu, esse dono mantém o controle da pausa (veja
+  [Uma troca de nível](levels.md#uma-troca-de-nível)). `UiRoot` executa em `PROCESS_MODE_ALWAYS` e suas janelas herdam
+  esse modo. Quando `pause_game` é `false` (por exemplo, em multijogador), o jogo continua rodando atrás das janelas
+  abertas enquanto a estrutura principal desativa os controles do personagem em `screen_opened` / `screen_closed`.
+  Nesses mesmos sinais, o jogo do anfitrião e o jogo para um jogador pedem uma pausa à sessão de servidor do próprio
+  processo (`NetSession.request_pause()`); ela só vale enquanto nenhum jogador de outro computador estiver no jogo.
+- O foco do teclado passa para o `initial_focus` da janela no quadro seguinte à abertura (após o layout finalizar, para
+  que um `ScrollContainer` role com precisão). Um tratador de `screen_opened` pode mover o foco para outro ponto dentro
+  da janela. Fechar a janela restaura o foco ao `Control` focado anteriormente se ele continuar válido e visível; um
+  controle liberado não impede o fechamento da janela nem a retomada do jogo.
+- Remover `UiRoot` da árvore libera a pausa que ele detém e cancela tarefas de foco pendentes; reentrar com janelas
+  abertas readquire a pausa e reagenda o foco (mesmo dentro do mesmo quadro). Uma pausa iniciada em outro lugar fica com
+  seu dono, e fechar uma janela libera a pausa própria da raiz mesmo que `pause_game` tenha mudado nesse meio tempo.
 - Sinais: `screen_opened(screen)`, `screen_closed(screen)`. Consultas: `has_open_screens()`, `get_top_screen()`.
 
-Uma janela é uma cena cuja raiz estende `UiScreen`, um `Control` de tela cheia. Uma janela nunca fecha a si mesma: ela
-pede com o sinal `close_requested` (`request_close()`), e o `UiRoot` a fecha. Chamadas descem a árvore e sinais sobem,
-então o `UiRoot` sempre sabe quais janelas estão abertas e restaura o foco e a pausa corretamente. Sobrescreva
-`_screen_opened()` e `_screen_closed()` para reagir.
+Cada cena de janela usa uma raiz que estende `UiScreen` (`Control` em tela cheia). As janelas nunca se liberam
+diretamente — elas chamam `request_close()`, emitindo `close_requested` para que `UiRoot` as feche, mantenha a pilha
+consistente e restaure o foco e o estado de pausa. Sobrescreva `_screen_opened()` e `_screen_closed()` para reagir às
+transições do ciclo de vida. Se `_screen_opened()` chamar `request_close()`, `open()` retorna `null` sem emitir um
+`screen_opened` obsoleto.
 
-**Uma nova janela:** uma cena com raiz `UiScreen`, organizada com contêineres e estilizada pelo tema; abra-a com
-`UiRoot.open(scene)`.
+**Adicionando uma janela:** crie uma cena com raiz `UiScreen` organizada com contêineres e estilizada pelo tema, e
+abra-a via `UiRoot.open(scene)`.
 
 ## Configurações
 
 ### GameSettings
 
-O autoload `Settings` (`gdscript/settings/game_settings.gd`, classe `GameSettings`) guarda os valores:
+O autoload `Settings` (`gdscript/settings/game_settings.gd`, `class_name GameSettings`) armazena e aplica configurações:
 
-- As chaves são constantes da classe (`GameSettings.LEDGE_GUARD` é `&"gameplay/ledge_guard"`), então funcionam em
-  `match`. A parte antes da barra é a seção no arquivo.
-- `DEFAULTS` guarda cada chave com seu padrão; o tipo do padrão é o tipo da configuração. Um valor do tipo errado no
-  arquivo (editado à mão) volta para o padrão.
-- `get_value(key)`, `set_value(key, value)`, `reset_to_defaults()`, `set_scene_defaults(values)` e o sinal
-  `changed(key, value)`. `set_scene_defaults()` recebe os valores com que uma cena foi configurada: eles substituem
-  `DEFAULTS` onde o jogador não salvou nada, e `reset_to_defaults()` volta a eles.
-- Os valores são carregados de `path` (`user://settings.cfg`) no primeiro uso, o mais tardar no `_ready()` do
-  autoload, antes do `_ready()` de qualquer nó da cena, e salvos ali quando a janela de configurações fecha e quando o
-  jogo é encerrado. `persistent = false` impede o salvamento; os testes o definem e redefinem tudo para o padrão, então
-  ignoram as configurações do jogador e nunca as sobrescrevem.
-- As chaves listadas em `_OBSOLETE_KEYS` são removidas do arquivo ao carregar.
-- As configurações no nível da engine são aplicadas pela própria classe (`_apply_to_engine()`): tela cheia, limite de
-  taxa de quadros e V-Sync, interpolação de física, escala da interface, idioma, volume. As configurações dos nós da
-  cena são aplicadas pela cena: na demo, `gdscript/demo/settings_applier.gd` lê `get_value()` na inicialização e escuta
-  `changed`.
+- As chaves são constantes `StringName` (como `GameSettings.LEDGE_GUARD = &"gameplay/ledge_guard"`) para funcionarem em
+  blocos `match`. O prefixo antes de `/` é o nome da seção do `ConfigFile`.
+- `DEFAULTS` mapeia cada chave ao seu valor padrão e tipo esperado; valores editados manualmente com tipo incompatível
+  em `user://settings.cfg` recuam para o padrão.
+- API pública: `get_value(key)`, `set_value(key, value)`, `reset_to_defaults()`, `set_scene_defaults(values)` e o sinal
+  `changed(key, value)`. `set_scene_defaults()` permite que valores definidos na cena atuem como padrão sempre que não
+  houver sobrescrita salva, e **Redefinir tudo** retorna a eles.
+- Os valores carregam sob demanda no primeiro acesso (e no máximo em `Settings._ready()`, antes dos nós da cena) a
+  partir de `path` (`user://settings.cfg`) e são salvos ao fechar a janela de configurações e ao encerrar o aplicativo.
+  Definir `persistent = false` desativa gravações em disco (usado em testes automatizados para nunca alterar
+  preferências do jogador).
+- Chaves listadas em `_OBSOLETE_KEYS` são removidas automaticamente ao carregar.
+- Configurações de motor e renderização são aplicadas diretamente em `_apply_to_engine()` (tela cheia, limite de FPS,
+  V-Sync, interpolação de física, escala da interface, idioma, volume principal e as configurações `graphics/*` da
+  viewport raiz e do servidor de renderização, cujos padrões são os valores com que o projeto e a viewport começam).
+  Propriedades em nível de cena são aplicadas por `gdscript/demo/settings_applier.gd` (herói/câmera/HUD) e
+  `gdscript/demo/image_settings_applier.gd` (`DemoImageSettings`: as configurações `image/*` e a parte do nível nas
+  configurações gráficas, como sombras do sol e efeitos de ambiente, aplicadas ao nível atual).
+- Valores numéricos carregados ou editados na UI são limitados a `GRAPHICS_RANGES` / `IMAGE_RANGES`, e opções de enum
+  inválidas recuam para os padrões por meio de `GRAPHICS_CHOICES`.
 
-**Uma nova configuração:**
+**Adicionando uma configuração:**
 
-1. Uma constante de chave e um padrão em `DEFAULTS` em `GameSettings`.
-2. Um controle com essa chave em `settings_screen.tscn` (veja abaixo). O código da janela não muda.
-3. Um ramo em `settings_applier.gd` que define a propriedade e uma entrada no seu `_capture_scene_defaults()` que lê o
-   valor da propriedade na cena, ou um ramo em `GameSettings._apply_to_engine()` se a engine a aplicar.
-4. Os textos dela nas traduções, veja [Traduções](#traduções).
+1. Adicione uma constante de chave e uma entrada padrão em `DEFAULTS` em `gdscript/settings/game_settings.gd`.
+2. Adicione um controle vinculado em `gdscript/ui/settings/settings_screen.tscn` (o script da janela em si não precisa
+   de edições).
+3. Aplique a chave em `gdscript/demo/settings_applier.gd` (e registre seu valor inicial de cena em
+   `_capture_scene_defaults()`), ou trate-a em `GameSettings._apply_to_engine()` para preferências em nível de motor.
+4. Adicione suas strings de UI a `l10n/ui/*.po` (veja [Traduções](#traduções)).
 
 ### A janela de configurações
 
-`gdscript/ui/settings/settings_screen.tscn` tem seis abas: Controles, Personagem, Câmera, Exibição, Interface, Som.
-Todas as configurações e seus padrões estão listados em [Configurações](../settings.md).
+`gdscript/ui/settings/settings_screen.tscn` organiza as opções em dez abas: **Controles**, **Personagem**, **Câmera**,
+**Exibição**, **Gráficos**, **Imagem**, **Interface**, **Som**, **Atualizações** e **Rede** (ocultada automaticamente
+quando o módulo de rede opcional está ausente; tabela completa em [Configurações](../settings.md)).
 
-- Cada controle se liga a uma chave e se atualiza quando a configuração muda em qualquer lugar:
-  - `SettingCheckButton`: uma configuração booleana.
-  - `SettingOptionButton`: uma configuração inteira; o valor de um item é o seu ID, definido no Inspetor (Inspector)
-    junto com o texto, então os itens podem ser reordenados livremente.
-  - `SettingSlider`: um número. `value_label` mostra o valor com `value_format`; `zero_text` substitui o zero (por
-    exemplo "instant"); `apply_on_release` aplica um arraste do mouse só ao soltar, para configurações que
-    redimensionam a própria interface. Os limites e o passo são as propriedades de `Range`.
-  - `SettingLanguageButton`: o idioma da interface, veja abaixo.
-- Controles que não fazem sentido sem outra configuração ficam esmaecidos e bloqueados: a redução do recuo sem o modo
-  lateral, a altura do pulo sem o pulo, tudo sobre a corrida rápida sem a corrida rápida, a duração do fôlego sem o
-  cansaço, o tempo do giro sem giro, ângulo e tempo da inclinação sem alinhamento, altura e tempo da altura sem
-  alinhamento e som de passos com o herói flutuando (`_update_dependent_rows()`).
-- Cada página de aba é um `ScrollContainer`: uma aba longa rola (também acompanhando o foco do teclado) e a janela não
-  cresce. A altura da janela é o `custom_minimum_size` do `TabContainer` (440). As abas longas (Câmera, a maior, e
-  Personagem) rolam, e a janela inteira fica na tela com escala de 100%.
-- **Redefinir tudo** chama `reset_to_defaults()`. A janela salva as configurações quando fecha.
-- A dica do V-Sync é montada pelo código a partir de uma frase traduzida e da taxa de atualização do monitor.
+- Scripts de controle com vínculo automático sincronizam nos dois sentidos com `GameSettings`:
+  - `SettingCheckButton`: alternância booleana.
+  - `SettingOptionButton`: enum inteiro mapeado pelo ID de item no **Inspector** (Inspetor) de cada opção (permitindo
+    reordenar itens).
+  - `SettingSlider`: intervalo numérico com `value_label` formatado (`value_format`), `zero_text` opcional (como
+    "imediato") e `apply_on_release` para controles deslizantes que redimensionam o layout. Seus limites e passo são
+    suas propriedades de `Range`.
+  - `SettingLanguageButton`: seletor de idioma da interface preenchido pelas traduções carregadas.
+- Controles dependentes escurecem e ficam desabilitados automaticamente quando o recurso pai está desligado
+  (`_update_dependent_rows()`, `_update_render_controls()` e `GameSettings.supports_render_setting()`): redução no recuo
+  sem **Lateral**, altura do pulo sem pulo, subopções de corrida rápida (sprint) sem corrida rápida, duração do fôlego
+  sem cansaço, tempos de acompanhamento e alvos de pitch/altura da câmera sem suas chaves, passos enquanto flutua,
+  subopções de Brilho/névoa/sombras/SSAO/névoa volumétrica quando desativadas, TAA sob FSR 2.2, nitidez do FSR sob
+  Bilinear e efeitos não suportados pelo renderizador.
+- `DemoUiRoot` preserva a aba ativa e o deslocamento de rolagem de cada aba entre aberturas (`get_view_state()` /
+  `restore_view_state()`), focando a primeira linha visível sem saltar a posição de rolagem. **Gráficos** e **Imagem**
+  ocultam o fundo escuro para que mudanças visuais ao vivo fiquem nítidas.
+- Cada página fica dentro de um `ScrollContainer` (`TabContainer` `custom_minimum_size.y = 440`) para que abas longas
+  (**Câmera**, **Personagem**) rolem dentro da tela em escala 100%.
+- **Redefinir tudo** chama `reset_to_defaults()`. Fechar a janela grava `user://settings.cfg`.
+- A dica de V-Sync insere dinamicamente a taxa de atualização do monitor.
 
 ### Escala da interface
 
-A escala da interface é o `content_scale_factor` da janela raiz. Com o modo de stretch `canvas_items`, ela escala todo
-o 2D (a dica, o contador de FPS, a barra de fôlego, as janelas) e deixa a visão 3D intacta. 100% é o tamanho como foi
-criado nas cenas, 50% a metade disso. O slider arrastado com o mouse só aplica a escala ao soltar (`apply_on_release`);
-senão a janela se redimensionaria sob o mouse e o slider fugiria dele. O teclado e a roda mudam a escala na hora.
+**Configurações (F10) → Interface → Escala da interface** define o `content_scale_factor` da janela raiz. Combinado com
+`display/window/stretch/mode = "canvas_items"`, isso escala toda a UI 2D sem alterar a renderização 3D
+(`100%` é o tamanho original, `50%` é metade). Arrastar o controle deslizante com o mouse aplica ao soltar
+(`apply_on_release`) para que o controle nunca deslize sob o ponteiro; alterações pelo teclado e pela roda do mouse
+aplicam-se imediatamente.
 
 ## HUD
 
-| Nó em `main.tscn` | Script | O que mostra |
+| Nó em `gdscript/main.tscn` | Script | O que mostra |
 |---|---|---|
-| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` em `Hud` | Dica com os vínculos atuais (`Hud/ActionTexts`, veja [Nomes das teclas nos textos](#nomes-das-teclas-nos-textos)) e velocidade real do herói (`GroundCharacter.get_move_speed()`; contra parede, 0). O script só atualiza a velocidade; `settings_applier.gd` mostra/oculta o painel e as linhas de recursos desligados (olhar em volta, teclas com BDM, dois botões + A/D, corrida rápida, pulo) |
-| `Hud/FpsCounter` | `FpsCounter` (Label) | Quadros por segundo no canto superior direito; funciona com o jogo pausado |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor` (Label) | Sob o contador de FPS: o que o herói está fazendo (estado, velocidade e mistura, movimento, giro, chão ou ar, passos e pés, fôlego) e os últimos eventos. Oculto por padrão. Veja [Locomoção](locomotion.md#charactermonitor-o-estado-como-texto) |
-| `Hud/DiscoveryToast` | `DiscoveryToast` (Label) | “Descoberto: …” por `show_time` (3.5 s) na primeira entrada num `PointOfInterest`. Encontra lugares pelo grupo `points_of_interest`, inclusive os adicionados depois durante o jogo (`watch_added_places` ligado; desligado: só os iniciais); `show_discovery(title)` mostra manualmente |
-| `Hud/StaminaBar` | `StaminaBar` (ProgressBar) | Aparece quando o fôlego começa a ser gasto, fica vermelha enquanto o personagem está exausto (variação `StaminaBarExhausted`) e some em 0,6 s quando fica cheia de novo |
-| `Hud/Subtitles` | `SubtitleDisplay` (PanelContainer), `gdscript/ui/subtitle_display.gd` | O que um personagem diz, na parte de baixo da tela com seu nome, por `display_time` (5 s): a fala do cavaleiro quando o herói lhe barra o caminho. `main.gd` conecta o sinal `speech_requested` dos personagens de cada nível a `show_line()`; uma troca de nível apaga a fala. O nome, a fala e o modo de juntá-los (`%s: %s`) são traduzidos |
-| `Hud/TravelPrompt` | `TravelPrompt` (Control), `gdscript/ui/travel_prompt.gd` | Oferta acima da barra de fôlego: tecla de `interact` num indicador (`InputNames.of_action()`, como nas dicas) e “Teletransporte: <lugar>”. Tecla ou clique confirma (`confirmed(portal)`), inclusive com Shift ou outro modificador segurado; o botão não assume foco do teclado, então Espaço pula sem pressioná-lo. Não é janela: o jogo continua |
+| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` em `Hud` | Dica de controles no canto superior esquerdo com nomes de teclas ao vivo (`Hud/ActionTexts`; veja [Nomes de teclas nos textos](#nomes-de-teclas-nos-textos)) mais a velocidade real (`GroundCharacter.get_move_speed()`, acrescentando a distância restante do caminho via `NavigationMover.get_distance_left()` em corridas de clicar para mover). `settings_applier.gd` alterna a visibilidade e oculta linhas de recursos desativados |
+| `Hud/FpsCounter` | `FpsCounter` (`Label`) | Contador de taxa de quadros no canto superior direito; atualiza mesmo pausado |
+| `Hud/CharacterState/Monitor` | `CharacterMonitor` (`Label`) | Abaixo do contador de FPS: estado ao vivo do personagem, velocidade/mistura, movimento local, taxa de giro, inclinação (`get_ground_angle()`), passos/marcha, fôlego e eventos recentes. Oculto por padrão; veja [CharacterMonitor](locomotion.md#charactermonitor-o-estado-em-texto) |
+| `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Exibe "Descoberto: …" por `show_time` (3,5 s) ao entrar pela primeira vez em um `PointOfInterest`. Descobre lugares pelo grupo `points_of_interest` (incluindo níveis carregados dinamicamente quando `watch_added_places` é `true`), limitado ao próprio mundo 3D (`own_world_only = true` mantém silenciosos níveis co-hospedados no servidor); chame `show_discovery(title)` manualmente se necessário |
+| `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Aparece quando o fôlego cai abaixo do máximo, alterna para a variação de tema `StaminaBarExhausted` enquanto exausto e esmaece em 0,6 s após encher novamente |
+| `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Linha de fala cronometrada na parte inferior central (`display_time = 5 s`) com nome traduzido de quem fala (`%s: %s`), posicionada dinamicamente acima de qualquer indicador inferior visível do HUD. `main.gd` conecta sinais `speech_requested` dos personagens do nível a `show_line()` e limpa nas trocas de nível |
+| `Hud/ActionPrompt` | `ActionPrompt` (`Control`, `gdscript/ui/action_prompt.gd`) | Aviso de ação único ativo acima da barra de fôlego exibindo o emblema da tecla `interact` e o texto traduzido (como "Teletransporte: <lugar>" ou "Puxar a alavanca"). Pressionar E (mesmo com modificadores segurados) ou fazer clique com BEM confirma apenas essa fonte (`confirmed(source)`). Nunca toma foco do teclado para que Space (Espaço) continue pulando |
 
-A tela de carregamento (`LoadingScreen` em `main.tscn`, do addon `levels`) não integra o HUD: cobre o jogo na troca
-de nível; veja [Níveis](levels.md#a-tela-de-carregamento). O HUD se oculta para a captura da imagem e volta sob
-a tela.
+`LoadingScreen` (`gdscript/main.tscn`, de `addons/iso_orbit/levels/`) é separada de `Hud` e cobre toda a viewport
+durante transições de nível (veja [A tela de carregamento](levels.md#a-tela-de-carregamento)). `Hud` oculta-se
+brevemente enquanto `LoadingScreen` captura o quadro de fundo e retorna atrás dela.
 
-O painel de dica, o contador de FPS, a linha do caminho e o painel do estado do personagem são ligados e desligados em
-Configurações → Interface.
+Alterne a dica de controles, o contador de FPS, a linha do caminho e o monitor de estado do personagem em
+**Configurações (F10) → Interface**.
 
 ## Tema
 
-`shared/ui/ui_theme.tres` é o tema do projeto (`gui/theme/custom`): painéis, a janela, botões e estas variações de
-tipo: `WindowPanel`, `WindowLayout`, `TabPage`, `SettingsList`, `HintLabel`, `FpsCounter`, `DiscoveryToast`,
-`StaminaBar`, `StaminaBarExhausted`, `KeyBadge`, `TravelButton`, `SubtitlePanel`, `SubtitleText`. Os nós escolhem
-uma variação por `theme_type_variation` em vez de sobrescrever estilos individualmente. A tela de carregamento tem
-tema próprio, `loading_screen_theme.tres`, portanto conserva a aparência em qualquer projeto.
+`shared/ui/ui_theme.tres` (`gui/theme/custom`) estiliza todas as janelas e elementos do HUD da demo via
+`theme_type_variation`: `WindowPanel`, `WindowLayout`, `TabPage`, `SettingsList`, `HintLabel`, `FpsCounter`,
+`DiscoveryToast`, `StaminaBar`, `StaminaBarExhausted`, `KeyBadge`, `TravelButton`, `SubtitlePanel` e `SubtitleText`.
+`LoadingScreen` inclui seu próprio `loading_screen_theme.tres` autocontido em `addons/iso_orbit/levels/` para
+renderizar de forma consistente em qualquer projeto.
 
 ## Traduções
 
-O inglês é o idioma das próprias cenas e scripts. Os outros idiomas são traduções gettext em `l10n/ui/<locale>.po`,
-registradas no `project.godot` (`internationalization/locale/translations`). O idioma é a configuração
-`interface/language` (Configurações → Interface → **Idioma**, inglês por padrão); `GameSettings` o passa para
-`TranslationServer.set_locale()`, e a interface muda na hora, sem reiniciar.
+Cenas e scripts são escritos em inglês. As traduções são arquivos gettext `.po` em `l10n/ui/<locale>.po`, registrados em
+**Project → Project Settings → Localization → Translations** (Projeto → Configurações do Projeto → Localização →
+Traduções) (`internationalization/locale/translations`). Alternar **Configurações (F10) → Interface → Idioma**
+(`interface/language`, inglês por padrão) chama `TranslationServer.set_locale()` e atualiza a UI imediatamente sem
+reiniciar.
 
-Como os textos são traduzidos:
+Como as strings são traduzidas:
 
-- **Textos nas cenas** são traduzidos pela engine: textos de `Label`, `Button` e `CheckButton`, itens de
-  `OptionButton`, tooltips, títulos de abas e `Label3D` acima de NPCs e nas placas dos portais
-  (`auto_translate_mode`). O título escrito pelo script na tela de carregamento é traduzido da mesma forma;
-  as dicas são traduzidas pelo script antes de inserir as teclas (`tip_format`).
-- **Textos montados pelo código** usam `tr()`: “Descoberto: …” com o nome do local, a oferta “Teletransporte: %s”,
-  os valores dos sliders com
-  unidades e a dica do V-Sync são reconstruídos em `NOTIFICATION_TRANSLATION_CHANGED`; a leitura da velocidade é
-  reconstruída a cada quadro de qualquer forma. Esses nós desligam a tradução automática para si mesmos, para que a
-  engine não tente traduzir o resultado montado.
-- **Os nomes dos idiomas** na lista de idiomas são escritos no próprio idioma ("English", "Русский") e nunca são
-  traduzidos (`SettingLanguageButton.NATIVE_NAMES`).
+- **Textos definidos na cena:** traduzidos automaticamente pelo Godot (`Label`, `Button`, `CheckButton`, itens de
+  `OptionButton`, dicas de ferramenta, títulos de abas, placas `Label3D` de NPCs/portais e títulos de `LoadingScreen`
+  via `auto_translate_mode`).
+- **Textos montados por script:** usam `tr()` (avisos de descoberta, avisos de ação como `"Teleport to %s"`, unidades
+  formatadas de controles deslizantes, dicas de V-Sync e leituras de velocidade/distância no HUD) e reconstroem em
+  `NOTIFICATION_TRANSLATION_CHANGED` com `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` para que o Godot não
+  traduza duas vezes strings compostas.
+- **Nomes de idiomas:** mantidos em sua escrita nativa (`"English"`, `"Русский"` etc.) via `GameSettings.LOCALE_NAMES`
+  (com alias `SettingLanguageButton.NATIVE_NAMES`).
 
-**Um novo idioma:**
+`LanguagePrompt` (`CanvasLayer`, `gdscript/ui/language_prompt.tscn`, `gdscript/ui/language_prompt.gd`) é um seletor
+reutilizável de idioma de primeira execução que pode ser instanciado em qualquer cena. Com `enabled` e `auto_show`
+ativados (padrão, como em `gdscript/main.tscn`), ele abre em `_ready()` quando `interface/language_chosen` é `false`,
+pré-foca a localidade do sistema operacional via `LanguagePrompt.detect_system_locale()`, pausa a árvore enquanto
+`pause_tree` for `true` e salva a escolha quando `remember_choice` for `true`. Cenas que controlam sua própria
+inicialização (`gdscript/boot.tscn`, `gdscript/network/net_launcher.tscn`) desativam `auto_show` e `pause_tree`,
+chamam `prompt_if_needed()` e aguardam `completed(locale)` antes de prosseguir (assim o inicializador abre seu diálogo
+inicial de DTLS já traduzido).
 
-1. Copie `l10n/ui/ru.po` para `l10n/ui/<locale>.po`, defina `Language` e `Plural-Forms` no cabeçalho e traduza cada
-   `msgstr`. Um editor de PO como o Poedit ajuda.
-2. Adicione o arquivo a `internationalization/locale/translations` (Configurações do Projeto → Localização →
-   Traduções; em inglês, Project Settings → Localization → Translations).
-3. Adicione o nome do idioma no próprio idioma a `NATIVE_NAMES` em `gdscript/ui/settings/setting_language_button.gd`.
-   A lista na janela de configurações é montada a partir das traduções carregadas, então nada mais muda.
-4. Rode os testes: `tests/localization_checks.gd` informa strings ausentes, entradas não usadas e traduções que
-   perdem um token de tecla.
+**Adicionando um novo idioma:**
 
-**Uma nova string:** escreva-a em inglês na cena ou em `tr("...")`, usando tokens para teclas (veja abaixo), e
-adicione um `msgid` com a tradução a cada `.po`. O teste coleta strings de cenas, inclusive modelos de
-`ActionTexts`; as que só os scripts passam para `tr()` estão listadas em
-`SCRIPT_STRINGS` em `tests/localization_checks.gd`, então adicione as novas ali.
+1. Copie `l10n/ui/ru.po` para `l10n/ui/<locale>.po`, atualize os cabeçalhos `Language` e `Plural-Forms` e traduza cada
+   `msgstr` (por exemplo, no Poedit).
+2. Registre o arquivo `.po` em **Project → Project Settings → Localization → Translations** (Projeto → Configurações do
+   Projeto → Localização → Traduções).
+3. Adicione o nome nativo de exibição a `LOCALE_NAMES` em `gdscript/settings/game_settings.gd`.
+4. Execute `tests/localization_checks.gd` para detectar strings ausentes, entradas obsoletas ou tokens `{action}`
+   quebrados.
 
-### Nomes das teclas nos textos
+**Adicionando uma nova string de UI:** escreva-a em inglês (usando tokens `{action}` para nomes de entrada), adicione
+entradas `msgid` / `msgstr` correspondentes em todos os `l10n/ui/*.po` e — se a string existir apenas dentro de uma
+chamada `tr()` no código — registre-a em `SCRIPT_STRINGS` em `tests/localization_checks.gd`.
 
-Um texto escreve a ação de entrada entre chaves, não a tecla; ao exibir, insere-se a tecla vinculada naquele
-momento. `{sprint} — run faster` aparece como “Shift — correr mais rápido”, ou “Ctrl — correr mais rápido” se a
-ação passar para Ctrl. Assim, as dicas seguem corretas quando o jogo muda o Input Map ou permite remapeamento.
-`InputNames` (addon `ui_screens`) fornece os nomes:
+### Nomes de teclas nos textos
 
-- `{action}`: primeira tecla ou botão do mouse da ação. A tecla recebe a letra no layout do jogador (W em
-  QWERTY e num teclado russo, Z em AZERTY), com modificadores (`Ctrl+S`); botão do mouse recebe nome curto: BEM,
-  BDM, botão do meio, roda para cima etc. Vínculos físicos limitados ao modificador esquerdo ou direito indicam
-  o lado, como `Ctrl+Right Shift`; teclas lógicas correspondem a ambos os lados.
-- `{a/b}`: várias ações separadas por barras: `{move_left/move_right}` vira “A/D”. Duas ações da roda, uma para
-  cima e outra para baixo, viram “Roda”.
-- `{a+b+c+d}`: nomes unidos quando cada um é uma só letra:
-  `{move_forward+move_left+move_back+move_right}` vira “WASD”; nos outros casos, são separados por barras.
-- Ação sem evento aparece como “Não atribuído”. Token de ação ausente no Input Map permanece literal, deixando
-  a lacuna visível.
+Os modelos nunca fixam teclas físicas no texto; eles incorporam nomes de ações de **Input Map** (Mapa de Entrada) entre
+chaves para que os rótulos permaneçam corretos após remapeamento. Por exemplo, `{sprint} — run faster` exibe "Shift —
+correr mais rápido", ou "Ctrl — correr mais rápido" se `sprint` estiver vinculado a Ctrl. `InputNames`
+(`addons/iso_orbit/ui_screens/`) formata três formas de token:
 
-Os nomes também são traduzidos: botões do mouse (`InputNames.get_mouse_names()`), “Space”, “Unbound”, “Left %s”
-e “Right %s” têm entradas nos `.po`; os outros nomes de teclas são iguais em todos os idiomas. A tradução mantém
-os tokens da string; `localization_checks.gd` reprova uma que perde ou muda algum.
+- `{action}`: primeira tecla ou botão do mouse vinculado a `action`, exibido usando o layout de teclado ativo do jogador
+  (W em QWERTY/russo, Z em AZERTY) com modificadores (`Ctrl+S`), ou nomes curtos de mouse ("BEM", "BDM", "BMM", "Roda
+  para cima"). Vínculos físicos restritos a um modificador esquerdo/direito incluem o lado (Ctrl+Right Shift); vínculos
+  lógicos não.
+- `{a/b}`: une várias ações com `/` (`{move_left/move_right}` → `"A/D"`). Ações pareadas de roda para cima e roda para
+  baixo se condensam em "Roda".
+- `{a+b+c+d}`: concatena nomes de uma letra (`{move_forward+move_left+move_back+move_right}` → `"WASD"`); caso
+  contrário, une com `/`.
+- Uma ação sem eventos é exibida como "Não atribuído". Uma ação desconhecida permanece como o `{token}` bruto para que
+  erros de digitação fiquem visíveis.
 
-Quem insere os nomes:
+Nomes de mouse (`InputNames.get_mouse_names()`), `"Space"`, `"Unbound"`, `"Left %s"` e `"Right %s"` são localizados via
+`l10n/ui/*.po` (por exemplo `"ЛКМ"`, `"Пробел"`, `"Правый Shift"` em russo); rótulos padrão de teclas permanecem
+consistentes entre idiomas. Toda tradução deve preservar todos os tokens `{action}` intactos
+(`tests/localization_checks.gd` impõe essa regra).
 
-- **`ActionTexts`**, um `Node` da cena. Assume cada controle sob seu pai (ou sob `root`) cujo texto, tooltip ou
-  itens `OptionButton` tenham token. Guarda modelos, desliga a tradução automática do próprio controle e define
-  o texto traduzido com os nomes; refaz isso ao mudar o idioma. HUD (`Hud/ActionTexts`) e janela de
-  configurações (`ActionTexts` em sua raiz) possuem uma instância cada. Controles sem tokens permanecem como
-  estão, inclusive filhos que herdam tradução. Um controle explicitamente não traduzido conserva seu modelo
-  literal, mas seus nomes de teclas são localizados. Exclua controles cujo texto é definido por script, pois
-  atualizar recolocaria o modelo. Após mudar teclas, atualize todos:
-  `get_tree().call_group(ActionTexts.GROUP, &"refresh")`.
-- **Código:** `InputNames.format(tr(text))` para texto completo; `InputNames.of_action(&"interact")` para uma tecla
-  (indicador da oferta de viagem). `TravelPrompt` integra `ActionTexts.GROUP`, então a mesma atualização muda
-  seu indicador visível.
-- **Dicas da tela de carregamento:** `LoadingScreen.tip_format` é um `Callable` que transforma dica traduzida no
-  texto exibido; `gdscript/main.gd` o define como `InputNames.format` e inclui a tela em `ActionTexts.GROUP`.
-  `LoadingScreen.refresh()` reformata a dica atual sem reiniciar o tempo dela. O addon `levels` dispensa
-  `ui_screens`: sem `tip_format`, a dica aparece apenas traduzida.
+Onde os tokens são resolvidos:
 
-Para mudanças em Project Settings → Input Map antes do jogo, os textos iniciais já usam os vínculos novos. Para
-mudanças via `InputMap` durante o jogo, atualize o grupo após editar; isso funciona também com o jogo pausado.
-A demo não tem aba de remapeamento de teclas na janela de configurações.
+- **Nó `ActionTexts`:** percorre descendentes de seu pai (ou `root`), armazena modelos em cache nos controles que contêm
+  tokens, desativa a tradução automática nesses controles e os reformata na inicialização e nas mudanças de idioma
+  (usado em `Hud` e `settings_screen.tscn`). Controles sem tokens permanecem intocados; conteúdos editáveis de
+  `LineEdit` e `TextEdit` continuam sob controle do usuário enquanto suas dicas de ferramenta e textos de espaço
+  reservado atualizam. Exclua rótulos cujo texto é escrito dinamicamente por scripts. Após editar `InputMap` em tempo de
+  execução, chame `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (funciona também pausado).
+- **Código direto:** chame `InputNames.format(tr(text))` para strings completas ou `InputNames.of_action(&"interact")`
+  para um emblema único (`ActionPrompt` entra em `ActionTexts.GROUP` para que atualizações renovem seu emblema).
+- **Dicas de `LoadingScreen`:** `gdscript/main.gd` define `LoadingScreen.tip_format = InputNames.format` e registra
+  `LoadingScreen` em `ActionTexts.GROUP` (`LoadingScreen.refresh()` atualiza a dica ativa sem zerar seu temporizador).
+  Como `levels` não depende de `ui_screens`, um `tip_format` vazio exibe as dicas traduzidas literalmente.
+
+Alterações feitas em **Project → Project Settings → Input Map** (Projeto → Configurações do Projeto → Mapa de Entrada)
+antes de executar valem automaticamente; alterações feitas via `InputMap` em tempo de execução atualizam imediatamente
+após chamar a atualização do grupo `ActionTexts.GROUP`.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

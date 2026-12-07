@@ -1,76 +1,87 @@
-<!-- translation of docs/en/glossary.md @ 537f8443c59c -->
+<!-- translation of docs/en/glossary.md @ 1add808f6e8c -->
 # Glosario
 
 [← Índice de documentación](index.md)
 
-> Esta es una traducción del [original en inglés](../en/glossary.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/glossary.md). Si hay diferencias, la versión en inglés es la
+> correcta.
 
-Términos tal como los usan esta documentación y el código.
+Términos tal como se usan en esta documentación y en el código. Los botones del ratón se abrevian en todo momento como
+en la interfaz del juego: **Clic izq.** (botón izquierdo del ratón) y **Clic der.** (botón derecho del ratón).
 
 | Término | Significado |
 |---|---|
-| **Radio del agente** (agent radius) | Cuánto se aleja la malla de navegación de los obstáculos: 0,5 m, más que la cápsula de 0,35 m del personaje, así que las rutas dejan un margen respecto a las esquinas |
-| **Brazo** (arm) | `CameraArm`: el nodo que sostiene la cámara en el extremo de una línea que sale del objetivo. La rueda fija su longitud; los obstáculos la acortan |
-| **Mezcla** (blend) | `GroundCharacter.get_locomotion_blend()`: la velocidad como un número para las animaciones, 0 quieto, 1 corriendo, 2 en sprint |
-| **Límites** (bounds) | Capa de física 4: paredes invisibles en el borde del nivel. Los personajes colisionan con ellas; los clics y el brazo de cámara las atraviesan |
-| **Cuerpo solo para la cámara** (camera-only body) | Un cuerpo en la capa de física 3 (`camera`): detiene el brazo de la cámara, pero los clics, la navegación y los personajes lo ignoran |
-| **Estado del personaje** (character state) | Lo que está haciendo el personaje: estar quieto, correr, esprintar, saltar o caer (`GroundCharacter.get_state()`, la señal `state_changed`) |
-| **Clic** (click) | Una pulsación del botón izquierdo que se suelta dentro del retardo de pulsación. El personaje corre por una ruta hasta el punto donde se presionó el botón |
-| **Advertencia de configuración** (configuration warning) | Un signo de advertencia junto a un nodo en el panel Escena mientras el nodo está mal configurado: una referencia vacía, un padre equivocado, una acción de entrada que falta. Los componentes se comprueban a sí mismos en el editor, y la advertencia desaparece en cuanto se corrige la configuración |
-| **Tiempo de coyote** (coyote time) | Un breve lapso después de salir caminando de un borde en el que el salto todavía funciona (0,1 s) |
-| **Dimensiones** (dimensions) | `StaticProp.dimensions`: el tamaño de un objeto sólido, en metros a lo largo de sus propios ejes; su modelo y su colisión se redimensionan a la vez. 0 en un eje conserva el tamaño de sus partes |
-| **Vista previa en el editor** (editor preview) | Lo que un componente muestra en el editor de lo que el juego prepara al inicio: la vista inicial de la cámara, el modelo y el nombre de un personaje que patrulla, el título del letrero de un portal, el tamaño de un objeto. Nunca se guarda en la escena |
-| **Agotado** (exhausted) | El estado después de que se acaba la resistencia: no hay sprint hasta que la resistencia se recupere hasta `recover_ratio` (30%) |
-| **Orientación** (facing) | Hacia dónde mira el personaje, a diferencia de hacia dónde se mueve. Difieren al desplazarse de costado o retroceder. `NavigationMover.get_facing()` |
-| **Ajustes de caída** (fall settings) | Cómo desciende el personaje tras un salto o un borde: gravedad, velocidad máxima y frenado de un exceso (`FallSettings`). No modifican el ascenso |
-| **Flotación** (floating) | El modelo del héroe suspendido sobre el suelo y deslizándose por escaleras mientras el cuerpo camina normalmente (`CharacterHover`). Suspende los pasos y en la demo desciende más lentamente |
-| **Seguimiento** (follow) | La cámara gira sola tras la carrera y devuelve inclinación y altura a valores elegidos (`follow_movement`, `follow_pitch`, `follow_zoom`). Después de orbitar puede esperar una parada o carrera nueva (`follow_wait_after_rotate`, activado en la demo) |
-| **Ciclo de la marcha** (gait cycle) | Dos pasos, el izquierdo y el derecho, como un número de 0 a 1 (`GroundCharacter.get_gait_cycle()`). Sigue la distancia recorrida, no el tiempo |
-| **Rumbo** (heading) | La dirección en la que se mueve el personaje. `NavigationMover.get_heading()` |
-| **Aspecto del héroe** (hero look) | Uno de los diez modelos que puede llevar el personaje del jugador, elegido por número en la configuración (`CharacterAppearance`) |
-| **Pulsación mantenida** (hold) | El botón izquierdo mantenido más tiempo que el retardo de pulsación. El personaje corre tras el cursor |
-| **Retardo de pulsación** (hold delay) | El tiempo que distingue un clic de una pulsación mantenida: 0,2 s (`PointClickMoveInput.hold_delay`) |
-| **Búfer de salto** (jump buffer) | Un salto presionado poco antes de aterrizar se recuerda y se ejecuta al aterrizar (0,12 s) |
-| **Mantener la mira** (keeping the aim) | Mover el cursor del sistema junto con el mundo mientras se mantiene el botón y la cámara gira, para que el cursor se quede sobre el mismo punto del suelo (`keep_aim_on_camera_turn`) |
-| **Protección de bordes** (ledge guard) | `LedgeGuard`: detiene al personaje ante un desnivel de más de 0,5 m o lo desliza a lo largo del borde |
-| **Host de niveles** (level host) | `LevelHost`: contiene el nivel actual y lo cambia tras una pantalla de carga. Héroe e interfaz son hermanos, no partes del nivel |
-| **Pantalla de carga** (loading screen) | `LoadingScreen`: cubre el juego durante un cambio de nivel con el último fotograma desenfocado, nombre del lugar, barra de progreso y consejos |
-| **Aspecto** (look) | Ver aspecto del héroe |
-| **Mirar alrededor** (looking around) | Pulsar el derecho durante una carrera tras el cursor: el ratón solo gira la cámara y la carrera conserva el rumbo (`look_around_while_held`). Si se pulsa primero el derecho, dirige la carrera según la cámara |
-| **Marcador** (marker) | `ClickMarker`: el anillo en el suelo en el punto del clic |
-| **Componente de movimiento** (mover) | `NavigationMover`: convierte las órdenes (`move_to`, `steer`, `stop`) en velocidad horizontal por tick; el cuerpo realiza el desplazamiento |
-| **Malla de navegación** (navigation mesh) | Zona transitable horneada desde las colisiones de la capa 1 (en la isla también las paredes invisibles de la capa 4), guardada en la escena de cada nivel. Las rutas se buscan allí |
-| **Invitación a viajar** (offer to travel) | `TravelPrompt`: tecla y «Teletransporte: …» mientras el héroe está en un portal que pide confirmación. E (`interact`) o un clic viajan; alejarse la oculta |
-| **Patrulla** (patrol) | Un personaje que sigue por sí solo un recorrido del nivel, espera en el punto de partida entre ronda y ronda y se detiene ante quien le cierre el paso (`PatrolController`): el caballero en el prado, el explorador en la isla |
-| **Interpolación de física** (physics interpolation) | Dibujar los cuerpos entre ticks de física a la tasa de fotogramas de la pantalla. Activada por defecto; una opción la desactiva |
-| **Inclinación** (pitch, tilt) | Cuán empinada mira la cámara hacia abajo. Ángulos negativos en el código, grados hacia abajo en la configuración |
-| **Pivote** (pivot) | Girar al instante desde parado, por debajo de `pivot_speed` (1 m/s) |
-| **Lugar** (place) | Un `PointOfInterest`: un área que muestra "Lugar descubierto: …" la primera vez que el jugador entra en ella |
-| **Héroe jugable** (playable hero) | `PlayableHero` (`playable_hero.tscn`): héroe controlado por el jugador, con entrada, cámara, marcador de clic y línea de ruta, junto a los niveles |
-| **Portal** (portal) | `LevelPortal`: área que conduce a otro nivel; las plataformas de teletransporte de la demo son portales |
-| **Objeto** (prop) | Un objeto sólido colocado en un nivel, una escena con una raíz `StaticProp`: se mueve por la raíz y se redimensiona con sus dimensiones |
-| **Acercamiento** (pull-in) | La cámara que se coloca delante de un obstáculo que oculta al personaje (`pull_in_on_occlusion`) |
-| **Recorrido** (route) | El `Path3D` de un nivel que sigue una patrulla: la línea que el editor dibuja para su curva |
-| **Giro brusco** (sharp turn) | Giro de carrera más rápido que `OrbitCameraRig.sharp_turn_speed` (360°/s), como un cambio de sentido: la cámara omite las direcciones intermedias y adopta la nueva al terminar |
-| **Escena principal** (shell) | Escena que permanece durante la partida (`main.tscn` con `main.gd`): host de niveles, héroe, interfaz y pantalla de carga |
-| **Lateral** (sidestep) | Un modo de las teclas con el botón derecho: el personaje sigue mirando hacia donde mira la cámara mientras se mueve de costado o hacia atrás |
-| **Silueta** (silhouette) | El personaje dibujado como una forma plana con contorno donde algo lo oculta (`OccludedSilhouette`) |
-| **Punto de aparición** (spawn point) | `SpawnPoint`: lugar con nombre donde aparece el personaje. Cada nivel tiene uno `default` |
-| **Sprint** (sprint) | Correr más rápido (×1,5) mientras Shift está mantenido o activado, gastando resistencia |
-| **Altura de escalón** (stair height) | El escalón más alto al que el personaje sube sin saltar: 0,3 m (`GroundCharacter.max_step_height`) |
-| **Resistencia** (stamina) | La reserva para el sprint (`Stamina`): se gasta al esprintar y se recupera tras una pausa |
-| **Nivel inicial** (start level) | Nivel en el que empieza el juego, colocado en el host desde el editor e indicado en su `initial_level`: `shared/world/world.tscn`, claro cercado o prado. Dentro del juego se llama Valle Verde, título de la plataforma de la isla |
-| **Dirigir** (steer) | Correr en una dirección sin ruta: `NavigationMover.steer()`. Mantener el botón dirige hacia el cursor por defecto |
-| **Subtítulos** (subtitles) | Lo que dice un personaje, en la parte inferior de la pantalla con su nombre (`SubtitleDisplay`) |
-| **Teletransporte** (teleport) | Colocar al personaje de inmediato en otro lugar, sin carrera ni sacudida: `GroundCharacter.teleport()`, `PlayableHero.teleport()` |
-| **Tick** (tick) | Un paso de física; 60 por segundo |
-| **Viajero** (traveller) | Cuerpo que puede usar un portal: pertenece al grupo `traveller_group` del portal (`player` por defecto) |
-| **Modo giro** (turn mode) | Un modo de las teclas con el botón derecho: el personaje gira para mirar hacia donde va |
-| **Calentamiento** (warm-up) | Fotogramas que dibuja el host tras la pantalla de carga antes de retirarla, para compilar shaders y asentar al personaje (`LevelHost.warmup_frames`, 3) |
-| **Guiñada** (yaw) | La dirección de la cámara alrededor del eje vertical |
-| **Zoom** (zoom) | Un valor de 0 (lo más cerca) a 1 (lo más lejos) que fija a la vez la distancia y la inclinación de la cámara |
+| **Acercamiento** | Modo opcional de `CameraArm` (`pull_in_on_occlusion`) que mueve la cámara por delante de los obstáculos que tapan al objetivo |
+| **Adaptador** | Un addon llamado `adapter_<one>_to_<other>` que conecta dos addons independientes transformando la salida de uno en la entrada del otro, de modo que ninguno dependa del otro. Por ejemplo, `adapter_click_to_move_to_ground_character` permite que un `NavigationMover` dirija a un `GroundCharacter` |
+| **Advertencia de configuración** | Icono de aviso junto a un nodo en el panel **Scene** (Escena) cuando la configuración está incompleta o no es válida (como una referencia de nodo faltante, un padre incorrecto o una acción faltante en **Input Map** (Mapa de Entrada)). Los componentes vuelven a comprobar automáticamente y borran la advertencia en cuanto se corrige |
+| **Agotado** | Estado tras llegar `Stamina` a `0`: el esprint permanece bloqueado hasta que la resistencia se recupera hasta `recover_ratio` (30% por defecto) |
+| **Ajustes de caída** | `FallSettings`: escala de gravedad descendente, velocidad máxima de caída y tiempo de frenado aplicados tras el ápice de un salto o al dejar un borde. El ascenso del salto no se ve afectado |
+| **Altura de escalón** | Altura máxima de escalón que se sube y se baja sin saltar ni despegar del suelo: 0,3 m (`GroundCharacter.max_step_height`) |
+| **Aspecto** | Consulta **Aspecto del héroe** |
+| **Aspecto del héroe** | Uno de los diez modelos seleccionables del personaje del jugador, conmutados por índice basado en 1 mediante `CharacterAppearance` |
+| **Aviso de acción** | `ActionPrompt`: la indicación de tecla y etiqueta traducida en la parte inferior de la pantalla para la última área utilizable en la que se entró (como "Teletransporte: …" en una plataforma o "Accionar la palanca" junto a una palanca). Pulsar E (`interact`) o hacer Clic izq. en el aviso confirma solo esa acción; salir restaura el aviso anterior superpuesto |
+| **Brazo** | `CameraArm`: nodo hijo de `OrbitCameraRig` que posiciona `Camera3D` a lo largo de +Z local, se acorta para evitar geometría cercana y opcionalmente desvanece al objetivo de cerca |
+| **Búfer de salto** | Ventana de margen antes de aterrizar durante la cual una pulsación de `jump()` queda en cola y se dispara al tocar el suelo (0,12 s por defecto) |
+| **Calentamiento** | Fotogramas adicionales renderizados detrás de `LoadingScreen` tras cargar un nivel para que se compilen los shaders y se estabilice la física (`LevelHost.warmup_frames`, 3 por defecto) |
+| **Ciclo de marcha** | Ciclo de caminar/correr de dos pasos normalizado en `[0, 1)` (`GroundCharacter.get_gait_cycle()`), impulsado por distancia recorrida sobre el suelo en lugar de tiempo |
+| **Clic** | Pulsación de Clic izq. soltada antes de que expire `hold_delay`. El personaje corre por una ruta de navegación hasta el punto del suelo muestreado al pulsar |
+| **Clic der.** | Botón derecho del ratón |
+| **Clic izq.** | Botón izquierdo del ratón |
+| **Conjunto de niveles** | `LevelSet`: varios niveles cargados simultáneamente, cada uno dentro de su propio mundo 3D en `SubViewport`, usado por un servidor de red cuando los jugadores ocupan niveles distintos |
+| **Contenedor (shell)** | Escena persistente de nivel superior del juego (`gdscript/main.tscn` con `main.gd`) que alberga `LevelHost`, `PlayableHero`, `UiRoot` y `LoadingScreen` |
+| **Controlador de desplazamiento** | `NavigationMover`: convierte órdenes (`move_to`, `steer`, `stop`, `halt`, `face`) en velocidad horizontal en cada tick de física sin mover el cuerpo por sí mismo |
+| **Cuerpo solo de cámara** | Cuerpo físico en la capa 3 (`camera`): bloquea `CameraArm` sin afectar al Clic izq., al horneado de la malla de navegación ni al movimiento del personaje |
+| **Dimensiones** | `StaticProp.dimensions`: tamaño de un objeto sólido en metros a lo largo de sus ejes locales, redimensionando malla y colisión juntas. `0` en un eje conserva el tamaño original de sus partes hijas |
+| **Dirección directa** | Movimiento directo en una dirección sin búsqueda de rutas (`NavigationMover.steer()`), usado por defecto al mantener Clic izq. |
+| **Esprint (sprint)** | Correr más rápido (×1,5 por defecto) mientras se mantiene o alterna Shift, consumiendo `Stamina` |
+| **Estado del personaje** | Estado de locomoción de alto nivel (`GroundCharacter.State`): `IDLE`, `RUNNING`, `SPRINTING`, `JUMPING` o `FALLING` (leído con `get_state()`, notificado mediante `state_changed`) |
+| **Flotación** | Modo visual flotante (`CharacterHover`): eleva el modelo sobre el suelo y se desliza sobre escaleras mientras el cuerpo de colisión camina con normalidad. Por defecto suprime pasos y aplica ajustes de caída más lentos |
+| **Fuente de movimiento** | `CharacterDrive` (`GroundCharacter.drive`, en inglés drive): el componente que proporciona la velocidad horizontal y la orientación en cada tick de física. `NavigationMoverDrive` es la fuente de movimiento integrada que envuelve a `NavigationMover` |
+| **Giro brusco** | Cambio de dirección más rápido que `OrbitCameraRig.sharp_turn_speed` (360°/s por defecto), como dar media vuelta: el seguimiento automático de cámara ignora los ángulos intermedios y retoma la nueva dirección |
+| **Giro en el sitio** | Cambio de dirección instantáneo desde parado cuando la velocidad está por debajo de `LocomotionSettings.pivot_speed` (1 m/s por defecto) |
+| **Guiñada (yaw)** | Rotación horizontal de la cámara alrededor del eje vertical del mundo (+Y) |
+| **Héroe jugable** | `PlayableHero` (`gdscript/player/playable_hero.tscn`): prefab completo de héroe controlado por el jugador que combina `Character`, nodos de entrada, `OrbitCameraRig`, `CameraArm`, `Camera3D`, `ClickMarker` y `NavigationPathView` |
+| **Host de niveles** | `LevelHost`: nodo que gestiona el nivel activo e intercambia niveles tras una pantalla de carga mientras el héroe jugable y la interfaz permanecen fuera del nivel |
+| **Inclinación vertical (pitch)** | Ángulo vertical de vista de la cámara. Se almacena como radianes negativos en código (mirando hacia abajo) y se muestra como grados positivos de "Inclinación hacia abajo" en la ventana de configuración de la demo |
+| **Interpolación de física** | Renderizado suave de los cuerpos físicos entre ticks de física a la frecuencia de fotogramas de la pantalla (`physics/common/physics_interpolation`) |
+| **Lateral** | Modo de teclas Clic der. + WASD (`KeysMode.SIDESTEP`): el personaje mantiene su orientación hacia el frente de la cámara al moverse de lado o hacia atrás |
+| **Límites** | Capa de física 4 (`bounds`): muros invisibles en los bordes del nivel. Los personajes colisionan con ellos, mientras que los raycasts del Clic izq. y `CameraArm` los atraviesan |
+| **Lugar** | `PointOfInterest`: área de activación que muestra una notificación de descubrimiento ("Lugar descubierto: …") la primera vez que el jugador entra en ella |
+| **Malla de navegación** | `NavigationMesh` transitable horneada a partir de los colisionadores del nivel en la capa de física 1 (más la capa 4 de límites cuando esté configurada) y almacenada en cada escena de nivel |
+| **Mantener** | Pulsación de Clic izq. mantenida más tiempo que `hold_delay`, haciendo que el personaje siga al cursor (o la vista de la cámara cuando se combina con Clic der.) |
+| **Mantener la mira** | Mover el cursor oculto junto con el mundo mientras se mantiene Clic izq. y la cámara gira, manteniendo la mira sobre el mismo punto del suelo (`keep_aim_on_camera_turn`) |
+| **Marcador** | `ClickMarker`: anillo mostrado en el suelo en un destino marcado con clic, alineado opcionalmente con la normal de la superficie |
+| **Margen tras dejar un borde (coyote time)** | Ventana de margen tras salir caminando de un borde durante la cual `jump()` sigue funcionando (0,1 s por defecto) |
+| **Mezcla** | `GroundCharacter.get_locomotion_blend()`: velocidad normalizada para mezcla de animaciones 1D: `0` quieto, `1` corriendo, `2` en sprint |
+| **Mirar alrededor** | Pulsar Clic der. cuando una pulsación mantenida con Clic izq. ya está dirigiendo hacia el cursor: Clic der. orbita la cámara mientras el personaje conserva el rumbo (`look_around_while_held`). Pulsar Clic der. primero (o ambos dentro de `hold_delay`) dirige según la vista de la cámara en su lugar |
+| **Modo de giro** | Modo de teclas Clic der. + WASD (`KeysMode.TURN`): el personaje gira para mirar en su dirección de movimiento |
+| **Modo de simulación** | `GroundCharacter.SimulationMode` que elige quién avanza el tick de física: el propio personaje (`AUTOMATIC`), un llamador externo mediante `simulate()` (`MANUAL`) o reproducción de instantáneas para una réplica de red (`REPLICA`) |
+| **Nivel inicial** | Nivel inicial colocado bajo `LevelHost` y nombrado en `initial_level`: `shared/world/levels/world/world.tscn` (llamado Valle Verde en la demo) |
+| **Objeto sólido** | Objeto sólido de nivel con una raíz `StaticProp`: se mueve desde su raíz y se redimensiona de forma uniforme mediante `dimensions` |
+| **Orden** | Intención discreta enviada a un personaje por la entrada del jugador, la IA o un script: `jump()`, además de las órdenes de la fuente de movimiento activa (`move_to`, `steer`, `stop`, `halt`, `face`). Se emite mediante `GroundCharacter.command_given` con un nombre y hasta dos vectores, y se reproduce mediante `apply_command()` |
+| **Orientación** | Dirección hacia la que mira el modelo del personaje, independiente de la dirección de movimiento al desplazarse de lado o retroceder (`NavigationMover.get_facing()`) |
+| **Pantalla de carga** | `LoadingScreen`: superposición a pantalla completa mostrada durante transiciones de nivel, con el último fotograma desenfocado, título del destino, barra de progreso y consejos de control |
+| **Patrulla** | Personaje autónomo que sigue una ruta `Path3D`, espera entre ciclos y se detiene cuando se le bloquea el paso (`PatrolController`) |
+| **Portal** | `LevelPortal`: área que lleva a otro nivel; las plataformas de teletransporte de la demo son portales |
+| **Protección de bordes** | `LedgeGuard`: detiene a un personaje ante caídas más profundas que `max_drop` (0,5 m por defecto) o desliza el movimiento en ángulo a lo largo del borde |
+| **Punto de aparición** | `SpawnPoint`: marcador de llegada con nombre en un nivel; todos los niveles proporcionan un punto de aparición `default` |
+| **Radio de agente** | Margen horizontal que mantiene la malla de navegación horneada alrededor de los obstáculos: 0,5 m (más ancho que la cápsula de colisión de 0,35 m del personaje) para que las rutas se mantengan despejadas en las esquinas |
+| **Repetición** | Volver a ejecutar órdenes grabadas desde una instantánea `CharacterState` restaurada dentro de un único tick de física con señales diferidas (`restore_state()`, `set_replaying()`, `notify_replayed()`) |
+| **Réplica de red** | Personaje en modo `GroundCharacter.SimulationMode.REPLICA` dirigido por instantáneas externas (`show_state()`) en lugar de física local, como un jugador remoto o un PNJ simulado en servidor en un cliente. Informa las mismas señales y consultas de presentación que un personaje simulado |
+| **Resistencia** | Recurso de esprint (`Stamina`): se consume al esprintar y se recupera tras `recovery_delay` |
+| **Retardo de pulsación mantenida** | Umbral que distingue un Clic izq. de mantener Clic izq.: 0,2 s (`PointClickMoveInput.hold_delay`) |
+| **Rumbo** | Dirección horizontal de desplazamiento (`NavigationMover.get_heading()`) |
+| **Ruta** | Curva `Path3D` en un nivel seguida por `PatrolController` |
+| **Seguimiento** | Alineación automática de la cámara mientras el objetivo corre (`follow_movement`, `follow_pitch`, `follow_zoom`), cada una en su propio resorte suave. Puede esperar tras una órbita manual con Clic der. hasta que el objetivo se detenga o inicie una nueva orden de movimiento (`follow_wait_after_rotate`) |
+| **Silueta** | Contorno plano dibujado donde los obstáculos tapan al personaje (`OccludedSilhouette`) |
+| **Subtítulos** | Diálogo temporizado de personajes mostrado con el nombre del hablante en la parte inferior de la pantalla (`SubtitleDisplay`) |
+| **Superficie del suelo** | `GroundSurface`: impacto de suelo transitable devuelto por `GroundCharacter.get_ground_surface()`, que contiene `position`, `height`, `normal`, `collider` en espacio de mundo y `get_slope_angle()` |
+| **Teletransporte** | Reubicación instantánea sin desenfoque de movimiento, picos de aceleración ni arrastre de cámara (`GroundCharacter.teleport()`, `PlayableHero.teleport()`) |
+| **Tick** | Un paso de física (`_physics_process`); 60 ticks por segundo por defecto (`physics/common/physics_ticks_per_second`) |
+| **Viajero** | Cuerpo con permiso para activar un `LevelPortal`: cualquier nodo en `traveller_group` (`player` por defecto, comprobado mediante `LevelPortal.is_traveller()`) |
+| **Vista previa en el editor** | Configuración de tiempo de ejecución visualizada directamente en el editor de Godot: vista inicial de la cámara, modelo y nombre de patrulla, título del letrero de portal y tamaño de `StaticProp`. Las vistas previas nunca se guardan en los archivos `.tscn` |
+| **Zoom** | Valor normalizado de `0` (más cerca) a `1` (más lejos) que controla conjuntamente la longitud del brazo de cámara y el pitch base |
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

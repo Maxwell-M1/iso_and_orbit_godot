@@ -1,104 +1,134 @@
-<!-- translation of docs/en/project-setup.md @ 2f3486026502 -->
-# Proje yapılandırması
+<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
+# Proje kurulumu
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/project-setup.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Bileşenlerin `project.godot` dosyasından ve sahneden bekledikleri. Bileşenleri başka bir projeye taşırken bu
-yapılandırmanın onların kullandığı kısımlarını kopyalayın.
+Çatı bileşenlerinin `project.godot` dosyasından ve sahnenizden beklediği her şey. Bağımsız eklentileri başka bir projeye
+taşırken yalnızca aldığınız eklentilerin kullandığı kurulum öğelerini kopyalayın.
 
-Hazır kahraman için önce [aktarma adımlarını](integration.md#demonun-kahramanını-projenize-aktarma) izleyin.
-Hareket/kamera/depar/zıplama eylemleri, eşleşen navigasyon ayarları ve çarpışma katmanları gerekir. Demonun
-otomatik yüklemesi, arayüz teması, çevirileri, görüntü ayarları ve seviye sistemi isteğe bağlıdır.
+Birleştirilmiş kahramanı aktarıyorsanız önce
+[Demonun kahramanını aktarma](integration.md#demonun-kahramanını-projenize-aktarma) kılavuzunu izleyin. Bu kurulum
+hareket, kamera, hızlı koşu (sprint) ve zıplama **Input Map** (Girdi Haritası) eylemlerini, eşleşen navigasyon
+ayarlarını ve hizalanmış fizik katmanlarını gerektirir. Demonun otomatik yüklemeleri, arayüz teması, çevirileri,
+görüntü ayarları ve seviye sistemi tamamen isteğe bağlıdır.
 
 ## Fizik katmanları
 
+İsteğe bağlı katman adları **Project → Project Settings → General → Layer Names → 3D Physics** (Proje → Proje Ayarları
+→ Genel → Katman İsimleri → 3B Fizik) altından yapılandırılabilir (çalışma zamanı çarpışmalarını yalnızca katman
+numaraları etkiler):
+
 | Katman | Ad | Üzerinde ne var | Kim okur |
 |---|---|---|---|
-| 1 | `world` | Zemin, duvarlar, dekor nesneleri, dağ, seviyede duran NPC'ler | Tıklama ışını (`PointClickMoveInput.ground_mask`), oyuncunun ve devriye gezen karakterlerin gövdeleri, oyuncunun `LedgeGuard` düğümü (`floor_mask` 0 gövde maskesini alır), `CameraArm.collision_mask`, navigasyon örgüsü pişirme |
-| 2 | `characters` | Oyuncunun gövdesi ve devriye gezen karakterler (`collision_layer = 2`) | `PointOfInterest` ve `LevelPortal` alanları (`collision_mask = 2`); birbirlerini durdursunlar diye kahramanın ve devriye gezen karakterlerin gövdeleri, kahramanın maskesi üzerinden de onun `LedgeGuard` düğümü; kamera kolu yok sayar |
-| 3 | `camera` | Yalnızca kamerayı durduran gövdeler, örneğin `shared/world/props/house.tscn` içindeki `RoofCameraBlocker` | Yalnızca `CameraArm.collision_mask` |
-| 4 | `bounds` | Seviyenin kenarındaki görünmez duvarlar, adadaki `Edge` gibi | Oyuncunun ve devriye gezen karakterlerin gövdeleri (`collision_mask` = 1, 2 ve 4. katmanlar), oyuncunun `LedgeGuard` düğümü; örgü istiyorsa navigasyon pişirme (adada) |
+| 1 | `world` | Zemin, duvarlar, dekor nesneleri, dağ ve durağan seviye NPC'leri | Sol tuşla tıklama ışını (`PointClickMoveInput.ground_mask`), oyuncu ve devriye gövdeleri, `LedgeGuard` (`floor_mask = 0` değeri gövdenin maskesini devralır), `CameraArm.collision_mask` ve navigasyon örgüsü fırınlaması |
+| 2 | `characters` | Oyuncu gövdesi ve devriye gezen karakterler (`collision_layer = 2`) | `PointOfInterest` ve `LevelPortal` alanları (`collision_mask = 2`); oyuncu ve devriye gövdeleri (birbirlerini engellemeleri için ve gövde maskesi üzerinden dolaylı olarak `LedgeGuard`); `CameraArm` tarafından yok sayılır |
+| 3 | `camera` | `shared/world/props/house/house.tscn` içindeki `RoofCameraBlocker` gibi yalnızca kamera engelleyicileri | Yalnızca `CameraArm.collision_mask` |
+| 4 | `bounds` | Issız Ada'daki `Edge` gibi görünmez seviye sınır duvarları | Oyuncu ve devriye gövdeleri (`collision_mask` = katman 1, 2 ve 4), `LedgeGuard` ve açıkça etkinleştirildiğinde navigasyon örgüsü fırınlaması (Issız Ada) |
 
-`CameraArm.collision_mask` varsayılan olarak 1. ve 3. katmanlardır (`0b101`). 2. katmandaki karakterler kamerayı
-asla itmez. 3. katmandaki bir gövde kamerayı durdurur, ancak tıklamalar, navigasyon ve karakterler için görünmezdir;
-böylece kimsenin üzerine yol bulmasına izin vermeden kamerayı bir çatının dışında tutabilirsiniz. 4. katman
-tersine karakteri durdurur ama tıklamalar ve kamera içinden geçer; görünmez duvarın ardındaki zemine veya suya
-tıklama duvara isabet etmez.
+`CameraArm.collision_mask` varsayılan olarak 1 ve 3. katmanları (`0b101`) kullanır; böylece katman 2'deki karakterler
+kamerayı asla itmez. Katman 3'teki bir gövde Sol tuşla tıklamalara, navigasyon fırınlamasına ve karakterlere görünmez
+kalırken kamerayı durdurur (çatıları yürünebilir yapmadan kamerayı çatıların dışında tutmak için yararlıdır). Katman 4
+tersi yönde çalışır: karakterleri engellerken Sol tuşla tıklamalar ve `CameraArm` içinden geçer; böylece görünmez bir
+sınırın arkasındaki zemine veya suya tıklamak asla sınır duvarına çarpmaz.
 
-Navigasyon katmanı 1'in adı `ground`; `NavigationMover.navigation_layers` varsayılan olarak bu katmanı kullanır.
-Fizik ve navigasyon katmanları ayrıdır: çarpışma gövdesinin fizik katmanı ışınların ve gövdelerin neye değdiğini,
-bölgenin navigasyon katmanı hareket düğümünün hangi yolu sorguladığını belirler. Kodda maskeler bit alanıdır:
-1, 2 ve 4. katmanlar `1 | 2 | 8 = 11`, 1 ve 3. katmanlar `1 | 4 = 5`. Inspector'da numaralı kutuları seçin.
+Navigasyon katmanı 1, `ground` olarak adlandırılır (**General → Layer Names → 3D Navigation** (Genel → Katman İsimleri →
+3B Gezinti)) ve `NavigationMover.navigation_layers` varsayılan olarak onu kullanır. Fizik katmanları ile navigasyon
+katmanları birbirinden bağımsızdır: bir çarpıştırıcının fizik katmanı ışınları ve gövde çarpışmalarını yönetirken, bir
+`NavigationRegion3D` düğümünün navigasyon katmanları `NavigationMover` düğümünün hangi bölgelerden yol çizebileceğini
+yönetir. Kodda maskeler bit alanlarıdır: 1, 2 ve 4. katmanlar `1 | 2 | 8 = 11`, 1 ve 3. katmanlar ise `1 | 4 = 5`
+değerine eşittir. **Inspector** (Denetleyici) panelinde numaralı onay kutularını doğrudan açıp kapatın.
 
 ## Girdi eylemleri
 
+Bu eylemleri **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası) altına ekleyin; harf
+tuşları için fiziksel tuş olaylarını kullanın:
+
 | Eylem | Varsayılan | Kullanan |
 |---|---|---|
-| `move_to_cursor` | Farenin sol tuşu | `PointClickMoveInput.move_action` |
-| `camera_rotate` | Farenin sağ tuşu | `OrbitCameraRig.rotate_action`, `PointClickMoveInput.camera_steer_action` |
-| `camera_zoom_in` | Tekerlek yukarı | `OrbitCameraRig.zoom_in_action` |
-| `camera_zoom_out` | Tekerlek aşağı | `OrbitCameraRig.zoom_out_action` |
-| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | Sağ tuş basılıyken `PointClickMoveInput` |
+| `move_to_cursor` | Sol tuş | `PointClickMoveInput.move_action` |
+| `camera_rotate` | Sağ tuş | `OrbitCameraRig.rotate_action`, `PointClickMoveInput.camera_steer_action` |
+| `camera_zoom_in` | Fare tekerleği yukarı | `OrbitCameraRig.zoom_in_action` |
+| `camera_zoom_out` | Fare tekerleği aşağı | `OrbitCameraRig.zoom_out_action` |
+| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | `PointClickMoveInput` (Sağ tuş basılıyken etkin) |
 | `sprint` | Shift | `CharacterActionInput.sprint_action` |
-| `jump` | Boşluk | `CharacterActionInput.jump_action` |
+| `jump` | Space (Boşluk) | `CharacterActionInput.jump_action` |
 | `toggle_settings` | F10 | `UiRoot.settings_action` |
-| `interact` | E | `TravelPrompt.action`: demo platformundaki yolculuk teklifini onaylar |
+| `interact` | E | `ActionPrompt.action`: etkin eylem istemini onaylar (demoda ışınlanma platformu veya kullanılabilir nesne) |
 | `ui_cancel` | Esc (yerleşik) | `UiRoot`: en üstteki pencereyi kapatır |
+| `watch_player` | Tab | Ağ demosu `DemoNetClient`: kamerayı seviyedeki diğer oyuncular arasında ve geriye döndürür |
 
-Bu eylemleri **Project → Project Settings → Input Map** bölümüne ekleyin; harflerde fiziksel tuş olaylarını
-kullanın. Tek başına kahramanın ilk yedi satıra (on eyleme) ihtiyacı vardır; `toggle_settings`, `interact` ve
-`ui_cancel` isteğe bağlı arayüz ve yolculuğa aittir. Kendi `project.godot` dosyanıza bu projenin `[input]`
-bölümündeki gerekli kayıtları da birleştirebilirsiniz; tüm proje dosyasını değiştirmeyin.
+Tek başına oynanabilir kahraman ilk yedi satırı (on eylem) gerektirir. `toggle_settings`, `interact` ve `ui_cancel`
+isteğe bağlı demo arayüzü ve etkileşim kabuğuna, `watch_player` ise ağ demosuna aittir. Gerekli girdileri bu deponun
+`[input]` bölümünden kendi `project.godot` dosyanıza da kopyalayabilirsiniz — proje dosyanızın tamamının üzerine asla
+yazmayın.
 
-Tuşlar fiziksel konumlarına göre atanmıştır; bu yüzden WASD her klavye düzeninde yerinde kalır. Her bileşen eylem
-adını dışa aktarılmış bir özellik olarak alır; böylece onların yerine kendi eylemlerinizi kullanabilirsiniz.
-Eksik eylemi kullanan bileşen (pencere kökü ve demo yolculuk teklifi dahil) başlangıçta bir kez bildirir, sonra
-okumaz: o tuş/düğme çalışmaz ama var olan hareket tuşları işlemeye devam eder.
+WASD tuşlarının tüm klavye düzenlerinde aynı fiziksel kümede kalması için harf tuşları fiziksel tuş konumuna atanır.
+Her bileşen kendi eylem adlarını dışa aktarılmış özellik olarak sunar; dolayısıyla kendi eylem adlarınızı da
+atayabilirsiniz. Yapılandırılmış bir eylem **Input Map** (Girdi Haritası) içinde eksikse bileşen (ayrıca `UiRoot` ve
+`ActionPrompt`) başlangıçta tek bir hata günlüğe yazar ve ardından o eylemi okumayı atlar: hata yağdırmadan o atama
+etkisiz kalır ve mevcut diğer hareket tuşları çalışmayı sürdürür.
 
-HUD, ayarlar ve yükleme ipuçları tuş adlarını bu eylemlerden çıkarır. Oyun sırasında `InputMap` değişirse bu
-metin bileşenleri için `get_tree().call_group(ActionTexts.GROUP, &"refresh")` çağırın. Demoda oyun içi tuş atama
-menüsü ve kayıtlı tuş atamaları yoktur; bkz. [Metinlerde tuş adları](systems/ui.md#metinlerde-tuş-adları).
+HUD, ayarlar penceresi ve yükleme ipuçları tuş etiketlerini bu eylemlerden dinamik olarak türetir. Çalışma zamanında
+`InputMap` değiştirirseniz bu etiketleri güncellemek için `get_tree().call_group(ActionTexts.GROUP, &"refresh")`
+çağırın. Demoda oyun içi tuş yeniden atama menüsü yoktur (bkz.
+[Metinlerdeki tuş adları](systems/ui.md#metinlerdeki-tuş-adları)).
 
 ## Gruplar
 
-| Grup | Anlamı |
+| Grup | Anlam |
 |---|---|
-| `player` | Oyuncunun gövdesi. `PointOfInterest` (`player_group`) ve `LevelPortal` (`traveller_group`) yalnız bu gruptaki gövdelere tepki verir. `playable_hero.tscn` içindeki `Character` düğümündedir |
-| `camera_ignore` | Kamera kolunun içinden geçtiği gövdeler (`CameraArm.ignored_groups`). Bu gruptaki bir düğümün altındaki her şeye uygulanır; bu yüzden grubu bir kez, bir dekor sahnesinin köküne ya da seviyedeki bir klasör düğümüne atayın. Demo bunu kullanmaz |
-| `points_of_interest` | Her `PointOfInterest` kendisi ekler; `DiscoveryToast` ve demo kabuğu yerleri bu grup üzerinden bulur |
-| `level_portals`, `spawn_points` | Her `LevelPortal` ve `SpawnPoint` kendisi ekler; `LevelHost` seviyesindekileri buradan bulur |
+| `player` | Oyuncu karakter gövdesi. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) ve demo `UseZone` (`user_group`) bu gruba göre süzer. `gdscript/player/playable_hero.tscn` içinde `Character` düğümüne atanır |
+| `camera_ignore` | `CameraArm` tarafından yok sayılan gövdeler (`CameraArm.ignored_groups`). Tüm alt ögelere özyinelemeli olarak uygulanır; bu nedenle bir dekor nesnesi köküne veya seviye klasörü düğümüne bir kez atayın (demoda kullanılmaz) |
+| `points_of_interest` | Her `PointOfInterest` tarafından otomatik eklenir; `DiscoveryToast` ve demo kabuğu yerleri bu grup üzerinden bulur |
+| `level_portals`, `spawn_points` | Her `LevelPortal` ve `SpawnPoint` tarafından otomatik eklenir; `LevelHost` seviye portallarını ve doğuş noktalarını bu gruplar üzerinden bulur |
+| `demo_use_zones` | Her demo `UseZone` tarafından otomatik eklenir; demo kabuğu etkin seviyedeki kullanılabilir alanları bu grup üzerinden bulur |
 
-## Otomatik yükleme
+## Otomatik yüklemeler
 
-`Settings` → `res://gdscript/settings/game_settings.gd`. Yalnızca ayarlar penceresi, onun öğeleri ve
-`gdscript/demo/settings_applier.gd` için gereklidir. Bileşenler onsuz çalışır. Bkz. [Ayarlar](settings.md).
+**Project → Project Settings → Globals → Autoload** (Proje → Proje Ayarları → Geneller → Otomatik yükleme) altında
+yapılandırılır:
+
+- `Settings` → `res://gdscript/settings/game_settings.gd`: demo ayarlar penceresi ve kontrolleri
+  (`gdscript/ui/settings/`), `DemoUiRoot` (`gdscript/ui/demo_ui_root.gd`, isteğe bağlı güncelleme denetimi için) ile
+  ayar ve görüntü uygulayıcıları (`gdscript/demo/settings_applier.gd`, `image_settings_applier.gd`) tarafından
+  kullanılır. Eklentinin `UiRoot` düğümü, güncelleme denetleyicisi, diğer yeniden kullanılabilir eklentiler ve tek
+  başına oynanabilir kahraman bu olmadan çalışır (bkz. [Ayarlar](settings.md)).
+- `ShaderIncludes` → `res://shared/world/shaders/shader_includes.gd` (küresel `class_name` yok): arka planda seviye
+  yüklemenin Godot 4.7'deki iş parçacıklı içerme yükleyici sızıntısını tetiklememesi için dünya gölgelendirici içerme
+  dosyalarını başlangıçta yüklü tutar (bkz. [Bilinen sorunlar](known-issues.md#proje-dosyaları)). Kodda hiçbir yer buna
+  başvurmaz; arka plan seviyeleri kullanan özel projeler kendi `.gdshaderinc` dosyalarını aynı biçimde önceden
+  yükleyebilir.
 
 ## Diğer proje ayarları
 
+**Project → Project Settings → General** (Proje → Proje Ayarları → Genel) altında yapılandırılır
+(`physics/common/physics_interpolation` seçeneğini görmek için pencerenin sağ üst köşesindeki **Advanced Settings**
+(Gelişmiş Ayarlar) anahtarını açın):
+
 | Ayar | Değer | Notlar |
 |---|---|---|
-| `application/run/main_scene` | `res://gdscript/main.tscn` | Demo |
-| `physics/3d/physics_engine` | Jolt Physics | Motora yerleşik; kamera kolu ve testler onunla doğrulanmıştır |
-| `navigation/3d/default_cell_height` | 0.025 | Örgünün `cell_height` değeriyle eşleşmeli. Demo merdivenlerde ince dikey hücreler kullanır; yeni örgü/harita çifti de eşleşmeli. Bkz. [Dünya ve navigasyon](systems/world-and-navigation.md) |
-| `display/window/stretch/mode` | `canvas_items` | Arayüz ölçeği ayarı tüm 2D öğeleri `content_scale_factor` ile ölçekler ve 3D görünüme dokunmaz |
-| `display/window/stretch/aspect` | `expand` | Her pencere biçimi |
-| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | Tüm pencerelerin ve HUD öğelerinin görünümü |
+| `application/run/main_scene` | `res://gdscript/boot.tscn` | Demo başlatıcı: tek oyunculuyu yerel oturum üzerinden çalıştırır; ağ eklentisi yoksa `res://gdscript/main.tscn` sahnesine geçer |
+| `physics/3d/physics_engine` | `Jolt Physics` | Godot 4.7'ye yerleşiktir; `CameraArm` ve test paketi bununla doğrulanmıştır |
+| `physics/common/physics_interpolation` | `true` (**Advanced Settings** (Gelişmiş Ayarlar)) | Fizik gövdelerini ekran FPS'inde fizik adımları (physics ticks) arasında yumuşatır; çalışma zamanında **Ayarlar (F10) → Görüntü** (Display) üzerinden açılıp kapatılır |
+| `navigation/3d/default_cell_height` | `0.025` | Basamaklar için her `NavigationMesh` kaynağının **Cells → Cell Height** değeriyle eşleşmelidir; bkz. [Dünya ve navigasyon](systems/world-and-navigation.md) |
+| `display/window/stretch/mode` | `canvas_items` | Arayüz ölçeği 3B görünüm alanını ölçeklemeden `content_scale_factor` aracılığıyla 2B'yi ayarlar |
+| `display/window/stretch/aspect` | `expand` | Her pencere en-boy oranını destekler |
+| `gui/theme/custom` | `res://shared/ui/ui_theme.tres` | Demo pencereleri ve HUD bileşenleri için tema |
 | `internationalization/locale/translations` | `res://l10n/ui/*.po` | Arayüz çevirileri; bkz. [Arayüz](systems/ui.md) |
-| `rendering/rendering_device/driver.windows` | `d3d12` | Windows'ta Direct3D 12 |
-| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | 5 (Ultra) | Yumuşak gölgeler; `world.tscn` içindeki güneşte ayrıca `shadow_blur = 1.25` ve 70 m gölge mesafesi vardır |
-| `rendering/anti_aliasing/quality/msaa_3d` | 2 (4×) | Çoklu örneklemeli kenar yumuşatma |
+| `rendering/rendering_device/driver.windows` | `d3d12` | Windows'ta Direct3D 12 arka ucu |
+| `rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality` | `5` (`Ultra`) | Yumuşak gölgeler; `shared/world/levels/world/world.tscn` içindeki güneş ayrıca `shadow_blur = 1.25` ve 70 m mesafe kullanır |
+| `rendering/anti_aliasing/quality/msaa_3d` | `2` (`4×`) | Çoklu örneklemeli kenar yumuşatma |
 
-Fizik, varsayılan olan saniyede 60 tikte çalışır. Fizik enterpolasyonu `project.godot` içinde açıktır
-(`physics/common/physics_interpolation`) ve çalışma anında bir ayarla açılıp kapatılır (Ayarlar → Görüntü).
+Fizik varsayılan olarak saniyede 60 adımda çalışır (`physics/common/physics_ticks_per_second`).
 
-## Kaydedilen veriler
+## Kayıtlı veriler
 
-Ayarlar, projenin kullanıcı veri klasöründeki `user://settings.cfg` dosyasına kaydedilir (editörde: Proje →
-Kullanıcı Veri Klasörünü Aç, Project → Open User Data Folder). Varsayılanlara dönmek için dosyayı silin ya da ayarlar
-penceresinde **Tümünü sıfırla** düğmesini kullanın.
+Demo ayarları projenin kullanıcı veri klasöründeki `user://settings.cfg` dosyasına kaydedilir (editörden **Project →
+Open User Data Folder** (Proje → Kullanıcı Veri Klasörünü Aç) ile açabilirsiniz). Varsayılanlara sıfırlamak için
+dosyayı silin veya **Ayarlar (F10)** penceresinde **Tümünü sıfırla** düğmesine tıklayın.
 
 ---
 
-*Bu sayfa Iso & Orbit 1.3.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*

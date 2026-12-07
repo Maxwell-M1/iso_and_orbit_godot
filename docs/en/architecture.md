@@ -2,246 +2,259 @@
 
 [← Documentation index](index.md)
 
-The demo starts in one scene, `gdscript/main.tscn`: the game shell that holds the current level, the hero and the
-interface. Every behavior is a separate node with one job: a component reads its own exported properties, exposes
-methods and signals, and is wired to its neighbors in the scene through node references and signal connections. The
-few lookups that remain are configurable: `DiscoveryToast` and the demo's shell find places by group, `LevelHost`
-finds the portals and spawn points of its level by group, `PointOfInterest` and `LevelPortal` know the player's body
-by the group `player` (`player_group`, `traveller_group`), `CharacterAppearance` finds the model and its hand by
-exported names, and `CharacterSounds` with an empty `character` property takes its parent.
+The demo's persistent scene is `gdscript/main.tscn`, holding the active level, playable hero, and UI. The project's
+main scene (`gdscript/boot.tscn`) runs that game over a local single-player session when `gdscript/network/` and the
+`network` addon are present, and falls back directly to `gdscript/main.tscn` otherwise. Every responsibility lives in
+its own node reading exported properties, exposing typed methods and signals, and wiring to neighbors via **Inspector**
+references and signal connections. Only a few configurable lookups use groups or names: `DiscoveryToast` and `main.gd`
+discover `PointOfInterest` nodes by group, `LevelHost` discovers `LevelPortal` and `SpawnPoint` nodes by group,
+`PointOfInterest` and `LevelPortal` filter on group `player` (`player_group`, `traveller_group`), `CharacterAppearance`
+locates models/hands by exported names, and `CharacterSounds` falls back to its parent when `character` is empty.
 
 ## The main scene
 
 ```
-Main (Node3D, main.gd)   the game shell: connects the levels, the hero and the interface
-├── Levels             LevelHost: the current level, changed behind the loading screen; initial_level = World
-│   └── World          shared/world/world.tscn: the start level, its navigation mesh, places, NPCs and the pad
-├── Hero               gdscript/player/playable_hero.tscn: PlayableHero, the hero the player controls
-│   ├── Character          gdscript/player/player.tscn: GroundCharacter, group "player"
-│   │   ├── CollisionShape3D   capsule, radius 0.35 m, height 1.8 m
-│   │   ├── Visual             turned to face the way the character goes
-│   │   │   └── Hover          CharacterHover: floats the model, off by default
-│   │   │       └── Model      the current hero look; its RightHand holds the staff
-│   │   ├── Silhouette         OccludedSilhouette: the hero seen through obstacles
-│   │   ├── Appearance         CharacterAppearance: swaps Visual/Hover/Model at runtime
-│   │   ├── RightHandSway      HandSway: swings the right hand with the steps
-│   │   ├── NavigationMover    paths and velocity
-│   │   ├── LedgeGuard         keeps the body from walking off a drop
-│   │   ├── Stamina            sprint reserve
-│   │   └── Sounds             CharacterSounds and five AudioStreamPlayer3D
-│   ├── PlayerInput        PointClickMoveInput: mouse and WASD → Character/NavigationMover
-│   ├── PlayerActionInput  CharacterActionInput: Shift and Space → Character
-│   ├── CameraRig          OrbitCameraRig: follows Character, orbit and zoom
-│   │   └── CameraArm      CameraArm: shortens at obstacles
+Main (Node3D, main.gd)          game shell connecting levels, hero, and UI
+├── Levels                      LevelHost: active level swapped behind LoadingScreen (initial_level = World)
+│   └── World                   shared/world/levels/world/world.tscn: WorldLighting, navigation mesh, places, NPCs, pad
+├── Hero                        gdscript/player/playable_hero.tscn: PlayableHero
+│   ├── Character               gdscript/player/player.tscn: GroundCharacter (group "player")
+│   │   ├── CollisionShape3D    capsule (radius 0.35 m, height 1.8 m)
+│   │   ├── Visual              rotated toward movement facing
+│   │   │   └── Hover           CharacterHover: visual floating mode (off by default)
+│   │   │       └── Model       active hero look; RightHand holds the staff
+│   │   ├── Silhouette          OccludedSilhouette: silhouette behind obstacles
+│   │   ├── Appearance          CharacterAppearance: runtime Visual/Hover/Model swapper
+│   │   ├── RightHandSway       HandSway: stride swing and inertia on RightHand
+│   │   ├── NavigationMover     paths and horizontal velocity math
+│   │   ├── Drive               NavigationMoverDrive: CharacterDrive adapter over NavigationMover
+│   │   ├── LedgeGuard          drop protection and edge sliding
+│   │   ├── Stamina             sprint resource pool
+│   │   └── Sounds              CharacterSounds + five AudioStreamPlayer3D nodes
+│   ├── PlayerInput             PointClickMoveInput: LMB, RMB, and RMB + WASD → Character/NavigationMover
+│   ├── PlayerActionInput       CharacterActionInput: Shift and Space → Character
+│   ├── CameraRig               OrbitCameraRig: follows Character, RMB orbit, mouse wheel zoom
+│   │   └── CameraArm           CameraArm: obstacle collision, optional pull-in, close-range fade
 │   │       └── Camera3D
-│   ├── ClickMarker        the ring on the ground at a clicked point
-│   └── PathView           NavigationPathView: the debug path line, hidden by default
-├── Hud                controls hint and speed, FpsCounter, CharacterState, DiscoveryToast, StaminaBar,
-│                      TravelPrompt (the offer to travel on a pad), Subtitles (what the characters say)
-├── SettingsApplier    settings → node properties (demo only)
-├── UiRoot             windows over the game: the settings window
-└── LoadingScreen      LoadingScreen: the screen while a level loads
+│   ├── ClickMarker             slope-aligned ground ring at clicked destination
+│   └── PathView                NavigationPathView: optional debug path line (hidden by default)
+├── Hud                         controls hint, speed/distance readout, FpsCounter, CharacterState, DiscoveryToast,
+│                               StaminaBar, ActionPrompt, Subtitles
+├── SettingsApplier             Settings autoload → hero/camera/HUD properties (demo only)
+├── UiRoot                      DemoUiRoot (a UiRoot): window stack with pause; Settings window on F10
+│   └── UpdateChecker           opt-in release checker (demo only)
+├── LoadingScreen               LoadingScreen: full-screen transition overlay
+└── ImageSettings               DemoImageSettings: image settings → active level lighting (demo only)
 ```
 
-`player.tscn` holds only the character. The input nodes live in `playable_hero.tscn`, so the same character scene can
-be driven by something else: AI, a cutscene or a network peer. The hero is a sibling of the level host, not a part of
-a level: the levels change around it. How a level changes: [Levels](systems/levels.md).
+`player.tscn` contains only the character body and presentation components; player input nodes live in
+`playable_hero.tscn` so AI, cutscenes, or network layers can drive the same character scene. `Hero` sits beside
+`Levels` rather than inside any level, so a level change leaves it in place (see [Levels](systems/levels.md)).
 
 ## Data flow
 
 ```
-mouse, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
-                                    ──steer(direction)──► (path or            (acceleration, braking,
-                                    ──stop()────────────►  direction)          turning: plain math)
-                                                               ▲
-                                                               │ compute_velocity(delta)
-                                                               │ returns a horizontal velocity
-Shift, Space ──► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
-                                      ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
-                                                                   │
-     signals: state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
-              teleported
-                                                                   ▼
-                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, animations, anything else
+LMB, RMB, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+                                       ──steer(direction)──► (path or            (acceleration, braking,
+                                       ──stop()────────────►  direction)          turning: pure math)
+                                                                   ▲
+                                                                   │ compute_velocity(delta) via NavigationMoverDrive
+Shift, Space ───► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
+                                       ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
+                                                                       │
+        signals: state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
+                 teleported (plus LedgeGuard.constraining_changed)
+                                                                       ▼
+                       CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animations
 
-mouse ──► OrbitCameraRig ──► CameraArm ──► Camera3D
-          (follows the target's interpolated position, orbit, zoom, optional follow)
+RMB, mouse wheel ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+                     (tracks target interpolated transform, orbit, zoom, optional follow)
 
-LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► TravelPrompt
-     ▲                                  │                                       │ E or a click
+LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
+     ▲                                  │                                       │ E or LMB click
      └───────────── travel() ───────────┼─────────── main.gd ◄── confirmed ─────┘
                                         ▼
-    change_level(): paused, LoadingScreen, threaded load, swap ──level_loaded──► main.gd ──► PlayableHero.place_at()
+    change_level(): pause, LoadingScreen, threaded load, swap ──level_loaded──► main.gd ──► PlayableHero.place_at()
 ```
 
-Input never touches the body. It sends commands to the `NavigationMover`. The mover never touches the body either:
-it returns a velocity when the body asks for one. The camera and the input do not know about each other.
+Input never touches the body directly—it sends commands to `NavigationMover`. The mover never moves the body—it returns
+horizontal velocity through `CharacterDrive`. `GroundCharacter` knows only its `CharacterDrive` (not `NavigationMover`),
+and `OrbitCameraRig` and `PointClickMoveInput` have no direct dependency on each other.
 
 ## One physics tick
 
-1. `CharacterActionInput` runs before the character (`process_physics_priority = -1`): it sets
-   `GroundCharacter.sprint_requested` and calls `jump()`, so a key press reaches the body in the same tick.
-2. `GroundCharacter._physics_process`, the only place where the body moves:
-   1. decides whether the character sprints (requested, allowed, moving, not exhausted) and spends stamina;
-   2. calls `mover.compute_velocity(delta)` and takes its X and Z as the horizontal velocity;
-   3. starts a jump if one is buffered and the body is on the floor or just left it (coyote time);
-   4. applies gravity in the air: the rise of a jump slows down with `gravity_scale`, the way down follows the fall
-      settings in effect (`get_fall_settings()`);
-   5. lets `LedgeGuard.constrain()` turn the velocity along an edge, unless the character is jumping, and measures
-      the acceleration of the velocity it is driven with (`get_local_acceleration()`);
-   6. calls `move_and_slide()`, stepping onto a stair before it and down a stair after it (`max_step_height`);
-   7. emits `left_floor`, `touched_floor`, `landed`, `stair_taken` and `stepped`, turns `Visual` toward
-      `mover.get_facing()` and, if the state changed, emits `state_changed`.
-3. `HandSway` and `CharacterHover` run after the body (`process_physics_priority = 1`): they move the hand and the
-   model from the body's new state.
+1. `PatrolController` runs first (`process_physics_priority = -2`) so NPC patrol commands apply in the same tick.
+2. `CharacterActionInput` runs next (`process_physics_priority = -1`), forwarding `sprint_requested` and `jump()` to
+   `GroundCharacter` without an extra tick of delay.
+3. `GroundCharacter.simulate(delta)` (called from `_physics_process()` in `AUTOMATIC` mode):
+   1. Evaluates sprint eligibility (requested, allowed, moving, not exhausted) and drains `Stamina`.
+   2. Calls `drive.compute_velocity(delta)` (`NavigationMoverDrive` → `NavigationMover`) for horizontal X/Z velocity.
+   3. Executes any buffered jump if grounded or within coyote time.
+   4. Applies gravity while airborne (`gravity_scale` ascending; active `get_fall_settings()` descending).
+   5. Runs `LedgeGuard.constrain()` unless jumping and computes `get_local_acceleration()` from driven velocity.
+   6. Executes `move_and_slide()` with stair step-up before and step-down after (`max_step_height`).
+   7. Emits `left_floor`, `touched_floor`, `landed`, `stair_taken`, and `stepped`, rotates `Visual` toward
+      `drive.get_facing()`, and emits `state_changed` if state changed.
+   8. Advances registered `CharacterTickComponent` entries (including `CharacterHover` rise/settle) so rollback replays
+      stay deterministic.
+4. `HandSway` and `CharacterHover` run after the body (`process_physics_priority = 1`), updating visual offsets and
+   springs from the body's new state.
 
-`PointClickMoveInput._physics_process` decides in one place who drives the character: a held mouse button, or else
-the keys with the right button. It calls `move_to()`, `steer()` or `stop()`. The mover keeps the last command, and
-the body picks it up the next time it calls `compute_velocity()`.
+In `SimulationMode.MANUAL`, an external replay or network predictor calls `simulate(delta)` directly (once per tick, or
+multiple times in one tick during rollback). In `SimulationMode.REPLICA`, external code feeds snapshots via
+`show_state()`.
 
-Every rendered frame, `OrbitCameraRig._process` places the rig at the target's interpolated transform and its
-child `CameraArm` updates right after it. `PointClickMoveInput` has `process_priority = 1`, so it corrects the
-cursor position after the camera has settled for the frame.
+`PointClickMoveInput._physics_process()` resolves command priority in one place (active LMB hold first, else
+RMB + WASD) and issues `move_to()`, `steer()`, or `stop()` to `NavigationMover`.
+
+Every rendered frame (`_process()`), `OrbitCameraRig` (`process_priority = 0`) places itself at the target's
+interpolated transform and updates `CameraArm`, followed by `PointClickMoveInput` (`process_priority = 1`) adjusting
+the hidden cursor aim point after the camera settles.
 
 ## Components
 
-The reusable components are in `addons/iso_orbit/`, one folder per part that can be taken on its own. Each script is
-named after its class in snake case: `OrbitCameraRig` is `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`.
+Reusable packages live in `addons/iso_orbit/`, one standalone folder per addon; each script uses the snake_case form of
+its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`).
 
-| Addon | Class | Job |
+| Addon | Class | Responsibility |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (Node3D) | Follows a target, orbits with RMB, zooms with the wheel; optionally turns after the run and aligns its tilt and height, smoothly |
-| | `CameraArm` (Node3D) | Holds the camera at its end and shortens at obstacles; fades the target up close |
-| `click_to_move` | `LocomotionSettings` (Resource) | Speed, acceleration, braking and turning. One resource can be shared by many characters |
-| | `GroundMotion` (RefCounted) | Kinematics without nodes: desired direction and distance left → horizontal velocity |
-| | `NavigationMover` (Node) | `move_to()` along a navigation path with an exact stop, `steer()` in a direction, `stop()`; returns a velocity, never moves the body |
-| | `PointClickMoveInput` (Node) | Mouse and RMB + WASD → mover commands; hides and re-aims the cursor |
-| | `ClickMarker` (Node3D) | The marker at a clicked point (`click_marker.tscn`) |
-| | `NavigationPathView` (MeshInstance3D) | Draws the mover's remaining path |
-| | `PatrolController` (Node) | Walks a character along a route drawn in the level (`Path3D`): waits, comes back, stops for a character in the way |
-| `ground_character` | `GroundCharacter` (CharacterBody3D) | Gravity, jump, sprint with stamina, stairs, `move_and_slide()`, turning the model; reports its state, steps, take-offs and landings for animations, sounds and the interface |
-| | `FallSettings` (Resource) | How the character falls: the fall's gravity, the speed limit, braking to it. One resource can be shared by many characters |
-| | `LedgeGuard` (Node) | Stops the body at a drop or slides it along the edge |
-| | `Stamina` (Node) | A reserve that is spent and recovers; knows nothing about what spends it |
-| | `CharacterActionInput` (Node) | Sprint and jump keys → the character |
-| | `CharacterSounds` (Node3D) | Plays sounds from the character's signals |
-| | `HandSway` (Node) | Swings a hand node with the steps, with inertia on starts, stops, turns and landings |
-| | `CharacterHover` (Node3D) | Floats the model above the ground: glides over stairs, sways, leans; turns the steps off and can slow the fall while floating |
-| | `DampedSpring` (RefCounted) | A damped spring for one value, for inertia in `HandSway` and `CharacterHover` |
-| | `CharacterMonitor` (Label) | Shows the character's state and latest events as text; can log the events to the output |
-| | `CharacterAppearance` (Node) | Swaps the character model at runtime |
-| | `StaminaBar` (ProgressBar) | The stamina bar of the HUD (`stamina_bar.tscn`) |
-| `occluded_silhouette` | `OccludedSilhouette` (Node) | Draws the character as a silhouette where something hides it; its shaders and materials are in the same folder |
-| `points_of_interest` | `PointOfInterest` (Area3D) | A place to discover: emits `discovered(title)` the first time the player enters |
-| | `DiscoveryToast` (Label) | "Discovered: …" on screen for a few seconds (`discovery_toast.tscn`) |
-| `ui_screens` | `UiRoot` (CanvasLayer) | A stack of windows: open, close the top one with Esc, pause, cursor, keyboard focus |
-| | `UiScreen` (Control) | Base of a window: `initial_focus`, `close_requested` |
-| | `FpsCounter` (Label) | Frames per second, also while paused (`fps_counter.tscn`) |
-| | `InputNames` (RefCounted) | The names of the keys bound to input actions, for texts: `{sprint}` → "Shift" |
-| | `ActionTexts` (Node) | Puts those names into the texts of the controls under it, also after a language change |
-| `levels` | `LevelHost` (Node3D) | Holds the current level and changes it behind the loading screen: a background load, the swap, the navigation map, a warm-up; reports each step with a signal |
-| | `LevelPortal` (Area3D) | A way to another level: reports a traveller, travels on `travel()` or by itself |
-| | `SpawnPoint` (Marker3D) | Where a character appears on a level, by name |
-| | `LoadingScreen` (CanvasLayer) | The last frame blurred, the name of the place, a progress bar and tips (`loading_screen.tscn`) |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Tracks any `Node3D` target, RMB orbit (`rotating_changed`), mouse wheel zoom, optional smooth follow |
+| | `CameraArm` (`Node3D`) | Places `Camera3D`, prevents geometry penetration, optional occlusion pull-in, close-range fade (`get_fade()`) |
+| `click_to_move` | `LocomotionSettings` (`Resource`) | Speed, acceleration, braking, turn rate, sprint/backward multipliers (shareable across characters) |
+| | `GroundMotion` (`RefCounted`) | Node-free kinematics: direction and remaining distance → horizontal velocity |
+| | `NavigationMover` (`Node`) | Pathfinding (`move_to()`, `get_distance_left()`), direct steering (`steer()`), braking (`stop()`/`halt()`); never moves the body |
+| | `MoverState` (`RefCounted`) | Tick-mutable mover snapshot including path for replays and networking |
+| | `PointClickMoveInput` (`Node`) | LMB, RMB, and RMB + WASD → mover commands; cursor hiding, aim tracking, `hold_started`/`hold_ended`/`is_holding()`, `get_hold_steer()`/`hold_steer_changed` |
+| | `ClickMarker` (`Node3D`) | Ground ring (`click_marker.tscn`) supporting slope alignment (`show_at(point, normal)`) |
+| | `NavigationPathView` (`MeshInstance3D`) | Renders the mover's remaining navigation path |
+| | `PatrolController` (`Node`) | Drives a character along a level `Path3D`, reporting `state_changed`, `get_blocker()`, `cycle_completed`, and `blocked_long_enough` |
+| `ground_character` | `GroundCharacter` (`CharacterBody3D`) | Gravity, jump, sprint, stairs, `move_and_slide()`, visual turning, state signals/queries, ground surface/normal/angle queries |
+| | `GroundSurface` (`RefCounted`) | Standable ground ray hit (`position`, `height`, `normal`, `collider`, `get_slope_angle()`) |
+| | `CharacterDrive` (`Node`, abstract) | Contract supplying horizontal velocity, facing, and commands to `GroundCharacter` |
+| | `CharacterState`, `CharacterDriveState`, `StaminaState` (`RefCounted`) | Serializable snapshots for rollback replay and network replication |
+| | `CharacterTickComponent`, `CharacterComponentState` | Auxiliary tick-synchronized state (used by `CharacterHover`) |
+| | `FallSettings` (`Resource`) | Downward gravity scale, terminal speed, and braking time (shareable across characters) |
+| | `LedgeGuard` (`Node`) | Drop prevention and edge sliding with `constraining_changed`, `is_constraining()`, and `reset()` |
+| | `Stamina` (`Node`) | Decoupled stamina pool with recovery delay and exhaustion threshold |
+| | `CharacterActionInput` (`Node`) | Shift and Space → `GroundCharacter.sprint_requested` and `jump()` |
+| | `CharacterSounds` (`Node3D`) | Spatial 3D audio driven by `GroundCharacter` signals |
+| | `HandSway` (`Node`) | Stride swing and spring inertia for held items |
+| | `CharacterHover` (`Node3D`) | Visual floating above ground, smooth stair glide, bob, lean, step suppression, and optional fall override |
+| | `DampedSpring` (`RefCounted`) | Sub-stepped damped spring shared by `HandSway` and `CharacterHover` |
+| | `CharacterMonitor` (`Label`) | Live text overlay of character queries and event history (supports runtime `character` switching and network replicas) |
+| | `CharacterAppearance` (`Node`) | Swaps character model scenes at runtime |
+| | `StaminaBar` (`ProgressBar`) | HUD stamina bar (`stamina_bar.tscn`) |
+| `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Stencil-based flat silhouette, equipment outline, and rim overlay behind obstacles |
+| `points_of_interest` | `PointOfInterest` (`Area3D`) | Discovery zone emitting `discovered(title)` on first player entry |
+| | `DiscoveryToast` (`Label`) | Timed "Discovered: …" banner (`discovery_toast.tscn`) |
+| `ui_screens` | `UiRoot` (`CanvasLayer`) | Window stack managing Esc/F10, pause ownership, cursor visibility, and focus |
+| | `UiScreen` (`Control`) | Base window class (`initial_focus`, `close_requested`) |
+| | `FpsCounter` (`Label`) | Live FPS display (`fps_counter.tscn`) |
+| | `InputNames` (`RefCounted`) | Formats `{action}` tokens from live **Input Map** bindings |
+| | `ActionTexts` (`Node`) | Populates and refreshes key tokens across UI controls on startup and locale changes |
+| `levels` | `LevelHost` (`Node3D`) | Threaded level transitions behind `LoadingScreen` with navigation sync and warm-up |
+| | `LevelSet` (`Node`) | Multi-level server container isolating each level in its own `SubViewport` 3D world |
+| | `LevelPortal` (`Area3D`) | Travel trigger supporting confirmation prompts or instant `auto_travel` |
+| | `SpawnPoint` (`Marker3D`) | Named arrival marker with collision-free multi-player placement (`find_free_place()`) |
+| | `LoadingScreen` (`CanvasLayer`) | Blurred backdrop, destination title, progress bar, and localized control tips (`loading_screen.tscn`) |
+| `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetConnectionOverlay` | Authoritative server/client session lifecycle, reconnection, deadlines, pause coordination, and connection banner |
+| | `NetTransport`, `NetHost`, `ENetTransport`, `LoopbackNetwork` | Packet transport abstraction: real ENet UDP or in-process deterministic fault-injecting loopback |
+| | `NetWorld`, `NetSpace`, `NetOperation` | Networked object registry, spaces, ownership, apply-phase mutations, and cancellable async work |
+| | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Dynamic spawn catalog, scene schemas, property replication, custom codecs, and per-tick input streams |
+| | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Snapshot streaming, interest/budget management, interpolation/extrapolation, and client-side prediction |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | Bridges `NavigationMover` to `GroundCharacter` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | Replicates `GroundCharacter` to network replicas and streams/predicts owner input |
+| `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Bridges server `LevelSet` and client `LevelHost` to `NetSession` |
 
-`ground_character` needs `click_to_move` (the body drives a `NavigationMover`); the other addons need nothing but
-the engine. What each one expects from the project: [Using it in your project](integration.md).
+Standalone addons have zero inter-addon dependencies; only `adapter_<one>_to_<other>` packages depend on the two addons
+named in their folder. See [Using it in your project](integration.md) for per-addon requirements.
 
-The demo in `gdscript/` assembles them:
+The demo under `gdscript/` assembles these packages:
 
-| File | Job |
+| File | Responsibility |
 |---|---|
-| `main.tscn`, `main.gd` | The game shell: the level host with the start level, the hero, the interface, the loading screen; `main.gd` connects them |
-| `player/player.tscn`, `player_locomotion.tres` | The hero's character: a `GroundCharacter` with all its parts, and its running settings |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: the character with its input, camera, click marker and path line, ready to put into a game scene |
-| `ui/travel_prompt.tscn`, `.gd` | `TravelPrompt`: the offer to travel on a pad, with the key and the name of the place |
-| `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: what a character says, with its name, at the bottom of the screen |
-| `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: a character that walks a route of the level, with its model and the name over its head; the knight and the island's ranger |
-| `demo/hud.gd` | The controls hint and the speed readout |
-| `demo/settings_applier.gd` | Applies settings to the demo's nodes, one place for "setting → property" |
-| `settings/game_settings.gd` | `GameSettings`, the `Settings` autoload: defaults, `user://settings.cfg`, the `changed` signal; applies engine settings itself |
-| `ui/ui_root.tscn` | `UiRoot` with the settings window and F10 |
-| `ui/settings/settings_screen.tscn`, `.gd` | The settings window |
-| `ui/settings/setting_*.gd` | `SettingCheckButton`, `SettingOptionButton`, `SettingSlider`, `SettingLanguageButton`: controls bound to a setting key |
-
-Each system has its own page: [Locomotion](systems/locomotion.md), [Camera](systems/camera.md),
-[Input](systems/input.md), [Characters](systems/characters.md), [Audio](systems/audio.md), [UI](systems/ui.md),
-[World and navigation](systems/world-and-navigation.md), [Levels](systems/levels.md).
+| `boot.tscn`, `boot.gd` | `DemoBoot` (main scene): launches single-player over local `network/net_host.tscn` if available, else `main.tscn` (no static dependency on network classes) |
+| `main.tscn`, `main.gd` | Persistent game shell wiring `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay`, and `LoadingScreen`. `use_action` is the one place where a confirmed "use" becomes an action (empty: the hero uses the zone at once), and `places_hero = false` leaves hero placement to something else, such as the network server |
+| `player/player.tscn`, `player_locomotion.tres` | Reusable character body assembly and default `LocomotionSettings` |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: character + input + camera + slope-aligned click marker + path preview |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: shared prompt for portals and `UseZone` objects |
+| `things/` | `UseZone`, the lever and brazier scripts (their prefabs are in `shared/world/levels/world/brazier/`), the sailboat scene, and `DemoBoatSailing`, which advances the boat in physics ticks |
+| `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: bottom-screen character speech captions |
+| `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: patrolling NPC with model/name preview and look-at-blocker head/body turn (`state_changed` + `get_blocker()`) |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: the demo's travel rules on `NetLevels`: the portal command, solo or group travel (`travel_together`), where newcomers appear, and when a level without players is unloaded |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: a client asks the server to use a `UseZone` (through `main.gd`'s `use_action`), and the server uses it with that player's character; a player's game never uses its own zones, which are parts of network replicas |
+| `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: on each client, a badge over every object of a player whose connection the server has lost, read from the player table; it fades with `CameraArm.get_fade()` up close |
+| `network/demo_net_game.gd` | `DemoNetGame`: what server and clients share: hero kind with the player's choices, lever/brazier/boat/patrol schemas (including patrol `look_offset`), version, and launcher options |
+| `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: network demo start screen: local test, join, host, server in this window, and return after a crash |
+| `network/net_host.tscn`, `.gd` | `DemoNetHost`: a server and its player's client in one process over an in-memory transport; others join over ENet unless it is the single-player game (`single`); the client asks its server for the pause |
+| `network/net_server.tscn`, `.gd` | `DemoNetServer`: dedicated server with the levels, the policies, and patrol speech sent as events; runs without a window with `--headless` |
+| `network/net_client.tscn`, `.gd` | `DemoNetClient`: a client: `main.tscn` without its built-in level, plus session, policies, connection overlay, badges, light pillars, status line, and Tab spectating (syncing `CameraArm.fade_target` and `CharacterMonitor.character`); inside a host it asks its server for the pause (`pause_session`) |
+| `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: the light pillar where a player appears or vanishes |
+| `demo/hud.gd` | Controls hint and speed + remaining path distance readout |
+| `demo/settings_applier.gd`, `image_settings_applier.gd` | Demo glue mapping `Settings` keys to node properties (`SettingsApplier`) and level lighting (`DemoImageSettings`) |
+| `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | `Settings` autoload, `DemoUiRoot` (settings window, opt-in update check), and self-binding controls |
 
 ## Connections made in the scene
 
-Node references are exported properties set in `main.tscn`, `playable_hero.tscn` and `player.tscn`. The signal
-connections in `playable_hero.tscn`:
+Node references are exported properties set in `main.tscn`, `playable_hero.tscn`, and `player.tscn`. Signal connections
+in `PlayableHero`:
 
 | Signal | Connected to | Effect |
 |---|---|---|
-| `PlayerInput.destination_picked(point)` | `ClickMarker.show_at` | The marker appears at the clicked point |
-| `PlayerInput.hold_started` | `ClickMarker.fade_out` | A hold replaces the click, the marker fades |
-| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` | The character reached the point |
-| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` | The point was abandoned |
-| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` | A new run: the camera, waiting since an orbit, follows again |
+| `PlayerInput.destination_picked(point)` | `PlayableHero._on_destination_picked` (in `playable_hero.gd`) | Queries `character.get_ground_surface(point, 0.5, 1.0)` and calls `ClickMarker.show_at(point, normal)` so the ring lies flat on slopes |
+| `PlayerInput.hold_started` | `ClickMarker.fade_out` (in `playable_hero.tscn`) | Fades the click marker when an LMB hold replaces a click path |
+| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` (in `playable_hero.gd`) | Fades the marker on arrival |
+| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` (in `playable_hero.gd`) | Fades the marker when a path is cancelled |
+| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` (in `playable_hero.tscn`) | Ends post-orbit camera wait when a new movement command starts |
 
-`main.gd` connects the level host, the offer to travel and the subtitles in code, see
-[Levels](systems/levels.md#the-shell).
+Connections originating inside the instanced `player.tscn` (`NavigationMover`) are made in `playable_hero.gd` because
+saving a scene in Godot does not retain editor-created connections sourced from inside a nested scene instance.
+`main.gd` wires `LevelHost`, `UseZone`, `ActionPrompt`, and `SubtitleDisplay` in code (see
+[The shell](systems/levels.md#the-shell)).
 
 ## Settings
 
-The `Settings` autoload (`GameSettings`) stores values and emits `changed(key, value)`. It applies the engine-level
-settings itself: full screen, frame rate cap, V-Sync, physics interpolation, interface scale, language and volume.
-Everything else is applied by `gdscript/demo/settings_applier.gd`, which maps each key to a node property. The
-components themselves never read settings, see [Settings](settings.md).
+`Settings` (`GameSettings`) stores preferences and emits `changed(key, value)`, applying engine/viewport/renderer
+options directly. `gdscript/demo/settings_applier.gd` maps character, movement, input, camera, and HUD keys to scene
+nodes, and `gdscript/demo/image_settings_applier.gd` (`DemoImageSettings`) applies lighting presets, image adjustments,
+and the level-side graphics preferences (sun shadows, SSAO intensity, SSR, SSIL, volumetric fog) to the active level's
+environment and sun. `DemoUiRoot` reads the opt-in update check, and the settings window controls bind to their keys.
+Reusable addons never depend on `Settings` (see [Settings](settings.md)).
 
 ## Why it is built this way
 
-- **Only `GroundCharacter` moves the body.** Movement components return a velocity and never call
-  `move_and_slide()`. Gravity, jumps and any future knockback are combined in one place and cannot fight each
-  other.
-- **`GroundMotion` is math without nodes.** Acceleration and braking are a pure function of the state: easy to test
-  in isolation and to port to another language line by line.
-- **The character knows nothing about the mouse.** It becomes the player's character because `PlayerInput` in the
-  playable hero scene (`playable_hero.tscn`) drives its mover. For an NPC, instance `player.tscn` without the
-  player-only `Silhouette` and `Appearance` nodes and call `NavigationMover.move_to()` from your AI.
-- **The hero is a sibling of the level host, not a part of a level.** A level is a scene of the world only: its
-  ground, props, navigation, light and portals. The hero, the camera and the interface stay while the levels change,
-  so a new level needs no copy of them, and nothing carried by the hero (stamina, the camera's height) is lost.
-- **The level host knows nothing about the hero.** It reports each step of a change with a signal, and the shell puts
-  the hero where the new level says. The playable hero works without the level host too.
-- **The camera is a sibling of the character, not its child.** It moves in `_process` to the target's interpolated
-  position and is not interpolated itself, so with physics interpolation (on by default, Settings → Display) running is
-  smooth at any frame rate. For follow mode the camera computes the target's speed from its movement per physics tick,
-  so any `Node3D` works as a target; from the same movement it tells a sharp turn from a curve, so a turnaround does
-  not swing it. Its springs are computed in short steps and move alike at any frame rate.
-- **Components check themselves in the editor, and the editor saves only what you set.** Their scripts are tool
-  scripts: in the editor they show warnings while something is missing or wrong and preview what the game sets up at
-  the start (the camera's view, a character's model and name), but they run no game there, and a preview is never
-  written into a scene. See [Editing scenes in the editor](editor_authoring.md).
-- **Components know nothing about the settings.** `LedgeGuard`, `PointClickMoveInput`, `OrbitCameraRig` and the
-  others read their own properties; only `settings_applier.gd` and the settings window talk to the `Settings`
-  autoload. A component moves to another project without the settings system.
-- **Windows follow Godot's conventions.** Layout uses containers only; the look comes from the project theme and
-  its type variations, not from overrides on each node. A window asks to be closed with a signal and `UiRoot` closes
-  it (calls go down the tree, signals go up). Keys are input actions. Keyboard focus is set when a window opens and
-  restored when it closes. While a window is open the game is paused (`UiRoot` runs in `PROCESS_MODE_ALWAYS`) and
-  the camera releases a captured cursor.
+- **Single body mover (`GroundCharacter`):** Drives return horizontal velocity without calling `move_and_slide()`, so
+  gravity, jumps, ledge constraints, and knockback combine in one place.
+- **Node-free kinematics (`GroundMotion`):** Pure math that is trivial to unit-test or port to C#.
+- **Input-agnostic character:** Player controls live in `playable_hero.tscn`, letting AI, patrols, cutscenes, or
+  network playback reuse `player.tscn` unchanged.
+- **Hero outside levels:** `PlayableHero` is a sibling of `LevelHost`, preserving stamina, look, and camera state
+  across level swaps with zero per-level duplication.
+- **Deterministic simulation and network replicas:** External callers can advance `GroundCharacter` via `simulate()`,
+  snapshot/restore/replay via `CharacterState`, or drive remote characters via `REPLICA` + `show_state()`.
+- **Frame-rate-independent sibling camera:** `OrbitCameraRig` updates in `_process()` from the target's interpolated
+  transform with sub-stepped springs, staying smooth at any display refresh rate.
+- **Non-destructive editor previews:** `@tool` scripts validate setups and preview runtime state live in the editor
+  without writing preview noise into saved `.tscn` files.
+- **Decoupled settings:** Components read only exported properties, keeping every addon self-contained.
+- **Container-driven UI:** Windows use Godot containers, theme variations, **Input Map** action tokens, proper focus
+  restoration, and owned pause tracking.
 
 ## Folders
 
 | Folder | Contents |
 |---|---|
-| `addons/iso_orbit/` | The reusable components, one folder per part |
-| `gdscript/` | The demo in GDScript: the main scene, the hero, the patrolling NPCs, the settings system and window, the HUD hint, the subtitles |
-| `shared/` | Demo content that does not depend on the scripting language: the levels, characters and equipment, world shaders and textures, sounds, the UI theme |
-| `l10n/` | Interface translations |
-| `tests/` | Headless tests, see [Tests](testing.md) |
-| `docs/` | This documentation |
+| `addons/iso_orbit/` | Standalone reusable addons and `adapter_*` packages |
+| `gdscript/` | GDScript demo: boot/shell scenes, hero, patrols, interactive objects, settings, HUD, and network demo |
+| `shared/` | Shared demo content meant for GDScript and a future C# demo: levels, props, characters, shaders, textures, audio, and UI theme (see [shared/README.md](../../shared/README.md)) |
+| `l10n/` | Interface translations (`.po`) |
+| `tests/` | Headless and in-editor verification suites (see [Tests](testing.md)) |
+| `docs/` | Multi-language documentation |
 
-`shared/` is meant to be reused by a future C# version of the demo, which would get its own folder next to `gdscript/`.
-Three exceptions remain for now: the levels and the pad use scripts of the components (`world.tscn`, `island.tscn` and
-`mountain.tscn` use `point_of_interest.gd`, the levels `spawn_point.gd`, `teleport_pad.tscn` `level_portal.gd`), the
-levels place the demo's patrolling characters (`gdscript/npc/knight_patrol.tscn`, `island_patrol.tscn`), and three
-prop scripts (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`) live in `shared/world/props/`. See
-[Known issues](known-issues.md).
+Three temporary GDScript couplings remain inside `shared/` (level `PointOfInterest`/`SpawnPoint`/`LevelPortal` scripts,
+demo patrols from `gdscript/npc/` and objects from `gdscript/things/` used by demo levels and prefabs, and
+`WorldLighting`/`shader_includes.gd`/prop scripts); see [Known issues](known-issues.md#project-files).
 
 ---
 
-*This page matches Iso & Orbit 1.3.0.*
+*This page matches Iso & Orbit 2.0.0.*

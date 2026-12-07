@@ -1,140 +1,212 @@
-<!-- translation of docs/en/testing.md @ cce377f8600d -->
+<!-- translation of docs/en/testing.md @ 92ac327b25a7 -->
 # Pruebas
 
 [← Índice de documentación](index.md)
 
-> Esta es una traducción del [original en inglés](../en/testing.md).
-> Si hay diferencias, la versión en inglés es la correcta.
+> Esta es una traducción del [original en inglés](../en/testing.md). Si hay diferencias, la versión en inglés es la
+> correcta.
 
-Las pruebas ejecutan la escena principal en modo headless, con eventos de entrada reales y física real, y comparan
-las mediciones con lo esperado.
+La suite de pruebas ejecuta la demo en modo headless con eventos de entrada reales y física real, comparando los
+resultados medidos con las tolerancias esperadas.
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Aquí `godot` es tu ejecutable de Godot 4.7.2. En Windows usa la compilación `_console.exe`: la normal se separa de la
-terminal, así que no ves ninguna salida ni obtienes código de salida. En un clon nuevo, importa primero el proyecto
-una vez, en el editor o con `godot --headless --path . --import`.
+Sustituye `godot` por tu ejecutable de Godot 4.7.2. En Windows, usa la compilación `_console.exe`: la normal se
+separa de la terminal, así que no ves ninguna salida ni obtienes código de salida. En un clonado limpio, importa el
+proyecto una vez primero, ya sea en el editor o mediante `godot --headless --path . --import`.
 
-Puedes usar la ruta completa al ejecutable sin añadirlo a PATH. En PowerShell, una ruta entre comillas necesita `&`:
+Puedes invocar el ejecutable por ruta completa sin añadirlo a `PATH` (en PowerShell, antepone `&` a la ruta entre
+comillas):
 
 ```powershell
 & 'C:\path\to\Godot_console.exe' --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Sustituye la ruta de ejemplo por la de tu Godot 4.7.2 de consola y ejecuta desde la raíz de este proyecto.
-
-Solo algunas suites, por ejemplo mientras trabajas en la cámara: partes de sus nombres después de `--`.
+Para ejecutar solo suites concretas (por ejemplo, al editar código de cámara o entrada), pasa subcadenas de nombre
+después de `--`:
 
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- camera input
 ```
 
-El código de salida es 1 si falla alguna comprobación. Al final, el ejecutor imprime cuántas comprobaciones pasaron y
-cuántas fallaron en cada suite.
+El ejecutor sale con código `1` si falla cualquier comprobación o aparece algún error o advertencia inesperados del
+motor o de scripts, e imprime al final el recuento de éxitos y fallos por suite.
+
+## Paquetes de addons
+
+Una ejecución completa empieza por las comprobaciones de paquetes; ejecuta solo esas con
+`godot --headless --path . --script res://tests/run_checks.gd -- package`. El grafo de dependencias contrasta cada
+`module.json` (ID, tipo, versión, dependencias: sin ciclos, sin entradas sin usar, y un adaptador depende exactamente de
+los dos addons independientes de su nombre) con las referencias tipadas y las rutas literales `res://` y `uid://` de los
+archivos del addon. Después, cada addon se copia en un proyecto nuevo solo con sus dependencias declaradas y se
+importa, y todo archivo `.gd`, `.tscn` y `.tres` que contenga debe cargarse (los scripts no abstractos y las escenas
+deben poder instanciarse); los dos addons de cada adaptador también se cargan juntos sin ese adaptador. Unos controles
+negativos confirman que las comprobaciones detectan referencias no declaradas y recursos faltantes. Los proyectos
+aislados y sus registros se escriben en `.godot/package-checks/`.
+
+Las comprobaciones de paquetes y de carga de niveles inician procesos hijos de Godot con el mismo ejecutable que ejecuta
+las comprobaciones. Para ejecutarlas a través de otro lanzador, establece para el proceso de pruebas
+`ISO_ORBIT_TEST_GODOT_COMMAND` con un arreglo JSON del ejecutable seguido de sus argumentos de prefijo; el ejecutor
+añade los argumentos de Godot. El lanzador debe transmitir el código de salida de Godot y conservar su salida y su
+archivo de registro.
+
+Las escenas generadas y los archivos de configuración de prueba van a un directorio propio de cada proceso de prueba
+dentro de `.godot/check-fixtures/`.
 
 ## Suites
 
-Las suites se ejecutan en el orden indicado en `tests/run_checks.gd` y comparten una escena principal. Elige las
-relacionadas con tu cambio; ejecuta todas antes de integrar cambios que afecten a varios sistemas.
+Las suites se ejecutan en el orden declarado en `tests/run_checks.gd`, compartiendo una única escena principal. Usa
+filtros concretos mientras iteras y ejecuta la suite completa antes de integrar cambios entre sistemas.
 
-| Suite | Qué cubre |
+| Suite | Cobertura principal |
 |---|---|
-| `movement_checks.gd` | Aceleración y parada exacta, un clic nuevo durante el frenado, un giro durante el frenado, una inversión a toda velocidad. Recorridos: alrededor de la trampa, por el hueco del muro, el laberinto, subir y bajar la rampa, a la plataforma desde los lados de la rampa, un punto inalcanzable sobre una caja. La protección de bordes, y la caída sin ella |
-| `world_checks.gd` | Navegación por el terreno de la demo, áreas de descubrimiento, colisiones con los personajes de los lugares y los modelos expuestos de los aspectos del héroe |
-| `hero_look_checks.gd` | El modelo del jugador: el bastón en la mano derecha al girar; cadenas de silueta separadas para el cuerpo y el equipo, también en mallas agregadas después; la opción del contorno. El balanceo de la mano: quieta al estar parado; balanceándose y bajando al correr, con los extremos en los pasos, alternando; retrasándose al acelerar; volviendo tras una parada; bajando al aterrizar. El aspecto del héroe: el predeterminado al iniciar; cada uno de los diez aplicado en tiempo de ejecución con un solo modelo, el bastón balanceándose en la nueva mano y la silueta en las nuevas mallas |
-| `character_actions_checks.gd` | Sprint y fatiga, modos mantener y alternar, reasignación y liberación de modificadores, búfer y tiempo de gracia del salto, sustituciones de caída, señales y sonidos |
-| `character_state_checks.gd` | Advertencias de configuración, estado y datos para animación, escaleras y pendientes, teletransporte, flotación, interpolación, tiempo detenido y panel de estado |
-| `input_checks.gd` | Clic frente a pulsación sostenida, orden de los dos botones, ambos modos de pulsación, modos de teclas, captura del cursor, cancelación y acciones ausentes |
-| `camera_checks.gd` | Órbita, zoom y seguimiento a distintas frecuencias de fotogramas y ticks, giros bruscos, carreras hacia la cámara, espera tras una órbita manual, clics que no interrumpen el seguimiento, alineación de inclinación, zoom y altura, y teletransporte |
-| `camera_arm_checks.gd` | Espacio libre ante obstáculos, capas de colisión, grupos ignorados, acercamiento opcional al ocultarse el objetivo y transparencia de proximidad |
-| `settings_window_checks.gd` | Pausa y foco, pestañas de ajustes, aplicación a propiedades, controles dependientes, escala de interfaz, restablecimiento y cierre |
-| `localization_checks.gd` | Cobertura de traducciones, marcas de acción conservadas, cambio de idioma, nombres para las 12 acciones reasignadas, descripciones, ventanas y consejos de carga visibles, y herencia de traducción |
-| `level_checks.gd` | Puntos de aparición, invitaciones a viajar, progreso y pausa de la carga, cambio de escena, estado conservado del héroe y recuperación tras fallos |
-| `patrol_checks.gd` | La ronda del caballero por la línea dibujada para su recorrido, pasando por cada uno de sus puntos, girando con suavidad, la espera en el punto de partida y la ronda siguiente; la parada ante el héroe y la frase tras 2.5 s; una patrulla que solo detiene un personaje delante, a un metro y un poco a los lados; el explorador de la isla y sus paradas; recorridos a partir de curvas giradas y cerradas y desde un script; los puntos de un recorrido sobre la línea dibujada con un Bake Interval largo y uno corto, las paradas en sus puntos de control; referencias que faltan |
-| `editor_authoring_checks.gd` | Un recurso de ajustes de movimiento compartido por varios componentes de movimiento y sustituido durante la partida; la ruta del archivo de configuración y los ajustes guardados por encima de los valores de la escena, y los valores de la escena conservados con `use_saved_settings` desactivado; el nivel inicial; las advertencias de configuración; objetos enteros (mover, `dimensions` y su 0, una raíz escalada, Surface Material, partes agregadas, un modelo, una parte animada); el interruptor de la excepción de la cámara con su ángulo |
+| `movement_checks.gd` | Aceleración, frenado, reorientación de objetivo, giro, destinos alcanzables e inalcanzables, rutas con obstáculos, rampas, bordes y `NavigationMover.get_distance_left()` (justo después de `move_to()`, la distancia en línea recta al nuevo destino, nunca lo que queda de la ruta anterior) |
+| `world_checks.gd` | Navegación del terreno de la demo, áreas `PointOfInterest` (incluido aislamiento multimundo con `own_world_only`), colisiones de PNJ de puntos de interés y fila de aspectos del héroe |
+| `hero_look_checks.gd` | Cambio entre los diez aspectos del héroe, colocación del equipo, `OccludedSilhouette` y `HandSway` |
+| `character_actions_checks.gd` | Esprint y fatiga, entrada `HOLD`/`TOGGLE`, reasignación y liberación de modificadores, búfer de salto, margen tras dejar un borde (coyote time), anulaciones de caída, señales del personaje y `CharacterSounds` |
+| `character_state_checks.gd` | Advertencias de configuración, consultas de estado/animación, `GroundSurface` y `get_ground_normal()`/`get_ground_angle()`, `LedgeGuard.constraining_changed`/`is_constraining()`, escaleras/pendientes, teletransporte, `CharacterHover`, interpolación, `Engine.time_scale = 0` y `CharacterMonitor` (incluido cambio de `character` en ejecución) |
+| `replay_checks.gd` | Simulación externa `MANUAL` determinista, grabación/reproducción de órdenes, captura/restauración de instantáneas con margen de 0,1 mm, reconciliación emparejada de contacto con el suelo, `LedgeGuard` tras un estado restaurado y ticks repetidos (sin señal al restaurar, y después solo un cambio respecto a lo último notificado), componentes de tick de `CharacterHover`, serialización binaria (`FULL`/`OWNER`/`VISIBLE`, rechazo de búfer corrupto), reproducción de instantáneas `REPLICA` (incluidas consultas de pendiente del suelo) y un `CharacterMonitor` bajo su personaje que se conecta una sola vez |
+| `drive_checks.gd` | Implementación personalizada de `CharacterDrive`, escalado de esprint/mezcla, reinicio al teletransportar, limpieza sin fugas de estado de la fuente de movimiento, advertencias de `NavigationMoverDrive` y diagnóstico de migración de `GroundCharacter.mover` heredado |
+| `input_checks.gd` | Clic izq. frente a mantener Clic izq., orden de pulsación de Clic izq./Clic der., modos `STEER` y `FOLLOW_POINT`, `hold_ended`/`is_holding()` (también cuando una liberación y una nueva pulsación llegan entre dos ticks), `get_hold_steer()`/`hold_steer_changed` para cada tipo de pulsación mantenida, modos de teclas Clic der. + WASD, captura/ocultación de cursor, `cancel()`, `ClickMarker` alineado a pendiente y acciones faltantes de **Input Map** (Mapa de Entrada) |
+| `camera_checks.gd` | Órbita con Clic der. (`rotating_changed`), zoom con rueda del ratón, seguimiento a distintas frecuencias de fotogramas/ticks, protecciones ante giro brusco y carreras hacia la cámara, espera tras orbitar, Clic izq. sin interrumpir, alineación de pitch/zoom/altura y `snap()` |
+| `camera_arm_checks.gd` | Distancia libre ante paredes/obstáculos, máscaras de colisión, `ignored_groups`, acercamiento opcional por oclusión, `get_fade()` y limpieza de transparencia en tiempo de ejecución al cambiar `fade_target` (cambiar `fade_target` estando desvanecido vuelve transparente al nuevo objetivo de inmediato y opaco al anterior) |
+| `settings_window_checks.gd` | Ciclo de vida de pausa/foco, todas las pestañas de configuración, mapeo de propiedades de `SettingsApplier`, bloqueo de controles dependientes, escala de interfaz, **Restablecer todo** y cerrar/guardar |
+| `image_settings_checks.gd` | Preajustes Clásico (1.3.0) y Actual, clonado privado de entorno, ajustes manuales en pausa, controles bloqueados, memoria de pestaña/desplazamiento, restablecimiento, persistencia, valores mal formados y viajes de nivel |
+| `graphics_settings_checks.gd` | Valores base de proyecto/viewport, todos los controles de viewport/RenderingServer/sol, bloqueos de FSR/TAA/supermuestreo, mezcla de cascadas de sombra e inicio de desvanecimiento, restablecimiento y viajes de nivel |
+| `localization_checks.gd` | Cobertura de traducción en todos los archivos `.po`, tokens `{action}` preservados, cambio de idioma al vuelo, formateo de acciones reasignadas para las 12 acciones, descripciones/ventanas/consejos de carga abiertos y catálogos de interfaz de red |
+| `updates_checks.gd` | Comparación Semver en simulaciones de GitHub y Godot Asset Store, gestión de errores, distintivo de la pestaña **Actualizaciones** y comprobación opcional al iniciar (sin conexión, sin llamadas de red) |
+| `level_checks.gd` | Búsqueda de `SpawnPoint` y reservas multicuerpo `find_free_place()`, avisos de acción, progreso y propiedad de pausa de `LoadingScreen`, intercambios en hilo, estado del héroe conservado, recuperación ante fallos, transiciones retenidas y canceladas, aislamiento multimundo de `LevelSet` y `let_input_through()` |
+| `level_load_leak_checks.gd` | Lanza procesos hijos aislados de Godot (`tests/level_load_probe.gd`) que cargan cada nivel de demo mediante `LevelSet` y `LevelHost`, fallando ante cualquier error de salida, advertencia o include de shader fugado ([Problemas conocidos](known-issues.md#archivos-del-proyecto)) |
+| `things_checks.gd` | Palanca y brasero (E, modificadores, Clic izq., alcance, `user_group`, estado directo de réplica), sus cuerpos sólidos (movibles y redimensionables por instancia, bloquean el movimiento manual), aproximaciones a la palanca desde ocho lados que se detienen fuera de su base sin oscilar, rutas de navegación que dejan sitio a la cápsula, rutas editadas alrededor del brasero y alrededor de la palanca de este a oeste y por la otra diagonal, avisos de acción priorizados de palanca + portal y velero en bucle de Isla Solitaria |
+| `patrol_checks.gd` | Patrullas del Caballero y el Explorador, muestreo **Bake Interval** de curva, esperas de punto de ruta/ciclo, detección de bloqueador frontal (`state_changed`, `get_blocker()`, `blocked_long_enough`), giro hacia el bloqueador de `PatrolActor`, rutas suministradas por script y advertencias de enlace faltante |
+| `editor_authoring_checks.gd` | `LocomotionSettings` compartidos/sustituidos, `SettingsApplier.use_saved_settings`, `initial_level`, advertencias de configuración, redimensionado/materiales/anclas animadas de `StaticProp` completo y conmutación del ángulo de seguimiento de cámara |
+| `resource_checks.gd` | Conformidad de `shared/` con [shared/README.es.md](../../shared/README.es.md): ningún recurso que nada use fuera de las pruebas, ningún material de malla tapado por una sobrescritura, ninguna imagen incrustada en modelos `.glb`, referencias solo en la dirección `levels/` → `props/` → `materials/` → `textures/` y `shaders/`, ninguna referencia de `shared/` a `gdscript/` salvo las citadas en [Problemas conocidos](known-issues.md#archivos-del-proyecto), texturas `.webp` de potencia de dos dentro de los límites de tamaño con compresión VRAM, mipmaps e importación correcta de mapas de normales, y como mucho 30 archivos `.tres` en `shared/world/materials/`; en todo el proyecto, las escenas y los recursos solo tienen claves de metadatos conocidas |
 
-Las suites nuevas también cubren sustituciones de caída y señales de escalones, flotación, teletransporte,
-interpolación y tiempo detenido del personaje; orden de los dos botones y cancelación de entrada; alineación de
-inclinación, zoom y altura de cámara, y espera tras una órbita; y traducciones de las 12 acciones reasignadas,
-descripciones y consejos visibles. Las pruebas de niveles abarcan tanto éxito como fallos de carga.
+Las comprobaciones de regresión de estas suites también ejercitan áreas de interacción de prefabs independientes de
+`dimensions` de `StaticProp`, desconexión inmediata de devoluciones de llamada de navegación al salir del host,
+cancelaciones a mitad de transición y reutilización del host retenido, un host de niveles o un conjunto de niveles
+liberado a mitad de carga que recupera la carga del cargador, transferencias de host de portales, reconstrucciones de
+`NavigationMover` desconectado tras cambios de mapa, reservas de aparición rotadas/desplazadas (también para una base
+futura explícita), orden de anulaciones de caída de igual prioridad entre repeticiones y serialización, áreas de uso
+retiradas en el mismo fotograma en que se añadieron, y limpieza de pausa/foco de `UiRoot` fuera del árbol.
 
-Para las configuraciones documentadas de entrada y cámara, empieza por `movement`, `character_actions`, `input`,
-`camera` y `settings_window`. El filtro `camera` selecciona las dos suites de cámara. Al copiar el héroe a otro
-proyecto, sigue también la [lista de transferencia](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto):
-que pasen las pruebas de este repositorio no demuestra que hayas copiado todos los archivos y ajustes necesarios.
+Al probar configuraciones de entrada o cámara, empieza por `-- movement character_actions input camera settings_window`
+(`camera` coincide tanto con `camera_checks` como con `camera_arm_checks`). Que pasen las pruebas de este repositorio no
+verifica la transferencia en tu propio proyecto: ejecuta siempre también los
+[pasos de verificación de la transferencia](integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) en tu proyecto
+destino.
+
+## Frecuencias de física y suites opcionales
+
+Las suites `movement`, `character_actions`, `character_state`, `replay` y `drive` también pasan con Jolt Physics a 25
+ticks de física / 60 fotogramas por segundo y a 60 / 240, así como con `GodotPhysics3D` a 60 / 60. Todas las
+comprobaciones derivan la duración de tick desde `Engine.physics_ticks_per_second` y esperan los desvanecimientos en
+tiempo de juego.
+
+Para probar una configuración de física alternativa, cierra primero el editor de Godot y crea un archivo temporal
+`override.cfg` en la raíz del proyecto:
+
+```ini
+[physics]
+common/physics_ticks_per_second=25
+```
+
+Ejecuta con `--fixed-fps 60 -- movement character_actions character_state replay drive` (para 60 / 240, usa `60` y
+`--fixed-fps 240`; para `GodotPhysics3D`, añade `3d/physics_engine="GodotPhysics3D"` bajo `[physics]` con
+`--fixed-fps 60`). Borra `override.cfg` antes de volver a abrir el editor para que no altere sus ajustes de inicio.
+
+`replay`, `net_character`, `net_prediction`, `net_choice` y `net_command` también pasan tanto en Jolt como en
+`GodotPhysics3D` a 60 / 60, 25 / 60, 60 / 240 y 60 / 20 (`--fixed-fps 20`, ejecutando 3 ticks por fotograma).
+
+Las suites de paquetes opcionales se registran en `OPTIONAL_SUITES` dentro de `tests/run_checks.gd` y se ejecutan
+automáticamente cuando sus archivos están presentes (omitir un addon opcional solo omite sus suites):
+
+| Suite | Cobertura principal |
+|---|---|
+| `net_transport_checks.gd` | Latencia, pérdida de paquetes, fluctuación, duplicados, ráfagas y cortes en `LoopbackNetwork` (con semilla/repetibles), saludo en 3 vías, limpieza de semiabiertas, rechazo con cupo lleno, códigos de desconexión, reinicios silenciosos y límites de tamaño |
+| `net_session_checks.gd` | Validación de paquetes, nombres únicos, unión/lleno/versión distinta/salida/parada, enlaces unidireccionales y carreras de reconexión en 20 semillas de red mala, retorno tras fallo mediante `NetReturnFile`, exactitud de tabla de jugadores y coordinación de pausa de host/un jugador |
+| `net_enet_checks.gd` | `ENetTransport` real en `127.0.0.1`: uniones, rechazos, réplicas de red, 40 objetos en movimiento, transporte portador/pasajero, replicación propietario frente a observador, flujos de entrada por tick, órdenes ordenadas y cifrado DTLS (validación, clientes verificados y sin verificar, carga útil máxima de 1200 bytes, rechazo por discrepancia y retorno tras fallo) |
+| `net_world_checks.gd` | `NetWorld` del servidor: validación de catálogo y hash de esquemas, transformación/parámetros previos al árbol, apariciones por lotes, desapariciones anidadas, propietarios/épocas, notificaciones reentrantes, liberaciones manuales, ciclo de vida de espacios, visibilidad y finalización/cancelación de `NetOperation` |
+| `net_world_random_checks.gd` | 50 escenarios aleatorios con semilla de 240 ticks que ejercitan uniones/pérdidas, mutaciones aleatorias, liberaciones manuales de nodos y reinicios del servidor verificando paridad árbol/registro y orden estricto de notificaciones de aparición/desaparición |
+| `net_stream_checks.gd` | Todos los tipos de propiedades, cuantización, ajuste cíclico de ángulos/periodos, rechazo de corrupción, RTT/tick de visualización, deltas fiables, objetos efímeros, réplicas de red, interpolación/ajuste de teletransporte, sincronización delta de archivos de escena, traspasos de propietario, presupuestos de interés, portadores, códecs personalizados y adopción del héroe |
+| `net_stream_random_checks.gd` | 50 escenarios aleatorios con semilla de 600 ticks y 4 clientes con latencia, fluctuación, pérdida, duplicados, cortes, caídas/reconexiones de cliente, presupuestos estrechos de ancho de banda y relojes de cliente adelantados, verificando paridad de réplicas, entrega de órdenes y predicción en cliente |
+| `net_command_checks.gd` | Validación de tabla de órdenes compartida, ejecución ordenada sobre enlaces con pérdida, rechazos por época obsoleta/propiedad/inundación, puesta al día de red y limitación de entrada con reloj adelantado |
+| `net_character_checks.gd` | `adapter_ground_character_to_network` entre mundos aislados de servidor/cliente: replicación de patrullas PNJ (pasos, saltos, aterrizajes, estados), replicación de movimiento del jugador + resistencia, bloqueos/tiempos de espera de entrada, fotogramas de entrada mal formados, límites de ráfaga y adopción/estacionamiento del héroe |
+| `net_prediction_checks.gd` | Predicción del héroe en cliente sobre red loopback y ENet real: carreras sin correcciones con fluctuación/pérdida, corrección por obstáculo solo en servidor con suavizado visual, repeticiones de dirección/salto/elevación de flotación en mitad de corrección, ascensores móviles, cortes de paquetes, teletransportes silenciosos y traspaso de héroe quieto |
+| `net_choice_checks.gd` | Preferencias de jugador replicadas (como `jump_height`, aspecto, flotación): validación del servidor, rechazos de política con repetición de rollback, conmutaciones en mitad de corrección, campos exclusivos del propietario, valores predeterminados del héroe adoptado y aislamiento de recursos compartidos |
+| `net_levels_checks.gd` | `adapter_levels_to_network`: espacios `LevelSet`, cargas compartidas, viaje multijugador por portal con colocación en espacio libre, transiciones retenidas de `LevelHost` del cliente sin pausar, desconexiones por tiempo agotado/desajuste y paso de entrada de `NetConnectionOverlay` |
+| `net_travel_checks.gd` | Viaje por portal individual y en grupo de `DemoTravelPolicy`, rechazos de portal no válido, rutas `uid://`, limpieza de niveles vacíos, viaje de ida y vuelta por ENet e insignias de desconexión `DemoLostBadges` |
+| `net_travel_random_checks.gd` | 30 escenarios aleatorios con semilla de viaje en red mala verificando paridad árbol/registro, retención de elementos exclusivos del propietario entre viajes y convergencia estable de nivel/réplica |
+| `net_overlay_checks.gd` | Estados de `NetConnectionOverlay` (conectando, conectado, cuenta atrás de pérdida con reserva de RTT, motivos de fin), clics en el botón **Salir** en pausa (ignorando Space (Espacio)/Enter) y reinicio con **Aceptar** |
+| `net_demo_objects_checks.gd` | `DemoNetGame` y `DemoUsePolicy`: comprobación de versión, sincronización de palanca/brasero validada por servidor, sincronización de mirada al bloqueador (`look_offset`) de réplicas de patrulla, réplica del velero en bucle y replicación de aspecto/opciones del héroe |
+| `net_demo_checks.gd` | `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` y `DemoBoot` de extremo a extremo sobre ENet y transporte en memoria: unión de dos jugadores/pilares de luz, observación con Tab (sincronizando `CameraArm.fade_target`, `CharacterMonitor.character` y desvanecimiento de `DemoLostBadges`), viaje por palanca/portal, superposición de desconexión/reconexión, DTLS opcional (aviso inicial, recuperación ante errores y conexión cifrada), pausa de host individual y respaldo de arranque sin red |
 
 ## Cómo se comportan las pruebas
 
-- Se ejecutan con la configuración por defecto y nunca tocan la del jugador: la configuración se restablece a los
-  valores por defecto durante la ejecución y nunca se guarda, y la única comprobación que lee un archivo de
-  configuración escribe el suyo propio en `.godot/` y lo elimina.
-- Los personajes que patrullan se quedan quietos en todas las suites salvo `patrol_checks.gd`, que los pone en marcha
-  por sí misma: un caballero caminando estorbaría a otras comprobaciones.
-- Cada comprobación restaura sus cambios. Las suites comparten una escena principal, mientras una ejecutada sola
-  recibe una nueva; una prueba debe pasar de ambas formas. Tras cada comprobación, `Engine.time_scale` vuelve a 1
-  para que un fallo con el tiempo ralentizado o detenido no afecte a las demás.
-- Cualquier error o advertencia del motor o de un script hace fallar la ejecución: un `Logger` agregado con
-  `OS.add_logger()` los cuenta, y el ejecutor imprime el total como "engine and script errors" y lo suma a los
-  fallos. Una comprobación interrumpida por un error queda incompleta, pero las demás continúan, y sin el contador
-  ese error pasaría inadvertido. Solo se exceptúa un error provocado y anunciado por la propia prueba:
-  `expect_error()` antes y `take_expected_errors()` para comprobar que llegó, como en una escena que no puede ser
-  nivel. Con mucha carga de CPU, Jolt puede agregar una advertencia propia; consulta
-  [Problemas conocidos](known-issues.md#pruebas).
-- Una ejecución colgada falla tras 1200 s de tiempo de juego. Durante la carga de niveles en segundo plano,
-  los fotogramas sin ventana pasan mucho más rápido que en pantalla; las pruebas de nivel esperan con tiempo real.
-- Antes de salir, el ejecutor quita la escena principal y espera 0,1 s. Con `--fixed-fps` el tiempo de juego corre
-  más rápido que el tiempo real mientras el audio suena en tiempo real, así que los pasos reproducidos justo antes del
-  final todavía están sonando. Salir de inmediato a veces hace que el motor informe fugas de objetos
-  `AudioStreamPlayback` y de recursos de pasos.
-- Una ventana headless no puede mover el cursor del sistema, así que las pruebas solo ven la dirección de carrera; el
-  cursor en sí se comprueba en el juego. Una ventana headless tampoco cambia nunca el modo del mouse
-  (`Input.mouse_mode` es siempre `VISIBLE`), así que para el cursor oculto las pruebas leen
-  `PointClickMoveInput.is_cursor_hidden()`.
-- Los límites se calculan a partir de la configuración de los componentes cuando es posible, así que ajustar
+- Las pruebas se ejecutan con los valores predeterminados y nunca sobrescriben `user://settings.cfg`. Las pruebas de
+  configuración escriben sus propios archivos dentro de `.godot/`, y los archivos de prueba generados, como
+  `drive-old-hero.tscn` de la comprobación de migración de la fuente de movimiento, van al directorio del proceso
+  actual dentro de `.godot/check-fixtures/`.
+- Los PNJ en patrulla permanecen en pausa en todas las suites salvo `patrol_checks.gd` para que nunca interfieran con
+  rutas no relacionadas.
+- Cada comprobación limpia sus mutaciones y restablece `Engine.time_scale = 1.0`, pasando tanto en ejecuciones completas
+  como de forma independiente.
+- Un gancho `OS.add_logger()` cuenta todos los errores y advertencias inesperados del motor o de scripts como fallos de
+  prueba, salvo los acotados explícitamente con `expect_error()` / `take_expected_errors()`.
+- Con `--fixed-fps`, `_physics_process()` vacía una tarea del grupo de hilos por tick para evitar advertencias de la
+  cola de trabajos de Jolt (consulta [Problemas conocidos: Pruebas](known-issues.md#pruebas)).
+- Un vigilante de tiempo real de 600 s hace fallar suites colgadas sin falsos positivos por el tiempo de juego acelerado
+  de `--fixed-fps`.
+- Antes de salir, el ejecutor libera la escena principal y espera 0,1 s para que el servidor de audio libere las
+  reproducciones en tiempo real sin informar de objetos `AudioStreamPlayback` filtrados.
+- Como las ventanas headless no pueden mover el cursor del sistema operativo ni cambiar `Input.mouse_mode`, las
+  comprobaciones de ocultación del cursor consultan `PointClickMoveInput.is_cursor_hidden()`.
+- Los límites se calculan a partir de los ajustes de los componentes cuando es posible, así que ajustar
   `LocomotionSettings` no rompe las pruebas por sí solo.
 
 ## Comprobaciones en el editor
 
-`tests/run_checks.gd` ejecuta el juego; la parte de los componentes para el editor solo se ejecuta en el editor, y
-tiene sus propias comprobaciones: abre `tests/editor_tool_checks.tscn` en el editor y pulsa **Run Checks** en el
-Inspector. Cubren lo que el juego no puede mostrar: que una advertencia se actualiza mientras se edita una escena (un
-nodo dependiente, un recurso, un componente de movimiento agregado al cuerpo de una patrulla o quitado de él), que la
-cámara, los objetos, los personajes que patrullan y el letrero de un portal muestran sus vistas previas en el editor
-mientras una escena guardada conserva lo establecido, que un objeto heredado sigue a su base, que las acciones de
-entrada del proyecto cuentan en el editor, donde el mapa de entrada solo contiene las del propio editor, que los
-interruptores del juego (flotación, una patrulla) no cambian nada en el editor, que un personaje que patrulla copiado
-muestra un solo modelo, y que un brazo de cámara cuyo script extiende `CameraArm` sin `@tool` sigue mostrando la
-vista inicial. **Status** y **Results** en el Inspector muestran el resultado y no se guardan con la escena;
-`.godot/editor_tool_checks/results.json` también lo contiene, y la salida recibe la línea de estado. Las
-comprobaciones escriben sus escenas solo en `.godot/editor_tool_checks/`, que se vacía en cada ejecución.
+El comportamiento `@tool` del editor no puede ejecutarse en modo headless; pruébalo dentro de Godot:
+
+1. Abre `tests/editor_tool_checks.tscn` en el editor.
+2. Selecciona la raíz de la escena en el panel **Scene** (Escena) y haz clic en **Run Checks** en el **Inspector**
+   (Inspector).
+3. Revisa **Status** y **Results** en el **Inspector** (Inspector) (ninguno se guarda en la escena), la línea de resumen
+   en **Output** (Salida) o `.godot/editor_tool_checks/results.json`.
+
+Estas comprobaciones verifican las actualizaciones en vivo de advertencias de configuración, vistas previas no
+destructivas para `OrbitCameraRig`, `StaticProp`, `PatrolActor` y `LevelPortal`, actualizaciones de objetos sólidos
+heredados, validación de **Input Map** (Mapa de Entrada) del proyecto dentro del editor y vistas previas de subclases
+no `@tool` de `CameraArm`. Todas las escenas temporales viven dentro de `.godot/editor_tool_checks/` (se borran en cada
+ejecución).
 
 ## Escribir una comprobación
 
-Una comprobación nueva es una función `_check_…` en la suite adecuada más una línea en `_checks()` de esa suite. Una
-suite nueva es un archivo `tests/<topic>_checks.gd` que extiende `check_suite.gd`, más una línea en `SUITES`.
-`check_suite.gd` tiene las funciones auxiliares compartidas:
+Añade un método `_check_…` a una suite existente y regístralo en `_checks()`, o añade un nuevo
+`tests/<topic>_checks.gd` que herede de `check_suite.gd` y regístralo en `SUITES` (o `OPTIONAL_SUITES` para addons
+opcionales) dentro de `tests/run_checks.gd`. Auxiliares compartidos en `check_suite.gd`:
 
-| Función auxiliar | Qué hace |
+| Auxiliar | Propósito |
 |---|---|
-| `_teleport(position)` | Coloca al jugador en un punto, detenido, y espera unos ticks |
-| `_run_until_arrived(target, max_time)` | Ordena una carrera y registra el tiempo, las velocidades, la distancia recorrida y los ticks atascado hasta la llegada |
-| `_check_route(title, from, to, max_time)` | Un recorrido: llegó a tiempo sin atascarse y, para un punto alcanzable, exactamente en él, en el piso correcto |
-| `_ticks(count)`, `_frames(count)`, `_wait_until(condition, max_ticks)` | Esperar |
-| `_send_key()`, `_send_button()`, `_send_motion()` | Eventos de entrada reales |
-| `_expect(condition, what)` | Cuenta una comprobación como pasada o fallida y la imprime |
-| `_error_count()` | Número de errores de motor y script recibidos, salvo los esperados; una prueba compara el valor antes y después |
-| `_tree.call(&"expect_error", "part of the message")`, `_tree.call(&"take_expected_errors")` | Métodos del ejecutor, no de `check_suite.gd`: anuncian un error esperado y devuelven los anunciados que no llegaron |
-| `_find_non_finite(found)` | Recoge nodos 3D de la escena principal cuya transformación no es finita (INF o NaN) |
-| `_same_values(a, b)` | Compara dos matrices de valores; a diferencia de `==`, no considera iguales dos NaN |
-| `_median()`, `_min()`, `_max()`, `_first_time_at_most()` | Estadísticas sobre los valores registrados |
+| `_teleport(position)` | Teletransporta al héroe, detiene el movimiento y lo estabiliza durante unos ticks |
+| `_run_until_arrived(target, max_time)` | Ordena `move_to(target)` y registra duración, velocidades, distancia y ticks atascados |
+| `_check_route(title, from, to, max_time)` | Verifica llegada a tiempo sin atascos y altura exacta del suelo en destinos alcanzables |
+| `_ticks(count)`, `_frames(count)`, `_wait_until(condition, max_ticks)` | Espera determinista de física o fotogramas |
+| `_send_key()`, `_send_button()`, `_send_motion()` | Inyecta eventos reales de entrada de Godot |
+| `_expect(condition, what)` | Registra e imprime una aserción de éxito/fallo |
+| `_error_count()` | Recuento actual de errores y advertencias inesperados del motor o de scripts |
+| `_tree.call(&"expect_error", substring)`, `_tree.call(&"take_expected_errors")` | Métodos del ejecutor para permitir y verificar registros de errores esperados |
+| `_tree.call(&"get_errors_since", count)` | Método del ejecutor que devuelve los mensajes de error inesperados registrados después de `count` |
+| `_find_non_finite(found)` | Analiza nodos 3D de la escena principal en busca de transformaciones `INF`/`NAN` |
+| `_same_values(a, b)` | Indica si dos arreglos contienen los mismos valores, uno a uno; a diferencia de `==` entre arreglos, un `NAN` nunca coincide con un `NAN` |
+| `_median()`, `_min()`, `_max()`, `_first_time_at_most()` | Estadísticas de resumen sobre métricas muestreadas |
 
-En los scripts de prueba, no uses como tipos las clases que acceden al autoload `Settings` (los controles de la
-ventana de configuración). Los scripts de prueba se compilan antes de que existan los nombres de los autoloads, así
-que una clase así no compila y rompe todo el juego en esa ejecución. Obtén el nodo de configuración con
-`_tree.root.get_node(^"Settings")` y usa duck typing.
+Nunca referencies clases que dependan del autoload `Settings` como tipos estáticos dentro de scripts de prueba: las
+pruebas se compilan antes de que existan los autoloads globales. Obtén el nodo con `_tree.root.get_node(^"Settings")` y
+usa acceso sin tipar.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

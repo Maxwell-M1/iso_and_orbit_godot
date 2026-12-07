@@ -1,200 +1,206 @@
-<!-- translation of README.md @ b3a8780c2051 -->
+<!-- translation of README.md @ 1962ae3947e9 -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Esta es una traducción del [original en inglés](README.md). Si hay diferencias, la versión en inglés es la correcta.
 
-Versión 1.3.0 · Godot 4.7 (probado en 4.7.2) · GDScript · MIT
+Versión 2.0.0 · Godot 4.7 (probado en 4.7.2) · GDScript · MIT
 
-Un controlador de personaje con movimiento por clic y una cámara orbital para RPG isométricos y cenitales. Haz clic
-en el suelo y el héroe corre hasta allí, rodeando los obstáculos; mantén el botón y el héroe sigue al cursor. La
-cámara orbita, hace zoom y no se mete en las paredes.
+Un framework de controlador de personaje con movimiento por clic y cámara orbital para RPG isométricos y cenitales. Haz
+Clic izq. en el suelo y el héroe traza una ruta rodeando obstáculos hasta ese punto; mantén Clic izq. y el héroe sigue
+al cursor. La cámara orbita con Clic der., hace zoom con la rueda del ratón y se mantiene despejada ante las paredes.
 
 **¿Acabas de llegar al proyecto?** [Ejecuta la demo](docs/es/getting-started.md),
-[transfiere el héroe preparado](docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) y después
+[transfiere el héroe de la demo](docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) y después
 [elige una configuración de movimiento y cámara](docs/es/configurations.md).
+
+**¿Actualizas un juego de 1.3.0?** Sigue la [guía de migración a 2.0.0](docs/es/migration-2.0.md) para conectar
+`NavigationMoverDrive` y actualizar las escenas y el código copiados.
 
 ![Clic para moverse, mantener para dirigir, orbitar la cámara y hacer zoom, descubrir un lugar](docs/images/demo.gif)
 
-Sin assets de terceros: un script construye los personajes con primitivas, los patrones de las superficies se generan
-con shaders y se hornean en texturas sin costuras, y los sonidos son sintetizados.
-La vista suministrada usa una cámara en perspectiva con campo visual de 45°. Las partes reutilizables son
-componentes GDScript normales; no hay ningún plugin del editor que activar.
+Sin recursos de terceros: un script construye los modelos de personaje con primitivas, los patrones de superficie se
+generan con shaders y se hornean en texturas sin costuras, y los efectos de audio se sintetizan. La vista
+predeterminada usa una `Camera3D` en perspectiva con un campo de visión de 45°. Todos los paquetes reutilizables son
+componentes simples en GDScript (`class_name`) sin ningún plugin del editor que activar.
 
 ## Primeros pasos
 
-1. Instala Godot 4.7.2, la versión estándar o la .NET. Jolt Physics viene integrado en el motor, no hay nada que
-   instalar. El renderizador es Forward+.
-2. Clona el repositorio, importa `project.godot` en el Administrador de Proyectos (Project Manager) y ábrelo. La
-   primera importación tarda un poco, ya que `.godot/` no está en el repositorio.
-3. Presiona F5 para ejecutar la demo (`res://gdscript/main.tscn`).
+1. Instala Godot 4.7.2 (compilación estándar o .NET). Jolt Physics viene integrado en el motor y el renderizador es
+   Forward+.
+2. Clona el repositorio, abre el Gestor de Proyectos, haz clic en **Import** (Importar), elige `project.godot` y abre el
+   proyecto. Espera a que termine la importación inicial (`.godot/` no está en git).
+3. Pulsa F5 para ejecutar la demo (`res://gdscript/boot.tscn`, que inicia un jugador en local y recurre a
+   `res://gdscript/main.tscn` si falta el módulo de red).
 
-Los controles aparecen en la esquina superior izquierda. Para ocultarlos, abre Configuración (F10) → Interfaz y
-desactiva **Ayuda de controles y velocidad**. El idioma de la interfaz se elige en la misma pestaña.
+La ayuda de controles activa aparece en la esquina superior izquierda. Para ocultarla, abre **Configuración (F10) →
+Interfaz** y desactiva **Ayuda de controles y velocidad**. El idioma de la interfaz se elige en la misma pestaña.
 
 ## Controles
 
 | Entrada | Acción |
 |---|---|
-| Clic izquierdo en el suelo | Correr hasta ese punto |
-| Mantener el botón izquierdo | Correr tras el cursor |
-| Mantener el izquierdo y luego pulsar el derecho | Mirar alrededor durante la carrera; el héroe conserva el rumbo |
-| Mantener el derecho y luego pulsar el izquierdo | Correr hacia donde mira la cámara; A / D desvían en diagonal |
-| Botón derecho + mouse | Orbitar la cámara |
-| Botón derecho + WASD | Moverse según la cámara |
-| Rueda del mouse | Zoom: más abajo y más cerca, o más arriba y más lejos |
-| Shift | Sprint mientras se mantiene (o alternar, en la configuración) |
-| Espacio | Saltar |
-| E | En una plataforma de teletransporte: viajar a su destino |
-| F10 | Abrir la configuración (pausa el juego); Esc o F10 la cierra |
+| Clic izq. en el suelo | Correr por una ruta de navegación hasta ese punto |
+| Mantener Clic izq. | Dirigir continuamente tras el cursor |
+| Mantener Clic izq. y luego Clic der. | Mirar alrededor al correr mientras el héroe mantiene el rumbo |
+| Mantener Clic der. y luego Clic izq. | Correr en la dirección hacia la que mira la cámara; A y D desvían en diagonal hacia delante |
+| Clic der. + ratón | Orbitar la cámara alrededor del héroe |
+| Clic der. + WASD | Moverse según la cámara |
+| Rueda del ratón | Zoom: subir la rueda para bajar y acercar la cámara; bajarla para subir y alejarla |
+| Shift | Esprintar mientras se mantiene pulsado (o alternar al pulsar, configurable en **Configuración**) |
+| Space (Espacio) | Saltar |
+| E | Confirmar el aviso de acción activo (plataforma de teletransporte o palanca cercana) |
+| F10 | Abrir o cerrar **Configuración** (pausa en un jugador; Esc también la cierra) |
 
-Todos los modos y sus opciones: [Controles](docs/es/controls.md).
+Todos los modos de entrada y combinaciones: [Controles](docs/es/controls.md).
 
 ## Características
 
 **Movimiento**
 
-- Clic para correr hasta un punto por la malla de navegación; un marcador indica dónde.
-- Mantén el botón izquierdo para correr tras el cursor: por defecto directo hacia él, deslizándose junto a los
-  obstáculos; opcionalmente por una ruta de navegación hasta el punto bajo el cursor.
-- Un clic y una pulsación mantenida se distinguen a los 0,2 s, así que mantener el botón nunca manda al héroe a dar
-  un rodeo hasta el punto donde presionaste.
-- Derecho y luego izquierdo (o ambos a la vez): correr según la cámara. Izquierdo y luego derecho: mirar alrededor
-  manteniendo el rumbo. Derecho con WASD: moverse según la cámara, mirando al frente o girando hacia donde vas.
-- Aceleración y frenado constantes, parada exacta en el objetivo sin pasarse, velocidad de giro limitada y giro
-  instantáneo desde parado.
-- Sprint con resistencia. Salto con tiempo de coyote y búfer de entrada; la altura del salto es la misma con
-  cualquier frecuencia de ticks de física. La caída puede tener gravedad y velocidad máxima propias (`FallSettings`).
-- Protección de bordes: al borde de un desnivel el héroe se detiene o se desliza a lo largo de él, como junto a una
-  pared.
-- Los escalones de hasta 0,3 m se suben y se bajan sin despegar del suelo; las pendientes de hasta 45° se suben
-  caminando.
-- Modo flotante opcional: el héroe se eleva sobre el suelo, se desliza por escaleras, oscila y se inclina al correr,
-  sin pasos, y desciende lentamente tras saltar.
-- Patrullas: un personaje sigue un recorrido dibujado como una curva en el nivel, espera en el punto de partida entre
-  ronda y ronda y se detiene ante quien le cierre el paso; después informa de ello, por ejemplo para una línea de
-  diálogo.
+- Clic izq. para trazar una ruta rodeando obstáculos sobre un `NavigationMesh`; un marcador de clic alineado con la
+  pendiente señala el destino.
+- Mantener Clic izq. para seguir al cursor: dirección directa por defecto (deslizándose junto a obstáculos) o
+  seguimiento continuo por ruta de navegación.
+- Un `hold_delay` de 0,2 s separa un Clic izq. breve de mantener Clic izq. para que iniciar una pulsación mantenida
+  nunca desvíe al héroe hacia el punto del clic inicial.
+- Mantener Clic der. y luego Clic izq. (o ambos en 0,2 s) para correr hacia donde mira la cámara; mantener Clic izq. y
+  luego Clic der. para mirar alrededor conservando el rumbo; usar Clic der. + WASD para moverse según la cámara en
+  modo **Lateral** o **Giro**.
+- Aceleración y frenado constantes, paradas exactas sin pasarse, velocidad de giro acotada y giro instantáneo desde
+  parado.
+- Esprint (sprint) con `Stamina`, salto con margen tras dejar un borde (coyote time) y búfer de salto (altura
+  independiente de la frecuencia de ticks), y `FallSettings` configurables (escala de gravedad, velocidad terminal,
+  tiempo de frenado).
+- `LedgeGuard`: detiene al personaje ante caídas más profundas que `max_drop` o desliza las carreras en ángulo a lo
+  largo del borde, con estado de restricción en tiempo real y señal.
+- Sube y baja escalones de hasta 0,3 m sin despegar del suelo y sube pendientes de hasta 45°.
+- Modo flotante opcional (`CharacterHover`): eleva el modelo sobre el suelo, se desliza suavemente por escaleras,
+  oscila y se inclina con el movimiento, suprime los pasos y aplica ajustes de caída más lentos.
+- `PatrolController`: recorre una ruta `Path3D` del nivel, espera entre ciclos, se detiene y expone cualquier personaje
+  que le bloquee el paso, y emite señales de cambio de estado y bloqueo prolongado.
+- Simulación externa determinista (`MANUAL`), captura/restauración/reproducción de estado con señales diferidas y
+  reproducción de instantáneas `REPLICA` para repeticiones o multijugador.
 
 **Cámara**
 
-- Se orbita con el botón derecho y se hace zoom con la rueda. La distancia y la inclinación cambian juntas: cuanto más
-  cerca está la cámara, más bajo es su ángulo, así ves lo que hay delante.
-- Opcionalmente gira detrás del héroe y alinea inclinación y altura a valores elegidos, con arranques y paradas
-  suaves a cualquier frecuencia de fotogramas. Una carrera hacia la cámara no la hace girar bruscamente, tampoco
-  tras un cambio de sentido.
-- Mientras la cámara gira, el cursor se queda sobre el mismo punto del suelo, así un botón mantenido conserva el
-  rumbo del héroe en vez de hacerlo correr en círculos.
-- Un brazo de cámara: la cámara se detiene ante una pared, una montaña o un techo que tenga detrás y, opcionalmente,
-  se acerca cuando un obstáculo oculta al héroe. De cerca, el héroe se vuelve translúcido.
-- Detrás de los obstáculos el héroe se ve como una sola silueta con contorno, con el equipo que lleva en la mano
-  dibujado encima.
+- Orbita con Clic der. y hace zoom con la rueda del ratón. La distancia y la inclinación vertical (pitch) siguen una
+  curva enlazada que se nivela suavemente de cerca para mantener visible el suelo por delante.
+- Seguimiento automático opcional para guiñada (yaw), pitch y zoom, cada uno con su propio resorte independiente con
+  temporización independiente de los FPS y protecciones contra carreras hacia la cámara y giros bruscos.
+- Mientras la cámara gira durante una pulsación mantenida con Clic izq., el cursor oculto sigue el mismo punto del suelo
+  (`keep_aim_on_camera_turn`) para que el héroe mantenga un rumbo recto en vez de correr en círculos.
+- `CameraArm`: se detiene ante paredes, montañas y techos detrás de la cámara, opcionalmente se acerca cuando hay
+  oclusión y desvanece al personaje de cerca (`get_fade()`). `OrbitCameraRig` informa de cuándo empieza y termina una
+  órbita con el ratón (`rotating_changed`).
+- `OccludedSilhouette`: dibuja al héroe detrás de obstáculos como una única silueta plana con el equipo contorneado y un
+  borde luminoso.
 
 **Niveles**
 
-- Los niveles cambian tras una pantalla de carga mientras héroe e interfaz permanecen: el siguiente se carga en
-  segundo plano, el anterior se libera y el héroe llega a un punto de aparición con la cámara detrás.
-- La pantalla muestra el último fotograma desenfocado que se acerca lentamente, nombre del lugar, barra de
-  progreso y consejos de control.
-- Los portales pueden pedir confirmación (las plataformas ofrecen la tecla E y «Teletransporte: …»)
-  o viajar de inmediato.
-- El héroe controlado por el jugador es una escena lista (`PlayableHero`) con personaje, entrada, cámara y marcador,
-  y métodos para colocarlo en cualquier lugar.
+- `LevelHost` intercambia niveles tras una pantalla `LoadingScreen` desenfocada (título, barra de progreso, consejos de
+  control) mientras `PlayableHero` y la interfaz permanecen fuera del nivel.
+- `LevelPortal` admite tanto avisos de confirmación (las plataformas "E Teletransporte: …" de la demo) como transiciones
+  instantáneas.
+- `PlayableHero` empaqueta personaje, entrada, soporte de cámara, brazo, cámara, marcador de clic y vista previa de ruta
+  en una escena reutilizable con los auxiliares `place_at()` y `teleport()`.
 
 **En el editor**
 
-- Los componentes comprueban su configuración: una referencia vacía, un nodo en un lugar equivocado o una acción de
-  entrada que falta aparece como advertencia en el panel Escena, y la advertencia desaparece en cuanto se corrige.
-- La cámara muestra su vista inicial, un personaje que patrulla su modelo y su nombre, y un portal el título de su
-  letrero; los objetos sólidos se redimensionan enteros, modelo y colisión a la vez. Ninguna vista previa se guarda en
-  las escenas, así que un diff muestra solo lo que cambiaste.
+- Los componentes validan su configuración y muestran advertencias de configuración en vivo en el panel **Scene**
+  (Escena) ante enlaces de nodos faltantes, padres no válidos o acciones faltantes en **Input Map** (Mapa de Entrada).
+- Las vistas previas del editor muestran la vista inicial de la cámara, el modelo y la etiqueta de patrulla, el título
+  del letrero de portal y las dimensiones de `StaticProp` sin escribir estado de vista previa en los archivos `.tscn`.
 
-**También incluye**
+**También incluido**
 
-- Una ventana de configuración (F10) con pestañas de controles, personaje, cámara, pantalla, interfaz y sonido, que
-  se guarda en `user://settings.cfg`. La interfaz está en inglés, español, japonés, portugués de Brasil, ruso, turco
-  y chino simplificado, y el idioma se cambia al vuelo.
-- El personaje informa de lo que está haciendo, para animaciones, efectos y la interfaz: el estado (quieto, corriendo,
-  en sprint, saltando, cayendo) con una señal para cada cambio, los pasos con el pie, escalones con su altura,
-  despegues y aterrizajes, velocidad como mezcla, movimiento y aceleración en los ejes del modelo, giro y ciclo
-  de marcha. Los sonidos
-  están conectados a las señales, y un panel (Configuración → Interfaz) lo muestra todo en vivo con los últimos
-  eventos.
-- Dos niveles de demo: un claro cercado de 80 × 80 m con ruinas, campamento, granja, laberinto, plataforma con
-  rampa y escaleras, y montaña de sendero espiral; y una isla en un lago a la que se llega por teletransporte.
-  Cinco lugares por descubrir, cuatro en el claro con cinco PNJ y uno en la isla; el caballero hace una ronda por el
-  laberinto de setos y tiene unas palabras para quien se le cruce en el camino. Diez aspectos de héroe para elegir.
-- Pruebas headless de movimiento, entrada, salto, sprint y sonidos, del estado del personaje, de escalones y
-  pendientes, cámara y brazo, aspectos del héroe, ventana de ajustes, traducciones, niveles y teletransporte,
-  patrullas y objetos; las comprobaciones de la parte del editor se ejecutan en el editor.
+- Ventana **Configuración (F10)** dentro del juego (Controles, Personaje, Cámara, Pantalla, Gráficos, Imagen, Interfaz,
+  Sonido, Actualizaciones y la pestaña opcional Red) guardada en `user://settings.cfg`, con cambio de idioma de
+  interfaz al vuelo.
+- Observabilidad del personaje para animaciones, efectos visuales, audio e interfaz: señales de estado, consultas
+  de paso/pie/marcha, vectores locales de movimiento y aceleración, velocidad de giro, consultas de
+  superficie/normal/pendiente del suelo (`GroundSurface`) y el panel en vivo `CharacterMonitor` (**Configuración (F10) →
+  Interfaz → Estado del personaje y eventos**).
+- Dos niveles de demo conectados mediante transiciones `LevelPortal` (demostrando navegación, escaleras y pendientes,
+  rutas de patrulla, puntos de interés, objetos interactivos, siluetas ocluidas y aspectos seleccionables del héroe),
+  además de una demo en red de hasta 8 jugadores (`gdscript/network/net_launcher.tscn`).
+- Conjunto de pruebas headless que cubre movimiento, entrada, acciones, observabilidad de estado, escaleras/pendientes,
+  cámara y brazo, aspectos, configuración/l10n, niveles, patrullas, objetos sólidos, repeticiones y red, además de
+  comprobaciones del lado del editor.
 
-**No incluye:** gamepad, menú de reasignación de teclas durante la partida ni animaciones esqueléticas. Las acciones
-se configuran en Ajustes del proyecto y la interfaz muestra sus asignaciones actuales. Los modelos son primitivas.
+**No incluido:** compatibilidad con mando (gamepad), menú de reasignación de teclas en partida ni animaciones
+esqueléticas de personajes. Las asignaciones de entrada se editan en **Project → Project Settings → Input Map**
+(Proyecto → Configuración del Proyecto → Mapa de Entrada); la interfaz lee las asignaciones actuales dinámicamente. Los
+modelos de personajes son ensamblajes estáticos de primitivas.
 
 ## Cómo encaja todo
 
 ```
-mouse, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+ratón, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
                                     ──steer(direction)──► (ruta o             (aceleración, frenado,
-                                                           dirección)          giro: matemática simple)
-                                                               │ velocidad
+                                                           dirección)          giro: matemática pura)
+                                                               │ velocidad vía NavigationMoverDrive
                                                                ▼
 Shift, Space ──► CharacterActionInput ──────────────────► GroundCharacter
-                                                          (CharacterBody3D: gravedad, salto, sprint,
+                                                          (CharacterBody3D: gravedad, salto, esprint,
                                                            move_and_slide, giro del modelo)
 
-mouse ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+ratón ──► OrbitCameraRig ──► CameraArm ──► Camera3D
 ```
 
-- **Solo `GroundCharacter` mueve el cuerpo.** Los componentes de movimiento devuelven una velocidad y nunca llaman a
-  `move_and_slide()`, así que la gravedad, los saltos y cualquier empuje futuro se combinan en un solo lugar.
-- **`GroundMotion` es matemática sin nodos**, fácil de probar por separado.
-- **El personaje no sabe nada del ratón.** Los nodos de entrada viven en la escena del héroe
-  (`playable_hero.tscn`), no en `player.tscn`. Para un
-  NPC, instancia `player.tscn` sin los nodos `Silhouette` y `Appearance`, que son solo del jugador, y llama a
-  `NavigationMover.move_to()` desde tu IA.
-- **El héroe no forma parte de un nivel.** Es hermano del host de niveles en `main.tscn`; los niveles cambian
-  alrededor de él.
-- **Los componentes no saben nada de la configuración.** Leen sus propias propiedades exportadas. Solo
-  `settings_applier.gd` de la demo y la ventana de configuración hablan con el autoload `Settings`, así que un
-  componente pasa a otro proyecto sin ellos.
+- **Solo `GroundCharacter` mueve el cuerpo.** Las fuentes de movimiento devuelven velocidad horizontal y nunca llaman a
+  `move_and_slide()`, manteniendo la gravedad, los saltos, la sujeción en bordes y futuros empujes en un solo lugar.
+- **`GroundMotion` es matemática pura sin nodos de escena**, así que puede probarse de forma aislada.
+- **El personaje no sabe nada de la entrada del jugador.** Los nodos de entrada viven en `playable_hero.tscn`, no en
+  `player.tscn`. Para un PNJ, instancia `player.tscn` sin `Silhouette` ni `Appearance` y dirige
+  `NavigationMover.move_to()` desde la IA.
+- **El héroe vive fuera de los niveles.** En `gdscript/main.tscn`, `Hero` es hermano de `LevelHost` para que los niveles
+  se intercambien a su alrededor.
+- **Los addons nunca leen `Settings`.** Cada nodo lee sus propias propiedades exportadas; solo
+  `settings_applier.gd`, `image_settings_applier.gd`, `demo_ui_root.gd` y la ventana de configuración de la demo usan
+  el autoload `Settings`.
 
 Detalles: [Arquitectura](docs/es/architecture.md).
 
 ## Uso en tu proyecto
 
-Los componentes están en `addons/iso_orbit/`, una carpeta por parte; copia las que necesites en la misma carpeta de
-tu proyecto:
+Los paquetes reutilizables están en `addons/iso_orbit/`, una carpeta independiente por addon (los adaptadores unen dos
+addons nombrados como `adapter_<one>_to_<other>`):
 
 | Addon | Qué ofrece |
 |---|---|
-| `orbit_camera` | La cámara orbital y su brazo; funciona con cualquier objetivo `Node3D` |
-| `click_to_move` | Clic y pulsación mantenida para moverse por la malla de navegación, movimiento dirigido, el marcador de clic |
-| `ground_character` | Cuerpo preparado: gravedad, salto, caída configurable, sprint y resistencia, protección de bordes, señales de pasos, sonidos, mano oscilante, flotación y modelos intercambiables (requiere `click_to_move`) |
-| `occluded_silhouette` | La silueta del personaje detrás de los obstáculos |
-| `points_of_interest` | Lugares por descubrir y el mensaje sobre ellos |
-| `ui_screens` | Una pila de ventanas que pausa el juego, y un contador de FPS |
-| `levels` | Cambio de niveles tras pantalla de carga, portales y puntos de aparición |
+| `orbit_camera` | `OrbitCameraRig` y `CameraArm`; funciona con cualquier objetivo `Node3D` |
+| `click_to_move` | `NavigationMover`, `GroundMotion`, `LocomotionSettings`, `PointClickMoveInput`, `ClickMarker`, `NavigationPathView` y `PatrolController` |
+| `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `CharacterAppearance`, `CharacterMonitor` y `StaminaBar` |
+| `occluded_silhouette` | Silueta plana + contorno de equipo + superposición de shader de borde tras obstáculos |
+| `points_of_interest` | Áreas `PointOfInterest` y notificaciones `DiscoveryToast` |
+| `ui_screens` | Pila de ventanas pausables `UiRoot`, `FpsCounter`, `InputNames` y `ActionTexts` |
+| `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` y `LoadingScreen` |
+| `network` | Red cliente-servidor autoritativa (`ENetTransport`, `LoopbackNetwork`, predicción, reconexión, esquemas de mundo/espacio, superposición de conexión) |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: conecta `click_to_move` con `ground_character` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec` y `GroundCharacterNetInput`: conecta `ground_character` con `network` |
+| `adapter_levels_to_network` | `NetLevels` y `NetLevelLoad`: conecta `levels` con `network` |
 
-Para la integración más breve, copia `playable_hero.tscn` y sus dependencias siguiendo
-[la guía de transferencia](docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto). Incluye un nivel
-de prueba, ajustes exactos de colisión y navegación, y comprobaciones previas a personalizar. El héroe funciona
-sin la ventana de ajustes ni el sistema de niveles de la demo.
+Para la integración funcional más rápida, sigue
+[Transferir el héroe de la demo](docs/es/integration.md#transferir-el-héroe-de-la-demo-a-tu-proyecto) con su nivel de
+prueba mínimo y su lista de verificación. El héroe funciona sin la ventana de configuración ni el sistema de niveles de
+la demo.
 
-Con tu propio controlador o IA, `NavigationMover.move_to(point)` sigue una ruta y `steer(direction)` avanza
-directamente. El cuerpo aplica la velocidad devuelta una vez por tick de física; el componente de movimiento
-nunca lo desplaza. Hay una integración mínima en [Tu propio cuerpo](docs/es/integration.md#tu-propio-cuerpo).
+Para un cuerpo propio o una IA, llama a `NavigationMover.move_to(point)` o `steer(direction)` y aplica
+`compute_velocity(delta)` una vez por tick de física; consulta
+[Tu propio cuerpo](docs/es/integration.md#tu-propio-cuerpo).
 
-[Configuraciones](docs/es/configurations.md) compara el valor predeterminado con ratón guiado por rutas y cámara
-de seguimiento, y explica cada parámetro. [Preparación del proyecto](docs/es/project-setup.md) enumera las
-acciones, capas y dependencias opcionales de la demo.
+Consulta [Configuraciones](docs/es/configurations.md) para comparar preajustes y
+[Preparación del proyecto](docs/es/project-setup.md) para acciones requeridas, capas de física y dependencias opcionales
+de la demo.
 
 ## Documentación
 
 - **Inicio:** [Primeros pasos](docs/es/getting-started.md) · [Controles](docs/es/controls.md) ·
   [Configuraciones](docs/es/configurations.md) · [Configuración](docs/es/settings.md)
 - **Código:** [Arquitectura](docs/es/architecture.md) · [Uso en tu proyecto](docs/es/integration.md) ·
-  [Preparación del proyecto](docs/es/project-setup.md)
+  [Preparación del proyecto](docs/es/project-setup.md) · [Migración a 2.0.0](docs/es/migration-2.0.md)
 - **Sistemas:** [Locomoción](docs/es/systems/locomotion.md) · [Cámara](docs/es/systems/camera.md) ·
   [Entrada](docs/es/systems/input.md) · [Personajes](docs/es/systems/characters.md) ·
   [Audio](docs/es/systems/audio.md) · [Interfaz de usuario](docs/es/systems/ui.md) ·
@@ -206,12 +212,12 @@ acciones, capas y dependencias opcionales de la demo.
 
 | Carpeta | Contenido |
 |---|---|
-| `addons/iso_orbit/` | Los componentes, una carpeta por cada parte que puedes tomar por separado |
-| `gdscript/` | La demo que los ensambla: escena principal `main.tscn`, héroe jugable y sistema y ventana de ajustes |
-| `shared/` | Contenido para la demo GDScript y una futura versión C#: niveles, personajes y equipo, shaders y texturas del mundo, sonidos y tema de interfaz. También hay tres scripts GDScript pequeños de los objetos, y los niveles colocan los personajes que patrullan de la demo, de `gdscript/npc/` |
+| `addons/iso_orbit/` | Addons reutilizables independientes y paquetes explícitos `adapter_*` |
+| `gdscript/` | Aplicación demo que ensambla los addons: `boot.tscn`, `main.tscn`, `playable_hero.tscn`, configuración, HUD, PNJ, objetos interactivos y demo en red |
+| `shared/` | Contenido compartido de la demo para GDScript y un futuro ejemplo en C#: niveles (`shared/world/levels/`), objetos sólidos (`shared/world/props/`), personajes, equipo, shaders, texturas, audio y tema de interfaz (consulta [shared/README.es.md](shared/README.es.md)). También contiene `WorldLighting`, el autoload `ShaderIncludes` y tres scripts de objetos sólidos; los niveles colocan personajes de la demo de `gdscript/npc/` y objetos de `gdscript/things/` |
 | `l10n/` | Traducciones de la interfaz (gettext `.po`) |
-| `tests/` | Pruebas headless |
-| `docs/` | Documentación |
+| `tests/` | Suites de verificación headless |
+| `docs/` | Documentación multilingüe |
 
 ## Pruebas
 
@@ -219,22 +225,21 @@ acciones, capas y dependencias opcionales de la demo.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Aquí `godot` es tu ejecutable de Godot 4.7.2; en Windows usa la compilación `_console.exe` para ver la salida y
-obtener el código de salida. Para ejecutar solo algunas suites, agrega partes de sus nombres después de `--`, por
-ejemplo `-- camera input`. El código de salida es 1 si falla alguna comprobación. Detalles:
-[Pruebas](docs/es/testing.md).
+Sustituye `godot` por tu ejecutable de Godot 4.7.2 (en Windows, usa la compilación `_console.exe` para obtener salida
+estándar y códigos de salida). Para ejecutar suites concretas, pasa filtros de nombre tras `--`, como `-- camera input`.
+Sale con código `1` ante cualquier fallo. Detalles: [Pruebas](docs/es/testing.md).
 
 ## Hoja de ruta
 
-- Un ejemplo en C# en `csharp/`, con los mismos componentes y una escena principal sobre los niveles de
-  `shared/world/`.
-- Animaciones: controlar mezclas de reposo, carrera y sprint en `AnimationTree` con
-  `GroundCharacter.get_locomotion_blend()`.
+- Un ejemplo en C# en `csharp/` que comparta los niveles de `shared/world/levels/`.
+- Animaciones esqueléticas con esqueleto (rig) dirigidas por las señales y consultas de `GroundCharacter` en un
+  `AnimationTree`.
 
 ## Licencia
 
-MIT, ver [LICENSE](LICENSE). Excepción: `icon.svg`, el logo de Godot de Andrea Calabró, CC BY 4.0.
+MIT — consulta [LICENSE](LICENSE). Excepción: `icon.svg`, el logotipo de Godot de Andrea Calabró, con licencia CC BY
+4.0.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 1.3.0.*
+*Esta página corresponde a Iso & Orbit 2.0.0.*

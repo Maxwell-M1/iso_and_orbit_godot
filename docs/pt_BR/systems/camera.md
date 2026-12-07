@@ -1,245 +1,268 @@
-<!-- translation of docs/en/systems/camera.md @ b33e90b57ed1 -->
+<!-- translation of docs/en/systems/camera.md @ 6c3629b3fd59 -->
 # Câmera
 
 [← Índice da documentação](../index.md)
 
-> Esta é uma tradução do [original em inglês](../../en/systems/camera.md).
-> Em caso de divergência, consulte a versão em inglês.
+> Esta é uma tradução do [original em inglês](../../en/systems/camera.md). Onde houver diferenças, a versão em inglês
+> é a correta.
 
-`OrbitCameraRig` acompanha um alvo `Node3D`, gira em torno dele com o mouse e muda distância e inclinação com a
-roda. Seu filho `CameraArm` posiciona um `Camera3D` ao longo de +Z local e o mantém fora da geometria próxima. O
-giro automático, o alinhamento da inclinação e o alinhamento do zoom durante a corrida são três opções
-independentes.
+`OrbitCameraRig` acompanha qualquer alvo `Node3D`, orbita em torno dele com BDM + mouse e ajusta distância e inclinação
+vertical da câmera (pitch) em conjunto com a roda do mouse. Seu filho `CameraArm` posiciona `Camera3D` ao longo do eixo
+local +Z, encurta o braço para manter a câmera fora da geometria próxima e, opcionalmente, esmaece o alvo de perto. O
+acompanhamento automático de guinada (yaw), o alinhamento de pitch e o alinhamento de zoom enquanto o alvo corre são
+três opções independentes.
 
 ```text
-PlayableHero (raiz estacionária no modelo)
+PlayableHero (raiz estática na cena do herói jogável)
 ├── Character (alvo em movimento)
 └── CameraRig (OrbitCameraRig; target = ../Character)
     └── CameraArm (CameraArm)
         └── Camera3D (current = true)
 ```
 
-Mantenha o rig ao lado do alvo móvel, não sob ele: o rig define sua posição e rotação globais. Deixe rig, braço,
-câmera e seus ancestrais na escala `(1, 1, 1)` para que comprimento e raio de colisão conservem seu significado.
-O rig posiciona a câmera a cada quadro renderizado usando `target.get_global_transform_interpolated()` e desativa
-sua interpolação de física em `_ready()`; os filhos herdam esse modo por padrão. Ative a interpolação no projeto
-quando o alvo se mover em ticks de física, senão ele avançará visivelmente um tick de cada vez. O modelo já a
-ativa. `height_follow_time` pode suavizar a subida e descida vertical do alvo depois da interpolação.
+Coloque `OrbitCameraRig` como irmão do alvo em movimento, e não como seu filho: o rig controla sua própria posição e
+rotação globais. Mantenha o rig, o braço, a câmera e todos os seus ancestrais com **Transform → Scale** em `(1, 1, 1)`
+para que os comprimentos do braço e os raios de colisão permaneçam precisos. A cada quadro renderizado (`_process()`), o
+rig lê `target.get_global_transform_interpolated()` e desativa sua própria interpolação de física em `_ready()` (os
+filhos herdam esse modo por padrão). Ative
+**Project → Project Settings → General → Physics → Common → Physics Interpolation** (Projeto → Configurações do Projeto
+→ Geral → Física → Comum → Interpolação de Física) (em **Advanced Settings** (Configurações Avançadas)) sempre que o
+alvo se mover em ticks de física; caso contrário, o alvo dará passos visíveis uma vez por tick de física.
+`height_follow_time` adiciona suavização vertical opcional sobre a interpolação (útil em escadas).
 
-`Camera3D` deve começar com sua transformação local padrão: o braço define sua posição e rotação locais. O modelo
-a marca como **Current**, usa campo de visão de 45° e plano distante de 300 unidades do mundo. Se outra câmera
-ativa entrar na cena, volte a ativar esta quando o herói precisar controlar a visão. Veja
-[Integração](../integration.md#só-a-câmera) para copiar a câmera ou o herói inteiro e
-[Configuração do projeto](../project-setup.md) para ações e camadas de física.
+Deixe a transformação local de `Camera3D` na identidade porque `CameraArm` controla sua posição e rotação locais em
+tempo de execução. Em `gdscript/player/playable_hero.tscn`, `Camera3D` tem **Inspector** (Inspetor) → **Camera3D →
+Current** habilitado, campo de visão de 45° e plano distante de 300 m. Se outra câmera se tornar atual depois, reative
+**Current** nesta câmera quando o herói precisar retomar a visão. Veja
+[Apenas a câmera](../integration.md#apenas-a-câmera) para configuração independente e
+[Configuração do projeto](../project-setup.md) para ações de **Input Map** (Mapa de Entrada) e camadas de física.
 
-No editor, o rig mostra a vista com que o jogo começa: fica no alvo, `focus_height` acima dele, girado por
-`start_yaw`, inclinado e afastado conforme `start_zoom`, e o braço mostra a câmera a essa distância. A transformação
-do rig, a da câmera e, sob um rig, o `length` do braço são definidos pelo jogo, então no editor são
-pré-visualizações: um rig ou uma câmera movidos à mão voltam ao lugar, o `length` do braço fica somente leitura sob um
-rig, e ao salvar ficam os valores com que a cena foi carregada. Um rig sem alvo mantém a posição que você lhe dá. Veja
-[Editando cenas no editor](../editor_authoring.md#a-câmera-no-editor).
+No editor do Godot, o rig exibe uma prévia de sua visão inicial: posicionado `focus_height` acima de `target`, girado
+para `start_yaw` e com pitch/distância conforme `start_zoom`, com `CameraArm` mostrando `Camera3D` nesse comprimento.
+Como a transformação do rig, a transformação de `Camera3D` e o `length` do braço (sob um rig) são controlados em tempo
+de execução, alterações no editor voltam atrás, `CameraArm.length` é somente leitura sob um rig e salvar preserva os
+valores originais da cena. Um rig sem `target` mantém a posição que você definir no editor (veja
+[A câmera no editor](../editor_authoring.md#a-câmera-no-editor)).
 
 ## Quais valores estão ativos?
 
-Os valores dos scripts abaixo são padrões dos componentes reutilizáveis. `gdscript/player/playable_hero.tscn`
-substitui alguns; `SettingsApplier` da demo aplica depois os valores salvos em `Settings` quando a cena principal
-inicia (com o `use_saved_settings` dele desligado, ele mantém os valores da cena). Uma cena do herói copiada funciona
-sem o autoload ou a janela da demo, usando os valores da cena.
+As tabelas de **Propriedades** abaixo mostram os padrões do script. `gdscript/player/playable_hero.tscn` sobrescreve
+vários deles, e o `SettingsApplier` da demo aplica os valores salvos em `user://settings.cfg` na inicialização (defina
+`SettingsApplier.use_saved_settings` como `false` para manter os valores definidos na cena). Uma cópia independente de
+`playable_hero.tscn` funciona sem a janela de configurações da demo ou o autoload `Settings` e usa os valores da cena.
 
-| Ajuste | Padrão do script | Cena do herói / demo recém-iniciada |
+| Ajuste | Padrão do script | Cena do herói jogável / demo recém-iniciada |
 |---|---:|---:|
-| Alinhamento de giro, inclinação e zoom na corrida | todos desligados | todos desligados |
-| `follow_time` | 1.5 s | 1.1 s |
-| `follow_pitch_angle`, `follow_pitch_time` | −40°, 1.5 s | −22°, 1.1 s |
-| `follow_zoom_level`, `follow_zoom_time` | 0.55, 1.5 s | 0.55, 1.5 s |
-| `follow_wait_after_rotate` | desligado | ligado |
-| `height_follow_time` | 0 s | 0.15 s |
+| Acompanhamento de guinada, pitch e zoom na corrida | todos desligados | todos desligados |
+| `follow_time` | 1,5 s | 1,1 s |
+| `follow_pitch_angle`, `follow_pitch_time` | −40°, 1,5 s | −22°, 1,1 s |
+| `follow_zoom_level`, `follow_zoom_time` | 0,55, 1,5 s | 0,55, 1,5 s |
+| `follow_wait_after_rotate` | `false` | `true` |
+| `height_follow_time` | 0 s | 0,15 s |
 
-Tempos e destinos de giro, inclinação e zoom só atuam quando os respectivos controles de acompanhamento estão
-ligados. `height_follow_time` sempre suaviza o movimento vertical do alvo, mesmo com órbita manual. Na demo, uma
-escolha anterior em `user://settings.cfg` pode substituir os padrões iniciais. `SettingsApplier` converte os graus
-positivos de “Inclinação para baixo” da janela em inclinação negativa e os 0–100% de “Altura” em zoom 0–1 do rig.
+Os tempos e alvos de acompanhamento só têm efeito quando as chaves de acompanhamento correspondentes estão ativadas.
+`height_follow_time` suaviza o rastreamento vertical o tempo todo, inclusive durante a órbita manual com BDM. Na demo,
+`SettingsApplier` converte os graus positivos de **Inclinação para baixo** da janela de configurações em radianos
+negativos para `follow_pitch_angle` e o controle deslizante **Altura** de 0–100% na faixa de zoom `0`–`1` do rig.
 
-Comprimentos e velocidades usam unidades do mundo Godot (metros quando a cena usa a escala 1 unidade = 1 m do
-modelo). Ângulos e velocidades angulares marcados `radians_as_degrees` aparecem em graus no Inspector; GDScript
-atribui radianos: use `deg_to_rad(-22.0)` para `follow_pitch_angle` e `deg_to_rad(360.0)` para
-`sharp_turn_speed`. O valor serializado `-0.383972...` em `playable_hero.tscn` equivale a −22°.
+Distâncias e velocidades usam unidades de mundo do Godot (1 unidade = 1 m na demo). Ângulos e velocidades angulares
+marcados com `radians_as_degrees` aparecem em graus no **Inspector** (Inspetor), mas o GDScript lê e grava radianos:
+atribua `deg_to_rad(-22.0)` a `follow_pitch_angle` e `deg_to_rad(360.0)` a `sharp_turn_speed`. O valor serializado
+`-0.383972...` em `playable_hero.tscn` equivale a −22°.
 
-## Órbita, inclinação e zoom
+## Órbita, pitch e zoom
 
-Segure `camera_rotate` (botão direito no modelo) e mova o mouse para girar. O cursor é capturado e volta à posição
-anterior ao soltar; perda de foco ou pausa também o liberam. Com `mouse_pitch` desligado, o movimento vertical do
-mouse não afeta a visão e a roda escolhe a inclinação. Ligue-o para inclinar com o mouse; `invert_pitch` inverte o
-eixo. Roda para cima abaixa a câmera; para baixo a eleva. Rolagem suave pode mover uma fração de `zoom_step`.
+Segure `camera_rotate` (BDM por padrão) e mova o mouse para orbitar. O cursor fica capturado durante a órbita e é
+restaurado à posição anterior ao soltar, pausar ou perder o foco. Quando `mouse_pitch` é `false`, o movimento vertical
+do mouse é ignorado e o pitch segue a curva de zoom da roda do mouse. Ative `mouse_pitch` para ajustar o pitch com o
+movimento vertical do mouse; `invert_pitch` inverte esse eixo. Rolar a roda do mouse para cima abaixa e aproxima a
+câmera; rolar para baixo eleva e afasta a câmera. Trackpads ou rodas de alta resolução podem avançar por uma fração de
+`zoom_step`.
 
-Zoom vai de 0 (perto) a 1 (longe). O passo padrão da roda é 0.1. O braço varia de `near_distance` 5 a
-`far_distance` 20 unidades do mundo. Perto, a inclinação fica mais rasa, conforme esta curva:
+O zoom é normalizado de `0` (mais perto) a `1` (mais longe), avançando em passos de `zoom_step` (`0.1` por padrão). O
+comprimento do braço interpola linearmente entre `near_distance` (5 m) e `far_distance` (20 m), enquanto o pitch base
+segue uma curva de dois segmentos que achata rapidamente de perto:
 
-| Zoom | Distância | Inclinação básica |
+| Zoom | Distância | Pitch base |
 |---:|---:|---:|
-| 0 | 5 | −22° |
-| 0.2 (`flatten_end_zoom`) | 8 | −22° |
-| 0.5 (`flatten_start_zoom`) | 12.5 | −38.5° |
-| 0.55 (`start_zoom`) | 13.25 | −40.15° |
-| 1 | 20 | −55° |
+| `0` | 5 m | −22° |
+| `0.2` (`flatten_end_zoom`) | 8 m | −22° |
+| `0.5` (`flatten_start_zoom`) | 12,5 m | −38,5° |
+| `0.55` (`start_zoom`) | 13,25 m | −40,15° |
+| `1` | 20 m | −55° |
 
-Entre zoom 0.2 e 0.5, a câmera se nivela rapidamente ao descer, mostrando melhor o chão à frente. Abaixo de
-0.2, só a distância muda. A inclinação pelo mouse ou pelo acompanhamento soma um deslocamento à curva, limitado
-por `min_pitch` e `max_pitch` (−80° e −8°). Desligar `mouse_pitch` limpa seu deslocamento, salvo se
-`follow_pitch` ainda mantiver uma inclinação. `rotation_sharpness` e `zoom_sharpness` suavizam mouse e roda; 0
-torna a respectiva entrada imediata.
+Entre o zoom `0.2` e `0.5`, o pitch achata rapidamente conforme a câmera desce para que você veja mais longe à frente;
+abaixo de `0.2`, apenas a distância muda. O pitch pelo mouse e o acompanhamento de pitch adicionam um deslocamento a
+essa curva, limitado a `[min_pitch, max_pitch]` (de −80° a −8°). Desativar `mouse_pitch` zera esse deslocamento, a menos
+que `follow_pitch` esteja mantendo ativamente um alvo de pitch. `rotation_sharpness` e `zoom_sharpness` suavizam a
+entrada manual do mouse e da roda do mouse (`0` aplica a entrada imediatamente).
 
 ## Modo de acompanhamento
 
-Ative qualquer combinação de `follow_movement`, `follow_pitch` e `follow_zoom` para girar atrás da direção da
-corrida, aproximar-se de uma inclinação escolhida e voltar a um zoom escolhido. O rig mede o movimento horizontal
-por tick de física em qualquer alvo `Node3D`, sem exigir uma propriedade de velocidade. Abaixo de
-`follow_min_speed`, não acompanha; entre essa velocidade e o dobro, a força do acompanhamento cresce
-suavemente. Um alvo que para começa a próxima corrida com uma direção nova.
+Ative qualquer combinação de `follow_movement`, `follow_pitch` e `follow_zoom` para girar automaticamente atrás do
+movimento horizontal, aproximar-se de um pitch alvo e aproximar-se de um zoom alvo durante a corrida. O rig calcula o
+deslocamento horizontal por tick de física diretamente pela transformação de `target`, sem exigir nenhuma propriedade de
+velocidade no personagem. O acompanhamento não entra em ação abaixo de `follow_min_speed` e cresce suavemente até força
+total no dobro dessa velocidade. Parar redefine o rumo rastreado para a próxima corrida.
 
-Cada movimento ativo começa e se estabiliza suavemente com sua própria mola. Seu tempo aproxima o necessário para
-completar 95% de uma mudança a partir do repouso numa corrida a toda velocidade, se não houver limite de giro; 0
-pede mudança imediata. Ao parar ou pausar o acompanhamento, um movimento em curso freia, sem corte brusco.
-`rotation_sharpness` e `zoom_sharpness` definem a taxa dessa frenagem. O acompanhamento move a câmera diretamente,
-portanto a suavização da entrada não acrescenta outro atraso.
+Cada eixo de acompanhamento opera em sua própria mola suave. Sua propriedade de tempo representa o tempo aproximado
+para cobrir 95% de uma mudança a partir da parada durante uma corrida em velocidade total (supondo que
+`follow_max_turn_speed` não a limite); `0` solicita mudança imediata. Quando o alvo para ou o acompanhamento pausa,
+qualquer mola ativa desacelera suavemente até parar em `rotation_sharpness` / `zoom_sharpness` em vez de cortar
+bruscamente. O acompanhamento dirige o rig diretamente, portanto a suavização da entrada manual não adiciona atraso
+extra.
 
 | Propriedade | Padrão do script | Efeito |
 |---|---:|---|
-| `follow_movement`, `follow_time` | desligado, 1.5 s | Girar atrás da corrida horizontal; tempo para quase completar o giro |
-| `follow_max_turn_speed` | 0 | Velocidade angular máxima automática em °/s; 0 elimina o limite, inclusive em giro instantâneo |
-| `follow_toward_camera_angle` | 30° | Ignora corrida dentro deste ângulo em direção à câmera; força total do giro ao dobro do ângulo. 0 elimina a exceção |
-| `sharp_turn_speed` | 360°/s | Ignora direções intermediárias em mudança brusca ou inversão, depois assume a nova direção; 0 desativa a proteção |
-| `teleport_speed` | 50 unidades do mundo/s | Movimento horizontal mais rápido entre ticks é tratado como teleporte, não corrida |
-| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | desligado, −40°, 1.5 s | Aproxima a inclinação desse ângulo para baixo, independentemente do giro horizontal |
-| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | desligado, 0.55, 1.5 s | Aproxima o zoom desse valor de 0–1, independente de giro e inclinação |
-| `follow_min_speed` | 1 unidade do mundo/s | Velocidade horizontal mínima para acompanhar; força total ao dobro dela |
-| `follow_wait_after_rotate` | desligado | Mantém a visão após órbita manual até o alvo reduzir a velocidade abaixo de `follow_min_speed` ou informar nova corrida |
+| `follow_movement`, `follow_time` | `false`, 1,5 s | Gira automaticamente a guinada atrás do movimento horizontal; tempo aproximado de estabilização |
+| `follow_max_turn_speed` | 0°/s | Velocidade máxima de guinada automática; `0` desativa o limite (inclusive para giros instantâneos) |
+| `follow_toward_camera_angle` | 30° | Ignora corridas dentro desse ângulo direto em direção à câmera, chegando à força total no dobro do ângulo (`0` desativa a proteção) |
+| `sharp_turn_speed` | 360°/s | Ignora rumos intermediários durante curvas mais rápidas ou inversões e retoma na nova direção (`0` desativa a proteção) |
+| `teleport_speed` | 50 m/s | Velocidade horizontal entre ticks de física acima desse limite é tratada como teletransporte em vez de corrida |
+| `follow_pitch`, `follow_pitch_angle`, `follow_pitch_time` | `false`, −40°, 1,5 s | Aproxima-se desse ângulo de pitch para baixo independentemente da guinada |
+| `follow_zoom`, `follow_zoom_level`, `follow_zoom_time` | `false`, 0,55, 1,5 s | Aproxima-se desse nível de zoom `0`–`1` independentemente da guinada e do pitch |
+| `follow_min_speed` | 1 m/s | Velocidade horizontal mínima para ativar o acompanhamento; força total no dobro dessa velocidade |
+| `follow_wait_after_rotate` | `false` | Mantém a visão orbitada manualmente após soltar BDM até a velocidade cair abaixo de `follow_min_speed` ou `end_follow_wait()` ser chamado |
 
-A proteção contra movimento em direção à câmera afeta **apenas o giro**. Uma corrida diretamente para a câmera
-ainda pode mudar inclinação e zoom se ativados. A proteção contra giros bruscos também afeta só o giro: inclinação
-e zoom continuam numa inversão, enquanto um giro já em curso pode frear aos poucos. Com
-`LocomotionSettings.turn_speed` de 720°/s do herói, o limite de 360°/s reconhece inversões e permite curvas mais
-lentas. Se mudar a velocidade de giro do personagem, deixe `sharp_turn_speed` na metade dela ou menos;
-`PlayableHero` avisa quando um limite positivo chega à velocidade de giro do personagem. Definir
-`follow_toward_camera_angle` como 0 permite, deliberadamente, que a câmera dê a volta numa corrida rumo a ela.
+Tanto `follow_toward_camera_angle` quanto `sharp_turn_speed` afetam **apenas o acompanhamento de guinada**; o
+alinhamento de pitch e de zoom continua durante corridas em direção à câmera e inversões, enquanto um giro de guinada em
+curso desacelera suavemente até parar. Com o padrão de 720°/s de `LocomotionSettings.turn_speed` do herói,
+`sharp_turn_speed` = 360°/s filtra meias-voltas bruscas permitindo arcos suaves. Sempre que alterar a velocidade de giro
+do personagem, mantenha `sharp_turn_speed` na metade de `turn_speed` ou menos; `PlayableHero` emite um aviso na
+inicialização se um limite positivo atingir `turn_speed`. Definir `follow_toward_camera_angle` como `0` permite que a
+câmera gire para trás de uma corrida reta em sua direção.
 
-Com alinhamentos de inclinação e zoom ativos, o zoom altera a distância e o alinhamento de inclinação compensa a
-curva do zoom. A visão chega a `follow_pitch_angle` e `follow_zoom_level` independentemente. Roda e mouse ainda
-funcionam durante a corrida; os acompanhamentos ativos trazem a visão de volta aos destinos. `height_follow_time`
-é separado: suaviza como o rig segue a **posição Y global** do alvo, especialmente em degraus. Não altera o nível
-de zoom. Em 0 acompanha a altura exatamente; os 0.15 s da cena do herói completam cerca de 95% da mudança vertical
-nesse tempo.
+Quando `follow_pitch` e `follow_zoom` estão ambos ativados, o zoom controla a distância do braço enquanto o
+acompanhamento de pitch compensa a curva de zoom para que a visão se estabilize independentemente em
+`follow_pitch_angle` e `follow_zoom_level`. A órbita manual com BDM e o zoom na roda do mouse continuam ativos durante a
+corrida, e os eixos de acompanhamento habilitados retornam suavemente depois. `height_follow_time` independe do zoom:
+ele suaviza o rastreamento da **coordenada Y global** do alvo (especialmente em escadas), em que `0` acompanha
+exatamente e `0.15 s` (o padrão da cena do herói) cobre 95% de um degrau vertical aproximadamente nesse tempo.
 
 ### Quando o acompanhamento pausa
 
-Os três movimentos param de puxar enquanto o botão direito está pressionado. Com `follow_wait_after_rotate` ativo,
-terminar uma órbita após pelo menos 0.2 s ou 2 px de movimento mantém a visão escolhida enquanto a corrida atual
-continua. Isso também vale se o foco se perder ou o jogo pausar antes de soltar o botão; um toque mais curto não
-inicia a espera. Com a opção desligada, o acompanhamento volta ao fim da órbita. A espera termina quando a
-velocidade cai abaixo de `follow_min_speed`, `end_follow_wait()` informa nova corrida, `snap()` é chamado, o alvo
-muda ou o movimento passa de `teleport_speed`. Uma nova corrida pode começar antes da anterior parar, por isso
-conecte o sinal `run_requested` da entrada a `end_follow_wait()` ao usar essa opção. Sem tal sinal, um alvo que se
-move continuamente pode deixar a câmera esperando indefinidamente; desligue a opção se o jogo não puder informar
-novas corridas.
+Todos os três movimentos de acompanhamento pausam enquanto BDM está segurado. Com `follow_wait_after_rotate` ativado,
+concluir uma órbita com BDM que dure ao menos 0,2 s ou mova ao menos 2 px preserva o ângulo escolhido pelo restante da
+corrida atual (inclusive se o foco for perdido ou o jogo pausar antes de soltar BDM; um toque mais curto não dispara a
+espera). A espera termina quando o alvo desacelera abaixo de `follow_min_speed`, `end_follow_wait()` é chamado, `snap()`
+é chamado, `target` muda ou um tick excede `teleport_speed`. Como uma nova corrida pode começar antes de a anterior
+parar, conecte `PointClickMoveInput.run_requested` a `OrbitCameraRig.end_follow_wait()` ao habilitar
+`follow_wait_after_rotate`; sem esse sinal, um alvo em movimento contínuo poderia manter a câmera esperando
+indefinidamente.
 
-Cliques não interrompem o acompanhamento. Enquanto a entrada decide se um pressionamento do botão esquerdo é clique ou
-botão segurado (os primeiros 0.2 s), o giro, a inclinação e a altura continuam, e um clique num ponto novo apenas dá à
-corrida uma nova direção a seguir. Um acompanhamento pausado a cada pressionamento, com
-`PointClickMoveInput.hold_pending_changed` conectado a `set_follow_paused()` como o modelo fazia antes da 1.3.0, para o
-giro em curso a cada clique, e o giro recomeça. Em `playable_hero.tscn`, o `run_requested` da entrada encerra a espera
-após órbita em novo clique, botão segurado ou corrida com botão direito + tecla. Pressionar o direito durante uma
-corrida com o esquerdo permite olhar em volta; ao soltar o direito, essa mesma corrida não conta como nova, então a
-visão fica onde o jogador a deixou até parada ou nova corrida. `keep_aim_on_camera_turn` mantém o cursor apontado para o
-mesmo ponto global enquanto a câmera se move, evitando que a direção da corrida persiga a câmera.
+Cliques com BEM não interrompem o acompanhamento da câmera. Durante `hold_delay` (0,2 s), o acompanhamento de guinada,
+pitch e altura continua normalmente, e um clique em um novo destino apenas atualiza o rumo acompanhado. Não conecte
+`PointClickMoveInput.hold_pending_changed` a `set_follow_paused()` (como faziam versões anteriores à 1.3.0): cada
+clique interromperia e reiniciaria giros ativos da câmera. Em `playable_hero.tscn`, `run_requested` encerra a espera
+pós-órbita em um novo clique com BEM, segurar BEM ou corrida com BDM + WASD, enquanto olhar em volta com BDM durante um
+segurar BEM já ativo não conta como nova corrida ao soltar BDM. `PointClickMoveInput.keep_aim_on_camera_turn` mantém o
+cursor oculto preso ao ponto de mira no chão enquanto a câmera gira para que o movimento nunca persiga a câmera.
 
-Quando `Engine.time_scale` é 0, os movimentos de acompanhamento mantêm seu estado e retomam quando o tempo
-avança. Se mover manualmente um alvo ou teleportá-lo por distância curta demais para acionar `teleport_speed`,
-chame `snap()` para reposicionar câmera e braço e reiniciar o histórico de movimento.
+Quando `Engine.time_scale` é `0`, as molas de acompanhamento congelam seu estado e retomam a partir dele quando o tempo
+volta a avançar. Após uma mudança manual de posição ou um teletransporte curto abaixo de `teleport_speed`, chame
+`snap()` para posicionar o rig e o braço imediatamente e zerar o histórico de movimento.
 
 ## Propriedades
 
 | Grupo | Propriedade | Padrão do script | Significado |
 |---|---|---:|---|
-| Alvo | `target` | nenhum | `Node3D` a acompanhar |
-| Alvo | `arm`, `camera` | nenhum | Primeiro filho direto correspondente, se vazio; use `camera` somente sem braço |
-| Entrada | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | Ações do Mapa de Entrada; ausentes geram erro na inicialização |
-| Entrada | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0.25 °/px, desligado, desligado, 0.1 | Velocidade da órbita, controle da inclinação com mouse e passo da roda |
-| Enquadramento | `focus_height` | 1.2 unidades do mundo | Ponto visado acima da origem do alvo |
-| Enquadramento | `near_distance`, `far_distance` | 5, 20 | Comprimentos do braço no zoom 0 e 1 |
-| Enquadramento | `near_pitch`, `far_pitch` | −22°, −55° | Inclinações básicas no zoom 0 e 1 |
-| Enquadramento | `flatten_start_zoom`, `flatten_end_zoom` | 0.5, 0.2 | Faixa do zoom que nivela mais depressa a inclinação |
-| Enquadramento | `min_pitch`, `max_pitch` | −80°, −8° | Limites finais, inclusive deslocamentos por mouse e acompanhamento |
-| Enquadramento | `start_zoom`, `start_yaw` | 0.55, 45° | Zoom e giro inicial no eixo global; `look_along()` pode mudar o giro depois |
-| Suavização | `rotation_sharpness`, `zoom_sharpness` | 30, 10 | Valores maiores alcançam mais rápido os destinos do mouse/roda; 0 é imediato |
-| Suavização | `height_follow_time` | 0 s | Tempo para cobrir cerca de 95% da mudança vertical do alvo; 0 segue exatamente |
+| **Target** | `target` | — | `Node3D` a acompanhar |
+| **Target** | `arm`, `camera` | — | Primeiro filho direto correspondente se vazio; atribua `camera` apenas ao omitir `CameraArm` |
+| **Input** | `rotate_action`, `zoom_in_action`, `zoom_out_action` | `camera_rotate`, `camera_zoom_in`, `camera_zoom_out` | Ações de **Input Map** (Mapa de Entrada); ações ausentes registram um erro na inicialização |
+| **Input** | `mouse_sensitivity`, `mouse_pitch`, `invert_pitch`, `zoom_step` | 0,25°/px, `false`, `false`, `0.1` | Sensibilidade de órbita com BDM, alternância de pitch vertical pelo mouse, inversão de pitch, passo da roda do mouse |
+| **Framing** | `focus_height` | 1,2 m | Altura do ponto de mira acima da origem de `target` |
+| **Framing** | `near_distance`, `far_distance` | 5 m, 20 m | Comprimentos do braço no zoom `0` e `1` |
+| **Framing** | `near_pitch`, `far_pitch` | −22°, −55° | Pitches base no zoom `0` e `1` |
+| **Framing** | `flatten_start_zoom`, `flatten_end_zoom` | `0.5`, `0.2` | Intervalo de zoom em que o pitch achata rapidamente |
+| **Framing** | `min_pitch`, `max_pitch` | −80°, −8° | Limites finais de pitch incluindo deslocamentos de mouse e acompanhamento |
+| **Framing** | `start_zoom`, `start_yaw` | `0.55`, 45° | Zoom inicial e guinada nos eixos do mundo (`look_along()` pode mudar a guinada depois) |
+| **Smoothing** | `rotation_sharpness`, `zoom_sharpness` | `30`, `10` | Taxas de suavização da entrada (`0` é imediato) |
+| **Smoothing** | `height_follow_time` | 0 s | Tempo de rastreamento vertical até ~95% (`0` acompanha o Y global exatamente) |
 
-`look_along(direction)` aponta imediatamente a visão ao longo da parte horizontal de uma direção em
-**coordenadas globais** e interrompe um giro automático em curso. `snap()` aplica imediatamente giro, inclinação, zoom,
-posição do alvo e resposta do braço às colisões; use depois de teleportar. `get_zoom()` retorna zoom atual de 0–1.
-`is_rotating()`, `is_follow_paused()`, `is_follow_waiting()` e `is_target_turning_sharply()` informam esses estados.
-`set_follow_paused(paused)` pausa o acompanhamento até ser retomado, por exemplo enquanto um diálogo está na tela: um
-movimento em curso freia e, depois da pausa, recomeça, por isso não serve para momentos tão curtos quanto um clique.
-`end_follow_wait()` encerra a espera após a órbita descrita acima.
+Sinais e métodos em `OrbitCameraRig`:
 
-O rig exige um filho braço ou câmera (ou propriedade explícita `arm`/`camera`); a falta gera assert em versão de
-depuração. Ele define a rotação global; assim, `start_yaw`, `look_along()` e o giro automático usam eixos globais
-mesmo com a raiz estacionária do herói girada.
+- `rotating_changed(rotating)`: emitido quando a órbita pelo mouse com BDM começa (`true`) ou termina (`false`),
+  inclusive via `end_rotation()`, pausa ou perda de foco.
+- `look_along(direction)`: aponta a câmera imediatamente ao longo da componente horizontal de uma direção em **espaço do
+  mundo** e interrompe qualquer acompanhamento de guinada ativo.
+- `snap()`: aplica imediatamente a posição do alvo, guinada, pitch, zoom e colisão de `CameraArm`; chame após
+  teletransportar.
+- `set_follow_paused(paused)`: pausa o acompanhamento automático até ser retomado (por exemplo, durante um diálogo); um
+  acompanhamento ativo desacelera até parar e reinicia depois, portanto evite chamá-lo em eventos breves como cliques.
+- `end_follow_wait()`: encerra a espera pós-órbita para que o acompanhamento retome em um novo comando de movimento.
+- `end_rotation()`: cancela uma órbita ativa com BDM como se BDM tivesse sido solto e restaura o cursor. A pausa chama
+  este método automaticamente; janelas sobrepostas abertas sobre uma sessão multijogador ativa chamam-no explicitamente.
+- `get_turn_speed_warning(target_turn_speed)`: recebe a velocidade de giro de um alvo em radianos por segundo e retorna
+  um texto de aviso quando a proteção está ativa e `sharp_turn_speed` não está abaixo dessa velocidade (os giros do alvo
+  deixariam de contar como bruscos); caso contrário, uma string vazia. `PlayableHero` o informa como aviso de
+  configuração.
+- Consultas: `get_zoom()`, `is_rotating()`, `is_follow_paused()`, `is_follow_waiting()`, `is_target_turning_sharply()`.
 
-## Obstáculos, ocultação e transparência
+O rig requer um filho `CameraArm` ou `Camera3D` (ou referência explícita em `arm`/`camera`) e dispara asserção em builds
+de depuração se nenhum existir. Como grava a rotação global, `start_yaw`, `look_along()` e o acompanhamento de guinada
+sempre operam nos eixos do mundo mesmo que uma raiz pai estática (como `PlayableHero`) esteja girada.
 
-`CameraArm` normalmente usa `keep_out_of_geometry`: uma esfera na posição desejada da câmera deve caber fora dos
-corpos físicos. Se uma parede, encosta ou teto ocupar essa posição, o braço encurta imediatamente. Uma cerca entre
-alvo e câmera não o encurta se ainda houver espaço atrás dela. Para aproximar deliberadamente a câmera pela frente
-de uma cerca que esconde o alvo, ative `pull_in_on_occlusion`; o braço espera ocultação contínua e só avança se
-restar pelo menos `min_pull_in_length`. Ao liberar a visão, aguarda um pouco e volta suavemente. Se houver obstáculo
-no caminho de volta, salta sobre ele em vez de atravessá-lo.
+## Obstáculos, oclusão e esmaecimento
 
-### Como o braço distingue espaço livre atrás de um obstáculo de um corpo ocupado
+Por padrão, `CameraArm` ativa `keep_out_of_geometry`: uma esfera de sonda de raio `probe_radius` na posição desejada da
+câmera deve caber fora dos corpos físicos na máscara. Se uma parede, encosta ou telhado sobrepuser essa esfera, o braço
+encurta imediatamente. Um obstáculo fino entre o alvo e a câmera (como uma cerca) não encurta o braço desde que o espaço
+atrás dele esteja livre. Para puxar a câmera para a frente de obstáculos que escondem o alvo, ative
+`pull_in_on_occlusion`: após `occlusion_delay`, o braço puxa para a frente (até pelo menos `min_pull_in_length`),
+aguarda `return_delay` quando o caminho fica livre e se estende suavemente de volta (saltando sobre qualquer obstáculo
+no trajeto de retorno em vez de atravessá-lo).
 
-Primeiro, o braço verifica se a esfera cabe na ponta desejada. Ela pode ficar atrás de uma cerca entre o alvo e a
-câmera se esse lugar estiver livre. Se a ponta tocar ou ficar dentro de um corpo, ele procura um lugar livre mais
-perto do alvo. Os lançamentos de formas do Jolt não informam corpos tocados ou penetrados no começo do lançamento;
-por isso o braço verifica separadamente o espaço inicial. Com dois corpos próximos, procura a partir de um ponto
-mais perto do alvo. Isso também impede que a câmera entre numa cerca com penhasco logo atrás.
+### Como o braço distingue espaço livre atrás de um obstáculo de estar dentro de um corpo
 
-A esfera e os raios de visibilidade usam `collision_mask` (binário `0b101`, camadas 1 e 3). No modelo, a camada 1
-contém geometria sólida do mundo e a 3 contém bloqueios exclusivos da câmera, como `RoofCameraBlocker`;
-personagens na 2 e limites invisíveis na 4 não movem o braço. Um corpo em `camera_ignore`, ou sob um nó desse
-grupo, é ignorado. Defina esse grupo na raiz de um objeto para afetar todas as instâncias. Os números das máscaras
-importam ao copiar para outro projeto; os nomes das camadas são apenas rótulos. Com `keep_out_of_geometry`
-desligado, o braço deixa de proteger a câmera da geometria atrás dela, independentemente da aproximação por
-ocultação.
+Primeiro o braço testa se a esfera da câmera cabe no ponto final desejado, permitindo que a câmera fique atrás de uma
+cerca quando o ponto final em si está livre. Se a extremidade desejada tocar ou estiver dentro de um colisor, o braço
+procura uma posição livre mais perto do alvo. Como projeções de forma do Jolt ignoram colisores já sobrepostos no início
+da projeção, `CameraArm` testa o volume inicial separadamente e reinicia a busca mais perto do alvo quando dois
+colisores ficam muito próximos (como uma cerca logo à frente de um penhasco).
 
-Os cinco `occlusion_points` padrão amostram peito, cabeça, joelhos e lados do alvo. São relativos ao **início do
-braço**, que o rig põe `focus_height` acima da origem do alvo: x para a direita da câmera, y para cima e z
-horizontalmente rumo à câmera. `occlusion_share = 0.75` exige pelo menos quatro dos cinco pontos bloqueados.
-Ajuste pontos e `focus_height` para modelos mais altos ou flutuantes. `CharacterHover` do modelo pode elevar o
-personagem visível 0.35 unidade do mundo acima do corpo.
+Tanto a sonda esférica quanto os raios de visibilidade usam `collision_mask` (`0b101`, camadas 1 e 3 por padrão). Na
+demo, a camada 1 guarda a geometria do mundo e a camada 3 guarda bloqueadores exclusivos da câmera, como
+`RoofCameraBlocker`; personagens (camada 2) e limites invisíveis (camada 4) nunca empurram o braço. Corpos em
+`ignored_groups` (`camera_ignore` por padrão) ou abaixo de qualquer nó nesse grupo são ignorados — adicione
+`camera_ignore` à raiz de um adereço para excluir todas as instâncias. Lembre-se de que os números das camadas (não os
+nomes) determinam o mascaramento em tempo de execução. Desativar `keep_out_of_geometry` desativa a proteção contra
+paredes atrás da câmera independentemente de `pull_in_on_occlusion`.
 
-`fade_target` é opcional. Quando definido, o braço altera a `transparency` dos descendentes `GeometryInstance3D`
-desse alvo se o braço ficar mais curto que `fade_start_length`, atingindo `fade_transparency` em
-`fade_end_length`. O herói atribui `Character/Visual`. Essa transparência de perto é distinta do addon opcional
-`OccludedSilhouette`, que desenha o personagem através de obstáculos.
+Os cinco `occlusion_points` padrão amostram peito, cabeça, joelhos e laterais em relação à **origem do braço**
+(`focus_height` acima da origem de `target`: +X à direita da câmera, +Y para cima, +Z horizontalmente em direção à
+câmera). `occlusion_share = 0.75` exige que pelo menos quatro dos cinco pontos estejam bloqueados. Ajuste `focus_height`
+e `occlusion_points` para modelos mais altos ou flutuantes (`CharacterHover` eleva o modelo do herói em 0,35 m por
+padrão).
+
+`fade_target` é opcional. Quando atribuído, `CameraArm` esmaece a propriedade `transparency` de todos os descendentes
+`GeometryInstance3D` conforme o comprimento do braço cai abaixo de `fade_start_length`, atingindo `fade_transparency` em
+`fade_end_length` (`playable_hero.tscn` atribui `Character/Visual`). Reatribuir `fade_target` em tempo de execução
+restaura a transparência para `0` no alvo anterior e aplica o esmaecimento atual ao novo alvo automaticamente.
+`get_fade()` retorna o fator de esmaecimento atual (`0` até `fade_transparency`) mesmo quando `fade_target` não está
+definido, para que shaders personalizados ou sobreposições 3D (como o indicador de conexão perdida da demo em rede)
+acompanhem o esmaecimento do personagem. O esmaecimento de perto independe do addon opcional `OccludedSilhouette`.
 
 | Propriedade | Padrão do script | Significado |
 |---|---:|---|
-| `length`, `camera` | 10, nenhum | Comprimento desejado do braço (normalmente definido pelo rig) e primeiro filho direto `Camera3D`, salvo atribuição explícita |
-| `keep_out_of_geometry`, `probe_radius` | ligado, 0.3 | Manter uma esfera de câmera fora dos corpos incluídos na máscara |
-| `collision_mask`, `ignored_groups` | camadas 1 + 3, `camera_ignore` | Corpos considerados para colisão/ocultação e grupos excluídos |
-| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | desligado, 2.5, 10 | Aproximação, comprimento mínimo e taxa de avanço (0 é imediato) |
-| `occlusion_points`, `occlusion_share`, `occlusion_delay` | cinco pontos, 0.75, 0.25 s | Amostras de visibilidade, fração bloqueada e espera antes de aproximar ou voltar |
-| `return_delay`, `return_sharpness` | 0.3 s, 4 | Espera e velocidade de extensão do braço (taxa 0 é imediata após a espera) |
-| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | nenhum, 1.5, 0.7, 0.75 | Transparência opcional do modelo, máxima a 0.7 unidade ou menos |
-| `debug_draw` | desligado | Desenha comprimentos desejado/atual, esfera da câmera e raios de visibilidade; útil de outra câmera |
+| `length`, `camera` | 10 m, — | Comprimento desejado do braço (controlado por `OrbitCameraRig` quando filho de um rig) e filho direto `Camera3D` se vazio |
+| `keep_out_of_geometry`, `probe_radius` | `true`, 0,3 m | Mantém a esfera de sonda da câmera fora da geometria mascarada |
+| `collision_mask`, `ignored_groups` | camadas 1 + 3, `camera_ignore` | Camadas de física e grupos de nós excluídos para colisão e oclusão |
+| `pull_in_on_occlusion`, `min_pull_in_length`, `pull_in_sharpness` | `false`, 2,5 m, `10` | Alternância de aproximação por oclusão, comprimento mínimo de aproximação e nitidez do avanço (`0` é imediato) |
+| `occlusion_points`, `occlusion_share`, `occlusion_delay` | 5 pontos, `0.75`, 0,25 s | Deslocamentos dos pontos de visibilidade, fração bloqueada limite e atraso antes de aproximar |
+| `return_delay`, `return_sharpness` | 0,3 s, `4` | Atraso e suavidade ao retornar após o fim da oclusão (`0` é imediato após o atraso) |
+| `fade_target`, `fade_start_length`, `fade_end_length`, `fade_transparency` | —, 1,5 m, 0,7 m, `0.75` | Esmaecimento opcional do alvo de perto; atinge `fade_transparency` total em `fade_end_length` |
+| `debug_draw` | `false` | Desenha comprimentos desejado/atual do braço, esfera de sonda e raios de visibilidade (melhor visto de outra câmera) |
 
-`CameraArm.snap()` recalcula colisões e posiciona a câmera sem esperar o retorno. `get_current_length()` dá o
-comprimento real após obstáculos; `is_pulled_in_by_occlusion()` informa se a ocultação do alvo a está aproximando.
+Métodos e consultas em `CameraArm`: `snap()` recalcula a colisão e reposiciona a câmera sem atrasos de retorno;
+`get_current_length()` retorna o comprimento real do braço após obstáculos; `is_pulled_in_by_occlusion()` informa se a
+oclusão do alvo está puxando o braço no momento; `get_fade()` retorna a transparência atual do esmaecimento de perto
+(`0` até `fade_transparency`).
 
-O comportamento acima é exercitado por [`tests/camera_checks.gd`](../../../tests/camera_checks.gd) e
-[`tests/camera_arm_checks.gd`](../../../tests/camera_arm_checks.gd): cobrem tempos de acompanhamento, proteções
-contra corridas rumo à câmera e giros bruscos, espera após órbita manual, alinhamentos de inclinação/zoom,
-suavização vertical nos degraus, desvio de obstáculos, aproximação opcional, grupos ignorados e transparência.
+A cobertura automatizada fica em `tests/camera_checks.gd` e `tests/camera_arm_checks.gd`, exercitando tempos de
+acompanhamento, proteções de corrida em direção à câmera e curva fechada, espera pós-órbita, `rotating_changed`,
+alinhamento de pitch/zoom, suavização vertical em escadas, desvio de obstáculos, aproximação por oclusão, grupos
+ignorados, `get_fade()` e troca de `fade_target` em tempo de execução.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 1.3.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.0.*

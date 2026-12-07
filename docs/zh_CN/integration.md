@@ -1,119 +1,134 @@
-<!-- translation of docs/en/integration.md @ 8543b901c9a7 -->
+<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/integration.md)的翻译。两者不一致时，以英文版为准。
 
-如果想在其他项目中使用演示的移动和相机，先从现成的英雄场景入手。如果你已有角色控制器，或只需要相机，也可以单独使用组件。脚本都是普通的 GDScript 类（`class_name`）；没有需要启用的编辑器插件，也不强制要求 `Settings` 自动加载。
+如果你想在另一个项目中直接使用演示项目的移动与相机系统，请从组装好的可操控英雄入手。如果你已有自己的角色控制器，或只需要相机，可以单独取用对应的插件。所有包都是纯 GDScript 类（`class_name`）：无需启用任何编辑器插件，也不要求 `Settings` 自动加载。
 
-| 你的目标 | 从这里开始 |
+| 目标 | 从这里开始 |
 |---|---|
-| 可用的英雄、输入和相机 | [迁移演示中的英雄](#将演示中的英雄迁移到你的项目)，然后[选择配置](configurations.md) |
-| 给现有角色添加相机 | [单独使用相机](#单独使用相机) |
-| 使用项目的移动系统和自己的模型 | [使用现成身体的点击移动](#使用现成身体的点击移动)，然后[替换模型](systems/characters.md) |
-| 让自己的控制器或 AI 使用路径移动 | [使用自己的身体](#使用自己的身体)和[向移动器下达命令](#向移动器下达命令) |
+| 带输入与相机的完整英雄 | [将演示中的英雄迁移到你的项目](#将演示中的英雄迁移到你的项目)，再[选择配置方案](configurations.md) |
+| 为现有角色接入环绕相机 | [仅使用相机](#仅使用相机) |
+| 搭配自有角色模型使用本项目的移动系统 | [使用现成身体实现点击移动](#使用现成身体实现点击移动)，再[在可操控英雄上使用自己的模型](systems/characters.md#在可操控英雄上使用自己的模型) |
+| 为自定义控制器或 AI 接入导航移动 | [使用自己的身体](#使用自己的身体)与[控制移动控制器](#控制移动控制器) |
 
-下文路径相对于 `project.godot` 所在的项目根目录。`res://` 路径表示 Godot 中的相同位置。第一次集成并验证时，请保留随附的文件夹布局。
+下文文件路径均相对于项目根目录（`project.godot` 所在目录）；Godot 内的 `res://` 指向同一根目录。首次跑通集成时请保留随附的文件夹路径。
 
-## 插件
+## 插件列表
 
-| 插件 | 类 | 需求 |
+| 插件 | 包含的类 | 前置要求 |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`、`CameraArm` | 输入动作 `camera_rotate`、`camera_zoom_in`、`camera_zoom_out`；供相机臂使用的物理层 |
-| `click_to_move` | `LocomotionSettings`、`GroundMotion`、`NavigationMover`、`PointClickMoveInput`、`ClickMarker`、`NavigationPathView`、`PatrolController` | 世界中有已烘焙的 `NavigationRegion3D`（没有的话，角色会直接朝目标点跑）。输入部分需要：任意 `Camera3D`，以及动作 `move_to_cursor`、`camera_rotate`、`move_forward`、`move_back`、`move_left`、`move_right` |
-| `ground_character` | `GroundCharacter`、`FallSettings`、`LedgeGuard`、`Stamina`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`DampedSpring`、`CharacterAppearance`、`StaminaBar` | `click_to_move`。按键需要动作 `sprint` 和 `jump`；声音可用自己的文件或 `shared/audio/character/`；手部摆动和可切换模型需要朝向 −Z、带有手部节点的模型 |
-| `occluded_silhouette` | `OccludedSilhouette` 及其着色器和材质 | 无：适用于任何模型 |
-| `points_of_interest` | `PointOfInterest`、`DiscoveryToast` | 玩家身体位于 `player` 分组中，且处在区域能检测到的物理层上 |
-| `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 内置的 `ui_cancel`；如果 `UiRoot` 通过按键打开窗口，还需要动作 `toggle_settings`。按键名称会读取你项目的输入映射 |
-| `levels` | `LevelHost`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | 除引擎外不依赖其他组件。旅行者身体须在 `player` 分组中，并处于传送门可检测的物理层 |
+| `orbit_camera` | `OrbitCameraRig`、`CameraArm` | **Input Map**（输入映射）动作 `camera_rotate`、`camera_zoom_in`、`camera_zoom_out`；`CameraArm` 所需的物理层 |
+| `click_to_move` | `LocomotionSettings`、`GroundMotion`、`NavigationMover`、`MoverState`、`PointClickMoveInput`、`ClickMarker`、`NavigationPathView`、`PatrolController` | 关卡中已烘焙的 `NavigationRegion3D`（若缺失，移动控制器会回退为直线移动）。若需玩家输入：任意 `Camera3D` 以及动作 `move_to_cursor`、`camera_rotate`、`move_forward`、`move_back`、`move_left`、`move_right` |
+| `ground_character` | `GroundCharacter`、`CharacterDrive`、`GroundSurface`、`CharacterState`、`CharacterDriveState`、`CharacterTickComponent`、`CharacterComponentState`、`FallSettings`、`LedgeGuard`、`Stamina`、`StaminaState`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`DampedSpring`、`CharacterAppearance`、`CharacterMonitor`、`StaminaBar` | 一个 `CharacterDrive`（下方适配器中的 `NavigationMoverDrive`，或自定义移动驱动源）。按键需要 `sprint` 和 `jump` 动作。音频需要自有文件或 `shared/audio/character/`。`HandSway` 和 `CharacterAppearance` 需要面朝 −Z 且带手部挂点的模型 |
+| `occluded_silhouette` | `OccludedSilhouette`（含着色器与材质） | 无——适用于任意 3D 模型 |
+| `points_of_interest` | `PointOfInterest`、`DiscoveryToast` | 玩家身体位于 `player` 分组，且处于触发区域检测的物理层上 |
+| `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 内置 `ui_cancel`；若要按键打开窗口，还需 `toggle_settings`。按键格式化直接读取 **Input Map**（输入映射） |
+| `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | 仅需引擎本身。旅行者身体位于 `player` 分组，且处于传送门检测的物理层上 |
+| `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetTransport`、`ENetTransport`、`LoopbackNetwork`、`NetWorld`、`NetSpace`、`NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource`、`NetPredictor`、`NetOperation`、`NetEvent`、`NetConnectionOverlay` | 仅需引擎本身。`NetSession` 必须位于场景树中（在物理刻（physics tick）内运行）；服务器与客户端必须共享相同的物理刻率、类型目录、模式与命令。客户端加载并描述（`describe_space()`）世界所宣告的关卡 |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`、`NavigationMoverDriveState` | `click_to_move` + `ground_character`：将 `NavigationMover` 连接到 `GroundCharacter` |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput` | `ground_character` + `network`：将 `GroundCharacter` 状态复制到网络副本（network replica），并传输／预测玩家输入 |
+| `adapter_levels_to_network` | `NetLevels`、`NetLevelLoad` | `levels` + `network`：将服务器 `LevelSet` 关卡暴露为世界空间，并同步客户端 `LevelHost` 切换（游戏传送规则保留在游戏代码中，例如 `gdscript/network/demo_travel_policy.gd`） |
 
-每个插件文件夹都有一个说明配置方法的 `README.md` 和一份 `LICENSE` 副本。请整体取用插件：其中的类通过类型相互引用，而用不到的文件也没有坏处。请将文件夹保留在 `res://addons/iso_orbit/<addon>/`：其中的场景和材质通过这些路径引用各自的文件。要把插件放到别处，请在编辑器的文件系统面板（FileSystem）中移动，它会更新引用。
+每个插件文件夹都包含各自的 `README.md`、`module.json` 和 `LICENSE`。独立插件彼此互不依赖——只有 `adapter_<one>_to_<other>` 包会依赖其名称中的两个插件。请整目录复制每个插件：内部类按类型相互引用，未使用的文件没有任何运行开销。请保持目录位于 `res://addons/iso_orbit/<addon>/` 下，因为随附场景与材质按路径引用同级资产；如果日后想挪动插件位置，请在 **FileSystem**（文件系统）面板中移动，让 Godot 自动重写内部路径。
 
-HUD 部件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）的外观来自演示主题 `shared/ui/ui_theme.tres` 中同名的主题类型变体；没有这些变体时，它们使用默认主题。
+HUD 控件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）会查找 `shared/ui/ui_theme.tres` 中对应的 `theme_type_variation` 条目；缺少该主题时会回退为 Godot 默认主题。
 
-以下内容围绕演示本身构建，因此不在插件内：设置系统（`gdscript/settings/game_settings.gd` 和 `gdscript/ui/settings/` 中的设置窗口，见[设置](#设置)）、配置了该窗口的 `gdscript/ui/ui_root.tscn`（`UiRoot`）、可操控的英雄（`gdscript/player/playable_hero.tscn`，以演示角色为基础，见[可操控的英雄](#可操控的英雄)）、旅行提示（`gdscript/ui/travel_prompt.tscn`）、游戏框架 `gdscript/main.gd`，以及演示的连接代码 `gdscript/demo/hud.gd` 和 `settings_applier.gd`。
+演示专属文件位于 `addons/` 之外，负责将演示项目组装在一起：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（见[设置](#设置)）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（见[可操控英雄](#可操控英雄)）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/hud.gd` 和 `gdscript/demo/settings_applier.gd`。
 
-## 单独使用相机
+示例交互物体是拉杆和火盆（脚本位于 `gdscript/things/`，预制体位于 `shared/world/levels/world/brazier/`）以及小船（`gdscript/things/boat.tscn`）。`UseZone` 会上报进入的物体，并在游戏框架确认物体仍满足条件后发出 `used`；游戏框架优先选用最近进入的传送门或 `UseZone`，将其传给 `ActionPrompt.show_for(source, text, arguments)`，后者在语言切换时自动重新翻译，并在按 E 或左键点击时发出 `confirmed(source)`。可复制这些脚本作为参考——没有任何插件依赖它们。
 
-相机可用于任何 `Node3D` 目标，只需要 `addons/iso_orbit/orbit_camera/`。
+## 仅使用相机
 
-1. 在场景中目标的旁边（而不是目标内部）添加一个挂载 `orbit_camera_rig.gd` 的 `Node3D`。
-2. 给它添加一个挂载 `camera_arm.gd` 的子节点 `Node3D`，再给后者添加一个 `Camera3D` 子节点。
-3. 将支架的 `target` 指向移动的身体，`arm` 指向相机臂节点，并勾选相机的 **Current（当前）** 属性。将相机臂的 `fade_target` 指向近距离时要变成半透明的模型根节点，或留空。
-4. 添加[项目配置](project-setup.md)中的输入动作，并为相机臂添加其中的物理层。
+适用于任意 `Node3D` 目标，只需复制 `addons/iso_orbit/orbit_camera/`。
 
-保持支架、相机臂、相机及其祖先节点的缩放为 `(1, 1, 1)`，相机的局部变换也保持默认值：相机臂在运行时设置它。请通过取景属性调整画面，不要缩放节点。
+1. 将一个挂载 `orbit_camera_rig.gd` 的 `Node3D` 添加为目标的兄弟节点（不要作为其子节点）。
+2. 在其下添加一个挂载 `camera_arm.gd` 的子 `Node3D`，再在相机臂下添加一个 `Camera3D` 子节点。
+3. 在 **Inspector**（检查器）中，将支架的 `target` 指向移动的身体节点，`arm` 指向相机臂节点。在相机上启用 **Inspector → Camera3D → Current**（检查器 → Camera3D → Current）。可按需将相机臂的 `fade_target` 指向近距离需要淡化的模型根节点（或留空）。
+4. 按[项目配置](project-setup.md)添加相机 **Input Map**（输入映射）动作与物理层。
 
-不用相机臂、直接将 `Camera3D` 作为相机支架的子节点也可以：此时相机保持在缩放所设定的距离上，并会穿墙。相机支架在 `_process` 中根据目标的插值位置更新，因此如果目标在物理帧中移动，请在项目中开启物理插值。详见：[相机](systems/camera.md)。
+请保持支架、相机臂、相机及其所有祖先节点的 **Transform → Scale** 为 `(1, 1, 1)`，并保持 `Camera3D` 的局部变换为单位变换（运行时由 `CameraArm` 驱动）。请通过支架属性而非节点缩放来调整取景。
 
-## 使用现成身体的点击移动
+如果不需要障碍物碰撞，可以省略 `CameraArm`，直接将 `Camera3D` 放在 `OrbitCameraRig` 下。由于相机支架在 `_process()` 中读取 `target.get_global_transform_interpolated()`，只要目标在物理刻中移动，就请开启 **Project → Project Settings → General → Physics → Common → Physics Interpolation**（项目 → 项目设置 → 常规 → 物理 → 通用 → 物理插值，位于 **Advanced Settings**（高级设置）下）。详见[相机](systems/camera.md)。
 
-复制 `addons/iso_orbit/click_to_move/` 和 `addons/iso_orbit/ground_character/`。
+## 使用现成身体实现点击移动
 
-1. 为你的关卡烘焙导航网格（`NavigationRegion3D` → **烘焙导航网格**（Bake NavigationMesh））。其代理半径和最大攀爬高度应与你的角色相符，见[世界与导航](systems/world-and-navigation.md)。
-2. 创建一个挂载 `ground_character.gd` 的 `CharacterBody3D`：包含碰撞形状、带有模型（朝向 −Z）的 `Visual` 节点，以及这些子节点：`NavigationMover`（挂载 `navigation_mover.gd` 的 `Node`），可选的 `LedgeGuard` 和 `Stamina`。设置身体的 `mover`、`visual`、`ledge_guard` 和 `stamina`。
-3. 给移动器指定一个 `LocomotionSettings` 资源，或留空以使用默认值。
-4. 在场景中任意位置添加一个挂载 `point_click_move_input.gd` 的 `Node`，并设置其 `mover` 和 `camera`。
-5. 如需冲刺和跳跃，可以再添加 `character_action_input.gd`，并将其 `character` 设为该身体。
+复制 `addons/iso_orbit/click_to_move/`、`addons/iso_orbit/ground_character/` 和 `addons/iso_orbit/adapter_click_to_move_to_ground_character/`。
 
-`gdscript/player/player.tscn` 就是这套配置，外加声音、手部摆动、悬浮（默认关闭的 `Visual/Hover`，并采用较慢的下落）、可切换模型和剪影。你可以实例化它，再删除不需要的部分。`GroundCharacter`、`LedgeGuard` 和 `CharacterHover` 的配置错误会在游戏启动时以警告形式打印。
+1. 为你的关卡烘焙 `NavigationMesh`：在 **Scene**（场景）面板中选中 `NavigationRegion3D`，点击 3D 视口工具栏中的 **Bake NavigationMesh**（烘焙 NavigationMesh），确保代理半径与最大攀爬高度与角色匹配（见[物理层与导航](systems/world-and-navigation.md#物理层与导航)）。
+2. 创建一个挂载 `ground_character.gd` 的 `CharacterBody3D`，添加 `CollisionShape3D`、承载面朝 −Z 模型的 `Visual` 节点，以及以下子节点：`NavigationMover`（挂载 `navigation_mover.gd` 的 `Node`）、`Drive`（挂载 `navigation_mover_drive.gd` 的 `Node`，将其 `mover` 属性设为 `NavigationMover`），以及可选的 `LedgeGuard` 和 `Stamina`。在 **Inspector**（检查器）中为 `GroundCharacter` 指定 `drive`、`visual`、`ledge_guard` 和 `stamina`。
+3. 为 `NavigationMover.settings` 指定一个 `LocomotionSettings` 资源，或留空以使用脚本默认值。
+4. 在场景中任意位置添加一个挂载 `point_click_move_input.gd` 的 `Node`，并指定其 `mover` 和 `camera` 属性。
+5. 如需冲刺与跳跃，可再添加一个挂载 `character_action_input.gd` 的 `Node` 并指定其 `character` 属性。
 
-## 可操控的英雄
+`gdscript/player/player.tscn` 提供的正是这套完整装配，并额外包含 `CharacterSounds`、`HandSway`、`CharacterHover`（默认关闭，搭配 `player_floating_fall.tres`）、`CharacterAppearance` 和 `OccludedSilhouette`。可直接实例化它并删去不需要的部件。配置失误会在启动时输出警告，缺少 `drive` 或 `Drive.mover` 会在 **Scene**（场景）面板中实时显示配置警告。
 
-`gdscript/player/playable_hero.tscn` 是已装配好的玩家英雄：`player.tscn` 作为 `Character`（位于 `player` 分组中），再加上 `PointClickMoveInput`、`CharacterActionInput`、带相机臂和相机的相机支架、点击标记及路径线，连同它们的设置与信号连接。把它放入游戏场景一次，作为关卡的兄弟节点，而不是放进某个关卡内部。其脚本 `playable_hero.gd` 只使用插件中的类：
+## 可操控英雄
 
-- `place_at(marker)` 和 `teleport(position, facing)` 会立即放置英雄：取消正在进行的按住操作，通过 `GroundCharacter.teleport()` 让角色无跳动地抵达，让相机朝向英雄并立即对齐。若将 `turn_camera` 设为 `false`，相机保持原角度，演示启动时就是这样。
-- `controls_enabled = false` 禁用移动输入、冲刺和跳跃。玩家仍可操控相机，已有点击目标的奔跑也会继续。若需制动，还要调用 `character.mover.stop()`；若需立即停止水平移动，则调用 `halt()`。暂停场景树是另一回事。
-- 各组件以带类型的属性暴露：`character`、`input`、`actions`、`camera_rig`、`camera_arm`、`camera`、`click_marker`、`path_view`，以及角色的 `sounds`、`appearance`、`hover`、`silhouette`。
+`gdscript/player/playable_hero.tscn` 打包了完整的玩家控制英雄：`Character`（`player.tscn`，属于 `player` 分组）、`PointClickMoveInput`、`CharacterActionInput`、`OrbitCameraRig` + `CameraArm` + `Camera3D`、`ClickMarker` 以及 `NavigationPathView`，且已预先配好场景与脚本连接。请将其在主场景中实例化一次，作为关卡的兄弟节点（切勿放在关卡内部）。它的脚本（`playable_hero.gd`）仅使用插件中的类：
 
-要用自己的模型，可以复制此场景，用自己的角色替换 `player.tscn`，也可以手动装配。相机所需的关键连接是 `PointClickMoveInput.run_requested` 到 `OrbitCameraRig.end_follow_wait`（环绕后相机会等待新的奔跑）。其余四条连接负责显示和隐藏点击标记，见[架构](architecture.md#场景中建立的连接)。不要像 1.3.0 之前的模板那样把 `hold_pending_changed` 连接到 `set_follow_paused`：否则每次点击都会让相机的转动停下。保持相机的 `sharp_turn_speed` 不高于角色转向速率的一半；目前只有 `PlayableHero` 会检查并对此发出警告。
+- `place_at(marker, turn_camera = true)` 和 `teleport(place, facing = Vector3.ZERO, turn_camera = true)` 会取消正在进行的鼠标输入、无顿挫地迁移角色位置（`GroundCharacter.teleport()`）、按需对齐相机偏航角，并立即让相机到位。传入 `turn_camera = false` 可保留当前相机偏航角（与演示启动时一致）。
+- 将 `controls_enabled = false` 会取消正在进行的鼠标输入，并禁用移动、冲刺和跳跃输入，同时仍允许相机环绕旋转并让已有的点击移动路径跑完（调用 `hero.mover.stop()` 可制动减速，调用 `hero.mover.halt()` 可立即停住）。这与场景树暂停相互独立。
+- 带类型的节点引用：`character`、`mover`、`input`、`actions`、`camera_rig`、`camera_arm`、`camera`、`click_marker`、`path_view`，以及 `sounds`、`appearance`、`hover` 和 `silhouette`。
+
+如需使用自己的模型，可复制 `playable_hero.tscn` 并替换 `Character`，或手动组装这些节点。相机跟随唯一必需的信号连接是 `PointClickMoveInput.run_requested` → `OrbitCameraRig.end_follow_wait`（以便新的移动命令结束手动环绕后的等待）。其余连接用于显示、贴合坡度并隐藏 `ClickMarker`（源自实例化 `Character` 场景内部的连接写在 `playable_hero.gd` 中，避免保存英雄场景时丢失连接；见[场景中建立的连接](architecture.md#场景中建立的连接)）。不要把 `hold_pending_changed` 连接到 `set_follow_paused()`（那是 1.3.0 之前版本的做法）。请保持 `CameraRig.sharp_turn_speed` 为 `LocomotionSettings.turn_speed` 的一半或更低（当它不低于 `turn_speed` 时，`PlayableHero` 会在启动时发出警告）。
 
 ## 将演示中的英雄迁移到你的项目
 
-如果想得到与经过测试的演示相同的配置，请使用 Godot 4.7.2、Jolt Physics 和 Forward+。先制作一个小型测试关卡；确认复制的英雄在那里正常工作后，再加入自己的模型、关卡和设置。
+请使用 Godot 4.7.2、Jolt Physics 和 Forward+ 渲染器以匹配经过验证的演示环境。先在最小测试关卡中验证迁移后的英雄，再替换为自己的模型、关卡和设置。
 
-1. **按原路径复制文件。** 将以下内容连同文件夹结构复制到你的项目：
-   - `addons/iso_orbit/click_to_move/`、`ground_character/`、`orbit_camera/` 和 `occluded_silhouette/`；
-   - `gdscript/player/`：英雄、角色、英雄脚本和角色设置资源；
-   - `shared/characters/`：十种模型、法杖、书籍及材质；
-   - `shared/audio/character/`：脚步、跳跃、落地和冲刺音效；
-   - `shared/world/materials/wood.tres` 和 `dark_wood.tres`：德鲁伊与战斗法师的木质部件使用这两种材质。它们存放在世界材质目录中，只复制 `shared/characters/` 会漏掉。
+1. **按原始路径复制必需文件夹。** 将以下文件夹原样复制到你的项目根目录（与 `project.godot` 同级），不要重命名：
+   - `addons/iso_orbit/click_to_move/`、`addons/iso_orbit/ground_character/`、`addons/iso_orbit/adapter_click_to_move_to_ground_character/`、`addons/iso_orbit/orbit_camera/` 和 `addons/iso_orbit/occluded_silhouette/`；
+   - `gdscript/player/`：可操控英雄场景、角色场景、英雄脚本以及角色设置资源；
+   - `shared/characters/`：10 个英雄模型、法杖与法书以及全部角色材质（`materials/` 与 `materials/looks/`，完全自包含，无外部材质依赖）；
+   - `shared/audio/character/`：脚步、跳跃、落地与冲刺音效。
 
-   也要带上这些文件旁边的 `.uid` 和 `.import` 文件：场景会通过这些标识和路径找到脚本与声音。不要复制 `.godot/`：你的编辑器会自行导入文件。场景按上述路径引用文件；如果最终需要放在别处，先按原路径复制，再在编辑器的文件系统面板中移动，引用会随之更新。
-2. **配置项目**（Project Settings），参见[项目配置](project-setup.md)：
-   - 输入动作 `move_to_cursor`、`camera_rotate`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint` 和 `jump`。缺少某个动作时，使用它的组件会在启动时报告一次，对应按键或鼠标操作不会生效；
-   - 将 `navigation/3d/default_cell_height` 设为 0.025，以匹配下一步的导航网格。同一导航地图及其分配的所有网格都应采用匹配的单元尺寸；
-   - 开启物理插值（`physics/common/physics_interpolation`）：相机跟随角色的插值位置。此英雄用 Jolt Physics（`physics/3d/physics_engine`）检查过；
-   - 物理层：英雄身体位于第 2 层，与第 1、2 和 4 层碰撞；点击检测第 1 层地面；相机臂被第 1 和第 3 层阻挡。层名称无关紧要，层编号很重要：请将自己的地面和墙体放在第 1 层，或在复制的场景里修改这些掩码。
-3. **制作测试关卡。** 在 `NavigationRegion3D` 下，添加带 `BoxShape3D` 的 `StaticBody3D` 地面和可见的 `BoxMesh`；两者均为 20 × 1 × 20 米，中心在 `(0, -0.5, 0)`，使顶面位于 Y = 0。在 `(0, 1, -4)` 放置一个 2 × 2 × 2 米的方盒障碍物，其网格与碰撞形状相符，位于第 1 层。它会挡住 Spawn `(0, 0, 4)` 到 `(0, 0, -8)` 的直线路线。再加一盏灯，并可选地在 `(5, 0.1, 0)` 放一个 3 × 0.2 × 3 米的台阶。只有可见网格并不产生碰撞。
-4. **创建并烘焙导航网格。** 选中导航区域，指定新的 `NavigationMesh`，然后设置：
+   请一并带上同级的 `.uid` 和 `.import` 文件，让场景同时通过 UID 和路径解析脚本、材质与音频。不要复制 `.godot/`：编辑器会自动重新生成缓存。如果日后希望调整目录结构，请先按原路径复制、打开项目，再在 **FileSystem**（文件系统）面板中移动，让 Godot 更新内部引用。
 
-   | 属性 | 测试关卡的值 | 原因 |
+2. **配置 Project Settings（项目设置）。** 打开 **Project → Project Settings**（项目 → 项目设置）并配置以下条目（完整动作绑定与物理层参考见[项目配置](project-setup.md)）：
+   - **Input Map**（输入映射）选项卡：添加 `move_to_cursor`、`camera_rotate`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint` 和 `jump`（WASD 请使用物理键位事件）。缺失的动作会在启动时记录一条错误，并使对应绑定不生效。
+   - **General → Navigation → 3D → Default Cell Height**（常规 → 导航 → 3D → 默认单元格高度，`navigation/3d/default_cell_height`）：设为 `0.025`，以匹配第 4 步中的导航网格单元格高度。导航地图与分配给它的每个 `NavigationMesh` 必须使用相同的单元格大小和单元格高度。
+   - **General → Physics → Common → Physics Interpolation**（常规 → 物理 → 通用 → 物理插值，`physics/common/physics_interpolation`）：打开对话框右上角的 **Advanced Settings**（高级设置），然后启用此项，让相机顺滑跟踪角色的插值位置。
+   - **General → Physics → 3D → Physics Engine**（常规 → 物理 → 3D → 物理引擎，`physics/3d/physics_engine`）：选择 `Jolt Physics`（经过验证的物理后端；修改此项会重启编辑器）。
+   - **物理层**（可选在 **General → Layer Names → 3D Physics**（常规 → 层名称 → 3D 物理）中命名）：真正起作用的是层号而非名称。`Character` 位于第 2 层并与第 1、2、4 层碰撞；左键点击射线读取第 1 层；`CameraArm` 与第 1、3 层碰撞。请将关卡地面与墙体放在第 1 层，或在你的 `playable_hero.tscn` 副本中调整这些遮罩。
+
+3. **在 `NavigationRegion3D` 下搭建测试关卡。** 新建一个 3D 场景（`Node3D` 根节点命名为 `Game`），添加一个 `NavigationRegion3D` 子节点，并在 `NavigationRegion3D` 下放入以下子节点：
+   - `Ground`：碰撞层设为第 1 层（**Inspector → CollisionObject3D → Collision → Layer**）的 `StaticBody3D`，搭配 20 × 1 × 20 米 `BoxShape3D` 的 `CollisionShape3D` 与同等尺寸 `BoxMesh` 的 `MeshInstance3D`，位置设为 `(0, -0.5, 0)`，使可行走顶面位于 Y = 0。
+   - `Obstacle`：位于第 1 碰撞层的 `StaticBody3D`，搭配同等尺寸 2 × 2 × 2 米的 `BoxShape3D` 与 `BoxMesh`，位置设为 `(0, 1, -4)`，挡住从 `(0, 0, 4)` 到 `(0, 0, -8)` 的直线路径。
+   - 可选测试台阶：位于第 1 层的 `StaticBody3D`，搭配 3 × 0.2 × 3 米方块，位置设为 `(5, 0.1, 0)`。
+
+   为 `Game` 添加一盏 `DirectionalLight3D`。单独的 `MeshInstance3D` 没有物理碰撞。
+
+4. **创建并烘焙导航网格。** 在 **Scene**（场景）面板选中 `NavigationRegion3D`。在 **Inspector → NavigationRegion3D → Navigation Mesh** 中选择 **New NavigationMesh**（新建 NavigationMesh），点击展开新资源并设置以下属性：
+
+   | 检查器分组 → 属性 | 测试关卡值 | 原因 |
    |---|---|---|
-   | Parsed Geometry Type | Static Colliders | 烘焙与身体发生碰撞的相同几何体 |
-   | Geometry Collision Mask | 第 1 层 | 包含地面和障碍物，不包含英雄 |
-   | Agent Radius | 0.5 米 | 为半径 0.35 米的胶囊体留出空间 |
-   | Agent Height | 1.8 米 | 至少等于胶囊体完整高度；检查最低的天花板 |
-   | `filter_walkable_low_height_spans` | `true` | 排除净空低于 Agent Height 的地面区域 |
-   | Agent Max Climb | 0.3 米 | 与 `Character.max_step_height` 一致 |
-   | Agent Max Slope | 40° | 低于身体的 45° 地面坡度上限 |
-   | Cell Height / Cell Size | 0.025 米 / 0.25 米 | 精细处理竖向台阶；与导航地图设置匹配 |
+   | **Geometry → Parsed Geometry Type** | `Static Colliders` | 烘焙与阻挡身体一致的碰撞几何体 |
+   | **Geometry → Collision Mask** | 第 1 层 | 包含地面与障碍物，排除第 2 层的英雄 |
+   | **Agents → Radius** | `0.5 m` | 在英雄 0.35 米胶囊体半径外留出余量 |
+   | **Agents → Height** | `1.8 m` | 至少等于胶囊体全高；请对照你的最低天花板核验 |
+   | **Agents → Max Climb** | `0.3 m` | 匹配 `GroundCharacter.max_step_height` |
+   | **Agents → Max Slope** | `40°` | 低于身体的 45° `floor_max_angle` 上限 |
+   | **Cells → Cell Height** / **Cell Size** | `0.025 m` / `0.25 m` | 匹配 `default_cell_height`，获得精细的台阶分辨率 |
+   | **Filters → Walkable Low Height Spans** | **开启**（`true`） | 排除净空低于 **Agents → Height** 的地面区域 |
 
-   保持地面和障碍物位于区域**之下**，然后点击 **Bake NavigationMesh（烘焙导航网格）**并保存场景。演示现有的网格使用 1.75 米的代理高度，且未启用低矮区域过滤。对于有天花板的新关卡，请使用完整的碰撞体高度并启用过滤。导航不会取代物理碰撞。如果没有可用路径，移动器可能退回到直奔目标的模式；在这种模式下，它不会绕墙。详见[世界与导航](systems/world-and-navigation.md#物理层与导航)。
-5. **将英雄作为导航区域的兄弟节点实例化**，命名为 `Hero`。在 `(0, 0, 4)` 添加名为 `Spawn` 的 `Marker3D`。保持英雄根节点缩放为 `(1, 1, 1)`，并让其相机保持当前相机状态。场景最简单可以是这样：
+   确认 `Ground` 和 `Obstacle` 是 `NavigationRegion3D` 的子节点，然后点击 3D 视口工具栏（选中 `NavigationRegion3D` 时出现在 3D 编辑器顶部）中的 **Bake NavigationMesh**（烘焙 NavigationMesh）并保存场景。演示项目中预烘焙的关卡使用 1.75 米代理高度且关闭了 **Walkable Low Height Spans**；对于带天花板的新关卡，请使用完整的 1.8 米高度并保持该过滤器开启。导航网格只负责规划路径，不能替代物理碰撞：没有有效路径时，`NavigationMover` 会回退为直线移动而无法绕墙（见[物理层与导航](systems/world-and-navigation.md#物理层与导航)）。
+
+5. **实例化英雄并添加出生点标记。** 在 **Scene**（场景）面板中将 `gdscript/player/playable_hero.tscn` 实例化为 `NavigationRegion3D` 的兄弟节点，命名为 `Hero`。添加一个位于 `(0, 0, 4)`、名为 `Spawn` 的 `Marker3D`。保持 `Hero` 的 **Transform → Scale** 为 `(1, 1, 1)`，并确认 `Hero/CameraRig/CameraArm/Camera3D` 已开启 **Inspector → Camera3D → Current**。你的最小场景树应如下所示：
 
    ```text
    Game (Node3D)
    ├── NavigationRegion3D
-   │   ├── Ground (带碰撞体和网格的 StaticBody3D)
-   │   └── Obstacle (带碰撞体和网格的 StaticBody3D)
+   │   ├── Ground (StaticBody3D，带 CollisionShape3D 与 MeshInstance3D)
+   │   └── Obstacle (StaticBody3D，带 CollisionShape3D 与 MeshInstance3D)
    ├── Hero (playable_hero.tscn 的实例)
    ├── Spawn (Marker3D)
    └── DirectionalLight3D
    ```
 
-   将以下脚本附加到 `Game` 并运行该场景：
+   将以下脚本附加到 `Game` 并运行场景：
 
    ```gdscript
    extends Node3D
@@ -125,43 +140,44 @@ HUD 部件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）的外观来自演
        hero.place_at($Spawn, false)
    ```
 
-   传入 false 会保留相机初始的 45° 环绕角；省略它，相机会转到标记 −Z 方向的后方。启动后请**通过英雄 API 放置或传送角色**。`Hero` 根节点只是固定容器，不会跟随移动中的身体。玩家当前位置应读取 `hero.character.global_position`。
-6. **先验证结果，再做定制。** 点击障碍物另一侧靠近 `(0, 0, -8)` 的地面：英雄应绕过去并停下。必要时缩小画面以看见目的地。按住鼠标左键应直接引导，松开后停下。再测试右键环绕、滚轮缩放、右键 + WASD、Shift 和空格键。随附移动资源的普通速度为 5.5 米/秒，冲刺为 8.25 米/秒，跳跃高度为 1 米，0.2 米台阶无须跳跃。检查调试器是否报告缺少动作、资源或配置警告。
+   传入 `false` 会保留相机初始的 45° 偏航角；省略该参数（或传入 `true`）则将相机对齐至 `Spawn` 的 −Z 方向后方。移动或传送角色时请始终调用 `PlayableHero.place_at()` 或 `PlayableHero.teleport()`。`Hero` 根节点是一个静止容器，不会随身体移动；读取玩家的世界坐标应访问 `hero.character.global_position`。
 
-复制的场景即使不接入设置系统，也具有演示的默认行为：两种按键模式都是 `TURN`；相机跟随、倾角／高度对齐和悬浮均关闭；冲刺音效关闭。初始模型是死灵法师。请查看[配置方案](configurations.md)，了解精确节点路径、各种默认值之间的区别和另外两种实用配置。
+6. **在自定义之前验证每一项操作。** 在障碍物后方 `(0, 0, -8)` 附近左键点击地面：英雄应绕过障碍物并停在点击的位置（必要时向下滚动鼠标滚轮拉远视角）。按住左键：英雄应直接朝光标引导，松开后平稳制动。测试右键环绕、鼠标滚轮缩放、右键 + WASD、Shift 和 Space（空格）。在随附的 `LocomotionSettings` 下，基础速度为 5.5 米/秒、冲刺速度为 8.25 米/秒、跳跃高度为 1 米，且无需跳跃即可迈上可选的 0.2 米台阶。检查 **Debugger**（调试器）和 **Output**（输出）面板，确认没有缺失动作、缺失资源或配置警告。
+
+脱离演示设置系统时，复制的英雄场景采用其自身编辑的默认值：两种右键按键模式均为 `TURN`、相机跟随与倾角／高度对齐关闭、悬浮关闭、冲刺音效关闭，外观为 8 号（死灵法师）。精确节点路径、默认层和现成控制预设见[配置方案](configurations.md)。
 
 ### 迁移故障排查
 
-| 症状 | 首先检查 |
+| 现象 | 首先检查 |
 |---|---|
-| 找不到全局类或资源 | 按原路径复制上述四个插件文件夹及资源，等待编辑器完成导入；别漏掉两种木材材质 |
-| 英雄穿过地面下落 | 地面需要第 1 层上的碰撞形状；单独的 MeshInstance3D 只有视觉效果 |
-| 点击没有反应 | 输入映射动作、当前相机、`PlayerInput.camera` 和射线的 `ground_mask`；重叠的 Control 也可能吞掉鼠标输入 |
-| 英雄撞墙而不绕墙 | 烘焙区域下的碰撞体，检查区域／移动器的导航层，并查看生成的网格 |
-| 路径穿过英雄无法攀爬的台阶 | 使最大攀爬高度与 `max_step_height` 匹配，使用精细的竖向单元并重新烘焙；在实际地形上测试 |
-| 场景改动在启动时消失 | 复制来的 `SettingsApplier` 可能会用已保存设置覆盖改动：关闭其 `use_saved_settings`，或者不复制它，因为单独使用英雄不需要它 |
-| 修改移动后相机意外转动 | 对照角色的 `turn_speed` 和相机的 `sharp_turn_speed`；见[配置方案](configurations.md#调整参数而不破坏配置) |
+| 缺少全局类或资源 | 确认五个插件文件夹和资产文件夹均已复制到原路径，并等待 Godot 完成导入 |
+| 英雄穿地掉落 | 确认地面 `StaticBody3D` 拥有位于第 1 物理层的 `CollisionShape3D`；单独的 `MeshInstance3D` 只是视觉对象 |
+| 左键点击无反应 | 检查 **Input Map**（输入映射）中的 `move_to_cursor`、**Camera3D → Current**、`PlayerInput.camera` 和 `PointClickMoveInput.ground_mask`；检查是否有可见 `Control` 拦截了鼠标输入 |
+| 英雄撞墙而不绕行 | 确认碰撞体是 `NavigationRegion3D` 的子节点，核对区域与 `NavigationMover` 的导航层，并在 3D 视口中检查烘焙好的网格 |
+| 路径跨过英雄上不去的台阶 | 让 **Agents → Max Climb** 匹配 `GroundCharacter.max_step_height`，采用精细的 **Cells → Cell Height**，重新烘焙，并测试真实碰撞几何体 |
+| 场景修改在启动时消失 | 复制过来的 `SettingsApplier` 可能从 `user://settings.cfg` 覆盖了属性：禁用 `use_saved_settings` 或移除独立英雄并不需要的 `SettingsApplier` |
+| 修改移动参数后相机意外转动 | 核对 `LocomotionSettings.turn_speed` 与 `OrbitCameraRig.sharp_turn_speed`（保持 `sharp_turn_speed` 不超过 `turn_speed` 的一半）；见[调参而不破坏整体配置](configurations.md#调参而不破坏整体配置) |
 
-还需注意：
+注意事项：
 
-- 插件和 `playable_hero.gd` 声明了全局类名（`GroundCharacter`、`NavigationMover`、`OrbitCameraRig`、`PlayableHero` 及[上表](#插件)中的其他类）。如果项目已有同名类，两者会冲突；请重命名其中一个。
-- 改变角色转向速度（其 `LocomotionSettings` 中的 `turn_speed`）时，请保持 `CameraRig.sharp_turn_speed` 不高于该速度的一半；否则相机可能在角色向侧面奔跑并掉头的途中跟随中间方向而转动。当它不低于角色转向速度时，英雄启动会发出警告。
-- 不需要 `Settings` 自动加载，也不需要设置窗口。HUD 不属于英雄场景：演示的 `main.tscn` 添加了体力条和地点提示，其主题见[插件](#插件)中的说明。
-- 模型和声音与代码一样，都采用项目的 MIT 许可证。
+- 这些插件和 `playable_hero.gd` 会注册全局 `class_name` 类型（`GroundCharacter`、`NavigationMover`、`OrbitCameraRig`、`PlayableHero` 及[插件列表](#插件列表)中所列的类）。如果你的项目已定义了同名类，请重命名其中之一。
+- 调整 `LocomotionSettings.turn_speed` 时，请保持 `CameraRig.sharp_turn_speed` 为 `turn_speed` 的一半或更低，否则朝相机掉头可能被误判为侧向转弯。若 `sharp_turn_speed` 未严格小于 `turn_speed`，`PlayableHero` 会在启动时记录警告。
+- `Settings` 自动加载与设置窗口均非必需。HUD（`StaminaBar`、`DiscoveryToast`）也不属于 `playable_hero.tscn`：演示项目是在 `gdscript/main.tscn` 中添加它们的（见[插件列表](#插件列表)中的主题说明）。
+- 所有角色模型与音频文件与代码一样，均采用本项目的 MIT 许可证。
 
 ## 关卡
 
-复制 `addons/iso_orbit/levels/`。主场景包含以初始关卡为子节点的 `LevelHost`（如果还有其他 3D 子节点，请在 `initial_level` 中指定它）、位于旁边的英雄和 `loading_screen.tscn`。主脚本连接关卡容器的信号：`level_change_started` 时禁用英雄操控，`level_loaded(level, spawn)` 时将英雄放在 `spawn`，`level_change_finished` 时恢复操控；`level_change_failed` 时也须恢复（当前关卡保持不变，而且不会再发出 `level_change_finished`）；`portal_entered` 和 `portal_exited` 分别显示、隐藏旅行提示。`gdscript/main.gd` 正是这样做的。每个关卡需要一个名为 `default` 的 `SpawnPoint`；传送门是持有目标场景路径的 `LevelPortal` 区域。
+复制 `addons/iso_orbit/levels/`。在主场景中放置一个 `LevelHost`，将起始关卡作为其子节点（若容器下有多个 3D 子节点，请设置 `initial_level`），将可操控英雄作为其兄弟节点，并放入 `loading_screen.tscn`。在主脚本中连接 `LevelHost` 的信号：在 `level_change_started` 时禁用控制，在 `level_loaded(level, spawn)` 时将英雄放置到 `spawn`，在 `level_change_finished` 和 `level_change_failed` 时恢复控制（失败时会留在原关卡且不会触发 `level_change_finished`），并在 `portal_entered` / `portal_exited` 时显示／隐藏操作提示（`gdscript/main.gd` 实现了这一模式）。每个关卡都需要一个 `spawn_name = &"default"` 的 `SpawnPoint`；传送门是指向目标关卡场景路径的 `LevelPortal` 区域。
 
-如果你已有自己的关卡系统，只取可操控的英雄，并在关卡就绪时调用 `place_at()`；如果也有自己的角色，则调用 `GroundCharacter.teleport()` 达到相同效果。详细说明、默认值与各种设置组合见[关卡](systems/levels.md)。
+如果你使用自己的关卡加载器，只需取用 `PlayableHero`，并在关卡加载完成后调用 `place_at()`（若使用自定义英雄，则调用 `GroundCharacter.teleport()`）。详见[关卡](systems/levels.md)。
 
 ## 使用自己的身体
 
-如果要保留你自己的角色控制器，只取用 `addons/iso_orbit/click_to_move/` 即可。约定很简单：
+若要保留自己的角色控制器，只需复制 `addons/iso_orbit/click_to_move/`。接入契约非常简洁：
 
-- `NavigationMover` 必须是身体（任意 `Node3D`）的直接子节点。它读取身体的位置以及身体所在世界的导航地图。
-- 身体在每个物理帧调用一次 `mover.compute_velocity(delta)`（在 `move_and_slide()` 之前），并应用结果的 X 和 Z。移动器从不移动身体。
-- 垂直速度由身体自己负责：重力、跳跃、击退。
+- 将 `NavigationMover` 作为身体（`Node3D` 或 `CharacterBody3D`）的直接子节点；它会自动读取身体位置和 3D 世界导航地图。
+- 每个物理刻在 `move_and_slide()` 之前调用一次 `mover.compute_velocity(delta)`，应用其 X 和 Z 分量；`NavigationMover` 本身绝不移动身体。
+- 竖直方向速度（重力、跳跃、击退）继续由你自己的身体脚本负责。
 
 ```gdscript
 extends CharacterBody3D
@@ -178,34 +194,34 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 ```
 
-这个最简身体还需要自己的碰撞形状、地面和可用于观察它的相机；可在 `Visual` 节点下添加模型。要使模型朝向移动方向，请让该节点的 −Z 轴沿世界空间中的 `mover.get_facing()` 指向。如果不需要保留自己的身体实现，`GroundCharacter` 已能处理视觉朝向，包括父节点旋转的情况。
+添加你自己的 `CollisionShape3D`、地面、相机，以及沿 −Z 朝向的 `Visual` 子节点（在世界空间将 −Z 指向 `mover.get_facing()` 即可面朝移动方向；若不想自己编写旋转父节点处理和平滑视觉转向，可以直接使用 `GroundCharacter`）。
 
-`LedgeGuard` 是可选的，它需要 `addons/iso_orbit/ground_character/`：将它作为身体的子节点，并在 `move_and_slide()` 前应用 `velocity = ledge_guard.constrain(velocity, delta)`。要冲刺，设置 `mover.sprinting = true`：速度上限会乘以 `LocomotionSettings.sprint_speed_multiplier`。`GroundCharacter` 中的其他一切（跳跃、体力、台阶、状态及其信号、模型的平滑转向）则需要你自己实现。
+`LedgeGuard` 为可选项（位于 `addons/iso_orbit/ground_character/`）：将其加为身体的子节点，并在 `move_and_slide()` 之前调用 `velocity = ledge_guard.constrain(velocity, delta)`。如需冲刺，只需设置 `mover.sprinting = true` 即可按 `LocomotionSettings.sprint_speed_multiplier` 提高速度上限。跳跃、体力、台阶、状态信号和视觉平滑全部由你自行掌控。
 
-## 向移动器下达命令
+## 控制移动控制器
 
-任何东西都可以驱动角色：玩家输入、AI、过场动画或网络代码。
+玩家输入、AI、过场动画或网络层都可以通过同一组方法驱动 `NavigationMover`：
 
 | 调用 | 效果 |
 |---|---|
-| `move_to(point)` | 沿导航路径前往全局坐标中的点。无法到达的目标可能停在最近的可达路径点；空路径会退回直线移动。新目标与当前目标相距不超过 `retarget_tolerance`（0.1 米）时不会重建路径 |
-| `steer(direction, facing = Vector3.ZERO)` | 不使用路径朝某方向奔跑，直到收到其他命令；指定 `facing` 时，移动中朝向该方向（侧移） |
-| `stop()` | 在角色当前位置平稳制动 |
-| `halt()` | 立即停止，例如在传送之后 |
-| `face(direction)` | 立即让静止角色转向，例如在出生点 |
+| `move_to(point)` | 沿导航路径前往全局坐标点（不可达点可能会停在最近可达位置；空路径会回退为直线移动）。若新目标与当前目的地距离在 `retarget_tolerance`（0.1 米）以内，则跳过重建路径 |
+| `steer(direction, facing = Vector3.ZERO)` | 不经寻路直接沿水平方向移动，直至收到下一条命令；传入 `facing` 可在移动时面向指定方向（侧移／后退） |
+| `stop()` | 平稳制动至停下 |
+| `halt()` | 立即清零水平速度（例如受到眩晕时） |
+| `face(direction)` | 立即旋转静止角色的行进方向与朝向（例如出生时） |
 
-要立即将整个角色放到别处，请调用 `GroundCharacter.teleport(position, facing)`：它会停止移动器、转动角色及其模型，并让身体移动后其跟随者不会发生跳动。
+如需在无速度尖峰的情况下整体迁移角色位置，请调用 `GroundCharacter.teleport(position, facing)`：它会立即重置其移动驱动源（`CharacterDrive.reset()`，对 `NavigationMoverDrive` 而言即 `NavigationMover.reset()`）、旋转身体与模型并重置插值。每条移动命令都会发出 `NavigationMover.command_given(command, first, second)`，并可通过 `apply_command()` 重放（见[从外部驱动与重放](systems/locomotion.md#从外部驱动与重放)）。
 
-信号：`destination_changed(point)`、`path_changed`、`arrived`、`destination_cancelled`（目标点因 `steer()` 或 `stop()` 而被放弃）。查询：`is_moving()`、`is_steering()`、`has_destination()`、`get_destination()`、`get_speed()`、`get_heading()`、`get_facing()`、`get_remaining_path()`。详见：[移动](systems/locomotion.md)。
+信号：`destination_changed(point)`、`path_changed`、`arrived`、`destination_cancelled`（因 `steer()` 或 `stop()` 放弃路径时触发）、`command_given(command, first, second)`。查询：`is_moving()`、`is_steering()`、`has_destination()`、`get_destination()`、`get_distance_left()`、`get_speed()`、`get_heading()`、`get_facing()`、`get_remaining_path()`。详见[移动](systems/locomotion.md)。
 
 ## NPC
 
-实例化 `player.tscn`（或你自己带有移动器的身体场景），并删除玩家专用的 `Silhouette` 和 `Appearance` 节点。不要添加输入节点：在 AI 中调用 `NavigationMover.move_to()` 并监听 `arrived`。要使用演示中的某个角色模型，将其放在 `Visual/Hover` 下并命名为 `Model`。在编辑器中转动 NPC 可以设置其初始朝向；之后可用 `GroundCharacter.teleport(position, facing)` 或 `NavigationMover.face()` 转向。演示关卡中站立的 NPC 是静态身体，不是角色；见[世界与导航](systems/world-and-navigation.md)。
+实例化 `gdscript/player/player.tscn`（或你自带 `NavigationMover` 与 `NavigationMoverDrive` 的身体场景），删去仅限玩家使用的 `Silhouette` 和 `Appearance` 节点，且不要添加任何输入节点：从 AI 调用 `NavigationMover.move_to()`（或挂载 `PatrolController`）并连接 `arrived`。将任意演示角色模型放在 `Visual/Hover` 下命名为 `Model`。在编辑器中旋转 NPC 可设定其初始朝向；运行时请使用 `GroundCharacter.teleport()` 或 `NavigationMover.face()`。注意：演示中静止的地标 NPC 是 `StaticBody3D` 道具而非移动角色（见[地点与 NPC](systems/world-and-navigation.md#地点与-npc)）。
 
 ## 设置
 
-组件从不读取设置：每个组件只读取自己的导出属性。要在你的设置菜单中提供这些选项，请在设置变化时由你自己的代码设置这些属性。`gdscript/demo/settings_applier.gd` 就是一个示例：一个 `match` 将每个设置键映射到一个节点属性。如果还想复用演示的设置系统，请复制 `gdscript/settings/game_settings.gd`，将其注册为 `Settings` 自动加载，把其中的键和 `DEFAULTS` 换成你自己的，并从 `gdscript/ui/settings/` 取用控件；见 [UI](systems/ui.md#设置)。
+框架组件从不读取 `Settings`——每个组件只读取自身的导出属性。要在你自己的菜单中暴露选项，只需在设置变更时写入节点属性即可（`gdscript/demo/settings_applier.gd` 展示了用单个 `match` 将键映射到节点属性的做法）。如果你也想复用演示的设置系统，可复制 `gdscript/settings/game_settings.gd`，在 **Project → Project Settings → Globals → Autoload**（项目 → 项目设置 → 全局 → 自动加载）中注册为自动加载 `Settings`，替换其中的键和 `DEFAULTS`，并复用 `gdscript/ui/settings/` 中的自绑定控件（见[UI：设置](systems/ui.md#设置)）。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

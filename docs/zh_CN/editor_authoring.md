@@ -1,58 +1,66 @@
-<!-- translation of docs/en/editor_authoring.md @ a4a7c741507e -->
+<!-- translation of docs/en/editor_authoring.md @ 1711782e0584 -->
 # 在编辑器中编辑场景
 
 [← 文档目录](index.md)
 
 > 本文是[英文原文](../en/editor_authoring.md)的翻译。两者不一致时，以英文版为准。
 
-演示中的场景就是为在编辑器中编辑而设计的。节点之间的引用在检查器中设置；组件会检查自身配置，缺少什么或设置有误时在“场景”面板中显示警告；游戏开始时才设置的内容（相机的视角、角色的模型和头顶的名字、传送门标牌上的地名、道具的尺寸）也会在编辑器中显示。这些预览从不保存：保存的场景只包含你设置的内容，因此其 diff 中只有你的改动。
+本项目的场景专为直接在 Godot 编辑器中编辑而设计。各组件通过 **Inspector**（检查器）属性连接同级节点，在 **Scene**（场景）面板中以实时配置警告报告无效配置，并直接在 3D 视口中预览运行时镜头构图、角色模型、传送门标牌和实体道具尺寸。编辑器预览绝不会保存到 `.tscn` 文件中，因此从不出现在 git 差异里。
 
 ## 引用与警告
 
-与其他节点协作的组件以属性的形式引用它们：`PlayableHero.character`、`GroundCharacter.mover`、`OccludedSilhouette.target` 等。在检查器中把节点拖到相应字段即可设置。只要组件需要的引用为空，或者节点处于无法工作的状态（`NavigationMover` 不在它所移动的身体下、`LevelPortal` 没有目标场景、输入映射中缺少某个输入动作），“场景”面板就会在该节点旁显示警告标志；把鼠标指针悬停在上面即可看到原因。警告会跟随你的编辑：修改属性、添加或删除子节点、编辑路线的曲线、边缘防护的 `max_drop` 或角色的下落设置时，警告会随之出现或消失，无须重新打开场景。
+各组件通过导出属性连接到协作节点（`PlayableHero.character`、`GroundCharacter.drive`、`OccludedSilhouette.target` 等）——只需将节点从 **Scene**（场景）面板拖入 **Inspector**（检查器）字段即可建立关联。每当必需的引用为空、节点位置不对（例如 `NavigationMover` 未直接位于其身体节点下方，或 `LevelPortal` 缺少 `target_level`），或缺少某个 **Input Map**（输入映射）动作时，**Scene**（场景）面板中该节点旁就会出现警告图标；将鼠标悬停在图标上即可查看原因。编辑属性、重新挂载父节点、编辑巡逻曲线或调整 `LedgeGuard.max_drop` 与 `FallSettings` 时，警告都会实时更新，无需重新加载场景。
 
-组件之所以能在编辑器中检查自身，是因为它们的脚本是工具脚本。在编辑器中它们只做检查和预览：不处理输入，不运行物理和计时器，计算出的任何内容都不会写入场景。在游戏中，它们照常工作。
+由于这些组件脚本是 `@tool` 脚本，它们在编辑器中运行校验与预览时不会执行玩法输入、物理或计时器，也不会修改已保存的场景数据。
 
-## 初始关卡
+## 起始关卡
 
-`gdscript/main.tscn` 包含关卡容器 `Levels`，初始关卡 `World` 是它的子节点，并由 `Levels.initial_level` 指定。未指定时，容器从它的第一个 `Node3D` 子节点开始；如果有多个 3D 子节点且都未指定，容器会显示警告。见[关卡](systems/levels.md)。
+`gdscript/main.tscn` 包含 `Levels`（`LevelHost`），其子节点为 `World`，且 `Levels.initial_level` 设为 `World`。如果 `initial_level` 为空，`LevelHost` 会选择其第一个 `Node3D` 子节点；如果在 `initial_level` 为空时存在多个 3D 子节点，**Scene**（场景）面板中会显示配置警告（见[关卡](systems/levels.md)）。
 
 ## 编辑器中的相机
 
-`Hero/CameraRig` 显示游戏开始时的视角：支架位于目标处、高出目标 `focus_height`，按 `start_yaw` 转向，倾角和距离由 `start_zoom` 决定，相机臂则把相机显示在该距离上。修改这些属性即可调整开局的取景；3D 视图会立即随之变化。
+`Hero/CameraRig` 会在 3D 视口中实时预览启动时的相机视角：定位在 `target` 上方 `focus_height` 处，按 `start_yaw` 旋转，并根据 `start_zoom` 设定相机俯仰角（pitch）与距离，同时由 `CameraArm` 将 `Camera3D` 放置在该距离处。在 **Inspector**（检查器）中编辑这些属性即可立刻构图。
 
-游戏每一帧都会设置支架的变换、相机的变换以及支架下相机臂的 `length`，因此它们在编辑器中也只是预览：手动移动的支架或相机会回到游戏放置它的位置，支架下相机臂的 `length` 为只读。保存时保留场景加载时的值，因此预览从不出现在 diff 中，放置英雄的场景也不会多出一份其相机位置的副本。没有目标的支架则不同：游戏不会移动它，因此它的位置由你决定，并按你的设置保存；只有它的转向是预览。
+由于游戏运行时每帧都会驱动相机支架的变换、`Camera3D` 的变换以及相机臂的 `length`（在支架下时），它们在编辑器中表现为只读预览：手动移动会自动弹回，支架下的 `CameraArm.length` 为只读，保存场景时会保留场景原有数值，使预览绝不会出现在差异中。未设置 `target` 的相机支架会保持你在编辑器中摆放的位置，并仅预览偏航角。
 
 ## 来自设置窗口的设置
 
-`SettingsApplier` 会把玩家已保存的设置（F10）应用到场景中设置的值之上。场景中的值也就是默认值：玩家没改过的设置保持场景中的值，**全部重置**也会恢复到这些值。在检查器中调整场景节点时，可以关闭 `SettingsApplier.use_saved_settings`，让节点完全按设置的值运行；此时设置窗口不会改动它们，只改变引擎设置（全屏、帧率、V-Sync、物理插值、界面缩放、语言、音量）。见[设置](settings.md)。
+在演示项目中，`SettingsApplier` 会将 `user://settings.cfg` 中保存的偏好覆盖到场景中配置好的数值上，而场景数值则作为未修改项与**全部重置**的基准默认值。在 **Inspector**（检查器）中调试英雄节点时，请关闭 `SettingsApplier.use_saved_settings`（调试关卡光照时也关闭 `DemoImageSettings.use_saved_settings`），防止启动时已保存的用户设置覆盖你在场景中所做的修改。`GameSettings` 仍会应用引擎和渲染偏好（见[设置](settings.md)）。
 
 ## 实体道具
 
-实体道具是以 `StaticProp` 为根节点的场景，根节点是挂载 `shared/world/props/static_prop.gd` 的 `StaticBody3D`。其可见部件和碰撞形状都是根节点的子节点，并已编组，因此在 3D 视图中点击会选中整个道具。
+实体道具是以 `StaticProp`（挂载 `shared/world/props/static_prop.gd` 的 `StaticBody3D`）为根节点的场景。其可见网格与 `CollisionShape3D` 节点均已编组为子节点，因此在 3D 视口中左键点击即可选中整个道具：
 
-- 通过根节点**移动**它。
-- 用 `dimensions` **调整尺寸**，以米为单位，沿道具自身的轴计量：可见部件和碰撞会一起改变。某个轴上为 0 时，各部件在该轴上保持原有尺寸，因此新道具（取值为 `(0, 0, 0)`）保持制作时的尺寸，而要把柱子加高，只需设置它的高度。不要缩放根节点，否则它会显示警告；也不要缩放其子节点；把网格放大或缩小时，它的碰撞形状也要随之修改。
-- 用 `surface_material` **重新着色**：它会替换所有可见部件的材质；留空则保留它们各自的材质。
+- **移动：** 拖动其 `StaticProp` 根节点。
+- **缩放尺寸：** 在 **Inspector**（检查器）中通过 `dimensions`（沿局部轴的米数）调整，网格与碰撞形状会同步缩放。将某轴留为 `0` 可保留其制作时的原始尺寸（例如仅增大 Y 轴即可拉高石柱）。不要直接缩放根节点或子节点——缩放根节点会触发配置警告。
+- **更换材质：** 通过 `surface_material` 覆盖所有子网格材质（留空则保留原有材质）。
 
-各关卡共用的道具是 `shared/world/props/` 中的场景：`stone_pillar.tscn`、`solid_box.tscn`（墙、箱子、平台及其坡道）、`grove_tree.tscn`、`rock.tscn`，以及森林、营地和农庄中的实体道具（灌木没有碰撞，也不是 `StaticProp`）。每个实例各自设置 `dimensions` 和 `surface_material`；要修改所有实例，请编辑道具的场景。只用一次的部分直接放在所属关卡中，带有自己的 `StaticProp` 根节点：草地的地面、平台的台阶、迷宫的树篱、各地点的人物、十种英雄外观、孤岛的地面和边缘墙。树篱保持其网格的尺寸：它们的树叶需要细分为约 25 厘米单元格的网格，因此其他尺寸的树篱要换用相应尺寸的网格，而不是用 `dimensions`。
+交互区域（`UseZone`、`LevelPortal`、`PointOfInterest`）保持各自配置的作用范围：它们的形状不计入道具的自然尺寸，`dimensions` 也不会调整它们的大小。请将它们放在会移动的视觉分支之外。演示中的拉杆和火盆遵循相同的整体道具约定：它们的实体形状属于各自的预制体，关卡仅设置它们的摆放位置和 `Lever.brazier`。
 
-像平常一样编辑部件：移动子节点、更换网格或形状、添加部件。道具会把改动当作自己的新形状：在 `dimensions` 为 0 的轴上，它采用部件的新尺寸；在其他轴上，它保持原有的拉伸。新道具不会自动编组：选中其根节点，然后点击 3D 视图工具栏中的 Group（编组）按钮。保存时，部件按你制作的样子保存；尺寸调整是预览，在场景打开时和游戏开始时重新应用。调整过尺寸的形状是该实例自己的副本，因此调整一个实例的尺寸绝不会改变另一个实例。圆形或旋转过的形状若被不均匀地拉伸，会变成以同样方式拉伸的凸形状。
+共享道具场景位于 `shared/world/props/`：`solid_box.tscn`（墙体、木箱、平台、坡道）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（以及 `trees/` 下的森林树木和灌木）、`stones/*.tscn`、`signal_fire/signal_fire.tscn` 与 `teleport_pad/teleport_pad.tscn`（仅灌木没有碰撞且不是 `StaticProp`）。单个实例上的 `dimensions` 和 `surface_material` 仅覆盖该处摆放；编辑道具场景本身则会更新所有实例。关卡专属几何体存放在各自关卡目录中（`shared/world/levels/world/` 和 `island/`）。树篱迷宫方块保留固定网格尺寸，因为其枝叶着色器需要 25 厘米的顶点细分，而非通过 `dimensions` 拉伸。
 
-会动的部件要放在普通的 `Node3D` 之下：自行播放动画的节点不能是道具调整尺寸的那个节点。在山上，道具调整尺寸并放置的是 `CrystalAnchor`，而它的子节点 `Crystal` 负责旋转和上下浮动。
+编辑 `StaticProp` 内部子部件会自动更新其自然边界（`dimensions = 0` 的轴采用新尺寸；非零轴保持目标尺寸）。制作全新的 `StaticProp` 时，请选中根节点并点击 3D 视口工具栏中的 **Group Selected Node(s)**（编组所选节点）按钮，这样在视口中点击即可选中整个道具。调整尺寸会在加载／启动时为每个实例创建独立的形状拷贝，不会弄脏已保存的场景；非均匀拉伸的球体／胶囊体会转换为拉伸后的凸多面体形状。
 
-改变道具的碰撞（移动、调整尺寸或编辑它）后，请重新烘焙导航网格，见[世界与导航](systems/world-and-navigation.md#重新烘焙导航网格)。
+请将带动画的部件放在普通 `Node3D` 锚点节点之下，这样 `StaticProp` 调整的是锚点而非正在播放动画的节点（例如风啸峰上的 `CrystalAnchor/Crystal` 和拉杆上的 `HandleAnchor/Handle`）。
+
+每当添加、移动、缩放或删除带碰撞的道具后，请重新烘焙导航网格（见[重新烘焙导航网格](systems/world-and-navigation.md#重新烘焙导航网格)）。
 
 ## 巡逻
 
-草地上的骑士会沿一条路线行走。打开 `shared/world/world.tscn`，选中 `Routes/KnightPatrol`（一个 `Path3D`）：在 3D 视图中用曲线工具编辑其曲线，骑士就会沿那里绘制的线行走，在弯处平滑转向。要让拐角变圆，在工具栏上开启 **Select Control Points**，按住 Shift 从该点拖动，拉出它的手柄。让线与树篱保持约一个骑士身宽的距离：沿线行走时，骑士不会寻找绕开树篱的路。骑士（`NavigationRegion3D/Characters/Knight`，`gdscript/npc/knight_patrol.tscn` 的实例）在 **Route** 中引用它。骑士从房子旁边的位置走到路线的第一个点，走完最后一个点后沿最短路径返回：这两段路不属于所绘制的线。路线属于关卡，因此同一个角色可以在另一个关卡中走另一条路线。孤岛上的游侠（`island_patrol.tscn`）在岛上沿 `Routes/IslandPatrol` 行走。路线没有点，或者路线位于角色内部时，角色的根节点 `Knight` 上会显示警告。
+如需编辑翠谷中骑士的巡逻路线，请打开 `shared/world/levels/world/world.tscn` 并在 **Scene**（场景）面板中选中 `Routes/KnightPatrol`（`Path3D`）。在 3D 视口中使用 Godot 的曲线工具编辑路径：如需圆滑拐角，请点击 3D 视口工具栏中的 **Select Control Points**（选择控制点），按住 Shift 从控制点向外拖动以拉出贝塞尔手柄。由于巡逻沿曲线直接引导而不走寻路，请使曲线与树篱保持约一个角色宽度的距离。`NavigationRegion3D/Characters/Knight`（`gdscript/npc/knight_patrol.tscn`）通过其 **Route** 属性引用该曲线；从休息位置前往 0 号点以及返回的往返路段使用导航寻路。在孤岛上，`island_patrol.tscn` 跟随 `Routes/IslandPatrol`。若路线为空或把 `Path3D` 放进了角色节点内部，巡逻根节点上会显示配置警告。
 
-在编辑器中，巡逻角色会显示其模型和头顶的名字；两者都不会保存到场景中。在其根节点上可设置 **Model Scene**、**Speaker Name**（显示在头顶和字幕中的名字）和 **Blocked Line**（有人挡路足够久时说的台词）。行走方式在 `Character/PatrolController` 上设置（需开启 **Editable Children**）：**Cycle Wait**，每轮结束后在出发点的等待时间（10 秒）；**Waypoint Wait**，在曲线每个点上的停留时间；**Blocked Delay**，有人挡路多久后才说台词（骑士为 2.5 秒）；**Blocking Distance** 和 **Blocking Angle**，骑士前方有人就会让他停下的区域：向前 1 米，向两侧各张开 25°，像手电筒的光束。在他的侧面和后面，没有人能让他停下。见[移动](systems/locomotion.md#patrolcontroller沿路线行走)。
+在编辑器中，`PatrolActor` 会预览其模型和头顶名称，且不将其写入场景。可在 **Inspector**（检查器）中于根节点上配置 **Model Scene**、**Speaker Name** 和 **Blocked Line**。如需调整巡逻行为，请在 **Scene**（场景）面板右键点击实例、启用 **Editable Children**（子节点可编辑）、选中 `Character/PatrolController`，然后编辑 **Cycle Wait**（10 秒）、**Waypoint Wait**、**Blocked Delay**（骑士为 2.5 秒）、**Blocking Distance**（1 米）和 **Blocking Angle**（25°）；详见 [PatrolController：沿路线巡逻](systems/locomotion.md#patrolcontroller沿路线巡逻)。
 
-## 检查编辑器端的功能
+## 拉杆、火盆与小船
 
-`tests/run_checks.gd` 检查的是游戏，它无法运行编辑器。编辑器端的功能，即随编辑更新的警告、预览以及场景保存时包含的内容，有自己的检查：打开 `tests/editor_tool_checks.tscn`，然后在检查器中点击 **Run Checks**。结果显示在检查器的 **Status** 和 **Results** 中，也写入 `.godot/editor_tool_checks/results.json`；输出中会打印状态行。这些检查只把场景保存到该文件夹中，每次运行都会清空它：不会写入项目中的任何场景，也不会写入玩家的任何设置。见[测试](testing.md#编辑器中的检查)。
+拉杆和火盆的预制体是 `shared/world/levels/world/brazier/brazier_lever.tscn` 和 `start_brazier.tscn`；它们的脚本、`UseZone` 以及小船（`boat.tscn`）位于 `gdscript/things/`。在翠谷中，`Things/Lever.brazier` 指向 `Things/Brazier`。拉杆的 `UseZone` 配置操作提示文本和允许的 `user_group`，其 `CollisionShape3D` 定义交互范围。在 **Inspector**（检查器）中设置初始的 `on` 和 `lit` 值（手柄动画以及火焰／灯光变化均在运行时执行，不会在编辑器中修改预制体）。
+
+在孤岛上，`Things/Boat.route` 指向 `Routes/BoatRoute`（`Path3D`）。保持曲线闭合即可持续循环航行；可配置 `speed`（米/秒）和起始 `progress`（沿曲线的米数）。其 `Sailing` 子节点在游戏运行时推进进度；小船只是视觉对象，没有碰撞。
+
+## 检查编辑器工具
+
+无头测试 `tests/run_checks.gd` 仅验证玩法逻辑；编辑器 `@tool` 行为拥有专属的编辑器内测试场景。在 Godot 中打开 `tests/editor_tool_checks.tscn`，在 **Scene**（场景）面板选中根节点，然后在 **Inspector**（检查器）中点击 **Run Checks**。结果会显示在 **Status** 和 **Results**（不会保存到场景中）、**Output**（输出）面板以及 `.godot/editor_tool_checks/results.json` 中。临时场景只写入 `.godot/editor_tool_checks/`（每次运行时清空），绝不改动任何项目场景或用户设置（见[在编辑器中进行检查](testing.md#在编辑器中进行检查)）。
 
 ---
 
-*本页对应 Iso & Orbit 1.3.0。*
+*本页对应 Iso & Orbit 2.0.0。*

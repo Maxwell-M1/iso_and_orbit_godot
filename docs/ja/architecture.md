@@ -1,197 +1,223 @@
-<!-- translation of docs/en/architecture.md @ 808ba6991a13 -->
+<!-- translation of docs/en/architecture.md @ 40d85ca5d1a2 -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
 
 > これは[英語の原文](../en/architecture.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-デモは現在のレベル、ヒーロー、インターフェースを保持するゲーム全体のシーン`gdscript/main.tscn`から始まります。各動作は役割が1つの独立したノードです。コンポーネントは自身のエクスポートされたプロパティを読み、メソッドとシグナルを公開し、シーン内のノード参照とシグナル接続で隣とつながります。残る少数の検索は設定可能です。`DiscoveryToast`とゲーム全体のシーンは場所をグループで探し、`LevelHost`はレベルのポータルとスポーン地点をグループで探します。`PointOfInterest`と`LevelPortal`は`player`グループでプレイヤーのボディを知ります（`player_group`、`traveller_group`）。`CharacterAppearance`はエクスポートされた名前でモデルと手を探し、`CharacterSounds`は`character`が空なら親を使います。
+デモの常駐シーンは`gdscript/main.tscn`で、現在のレベル、プレイアブルヒーロー、UIを保持します。プロジェクトのメインシーン（`gdscript/boot.tscn`）は、`gdscript/network/`と`network`アドオンが存在する場合はローカルのシングルプレイヤーセッション上でゲームを起動し、存在しない場合は`gdscript/main.tscn`へ直接フォールバックします。各責務は個別のノードに分離されており、自身のエクスポートプロパティを読み取り、型付きのメソッドとシグナルを公開し、**Inspector**（インスペクター）参照とシグナル接続で隣接ノードと連携します。グループや名前による検索はごく一部の設定可能な箇所に限定されています：`DiscoveryToast`と`main.gd`はグループで`PointOfInterest`ノードを検出し、`LevelHost`はグループで`LevelPortal`と`SpawnPoint`ノードを検出し、`PointOfInterest`と`LevelPortal`は`player`グループ（`player_group`、`traveller_group`）で絞り込み、`CharacterAppearance`はエクスポートされた名前でモデルや手を特定し、`CharacterSounds`は`character`が空のときに親ノードへフォールバックします。
 
 ## メインシーン
 
 ```
-Main (Node3D, main.gd)   レベル、ヒーロー、UIをつなぐゲーム全体のシーン
-├── Levels             LevelHost：ローディング画面の背後で切り替わる現在のレベル。initial_level = World
-│   └── World          shared/world/world.tscn：開始レベル、ナビゲーション、場所、NPC、パッド
-├── Hero               gdscript/player/playable_hero.tscn：操作するヒーロー
-│   ├── Character          gdscript/player/player.tscn：GroundCharacter、グループ "player"
-│   │   ├── CollisionShape3D   カプセル、半径0.35 m、高さ1.8 m
-│   │   ├── Visual             キャラクターの進行方向へ回る
-│   │   │   └── Hover          CharacterHover：モデルを浮かせる。デフォルトではオフ
-│   │   │       └── Model      現在の外見。RightHandに杖を持つ
-│   │   ├── Silhouette         OccludedSilhouette：障害物越しのヒーロー
-│   │   ├── Appearance         CharacterAppearance：Visual/Hover/Modelを交換
-│   │   ├── RightHandSway      HandSway：歩みに合わせて右手を振る
-│   │   ├── NavigationMover    経路と速度
-│   │   ├── LedgeGuard         崖からの落下を防ぐ
-│   │   ├── Stamina            ダッシュの蓄え
-│   │   └── Sounds             CharacterSoundsと5つのAudioStreamPlayer3D
-│   ├── PlayerInput        PointClickMoveInput：マウスとWASD → Character/NavigationMover
-│   ├── PlayerActionInput  CharacterActionInput：ShiftとSpace → Character
-│   ├── CameraRig          OrbitCameraRig：Characterを追い、回転とズーム
-│   │   └── CameraArm      CameraArm：障害物で縮む
+Main (Node3D, main.gd)          レベル、ヒーロー、UIをつなぐゲームシェル
+├── Levels                      LevelHost：LoadingScreenの背後でレベルを切り替え（initial_level = World）
+│   └── World                   shared/world/levels/world/world.tscn：WorldLighting、ナビゲーションメッシュ、場所、NPC、パッド
+├── Hero                        gdscript/player/playable_hero.tscn：PlayableHero
+│   ├── Character               gdscript/player/player.tscn：GroundCharacter（グループ "player"）
+│   │   ├── CollisionShape3D    カプセル（半径 0.35 m、高さ 1.8 m）
+│   │   ├── Visual              移動時の向きに合わせて回転
+│   │   │   └── Hover           CharacterHover：見た目の浮遊モード（デフォルトはオフ）
+│   │   │       └── Model       現在の主人公の外見。RightHandが杖を持つ
+│   │   ├── Silhouette          OccludedSilhouette：障害物の裏のシルエット
+│   │   ├── Appearance          CharacterAppearance：実行時のVisual/Hover/Model切り替え
+│   │   ├── RightHandSway       HandSway：RightHandの歩行スイングと慣性
+│   │   ├── NavigationMover     経路探索と水平速度の計算
+│   │   ├── Drive               NavigationMoverDrive：NavigationMover上のCharacterDriveアダプター
+│   │   ├── LedgeGuard          落下防止と縁に沿うスライド
+│   │   ├── Stamina             ダッシュ用スタミナプール
+│   │   └── Sounds              CharacterSounds + 5つのAudioStreamPlayer3Dノード
+│   ├── PlayerInput             PointClickMoveInput：左ボタン、右ボタン、右ボタン + WASD → Character/NavigationMover
+│   ├── PlayerActionInput       CharacterActionInput：Shift、Space → Character
+│   ├── CameraRig               OrbitCameraRig：Characterを追跡、右ボタン回転、マウスホイールズーム
+│   │   └── CameraArm           CameraArm：障害物衝突、任意の接近、近距離フェード
 │   │       └── Camera3D
-│   ├── ClickMarker        クリック地点の地面に出るリング
-│   └── PathView           NavigationPathView：デバッグ用の経路線、通常は非表示
-├── Hud                操作ヒントと速度、FpsCounter、CharacterState、DiscoveryToast、StaminaBar、
-│                      TravelPrompt（パッド上での移動案内）、Subtitles（キャラクターのセリフ）
-├── SettingsApplier    設定 → ノードのプロパティ（デモのみ）
-├── UiRoot             ゲーム上のウィンドウ：設定ウィンドウ
-└── LoadingScreen      LoadingScreen：レベル読み込み中の画面
+│   ├── ClickMarker             クリック地点に表示される傾斜追従の地面リング
+│   └── PathView                NavigationPathView：任意のデバッグ経路線（デフォルト非表示）
+├── Hud                         操作ヒント、速度／距離表示、FpsCounter、CharacterState、DiscoveryToast、
+│                               StaminaBar、ActionPrompt、Subtitles
+├── SettingsApplier             Settings自動読み込み → ヒーロー／カメラ／HUDのプロパティ（デモ専用）
+├── UiRoot                      DemoUiRoot（UiRootの一種）：一時停止付きのウィンドウスタック。F10で設定ウィンドウ
+│   └── UpdateChecker           オプトイン式の更新チェッカー（デモ専用）
+├── LoadingScreen               LoadingScreen：全画面の遷移オーバーレイ
+└── ImageSettings               DemoImageSettings：映像設定 → 現在レベルのライティング（デモ専用）
 ```
 
-`player.tscn`にはキャラクターだけが入ります。入力ノードは`playable_hero.tscn`にあるため、同じキャラクターシーンをAI、カットシーン、ネットワークピアでも操作できます。ヒーローはレベルの中でなくレベルホストの隣にあり、周りのレベルだけが切り替わります。[レベル](systems/levels.md)を参照してください。
+`player.tscn`にはキャラクターボディと表現用コンポーネントだけが含まれ、プレイヤー入力ノードは`playable_hero.tscn`に置かれているため、AI、カットシーン、ネットワーク層から同じキャラクターシーンを駆動できます。`Hero`はレベルの内部ではなく`Levels`の横に配置されているため、レベルが切り替わってもその場に残ります（[レベル](systems/levels.md)を参照）。
 
 ## データの流れ
 
 ```
-マウス/WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
-                                    ──steer(direction)──► (パスまたは         (加速、ブレーキ、
-                                    ──stop()────────────►  方向)               旋回：単純な計算)
-                                                               ▲
-                                                               │ compute_velocity(delta)
-                                                               │ 水平方向の速度を返す
-Shift, Space ──► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
-                                      ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
-                                                                   │
-     シグナル：state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
-              teleported
-                                                                   ▼
-                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, アニメーションなど
+左ボタン, 右ボタン, WASD ──► PointClickMoveInput ──move_to(point)────► NavigationMover ──► GroundMotion
+                                                 ──steer(direction)──► (経路または          (加速、ブレーキ、
+                                                 ──stop()────────────►  方向)               旋回：純粋な計算)
+                                                                           ▲
+                                                                           │ NavigationMoverDrive経由の compute_velocity(delta)
+Shift, Space ───► CharacterActionInput ──sprint_requested──► GroundCharacter ──► LedgeGuard.constrain()
+                                       ──jump()────────────►  (CharacterBody3D)  ──► move_and_slide()
+                                                                       │
+        シグナル: state_changed, stepped, jumped, left_floor, touched_floor, landed, sprint_changed, stair_taken,
+                 teleported (および LedgeGuard.constraining_changed)
+                                                                       ▼
+                       CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, アニメーション
 
-マウス ──► OrbitCameraRig ──► CameraArm ──► Camera3D
-          (ターゲットの補間された位置への追従、回転、ズーム、オプションの自動追従)
+右ボタン, マウスホイール ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+                            (ターゲットの補間Transformを追跡、回転、ズーム、任意追従)
 
-LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► TravelPrompt
-     ▲                                  │                                       │ Eまたはクリック
+LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
+     ▲                                  │                                       │ E または左ボタンクリック
      └───────────── travel() ───────────┼─────────── main.gd ◄── confirmed ─────┘
                                         ▼
-    change_level(): 一時停止、LoadingScreen、非同期読み込み、入れ替え ──level_loaded──► main.gd ──► PlayableHero.place_at()
+    change_level(): 一時停止、LoadingScreen、バックグラウンド読み込み、切り替え ──level_loaded──► main.gd ──► PlayableHero.place_at()
 ```
 
-入力がボディに触れることはありません。入力は`NavigationMover`にコマンドを送ります。ムーバーもボディには触れず、ボディに求められたときに速度を返します。カメラと入力は互いを知りません。
+入力はボディに直接触れず、`NavigationMover`へコマンドを送ります。移動コントローラーはボディを直接動かさず、`CharacterDrive`を通じて水平速度を返します。`GroundCharacter`が知っているのは自身の`CharacterDrive`だけであり（`NavigationMover`は知らない）、`OrbitCameraRig`と`PointClickMoveInput`の間にも直接の依存関係はありません。
 
 ## 1回の物理ティック
 
-1. `CharacterActionInput`はキャラクターより先に実行されます（`process_physics_priority = -1`）。`GroundCharacter.sprint_requested`を設定して`jump()`を呼ぶので、キー入力は同じティックのうちにボディに届きます。
-2. `GroundCharacter._physics_process`（ボディが動く唯一の場所）：
-   1. キャラクターがダッシュするか（要求されている、許可されている、移動中、疲れ切っていない）を決め、スタミナを消費します。
-   2. `mover.compute_velocity(delta)`を呼び、そのXとZを水平方向の速度とします。
-   3. ジャンプがバッファされていて、ボディが床の上にいるか床を離れた直後なら（コヨーテタイム）、ジャンプを開始します。
-   4. 空中では重力を加えます。ジャンプの上昇は`gravity_scale`で減速し、下降は有効な落下設定（`get_fall_settings()`）に従います。
-   5. ジャンプ中でなければ`LedgeGuard.constrain()`に速度を縁に沿わせ、駆動速度の加速を`get_local_acceleration()`で測ります。
-   6. `move_and_slide()`を呼びます。呼ぶ前に段を上り、呼んだ後に段を下ります（`max_step_height`）。
-   7. `left_floor`、`touched_floor`、`landed`、`stair_taken`、`stepped`を発信し、`Visual`を`mover.get_facing()`へ向け、状態が変われば`state_changed`を発信します。
-3. `HandSway`と`CharacterHover`はボディの後に実行され（`process_physics_priority = 1`）、新しい状態に基づいて手とモデルを動かします。
+1. 最初に`PatrolController`が動作し（`process_physics_priority = -2`）、NPCの巡回コマンドを同じティック内で適用します。
+2. 次に`CharacterActionInput`が動作し（`process_physics_priority = -1`）、1ティックの遅れもなく`sprint_requested`と`jump()`を`GroundCharacter`へ渡します。
+3. `GroundCharacter.simulate(delta)`（`AUTOMATIC`モードでは`_physics_process()`から呼び出される）：
+   1. ダッシュ条件（要求あり、許可あり、移動中、疲労なし）を判定し、`Stamina`を消費します。
+   2. `drive.compute_velocity(delta)`（`NavigationMoverDrive` → `NavigationMover`）を呼び、水平方向のX/Z速度を取得します。
+   3. 接地中または段差から離れた直後のジャンプ猶予（コヨーテタイム / coyote time）内であれば、予約されていたジャンプを実行します。
+   4. 空中にいる間は重力を適用します（上昇時は`gravity_scale`、下降時は有効な`get_fall_settings()`）。
+   5. ジャンプ中でなければ`LedgeGuard.constrain()`を実行し、駆動速度から`get_local_acceleration()`を算出します。
+   6. 前段の段差上りと後段の段差下り（`max_step_height`）付きで`move_and_slide()`を実行します。
+   7. `left_floor`、`touched_floor`、`landed`、`stair_taken`、`stepped`を発行し、`Visual`を`drive.get_facing()`へ向けて回転させ、状態が変わっていれば`state_changed`を発行します。
+   8. ロールバックリプレイの決定論性を保つため、登録された`CharacterTickComponent`（`CharacterHover`の上昇・着座を含む）を進めます。
+4. `HandSway`と`CharacterHover`はボディの後（`process_physics_priority = 1`）で動作し、ボディの新しい状態から見た目のオフセットとスプリングを更新します。
 
-`PointClickMoveInput._physics_process`は、誰がキャラクターを動かすか（押されたマウスボタン、そうでなければ右ボタンと組み合わせたキー）を1か所で決め、`move_to()`、`steer()`、`stop()`のいずれかを呼びます。ムーバーは最後のコマンドを保持し、ボディは次に`compute_velocity()`を呼んだときにそれを受け取ります。
+`SimulationMode.MANUAL`では、外部のリプレイまたはネットワーク予測コードが`simulate(delta)`を直接呼び出します（1ティックに1回、またはロールバック時は1ティック内に複数回）。`SimulationMode.REPLICA`では、外部コードが`show_state()`でスナップショットを流し込みます。
 
-描画されるフレームごとに、`OrbitCameraRig._process`はリグをターゲットの補間されたトランスフォームに置き、その直後に子の`CameraArm`が更新されます。`PointClickMoveInput`は`process_priority = 1`なので、そのフレームのカメラ位置が確定した後でカーソル位置を補正します。
+`PointClickMoveInput._physics_process()`はコマンド優先度（実行中の左ボタン長押しが最優先、そうでなければ右ボタン + WASD）を1か所で解決し、`NavigationMover`へ`move_to()`、`steer()`、または`stop()`を発行します。
+
+描画フレームごと（`_process()`）に、`OrbitCameraRig`（`process_priority = 0`）がターゲットの補間済みTransformへ自身を配置して`CameraArm`を更新し、続いて`PointClickMoveInput`（`process_priority = 1`）がカメラ確定後に非表示カーソルの狙い地点を調整します。
 
 ## コンポーネント
 
-再利用可能なコンポーネントは`addons/iso_orbit/`にあり、単独で取り出せるパーツごとに1つのフォルダになっています。各スクリプトはクラス名をスネークケースにした名前です。たとえば`OrbitCameraRig`は`addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`です。
+再利用可能なパッケージは`addons/iso_orbit/`にアドオン単位の独立フォルダとして配置されており、各スクリプトは`class_name`のスネークケース名を使います（例：`OrbitCameraRig` → `addons/iso_orbit/orbit_camera/orbit_camera_rig.gd`）。
 
-| アドオン | クラス | 役割 |
+| アドオン | クラス | 責務 |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`（Node3D） | ターゲットを追い、右ボタンで回転、ホイールでズーム。任意で走行の後ろへ回り、傾きと高さも滑らかに調整する |
-| | `CameraArm`（Node3D） | 先端にカメラを保持し、障害物で縮む。近づくとターゲットをフェードさせる |
-| `click_to_move` | `LocomotionSettings`（Resource） | 速度、加速、減速、旋回。1つのリソースを多くのキャラクターで共有できる |
-| | `GroundMotion`（RefCounted） | ノードを使わない運動学：目標の方向と残り距離 → 水平方向の速度 |
-| | `NavigationMover`（Node） | ナビゲーション経路に沿って正確に停止する`move_to()`、方向を指定する`steer()`、`stop()`。速度を返し、ボディは動かさない |
-| | `PointClickMoveInput`（Node） | マウスと右ボタン + WASD → ムーバーへのコマンド。カーソルを隠し、狙いを補正する |
-| | `ClickMarker`（Node3D） | クリックした地点のマーカー（`click_marker.tscn`） |
-| | `NavigationPathView`（MeshInstance3D） | ムーバーの残りの経路を描画する |
-| | `PatrolController`（Node） | レベルに描いたルート（`Path3D`）に沿ってキャラクターを歩かせる。待機し、始点へ戻り、行く手をふさぐキャラクターの前で止まる |
-| `ground_character` | `GroundCharacter`（CharacterBody3D） | 重力、ジャンプ、スタミナ付きダッシュ、階段、`move_and_slide()`、モデルの回転。アニメーション、サウンド、インターフェースのために状態、ステップ、踏み切り、着地を通知する |
-| | `FallSettings`（Resource） | 落下時の重力、速度上限、超過速度からの減速。複数のキャラクターで共有できる |
-| | `LedgeGuard`（Node） | 段差でボディを止めるか、縁に沿って滑らせる |
-| | `Stamina`（Node） | 消費されては回復する蓄え。何がそれを消費するかは知らない |
-| | `CharacterActionInput`（Node） | ダッシュとジャンプのキー → キャラクター |
-| | `CharacterSounds`（Node3D） | キャラクターのシグナルに応じてサウンドを再生する |
-| | `HandSway`（Node） | 歩みに合わせて手のノードを振る。動き出し、停止、旋回、着地では慣性が働く |
-| | `CharacterHover`（Node3D） | モデルを地面から浮かせ、階段を滑らかに越え、揺らして傾ける。浮遊中は歩数を止め、落下も遅くできる |
-| | `DampedSpring`（RefCounted） | `HandSway`と`CharacterHover`が使う、1つの値を扱う慣性用の減衰ばね |
-| | `CharacterMonitor`（Label） | キャラクターの状態と最新のイベントをテキストで表示する。イベントを出力に記録することもできる |
-| | `CharacterAppearance`（Node） | 実行時にキャラクターのモデルを差し替える |
-| | `StaminaBar`（ProgressBar） | HUDのスタミナバー（`stamina_bar.tscn`） |
-| `occluded_silhouette` | `OccludedSilhouette`（Node） | 何かに隠れた部分のキャラクターをシルエットとして描画する。そのシェーダーとマテリアルは同じフォルダにある |
-| `points_of_interest` | `PointOfInterest`（Area3D） | 発見する場所：プレイヤーが初めて入ったときに`discovered(title)`を発信する |
-| | `DiscoveryToast`（Label） | 「発見：…」を数秒間画面に表示する（`discovery_toast.tscn`） |
-| `ui_screens` | `UiRoot`（CanvasLayer） | ウィンドウのスタック：開く、Escで最前面のウィンドウを閉じる、一時停止、カーソル、キーボードフォーカス |
-| | `UiScreen`（Control） | ウィンドウの基底：`initial_focus`、`close_requested` |
-| | `FpsCounter`（Label） | 毎秒のフレーム数。一時停止中も表示する（`fps_counter.tscn`） |
-| | `InputNames`（RefCounted） | 入力アクションに割り当てたキー名を文に入れる。`{sprint}` → 「Shift」 |
-| | `ActionTexts`（Node） | 子のコントロールの文にキー名を入れ、言語変更後も更新する |
-| `levels` | `LevelHost`（Node3D） | 現在のレベルを保持し、ローディング画面の背後で読み込み、入れ替え、ナビゲーションマップの準備とウォームアップを行い、各段階をシグナルで通知する |
-| | `LevelPortal`（Area3D） | 別のレベルへの入口。移動者を報告し、`travel()`または自動で移動する |
-| | `SpawnPoint`（Marker3D） | 名前で指定するキャラクターのレベル内の出現場所 |
-| | `LoadingScreen`（CanvasLayer） | ぼかした直前のフレーム、場所名、進捗バー、ヒントを表示する（`loading_screen.tscn`） |
+| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 任意の`Node3D`ターゲットを追跡、右ボタン回転（`rotating_changed`）、マウスホイールズーム、任意の滑らかな追従 |
+| | `CameraArm`（`Node3D`） | `Camera3D`の配置、ジオメトリ貫通防止、任意の遮蔽時接近、近距離フェード（`get_fade()`） |
+| `click_to_move` | `LocomotionSettings`（`Resource`） | 速度、加速、ブレーキ、旋回速度、ダッシュ／後退倍率（複数キャラクターで共有可能） |
+| | `GroundMotion`（`RefCounted`） | ノード非依存の運動学：方向と残り距離 → 水平速度 |
+| | `NavigationMover`（`Node`） | 経路探索（`move_to()`、`get_distance_left()`）、直接操舵（`steer()`）、減速停止（`stop()`／`halt()`）。ボディ自体は動かさない |
+| | `MoverState`（`RefCounted`） | リプレイとネットワーク向けの経路を含むティック可変スナップショット |
+| | `PointClickMoveInput`（`Node`） | 左ボタン、右ボタン、右ボタン + WASD → 移動コントローラーのコマンド。カーソル非表示、狙い追跡、`hold_started`／`hold_ended`／`is_holding()`、`get_hold_steer()`／`hold_steer_changed` |
+| | `ClickMarker`（`Node3D`） | 傾斜合わせ（`show_at(point, normal)`）対応の地面リング（`click_marker.tscn`） |
+| | `NavigationPathView`（`MeshInstance3D`） | 移動コントローラーの残りナビゲーション経路を描画 |
+| | `PatrolController`（`Node`） | レベル上の`Path3D`に沿ってキャラクターを駆動し、`state_changed`、`get_blocker()`、`cycle_completed`、`blocked_long_enough`を通知 |
+| `ground_character` | `GroundCharacter`（`CharacterBody3D`） | 重力、ジャンプ、ダッシュ、階段、`move_and_slide()`、見た目の旋回、状態シグナル／クエリ、地面の表面・法線・傾斜クエリ |
+| | `GroundSurface`（`RefCounted`） | 歩行可能な地面ヒット情報（`position`、`height`、`normal`、`collider`、`get_slope_angle()`） |
+| | `CharacterDrive`（`Node`、抽象） | `GroundCharacter`へ水平速度、向き、コマンドを供給する契約 |
+| | `CharacterState`、`CharacterDriveState`、`StaminaState`（`RefCounted`） | ロールバックリプレイとネットワークレプリケーション用のシリアライズ可能なスナップショット |
+| | `CharacterTickComponent`、`CharacterComponentState` | ティック同期される補助状態（`CharacterHover`が使用） |
+| | `FallSettings`（`Resource`） | 下降時の重力倍率、終端速度、減速時間（複数キャラクターで共有可能） |
+| | `LedgeGuard`（`Node`） | 落下防止と縁スライド。`constraining_changed`、`is_constraining()`、`reset()`を提供 |
+| | `Stamina`（`Node`） | 回復遅延と疲労しきい値を持つ独立したスタミナプール |
+| | `CharacterActionInput`（`Node`） | ShiftとSpace（スペース） → `GroundCharacter.sprint_requested`および`jump()` |
+| | `CharacterSounds`（`Node3D`） | `GroundCharacter`のシグナルで鳴らす3D空間オーディオ |
+| | `HandSway`（`Node`） | 手持ち装備の歩幅スイングとスプリング慣性 |
+| | `CharacterHover`（`Node3D`） | 地面上での視覚的浮遊、滑らかな階段通過、上下揺れ、傾き、足音抑制、任意の落下設定上書き |
+| | `DampedSpring`（`RefCounted`） | `HandSway`と`CharacterHover`が共有するサブステップ付き減衰スプリング |
+| | `CharacterMonitor`（`Label`） | キャラクタークエリとイベント履歴のリアルタイム表示オーバーレイ（実行時の`character`切り替えとネットワークレプリカ対応） |
+| | `CharacterAppearance`（`Node`） | 実行時にキャラクターモデルシーンを差し替える |
+| | `StaminaBar`（`ProgressBar`） | HUDスタミナバー（`stamina_bar.tscn`） |
+| `occluded_silhouette` | `OccludedSilhouette`（`Node`） | 障害物の裏に描画するステンシル方式のフラットシルエット、装備輪郭、リムオーバーレイ |
+| `points_of_interest` | `PointOfInterest`（`Area3D`） | プレイヤーの初回進入時に`discovered(title)`を発行する発見ゾーン |
+| | `DiscoveryToast`（`Label`） | 一定時間表示される「発見：…」バナー（`discovery_toast.tscn`） |
+| `ui_screens` | `UiRoot`（`CanvasLayer`） | Esc／F10、一時停止の所有権、カーソル表示、フォーカスを管理するウィンドウスタック |
+| | `UiScreen`（`Control`） | ウィンドウ基底クラス（`initial_focus`、`close_requested`） |
+| | `FpsCounter`（`Label`） | リアルタイムFPS表示（`fps_counter.tscn`） |
+| | `InputNames`（`RefCounted`） | 現在の**Input Map**（インプットマップ）割り当てから`{action}`トークンを整形 |
+| | `ActionTexts`（`Node`） | 起動時と言語変更時にUIコントロール内のキートークンを更新 |
+| `levels` | `LevelHost`（`Node3D`） | `LoadingScreen`の背後で行うスレッド読み込みのレベル遷移（ナビゲーション同期とウォームアップ付き） |
+| | `LevelSet`（`Node`） | 各レベルを独立した`SubViewport` 3Dワールドに隔離して保持するマルチレベルサーバー用コンテナ |
+| | `LevelPortal`（`Area3D`） | 確認プロンプトまたは即時の`auto_travel`に対応する移動トリガー |
+| | `SpawnPoint`（`Marker3D`） | 複数プレイヤーの非衝突配置（`find_free_place()`）を備えた名前付き到着マーカー |
+| | `LoadingScreen`（`CanvasLayer`） | ぼかし背景、移動先タイトル、進捗バー、ローカライズ済み操作ヒント（`loading_screen.tscn`） |
+| `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetConnectionOverlay` | 権威サーバー／クライアントのセッション管理、再接続、期限管理、一時停止協調、接続バナー |
+| | `NetTransport`、`NetHost`、`ENetTransport`、`LoopbackNetwork` | パケット転送の抽象化：実ENet UDPまたは障害注入可能な同一プロセス内のループバックネットワーク（in-process loopback） |
+| | `NetWorld`、`NetSpace`、`NetOperation` | ネットワークオブジェクト登録簿、スペース、所有権、適用フェーズ変更、キャンセル可能な非同期処理 |
+| | `NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource` | 動的スポーンカタログ、シーンスキーマ、プロパティ同期、カスタムコーデック、ティック単位の入力ストリーム |
+| | `NetServerStream`、`NetClientStream`、`NetClock`、`NetPredictor` | スナップショット配信、インタレスト／帯域予算管理、補間／外挿、クライアント側予測 |
+| `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`（`Node`） | `NavigationMover`を`GroundCharacter`へ接続 |
+| `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput`（`Resource`） | `GroundCharacter`をネットワークレプリカへ同期し、所有者の入力を送信・予測 |
+| `adapter_levels_to_network` | `NetLevels`（`Node`）、`NetLevelLoad`（`RefCounted`） | サーバーの`LevelSet`とクライアントの`LevelHost`を`NetSession`へ接続 |
 
-`ground_character`には`click_to_move`が必要です（ボディが`NavigationMover`を動かすため）。ほかのアドオンはエンジン以外に何も必要としません。それぞれがプロジェクトに求めるもの：[プロジェクトへの組み込み](integration.md)。
+独立アドオン同士の依存関係はゼロです。依存を持つのは、フォルダ名に示された2つのアドオンを結ぶ`adapter_<one>_to_<other>`パッケージだけです。アドオンごとの要件は[プロジェクトへの組み込み](integration.md)を参照してください。
 
-`gdscript/`のデモがそれらを組み立てています。
+`gdscript/`配下のデモはこれらのパッケージを次のように組み立てています：
 
-| ファイル | 役割 |
+| ファイル | 責務 |
 |---|---|
-| `main.tscn`、`main.gd` | 開始レベルを持つレベルホスト、ヒーロー、UI、ローディング画面をつなぐゲーム全体のシーン。`main.gd`が接続する |
-| `player/player.tscn`、`player_locomotion.tres` | 主人公：すべてのパーツを備えた`GroundCharacter`と、その走行設定 |
-| `player/playable_hero.tscn`、`.gd` | `PlayableHero`。入力、カメラ、クリックマーカー、経路線付きのキャラクターで、ゲームシーンに配置できる |
-| `ui/travel_prompt.tscn`、`.gd` | `TravelPrompt`。キーと場所名を示す、パッド上の移動案内 |
-| `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`。キャラクターのセリフを、その名前とともに画面下部に表示する |
-| `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`。モデルと頭上の名前を持ち、レベルのルートを歩くキャラクター。騎士と島のレンジャー |
-| `demo/hud.gd` | 操作ヒントと速度表示 |
-| `demo/settings_applier.gd` | 設定をデモのノードに適用する。「設定 → プロパティ」の対応を1か所にまとめる |
-| `settings/game_settings.gd` | `GameSettings`（`Settings`自動読み込み）：デフォルト値、`user://settings.cfg`、`changed`シグナル。エンジンの設定は自身で適用する |
-| `ui/ui_root.tscn` | 設定ウィンドウとF10を備えた`UiRoot` |
-| `ui/settings/settings_screen.tscn`、`.gd` | 設定ウィンドウ |
-| `ui/settings/setting_*.gd` | `SettingCheckButton`、`SettingOptionButton`、`SettingSlider`、`SettingLanguageButton`：設定キーに結び付けられたコントロール |
-
-各システムには専用のページがあります：[ロコモーション](systems/locomotion.md)、[カメラ](systems/camera.md)、[入力](systems/input.md)、[キャラクター](systems/characters.md)、[オーディオ](systems/audio.md)、[UI](systems/ui.md)、[ワールドとナビゲーション](systems/world-and-navigation.md)、[レベル](systems/levels.md)。
+| `boot.tscn`、`boot.gd` | `DemoBoot`（メインシーン）：利用可能ならローカルの`network/net_host.tscn`経由でシングルプレイヤーを起動し、なければ`main.tscn`へフォールバック（ネットワーククラスへの静的依存なし） |
+| `main.tscn`、`main.gd` | `LevelHost`、`PlayableHero`、`ActionPrompt`、`UseZone`、`SubtitleDisplay`、`LoadingScreen`を接続する常駐ゲームシェル。`use_action`は、確定した「使う」操作がアクションになる唯一の場所であり（空なら主人公がその場でゾーンを使う）、`places_hero = false`にすると主人公の配置をネットワークサーバーなど別の仕組みに任せる |
+| `player/player.tscn`、`player_locomotion.tres` | 再利用可能なキャラクターボディ構成とデフォルトの`LocomotionSettings` |
+| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：キャラクター + 入力 + カメラ + 傾斜追従クリックマーカー + 経路プレビュー |
+| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：ポータルと`UseZone`オブジェクト共通のプロンプト |
+| `things/` | `UseZone`、レバーとかがり火のスクリプト（プレハブは`shared/world/levels/world/brazier/`にある）、帆船シーン、そして物理ティック単位で船を進める`DemoBoatSailing` |
+| `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：画面下部のキャラクターセリフ字幕 |
+| `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：モデル／名前プレビューとブロック相手を見る頭・体の回転（`state_changed` + `get_blocker()`）を備えた巡回NPC |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：`NetLevels`上のデモの移動ルール。ポータルコマンド、単独またはグループでの移動（`travel_together`）、新しく参加したプレイヤーが現れる場所、プレイヤーのいないレベルをアンロードするタイミング |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`：クライアントは（`main.gd`の`use_action`を通じて）`UseZone`の使用をサーバーに依頼し、サーバーはそのプレイヤーのキャラクターでそれを使う。プレイヤー側のゲームが自分の手元のゾーン（ネットワークレプリカの一部）を使うことはない |
+| `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：各クライアントで、サーバーとの接続が失われたプレイヤーのすべてのオブジェクトの上にバッジを表示する（プレイヤー一覧から読み取る）。近距離では`CameraArm.get_fade()`に合わせてフェードする |
+| `network/demo_net_game.gd` | `DemoNetGame`：サーバーとクライアントが共有するもの。プレイヤーの選択を含むヒーロー種別、レバー／かがり火／ボート／巡回のスキーマ（巡回の`look_offset`を含む）、バージョン、ランチャー設定 |
+| `network/net_launcher.tscn`、`.gd` | `DemoNetLauncher`：ネットワークデモの開始画面。ローカルテスト、参加、ホスト、このウィンドウでのサーバー起動、クラッシュ後の復帰 |
+| `network/net_host.tscn`、`.gd` | `DemoNetHost`：サーバーとそのプレイヤーのクライアントを、メモリ内トランスポートで1つのプロセスにまとめる。シングルプレイヤーゲーム（`single`）でなければ、他のプレイヤーはENetで参加する。クライアントはサーバーに一時停止を依頼する |
+| `network/net_server.tscn`、`.gd` | `DemoNetServer`：レベル、ポリシー、イベントとして送られる巡回NPCのセリフを備えた専用サーバー。`--headless`ではウィンドウなしで動作する |
+| `network/net_client.tscn`、`.gd` | `DemoNetClient`：クライアント。組み込みレベルを除いた`main.tscn`に、セッション、ポリシー、接続オーバーレイ、バッジ、光の柱、ステータス行、Tab観戦（`CameraArm.fade_target`と`CharacterMonitor.character`を同期）を加えたもの。ホスト内では自分のサーバーに一時停止を依頼する（`pause_session`） |
+| `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：プレイヤーが現れる、または消える場所に立つ光の柱 |
+| `demo/hud.gd` | 操作ヒントと、速度＋残り経路距離の表示 |
+| `demo/settings_applier.gd`、`image_settings_applier.gd` | `Settings`キーをノードプロパティ（`SettingsApplier`）とレベルライティング（`DemoImageSettings`）へ反映するデモ用ブリッジ |
+| `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings`自動読み込み、`DemoUiRoot`（設定ウィンドウ、オプトイン式の更新チェック）、自己バインド型コントロール |
 
 ## シーン内で行われる接続
 
-ノード参照は`main.tscn`、`playable_hero.tscn`、`player.tscn`のエクスポートプロパティで設定します。`playable_hero.tscn`内のシグナル接続：
+ノード参照は`main.tscn`、`playable_hero.tscn`、`player.tscn`のエクスポートプロパティで設定されます。`PlayableHero`のシグナル接続は以下のとおりです：
 
 | シグナル | 接続先 | 効果 |
 |---|---|---|
-| `PlayerInput.destination_picked(point)` | `ClickMarker.show_at` | クリックした地点にマーカーが表示される |
-| `PlayerInput.hold_started` | `ClickMarker.fade_out` | 長押しがクリックに取って代わり、マーカーが消えていく |
-| `Character/NavigationMover.arrived` | `ClickMarker.fade_out` | キャラクターが地点に到達した |
-| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out` | 地点が放棄された |
-| `PlayerInput.run_requested` | `CameraRig.end_follow_wait` | 新しい走行で、オービット後に待っていたカメラの追従を再開する |
+| `PlayerInput.destination_picked(point)` | `PlayableHero._on_destination_picked`（`playable_hero.gd`内） | `character.get_ground_surface(point, 0.5, 1.0)`を取得し、リングが斜面に沿うよう`ClickMarker.show_at(point, normal)`を呼ぶ |
+| `PlayerInput.hold_started` | `ClickMarker.fade_out`（`playable_hero.tscn`内） | 左ボタン長押しでクリック経路が置き換わったときにクリックマーカーをフェードアウトする |
+| `Character/NavigationMover.arrived` | `ClickMarker.fade_out`（`playable_hero.gd`内） | 到着時にマーカーをフェードアウトする |
+| `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out`（`playable_hero.gd`内） | 経路キャンセル時にマーカーをフェードアウトする |
+| `PlayerInput.run_requested` | `CameraRig.end_follow_wait`（`playable_hero.tscn`内） | 新しい移動コマンドが始まったときにカメラ手動回転後の待機を終了する |
 
-`main.gd`はレベルホスト、移動案内、字幕をコードで接続します。[レベル](systems/levels.md#ゲーム全体のシーン)を参照してください。
+インスタンス化された`player.tscn`の内部（`NavigationMover`）を起点とする接続を`playable_hero.gd`で行っているのは、Godotでシーンを保存すると入れ子インスタンス内部からのエディター作成シグナル接続が保持されないためです。`main.gd`は`LevelHost`、`UseZone`、`ActionPrompt`、`SubtitleDisplay`をコードで接続します（[ゲーム全体のシーン](systems/levels.md#ゲーム全体のシーン)を参照）。
 
 ## 設定
 
-`Settings`自動読み込み（Autoload、`GameSettings`）は値を保存し、`changed(key, value)`を発信します。エンジンレベルの設定（フルスクリーン、フレームレート上限、V-Sync、物理補間、UIスケール、言語、音量）は自身で適用します。それ以外はすべて`gdscript/demo/settings_applier.gd`が適用し、各キーをノードのプロパティに対応付けます。コンポーネント自身が設定を読むことはありません。[設定](settings.md)を参照してください。
+`Settings`（`GameSettings`）は設定値を保持して`changed(key, value)`を発行し、エンジン／ビューポート／レンダラーの設定を直接適用します。`gdscript/demo/settings_applier.gd`はキャラクター、移動、入力、カメラ、HUDのキーをシーンノードへ割り当て、`gdscript/demo/image_settings_applier.gd`（`DemoImageSettings`）はライティングプリセット、映像の調整、およびレベル側のグラフィックス設定（太陽の影、SSAOの強度、SSR、SSIL、ボリューメトリックフォグ）を現在レベルの環境と太陽に適用します。`DemoUiRoot`はオプトイン式の更新チェックの設定を読み取り、設定ウィンドウのコントロールはそれぞれのキーにバインドされます。再利用可能なアドオンは`Settings`に一切依存しません（[設定](settings.md)を参照）。
 
 ## なぜこのような構成なのか
 
-- **ボディを動かすのは`GroundCharacter`だけです**。移動コンポーネントは速度を返すだけで、`move_and_slide()`を呼びません。重力、ジャンプ、将来のノックバックは1か所でまとめて処理されるので、互いに競合することがありません。
-- **`GroundMotion`はノードを使わない計算です**。加速と減速は状態の純粋関数なので、単独でテストしやすく、別の言語へ1行ずつ移植するのも簡単です。
-- **キャラクターはマウスについて何も知りません**。操作するヒーローシーン（`playable_hero.tscn`）の`PlayerInput`がムーバーを動かすからプレイヤー用になるだけです。NPCにはプレイヤー専用の`Silhouette`と`Appearance`を外した`player.tscn`を使い、AIから`NavigationMover.move_to()`を呼びます。
-- **ヒーローはレベル内ではなく、レベルホストの隣にいます。** レベルシーンには地面、小道具、ナビゲーション、光、ポータルだけを置きます。ヒーロー、カメラ、UIは切り替え中も残るため、新しいレベルにコピーする必要がなく、スタミナやカメラの高さも失われません。
-- **レベルホストはヒーローを知りません。** 切り替えの各段階をシグナルで通知し、ゲーム全体のシーンが新しいレベルの指定地点へヒーローを置きます。ヒーローはレベルホストなしでも動きます。
-- **カメラはキャラクターの子ではなく兄弟です**。`_process`でターゲットの補間位置へ移り、自身は補間されません。物理補間がオンなら（デフォルトでオン、設定 → 表示）、どのフレームレートでも滑らかです。追従モードでは物理ティックごとの移動から速度を計算するので任意の`Node3D`をターゲットにできます。同じ移動から急反転と緩やかなカーブを区別し、反転中には振り回されません。ばねは短いステップで計算するため、フレームレートが変わっても同様に動きます。
-- **コンポーネントはエディター内で自身をチェックし、エディターは設定した内容だけを保存します。** スクリプトはツールスクリプトです。エディターでは、何かが欠けているか誤っている間は警告を表示し、ゲームが開始時に整えるもの（カメラの視点、キャラクターのモデルと名前）をプレビューします。ただし、そこでゲームを動かすことはなく、プレビューがシーンに書き込まれることもありません。[エディターでのシーン編集](editor_authoring.md)を参照してください。
-- **コンポーネントは設定について何も知りません**。`LedgeGuard`、`PointClickMoveInput`、`OrbitCameraRig`などは自身のプロパティを読むだけで、`Settings`自動読み込みとやり取りするのは`settings_applier.gd`と設定ウィンドウだけです。コンポーネントは設定システムなしで別のプロジェクトへ移せます。
-- **ウィンドウはGodotの慣例に従います**。レイアウトにはコンテナだけを使い、見た目は各ノードのオーバーライドではなく、プロジェクトのテーマとそのタイプバリエーションから決まります。ウィンドウはシグナルで閉じるよう要求し、`UiRoot`がそれを閉じます（呼び出しはツリーを下り、シグナルは上る）。キーは入力アクションです。キーボードフォーカスはウィンドウを開いたときに設定され、閉じたときに元に戻ります。ウィンドウが開いている間はゲームが一時停止し（`UiRoot`は`PROCESS_MODE_ALWAYS`で動作）、カメラはキャプチャしたカーソルを解放します。
+- **ボディを動かすノードを1つに集約（`GroundCharacter`）：**移動ソースは`move_and_slide()`を呼ばずに水平速度だけを返すため、重力、ジャンプ、崖の制約、ノックバックを1か所で統合できます。
+- **ノード非依存の運動計算（`GroundMotion`）：**純粋な計算クラスなので単体テストやC#への移植が容易です。
+- **入力に依存しないキャラクター：**プレイヤー操作を`playable_hero.tscn`へ分離することで、AI、巡回、カットシーン、ネットワーク再生が`player.tscn`をそのまま再利用できます。
+- **レベル外に置いたヒーロー：**`PlayableHero`を`LevelHost`の兄弟に置くことで、各レベルへの重複配置なしにスタミナ・外見・カメラ状態を保ったままレベルを切り替えられます。
+- **決定論的シミュレーションとネットワークレプリカ：**外部コードから`simulate()`で`GroundCharacter`を進め、`CharacterState`で保存・復元・リプレイし、あるいは`REPLICA`と`show_state()`でリモートキャラクターを駆動できます。
+- **フレームレート非依存の兄弟カメラ：**`OrbitCameraRig`は`_process()`でターゲットの補間済みTransformからサブステップ付きスプリングを更新するため、どのリフレッシュレートでも滑らかに動作します。
+- **非破壊なエディタープレビュー：**`@tool`スクリプトがエディター上で構成検証と実行時状態のプレビューをリアルタイム表示しつつ、保存済み`.tscn`ファイルにプレビュー由来の差分を混ぜません。
+- **疎結合な設定管理：**各コンポーネントは自身のエクスポートプロパティしか読まないため、すべてのアドオンが自己完結します。
+- **コンテナ駆動のUI：**ウィンドウはGodotのコンテナ、テーマバリエーション、**Input Map**（インプットマップ）アクショントークン、適切なフォーカス復元、所有権付きの一時停止管理を採用しています。
 
 ## フォルダ
 
 | フォルダ | 内容 |
 |---|---|
-| `addons/iso_orbit/` | 再利用可能なコンポーネント。パーツごとに1つのフォルダ |
-| `gdscript/` | GDScriptによるデモ：メインシーン、主人公、巡回するNPC、設定システムと設定ウィンドウ、HUDのヒント、字幕 |
-| `shared/` | スクリプト言語に依存しないデモコンテンツ：レベル、キャラクターと装備、ワールドのシェーダーとテクスチャ、サウンド、UIテーマ |
-| `l10n/` | インターフェースの翻訳 |
-| `tests/` | ヘッドレステスト。[テスト](testing.md)を参照 |
-| `docs/` | このドキュメント |
+| `addons/iso_orbit/` | 独立した再利用可能アドオンと`adapter_*`パッケージ |
+| `gdscript/` | GDScriptデモ：起動／シェルシーン、ヒーロー、巡回、インタラクティブオブジェクト、設定、HUD、ネットワークデモ |
+| `shared/` | GDScript版と将来のC#版デモで共有するためのデモコンテンツ：レベル、小道具、キャラクター、シェーダー、テクスチャ、オーディオ、UIテーマ（[shared/README.ja.md](../../shared/README.ja.md)を参照） |
+| `l10n/` | インターフェース翻訳（`.po`） |
+| `tests/` | ヘッドレスおよびエディター内の検証スイート（[テスト](testing.md)を参照） |
+| `docs/` | 多言語ドキュメント |
 
-`shared/`は将来のC#版デモでも再利用する想定で、C#版は`gdscript/`の隣に専用フォルダを持ちます。現時点では3つ例外があります。レベルとパッドがコンポーネントのスクリプトを使うこと（`world.tscn`、`island.tscn`、`mountain.tscn`は`point_of_interest.gd`、各レベルは`spawn_point.gd`、`teleport_pad.tscn`は`level_portal.gd`）、レベルがデモの巡回するキャラクター（`gdscript/npc/knight_patrol.tscn`、`island_patrol.tscn`）を配置すること、そして小道具用の3つのスクリプト（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）が`shared/world/props/`にあることです。[既知の問題](known-issues.md)を参照してください。
+`shared/`内にはGDScriptとの一時的な結び付きが3か所残っています（レベル内の`PointOfInterest`／`SpawnPoint`／`LevelPortal`スクリプト、デモレベルとプレハブが使う`gdscript/npc/`の巡回キャラクターと`gdscript/things/`のオブジェクト、および`WorldLighting`／`shader_includes.gd`／小道具スクリプト）。詳細は[既知の問題](known-issues.md#プロジェクトファイル)を参照してください。
 
 ---
 
-*このページは Iso & Orbit 1.3.0 に対応しています。*
+*このページは Iso & Orbit 2.0.0 に対応しています。*
