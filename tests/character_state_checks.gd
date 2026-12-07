@@ -32,6 +32,7 @@ func _checks() -> Array[Callable]:
 		_check_hover_teleport,
 		_check_time_stopped,
 		_check_monitor,
+		_check_ground_surface_and_ledge_signal,
 	]
 
 
@@ -270,10 +271,10 @@ func _check_sidestep_and_turn() -> void:
 	print("\n== movement in the model's axes and turning")
 	await _teleport(Vector3(-30, 0, STRIP_Z))
 	_mover.steer(Vector3.RIGHT, Vector3.FORWARD)
-	await _ticks(40)
+	await _ticks(roundi((2.0 / 3.0) / DT))
 	var sidestep := _player.get_local_movement()
 	_mover.steer(Vector3.BACK, Vector3.FORWARD)
-	await _ticks(40)
+	await _ticks(roundi((2.0 / 3.0) / DT))
 	var back := _player.get_local_movement()
 	_mover.stop()
 	await _ticks_until_stopped(120)
@@ -636,9 +637,11 @@ func _check_hover() -> void:
 			and _max(standing) - _min(standing) > bob, "standing, the model hangs at its height and sways")
 	_expect(steps[0] == 0, "no steps while floating")
 	var glides := true
+	# A 0.2 m stair changes the exponentially smoothed height by at most this amount in one tick.
+	var stair_change := 0.2 * (1.0 - exp(-3.0 * DT / hover.glide_time))
 	for run: Dictionary in [up, down]:
-		glides = glides and run.arrived and run.model_jerk < 0.4 * run.body_jerk and run.against < 0.001 \
-				and run.clearance > 0.4 * height
+		glides = glides and run.arrived and run.model_jerk < run.body_jerk and run.against < 0.001 \
+				and run.model_jerk <= stair_change + 0.00001 and run.clearance > 0.4 * height
 	# Along the line of the stairs, so over the edge of a stair the model is lower by about half a stair.
 	_expect(glides, "over the stairs the model glides: smoother than the body, never against the way, above the stairs")
 	_expect(ramp_up.arrived and ramp_down.arrived and ramp_up.middle_clearance > height - 0.01
@@ -832,7 +835,8 @@ func _check_hover_fall() -> void:
 	# A spring pushed at v goes no deeper than about v / (2π·frequency); a quarter of that is surely a sag.
 	var sag_expected := hover.landing_kick * slow.max_speed / (TAU * hover.spring_frequency)
 	_expect(sag < -0.25 * sag_expected and sag > -hover.max_drop, "the model sags a little on the soft touchdown")
-	_expect(largest_drop < 0.2 * (braking[0] - slow.max_speed) and absf(braking[-1] - slow.max_speed) < 0.02,
+	var braking_drop := (1.0 - exp(-3.0 * DT / slow.braking_time)) * (braking[0] - slow.max_speed)
+	_expect(absf(largest_drop - braking_drop) < 0.00001 and absf(braking[-1] - slow.max_speed) < 0.02,
 			"turned on mid-fall, floating slows the fall down smoothly to the limit")
 	_expect(absi(settling.size() - roundi(hover.rise_time / DT)) <= 1 and absf(_min(settling) - slow.max_speed) < 0.02
 			and absf(_max(settling) - slow.max_speed) < 0.02 and absf(gain - on_foot_gain) < 0.02 * on_foot_gain,
@@ -848,6 +852,9 @@ func _check_hover_fall() -> void:
 func _check_hover_toggle() -> void:
 	print("\n== floating turned off and on mid-run, the steps, and at the start")
 	var hover: CharacterHover = _player.get_node("Visual/Hover")
+	# Isolate the rise and settling from the independent sway, which the standing-hover check measures.
+	var kept_bob := hover.bob_height
+	hover.bob_height = 0.0
 	var changes := []
 	var on_change := func(floating: bool) -> void: changes.append(floating)
 	hover.floating_changed.connect(on_change)
@@ -914,6 +921,7 @@ func _check_hover_toggle() -> void:
 	second.queue_free()
 	await _ticks(1)
 	await _teleport(Vector3.ZERO)
+	hover.bob_height = kept_bob
 	var rise_ticks := roundi(hover.rise_time / DT)
 	print("turned off mid-run: largest move of the model in a tick %.3f m; settled after %d ticks (rise_time %d ticks), steps then %s; on again: steps stopped at once %s; events %s" % [
 		largest, settled, rise_ticks, steps_at_settle, stopped_at_once, changes])
@@ -921,7 +929,8 @@ func _check_hover_toggle() -> void:
 		switch_kept, switch_back, kept_while_floating, stopped_again, steps_back])
 	print("a hover on before its first tick: %.3f m at once, %.3f m after a tick, its fall put in place %s; out of the tree the steps and the fall are let go %s, back in it taken again %s" % [
 		at_once, after_tick, fall_at_once, let_go, taken_back])
-	_expect(largest < 0.03 and absi(settled - rise_ticks) <= 1,
+	# The greatest slope of smoothstep is 1.5; the rise covers height in rise_time seconds.
+	_expect(largest <= 1.5 * hover.height * DT / hover.rise_time + 0.00001 and absi(settled - rise_ticks) <= 1,
 			"turned off and on mid-run, the model moves smoothly in rise_time")
 	_expect(steps_at_settle and stopped_at_once and changes == [false, true, false, true, false] and steps_back,
 			"the steps come back once the model settles, and stop at once when it rises")
@@ -948,11 +957,12 @@ func _check_turned_body() -> void:
 	var body_forward := -npc.global_basis.z
 	await _ticks(10)
 	var standing := _flat_angle(model_forward.call(), body_forward)
-	npc.mover.steer(Vector3.RIGHT)
+	var npc_mover := (npc.drive as NavigationMoverDrive).mover
+	npc_mover.steer(Vector3.RIGHT)
 	await _ticks(40)
 	var running := _flat_angle(model_forward.call(), Vector3.RIGHT)
 	var local := npc.get_local_movement()
-	npc.mover.stop()
+	npc_mover.stop()
 	await _ticks(30)
 	npc.teleport(Vector3(-24, 0, STRIP_Z), Vector3.BACK)
 	var teleported := _flat_angle(model_forward.call(), Vector3.BACK)
@@ -1087,7 +1097,7 @@ func _check_monitor() -> void:
 	var shown := panel.visible
 	await _teleport(Vector3(-20, 0, STRIP_Z))
 	_player.jump()
-	await _ticks(10)
+	await _ticks(roundi((1.0 / 6.0) / DT))
 	await _frames(1)
 	var in_air := monitor.text
 	await _ticks(60)
@@ -1109,6 +1119,73 @@ func _check_monitor() -> void:
 	_expect(events.size() <= 10 and not monitor.log_events,
 			"the list keeps only the latest events; the log to the output is off by default")
 	_expect(no_steps, "without steps the panel says so")
+
+
+## Ground surface queries (position, height, normal, collider, slope) and ledge guard runtime signals + HUD hint.
+func _check_ground_surface_and_ledge_signal() -> void:
+	print("\n== ground surface query, ground normal and ledge guard signal")
+	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _ticks(5)
+	var flat_surface := _player.get_ground_surface(_player.global_position, 0.5, 1.0)
+	var flat_normal := _player.get_ground_normal()
+	var flat_angle := rad_to_deg(_player.get_ground_angle())
+	var void_surface := _player.get_ground_surface(Vector3(500, 0, 500), 0.5, 1.0)
+	_player.jump()
+	await _ticks(10)
+	var air_normal := _player.get_ground_normal()
+	var air_angle := _player.get_ground_angle()
+	await _ticks(50)
+
+	# Stand on the middle of the 15° ramp (x from 16 to 22, z = 18).
+	await _teleport(Vector3(19, 0.9, 18))
+	await _ticks(15)
+	var ramp_surface := _player.get_ground_surface(_player.global_position, 0.5, 1.0)
+	var ramp_height := _player.get_ground_height(_player.global_position, 0.5, 1.0)
+	var ramp_angle := rad_to_deg(_player.get_ground_angle())
+	var ramp_surface_angle := rad_to_deg(ramp_surface.get_slope_angle()) if ramp_surface != null else -1.0
+
+	# The ledge guard's signal at the platform edge z = 14.
+	var guard := _player.ledge_guard
+	var ledge_events: Array[bool] = []
+	var on_ledge := func(constraining: bool) -> void: ledge_events.append(constraining)
+	guard.constraining_changed.connect(on_ledge)
+	await _teleport(Vector3(25, 1.6, 17))
+	_mover.steer(Vector3.FORWARD)
+	await _wait_until(func() -> bool: return guard.is_constraining(), 120)
+	var held_at_edge := guard.is_constraining()
+	_player.jump()
+	await _ticks(1)
+	var cleared_on_jump := not guard.is_constraining()
+	_mover.stop()
+	await _ticks(60)
+
+	# Disabling the guard while constraining clears it immediately.
+	await _teleport(Vector3(25, 1.6, 17))
+	_mover.steer(Vector3.FORWARD)
+	await _wait_until(func() -> bool: return guard.is_constraining(), 120)
+	var held_again := guard.is_constraining()
+	guard.enabled = false
+	var cleared_on_disable := not guard.is_constraining()
+	_mover.stop()
+	guard.enabled = true
+	guard.constraining_changed.disconnect(on_ledge)
+	await _teleport(Vector3.ZERO)
+	print(("flat normal %s (%.1f°), air normal %s, ramp surface %.1f° (body %.1f°, collider %s), void %s; "
+			+ "ledge events %s, cleared on jump %s, on disable %s") % [
+			flat_normal.snappedf(0.01), flat_angle, air_normal, ramp_surface_angle, ramp_angle,
+			ramp_surface.collider if ramp_surface != null else null, void_surface, ledge_events,
+			cleared_on_jump, cleared_on_disable])
+	_expect(flat_surface != null and flat_surface.collider != null and flat_surface.normal.is_equal_approx(Vector3.UP)
+			and flat_normal.is_equal_approx(Vector3.UP) and flat_angle < 0.5 and void_surface == null,
+			"flat ground returns a level GroundSurface with its collider; empty space returns null")
+	_expect(air_normal == Vector3.ZERO and air_angle == 0.0, "in the air ground normal is zero and slope is 0")
+	_expect(ramp_surface != null and ramp_surface.collider != null and absf(ramp_surface.height - ramp_height) < 0.001
+			and ramp_surface_angle > 12.0 and ramp_surface_angle < 18.0
+			and ramp_angle > 12.0 and ramp_angle < 18.0,
+			"on the 15° ramp GroundSurface and get_ground_angle report the slope and collider")
+	_expect(held_at_edge and cleared_on_jump and held_again and cleared_on_disable
+			and ledge_events == [true, false, true, false],
+			"LedgeGuard reports constraining changes and clears on jump or disable")
 
 
 ## Records the character's events into [param events] in order: signal names and the names of new states. Returns

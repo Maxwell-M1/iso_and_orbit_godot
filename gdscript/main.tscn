@@ -33,8 +33,9 @@ loading_screen = NodePath("../LoadingScreen")
 
 [node name="Hero" parent="." unique_id=170348475 instance=ExtResource("4_hero")]
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=1610239526 node_paths=PackedStringArray("character")]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1610239526 node_paths=PackedStringArray("hero", "character")]
 script = ExtResource("7_hud")
+hero = NodePath("../Hero")
 character = NodePath("../Hero/Character")
 
 [node name="Subtitles" parent="Hud" unique_id=539597410 instance=ExtResource("19_subtitles")]
@@ -50,13 +51,25 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Help" type="Label" parent="Hud/Panel/Lines" unique_id=1635511370]
+[node name="ClickHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1635511370]
 layout_mode = 2
-text = "{move_to_cursor} on the ground — run there
-Hold {move_to_cursor} — run after the cursor
-{camera_rotate} + mouse — orbit the camera
-{camera_zoom_in/camera_zoom_out} — lower or raise the camera
-Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+text = "{move_to_cursor} on the ground — run there"
+
+[node name="HoldHelp" type="Label" parent="Hud/Panel/Lines" unique_id=131963179]
+layout_mode = 2
+text = "Hold {move_to_cursor} — run after the cursor"
+
+[node name="OrbitHelp" type="Label" parent="Hud/Panel/Lines" unique_id=336325766]
+layout_mode = 2
+text = "{camera_rotate} + mouse — orbit the camera"
+
+[node name="ZoomHelp" type="Label" parent="Hud/Panel/Lines" unique_id=936990141]
+layout_mode = 2
+text = "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+
+[node name="CameraRunHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1781611454]
+layout_mode = 2
+text = "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
 
 [node name="LookHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1063502185]
 layout_mode = 2

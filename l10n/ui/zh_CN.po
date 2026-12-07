@@ -8,18 +8,24 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: gdscript/main.tscn
-msgid ""
-"{move_to_cursor} on the ground — run there\n"
-"Hold {move_to_cursor} — run after the cursor\n"
-"{camera_rotate} + mouse — orbit the camera\n"
-"{camera_zoom_in/camera_zoom_out} — lower or raise the camera\n"
-"Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr ""
-"{move_to_cursor}点击地面 — 跑向该点\n"
-"按住{move_to_cursor} — 跟随光标奔跑\n"
-"{camera_rotate} + 鼠标 — 环绕旋转相机\n"
-"{camera_zoom_in/camera_zoom_out} — 降低或升高相机\n"
-"按住{camera_rotate}再按{move_to_cursor} — 向相机所看方向奔跑"
+msgid "{move_to_cursor} on the ground — run there"
+msgstr "{move_to_cursor}点击地面 — 跑向该点"
+
+#: gdscript/main.tscn
+msgid "Hold {move_to_cursor} — run after the cursor"
+msgstr "按住{move_to_cursor} — 跟随光标奔跑"
+
+#: gdscript/main.tscn
+msgid "{camera_rotate} + mouse — orbit the camera"
+msgstr "{camera_rotate} + 鼠标 — 环绕旋转相机"
+
+#: gdscript/main.tscn
+msgid "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+msgstr "{camera_zoom_in/camera_zoom_out} — 降低或升高相机"
+
+#: gdscript/main.tscn
+msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+msgstr "按住{camera_rotate}再按{move_to_cursor} — 向相机所看方向奔跑"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
@@ -456,6 +462,10 @@ msgstr "远古石环"
 #: gdscript/demo/hud.gd
 msgid "Speed: %.1f m/s"
 msgstr "速度：%.1f 米/秒"
+
+#: gdscript/demo/hud.gd
+msgid "Speed: %.1f m/s · %.1f m"
+msgstr "速度：%.1f 米/秒 · %.1f 米"
 
 #: addons/iso_orbit/points_of_interest/discovery_toast.gd
 msgid "Discovered: %s"

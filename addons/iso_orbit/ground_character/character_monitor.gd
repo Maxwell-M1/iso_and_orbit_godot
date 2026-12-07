@@ -11,8 +11,15 @@ extends Label
 ## The character to watch. If not set, the parent is used when it is a [GroundCharacter].
 @export var character: GroundCharacter:
 	set(value):
+		if value == character:
+			return
+		if is_node_ready() and not Engine.is_editor_hint():
+			_disconnect_character(character)
 		character = value
 		update_configuration_warnings()
+		if is_node_ready() and not Engine.is_editor_hint():
+			_events.clear()
+			_connect_character(character)
 
 ## How many latest events to show under the state. 0 shows only the state.
 @export_range(0, 50) var history_size := 6
@@ -29,24 +36,61 @@ var _events: Array[Dictionary] = []
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	if character == null:
-		character = get_parent() as GroundCharacter
-	assert(character != null,
-			"CharacterMonitor needs a GroundCharacter: set the character property or make it the parent.")
 	# Lines are composed of translated phrases and numbers; the whole text cannot be translated at once.
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	character.state_changed.connect(_on_state_changed)
-	character.stepped.connect(_on_stepped)
-	character.jumped.connect(_add_event.bind("jump"))
-	character.left_floor.connect(_add_event.bind("left the ground"))
-	character.touched_floor.connect(_on_touched_floor)
-	character.landed.connect(_on_landed)
-	character.sprint_changed.connect(_on_sprint_changed)
-	character.stair_taken.connect(_on_stair_taken)
+	if character == null:
+		# The node counts as ready in _ready(), so the setter connects the parent itself.
+		character = get_parent() as GroundCharacter
+	else:
+		_connect_character(character)
+	assert(character != null,
+			"CharacterMonitor needs a GroundCharacter: set the character property or make it the parent.")
+
+
+func _connect_character(target: GroundCharacter) -> void:
+	if not is_instance_valid(target):
+		return
+	target.state_changed.connect(_on_state_changed)
+	target.stepped.connect(_on_stepped)
+	target.jumped.connect(_on_jumped)
+	target.left_floor.connect(_on_left_floor)
+	target.touched_floor.connect(_on_touched_floor)
+	target.landed.connect(_on_landed)
+	target.sprint_changed.connect(_on_sprint_changed)
+	target.stair_taken.connect(_on_stair_taken)
+
+
+func _disconnect_character(target: GroundCharacter) -> void:
+	if not is_instance_valid(target):
+		return
+	if target.state_changed.is_connected(_on_state_changed):
+		target.state_changed.disconnect(_on_state_changed)
+	if target.stepped.is_connected(_on_stepped):
+		target.stepped.disconnect(_on_stepped)
+	if target.jumped.is_connected(_on_jumped):
+		target.jumped.disconnect(_on_jumped)
+	if target.left_floor.is_connected(_on_left_floor):
+		target.left_floor.disconnect(_on_left_floor)
+	if target.touched_floor.is_connected(_on_touched_floor):
+		target.touched_floor.disconnect(_on_touched_floor)
+	if target.landed.is_connected(_on_landed):
+		target.landed.disconnect(_on_landed)
+	if target.sprint_changed.is_connected(_on_sprint_changed):
+		target.sprint_changed.disconnect(_on_sprint_changed)
+	if target.stair_taken.is_connected(_on_stair_taken):
+		target.stair_taken.disconnect(_on_stair_taken)
+
+
+func _on_jumped() -> void:
+	_add_event("jump")
+
+
+func _on_left_floor() -> void:
+	_add_event("left the ground")
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not is_instance_valid(character):
 		return
 	if is_visible_in_tree():
 		text = get_text_now()
@@ -70,8 +114,8 @@ func get_state_lines() -> PackedStringArray:
 	var local := character.get_local_movement()
 	lines.append(tr("Forward %+.2f · right %+.2f") % [_signed(local.y, 0.01), _signed(local.x, 0.01)])
 	lines.append(tr("Turning %+.0f°/s") % _signed(rad_to_deg(character.get_turn_rate()), 1.0))
-	if character.is_on_floor():
-		lines.append(tr("On the ground · slope %.0f°") % rad_to_deg(character.get_floor_angle()))
+	if character.is_on_ground():
+		lines.append(tr("On the ground · slope %.0f°") % rad_to_deg(character.get_ground_angle()))
 	else:
 		lines.append(tr("In the air %.2f s · vertical %+.1f m/s") % [character.get_air_time(),
 			_signed(character.velocity.y, 0.1)])

@@ -6,7 +6,7 @@ extends "res://tests/check_suite.gd"
 
 ## Strings that scripts translate with tr(): they cannot be found in the scenes.
 const SCRIPT_STRINGS: Array[String] = [
-	"Speed: %.1f m/s",
+	"Speed: %.1f m/s", "Speed: %.1f m/s · %.1f m",
 	" (%d Hz)",
 	# SubtitleDisplay: the name and the line.
 	"%s: %s",
@@ -247,12 +247,13 @@ func _check_key_names() -> void:
 	print("\n== the hints name the keys bound now, in the language chosen")
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
 	var lines := "Hud/Panel/Lines/"
-	var help: Label = _main.get_node(lines + "Help")
+	var click_help: Label = _main.get_node(lines + "ClickHelp")
+	var zoom_help: Label = _main.get_node(lines + "ZoomHelp")
 	var keys_help: Label = _main.get_node(lines + "KeysHelp")
 	var sprint_help: Label = _main.get_node(lines + "SprintHelp")
 	var jump_help: Label = _main.get_node(lines + "JumpHelp")
 	var loading: LoadingScreen = _main.get_node("LoadingScreen")
-	var english := [help.text.get_slice("\n", 3), keys_help.text, sprint_help.text, jump_help.text,
+	var english := [zoom_help.text, keys_help.text, sprint_help.text, jump_help.text,
 			loading.tip_format.call("{sprint} makes the hero run faster")]
 	var formats := [InputNames.format("{move_left/move_right}"), InputNames.format("{move_back+jump}"),
 			InputNames.format("{no_such_action} and {sprint"), InputNames.of_event(_key_event(KEY_S, true))]
@@ -268,7 +269,7 @@ func _check_key_names() -> void:
 	var screen := await _open_settings()
 	var sprint_switch := screen.find_child("Sprint") as CheckButton if screen != null else null
 	var keys_mode := screen.find_child("CameraKeys") as OptionButton if screen != null else null
-	var russian := [help.text.get_slice("\n", 0), sprint_help.text, jump_help.text,
+	var russian := [click_help.text, sprint_help.text, jump_help.text,
 			sprint_switch.text if sprint_switch != null else "",
 			keys_mode.get_item_text(1) if keys_mode != null else "",
 			loading.tip_format.call(tr("{sprint} makes the hero run faster for as long as stamina lasts."))]
@@ -290,7 +291,7 @@ func _check_key_names() -> void:
 	_expect(rebound == "Ctrl — run faster" and restored == "Shift — run faster",
 			"after the keys change, a refresh of the group names the new key, and the old one again")
 	_expect(russian == ["ЛКМ по земле — бежать в точку", "Ctrl — бежать быстрее", "Пробел — прыжок",
-			"Бег с ускорением (Ctrl)", "Боком: лицом вперёд, S — спиной", "Ctrl ускоряет бег, пока хватает сил."],
+			"Ускоренный бег (Ctrl)", "Боком: лицом вперёд, S — спиной", "Ctrl ускоряет бег, пока хватает сил."],
 			"in Russian the hints, the settings window (also option items) and the tips name the keys in Russian")
 
 
@@ -380,9 +381,13 @@ func _check_rebound_interface() -> void:
 		_replace_events(action, [bindings[action]])
 	_tree.call_group(ActionTexts.GROUP, &"refresh")
 	var lines: Node = _main.get_node("Hud/Panel/Lines")
-	_expect((lines.get_node("Help") as Label).text == "Ctrl+MMB on the ground — run there\n"
-			+ "Hold Ctrl+MMB — run after the cursor\nAlt+Mouse back + mouse — orbit the camera\n"
-			+ "PageUp/PageDown — lower or raise the camera\nHold Alt+Mouse back, then Ctrl+MMB — run where the camera looks",
+	var mouse_lines := PackedStringArray()
+	for line: String in ["ClickHelp", "HoldHelp", "OrbitHelp", "ZoomHelp", "CameraRunHelp"]:
+		mouse_lines.append((lines.get_node(line) as Label).text)
+	_expect(mouse_lines == PackedStringArray(["Ctrl+MMB on the ground — run there",
+			"Hold Ctrl+MMB — run after the cursor", "Alt+Mouse back + mouse — orbit the camera",
+			"PageUp/PageDown — lower or raise the camera",
+			"Hold Alt+Mouse back, then Ctrl+MMB — run where the camera looks"]),
 			"mouse chords and keyboard zoom replace the default buttons and wheel throughout the HUD")
 	_expect((lines.get_node("KeysHelp") as Label).text == "Alt+Mouse back + Up/Left/Down/Right — move relative to the camera"
 			and (lines.get_node("StrafeHelp") as Label).text == "Ctrl+MMB + Alt+Mouse back + Left/Right — run diagonally"

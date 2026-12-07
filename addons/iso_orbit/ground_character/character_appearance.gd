@@ -5,9 +5,8 @@ extends Node
 ## from 1.
 ##
 ## [method set_look] changes the model on the fly: it removes the old one, puts the new one in its place under the
-## same name and gives the new model's hand to [HandSway] (the staff sways in time with the steps again). The
-## silhouette ([OccludedSilhouette]) picks up the new meshes by itself. The model must face −Z and hold the item in
-## the [member hand_path] node.
+## same name and gives the new model's hand to [HandSway]. The model must face −Z and hold the item in the
+## [member hand_path] node.
 
 ## The look changed; [param model] is the new model.
 signal look_changed(model: Node3D)
@@ -33,6 +32,14 @@ signal look_changed(model: Node3D)
 
 ## Where in the model the hand holding the item is.
 @export var hand_path := ^"RightHand"
+
+## The look by its number, as a property: [method get_look] and [method set_look], for whatever sets properties by a
+## path (a network game carrying the player's choice, a saved game).
+var look: int:
+	set(value):
+		set_look(value)
+	get:
+		return get_look()
 
 
 ## Set look number [param number] (starting from 1; outside the list, the nearest end of it).
@@ -66,9 +73,9 @@ func get_look() -> int:
 	return 0
 
 
-## The current model, or null.
+## The current model, or null (also without a [member slot]).
 func get_model() -> Node3D:
-	return slot.get_node_or_null(NodePath(model_name)) as Node3D
+	return slot.get_node_or_null(NodePath(model_name)) as Node3D if slot != null else null
 
 
 func _get_configuration_warnings() -> PackedStringArray:

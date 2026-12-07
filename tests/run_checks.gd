@@ -20,6 +20,8 @@ const SUITES := [
 	preload("res://tests/hero_look_checks.gd"),
 	preload("res://tests/character_actions_checks.gd"),
 	preload("res://tests/character_state_checks.gd"),
+	preload("res://tests/replay_checks.gd"),
+	preload("res://tests/drive_checks.gd"),
 	preload("res://tests/input_checks.gd"),
 	preload("res://tests/camera_checks.gd"),
 	preload("res://tests/camera_arm_checks.gd"),

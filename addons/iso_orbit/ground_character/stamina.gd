@@ -26,6 +26,11 @@ signal exhausted_changed(exhausted: bool)
 ## An exhausted character can spend stamina again once it has recovered this fraction of the full amount.
 @export_range(0.0, 1.0, 0.01) var recover_ratio := 0.3
 
+## The stamina recovers in its own physics tick. Off: whoever drives the character calls [method advance] in its tick
+## instead; a [GroundCharacter] driven from outside ([member GroundCharacter.simulation_mode]) turns this off and does
+## so.
+var recovers_by_itself := true
+
 var _value := 0.0
 var _exhausted := false
 var _since_spent := INF
@@ -36,6 +41,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if recovers_by_itself:
+		advance(delta)
+
+
+## The recovery of one tick of [param delta] seconds. The component calls it in its own physics tick; a
+## [GroundCharacter] driven from outside ([member GroundCharacter.simulation_mode]) turns that tick off and calls this
+## in its own, after the character has spent what it spends in the tick.
+func advance(delta: float) -> void:
 	_since_spent += delta
 	if _since_spent < recovery_delay or _value >= max_value:
 		return
@@ -76,6 +89,32 @@ func refill() -> void:
 	_since_spent = INF
 	_set_exhausted(false)
 	changed.emit(1.0)
+
+
+## Puts everything the stamina changes from tick to tick into [param into]: how much is left, the exhaustion and the
+## time since it was last spent. [method restore_state] brings it back, so that a network peer can replay ticks from an
+## earlier one.
+func capture_state(into: StaminaState) -> void:
+	into.value = _value
+	into.exhausted = _exhausted
+	into.since_spent = _since_spent
+
+
+## Brings back a state of [method capture_state]. No signals come: nothing has happened, the stamina is only put back.
+func restore_state(from: StaminaState) -> void:
+	_value = from.value
+	_exhausted = from.exhausted
+	_since_spent = from.since_spent
+
+
+## After [method restore_state] and ticks replayed with the signals blocked ([method Object.set_block_signals]):
+## reports what differs from [param before], a state of [method capture_state] taken before the replay:
+## [signal changed] and [signal exhausted_changed].
+func notify_replayed(before: StaminaState) -> void:
+	if before.exhausted != _exhausted:
+		exhausted_changed.emit(_exhausted)
+	if before.value != _value:
+		changed.emit(get_ratio())
 
 
 func _set_exhausted(exhausted: bool) -> void:

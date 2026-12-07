@@ -22,6 +22,8 @@ func _checks() -> Array[Callable]:
 		_check_hold_hides_cursor,
 		_check_cancel,
 		_check_missing_actions,
+		_check_hold_lifecycle_and_slope_marker,
+		_check_hold_steer_report,
 	]
 
 
@@ -945,3 +947,260 @@ func _check_missing_actions() -> void:
 	print("errors %d, the hero moved %.2f m, a window open %s" % [errors, moved, window])
 	_expect(errors == 0, "the engine reports nothing while the missing actions' keys and buttons are used")
 	_expect(moved < 0.05 and not window, "nothing reads them: the hero stays and no window opens")
+
+
+## PointClickMoveInput.hold_ended & is_holding() (on release and cancel) and ClickMarker aligned to the ramp surface
+## normal on slope clicks.
+func _check_hold_lifecycle_and_slope_marker() -> void:
+	print("\n== hold_ended, is_holding and slope-aligned ClickMarker")
+	var input := _input
+	input.hold_mode = PointClickMoveInput.HoldMode.STEER
+	var hold_events: Array[String] = []
+	var state_at_start := [false]
+	var state_at_end := [true]
+	var on_start := func() -> void:
+		hold_events.append("start")
+		state_at_start[0] = input.is_holding()
+	var on_end := func() -> void:
+		hold_events.append("end")
+		state_at_end[0] = input.is_holding()
+	input.hold_started.connect(on_start)
+	input.hold_ended.connect(on_end)
+
+	await _teleport(Vector3.ZERO)
+	await _settle_camera()
+	var center := _tree.root.get_visible_rect().size * Vector2(0.6, 0.45)
+	_send_motion(center, Vector2.ZERO)
+
+	# Normal hold and release.
+	var before_hold := input.is_holding()
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	await _ticks(30)
+	var during_hold := input.is_holding()
+	_send_button(MOUSE_BUTTON_LEFT, false, center)
+	await _ticks(2)
+	var after_release := input.is_holding()
+	await _ticks_until_stopped(120)
+
+	# Hold ended by cancel(): emits once, releasing the button afterwards does not emit again.
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	await _ticks(30)
+	input.cancel()
+	var after_cancel := input.is_holding()
+	_send_button(MOUSE_BUTTON_LEFT, false, center)
+	await _ticks(5)
+	await _ticks_until_stopped(120)
+
+	# A release and a new press between two ticks: the polled release is never seen, and the new press still ends the
+	# hold before the next one starts.
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	await _ticks(30)
+	_send_button(MOUSE_BUTTON_LEFT, false, center)
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	# The events reach the input node in the next frame.
+	await _ticks(1)
+	var after_quick_press := input.is_holding()
+	await _ticks(30)
+	_send_button(MOUSE_BUTTON_LEFT, false, center)
+	await _ticks(5)
+	await _ticks_until_stopped(120)
+	input.hold_started.disconnect(on_start)
+	input.hold_ended.disconnect(on_end)
+
+	# Click on the 15° ramp: ClickMarker tilts flush with the ramp normal; flat ground restores Vector3.UP.
+	await _teleport(Vector3(14, 0, 18))
+	await _settle_camera()
+	var ramp_point := Vector3(19.0, 0.8, 18.0)
+	var ramp_screen := _camera.unproject_position(ramp_point)
+	_send_motion(ramp_screen, Vector2.ZERO)
+	_send_button(MOUSE_BUTTON_LEFT, true, ramp_screen)
+	await _ticks(2)
+	_send_button(MOUSE_BUTTON_LEFT, false, ramp_screen)
+	await _ticks(3)
+	var ramp_tilt := rad_to_deg(_marker.global_basis.y.normalized().angle_to(Vector3.UP))
+	_mover.halt()
+	var flat_screen := _camera.unproject_position(Vector3(12, 0, 18))
+	_send_motion(flat_screen, Vector2.ZERO)
+	_send_button(MOUSE_BUTTON_LEFT, true, flat_screen)
+	await _ticks(2)
+	_send_button(MOUSE_BUTTON_LEFT, false, flat_screen)
+	await _ticks(3)
+	var flat_tilt := rad_to_deg(_marker.global_basis.y.normalized().angle_to(Vector3.UP))
+	_mover.halt()
+	await _teleport(Vector3.ZERO)
+	print(("hold events %s, is_holding %s -> %s -> %s / cancel %s / quick press %s; "
+			+ "ClickMarker tilt ramp %.1f°, flat %.1f°") % [hold_events, before_hold, during_hold, after_release,
+			after_cancel, after_quick_press, ramp_tilt, flat_tilt])
+	_expect(hold_events == ["start", "end", "start", "end", "start", "end", "start", "end"] and not before_hold
+			and during_hold and state_at_start[0] and not state_at_end[0] and not after_release and not after_cancel
+			and not after_quick_press,
+			"hold_started/hold_ended and is_holding pair across release, cancel and a quick press, without duplicates")
+	_expect(ramp_tilt > 12.0 and ramp_tilt < 18.0 and flat_tilt < 0.5,
+			"ClickMarker aligns to the clicked ground surface slope on the ramp and stays level on flat ground")
+
+
+## What steers a hold, told by PointClickMoveInput.get_hold_steer() and hold_steer_changed (after hold_started and
+## hold_ended), for every way a hold goes: LMB alone, RMB first, RMB during a press that is not a hold yet, RMB over a
+## run after the cursor (looking around) and released, the same with look_around_while_held off, RMB released first so
+## that the run keeps the camera's course until the mouse takes it over, cancel(), and a release and a press between two
+## ticks.
+func _check_hold_steer_report() -> void:
+	print("\n== what steers a hold: get_hold_steer() and hold_steer_changed")
+	var input := _input
+	input.hold_mode = PointClickMoveInput.HoldMode.STEER
+	var events: Array[String] = []
+	var on_start := func() -> void: events.append("start")
+	var on_end := func() -> void: events.append("end")
+	var on_steer := func(steer: PointClickMoveInput.HoldSteer) -> void:
+		events.append(PointClickMoveInput.HoldSteer.keys()[steer])
+	input.hold_started.connect(on_start)
+	input.hold_ended.connect(on_end)
+	input.hold_steer_changed.connect(on_steer)
+	var screen := _tree.root.get_visible_rect().size * Vector2(0.6, 0.45)
+	var left := MOUSE_BUTTON_LEFT
+	var right := MOUSE_BUTTON_RIGHT
+	# Per case: what get_hold_steer() told at the moments looked at and the signals, and what is expected of both.
+	var seen := {}
+	var expected := {}
+
+	await _start_hold_case(screen, events)
+	_send_button(left, true, screen)
+	await _ticks(3)
+	var states := [_hold_state()]
+	await _ticks(30)
+	states.append(_hold_state())
+	_send_button(left, false, screen)
+	await _ticks(2)
+	states.append(_hold_state())
+	seen["LMB alone"] = [states, events.duplicate()]
+	expected["LMB alone"] = [["NONE", "CURSOR", "NONE"], ["start", "CURSOR", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	_send_button(right, true, screen)
+	await _tree.physics_frame
+	_send_button(left, true, screen)
+	await _ticks(10)
+	states = [_hold_state()]
+	_send_button(left, false, screen)
+	await _ticks(2)
+	states.append(_hold_state())
+	_send_button(right, false, screen)
+	seen["RMB first"] = [states, events.duplicate()]
+	expected["RMB first"] = [["CAMERA", "NONE"], ["start", "CAMERA", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	_send_button(left, true, screen)
+	await _ticks(3)
+	_send_button(right, true, screen)
+	await _ticks(20)
+	states = [_hold_state()]
+	_send_button(left, false, screen)
+	await _ticks(2)
+	_send_button(right, false, screen)
+	seen["RMB during the press"] = [states, events.duplicate()]
+	expected["RMB during the press"] = [["CAMERA"], ["start", "CAMERA", "end", "NONE"]]
+
+	for look_around: bool in [true, false]:
+		input.look_around_while_held = look_around
+		await _start_hold_case(screen, events)
+		_send_button(left, true, screen)
+		await _ticks(30)
+		states = [_hold_state()]
+		_send_button(right, true, screen)
+		await _ticks(10)
+		states.append(_hold_state())
+		_send_button(left, false, screen)
+		await _ticks(2)
+		_send_button(right, false, screen)
+		var case := "LMB, then RMB" + ("" if look_around else ", look_around_while_held off")
+		seen[case] = [states, events.duplicate()]
+		var told := "LOOK_AROUND" if look_around else "CAMERA"
+		expected[case] = [["CURSOR", told], ["start", "CURSOR", told, "end", "NONE"]]
+	input.look_around_while_held = true
+
+	await _start_hold_case(screen, events)
+	_send_button(left, true, screen)
+	await _ticks(30)
+	_send_button(right, true, screen)
+	await _ticks(10)
+	_send_button(right, false, screen)
+	await _ticks(5)
+	states = [_hold_state()]
+	_send_button(left, false, screen)
+	await _ticks(2)
+	seen["look around ended"] = [states, events.duplicate()]
+	expected["look around ended"] = [["CURSOR"], ["start", "CURSOR", "LOOK_AROUND", "CURSOR", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	_send_button(right, true, screen)
+	await _tree.physics_frame
+	_send_button(left, true, screen)
+	await _ticks(20)
+	_send_button(right, false, screen)
+	await _ticks(5)
+	states = [_hold_state()]
+	await _ticks(20)
+	_send_motion(screen + Vector2(40, 0), Vector2(40, 0))
+	await _ticks(3)
+	states.append(_hold_state())
+	_send_button(left, false, screen)
+	await _ticks(2)
+	seen["RMB released first"] = [states, events.duplicate()]
+	expected["RMB released first"] = [["CAMERA", "CURSOR"],
+			["start", "CAMERA", "CURSOR", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	_send_button(left, true, screen)
+	await _ticks(30)
+	input.cancel()
+	states = [_hold_state()]
+	_send_button(left, false, screen)
+	await _ticks(3)
+	seen["cancel"] = [states, events.duplicate()]
+	expected["cancel"] = [["NONE"], ["start", "CURSOR", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	_send_button(left, true, screen)
+	await _ticks(30)
+	_send_button(left, false, screen)
+	_send_button(left, true, screen)
+	# The events reach the input node in the next frame.
+	await _ticks(1)
+	states = [_hold_state()]
+	await _ticks(30)
+	states.append(_hold_state())
+	_send_button(left, false, screen)
+	await _ticks(2)
+	seen["a release and a press between two ticks"] = [states, events.duplicate()]
+	expected["a release and a press between two ticks"] = [["NONE", "CURSOR"],
+			["start", "CURSOR", "end", "NONE", "start", "CURSOR", "end", "NONE"]]
+
+	await _start_hold_case(screen, events)
+	input.hold_started.disconnect(on_start)
+	input.hold_ended.disconnect(on_end)
+	input.hold_steer_changed.disconnect(on_steer)
+	var wrong := PackedStringArray()
+	for case: String in expected:
+		print("%s: states %s, signals %s" % [case, seen[case][0], seen[case][1]])
+		# As text: the recorded signals are a typed array, the expected ones are not.
+		if str(seen[case]) != str(expected[case]):
+			wrong.append(case)
+	_expect(wrong.is_empty(), "the input tells what steers each hold, after hold_started and hold_ended (wrong: %s)"
+			% ", ".join(wrong))
+
+
+## From rest at the origin, the cursor at [param screen], every button up. The signals recorded so far in
+## [param events] are dropped, the previous case's last ones included.
+func _start_hold_case(screen: Vector2, events: Array[String]) -> void:
+	await _ticks(3)
+	await _ticks_until_stopped(120)
+	await _teleport(Vector3.ZERO)
+	await _settle_camera()
+	_send_motion(screen, Vector2.ZERO)
+	await _ticks(2)
+	events.clear()
+
+
+## What the input tells steers its hold, by name ("NONE" without a hold).
+func _hold_state() -> String:
+	return PointClickMoveInput.HoldSteer.keys()[_input.get_hold_steer()]

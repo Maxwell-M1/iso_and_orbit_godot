@@ -33,9 +33,11 @@ func _ready() -> void:
 	visible = false
 
 
-## Show the marker at [param point].
-func show_at(point: Vector3) -> void:
-	global_position = point + Vector3.UP * height_offset
+## Show the marker at [param point], aligned to [param normal] (level by default) so it lies flat on slopes.
+func show_at(point: Vector3, normal := Vector3.UP) -> void:
+	var up := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP
+	global_basis = _basis_from_up(up)
+	global_position = point + up * height_offset
 	visible = true
 	scale = Vector3.ONE * 1.8
 	geometry.transparency = 1.0
@@ -44,6 +46,13 @@ func show_at(point: Vector3) -> void:
 	_tween.tween_property(self, ^"scale", Vector3.ONE, appear_time) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(geometry, ^"transparency", 0.0, appear_time)
+
+
+static func _basis_from_up(up: Vector3) -> Basis:
+	var reference := Vector3.RIGHT if absf(up.dot(Vector3.BACK)) > 0.999 else Vector3.BACK
+	var right := up.cross(reference).normalized()
+	var back := right.cross(up)
+	return Basis(right, up, back)
 
 
 ## Hide the marker smoothly.

@@ -8,18 +8,24 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: gdscript/main.tscn
-msgid ""
-"{move_to_cursor} on the ground — run there\n"
-"Hold {move_to_cursor} — run after the cursor\n"
-"{camera_rotate} + mouse — orbit the camera\n"
-"{camera_zoom_in/camera_zoom_out} — lower or raise the camera\n"
-"Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr ""
-"{move_to_cursor} по земле — бежать в точку\n"
-"Зажатая {move_to_cursor} — бежать за курсором\n"
-"{camera_rotate} + мышь — вращать камеру\n"
-"{camera_zoom_in/camera_zoom_out} — опустить или поднять камеру\n"
-"Зажатая {camera_rotate}, затем {move_to_cursor} — бежать, куда смотрит камера"
+msgid "{move_to_cursor} on the ground — run there"
+msgstr "{move_to_cursor} по земле — бежать в точку"
+
+#: gdscript/main.tscn
+msgid "Hold {move_to_cursor} — run after the cursor"
+msgstr "Зажатая {move_to_cursor} — бежать за курсором"
+
+#: gdscript/main.tscn
+msgid "{camera_rotate} + mouse — orbit the camera"
+msgstr "{camera_rotate} + мышь — вращать камеру"
+
+#: gdscript/main.tscn
+msgid "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+msgstr "{camera_zoom_in/camera_zoom_out} — опустить или поднять камеру"
+
+#: gdscript/main.tscn
+msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+msgstr "Зажатая {camera_rotate}, затем {move_to_cursor} — бежать, куда смотрит камера"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
@@ -151,7 +157,7 @@ msgstr "%.1f м"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Sprint ({sprint})"
-msgstr "Бег с ускорением ({sprint})"
+msgstr "Ускоренный бег ({sprint})"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Hold"
@@ -167,7 +173,7 @@ msgstr "Прибавка к скорости"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Sprint fatigue"
-msgstr "Усталость от ускорения"
+msgstr "Усталость от ускоренного бега"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Stamina lasts"
@@ -363,11 +369,11 @@ msgstr "Прыжок и приземление"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Sprint start and sprinting"
-msgstr "Рывок и бег с ускорением"
+msgstr "Рывок и ускоренный бег"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Footsteps follow the distance covered, so when sprinting they come faster and a little brighter. The higher the jump, the louder the landing."
-msgstr "Шаги идут по пройденному пути, поэтому на бегу с ускорением они чаще и чуть звонче. Приземление тем громче, чем выше прыгали."
+msgstr "Шаги идут по пройденному пути, поэтому при ускоренном беге они чаще и чуть звонче. Приземление тем громче, чем выше прыгали."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Reset all"
@@ -457,6 +463,10 @@ msgstr "Древний круг"
 msgid "Speed: %.1f m/s"
 msgstr "Скорость: %.1f м/с"
 
+#: gdscript/demo/hud.gd
+msgid "Speed: %.1f m/s · %.1f m"
+msgstr "Скорость: %.1f м/с · %.1f м"
+
 #: addons/iso_orbit/points_of_interest/discovery_toast.gd
 msgid "Discovered: %s"
 msgstr "Открыто место: %s"
@@ -515,7 +525,7 @@ msgstr "Бег"
 
 #: addons/iso_orbit/ground_character/character_monitor.gd
 msgid "Sprinting"
-msgstr "Бег с ускорением"
+msgstr "Ускоренный бег"
 
 #: addons/iso_orbit/ground_character/character_monitor.gd
 msgid "Jumping"
@@ -543,11 +553,11 @@ msgstr "ступень %+.2f м"
 
 #: addons/iso_orbit/ground_character/character_monitor.gd
 msgid "sprint started"
-msgstr "ускорение началось"
+msgstr "ускоренный бег начался"
 
 #: addons/iso_orbit/ground_character/character_monitor.gd
 msgid "sprint ended"
-msgstr "ускорение закончилось"
+msgstr "ускоренный бег закончился"
 
 #: addons/iso_orbit/ground_character/character_monitor.gd
 msgid "%.2f s"

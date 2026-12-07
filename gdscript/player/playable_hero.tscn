@@ -9,9 +9,10 @@
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/click_to_move/click_marker.tscn" id="7_marker"]
 [ext_resource type="Script" uid="uid://c27yi0w48nkdr" path="res://addons/iso_orbit/click_to_move/navigation_path_view.gd" id="8_path_view"]
 
-[node name="PlayableHero" type="Node3D" node_paths=PackedStringArray("character", "input", "actions", "camera_rig", "camera_arm", "camera", "click_marker", "path_view", "sounds", "appearance", "hover", "silhouette")]
+[node name="PlayableHero" type="Node3D" unique_id=1246813154 node_paths=PackedStringArray("character", "mover", "input", "actions", "camera_rig", "camera_arm", "camera", "click_marker", "path_view", "sounds", "appearance", "hover", "silhouette")]
 script = ExtResource("1_hero")
 character = NodePath("Character")
+mover = NodePath("Character/NavigationMover")
 input = NodePath("PlayerInput")
 actions = NodePath("PlayerActionInput")
 camera_rig = NodePath("CameraRig")
@@ -24,20 +25,20 @@ appearance = NodePath("Character/Appearance")
 hover = NodePath("Character/Visual/Hover")
 silhouette = NodePath("Character/Silhouette")
 
-[node name="Character" parent="." groups=["player"] instance=ExtResource("2_player")]
+[node name="Character" parent="." unique_id=891967744 groups=["player"] instance=ExtResource("2_player")]
 
-[node name="PlayerInput" type="Node" parent="." node_paths=PackedStringArray("mover", "camera")]
+[node name="PlayerInput" type="Node" parent="." unique_id=2049013378 node_paths=PackedStringArray("mover", "camera")]
 script = ExtResource("3_input")
 mover = NodePath("../Character/NavigationMover")
 camera = NodePath("../CameraRig/CameraArm/Camera3D")
 keys_with_camera = 2
 keys_with_camera_steer = 2
 
-[node name="PlayerActionInput" type="Node" parent="." node_paths=PackedStringArray("character")]
+[node name="PlayerActionInput" type="Node" parent="." unique_id=1741306619 node_paths=PackedStringArray("character")]
 script = ExtResource("4_actions")
 character = NodePath("../Character")
 
-[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target", "arm")]
+[node name="CameraRig" type="Node3D" parent="." unique_id=752601905 node_paths=PackedStringArray("target", "arm")]
 script = ExtResource("5_rig")
 target = NodePath("../Character")
 arm = NodePath("CameraArm")
@@ -47,24 +48,21 @@ follow_pitch_time = 1.1
 follow_wait_after_rotate = true
 height_follow_time = 0.15
 
-[node name="CameraArm" type="Node3D" parent="CameraRig" node_paths=PackedStringArray("fade_target")]
+[node name="CameraArm" type="Node3D" parent="CameraRig" unique_id=1697380158 node_paths=PackedStringArray("fade_target")]
 script = ExtResource("6_arm")
 fade_target = NodePath("../../Character/Visual")
 
-[node name="Camera3D" type="Camera3D" parent="CameraRig/CameraArm"]
+[node name="Camera3D" type="Camera3D" parent="CameraRig/CameraArm" unique_id=1309423902]
 current = true
 fov = 45.0
 far = 300.0
 
-[node name="ClickMarker" parent="." instance=ExtResource("7_marker")]
+[node name="ClickMarker" parent="." unique_id=1722362736 instance=ExtResource("7_marker")]
 
-[node name="PathView" type="MeshInstance3D" parent="." node_paths=PackedStringArray("mover")]
+[node name="PathView" type="MeshInstance3D" parent="." unique_id=480537163 node_paths=PackedStringArray("mover")]
 visible = false
 script = ExtResource("8_path_view")
 mover = NodePath("../Character/NavigationMover")
 
-[connection signal="destination_picked" from="PlayerInput" to="ClickMarker" method="show_at"]
-[connection signal="run_requested" from="PlayerInput" to="CameraRig" method="end_follow_wait"]
 [connection signal="hold_started" from="PlayerInput" to="ClickMarker" method="fade_out"]
-[connection signal="arrived" from="Character/NavigationMover" to="ClickMarker" method="fade_out"]
-[connection signal="destination_cancelled" from="Character/NavigationMover" to="ClickMarker" method="fade_out"]
+[connection signal="run_requested" from="PlayerInput" to="CameraRig" method="end_follow_wait"]

@@ -36,6 +36,7 @@ var _player: GroundCharacter
 var _player_actions: CharacterActionInput
 var _ledge_guard: LedgeGuard
 var _player_input: PointClickMoveInput
+var _player_mover: NavigationMover
 var _camera_rig: OrbitCameraRig
 var _camera_arm: CameraArm
 var _character_sounds: CharacterSounds
@@ -53,6 +54,7 @@ func _ready() -> void:
 		_player_actions = hero.actions
 		_ledge_guard = hero.character.ledge_guard
 		_player_input = hero.input
+		_player_mover = hero.mover
 		_camera_rig = hero.camera_rig
 		_camera_arm = hero.camera_arm
 		_character_sounds = hero.sounds
@@ -95,8 +97,8 @@ func _apply(key: StringName, value: Variant) -> void:
 			if look_help != null:
 				look_help.visible = value
 		GameSettings.BACKWARD_SLOWDOWN:
-			if _player != null:
-				_player.mover.settings.backward_speed_multiplier = 1.0 - value / 100.0
+			if _player_mover != null:
+				_player_mover.settings.backward_speed_multiplier = 1.0 - value / 100.0
 		GameSettings.JUMP:
 			if _player != null:
 				_player.can_jump = value
@@ -129,9 +131,9 @@ func _apply(key: StringName, value: Variant) -> void:
 			if _player_silhouette != null:
 				_player_silhouette.outline_enabled = value
 		GameSettings.SPRINT_BONUS:
-			if _player != null:
+			if _player_mover != null:
 				# The player has its own running settings (player_locomotion.tres), not shared with NPCs.
-				_player.mover.settings.sprint_speed_multiplier = 1.0 + value / 100.0
+				_player_mover.settings.sprint_speed_multiplier = 1.0 + value / 100.0
 		GameSettings.CAMERA_KEEP_AIM:
 			if _player_input != null:
 				_player_input.keep_aim_on_camera_turn = value
@@ -236,9 +238,10 @@ func _capture_scene_defaults() -> Dictionary:
 	if _player != null:
 		values.merge({GameSettings.JUMP: _player.can_jump, GameSettings.SPRINT: _player.can_sprint,
 			GameSettings.JUMP_HEIGHT: _player.jump_height, GameSettings.FATIGUE: _player.sprint_tires,
-			GameSettings.SPRINT_DURATION: _player.sprint_duration,
-			GameSettings.SPRINT_BONUS: (_player.mover.settings.sprint_speed_multiplier - 1.0) * 100.0,
-			GameSettings.BACKWARD_SLOWDOWN: (1.0 - _player.mover.settings.backward_speed_multiplier) * 100.0})
+			GameSettings.SPRINT_DURATION: _player.sprint_duration})
+	if _player_mover != null:
+		values.merge({GameSettings.SPRINT_BONUS: (_player_mover.settings.sprint_speed_multiplier - 1.0) * 100.0,
+			GameSettings.BACKWARD_SLOWDOWN: (1.0 - _player_mover.settings.backward_speed_multiplier) * 100.0})
 	if _player_actions != null:
 		values[GameSettings.SPRINT_MODE] = int(_player_actions.sprint_mode)
 	if _player_appearance != null:

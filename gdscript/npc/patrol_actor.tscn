@@ -1,10 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b6j8owjjdaunt"]
 
-[ext_resource type="Script" path="res://gdscript/npc/patrol_actor.gd" id="1_actor"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/ground_character.gd" id="2_body"]
-[ext_resource type="Script" path="res://addons/iso_orbit/click_to_move/navigation_mover.gd" id="3_mover"]
-[ext_resource type="Script" path="res://addons/iso_orbit/click_to_move/patrol_controller.gd" id="4_patrol"]
-[ext_resource type="Script" path="res://addons/iso_orbit/click_to_move/locomotion_settings.gd" id="5_settings"]
+[ext_resource type="Script" uid="uid://bjq3h2gqyx1p1" path="res://gdscript/npc/patrol_actor.gd" id="1_actor"]
+[ext_resource type="Script" uid="uid://bcpb7phbv8457" path="res://addons/iso_orbit/ground_character/ground_character.gd" id="2_body"]
+[ext_resource type="Script" uid="uid://bqcny2xfitgjn" path="res://addons/iso_orbit/click_to_move/navigation_mover.gd" id="3_mover"]
+[ext_resource type="Script" uid="uid://dhvc312f5cup7" path="res://addons/iso_orbit/click_to_move/patrol_controller.gd" id="4_patrol"]
+[ext_resource type="Script" uid="uid://b0n5g8nyn06si" path="res://addons/iso_orbit/adapter_click_to_move_to_ground_character/navigation_mover_drive.gd" id="5_5xr7s"]
+[ext_resource type="Script" uid="uid://djl06q21djugd" path="res://addons/iso_orbit/click_to_move/locomotion_settings.gd" id="5_settings"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -15,36 +16,40 @@ resource_local_to_scene = true
 script = ExtResource("5_settings")
 max_speed = 2.2
 
-[node name="PatrolActor" type="Node3D" node_paths=PackedStringArray("character", "controller", "title")]
+[node name="PatrolActor" type="Node3D" unique_id=660428412 node_paths=PackedStringArray("character", "controller", "title")]
 script = ExtResource("1_actor")
 character = NodePath("Character")
 controller = NodePath("Character/PatrolController")
 title = NodePath("Character/Title")
 
-[node name="Character" type="CharacterBody3D" parent="." node_paths=PackedStringArray("mover", "visual")]
+[node name="Character" type="CharacterBody3D" parent="." unique_id=1680591669 node_paths=PackedStringArray("drive", "visual")]
 collision_layer = 2
 collision_mask = 11
 floor_constant_speed = true
 floor_snap_length = 0.05
 script = ExtResource("2_body")
-mover = NodePath("NavigationMover")
+drive = NodePath("Drive")
 visual = NodePath("Visual")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Character"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Character" unique_id=2129494324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("Capsule_body")
 
-[node name="Visual" type="Node3D" parent="Character"]
+[node name="Visual" type="Node3D" parent="Character" unique_id=918634400]
 
-[node name="Title" type="Label3D" parent="Character"]
+[node name="Title" type="Label3D" parent="Character" unique_id=529963875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 billboard = 1
 modulate = Color(1, 0.95, 0.85, 1)
 font_size = 48
 
-[node name="NavigationMover" type="Node" parent="Character"]
+[node name="NavigationMover" type="Node" parent="Character" unique_id=1170758309]
 script = ExtResource("3_mover")
 settings = SubResource("Locomotion_walk")
 
-[node name="PatrolController" type="Node" parent="Character"]
+[node name="Drive" type="Node" parent="Character" unique_id=1623268746 node_paths=PackedStringArray("mover")]
+script = ExtResource("5_5xr7s")
+mover = NodePath("../NavigationMover")
+
+[node name="PatrolController" type="Node" parent="Character" unique_id=1629011202]
 script = ExtResource("4_patrol")

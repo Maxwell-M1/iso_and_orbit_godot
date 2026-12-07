@@ -13,8 +13,21 @@ extends RefCounted
 ## controls): the check scripts are compiled before the autoload names appear, and such a class will not compile.
 ## The settings node itself is [code]_tree.root.get_node(^"Settings")[/code].
 
-## The physics tick when run with [code]--fixed-fps 60[/code].
-const DT := 1.0 / 60.0
+## The duration of one physics tick at the project's configured physics rate.
+static var DT := 1.0 / Engine.physics_ticks_per_second
+
+static var _fixture_directory := "res://.godot/check-fixtures/%d-%d" % [
+	OS.get_process_id(), Time.get_ticks_usec(),
+]
+
+
+## A path for a generated fixture. Each test process has its own directory inside the checkout's cache.
+static func fixture_path(file_name: String) -> String:
+	var error := DirAccess.make_dir_recursive_absolute(_fixture_directory)
+	if error != OK:
+		push_error("Cannot create check fixture directory %s: %s" % [_fixture_directory, error_string(error)])
+	return _fixture_directory.path_join(file_name)
+
 
 ## How many expectations passed.
 var passed := 0
@@ -43,7 +56,7 @@ func setup(tree: SceneTree, main: Node3D) -> void:
 	_hero = main.get_node("Hero")
 	_levels = main.get_node("Levels")
 	_player = _hero.character
-	_mover = _player.mover
+	_mover = _hero.mover
 	_rig = _hero.camera_rig
 	_camera = _hero.camera
 	_marker = _hero.click_marker

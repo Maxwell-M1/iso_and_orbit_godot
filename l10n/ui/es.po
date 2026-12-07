@@ -8,18 +8,24 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: gdscript/main.tscn
-msgid ""
-"{move_to_cursor} on the ground — run there\n"
-"Hold {move_to_cursor} — run after the cursor\n"
-"{camera_rotate} + mouse — orbit the camera\n"
-"{camera_zoom_in/camera_zoom_out} — lower or raise the camera\n"
-"Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr ""
-"{move_to_cursor} en el suelo — correr allí\n"
-"Mantener {move_to_cursor} — correr tras el cursor\n"
-"{camera_rotate} + mouse — orbitar la cámara\n"
-"{camera_zoom_in/camera_zoom_out} — bajar o subir la cámara\n"
-"Mantener {camera_rotate} y luego {move_to_cursor} — correr adonde mira la cámara"
+msgid "{move_to_cursor} on the ground — run there"
+msgstr "{move_to_cursor} en el suelo — correr allí"
+
+#: gdscript/main.tscn
+msgid "Hold {move_to_cursor} — run after the cursor"
+msgstr "Mantener {move_to_cursor} — correr tras el cursor"
+
+#: gdscript/main.tscn
+msgid "{camera_rotate} + mouse — orbit the camera"
+msgstr "{camera_rotate} + ratón — orbitar la cámara"
+
+#: gdscript/main.tscn
+msgid "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+msgstr "{camera_zoom_in/camera_zoom_out} — bajar o subir la cámara"
+
+#: gdscript/main.tscn
+msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+msgstr "Mantener {camera_rotate} y luego {move_to_cursor} — correr adonde mira la cámara"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
@@ -107,7 +113,7 @@ msgstr "{camera_rotate} al correr con {move_to_cursor} solo gira la cámara"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "{move_to_cursor}, then {camera_rotate}: look around while the character keeps its course; afterwards the mouse steers on from where you aimed. {camera_rotate} first, or both together: run where the camera looks. Off: {move_to_cursor} and {camera_rotate} run where the camera looks in any order."
-msgstr "{move_to_cursor} y luego {camera_rotate}: mira alrededor mientras el personaje mantiene el rumbo; después el mouse sigue guiando desde donde apuntabas. {camera_rotate} primero, o ambos a la vez: correr adonde mira la cámara. Desactivado: {move_to_cursor} y {camera_rotate} corren adonde mira la cámara en cualquier orden."
+msgstr "{move_to_cursor} y luego {camera_rotate}: mira alrededor mientras el personaje mantiene el rumbo; después el ratón sigue guiando desde donde apuntabas. {camera_rotate} primero, o ambos a la vez: correr adonde mira la cámara. Desactivado: {move_to_cursor} y {camera_rotate} corren adonde mira la cámara en cualquier orden."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Character"
@@ -187,7 +193,7 @@ msgstr "{camera_rotate} inclina la cámara arriba/abajo"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Off: {camera_rotate} with the mouse only orbits the camera around the character, and {camera_zoom_in/camera_zoom_out} sets its height and tilt."
-msgstr "Desactivado: {camera_rotate} con el mouse solo orbita la cámara alrededor del personaje, y {camera_zoom_in/camera_zoom_out} fija su altura e inclinación."
+msgstr "Desactivado: {camera_rotate} con el ratón solo orbita la cámara alrededor del personaje, y {camera_zoom_in/camera_zoom_out} fija su altura e inclinación."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Turn the camera to follow the run"
@@ -255,7 +261,7 @@ msgstr "El cursor mantiene la mira al girar la cámara"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "While {move_to_cursor} is held, the cursor moves with the world and the character runs where you aimed. Without this the cursor stays put on the screen and the character veers toward it, like a steered car."
-msgstr "Mientras mantienes {move_to_cursor}, el cursor se mueve con el mundo y el personaje corre adonde apuntaste. Sin esto, el cursor queda fijo en la pantalla y el personaje se desvía hacia él, como un auto al girar el volante."
+msgstr "Mientras mantienes {move_to_cursor}, el cursor se mueve con el mundo y el personaje corre adonde apuntaste. Sin esto, el cursor queda fijo en la pantalla y el personaje se desvía hacia él, como un coche al girar el volante."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "The camera stops at obstacles behind it"
@@ -456,6 +462,10 @@ msgstr "Círculo Antiguo"
 #: gdscript/demo/hud.gd
 msgid "Speed: %.1f m/s"
 msgstr "Velocidad: %.1f m/s"
+
+#: gdscript/demo/hud.gd
+msgid "Speed: %.1f m/s · %.1f m"
+msgstr "Velocidad: %.1f m/s · %.1f m"
 
 #: addons/iso_orbit/points_of_interest/discovery_toast.gd
 msgid "Discovered: %s"

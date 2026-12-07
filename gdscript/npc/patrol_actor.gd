@@ -16,6 +16,9 @@ signal speech_requested(speaker: String, line: String)
 
 ## The group of the actors in the game: the game finds them in a loaded level by it.
 const GROUP := &"patrol_actors"
+# Maximum horizontal turn of the model toward a blocking character, rad, and how fast it turns, rad/s.
+const _MAX_LOOK_ANGLE := deg_to_rad(45.0)
+const _LOOK_TURN_SPEED := deg_to_rad(240.0)
 
 @export_group("Scene Links")
 ## The character that walks.
@@ -66,6 +69,9 @@ const GROUP := &"patrol_actors"
 ## seconds. Empty: nothing.
 @export_multiline var blocked_line := ""
 
+## Horizontal turn offset of the model toward a blocking character, rad (0 when walking normally).
+var look_offset := 0.0
+
 var _model: Node3D
 # In the editor: the route whose curve the warning reads, and the label that shows the name with its text as loaded,
 # put back for saving.
@@ -83,7 +89,22 @@ func _ready() -> void:
 	if controller != null:
 		controller.route = route
 		add_to_group(GROUP)
+		controller.state_changed.connect(_on_patrol_state_changed)
 		controller.blocked_long_enough.connect(_on_blocked_long_enough)
+
+
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or controller == null:
+		return
+	if controller.get_state() == PatrolController.State.BLOCKED:
+		_update_blocker_look()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or not is_instance_valid(_model):
+		return
+	if absf(_model.rotation.y - look_offset) > 0.0005:
+		_model.rotation.y = rotate_toward(_model.rotation.y, look_offset, _LOOK_TURN_SPEED * delta)
 
 
 func _notification(what: int) -> void:
@@ -125,6 +146,8 @@ func _update_model() -> void:
 		return
 	_model = instance as Node3D
 	_model.name = "Model"
+	if not Engine.is_editor_hint():
+		_model.rotation.y = look_offset
 	slot.add_child(_model, false, Node.INTERNAL_MODE_BACK if Engine.is_editor_hint() else Node.INTERNAL_MODE_DISABLED)
 
 
@@ -154,6 +177,31 @@ func _get_configuration_warnings() -> PackedStringArray:
 	elif route.curve == null or route.curve.point_count == 0:
 		warnings.append("The assigned Path3D needs curve points. Draw its route in the 3D viewport.")
 	return warnings
+
+
+func _on_patrol_state_changed(state: PatrolController.State, _previous: PatrolController.State) -> void:
+	if state == PatrolController.State.BLOCKED:
+		_update_blocker_look()
+	else:
+		look_offset = 0.0
+
+
+func _update_blocker_look() -> void:
+	var blocker := controller.get_blocker()
+	if blocker == null or character == null or character.visual == null:
+		look_offset = 0.0
+		return
+	var toward := blocker.global_position - character.global_position
+	toward.y = 0.0
+	if toward.length_squared() < 0.0001:
+		return
+	var forward := -character.visual.global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.0001:
+		return
+	var world_angle := atan2(-toward.x, -toward.z)
+	var visual_angle := atan2(-forward.x, -forward.z)
+	look_offset = clampf(angle_difference(visual_angle, world_angle), -_MAX_LOOK_ANGLE, _MAX_LOOK_ANGLE)
 
 
 func _on_blocked_long_enough(_blocker: CharacterBody3D) -> void:

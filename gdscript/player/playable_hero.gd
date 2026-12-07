@@ -15,6 +15,8 @@ extends Node3D
 	set(value):
 		character = value
 		update_configuration_warnings()
+## What leads the character along its paths: the input and the settings talk to it.
+@export var mover: NavigationMover
 ## The mouse and the keys with the camera button.
 @export var input: PointClickMoveInput:
 	set(value):
@@ -64,19 +66,31 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	set_process(false)
-	assert(character != null and input != null and camera_rig != null,
-			"PlayableHero needs the character, input and camera_rig properties set.")
+	assert(character != null and mover != null and input != null and camera_rig != null,
+			"PlayableHero needs the character, mover, input and camera_rig properties set.")
 	for warning in get_setup_warnings():
 		push_warning("%s: %s" % [name, warning])
+	# The marker lies on the slope of the clicked ground and goes when the run to it ends. Connected here, not in the
+	# scene: the editor does not keep a connection from a node inside the character's scene when it saves the hero.
+	if click_marker != null:
+		input.destination_picked.connect(_on_destination_picked)
+		mover.arrived.connect(click_marker.fade_out)
+		mover.destination_cancelled.connect(click_marker.fade_out)
+
+
+func _on_destination_picked(point: Vector3) -> void:
+	var surface := character.get_ground_surface(point, 0.5, 1.0)
+	var normal := surface.normal if surface != null else Vector3.UP
+	click_marker.show_at(point, normal)
 
 
 ## Problems in how the parts of the hero work together, one line each; empty if there are none. The same lines are
 ## printed as warnings when the hero enters the tree.
 func get_setup_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
-	if character == null or character.mover == null or camera_rig == null:
+	if mover == null or camera_rig == null:
 		return warnings
-	var locomotion := character.mover.settings
+	var locomotion := mover.settings
 	if locomotion != null and camera_rig.follow_toward_camera_angle > 0.0 and camera_rig.sharp_turn_speed > 0.0 \
 			and camera_rig.sharp_turn_speed >= locomotion.turn_speed:
 		warnings.append(("%s.sharp_turn_speed (%.0f°/s) is not below the character's turn speed (%.0f°/s): the "
@@ -114,12 +128,12 @@ func set_controls_enabled(enabled: bool) -> void:
 		actions.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## Put the hero at [param position] at once and turn it to [param facing], if given ([method GroundCharacter.teleport]),
+## Put the hero at [param place] at once and turn it to [param facing], if given ([method GroundCharacter.teleport]),
 ## with the camera looking the same way if [param turn_camera]. The press under way is forgotten, and the camera snaps
 ## into place and follows the hero from scratch.
-func teleport(position: Vector3, facing := Vector3.ZERO, turn_camera := true) -> void:
+func teleport(place: Vector3, facing := Vector3.ZERO, turn_camera := true) -> void:
 	input.cancel()
-	character.teleport(position, facing)
+	character.teleport(place, facing)
 	if turn_camera:
 		camera_rig.look_along(facing)
 	camera_rig.end_follow_wait()

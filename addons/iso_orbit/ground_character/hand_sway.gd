@@ -94,9 +94,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_instance_valid(hand):
 		return
-	var on_floor := character.is_on_floor()
-	var full_speed := character.mover.settings.max_speed
-	var target_scale := clampf(character.get_move_speed() / full_speed, 0.0, max_swing_scale) if on_floor else 0.0
+	var on_floor := character.is_on_ground()
+	var full_speed := character.get_run_speed()
+	var target_scale := 0.0
+	if on_floor and full_speed > 0.0:
+		target_scale = clampf(character.get_move_speed() / full_speed, 0.0, max_swing_scale)
 	var weight := 1.0 - exp(-swing_response * delta)
 	_swing_scale = lerpf(_swing_scale, target_scale, weight)
 	_step_share = lerpf(_step_share, 1.0 if character.is_counting_steps() else 0.0, weight)

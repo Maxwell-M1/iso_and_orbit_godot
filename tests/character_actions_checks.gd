@@ -72,7 +72,7 @@ func _check_sprint() -> void:
 	_expect(absf(again_top - fast) < 0.05, "rested with Shift still held: sprints again")
 	_expect(bar_shown and bar_red, "the stamina bar shows while spending and turns red while tired")
 	stamina.refill()
-	await _frames(roundi((bar.fade_time + 0.1) / DT))
+	await _tree.create_timer(bar.fade_time + 0.1).timeout
 	_expect(bar.modulate.a < 0.01, "full stamina: the bar fades out")
 
 	_player.can_sprint = false
@@ -94,7 +94,7 @@ func _check_sprint() -> void:
 	await _teleport(Vector3(-30, 0, 34))
 	Input.action_press(&"sprint")
 	_mover.move_to(Vector3(25, 0, 34))
-	for i in 180:
+	for i in roundi(3.0 / DT):
 		await _tree.physics_frame
 	var untired_speed := _mover.get_speed()
 	Input.action_release(&"sprint")
@@ -112,11 +112,11 @@ func _check_sprint() -> void:
 	_mover.move_to(Vector3(25, 0, 34))
 	_send_key(KEY_SHIFT)
 	# Accelerating from a standstill to 8.25 m/s takes 0.53 s.
-	for i in 45:
+	for i in roundi(0.75 / DT):
 		await _tree.physics_frame
 	var toggled_on := _mover.get_speed()
 	_send_key(KEY_SHIFT)
-	for i in 30:
+	for i in roundi(0.5 / DT):
 		await _tree.physics_frame
 	var toggled_off := _mover.get_speed()
 	_send_key(KEY_SHIFT)
@@ -399,11 +399,13 @@ func _check_jump() -> void:
 
 	var guard: LedgeGuard = _player.ledge_guard
 	guard.enabled = false
-	var coyote := await _jump_after_leaving_edge(3)
-	var late := await _jump_after_leaving_edge(9)
+	var early_ticks := maxi(1, roundi(_player.coyote_time * 0.5 / DT))
+	var late_ticks := ceili(_player.coyote_time * 1.5 / DT)
+	var coyote := await _jump_after_leaving_edge(early_ticks)
+	var late := await _jump_after_leaving_edge(late_ticks)
 	guard.enabled = true
-	print("off the edge, guard off: Space 3 ticks after leaving the floor jumps %s, rising %.3f m above the take-off; 9 ticks after: jumps %s" % [
-		coyote.jumped, coyote.rise, late.jumped])
+	print("off the edge, guard off: Space after %d ticks jumps %s, rising %.3f m; after %d ticks jumps %s" % [
+		early_ticks, coyote.jumped, coyote.rise, late_ticks, late.jumped])
 	_expect(coyote.jumped and not late.jumped, "coyote_time: a late press still jumps, a too late one does not")
 	_expect(absf(coyote.rise - _player.jump_height) < 0.02, "a jump in coyote time is jump_height high, as from the ground")
 
@@ -570,7 +572,9 @@ func _check_fall_settings() -> void:
 	var thrown := 12.0
 	_player.velocity.y = -thrown
 	var braking := PackedFloat32Array([thrown])
-	for i in roundi(slow.braking_time / DT):
+	var braking_ticks := roundi(slow.braking_time / DT)
+	var braking_share := exp(-3.0 * DT / slow.braking_time)
+	for i in braking_ticks:
 		await _tree.physics_frame
 		braking.append(-_player.velocity.y)
 	var largest_drop := 0.0
@@ -673,8 +677,9 @@ func _check_fall_settings() -> void:
 	_expect(soft.size() == 1 and absf(soft[0] - slow.max_speed) < 0.001 and soft_landings == 0,
 			"the ground is touched at the limit; slower than landing_min_speed, it is no landing")
 	_expect(absf(jump.air_time - expected_air) < 2.5 * DT, "stays in the air as long as the physics says")
-	_expect(largest_drop < 0.2 * (thrown - slow.max_speed) and _min(braking) > slow.max_speed
-			and absf(left_over - exp(-3.0)) < 0.005 and absf(at_once - slow.max_speed) < 0.0001,
+	_expect(largest_drop <= (1.0 - braking_share) * (thrown - slow.max_speed) + 0.0001
+			and _min(braking) > slow.max_speed and absf(left_over - pow(braking_share, braking_ticks)) < 0.005
+			and absf(at_once - slow.max_speed) < 0.0001,
 			"a fall faster than the limit slows down to it smoothly, by 95% in braking_time; with 0, at once")
 	_expect(thrown_touch.size() == 1 and thrown_touch[0] < 0.75 * thrown and thrown_touch[0] > slow.max_speed
 			and thrown_landings.size() == 1 and thrown_landings[0] == thrown_touch[0],
@@ -737,16 +742,17 @@ func _check_character_events() -> void:
 	# A steady run, then a sprint: steps per second grow by the same factor as the speed.
 	await _teleport(Vector3(-30, 0, 34))
 	_mover.move_to(Vector3(25, 0, 34))
-	await _ticks(40)
+	await _ticks(roundi((2.0 / 3.0) / DT))
 	var before: int = events.steps
-	await _ticks(120)
-	var normal_rate: float = (events.steps - before) / 2.0
+	var sample_ticks := roundi(2.0 / DT)
+	await _ticks(sample_ticks)
+	var normal_rate: float = (events.steps - before) / (sample_ticks * DT)
 	Input.action_press(&"sprint")
-	await _ticks(40)
+	await _ticks(roundi((2.0 / 3.0) / DT))
 	before = events.steps
 	var sprint_steps_before: int = events.sprint_steps
-	await _ticks(120)
-	var sprint_rate: float = (events.steps - before) / 2.0
+	await _ticks(sample_ticks)
+	var sprint_rate: float = (events.steps - before) / (sample_ticks * DT)
 	var all_sprinting: bool = events.sprint_steps - sprint_steps_before == events.steps - before
 	Input.action_release(&"sprint")
 	await _ticks(5)
@@ -830,10 +836,10 @@ func _check_character_sounds() -> void:
 	var land_plays := sounds.land.is_playing()
 	_player.sprint_changed.emit(true)
 	var start_plays := sounds.sprint_start.is_playing() and sounds.is_sprint_loop_playing()
-	await _frames(roundi((sounds.sprint_loop_fade + 0.1) / DT))
+	await _tree.create_timer(sounds.sprint_loop_fade + 0.1).timeout
 	var loop_volume := sounds.sprint_loop.volume_db
 	_player.sprint_changed.emit(false)
-	await _frames(roundi((sounds.sprint_loop_fade + 0.1) / DT))
+	await _tree.create_timer(sounds.sprint_loop_fade + 0.1).timeout
 	var loop_stopped := not sounds.is_sprint_loop_playing()
 	print(("loop stream %s, %d step variants; step plays %s, sprint step pitch %s; jump %s; " +
 			"landing %.1f dB at 3 m/s, %.1f dB at 20 m/s, plays %s; " +

@@ -7,6 +7,11 @@ extends Node
 ## The component is added as a child of a [CharacterBody3D]. The body calls [method constrain] every tick before
 ## [method CharacterBody3D.move_and_slide]; in the air, or when disabled, the component does not change the velocity.
 ##
+## Whether the guard holds the character back now is reported by [method is_constraining] and
+## [signal constraining_changed]. A [GroundCharacter] keeps that report right when its state is brought back and ticks
+## are replayed ([method notify_restored], [method set_replaying], [method notify_replayed]): listeners hear only a
+## change against what they heard last.
+##
 ## The ground is checked with rays cast down at the point the body reaches within the tick and on a circle of radius
 ## [member edge_margin] around it. If there is no ground there, the movement is turned along the edge until ground is
 ## found, and is shortened by the cosine of the turn, as when sliding along a wall. Running straight into the edge
@@ -19,9 +24,16 @@ extends Node
 ## [member max_drop] changed: in the editor the [GroundCharacter] checks its warning that compares it with the height
 ## of a step again.
 signal max_drop_changed
+## The guard started ([param constraining] = [code]true[/code]) or stopped holding the character back from a cliff edge
+## or sliding it along one.
+signal constraining_changed(constraining: bool)
 
 ## Guard the edge. A disabled component changes nothing.
-@export var enabled := true
+@export var enabled := true:
+	set(value):
+		enabled = value
+		if not enabled:
+			_set_constraining(false)
 
 ## The height drop from which an edge counts as a cliff. A lower one is a step, which can be stepped off.
 @export_range(0.05, 10.0, 0.05, "suffix:m") var max_drop := 0.5:
@@ -53,6 +65,12 @@ signal max_drop_changed
 
 var _body: CharacterBody3D
 var _query := PhysicsRayQueryParameters3D.new()
+# The guard held the character back in its last tick; meaningful only while _known.
+var _constraining := false
+# The guard has run since a state was brought back (notify_restored()): before that its result is not known.
+var _known := true
+# What constraining_changed told last.
+var _reported := false
 
 
 func _ready() -> void:
@@ -77,21 +95,60 @@ func get_setup_warnings() -> PackedStringArray:
 	return warnings
 
 
+## The guard held the character back from a cliff edge or slid it along one in its last tick. After a state was brought
+## back ([method notify_restored]) it is [code]false[/code] until the guard runs again.
+func is_constraining() -> bool:
+	return _known and _constraining
+
+
+## Forget an active ledge constraint, with [signal constraining_changed] if it was told: for example when jumping off
+## the edge or teleporting.
+func reset() -> void:
+	_set_constraining(false)
+
+
+## The character's state has been brought back ([method GroundCharacter.restore_state]): the guard forgets the result of
+## its last tick without a signal, since nothing has happened. When it runs again, or after replayed ticks
+## ([method notify_replayed]), a result that differs from what [signal constraining_changed] told last is told.
+func notify_restored() -> void:
+	_known = false
+	_constraining = false
+
+
+## While ticks are replayed ([param replaying]): the guard holds [signal constraining_changed] back
+## ([method Object.set_block_signals]), as [method GroundCharacter.set_replaying] asks.
+func set_replaying(replaying: bool) -> void:
+	set_block_signals(replaying)
+
+
+## After ticks replayed while [method set_replaying] held the signal back: tells the result of the last replayed tick
+## if it differs from what [signal constraining_changed] told last. With no tick run since a state was brought back,
+## nothing comes: the next tick tells it.
+func notify_replayed() -> void:
+	_report()
+
+
 ## The velocity corrected near a cliff: the horizontal part changes, the vertical part stays as is.
 func constrain(velocity: Vector3, delta: float) -> Vector3:
-	if not enabled or delta <= 0.0 or not _body.is_on_floor():
+	if delta <= 0.0:
+		return velocity
+	if not enabled or not _body.is_on_floor():
+		_set_constraining(false)
 		return velocity
 	var move := Vector3(velocity.x, 0.0, velocity.z) * delta
 	var length := move.length()
 	if length < 0.0001:
+		_set_constraining(false)
 		return velocity
 	var feet := _body.global_position
 	if _is_safe(feet + move, edge_margin):
+		_set_constraining(false)
 		return velocity
 	# If the character is already closer to the edge than the margin (it spawned or landed there), do not require the
 	# margin: otherwise it would have nowhere to step, even away from the edge.
 	var margin := edge_margin if _is_safe(feet, edge_margin) else 0.0
 	if margin == 0.0 and _is_safe(feet + move, 0.0):
+		_set_constraining(false)
 		return velocity
 	var direction := move / length
 
@@ -104,10 +161,26 @@ func constrain(velocity: Vector3, delta: float) -> Vector3:
 		if angle < best_angle:
 			best_angle = angle
 			best_side = side
+	_set_constraining(true)
 	if best_side == 0.0:
 		return Vector3(0.0, velocity.y, 0.0)
 	var slide := direction.rotated(Vector3.UP, best_side * best_angle) * cos(best_angle) * (length / delta)
 	return Vector3(slide.x, velocity.y, slide.z)
+
+
+func _set_constraining(active: bool) -> void:
+	_constraining = active
+	_known = true
+	_report()
+
+
+## Tells a known result that differs from what [signal constraining_changed] told last; while the signal is held back,
+## the change waits for [method notify_replayed] or the next tick.
+func _report() -> void:
+	if not _known or _constraining == _reported or is_blocking_signals():
+		return
+	_reported = _constraining
+	constraining_changed.emit(_constraining)
 
 
 ## The smallest turn of the movement toward [param side] at which there is still ground underfoot.

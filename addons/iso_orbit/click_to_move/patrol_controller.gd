@@ -22,6 +22,8 @@ extends Node
 ## to the game. To be stopped by other characters, the body's collision mask must include their layer. With navigation
 ## on ([member NavigationMover.use_navigation]), a patrol waits for the navigation map before it starts.
 
+## [method get_state] changed: [param state] is the new state, [param previous] the old one.
+signal state_changed(state: State, previous: State)
 ## One round of the route is done: the character is back at the start (with [member return_to_start]) or at the last
 ## point.
 signal cycle_completed
@@ -96,6 +98,7 @@ var _wait_left := 0.0
 var _cycle_finished := false
 var _blocked_time := 0.0
 var _block_reported := false
+var _blocker: CharacterBody3D
 # The query for the area in front (_find_blocker); its shape is built again when the area's settings change.
 var _beam_query := PhysicsShapeQueryParameters3D.new()
 var _beam_size := Vector2(-1.0, -1.0)
@@ -126,8 +129,14 @@ func _ready() -> void:
 
 
 func _start_if_enabled() -> void:
-	if enabled:
-		restart()
+	if not enabled:
+		return
+	# A freshly placed level may leave before this deferred start; keep the start for its return.
+	if not is_inside_tree():
+		if not tree_entered.is_connected(_start_if_enabled):
+			tree_entered.connect(_start_if_enabled, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+		return
+	restart()
 
 
 ## Use a script-defined route in world coordinates. Each supplied position is an optional pause point.
@@ -158,9 +167,9 @@ func restart() -> void:
 	_cycle_finished = false
 	_reset_block()
 	if _points.is_empty():
-		_state = State.IDLE
+		_set_state(State.IDLE)
 		return
-	_state = State.WAITING_FOR_NAVIGATION
+	_set_state(State.WAITING_FOR_NAVIGATION)
 
 
 func _read_curve() -> void:
@@ -225,14 +234,19 @@ func stop() -> void:
 
 func _halt() -> void:
 	mover.halt()
-	_state = State.IDLE
 	_arrived = false
 	_reset_block()
+	_set_state(State.IDLE)
 
 
 ## What the patrol is doing now.
 func get_state() -> State:
 	return _state
+
+
+## The character currently blocking the patrol, or [code]null[/code] when not [constant State.BLOCKED].
+func get_blocker() -> CharacterBody3D:
+	return _blocker if is_instance_valid(_blocker) else null
 
 
 ## The number of the point the character walks to now, among the points sampled from the route (0 is its start).
@@ -295,9 +309,10 @@ func _physics_process(delta: float) -> void:
 		_lead()
 	var blocker := _find_blocker()
 	if blocker != null:
+		_blocker = blocker
 		if _state != State.BLOCKED:
 			mover.halt()
-			_state = State.BLOCKED
+			_set_state(State.BLOCKED)
 		_blocked_time += delta
 		if not _block_reported and _blocked_time >= blocked_delay:
 			_block_reported = true
@@ -308,7 +323,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _move_to_current() -> void:
-	_state = State.MOVING
+	_set_state(State.MOVING)
 	_lead()
 
 
@@ -383,9 +398,17 @@ func _aim(position: Vector3, stop: int) -> Vector3:
 
 
 func _wait(duration: float) -> void:
-	_state = State.WAITING
 	_wait_left = duration
 	_reset_block()
+	_set_state(State.WAITING)
+
+
+func _set_state(new_state: State) -> void:
+	if new_state == _state:
+		return
+	var previous := _state
+	_state = new_state
+	state_changed.emit(new_state, previous)
 
 
 func _on_arrived() -> void:
@@ -437,6 +460,7 @@ func _beam_shape() -> ConvexPolygonShape3D:
 func _reset_block() -> void:
 	_blocked_time = 0.0
 	_block_reported = false
+	_blocker = null
 
 
 static func _find_mover(body: Node) -> NavigationMover:

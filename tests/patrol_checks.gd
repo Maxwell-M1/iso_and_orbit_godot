@@ -11,7 +11,30 @@ const ISLAND := "res://shared/world/levels/island/island.tscn"
 
 func _checks() -> Array[Callable]:
 	return [_check_knight_cycle, _check_blocking, _check_blocking_area, _check_island_patrol, _check_external_routes,
-		_check_closed_curve, _check_drawn_line, _check_missing_links]
+		_check_closed_curve, _check_drawn_line, _check_missing_links, _check_detached_start,
+		_check_state_signal_and_blocker_look]
+
+
+## A deferred start waits outside the tree and still starts the same patrol when its retained level returns.
+func _check_detached_start() -> void:
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	_tree.root.add_child(view)
+	var actor := (load("res://gdscript/npc/knight_patrol.tscn") as PackedScene).instantiate() as PatrolActor
+	actor.controller.set_route_points(PackedVector3Array([Vector3.ZERO, Vector3(4, 0, 0)]))
+	(actor.character.drive as NavigationMoverDrive).mover.use_navigation = false
+	view.add_child(actor)
+	view.remove_child(actor)
+	var errors := _error_count()
+	await _frames(2)
+	_expect(_error_count() == errors and actor.controller.get_state() == PatrolController.State.IDLE,
+			"a deferred patrol start outside the tree waits without reading global transforms")
+	view.add_child(actor)
+	await _frames(2)
+	_expect(actor.controller.get_state() != PatrolController.State.IDLE,
+			"the retained patrol starts after it returns to the tree")
+	view.queue_free()
+	await _frames(3)
 
 
 func _knight() -> PatrolActor:
@@ -169,7 +192,7 @@ func _check_blocking_area() -> void:
 	var actor: PatrolActor = load("res://gdscript/npc/patrol_actor.tscn").instantiate()
 	actor.controller.enabled = false
 	fixture.add_child(actor)
-	actor.character.mover.use_navigation = false
+	(actor.character.drive as NavigationMoverDrive).mover.use_navigation = false
 	# A character standing still, as wide as the actor: a capsule 0.35 m in radius on the characters' layer.
 	var other := CharacterBody3D.new()
 	other.collision_layer = 2
@@ -287,7 +310,7 @@ func _check_external_routes() -> void:
 		var actor: PatrolActor = scene.instantiate()
 		actor.position.x = -index * 16.0
 		actor.route = path
-		actor.character.mover.use_navigation = false
+		(actor.character.drive as NavigationMoverDrive).mover.use_navigation = false
 		actor.controller.repeat = false
 		actor.controller.enabled = false
 		actor.controller.waypoint_wait = index * 0.2
@@ -455,3 +478,80 @@ func _check_missing_links() -> void:
 			"an actor without a controller stays inert and reports its configuration")
 	actor.queue_free()
 	await _frames(2)
+
+
+## PatrolController.state_changed and get_blocker(), plus PatrolActor turning its model toward an off-center blocker.
+func _check_state_signal_and_blocker_look() -> void:
+	print("\n== PatrolController state_changed, get_blocker and PatrolActor look-at-blocker")
+	var fixture := Node3D.new()
+	fixture.position = Vector3(-80, 0, -80)
+	_tree.root.add_child(fixture)
+	var floor_body := StaticBody3D.new()
+	floor_body.position.y = -0.5
+	var floor_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(40, 1, 40)
+	floor_shape.shape = box
+	floor_body.add_child(floor_shape)
+	fixture.add_child(floor_body)
+
+	var actor := (load("res://gdscript/npc/knight_patrol.tscn") as PackedScene).instantiate() as PatrolActor
+	actor.controller.enabled = false
+	fixture.add_child(actor)
+	(actor.character.drive as NavigationMoverDrive).mover.use_navigation = false
+
+	var other := CharacterBody3D.new()
+	other.collision_layer = 2
+	other.collision_mask = 0
+	# Slightly to the left of the +X walk (front-left inside the blocking beam).
+	other.position = Vector3(3.0, 0.0, -0.55)
+	var other_shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	other_shape.shape = capsule
+	other_shape.position.y = 0.9
+	other.add_child(other_shape)
+	fixture.add_child(other)
+
+	var transitions: Array[Array] = []
+	var blocker_at_signal: Array[CharacterBody3D] = []
+	var on_state := func(state: PatrolController.State, previous: PatrolController.State) -> void:
+		transitions.append([previous, state])
+		if state == PatrolController.State.BLOCKED:
+			blocker_at_signal.append(actor.controller.get_blocker())
+	actor.controller.state_changed.connect(on_state)
+
+	actor.character.teleport(fixture.to_global(Vector3.ZERO), Vector3.RIGHT)
+	actor.controller.set_route_points(PackedVector3Array([fixture.to_global(Vector3(10, 0, 0))]))
+	actor.controller.enabled = true
+	await _wait_until(func() -> bool: return actor.controller.get_state() == PatrolController.State.BLOCKED, 240)
+	var blocker_now := actor.controller.get_blocker()
+	await _frames(30)
+	var model := actor.character.visual.get_node(^"Model") as Node3D
+	var offset_blocked := actor.look_offset
+	var yaw_blocked := model.rotation.y
+	# Move the blocker aside: the patrol resumes and the model turns back to 0.
+	other.position = Vector3(3.0, 0.0, 8.0)
+	await _wait_until(func() -> bool: return actor.controller.get_state() == PatrolController.State.MOVING, 60)
+	var blocker_after := actor.controller.get_blocker()
+	await _frames(30)
+	var yaw_resumed := model.rotation.y
+	actor.controller.stop()
+	actor.controller.state_changed.disconnect(on_state)
+	fixture.queue_free()
+	await _frames(2)
+	print(("transitions %s; blocker at signal %s, while blocked %s, after %s; look_offset %.2f rad, "
+			+ "model yaw %.2f -> %.2f rad") % [transitions, blocker_at_signal, blocker_now, blocker_after,
+			offset_blocked, yaw_blocked, yaw_resumed])
+	_expect(transitions == [
+			[PatrolController.State.IDLE, PatrolController.State.WAITING_FOR_NAVIGATION],
+			[PatrolController.State.WAITING_FOR_NAVIGATION, PatrolController.State.MOVING],
+			[PatrolController.State.MOVING, PatrolController.State.BLOCKED],
+			[PatrolController.State.BLOCKED, PatrolController.State.MOVING],
+			[PatrolController.State.MOVING, PatrolController.State.IDLE]],
+			"PatrolController emits state_changed across every transition in order")
+	_expect(blocker_at_signal == [other] and blocker_now == other and blocker_after == null,
+			"get_blocker returns the blocking character immediately on BLOCKED and null once unblocked")
+	_expect(offset_blocked > 0.1 and absf(yaw_blocked - offset_blocked) < 0.05 and absf(yaw_resumed) < 0.05,
+			"PatrolActor turns its model toward an off-center blocker and returns forward once unblocked")

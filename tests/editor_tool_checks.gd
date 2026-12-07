@@ -91,15 +91,24 @@ func _warnings_text(node: Node) -> String:
 	return " ".join(node._get_configuration_warnings())
 
 
-func _check_dependent_warning() -> void:
-	get_tree().node_configuration_warning_changed.connect(_warned)
+## A character with a mover and its drive, as the character scenes have them.
+func _driven_character() -> GroundCharacter:
 	var character := GroundCharacter.new()
 	var mover := NavigationMover.new()
+	var drive := NavigationMoverDrive.new()
+	drive.mover = mover
+	character.drive = drive
+	character.add_child(mover)
+	character.add_child(drive)
+	return character
+
+
+func _check_dependent_warning() -> void:
+	get_tree().node_configuration_warning_changed.connect(_warned)
+	var character := _driven_character()
 	var guard := LedgeGuard.new()
-	character.mover = mover
 	character.ledge_guard = guard
 	character.max_step_height = 0.3
-	character.add_child(mover)
 	character.add_child(guard)
 	add_child(character)
 	_warning_updates.clear()
@@ -132,10 +141,7 @@ func _check_dependent_warning() -> void:
 
 func _check_fall_resource_updates() -> void:
 	get_tree().node_configuration_warning_changed.connect(_warned)
-	var character := GroundCharacter.new()
-	var mover := NavigationMover.new()
-	character.mover = mover
-	character.add_child(mover)
+	var character := _driven_character()
 	var previous := FallSettings.new()
 	character.fall = previous
 	add_child(character)
@@ -209,12 +215,9 @@ func _check_portal_sign() -> void:
 
 ## Switches whose reaction belongs to the game: in the editor they change only their own value.
 func _check_hover_switch() -> void:
-	var character := GroundCharacter.new()
-	var mover := NavigationMover.new()
+	var character := _driven_character()
 	var visual := Node3D.new()
-	character.mover = mover
 	character.visual = visual
-	character.add_child(mover)
 	character.add_child(visual)
 	var hover := CharacterHover.new()
 	hover.character = character

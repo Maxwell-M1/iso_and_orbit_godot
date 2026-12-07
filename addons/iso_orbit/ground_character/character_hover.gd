@@ -29,14 +29,86 @@ extends Node3D
 ## take-off fades out. The ground is checked with rays: up to seven per tick while the character floats and runs, one
 ## while it stands, none in the air or while it does not float.
 ##
-## Runs in the physics tick after the character (its priority is higher), so physics interpolation smooths the model
-## just as it smooths the body. When the character is teleported ([method GroundCharacter.teleport]), the model is put
-## in place at once, with physics interpolation on or off; so is it when the character's physics interpolation is
-## reset ([method Node.reset_physics_interpolation], which does nothing while the interpolation is off). A mistake in
-## the setup is printed as a warning when the node enters the tree ([method get_setup_warnings]).
+## The rise and the settling, and with them the steps and the fall, are a component of the character's tick
+## ([method GroundCharacter.add_tick_component]): they advance at the end of it, also in ticks a network peer replays
+## and in a copy, and their state goes with the character's ([CharacterState]). The model's movement runs in the
+## physics tick after the character (its priority is higher), so physics interpolation smooths the model just as it
+## smooths the body. When the character is teleported ([method GroundCharacter.teleport]), the model is put in place at
+## once, with physics interpolation on or off; so is it when the character's physics interpolation is reset
+## ([method Node.reset_physics_interpolation], which does nothing while the interpolation is off). A mistake in the
+## setup is printed as a warning when the node enters the tree ([method get_setup_warnings]).
 
 ## The model started to rise ([param floating] is [code]true[/code]) or has settled back onto the ground.
 signal floating_changed(floating: bool)
+
+
+## The rise of a hover as a component of its character's tick: it advances at the end of the character's tick, and its
+## state goes with the character's.
+class HoverTick extends CharacterTickComponent:
+	var _hover: CharacterHover
+
+	func _init(hover: CharacterHover) -> void:
+		_hover = hover
+
+	func advance(delta: float) -> void:
+		_hover._advance_rise(delta)
+
+	func teleport() -> void:
+		_hover._skip_rise()
+
+	func create_state() -> CharacterComponentState:
+		return HoverState.new()
+
+	func capture_state(into: CharacterComponentState) -> void:
+		(into as HoverState).share = _hover._share
+		(into as HoverState).floating = _hover._floating
+
+	func restore_state(from: CharacterComponentState) -> void:
+		_hover._restore_rise((from as HoverState).share, (from as HoverState).floating)
+
+	func notify_replayed(before: CharacterComponentState) -> void:
+		if (before as HoverState).floating != _hover.is_floating():
+			_hover.floating_changed.emit(_hover.is_floating())
+
+	func set_replaying(replaying: bool) -> void:
+		_hover.set_block_signals(replaying)
+
+
+## The state of a hover's rise: how far it has gone, and whether the model floats.
+class HoverState extends CharacterComponentState:
+	var share := 0.0
+	var floating := false
+
+	func copy_from(other: CharacterComponentState) -> void:
+		_copy_from_hover(other)
+
+	func write(buffer: StreamPeerBuffer, _part: CharacterState.Part) -> void:
+		buffer.put_double(share)
+		buffer.put_u8(1 if floating else 0)
+
+	func read(buffer: StreamPeerBuffer, _part: CharacterState.Part) -> bool:
+		if buffer.get_available_bytes() < 9:
+			return false
+		var new_share := buffer.get_double()
+		var new_floating := buffer.get_u8() != 0
+		if not is_finite(new_share):
+			return false
+		share = new_share
+		floating = new_floating
+		return true
+
+	func differs_from(other: CharacterComponentState) -> StringName:
+		return _differs_from_hover(other)
+
+	func to_dictionary() -> Dictionary:
+		return {share = share, floating = floating}
+
+	func _copy_from_hover(other: HoverState) -> void:
+		share = other.share
+		floating = other.floating
+
+	func _differs_from_hover(other: HoverState) -> StringName:
+		return &"hover" if floating != other.floating or absf(share - other.share) > 0.001 else &""
 
 # A horizontal move of the body farther than this in one tick is a teleport: the model is put in place at once, m.
 const _TELEPORT_DISTANCE := 1.0
@@ -168,6 +240,8 @@ var _snapping := false
 var _pitch := DampedSpring.new()
 var _roll := DampedSpring.new()
 var _drop := DampedSpring.new()
+# The rise as a component of the character's tick, while the hover is in the tree.
+var _tick: HoverTick
 
 
 func _init() -> void:
@@ -190,24 +264,33 @@ func _ready() -> void:
 	_bob_phase = randf() if random_bob_phase else 0.0
 	character.touched_floor.connect(_on_touched_floor)
 	character.jumped.connect(_on_jumped)
-	character.teleported.connect(snap)
+	# The rise is skipped by the tick component at a teleport (HoverTick): after a replay the teleport only comes as a
+	# report, and the state brought back already holds the rise.
+	character.teleported.connect(_snap_in_place)
+	_tick = HoverTick.new(self)
+	character.add_tick_component(_tick)
 	snap()
 
 
 func _enter_tree() -> void:
 	if Engine.is_editor_hint():
 		return
-	# Back in the tree while floating: the steps stop again, and the fall is put in place again.
+	# Back in the tree while floating: the steps stop again, and the fall is put in place again; the rise is a part of
+	# the character's tick again.
 	_update_steps()
 	_update_fall()
+	if _tick != null:
+		character.add_tick_component(_tick)
 
 
 func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
-	# Out of the tree the hover does not move the model: it lets the steps and the fall go.
+	# Out of the tree the hover does not move the model: it lets the steps and the fall go, and its rise stops.
 	_set_suppressing_steps(false)
 	_set_fall(null)
+	if _tick != null:
+		character.remove_tick_component(_tick)
 
 
 func _notification(what: int) -> void:
@@ -216,22 +299,18 @@ func _notification(what: int) -> void:
 	# The character's physics interpolation was reset (the notification goes down to its children, and only while the
 	# interpolation is on). A teleport comes as its own signal too.
 	if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION and not _snapping and is_node_ready():
-		snap()
+		_snap_in_place()
 
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	_ticked = true
 	var body_position := character.global_position
 	if Vector2(body_position.x - _last_position.x, body_position.z - _last_position.z).length() > _TELEPORT_DISTANCE:
-		snap()
+		_snap_in_place()
 		return
 	var previous_feet := _last_position.y
 	_last_position = body_position
-	var target := 1.0 if enabled else 0.0
-	_share = move_toward(_share, target, delta / rise_time) if rise_time > 0.0 else target
-	_update_floating()
 	if not _floating:
 		_rest_in_place()
 		return
@@ -252,19 +331,23 @@ func get_hover_height() -> float:
 	return _height_now
 
 
-## Puts the model in its place at once, without the rise, the glide and the springs. A teleport
-## ([method GroundCharacter.teleport]) does it by itself, and so do resetting the character's physics interpolation
-## (while the interpolation is on) and a move of more than a meter in one tick. Floating or not follows
-## [member enabled].
+## Puts the model in its place at once, without the rise, the glide and the springs; floating or not follows
+## [member enabled]. A teleport ([method GroundCharacter.teleport]) does it by itself. Resetting the character's physics
+## interpolation (while the interpolation is on) and a move of more than a meter in one tick put the model in place too,
+## but the rise goes on where it was: it is a part of the character's tick, which runs the same on every network peer.
 func snap() -> void:
 	if character == null:
 		return
-	_share = 1.0 if enabled else 0.0
-	_update_floating()
+	_skip_rise()
+	_snap_in_place()
+
+
+## Puts the model in its place at once, without the glide and the springs, as far as the rise has gone.
+func _snap_in_place() -> void:
 	_last_position = character.global_position
 	_base = _last_position.y
 	_base_unknown = true
-	_in_air = not character.is_on_floor()
+	_in_air = not character.is_on_ground()
 	_motion = 0.0
 	_reset_springs()
 	if _floating:
@@ -295,6 +378,35 @@ func get_setup_warnings() -> PackedStringArray:
 			if slot != null and slot != self and not is_ancestor_of(slot):
 				warnings.append("CharacterAppearance.slot is not the hover: new looks would not float.")
 	return warnings
+
+
+## One tick of the rise of [param delta] seconds, at the end of the character's tick ([HoverTick]): toward full height
+## while floating is on, toward the ground while it is off.
+func _advance_rise(delta: float) -> void:
+	_ticked = true
+	var target := 1.0 if enabled else 0.0
+	_share = move_toward(_share, target, delta / rise_time) if rise_time > 0.0 else target
+	_update_floating()
+
+
+## The rise is skipped ([method snap], a teleport of the character): the model is at its full height at once while
+## floating is on, on the ground while it is off.
+func _skip_rise() -> void:
+	_share = 1.0 if enabled else 0.0
+	_update_floating()
+
+
+## Brings the rise back: [param share] and whether the model floats, with the steps and the fall that follow, without
+## [signal floating_changed]: nothing has happened, the hover is only put back.
+func _restore_rise(share: float, floating: bool) -> void:
+	_share = share
+	if floating == _floating:
+		return
+	_floating = floating
+	if not floating:
+		_reset_springs()
+	_update_steps()
+	_update_fall()
 
 
 ## At the start of the rise and once the model has settled: whether it floats, the steps, the fall,
@@ -339,7 +451,7 @@ func _set_fall(settings: FallSettings) -> void:
 ## of the body, so that only the stairs are smoothed.
 func _update_ground(delta: float, previous_feet: float) -> void:
 	var feet := character.global_position.y
-	var on_floor := character.is_on_floor()
+	var on_floor := character.is_on_ground()
 	if not on_floor or _in_air:
 		_base += feet - previous_feet
 	_in_air = not on_floor
@@ -433,7 +545,7 @@ func _get_lift() -> float:
 func _rest_in_place() -> void:
 	_base = character.global_position.y
 	_base_unknown = true
-	_in_air = not character.is_on_floor()
+	_in_air = not character.is_on_ground()
 	_height_now = 0.0
 	if transform != _rest:
 		transform = _rest

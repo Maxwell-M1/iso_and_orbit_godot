@@ -32,7 +32,8 @@ extends Node
 ##
 ## Who drives the character in a tick is decided in one place ([method _physics_process]): the held mouse button,
 ## otherwise the keys with RMB. So, for example, if LMB is released while RMB and W are held, the character does not
-## stop but keeps walking by the keys.
+## stop but keeps walking by the keys. What steers a held run (the cursor, the camera or looking around) is told by
+## [method get_hold_steer] and [signal hold_steer_changed], for example for a controls hint.
 ##
 ## The cursor is adjusted in [method Node._process] after the camera has settled in place this frame, so the
 ## component's [member Node.process_priority] is 1 by default, higher than the camera's (0).
@@ -42,18 +43,22 @@ extends Node
 signal destination_picked(point: Vector3)
 ## The button is held longer than [member hold_delay]: the character runs after the cursor or after the camera.
 signal hold_started
+## A hold that began with [signal hold_started] ended: the button was released or [method cancel] ended the press.
+signal hold_ended
+## What steers the held run changed ([method get_hold_steer]): a hold started or ended, [member camera_steer_action]
+## was pressed or released during it, or the cursor took over the camera's course. It comes after
+## [signal hold_started] and after [signal hold_ended], at the end of the frame, tick or call that made the change.
+signal hold_steer_changed(steer: HoldSteer)
 ## The button was pressed, and it is not yet clear whether this is a click or a hold ([param pending] =
 ## [code]true[/code]); it became clear: released or held longer than [member hold_delay] ([code]false[/code]).
 ## Meanwhile the character keeps doing what it was doing, and the cursor stays where the mouse puts it, also while the
-## camera turns on its own. The camera's follow need not wait for it: paused for it
-## ([method OrbitCameraRig.set_follow_paused]), the follow would stop a turn under way at every click and start it again
-## after the click.
+## camera turns on its own. Use this signal for feedback about a pending press. Pausing camera follow during the
+## press interrupts a turn already under way.
 signal hold_pending_changed(pending: bool)
 ## The player sent the character on a new run: a click to a new point, a press that became a hold, or the keys with
 ## [member camera_steer_action] that started a walk. Not when the keys take over a hold that has just ended, nor for a
-## click at the point the character is already running to. For example, the camera follow that waits after the camera
-## has been rotated ([member OrbitCameraRig.follow_wait_after_rotate]) works again from a new run
-## ([method OrbitCameraRig.end_follow_wait]).
+## click at the point the character is already running to. A listener can use this signal to resume camera follow
+## when a new run starts.
 signal run_requested
 
 ## How the keys walk with RMB held ([member keys_with_camera]) and with both buttons held
@@ -80,6 +85,21 @@ enum HoldMode {
 	## moves, so near height changes (a ramp, a platform) it may jump. After the release, the character runs to the
 	## last point (or stops, see [member stop_on_release]).
 	FOLLOW_POINT,
+}
+
+## What steers the run while [member move_action] is held ([method get_hold_steer]).
+enum HoldSteer {
+	## No hold: the button is not held, or the press is not a hold yet ([signal hold_pending_changed]).
+	NONE,
+	## The cursor: the run goes after it ([member hold_mode]), also after looking around has ended.
+	CURSOR,
+	## The camera: the run goes where the camera looks. [member camera_steer_action] was held first or pressed before
+	## the press became a hold (or during the hold with [member look_around_while_held] off). After it is released, the
+	## run keeps the camera's course until the mouse moves ([member keep_camera_course]).
+	CAMERA,
+	## Looking around: [member camera_steer_action] pressed during a run after the cursor only turns the camera, and the
+	## run keeps its course ([member look_around_while_held]).
+	LOOK_AROUND,
 }
 
 ## How close to the window edge the hidden system cursor may come before it is returned to the center (see
@@ -129,7 +149,7 @@ const _AIM_AHEAD := 4.0
 ## hidden cursor does not leave the window, and after the button is released it appears where the aim was.
 @export var hide_cursor_while_held := true
 
-## The action that rotates the camera (with [OrbitCameraRig], its [member OrbitCameraRig.rotate_action]). Held first,
+## Use the same input action as camera rotation. Held first,
 ## or pressed before the press of [member move_action] becomes a hold, it drives the run where the camera looks; pressed
 ## during a hold that runs after the cursor, it only turns the camera ([member look_around_while_held]). An empty name
 ## disables both.
@@ -148,14 +168,14 @@ const _AIM_AHEAD := 4.0
 ## run. Pressed first, or before the press of [member move_action] becomes a hold, the action still sends the run where
 ## the camera looks, and so does pressing it again while the run still keeps the camera's course. Off: both buttons run
 ## where the camera looks in any order.
-## This relies on the action turning the camera, as [member OrbitCameraRig.rotate_action] does: while it is held, the
-## mouse does not move the aim.
+## For this mode the same action must rotate the camera. While it is held, mouse movement leaves the aim in place.
 @export var look_around_while_held := true:
 	set(value):
 		look_around_while_held = value
 		if not value:
 			_looking = false
 			_look_point = null
+			_tell_hold_steer()
 
 ## When [member camera_steer_action] is released while both buttons drive the run, keep running where the camera looked
 ## until the mouse moves; then the cursor takes the run over, put ahead of the character along the run. If
@@ -260,6 +280,8 @@ var _look_point: Variant = null
 # The hold ended while the camera held the cursor (looking around): the hidden cursor appears where the aim is when the
 # camera lets it go, not where the camera puts it back.
 var _reveal_pending := false
+# What hold_steer_changed told last: the signal comes only on a change.
+var _told_hold_steer := HoldSteer.NONE
 
 
 func _init() -> void:
@@ -286,7 +308,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _has_action(move_action) or not event.is_action_pressed(move_action):
 		return
 	_held = true
-	_holding = false
+	# A release and this press may both have come between two ticks: the polled release was never seen.
+	_end_hold()
 	_click_point = null
 	_course = Vector3.ZERO
 	_looking = false
@@ -305,6 +328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_held_time = 0.0
 		_set_hold_pending(true)
 	get_viewport().set_input_as_handled()
+	_tell_hold_steer()
 
 
 func _notification(what: int) -> void:
@@ -320,6 +344,13 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	_follow_mouse(delta)
+	_tell_hold_steer()
+
+
+## The frame's work with the mouse: the cursor's visibility, looking around, the aim kept over its ground spot and the
+## cursor taking the run over.
+func _follow_mouse(delta: float) -> void:
 	_update_cursor_visibility()
 	_update_looking()
 	if (_looking or _reveal_pending) and keep_aim_on_camera_turn:
@@ -382,6 +413,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		# The mouse button was released in this tick: the keys with RMB pick up the run immediately, without stopping.
 		_steer_by_keys(was_holding)
+	_tell_hold_steer()
 
 
 ## The cursor is hidden while running with the button held ([member hide_cursor_while_held]).
@@ -389,16 +421,33 @@ func is_cursor_hidden() -> bool:
 	return _cursor_hidden
 
 
+## The button is currently held past [member hold_delay] (between [signal hold_started] and [signal hold_ended]).
+func is_holding() -> bool:
+	return _holding
+
+
+## What steers the held run now, as of the component's last frame or tick; [constant HoldSteer.NONE] without a hold.
+## The run itself is steered by this answer ([method _steer_while_held]), so the two always agree.
+func get_hold_steer() -> HoldSteer:
+	if not _holding:
+		return HoldSteer.NONE
+	if _looking:
+		return HoldSteer.LOOK_AROUND
+	# The camera button as last read (in this tick before the run is steered), or the course it left.
+	if _camera_was_pressed or _course != Vector3.ZERO:
+		return HoldSteer.CAMERA
+	return HoldSteer.CURSOR
+
+
 ## Forget the press under way: a click not yet released does not run to its point, and a run that the held button or
 ## the keys with [member camera_steer_action] drive stops smoothly, also in [constant HoldMode.FOLLOW_POINT] mode (it
 ## does not run on to the last point). A hidden cursor appears where the aim was. A button that stays held counts only
 ## from its next press; the keys with the camera button are read every tick and walk again at once. For example, before
-## the character is put elsewhere ([method GroundCharacter.teleport]) or when the controls are taken away. A run to a
+## the character is put elsewhere or when the controls are taken away. A run to a
 ## clicked point is the mover's and goes on: [method NavigationMover.halt] stops it too.
 func cancel() -> void:
 	var driving := _holding or _keys_steering
 	_held = false
-	_holding = false
 	_click_pending = false
 	_click_point = null
 	_course = Vector3.ZERO
@@ -414,6 +463,8 @@ func cancel() -> void:
 	# A cursor that the camera holds now comes back where the camera puts it.
 	_reveal_pending = false
 	_show_cursor()
+	_end_hold()
+	_tell_hold_steer()
 
 
 ## The button is held: released means a click or the end of a hold; held longer than [member hold_delay] means a hold.
@@ -430,8 +481,10 @@ func _update_hold(delta: float) -> void:
 		run_requested.emit()
 
 
+## Steers the run by what [method get_hold_steer] tells, so a listener of [signal hold_steer_changed] sees the same.
 func _steer_while_held() -> void:
-	if _is_camera_steer_pressed() and not _looking:
+	var camera_steers := get_hold_steer() == HoldSteer.CAMERA
+	if camera_steers and _camera_was_pressed:
 		var strafe := 0.0
 		if keys_with_camera_steer != KeysMode.OFF:
 			strafe = _get_strength(move_right_action) - _get_strength(move_left_action)
@@ -443,8 +496,8 @@ func _steer_while_held() -> void:
 			_course_facing = facing
 			_course_age = 0.0
 			_course_drift = Vector2.ZERO
-	elif _course != Vector3.ZERO:
-		# The camera button has been released: keep its course until the mouse moves (see _process()).
+	elif camera_steers:
+		# The camera button has been released: keep its course until the mouse moves (see _follow_mouse()).
 		_steer(_course, _course_facing)
 	elif hold_mode == HoldMode.STEER:
 		_steer(_get_cursor_direction())
@@ -494,12 +547,30 @@ func _release() -> void:
 	if not _holding:
 		_run_to_click_point()
 		return
-	_holding = false
+	_end_hold()
 	# A run in a direction has nowhere to "run to": stop. A run to a point continues to it, unless asked otherwise.
 	if stop_on_release or not mover.has_destination():
 		mover.stop()
 	else:
 		destination_picked.emit(mover.get_destination())
+
+
+## Ends a hold under way with [signal hold_ended]: every way out of a hold goes here, so each [signal hold_started] gets
+## its [signal hold_ended].
+func _end_hold() -> void:
+	if not _holding:
+		return
+	_holding = false
+	hold_ended.emit()
+
+
+## [signal hold_steer_changed] if [method get_hold_steer] tells something else than last time. Called at the end of
+## every frame, tick and call that can change it, after its other signals.
+func _tell_hold_steer() -> void:
+	var steer := get_hold_steer()
+	if steer != _told_hold_steer:
+		_told_hold_steer = steer
+		hold_steer_changed.emit(steer)
 
 
 ## A short click: run to where the press was.

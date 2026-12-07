@@ -8,18 +8,24 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: gdscript/main.tscn
-msgid ""
-"{move_to_cursor} on the ground — run there\n"
-"Hold {move_to_cursor} — run after the cursor\n"
-"{camera_rotate} + mouse — orbit the camera\n"
-"{camera_zoom_in/camera_zoom_out} — lower or raise the camera\n"
-"Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr ""
-"{move_to_cursor} no chão — correr até lá\n"
-"Segurar {move_to_cursor} — correr atrás do cursor\n"
-"{camera_rotate} + mouse — girar a câmera\n"
-"{camera_zoom_in/camera_zoom_out} — abaixar ou erguer a câmera\n"
-"Segurar {camera_rotate} e depois {move_to_cursor} — correr para onde a câmera olha"
+msgid "{move_to_cursor} on the ground — run there"
+msgstr "{move_to_cursor} no chão — correr até lá"
+
+#: gdscript/main.tscn
+msgid "Hold {move_to_cursor} — run after the cursor"
+msgstr "Segurar {move_to_cursor} — correr atrás do cursor"
+
+#: gdscript/main.tscn
+msgid "{camera_rotate} + mouse — orbit the camera"
+msgstr "{camera_rotate} + mouse — girar a câmera"
+
+#: gdscript/main.tscn
+msgid "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+msgstr "{camera_zoom_in/camera_zoom_out} — abaixar ou erguer a câmera"
+
+#: gdscript/main.tscn
+msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+msgstr "Segurar {camera_rotate} e depois {move_to_cursor} — correr para onde a câmera olha"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
@@ -456,6 +462,10 @@ msgstr "Círculo Antigo"
 #: gdscript/demo/hud.gd
 msgid "Speed: %.1f m/s"
 msgstr "Velocidade: %.1f m/s"
+
+#: gdscript/demo/hud.gd
+msgid "Speed: %.1f m/s · %.1f m"
+msgstr "Velocidade: %.1f m/s · %.1f m"
 
 #: addons/iso_orbit/points_of_interest/discovery_toast.gd
 msgid "Discovered: %s"

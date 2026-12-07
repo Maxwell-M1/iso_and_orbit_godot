@@ -8,18 +8,24 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: gdscript/main.tscn
-msgid ""
-"{move_to_cursor} on the ground — run there\n"
-"Hold {move_to_cursor} — run after the cursor\n"
-"{camera_rotate} + mouse — orbit the camera\n"
-"{camera_zoom_in/camera_zoom_out} — lower or raise the camera\n"
-"Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr ""
-"Zeminde {move_to_cursor} — oraya koş\n"
-"{move_to_cursor} basılı — imlecin peşinden koş\n"
-"{camera_rotate} + fare — kamerayı döndür\n"
-"{camera_zoom_in/camera_zoom_out} — kamerayı alçalt veya yükselt\n"
-"{camera_rotate} basılıyken {move_to_cursor} — kameranın baktığı yöne koş"
+msgid "{move_to_cursor} on the ground — run there"
+msgstr "Zeminde {move_to_cursor} — oraya koş"
+
+#: gdscript/main.tscn
+msgid "Hold {move_to_cursor} — run after the cursor"
+msgstr "{move_to_cursor} basılı — imlecin peşinden koş"
+
+#: gdscript/main.tscn
+msgid "{camera_rotate} + mouse — orbit the camera"
+msgstr "{camera_rotate} + fare — kamerayı döndür"
+
+#: gdscript/main.tscn
+msgid "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+msgstr "{camera_zoom_in/camera_zoom_out} — kamerayı alçalt veya yükselt"
+
+#: gdscript/main.tscn
+msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+msgstr "{camera_rotate} basılıyken {move_to_cursor} — kameranın baktığı yöne koş"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
@@ -456,6 +462,10 @@ msgstr "Kadim Çember"
 #: gdscript/demo/hud.gd
 msgid "Speed: %.1f m/s"
 msgstr "Hız: %.1f m/sn"
+
+#: gdscript/demo/hud.gd
+msgid "Speed: %.1f m/s · %.1f m"
+msgstr "Hız: %.1f m/sn · %.1f m"
 
 #: addons/iso_orbit/points_of_interest/discovery_toast.gd
 msgid "Discovered: %s"

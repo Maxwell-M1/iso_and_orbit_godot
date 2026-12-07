@@ -3,36 +3,41 @@
 [ext_resource type="Script" uid="uid://bcpb7phbv8457" path="res://addons/iso_orbit/ground_character/ground_character.gd" id="1_character"]
 [ext_resource type="Script" uid="uid://bqcny2xfitgjn" path="res://addons/iso_orbit/click_to_move/navigation_mover.gd" id="2_mover"]
 [ext_resource type="Resource" uid="uid://ctoftgyvevppa" path="res://gdscript/player/player_locomotion.tres" id="3_settings"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/ledge_guard.gd" id="4_ledge_guard"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/stamina.gd" id="5_stamina"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/character_sounds.gd" id="6_sounds"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_08_necromancer.tscn" id="15_model"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/character_appearance.gd" id="19_appearance"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_01_storm.tscn" id="20_look_01"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_02_chrono.tscn" id="20_look_02"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_03_hood.tscn" id="20_look_03"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_04_stargazer.tscn" id="20_look_04"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_05_pyromancer.tscn" id="20_look_05"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_06_cryomancer.tscn" id="20_look_06"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_07_druid.tscn" id="20_look_07"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_09_archmage.tscn" id="20_look_09"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_10_battlemage.tscn" id="20_look_10"]
-[ext_resource type="Script" path="res://addons/iso_orbit/occluded_silhouette/occluded_silhouette.gd" id="16_silhouette"]
-[ext_resource type="Material" path="res://addons/iso_orbit/occluded_silhouette/silhouette_mask.tres" id="17_silhouette_mask"]
+[ext_resource type="Script" uid="uid://cgvu03lgoynco" path="res://addons/iso_orbit/ground_character/ledge_guard.gd" id="4_ledge_guard"]
+[ext_resource type="Script" uid="uid://bjyy4bmm852nw" path="res://addons/iso_orbit/ground_character/stamina.gd" id="5_stamina"]
+[ext_resource type="Script" uid="uid://0mk5niinqclt" path="res://addons/iso_orbit/ground_character/character_sounds.gd" id="6_sounds"]
+[ext_resource type="AudioStream" uid="uid://cp3ktscs1dx58" path="res://shared/audio/character/footstep_1.wav" id="7_step1"]
+[ext_resource type="AudioStream" uid="uid://b0xkg67knl8gk" path="res://shared/audio/character/footstep_2.wav" id="8_step2"]
+[ext_resource type="AudioStream" uid="uid://b8vnhyjisejkv" path="res://shared/audio/character/footstep_3.wav" id="9_step3"]
+[ext_resource type="AudioStream" uid="uid://bvu77ejqchvfi" path="res://shared/audio/character/footstep_4.wav" id="10_step4"]
+[ext_resource type="AudioStream" uid="uid://44ab5u7dyd32" path="res://shared/audio/character/jump.wav" id="11_jump"]
+[ext_resource type="AudioStream" uid="uid://cyn2awomu7lvv" path="res://shared/audio/character/land.wav" id="12_land"]
+[ext_resource type="AudioStream" uid="uid://hgmr077o5keb" path="res://shared/audio/character/sprint_start.wav" id="13_sprint_start"]
+[ext_resource type="AudioStream" uid="uid://c8ohxr6ft7nkh" path="res://shared/audio/character/sprint_loop.wav" id="14_sprint_loop"]
+[ext_resource type="PackedScene" uid="uid://drpaty46mbq2b" path="res://shared/characters/models/mage_options/option_08_necromancer.tscn" id="15_model"]
+[ext_resource type="Script" uid="uid://vji42ktwmgbk" path="res://addons/iso_orbit/occluded_silhouette/occluded_silhouette.gd" id="16_silhouette"]
 [ext_resource type="Material" path="res://addons/iso_orbit/occluded_silhouette/silhouette_body.tres" id="17_silhouette_body"]
 [ext_resource type="Material" path="res://addons/iso_orbit/occluded_silhouette/silhouette_gear.tres" id="17_silhouette_gear"]
+[ext_resource type="Material" path="res://addons/iso_orbit/occluded_silhouette/silhouette_mask.tres" id="17_silhouette_mask"]
 [ext_resource type="Material" path="res://addons/iso_orbit/occluded_silhouette/silhouette_outline.tres" id="17_silhouette_outline"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/hand_sway.gd" id="18_sway"]
-[ext_resource type="Script" path="res://addons/iso_orbit/ground_character/character_hover.gd" id="21_hover"]
+[ext_resource type="Script" uid="uid://dg4dxuptlv56" path="res://addons/iso_orbit/ground_character/hand_sway.gd" id="18_sway"]
+[ext_resource type="Script" uid="uid://bqtrln07yd01o" path="res://addons/iso_orbit/ground_character/character_appearance.gd" id="19_appearance"]
+[ext_resource type="PackedScene" uid="uid://4qeuinx7th4f" path="res://shared/characters/models/mage_options/option_01_storm.tscn" id="20_look_01"]
+[ext_resource type="PackedScene" uid="uid://dovcg855g6iy1" path="res://shared/characters/models/mage_options/option_02_chrono.tscn" id="20_look_02"]
+[ext_resource type="PackedScene" uid="uid://cay2qdup5s00k" path="res://shared/characters/models/mage_options/option_03_hood.tscn" id="20_look_03"]
+[ext_resource type="PackedScene" uid="uid://daesu7lw4bp33" path="res://shared/characters/models/mage_options/option_04_stargazer.tscn" id="20_look_04"]
+[ext_resource type="PackedScene" uid="uid://0ikusvmifrt" path="res://shared/characters/models/mage_options/option_05_pyromancer.tscn" id="20_look_05"]
+[ext_resource type="PackedScene" uid="uid://c5x6ukjxg1tjj" path="res://shared/characters/models/mage_options/option_06_cryomancer.tscn" id="20_look_06"]
+[ext_resource type="PackedScene" uid="uid://p1872fpa54t7" path="res://shared/characters/models/mage_options/option_07_druid.tscn" id="20_look_07"]
+[ext_resource type="PackedScene" uid="uid://b7etfsrdbflbc" path="res://shared/characters/models/mage_options/option_09_archmage.tscn" id="20_look_09"]
+[ext_resource type="PackedScene" uid="uid://hdxvnjnvki4o" path="res://shared/characters/models/mage_options/option_10_battlemage.tscn" id="20_look_10"]
+[ext_resource type="Script" uid="uid://dk3jc8oloyydc" path="res://addons/iso_orbit/ground_character/character_hover.gd" id="21_hover"]
 [ext_resource type="Resource" uid="uid://b1u52o82b6smg" path="res://gdscript/player/player_floating_fall.tres" id="22_floating_fall"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/footstep_1.wav" id="7_step1"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/footstep_2.wav" id="8_step2"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/footstep_3.wav" id="9_step3"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/footstep_4.wav" id="10_step4"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/jump.wav" id="11_jump"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/land.wav" id="12_land"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/sprint_start.wav" id="13_sprint_start"]
-[ext_resource type="AudioStream" path="res://shared/audio/character/sprint_loop.wav" id="14_sprint_loop"]
+[ext_resource type="Script" uid="uid://b0n5g8nyn06si" path="res://addons/iso_orbit/adapter_click_to_move_to_ground_character/navigation_mover_drive.gd" id="23_vx6tx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.8
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_steps"]
 random_pitch = 1.08
@@ -43,16 +48,12 @@ stream_1/stream = ExtResource("8_step2")
 stream_2/stream = ExtResource("9_step3")
 stream_3/stream = ExtResource("10_step4")
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.35
-height = 1.8
-
-[node name="Player" type="CharacterBody3D" unique_id=1530508516 node_paths=PackedStringArray("mover", "visual", "ledge_guard", "stamina")]
+[node name="Player" type="CharacterBody3D" unique_id=1530508516 node_paths=PackedStringArray("drive", "visual", "ledge_guard", "stamina")]
 collision_layer = 2
 collision_mask = 11
 floor_constant_speed = true
 script = ExtResource("1_character")
-mover = NodePath("NavigationMover")
+drive = NodePath("Drive")
 visual = NodePath("Visual")
 ledge_guard = NodePath("LedgeGuard")
 stamina = NodePath("Stamina")
@@ -63,7 +64,7 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Visual" type="Node3D" parent="." unique_id=1355512769]
 
-[node name="Hover" type="Node3D" parent="Visual"]
+[node name="Hover" type="Node3D" parent="Visual" unique_id=1593519845]
 script = ExtResource("21_hover")
 enabled = false
 fall = ExtResource("22_floating_fall")
@@ -79,13 +80,13 @@ body_fill = ExtResource("17_silhouette_body")
 gear_fill = ExtResource("17_silhouette_gear")
 outline = ExtResource("17_silhouette_outline")
 
-[node name="Appearance" type="Node" parent="." node_paths=PackedStringArray("slot", "hand_sway")]
+[node name="Appearance" type="Node" parent="." unique_id=619561309 node_paths=PackedStringArray("slot", "hand_sway")]
 script = ExtResource("19_appearance")
 slot = NodePath("../Visual/Hover")
 models = Array[PackedScene]([ExtResource("20_look_01"), ExtResource("20_look_02"), ExtResource("20_look_03"), ExtResource("20_look_04"), ExtResource("20_look_05"), ExtResource("20_look_06"), ExtResource("20_look_07"), ExtResource("15_model"), ExtResource("20_look_09"), ExtResource("20_look_10")])
 hand_sway = NodePath("../RightHandSway")
 
-[node name="RightHandSway" type="Node" parent="." node_paths=PackedStringArray("character", "hand")]
+[node name="RightHandSway" type="Node" parent="." unique_id=1290425607 node_paths=PackedStringArray("character", "hand")]
 script = ExtResource("18_sway")
 character = NodePath("..")
 hand = NodePath("../Visual/Hover/Model/RightHand")
@@ -93,6 +94,10 @@ hand = NodePath("../Visual/Hover/Model/RightHand")
 [node name="NavigationMover" type="Node" parent="." unique_id=830176565]
 script = ExtResource("2_mover")
 settings = ExtResource("3_settings")
+
+[node name="Drive" type="Node" parent="." unique_id=361644514 node_paths=PackedStringArray("mover")]
+script = ExtResource("23_vx6tx")
+mover = NodePath("../NavigationMover")
 
 [node name="LedgeGuard" type="Node" parent="." unique_id=1907245113]
 script = ExtResource("4_ledge_guard")
