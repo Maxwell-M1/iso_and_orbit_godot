@@ -87,17 +87,10 @@ func _on_destination_picked(point: Vector3) -> void:
 ## Problems in how the parts of the hero work together, one line each; empty if there are none. The same lines are
 ## printed as warnings when the hero enters the tree.
 func get_setup_warnings() -> PackedStringArray:
-	var warnings := PackedStringArray()
-	if mover == null or camera_rig == null:
-		return warnings
-	var locomotion := mover.settings
-	if locomotion != null and camera_rig.follow_toward_camera_angle > 0.0 and camera_rig.sharp_turn_speed > 0.0 \
-			and camera_rig.sharp_turn_speed >= locomotion.turn_speed:
-		warnings.append(("%s.sharp_turn_speed (%.0f°/s) is not below the character's turn speed (%.0f°/s): the "
-				+ "character's turns are no longer reliably sharp, and a turnaround toward the camera turns the camera. "
-				+ "Keep it at half the turn speed or lower.") % [camera_rig.name, rad_to_deg(camera_rig.sharp_turn_speed),
-				rad_to_deg(locomotion.turn_speed)])
-	return warnings
+	if mover == null or mover.settings == null or camera_rig == null:
+		return PackedStringArray()
+	var warning := camera_rig.get_turn_speed_warning(mover.settings.turn_speed)
+	return PackedStringArray() if warning.is_empty() else PackedStringArray([warning])
 
 
 func _process(_delta: float) -> void:

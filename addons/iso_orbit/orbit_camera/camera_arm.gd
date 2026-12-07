@@ -26,6 +26,12 @@ extends Node3D
 ## How many times one query skips bodies from [member ignored_groups] before giving up; also how many walls the search
 ## for free space tries.
 const _MAX_IGNORED_HITS := 8
+# The points of [member occlusion_points] by default. Given as a constant, so that the editor knows the default and
+# saves the property into a scene only when it is changed.
+const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
+	Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.5, 0.0), Vector3(0.0, -0.8, 0.0),
+	Vector3(-0.3, 0.0, 0.0), Vector3(0.3, 0.0, 0.0),
+]
 
 ## Arm length without obstacles: the camera hangs at this distance from the start of the arm.
 @export_range(0.0, 100.0, 0.01, "or_greater", "suffix:m") var length := 10.0
@@ -64,10 +70,7 @@ const _MAX_IGNORED_HITS := 8
 @export_range(0.0, 50.0, 0.1) var pull_in_sharpness := 10.0
 ## The target points to which the line of sight is checked, relative to the start of the arm: x is to the right of the
 ## camera, y is up, z is toward the camera (horizontally). On a character, the start of the arm is roughly the chest.
-@export var occlusion_points := PackedVector3Array([
-	Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.5, 0.0), Vector3(0.0, -0.8, 0.0),
-	Vector3(-0.3, 0.0, 0.0), Vector3(0.3, 0.0, 0.0),
-])
+@export var occlusion_points := _DEFAULT_OCCLUSION_POINTS
 ## The target is hidden if this share of the [member occlusion_points] points is hidden. Lower: even a tree trunk
 ## jerks the camera; higher: the camera waits until the target is hidden completely.
 @export_range(0.0, 1.0, 0.01) var occlusion_share := 0.75
@@ -82,8 +85,17 @@ const _MAX_IGNORED_HITS := 8
 @export_range(0.0, 50.0, 0.1) var return_sharpness := 4.0
 
 @export_group("Fade")
-## What to make semi-transparent when the camera comes very close (usually the character model). Not set: nothing.
-@export var fade_target: Node3D
+## What to make semi-transparent when the camera comes very close (usually the character model). Not set: nothing is
+## written to meshes, while [method get_fade] still reports the fade factor.
+@export var fade_target: Node3D:
+	set(value):
+		if value == fade_target:
+			return
+		if not Engine.is_editor_hint() and _fade > 0.0 and is_instance_valid(fade_target):
+			_apply_fade(fade_target, 0.0)
+		fade_target = value
+		if not Engine.is_editor_hint() and _fade > 0.0 and is_instance_valid(fade_target):
+			_apply_fade(fade_target, _fade)
 ## When the arm is shorter than this, the target starts to become more transparent.
 @export_range(0.0, 10.0, 0.01, "suffix:m") var fade_start_length := 1.5:
 	set(value):
@@ -132,6 +144,11 @@ var _preview_camera: Camera3D
 var _camera_transform := Transform3D.IDENTITY
 
 
+func _init() -> void:
+	# Packed arrays share storage: each arm owns the points it can change.
+	occlusion_points = _DEFAULT_OCCLUSION_POINTS.duplicate()
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_preview_in_editor()
@@ -177,6 +194,13 @@ func get_current_length() -> float:
 ## ([member pull_in_on_occlusion]).
 func is_pulled_in_by_occlusion() -> bool:
 	return _pulled_in
+
+
+## Current proximity fade applied when the camera comes closer than [member fade_start_length], from 0 (opaque) up to
+## [member fade_transparency]. Computed even without [member fade_target], so custom shaders or 3D overlays can match
+## the character's fade.
+func get_fade() -> float:
+	return _fade
 
 
 func _update(delta: float, instant: bool) -> void:
@@ -359,17 +383,20 @@ func _place_camera() -> void:
 
 
 func _update_fade() -> void:
-	if fade_target == null:
-		return
 	var fade := 0.0
 	if fade_start_length > fade_end_length:
 		fade = clampf(inverse_lerp(fade_start_length, fade_end_length, _current_length), 0.0, 1.0)
 	fade *= fade_transparency
-	if fade == 0.0 and _fade == 0.0:
-		return
+	var changed := fade != _fade
 	_fade = fade
+	if fade_target == null or (fade == 0.0 and not changed):
+		return
 	# Every frame while the target is transparent: the meshes may have changed (another look, equipment).
-	for mesh: Node in fade_target.find_children("*", "GeometryInstance3D", true, false):
+	_apply_fade(fade_target, fade)
+
+
+static func _apply_fade(root: Node3D, fade: float) -> void:
+	for mesh: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		(mesh as GeometryInstance3D).transparency = fade
 
 

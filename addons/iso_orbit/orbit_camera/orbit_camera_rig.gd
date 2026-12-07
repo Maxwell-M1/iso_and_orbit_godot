@@ -24,6 +24,10 @@ extends Node3D
 ## smooth what is already smoothed and lag by a tick. The height can follow the target smoothly
 ## ([member height_follow_time]): on stairs the camera glides instead of jerking up with every stair.
 
+## The camera started ([param rotating] = [code]true[/code]) or stopped rotating with the mouse (cursor capture
+## began or ended, including through [method end_rotation], pause or focus loss).
+signal rotating_changed(rotating: bool)
+
 # The direction of the target's run is smoothed over about this time, s: on stairs the body is put onto every stair at
 # once, and the direction would shake the camera.
 const _HEADING_SMOOTHING := 0.1
@@ -205,10 +209,11 @@ class _FollowSpring:
 ## the turn ends. Meanwhile the follow lets go smoothly of the direction from before the turn, and afterwards it takes
 ## up the new direction smoothly. This way a turnaround toward the camera does not turn the camera
 ## ([member follow_toward_camera_angle]) at any frame rate, and a corner does not swing it toward the passing
-## directions; slower turns are curves, and the camera follows them as they go. Keep it at half the turn speed of the
-## character or lower (in the template, [code]LocomotionSettings.turn_speed[/code] is 720°/s): closer to that speed a
-## turnaround still moves the camera by up to about 2°, and from that speed up a turn is no longer reliably sharp. 0:
-## every turn is followed, also through a turnaround.
+## directions; slower turns are curves, and the camera follows them as they go. Keep it at half the target's turn
+## speed or lower: then a turnaround leaves the camera where it is. Between half and the full turn speed a turnaround
+## can still move the camera by up to about 2°. At the target's turn speed or above, its turns are no longer reliably
+## sharp, and a turnaround toward the camera turns the camera; [method get_turn_speed_warning] tells that for a given
+## turn speed. 0: every turn is followed, also through a turnaround.
 @export_range(0.0, 3600.0, 1.0, "radians_as_degrees") var sharp_turn_speed := deg_to_rad(360.0)
 ## While the target runs, gradually bring the camera pitch to [member follow_pitch_angle], in
 ## [member follow_pitch_time], in the same cases as the follow turn, also in a sharp turn of the target (the pitch does
@@ -428,6 +433,12 @@ func is_rotating() -> bool:
 	return _rotating
 
 
+## End a mouse rotation under way, as the release of the button does: the cursor is freed where it was. A pause does
+## this by itself; a window that opens over a game going on (a game played over the network) calls it.
+func end_rotation() -> void:
+	_end_rotate()
+
+
 ## The zoom (the camera height) now: 0 is the camera lowered all the way, 1 raised all the way.
 func get_zoom() -> float:
 	return _zoom
@@ -446,7 +457,7 @@ func is_follow_paused() -> bool:
 
 
 ## Ends the wait after a mouse rotation ([member follow_wait_after_rotate]): the follow works again. Call it when a new
-## run starts, for example from [signal PointClickMoveInput.run_requested].
+## run starts, for example when the input source signals a new run.
 func end_follow_wait() -> void:
 	_follow_waiting = false
 
@@ -463,12 +474,15 @@ func is_target_turning_sharply() -> bool:
 
 
 func _begin_rotate() -> void:
+	if _rotating:
+		return
 	_rotating = true
 	_rotate_time = 0.0
 	_rotate_motion = 0.0
 	_mouse_motion = Vector2.ZERO
 	_cursor_before_rotate = get_viewport().get_mouse_position()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	rotating_changed.emit(true)
 
 
 func _end_rotate() -> void:
@@ -480,6 +494,7 @@ func _end_rotate() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# On capture, the cursor moves to the center of the window; return it to where it was.
 	get_viewport().warp_mouse(_cursor_before_rotate)
+	rotating_changed.emit(false)
 
 
 func _apply_mouse_motion() -> void:
@@ -743,6 +758,16 @@ static func _smooth(from: float, to: float, sharpness: float, delta: float) -> f
 	return lerpf(from, to, 1.0 - exp(-sharpness * delta))
 
 
+## Compatibility warning for a target that turns at [param target_turn_speed] radians per second. Returns an empty
+## string when the sharp-turn threshold can distinguish the target's turns or the corresponding follow options are off.
+func get_turn_speed_warning(target_turn_speed: float) -> String:
+	if follow_toward_camera_angle <= 0.0 or sharp_turn_speed <= 0.0 or sharp_turn_speed < target_turn_speed:
+		return ""
+	return ("%s.sharp_turn_speed (%.0f°/s) is not below the character's turn speed (%.0f°/s): the "
+		+ "character's turns are no longer reliably sharp, and a turnaround toward the camera turns the camera. "
+		+ "Keep it at half the turn speed or lower.") % [name, rad_to_deg(sharp_turn_speed), rad_to_deg(target_turn_speed)]
+
+
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if arm == null and camera == null and _find_child(_is_camera_holder) == null:
@@ -778,7 +803,13 @@ func _preview_in_editor() -> void:
 			transform.origin = _authored_transform.origin
 	var placed := global_transform
 	var pitch := clampf(_get_base_pitch(start_zoom), min_pitch, max_pitch)
-	placed.basis = Basis.from_euler(Vector3(pitch, start_yaw, 0.0)) * Basis.from_scale(placed.basis.get_scale())
+	var turn := Basis.from_euler(Vector3(pitch, start_yaw, 0.0))
+	var local_turn := turn
+	var parent := get_parent_node_3d()
+	if parent != null and not is_set_as_top_level():
+		local_turn = parent.global_basis.inverse() * turn
+	# The preview turns in world axes while preserving the rig's scale in its parent's axes.
+	placed.basis = turn * Basis.from_scale(_get_kept_scale() / local_turn.get_scale())
 	if framing:
 		placed.origin = target.global_position + Vector3.UP * focus_height
 	if not placed.is_equal_approx(global_transform):
@@ -818,9 +849,17 @@ func _restore_authored_state() -> void:
 			restored.origin = transform.origin
 		# The preview sets the turn, not the scale: the scale is kept as it is now.
 		var turn := Basis(_authored_transform.basis.get_rotation_quaternion())
-		restored.basis = turn * Basis.from_scale(transform.basis.get_scale())
+		restored.basis = turn * Basis.from_scale(_get_kept_scale())
 		transform = restored
 	_restore_camera()
+
+
+## The scale of the rig as it is now in the editor. The turn of the preview leaves a scale off by a rounding error,
+## which would go into the scene: the scale as loaded stands for it, unless the rig was scaled by hand.
+func _get_kept_scale() -> Vector3:
+	var scale_now := transform.basis.get_scale()
+	var authored := _authored_transform.basis.get_scale()
+	return authored if scale_now.is_equal_approx(authored) else scale_now
 
 
 func _restore_camera() -> void:

@@ -254,15 +254,48 @@ func _check_fade() -> void:
 	var cliff := await _add_box(Vector3(SPOT.x, 10.0, face + 10.0), Vector3(30, 20, 20))
 	await _frames(3)
 	var close_up := _arm.get_current_length()
+	var fade_close := _arm.get_fade()
 	var faded := _player_transparency()
+	# Clearing fade_target while faded restores the previous target's meshes while get_fade() still reports the fade.
+	var original_target := _arm.fade_target
+	_arm.fade_target = null
+	var restored_on_clear := _player_transparency()
+	await _frames(2)
+	var fade_without_target := _arm.get_fade()
+	_arm.fade_target = original_target
+	# Switching fade_target while faded makes the new target see-through at once and the old one opaque, and back.
+	var other := Node3D.new()
+	var other_mesh := MeshInstance3D.new()
+	other_mesh.mesh = BoxMesh.new()
+	other.add_child(other_mesh)
+	_main.add_child(other)
+	_arm.fade_target = other
+	var switched_new := _transparency(other)
+	var switched_old := _player_transparency()
+	_arm.fade_target = original_target
+	var returned_new := _transparency(other)
+	var returned_old := _player_transparency()
+	other.free()
 	_free(cliff)
 	await _settle_arm()
+	var fade_back := _arm.get_fade()
 	var back := _player_transparency()
-	print("arm %.2f: player transparency %.2f..%.2f; cliff gone: arm %.2f, transparency %.2f..%.2f" % [close_up,
-		faded.x, faded.y, _arm.get_current_length(), back.x, back.y])
-	_expect(close_up < _arm.fade_end_length and absf(faded.x - _arm.fade_transparency) < 0.001
-			and absf(faded.y - _arm.fade_transparency) < 0.001, "the camera at the player's back: the player is see-through")
-	_expect(back == Vector2.ZERO, "the camera is back: the player is solid again")
+	print(("arm %.2f: fade %.2f (without target %.2f), player transparency %.2f..%.2f (cleared %.2f..%.2f); "
+			+ "cliff gone: arm %.2f, fade %.2f, transparency %.2f..%.2f") % [close_up, fade_close,
+			fade_without_target, faded.x, faded.y, restored_on_clear.x, restored_on_clear.y,
+			_arm.get_current_length(), fade_back, back.x, back.y])
+	_expect(close_up < _arm.fade_end_length and absf(fade_close - _arm.fade_transparency) < 0.001
+			and absf(faded.x - _arm.fade_transparency) < 0.001 and absf(faded.y - _arm.fade_transparency) < 0.001,
+			"the camera at the player's back: the player is see-through and get_fade matches")
+	_expect(restored_on_clear == Vector2.ZERO and absf(fade_without_target - _arm.fade_transparency) < 0.001,
+			"clearing fade_target restores the old meshes to opaque while get_fade still reports proximity fade")
+	var faded_value := Vector2.ONE * _arm.fade_transparency
+	print("switched while faded: new %s, old %s; switched back: new %s, old %s" % [switched_new, switched_old,
+			returned_new, returned_old])
+	_expect(switched_new.is_equal_approx(faded_value) and switched_old == Vector2.ZERO
+			and returned_new == Vector2.ZERO and returned_old.is_equal_approx(faded_value),
+			"switching fade_target while faded fades the new target at once and makes the old one opaque")
+	_expect(back == Vector2.ZERO and fade_back == 0.0, "the camera is back: the player is solid again and get_fade is 0")
 
 
 ## On the level, where the camera used to stand right behind a wall and cut into it: hedges of the maze, the mountain
@@ -384,8 +417,13 @@ func _settle_arm() -> void:
 
 ## The lowest and the highest transparency of the player model's meshes.
 func _player_transparency() -> Vector2:
+	return _transparency(_player.visual)
+
+
+## The lowest and the highest transparency of the meshes under [param root].
+func _transparency(root: Node3D) -> Vector2:
 	var result := Vector2(INF, -INF)
-	for mesh: Node in _player.visual.find_children("*", "GeometryInstance3D", true, false):
+	for mesh: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var transparency := (mesh as GeometryInstance3D).transparency
 		result = Vector2(minf(result.x, transparency), maxf(result.y, transparency))
 	return result

@@ -43,6 +43,7 @@ func _checks() -> Array[Callable]:
 		_check_event_names,
 		_check_rebound_interface,
 		_check_translation_scope,
+		_check_action_placeholders,
 	]
 
 
@@ -443,6 +444,15 @@ func _check_translation_scope() -> void:
 	var caption := Label.new()
 	caption.text = "Close"
 	panel.add_child(caption)
+	var managed_caption := Label.new()
+	managed_caption.text = "Close"
+	managed_caption.tooltip_text = "{jump} — jump"
+	panel.add_child(managed_caption)
+	var fields: Array[Control] = [LineEdit.new(), TextEdit.new()]
+	for field: Control in fields:
+		field.set(&"text", "Player")
+		field.tooltip_text = "{jump} — jump"
+		panel.add_child(field)
 	var untranslated := Label.new()
 	untranslated.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	untranslated.text = "Close"
@@ -458,6 +468,23 @@ func _check_translation_scope() -> void:
 			"formatting a parent's tooltip does not disable translation of its ordinary child labels")
 	_expect(untranslated.text == "Close" and untranslated.tooltip_text == "Пробел — jump",
 			"a control with translation explicitly disabled keeps its literal text while its key names update")
+	_expect(managed_caption.text == "Закрыть" and managed_caption.tooltip_text == "Пробел — прыжок",
+			"a plain static caption still translates when its own tooltip contains an action token")
+	for field: Control in fields:
+		field.grab_focus()
+		field.call(&"select_all")
+		for pressed: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = KEY_N
+			event.unicode = 110
+			event.pressed = pressed
+			Input.parse_input_event(event)
+		await _frames(1)
+		_expect(field.get(&"text") == "n", "an editable field accepts actual keyboard input beside a token tooltip")
+		texts.refresh()
+		_expect(field.get(&"text") == "n" and field.tooltip_text == "Пробел — прыжок"
+				and not ActionTexts.get_templates(field).has(&"text"),
+				"refresh updates the editable field's tooltip without taking ownership of its user text")
 	var added := Label.new()
 	added.text = "Settings"
 	panel.add_child(added)
@@ -466,8 +493,68 @@ func _check_translation_scope() -> void:
 	var sided := _key_event(KEY_SHIFT)
 	sided.location = KEY_LOCATION_RIGHT
 	_expect(InputNames.of_event(sided) == "Правый Shift", "the location of a modifier is translated too")
-	panel.queue_free()
 	settings.set_value(GameSettings.LANGUAGE, "en")
+	await _frames(2)
+	var preserved := fields.all(func(field: Control) -> bool:
+		return field.get(&"text") == "n" and field.tooltip_text == "Space — jump")
+	_expect(preserved and managed_caption.text == "Close",
+			"a language change preserves both edited values while restoring the static caption and tooltips")
+	panel.queue_free()
+	await _frames(2)
+
+
+## Static editable placeholders keep translating beside action tooltips while user input remains unchanged.
+func _check_action_placeholders() -> void:
+	var original_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var translation := Translation.new()
+	translation.locale = "fr"
+	var source := "Placeholder fixture"
+	var translated := "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+	translation.add_message(source, translated)
+	TranslationServer.add_translation(translation)
+	var panel := Control.new()
+	var fields: Array[Control] = [LineEdit.new(), TextEdit.new(), LineEdit.new(), TextEdit.new()]
+	for index in fields.size():
+		var field := fields[index]
+		field.set(&"placeholder_text", source)
+		field.tooltip_text = "{jump}"
+		if index >= 2:
+			field.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		if field is LineEdit:
+			(field as LineEdit).expand_to_text_length = true
+			field.add_theme_constant_override("minimum_character_width", 0)
+		panel.add_child(field)
+	var plain := LineEdit.new()
+	plain.placeholder_text = source
+	plain.expand_to_text_length = true
+	plain.add_theme_constant_override("minimum_character_width", 0)
+	panel.add_child(plain)
+	var texts := ActionTexts.new()
+	panel.add_child(texts)
+	_tree.root.add_child(panel)
+	await _frames(2)
+	var original_width := plain.get_minimum_size().x
+	TranslationServer.set_locale("fr")
+	await _frames(2)
+	_expect(plain.get_minimum_size().x > original_width * 1.5
+			and is_equal_approx(fields[0].get_minimum_size().x, plain.get_minimum_size().x),
+			"an empty editable field renders the translated placeholder with or without an action tooltip")
+	_expect(fields[1].get(&"placeholder_text") == translated,
+			"the multiline editable placeholder also translates beside an action tooltip")
+	_expect(fields[2].get(&"placeholder_text") == source and fields[3].get(&"placeholder_text") == source,
+			"translation-disabled editable placeholders remain literal")
+	for field: Control in fields:
+		field.set(&"text", "my {jump} value")
+	texts.refresh()
+	TranslationServer.set_locale("en")
+	await _frames(2)
+	_expect(fields.all(func(field: Control) -> bool:
+		return field.get(&"text") == "my {jump} value" and field.get(&"placeholder_text") == source),
+			"placeholder refresh and language changes preserve user input containing a literal action token")
+	TranslationServer.set_locale(original_locale)
+	TranslationServer.remove_translation(translation)
+	panel.queue_free()
 	await _frames(2)
 
 

@@ -7,7 +7,65 @@ const PROP := preload("res://shared/world/props/stone_pillar.tscn")
 func _checks() -> Array[Callable]:
 	return [_check_contracts, _check_initial_level, _check_settings_path, _check_scene_settings,
 		_check_follow_exception, _check_settings_sharing, _check_prop_editing, _check_prop_additions,
-		_check_animated_prop]
+		_check_animated_prop, _check_prop_areas, _check_camera_defaults, _check_camera_preview_scale]
+
+
+## Editing an arm's points changes neither another arm nor the default of a future arm.
+func _check_camera_defaults() -> void:
+	var first := CameraArm.new()
+	var second := CameraArm.new()
+	var original := first.occlusion_points.duplicate()
+	first.occlusion_points[0] = Vector3(19, 23, 29)
+	var third := CameraArm.new()
+	_expect(first.occlusion_points[0] == Vector3(19, 23, 29) and second.occlusion_points == original
+			and third.occlusion_points == original, "each arm owns its points, including arms made after an edit")
+	# Restore the shared default as well if a broken implementation shared the edited array.
+	first.occlusion_points[0] = original[0]
+	var packed := PackedScene.new()
+	var error := packed.pack(second)
+	var state := packed.get_state()
+	var saved_points := false
+	for index in state.get_node_property_count(0):
+		if state.get_node_property_name(0, index) == &"occlusion_points":
+			saved_points = true
+	_expect(error == OK and not saved_points, "unchanged arm points are recognized as a default when packing a scene")
+	for arm in [first, second, third]:
+		arm.free()
+
+
+## Previewing under scaled and rotated parents preserves local scale, including edits and top-level rigs.
+func _check_camera_preview_scale() -> void:
+	for scenario: Array in [[Vector3.ONE * 2.0, Vector3.ZERO, false],
+			[Vector3(2, 3, 4), Vector3(0.3, -0.5, 0.2), false],
+			[Vector3.ONE * 2.0, Vector3(0.3, -0.5, 0.2), true]]:
+		var fixture := Node3D.new()
+		fixture.transform.basis = Basis.from_euler(scenario[1]) * Basis.from_scale(scenario[0])
+		_tree.root.add_child(fixture)
+		var rig := OrbitCameraRig.new()
+		rig.camera = Camera3D.new()
+		rig.add_child(rig.camera)
+		rig.process_mode = Node.PROCESS_MODE_DISABLED
+		rig.top_level = scenario[2]
+		fixture.add_child(rig)
+		var authored_scale := Vector3(1.5, 0.5, 2.0)
+		var authored := Transform3D(Basis.from_euler(Vector3(0.1, 0.2, 0.3))
+				* Basis.from_scale(authored_scale), Vector3(2, 1, 3))
+		rig.transform = authored
+		for index in 30:
+			rig._preview_in_editor()
+			if not rig.scale.is_equal_approx(authored_scale):
+				break
+		_expect(rig.scale.is_equal_approx(authored_scale), "repeated preview preserves local scale under its parent")
+		rig._restore_authored_state()
+		_expect(rig.transform.is_equal_approx(authored), "restoring the authored transform keeps its original scale")
+		rig.scale = Vector3.ONE * 1.25
+		for index in 30:
+			rig._preview_in_editor()
+			if not rig.scale.is_equal_approx(Vector3.ONE * 1.25):
+				break
+		rig._restore_authored_state()
+		_expect(rig.scale.is_equal_approx(Vector3.ONE * 1.25), "a hand-edited scale survives preview and restoration")
+		fixture.free()
 
 
 func _check_contracts() -> void:
@@ -246,6 +304,58 @@ func _check_prop_additions() -> void:
 	var material := StandardMaterial3D.new()
 	prop.surface_material = material
 	_expect(added_mesh.material_override == material, "Surface Material reaches newly added meshes")
+	prop.free()
+
+
+## Interaction areas keep their own reach, including below a visual wrapper and when added after resizing.
+func _check_prop_areas() -> void:
+	var prop := StaticProp.new()
+	prop.position = Vector3(-60, 0, -60)
+	var assembly := Node3D.new()
+	prop.add_child(assembly)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(2, 3, 4)
+	mesh.mesh = box
+	assembly.add_child(mesh)
+	var solid := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box.size
+	solid.shape = shape
+	prop.add_child(solid)
+	var area := Area3D.new()
+	area.position = Vector3(10, 0, 0)
+	area.collision_layer = 0
+	area.collision_mask = 0
+	var reach := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 20.0
+	reach.shape = sphere
+	area.add_child(reach)
+	assembly.add_child(area)
+	_expect(prop.get_natural_size().is_equal_approx(box.size),
+		"a prop's authored bounds exclude even a large offset interaction area")
+	_tree.root.add_child(prop)
+	var area_pose := area.global_transform
+	prop.dimensions = Vector3(4, 4.5, 2)
+	_expect(prop.get_natural_size().is_equal_approx(box.size)
+			and (mesh.get_aabb().size * mesh.global_basis.get_scale()).is_equal_approx(prop.dimensions),
+		"an interaction area does not change the solid object's effective dimensions")
+	_expect(area.global_transform.is_equal_approx(area_pose) and reach.shape == sphere
+			and is_equal_approx(sphere.radius, 20.0),
+		"resizing a wrapped visual preserves the area's transform, shape and world reach")
+	var added := area.duplicate() as Area3D
+	added.position.x = 15.0
+	assembly.add_child(added)
+	var added_pose := added.global_transform
+	var added_shape: Shape3D = added.get_child(0).shape
+	prop.dimensions = Vector3(6, 6, 3)
+	_expect(added.global_transform.is_equal_approx(added_pose) and added.get_child(0).shape == added_shape
+			and area.global_transform.is_equal_approx(area_pose) and reach.shape == sphere,
+		"an area added after the first resize keeps its own authored reach on the next resize")
+	solid.free()
+	_expect("collision shapes" in " ".join(prop._get_configuration_warnings()),
+		"an interaction area alone cannot satisfy the solid prop's collision requirement")
 	prop.free()
 
 

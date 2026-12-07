@@ -31,6 +31,7 @@ func _checks() -> Array[Callable]:
 		_check_follow_time_stopped,
 		_check_wait_time_stopped,
 		_check_turned_hero,
+		_check_rotating_signal,
 	]
 
 
@@ -483,6 +484,7 @@ func _check_sharp_turn_setup() -> void:
 	var demo := _hero.get_setup_warnings()
 	_rig.sharp_turn_speed = _mover.settings.turn_speed
 	var too_fast := _hero.get_setup_warnings()
+	var direct := _rig.get_turn_speed_warning(_mover.settings.turn_speed)
 	_rig.sharp_turn_speed = 0.0
 	var off := _hero.get_setup_warnings()
 	_rig.sharp_turn_speed = default_sharp
@@ -490,6 +492,7 @@ func _check_sharp_turn_setup() -> void:
 	print("warnings: the demo %s; sharp_turn_speed at the character's turn speed %s; 0 %s" % [demo, too_fast, off])
 	_expect(demo.is_empty() and too_fast.size() == 1 and off.is_empty(),
 			"the hero warns when the camera's sharp turns cannot catch the character's turns")
+	_expect(not direct.is_empty() and too_fast.has(direct), "the camera provides the same warning to any caller")
 
 
 ## The character at the west end of the strip by the south fence runs east; the camera looks west, turned by
@@ -682,7 +685,7 @@ func _hold_and_watch(follow_time: float, keep_aim: bool, nudge := Vector2.ZERO, 
 	input.hold_mode = PointClickMoveInput.HoldMode.STEER
 	input.keep_aim_on_camera_turn = keep_aim
 	_rig.follow_movement = false
-	await _teleport(Vector3(-4, 0, 6))
+	await _teleport(Vector3(-4, 0, 34))
 	_rig.look_along(Vector3.FORWARD)
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -1471,3 +1474,29 @@ func _check_turned_hero() -> void:
 	_expect(camera_off < 1.0, "a teleport that turns the camera looks along the given direction")
 	_expect(model_off < 1.0 and run_off < 3.0 and absf(local.x) < 0.05,
 			"the model faces the given direction, then the run, which counts as running forward")
+
+
+## OrbitCameraRig.rotating_changed emits on mouse press, release and end_rotation() without duplicates.
+func _check_rotating_signal() -> void:
+	print("\n== OrbitCameraRig rotating_changed")
+	var events: Array[bool] = []
+	var on_rotating := func(rotating: bool) -> void: events.append(rotating)
+	_rig.rotating_changed.connect(on_rotating)
+	var center := _tree.root.get_visible_rect().size / 2.0
+	_send_button(MOUSE_BUTTON_RIGHT, true, center)
+	await _ticks(2)
+	var rotating_on := _rig.is_rotating()
+	_send_button(MOUSE_BUTTON_RIGHT, false, center)
+	await _ticks(2)
+	var rotating_off := not _rig.is_rotating()
+	_send_button(MOUSE_BUTTON_RIGHT, true, center)
+	await _ticks(2)
+	_rig.end_rotation()
+	_rig.end_rotation()
+	var after_end_rotation := not _rig.is_rotating()
+	_send_button(MOUSE_BUTTON_RIGHT, false, center)
+	await _ticks(2)
+	_rig.rotating_changed.disconnect(on_rotating)
+	print("events %s; end_rotation %s" % [events, after_end_rotation])
+	_expect(events == [true, false, true, false] and rotating_on and rotating_off and after_end_rotation,
+			"rotating_changed emits true/false on press, release and end_rotation without duplicates")

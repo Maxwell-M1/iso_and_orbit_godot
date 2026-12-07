@@ -11,6 +11,8 @@ extends Node
 ## stay as they are, including descendants that inherit translation. A control that had translation disabled keeps
 ## its literal template, but the key names are localized. Leave out the controls whose text a script sets: a refresh
 ## would put the template back.
+## The editable text of [LineEdit] and [TextEdit] stays with the user; their tooltips can still contain tokens and
+## their static placeholders remain translatable.
 ##
 ## After the keys change ([method InputMap.action_erase_events] and the like), refresh all of them:
 ## [code]get_tree().call_group(ActionTexts.GROUP, &"refresh")[/code].
@@ -46,8 +48,8 @@ func refresh() -> void:
 
 
 ## The templates of a control taken over, by property: [code]text[/code], [code]tooltip_text[/code] and, for an
-## [OptionButton], [code]items[/code] (an array); empty for any other node. For tools that read the source texts, such
-## as a check that every text is translated.
+## [OptionButton], [code]items[/code] (an array), and [code]placeholder_text[/code] for editable controls; empty for any
+## other node. For tools that read the source texts, such as a check that every text is translated.
 static func get_templates(node: Node) -> Dictionary:
 	return node.get_meta(_TEMPLATES, {})
 
@@ -67,7 +69,8 @@ func _take_over(control: Control) -> void:
 	var templates := {}
 	var button := control as OptionButton
 	# The text of an option button is the text of its chosen item.
-	if &"text" in control and button == null:
+	# Editable text belongs to its user, even when a tooltip names an action.
+	if &"text" in control and button == null and not (control is LineEdit or control is TextEdit):
 		templates[&"text"] = control.get(&"text")
 	templates[&"tooltip_text"] = control.tooltip_text
 	if button != null:
@@ -77,6 +80,8 @@ func _take_over(control: Control) -> void:
 		templates[&"items"] = items
 	if not _has_token(templates):
 		return
+	if control is LineEdit or control is TextEdit:
+		templates[&"placeholder_text"] = control.get(&"placeholder_text")
 	control.set_meta(_TEMPLATES, templates)
 	control.set_meta(_TRANSLATE, control.can_auto_translate() and control.can_translate_messages())
 	# Disable translation only for the text we set. Changing auto_translate_mode would also disable descendants.
@@ -87,7 +92,7 @@ func _take_over(control: Control) -> void:
 
 func _apply(control: Control, templates: Dictionary) -> void:
 	var translate: bool = control.get_meta(_TRANSLATE, true)
-	for property: StringName in [&"text", &"tooltip_text"]:
+	for property: StringName in [&"text", &"tooltip_text", &"placeholder_text"]:
 		if templates.has(property):
 			control.set(property, _format(templates[property], translate))
 	var button := control as OptionButton

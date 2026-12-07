@@ -2,7 +2,7 @@ class_name DiscoveryToast
 extends Label
 ## A "Discovered: …" caption for a few seconds when the player finds a [PointOfInterest]. It finds the places
 ## at startup by the group [constant PointOfInterest.GROUP], and those added later too: a level loaded during the game
-## ([member watch_added_places]).
+## ([member watch_added_places]). It announces only the places of its own 3D world ([member own_world_only]).
 
 ## How to write it: a format string with the place name. Both the string and the name are translated.
 @export var text_format := "Discovered: %s"
@@ -16,6 +16,11 @@ extends Label
 ## Announce the places added after startup too: those of a level loaded during the game. Off: only the places there at
 ## startup are announced.
 @export var watch_added_places := true
+
+## Announce only the places in the 3D world this caption is shown over ([method Viewport.find_world_3d]). Where two
+## worlds share one tree, such as a game's server and its player's game in one process, each then hears only its own.
+## Off: the places of the whole tree. Set it before the caption enters the tree.
+@export var own_world_only := true
 
 var _tween: Tween
 var _title := ""
@@ -57,6 +62,19 @@ func _on_node_added(node: Node) -> void:
 
 
 func _watch(place: PointOfInterest) -> void:
+	if own_world_only and not _in_own_world(place):
+		return
 	# A place that leaves the tree and comes back keeps its connection.
-	if not place.discovered.is_connected(show_discovery):
-		place.discovered.connect(show_discovery)
+	var announce := _on_discovered.bind(place)
+	if not place.discovered.is_connected(announce):
+		place.discovered.connect(announce)
+
+
+# A place watched here may have moved to another world since.
+func _on_discovered(title: String, place: PointOfInterest) -> void:
+	if not own_world_only or _in_own_world(place):
+		show_discovery(title)
+
+
+func _in_own_world(place: PointOfInterest) -> bool:
+	return place.is_inside_tree() and is_inside_tree() and place.get_world_3d() == get_viewport().find_world_3d()
