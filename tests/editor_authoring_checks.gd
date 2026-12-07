@@ -53,7 +53,7 @@ func _check_settings_path() -> void:
 	print("\n== exported settings path is applied before the file is read")
 	var config := ConfigFile.new()
 	config.set_value("character", "jump_height", 1.75)
-	var fixture := "res://.godot/editor_authoring_settings.cfg"
+	var fixture := fixture_path("editor-settings.cfg")
 	_expect(config.save(fixture) == OK, "the isolated settings fixture is writable")
 	var settings := GameSettings.new()
 	settings.path = fixture
@@ -69,7 +69,6 @@ func _check_settings_path() -> void:
 	settings.persistent = false
 	settings.free()
 	restored.free()
-	DirAccess.remove_absolute(fixture)
 
 
 func _check_scene_settings() -> void:

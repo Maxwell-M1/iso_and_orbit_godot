@@ -1,0 +1,8 @@
+{
+  "id": "ui_screens",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "A stack of windows over the game with pause, cursor and focus, and the names of keys for texts.",
+  "godot": "4.7",
+  "dependencies": []
+}

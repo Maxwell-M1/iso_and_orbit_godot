@@ -1,0 +1,8 @@
+{
+  "id": "ground_character",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "A character body with gravity, jumps, a sprint with stamina and stairs that reports what it does.",
+  "godot": "4.7",
+  "dependencies": []
+}

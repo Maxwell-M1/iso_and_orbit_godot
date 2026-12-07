@@ -29,6 +29,20 @@ static func fixture_path(file_name: String) -> String:
 	return _fixture_directory.path_join(file_name)
 
 
+## The executable and prefix arguments for a child Godot process. An empty result means an invalid override.
+static func godot_command() -> PackedStringArray:
+	var override := OS.get_environment("ISO_ORBIT_TEST_GODOT_COMMAND")
+	if override.is_empty():
+		return PackedStringArray([OS.get_executable_path()])
+	var command: Variant = JSON.parse_string(override)
+	if not command is Array or command.is_empty() or not command[0] is String or command[0].is_empty():
+		return PackedStringArray()
+	for argument: Variant in command:
+		if not argument is String:
+			return PackedStringArray()
+	return PackedStringArray(command)
+
+
 ## How many expectations passed.
 var passed := 0
 ## How many expectations failed.

@@ -31,6 +31,7 @@ const SUITES := [
 	preload("res://tests/patrol_checks.gd"),
 	preload("res://tests/editor_authoring_checks.gd"),
 ]
+const PackageChecks := preload("res://tests/package_checks.gd")
 const CheckSuite := preload("res://tests/check_suite.gd")
 ## If a suite hangs, the run ends in failure after this many seconds of real time. Background loading waits in real
 ## time too; accelerated game time does not shorten this bound.
@@ -101,6 +102,19 @@ func _run() -> void:
 	# The check script is compiled before the autoload names appear, so take the node from the tree.
 	var settings: GameSettings = root.get_node(^"Settings")
 	settings.persistent = false
+	var filters := OS.get_cmdline_user_args()
+	if filters.is_empty() or Array(filters).any(func(part: String) -> bool: return part in "package_checks"):
+		print("\n######## package_checks")
+		_watch("package_checks")
+		_pacing = false
+		var failed: int = await PackageChecks.new().run(self)
+		_failures += failed
+		_summary.append("package_checks               failed %d" % failed)
+		_pacing = true
+	if not filters.is_empty() and Array(filters).all(func(part: String) -> bool: return part in ["package", "package_checks"]):
+		await _finish()
+		return
+
 	settings.reset_to_defaults()
 	_main = load("res://gdscript/main.tscn").instantiate()
 	root.add_child(_main)
@@ -112,7 +126,6 @@ func _run() -> void:
 	for i in 10:
 		await physics_frame
 
-	var filters := OS.get_cmdline_user_args()
 	for script: GDScript in SUITES:
 		var suite_name := script.resource_path.get_file().get_basename()
 		if not filters.is_empty() and not Array(filters).any(func(part: String) -> bool: return part in suite_name):

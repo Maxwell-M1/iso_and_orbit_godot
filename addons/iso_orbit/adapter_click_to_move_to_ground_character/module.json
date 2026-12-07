@@ -1,0 +1,8 @@
+{
+  "id": "adapter_click_to_move_to_ground_character",
+  "kind": "adapter",
+  "version": "2.0.0",
+  "description": "Leads a ground character by a navigation mover: the mover's velocity, facing and commands become the character's drive.",
+  "godot": "4.7",
+  "dependencies": ["click_to_move", "ground_character"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "click_to_move",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Leads a body to a clicked point along a navigation path or in a direction, from the mouse, the keys or an AI.",
+  "godot": "4.7",
+  "dependencies": []
+}

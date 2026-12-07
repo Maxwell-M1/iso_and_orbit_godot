@@ -1,0 +1,8 @@
+{
+  "id": "occluded_silhouette",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Draws a model as a silhouette where something hides it from the camera.",
+  "godot": "4.7",
+  "dependencies": []
+}

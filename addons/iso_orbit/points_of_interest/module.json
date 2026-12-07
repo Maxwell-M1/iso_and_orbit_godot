@@ -1,0 +1,8 @@
+{
+  "id": "points_of_interest",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Places to discover, with a message on screen the first time the player comes.",
+  "godot": "4.7",
+  "dependencies": []
+}

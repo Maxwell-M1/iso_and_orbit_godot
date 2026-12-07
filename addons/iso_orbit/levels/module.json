@@ -1,0 +1,8 @@
+{
+  "id": "levels",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Levels that change behind a loading screen, with portals between them and spawn points.",
+  "godot": "4.7",
+  "dependencies": []
+}
