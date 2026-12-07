@@ -1,0 +1,8 @@
+{
+  "id": "adapter_ground_character_to_network",
+  "kind": "adapter",
+  "version": "2.0.0",
+  "description": "Plays a ground character over the network: its state for the players' copies, its player's input for the server, and how the network runs it on each peer.",
+  "godot": "4.7",
+  "dependencies": ["ground_character", "network"]
+}
