@@ -24,9 +24,9 @@ func _on_toggled(on: bool) -> void:
 	Settings.set_value(key, on)
 
 
-func _on_setting_changed(changed_key: StringName, value: Variant) -> void:
+func _on_setting_changed(changed_key: StringName, _value: Variant) -> void:
 	if changed_key == key:
-		set_pressed_no_signal(value)
+		set_pressed_no_signal(Settings.get_value(key))
 
 
 func _get_configuration_warnings() -> PackedStringArray:

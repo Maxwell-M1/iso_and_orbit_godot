@@ -3,6 +3,7 @@ extends Node
 ## Applies the game settings (the [code]Settings[/code] autoload) to the demo nodes: at startup and on every change.
 ## The game components know nothing about settings: the "setting → property" mapping is gathered here.
 ## [GameSettings] applies the engine settings (FPS, V-Sync, interpolation, UI scale, language, volume) itself.
+## The level's image preferences are applied separately by [DemoImageSettings].
 
 ## Apply the player's saved settings over the values set in the scene; the scene's values are also what the settings
 ## window resets to. Off: the scene's nodes keep the values set in the scene, and the settings window does not change

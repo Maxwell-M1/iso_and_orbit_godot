@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/points_of_interest/discovery_toast.tscn" id="13_toast"]
 [ext_resource type="Script" uid="uid://c87pp147hwgur" path="res://addons/iso_orbit/ground_character/character_monitor.gd" id="15_monitor"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/travel_prompt.tscn" id="16_prompt"]
+[ext_resource type="Script" uid="uid://bq47hmsbveofc" path="res://gdscript/demo/image_settings_applier.gd" id="16_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="18_action_texts"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
@@ -146,3 +147,7 @@ jump_help = NodePath("../Hud/Panel/Lines/JumpHelp")
 
 [node name="LoadingScreen" parent="." unique_id=207394549 instance=ExtResource("17_loading")]
 tips = PackedStringArray("Hold {move_to_cursor} and the hero runs after the cursor; let go, and it stops.", "Hold {camera_rotate} and move the mouse to turn the camera; {camera_zoom_in/camera_zoom_out} lowers and raises it.", "Hold {camera_rotate}, then {move_to_cursor}: the hero runs where the camera looks.", "While the hero runs after the cursor, hold {camera_rotate} to look around: the run keeps its course.", "{sprint} makes the hero run faster for as long as stamina lasts.", "{toggle_settings} opens the settings: controls, camera, display, sound and more.")
+
+[node name="ImageSettings" type="Node" parent="." unique_id=121850047 node_paths=PackedStringArray("levels")]
+script = ExtResource("16_chbht")
+levels = NodePath("../Levels")

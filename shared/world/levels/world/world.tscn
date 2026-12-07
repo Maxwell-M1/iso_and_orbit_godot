@@ -38,7 +38,8 @@
 [ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_08_necromancer.tscn" id="60_08"]
 [ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_09_archmage.tscn" id="60_09"]
 [ext_resource type="PackedScene" path="res://shared/characters/models/mage_options/option_10_battlemage.tscn" id="60_10"]
-[ext_resource type="Environment" uid="uid://3b7vynat2pni" path="res://shared/world/lighting/world_environment_classic.tres" id="70_environment"]
+[ext_resource type="Environment" uid="uid://gfgmbd2xhyok" path="res://shared/world/lighting/world_environment_vibrant.tres" id="70_environment"]
+[ext_resource type="Script" uid="uid://ctw5fpguneydi" path="res://shared/world/lighting/world_lighting.gd" id="71_lighting"]
 [ext_resource type="PackedScene" path="res://shared/world/props/teleport_pad.tscn" id="71_pad"]
 [ext_resource type="Script" uid="uid://0mvvysxf5llp" path="res://addons/iso_orbit/levels/spawn_point.gd" id="72_spawn"]
 
@@ -182,7 +183,10 @@ _data = {
 }
 point_count = 10
 
-[node name="World" type="Node3D" unique_id=2009147735]
+[node name="World" type="Node3D" unique_id=2009147735 node_paths=PackedStringArray("world_environment", "sun")]
+script = ExtResource("71_lighting")
+world_environment = NodePath("WorldEnvironment")
+sun = NodePath("Sun")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1782306613]
 environment = ExtResource("70_environment")
@@ -190,7 +194,7 @@ environment = ExtResource("70_environment")
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1509164287]
 transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
 light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.1
+light_energy = 1.5
 shadow_enabled = true
 shadow_blur = 1.25
 directional_shadow_max_distance = 70.0

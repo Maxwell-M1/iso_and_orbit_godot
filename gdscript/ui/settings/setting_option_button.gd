@@ -31,9 +31,9 @@ func _on_item_selected(index: int) -> void:
 	Settings.set_value(key, get_item_id(index))
 
 
-func _on_setting_changed(changed_key: StringName, value: Variant) -> void:
+func _on_setting_changed(changed_key: StringName, _value: Variant) -> void:
 	if changed_key == key:
-		_show(value)
+		_show(Settings.get_value(key))
 
 
 func _get_configuration_warnings() -> PackedStringArray:

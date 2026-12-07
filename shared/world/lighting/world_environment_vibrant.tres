@@ -1,0 +1,42 @@
+[gd_resource type="Environment" format=3 uid="uid://gfgmbd2xhyok"]
+
+[ext_resource type="Texture2D" uid="uid://6ot8aorkpfvl" path="res://shared/world/lighting/world_shadow_curve.tres" id="1_qhn5u"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_qhn5u"]
+sky_top_color = Color(0.18, 0.44, 0.88, 1)
+sky_horizon_color = Color(0.67, 0.8, 0.9, 1)
+ground_bottom_color = Color(0.18, 0.25, 0.22, 1)
+ground_horizon_color = Color(0.67, 0.8, 0.9, 1)
+
+[sub_resource type="Sky" id="Sky_qjwge"]
+sky_material = SubResource("ProceduralSkyMaterial_qhn5u")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_qjwge")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.86, 0.92, 1)
+ambient_light_sky_contribution = 0.2
+ambient_light_energy = 0.8
+tonemap_mode = 3
+tonemap_exposure = 0.95
+tonemap_white = 6.0
+ssao_enabled = true
+glow_enabled = true
+glow_levels/1 = 1.0
+glow_levels/2 = 0.0
+glow_levels/3 = 0.0
+glow_levels/4 = 0.0
+glow_intensity = 0.15
+glow_strength = 0.8
+glow_hdr_threshold = 1.1
+glow_hdr_scale = 1.0
+glow_hdr_luminance_cap = 8.0
+fog_enabled = true
+fog_light_color = Color(0.55, 0.73, 0.9, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 0.99
+adjustment_saturation = 1.35
+adjustment_color_correction = ExtResource("1_qhn5u")

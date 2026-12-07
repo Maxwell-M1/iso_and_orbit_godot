@@ -1,5 +1,6 @@
+class_name DemoSettingsScreen
 extends UiScreen
-## The settings window (F10): the "Controls", "Character", "Camera", "Display", "Interface" and "Sound" tabs.
+## The settings window (F10): controls, character, camera, display, graphics, image, interface, sound and updates.
 ##
 ## Each control is bound to its setting by itself ([SettingCheckButton], [SettingOptionButton], [SettingSlider],
 ## [SettingLanguageButton]), so the window only shows the dependencies between them and the hints. A new setting is a
@@ -14,6 +15,8 @@ const _DEPENDENCY_KEYS: Array[StringName] = [
 	GameSettings.CAMERA_KEYS_MODE, GameSettings.JUMP, GameSettings.SPRINT, GameSettings.FATIGUE,
 	GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD, GameSettings.CAMERA_ALIGN_PITCH,
 	GameSettings.CAMERA_ALIGN_HEIGHT, GameSettings.CHARACTER_HOVER,
+	GameSettings.IMAGE_GLOW, GameSettings.IMAGE_FOG, GameSettings.IMAGE_SSAO,
+	GameSettings.GRAPHICS_UPSCALER, GameSettings.GRAPHICS_SHADOWS, GameSettings.GRAPHICS_VOLUMETRIC_FOG,
 ]
 
 @onready var _follow_time_row: Control = %FollowTimeRow
@@ -44,9 +47,43 @@ const _DEPENDENCY_KEYS: Array[StringName] = [
 @onready var _vsync_hint: Label = %VsyncHint
 @onready var _fullscreen: CheckButton = %Fullscreen
 @onready var _version: Label = %Version
+@onready var _updates: UpdatesPage = %Updates
+@onready var _glow_intensity_row: Control = %GlowIntensityRow
+@onready var _glow_intensity: SettingSlider = %GlowIntensity
+@onready var _fog_density_row: Control = %FogDensityRow
+@onready var _fog_density: SettingSlider = %FogDensity
+@onready var _tabs: TabContainer = $Center/Window/Layout/Tabs
+@onready var _dim: ColorRect = $Dim
+@onready var _unsupported_renderer: Label = %UnsupportedRenderer
+# Each entry contains the bound control and its optional row, so dependencies dim the whole row consistently.
+@onready var _render_controls := {
+	GameSettings.GRAPHICS_SCREEN_AA: [%ScreenAa, %ScreenAaRow],
+	GameSettings.GRAPHICS_TAA: [%TemporalAa, null],
+	GameSettings.GRAPHICS_UPSCALER: [%Upscaler, %UpscalerRow],
+	GameSettings.GRAPHICS_SHARPNESS: [%FsrSharpness, %FsrSharpnessRow],
+	GameSettings.GRAPHICS_SHADOW_SIZE: [%ShadowSize, %ShadowSizeRow],
+	GameSettings.GRAPHICS_SHADOW_FILTER: [%ShadowFilter, %ShadowFilterRow],
+	GameSettings.GRAPHICS_SHADOW_DISTANCE: [%ShadowDistance, %ShadowDistanceRow],
+	GameSettings.GRAPHICS_SHADOW_BLEND_SPLITS: [%ShadowBlendSplits, null],
+	GameSettings.GRAPHICS_SHADOW_FADE_START: [%ShadowFadeStart, %ShadowFadeStartRow],
+	GameSettings.IMAGE_SSAO: [%Ssao, null],
+	GameSettings.GRAPHICS_SSAO_QUALITY: [%SsaoQuality, %SsaoQualityRow],
+	GameSettings.GRAPHICS_SSAO_INTENSITY: [%SsaoIntensity, %SsaoIntensityRow],
+	GameSettings.GRAPHICS_SSR: [%ScreenReflections, null],
+	GameSettings.GRAPHICS_SSIL: [%IndirectLight, null],
+	GameSettings.GRAPHICS_DEBANDING: [%Debanding, null],
+	GameSettings.GRAPHICS_VOLUMETRIC_FOG: [%VolumetricFog, null],
+	GameSettings.GRAPHICS_VOLUMETRIC_FOG_DENSITY: [%VolumetricDensity, %VolumetricDensityRow],
+}
+
+var _default_dim_color: Color
+
+# Pages not visited after reopening still need their saved positions once their scroll ranges are laid out.
+var _pending_scroll_positions: Dictionary = {}
 
 
 func _ready() -> void:
+	_default_dim_color = _dim.color
 	var version: String = ProjectSettings.get_setting("application/config/version", "")
 	_version.text = "v%s" % version if not version.is_empty() else ""
 	Settings.changed.connect(_on_setting_changed)
@@ -57,6 +94,8 @@ func _ready() -> void:
 	# The code composes the V-Sync hint from a translation and the monitor's refresh rate.
 	_vsync_hint.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_update_vsync_hint()
+	_tabs.tab_changed.connect(_on_tab_changed)
+	_update_image_preview()
 
 
 func _notification(what: int) -> void:
@@ -66,6 +105,81 @@ func _notification(what: int) -> void:
 
 func _screen_closed() -> void:
 	Settings.save()
+
+
+## The UI root supplies its checker to the Updates tab each time this window opens.
+func setup_updates(checker: UpdateChecker) -> void:
+	_updates.setup(checker)
+
+
+## The selected page and each page's scroll positions, for the UI root to keep between window instances.
+func get_view_state() -> Dictionary:
+	var positions := _pending_scroll_positions.duplicate()
+	for index in _tabs.get_tab_count():
+		var page := _tabs.get_tab_control(index) as ScrollContainer
+		if page != null and not positions.has(page.name):
+			positions[page.name] = Vector2i(page.scroll_horizontal, page.scroll_vertical)
+	return {"tab": _tabs.get_current_tab_control().name, "scroll_positions": positions}
+
+
+## Restore after the window enters the tree. The tab bar holds the focus until the page has its scroll position back;
+## then the first setting in view takes it, so that the focus does not move the page's scroll.
+func restore_view_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	_pending_scroll_positions = state.get("scroll_positions", {}).duplicate()
+	var selected: StringName = state.get("tab", &"")
+	for index in _tabs.get_tab_count():
+		if _tabs.get_tab_control(index).name == selected:
+			_tabs.current_tab = index
+			break
+	_tabs.get_tab_bar().grab_focus()
+	_restore_current_scroll.call_deferred(true)
+
+
+func _on_tab_changed(_tab: int) -> void:
+	_update_image_preview()
+	_restore_current_scroll.call_deferred()
+
+
+## Image tuning shows the scene at its real brightness; the transparent blocker still keeps the window modal.
+func _update_image_preview() -> void:
+	_dim.color = _default_dim_color
+	if _tabs.get_current_tab_control().name in [&"Image", &"Rendering"]:
+		_dim.color.a = 0.0
+
+
+func _restore_current_scroll(focus_in_view := false) -> void:
+	if not is_inside_tree():
+		return
+	var page := _tabs.get_current_tab_control() as ScrollContainer
+	if page == null:
+		return
+	if _pending_scroll_positions.has(page.name):
+		var scroll_position: Vector2i = _pending_scroll_positions[page.name]
+		page.set_deferred("scroll_horizontal", scroll_position.x)
+		page.set_deferred("scroll_vertical", scroll_position.y)
+		_pending_scroll_positions.erase(page.name)
+	if focus_in_view:
+		# The page is laid out at its restored scroll position by the next frame.
+		var focus := _focus_first_in_view.bind(page)
+		if not get_tree().process_frame.is_connected(focus):
+			get_tree().process_frame.connect(focus, CONNECT_ONE_SHOT)
+
+
+## The first setting wholly in view on [param page] takes the keyboard focus from the tab bar; with none in view, the
+## tab bar keeps it. A focus the player has already moved stays where it is.
+func _focus_first_in_view(page: ScrollContainer) -> void:
+	if not is_inside_tree():
+		return
+	if _tabs.get_current_tab_control() != page or get_viewport().gui_get_focus_owner() != _tabs.get_tab_bar():
+		return
+	var view := page.get_global_rect()
+	for control: Control in page.find_children("*", "Control", true, false):
+		if (control.focus_mode == FOCUS_ALL and control.is_visible_in_tree()
+				and view.encloses(control.get_global_rect())):
+			control.grab_focus()
+			return
 
 
 func _on_reset_pressed() -> void:
@@ -109,6 +223,37 @@ func _update_dependent_rows() -> void:
 	_set_enabled(_align_height_level, align_height, _align_height_row)
 	_set_enabled(_align_height_time, align_height, _align_height_time_row)
 	_set_enabled(_sound_footsteps, not hover)
+	_set_enabled(_glow_intensity, Settings.get_value(GameSettings.IMAGE_GLOW), _glow_intensity_row)
+	_set_enabled(_fog_density, Settings.get_value(GameSettings.IMAGE_FOG), _fog_density_row)
+	_update_render_controls()
+
+
+func _update_render_controls() -> void:
+	var upscaler: int = Settings.get_value(GameSettings.GRAPHICS_UPSCALER)
+	var shadows: bool = Settings.get_value(GameSettings.GRAPHICS_SHADOWS)
+	var ssao: bool = Settings.get_value(GameSettings.IMAGE_SSAO)
+	var volumetric: bool = Settings.get_value(GameSettings.GRAPHICS_VOLUMETRIC_FOG)
+	var unsupported := false
+	for key: StringName in _render_controls:
+		var supported := GameSettings.supports_render_setting(key)
+		unsupported = unsupported or not supported
+		var enabled := supported
+		match key:
+			GameSettings.GRAPHICS_TAA:
+				enabled = enabled and upscaler != Viewport.SCALING_3D_MODE_FSR2
+			GameSettings.GRAPHICS_SHARPNESS:
+				enabled = enabled and upscaler != Viewport.SCALING_3D_MODE_BILINEAR
+			GameSettings.GRAPHICS_SHADOW_SIZE, GameSettings.GRAPHICS_SHADOW_FILTER, \
+					GameSettings.GRAPHICS_SHADOW_DISTANCE, GameSettings.GRAPHICS_SHADOW_BLEND_SPLITS, \
+					GameSettings.GRAPHICS_SHADOW_FADE_START:
+				enabled = enabled and shadows
+			GameSettings.GRAPHICS_SSAO_QUALITY, GameSettings.GRAPHICS_SSAO_INTENSITY:
+				enabled = enabled and ssao
+			GameSettings.GRAPHICS_VOLUMETRIC_FOG_DENSITY:
+				enabled = enabled and volumetric
+		var controls: Array = _render_controls[key]
+		_set_enabled(controls[0], enabled, controls[1])
+	_unsupported_renderer.visible = unsupported
 
 
 ## A disabled control cannot be changed, and its row is paler (a button without a row looks disabled anyway).

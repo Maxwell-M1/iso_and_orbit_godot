@@ -64,9 +64,9 @@ func _on_drag_ended(_value_changed: bool) -> void:
 	Settings.set_value(key, value)
 
 
-func _on_setting_changed(changed_key: StringName, new_value: Variant) -> void:
+func _on_setting_changed(changed_key: StringName, _new_value: Variant) -> void:
 	if changed_key == key:
-		set_value_no_signal(new_value)
+		set_value_no_signal(Settings.get_value(key))
 		_update_label()
 
 

@@ -3,15 +3,206 @@ extends "res://tests/check_suite.gd"
 ## controls turn pale, reset to the default values, Esc.
 
 
+## A window can discover that it is no longer needed during its ordinary opening hook.
+class ClosingScreen extends UiScreen:
+	func _screen_opened() -> void:
+		request_close()
+
+
+## The same cancellation remains valid after a synchronous departure and return of the root.
+class ReenteredClosingScreen extends ClosingScreen:
+	func _screen_opened() -> void:
+		var ui := get_parent()
+		var branch := ui.get_parent()
+		branch.remove_child(ui)
+		branch.add_child(ui)
+		super._screen_opened()
+
+
 func _checks() -> Array[Callable]:
 	return [
 		_check_settings_window,
+		_check_ui_root_departure,
+		_check_ui_saved_focus,
+		_check_ui_opening_cancelled,
 	]
+
+
+## Closing from an opening hook cannot announce a stale window or leave the input gate disabled.
+func _check_ui_opening_cancelled() -> void:
+	print("\n== synchronous window cancellation")
+	var ordinary := UiScreen.new()
+	var ordinary_scene := PackedScene.new()
+	ordinary_scene.pack(ordinary)
+	ordinary.free()
+	for screen_script: GDScript in [ClosingScreen, ReenteredClosingScreen]:
+		var template: UiScreen = screen_script.new()
+		var scene := PackedScene.new()
+		scene.pack(template)
+		template.free()
+		var ui := UiRoot.new()
+		ui.pause_game = false
+		_tree.root.add_child(ui)
+		var events: Array[StringName] = []
+		var enabled: Array[bool] = [true]
+		ui.screen_opened.connect(func(screen: UiScreen) -> void:
+			enabled[0] = false
+			events.append(&"opened" if screen.is_inside_tree() else &"stale_opened"))
+		ui.screen_closed.connect(func(_screen: UiScreen) -> void:
+			enabled[0] = true
+			events.append(&"closed"))
+		var errors := _error_count()
+		var cancelled := ui.open(scene)
+		await _frames(2)
+		_expect(cancelled == null and events == [&"closed"] and enabled[0] and not ui.has_open_screens(),
+				"an opening hook that requests closure emits no obsolete opened event, including after re-entry")
+		var next := ui.open(ordinary_scene)
+		_expect(next != null and next.is_inside_tree() and not enabled[0],
+				"the same root still opens the next window and applies its input gate")
+		ui.close_top()
+		await _frames(2)
+		_expect(events == [&"closed", &"opened", &"closed"] and enabled[0] and not _tree.paused
+				and _error_count() == errors, "the next closure restores input without a stale focus callback or error")
+		ui.free()
+
+
+## A closing modal restores a live prior focus and still closes completely when that control has been freed.
+func _check_ui_saved_focus() -> void:
+	var template := UiScreen.new()
+	var scene := PackedScene.new()
+	scene.pack(template)
+	template.free()
+	for free_focus: bool in [false, true]:
+		var ui := UiRoot.new()
+		_tree.root.add_child(ui)
+		var old_focus := Button.new()
+		_tree.root.add_child(old_focus)
+		old_focus.grab_focus()
+		_expect(old_focus.has_focus(), "the underlying control has focus before opening the modal")
+		var closed := [0]
+		ui.screen_closed.connect(func(_screen: UiScreen) -> void: closed[0] += 1)
+		var screen := ui.open(scene)
+		if free_focus:
+			old_focus.free()
+		var errors := _error_count()
+		ui.close_top()
+		_expect(not ui.has_open_screens() and not screen.is_inside_tree() and closed[0] == 1 and not _tree.paused,
+			"closing removes the modal, emits its closure and resumes the game even after its prior focus is freed")
+		_expect(_error_count() == errors and (free_focus or old_focus.has_focus()),
+			"focus restoration accepts a live control and safely ignores a freed one without an error")
+		ui.free()
+		if not free_focus:
+			old_focus.free()
+	await _frames(2)
+
+
+## Leaving a UI root releases its own pause and pending focus, while retained windows resume on entry.
+func _check_ui_root_departure() -> void:
+	print("\n== UI pause and focus ownership on departure")
+	var template := UiScreen.new()
+	var button := Button.new()
+	button.name = "InitialFocus"
+	button.focus_mode = Control.FOCUS_ALL
+	button.size = Vector2(120, 30)
+	template.add_child(button)
+	button.owner = template
+	template.initial_focus = button
+	var scene := PackedScene.new()
+	scene.pack(template)
+	template.free()
+	var ui := UiRoot.new()
+	_tree.root.add_child(ui)
+	ui.open(scene)
+	_expect(_tree.paused, "an ordinary UI root owns the pause it starts")
+	await _frames(2)
+	ui.free()
+	_expect(not _tree.paused, "freeing the UI root releases its owned pause")
+	_tree.paused = false
+	for variant in 3:
+		ui = UiRoot.new()
+		_tree.root.add_child(ui)
+		var errors := _error_count()
+		if variant == 1:
+			_tree.process_frame.connect(func() -> void: _tree.root.remove_child(ui), CONNECT_ONE_SHOT)
+		var screen := ui.open(scene)
+		if variant != 1:
+			_tree.root.remove_child(ui)
+		if variant == 2:
+			_expect(not _tree.paused, "same-frame departure releases the owned pause immediately")
+			_tree.root.add_child(ui)
+			await _frames(2)
+			_expect(_error_count() == errors, "same-frame re-entry replaces the old focus subscription without errors")
+			_expect(_tree.paused and screen.initial_focus.has_focus(),
+					"same-frame re-entry gives the active retained screen its pause and focus")
+			ui.close_top()
+			_expect(not _tree.paused, "same-frame retention does not lose ownership of the renewed pause")
+			ui.free()
+			continue
+		await _frames(2)
+		_expect(not _tree.paused, "a retained UI root releases its pause while it is outside the tree")
+		_expect(_error_count() == errors, "a departed UI root never takes focus through an absent viewport")
+		_tree.root.add_child(ui)
+		await _frames(2)
+		_expect(_tree.paused and screen.initial_focus.has_focus(),
+				"a returning UI root reacquires its pause and gives its retained window initial focus")
+		ui.close_top()
+		_expect(not _tree.paused, "closing the retained window releases the renewed pause")
+		ui.free()
+	_tree.paused = true
+	ui = UiRoot.new()
+	_tree.root.add_child(ui)
+	ui.open(scene)
+	_tree.root.remove_child(ui)
+	_expect(_tree.paused, "departure preserves a pause that another owner started")
+	_tree.root.add_child(ui)
+	ui.close_top()
+	_expect(_tree.paused, "closing after re-entry still preserves another owner's pause")
+	ui.free()
+	_tree.paused = false
+	ui = UiRoot.new()
+	ui.pause_game = false
+	_tree.root.add_child(ui)
+	ui.open(scene)
+	_expect(not _tree.paused, "a UI root with pausing disabled never acquires the pause")
+	ui.free()
+	_expect(not _tree.paused, "freeing a nonpausing UI root leaves the game running")
+	ui = UiRoot.new()
+	_tree.root.add_child(ui)
+	ui.open(scene)
+	ui.pause_game = false
+	ui.close_top()
+	_expect(not _tree.paused, "closing releases an owned pause even after the pause policy changes")
+	ui.free()
+	_tree.paused = false
+	await _frames(2)
 
 
 func _check_settings_window() -> void:
 	print("\n== settings window (F10)")
 	var ui: UiRoot = _main.get_node("UiRoot")
+	# Establish the first page at its top before testing the initial focus, independent of a remembered window view.
+	var errors := _error_count()
+	var previous := ui.open(ui.settings_screen)
+	var initial_view := {"tab": &"Gameplay", "scroll_positions": {&"Gameplay": Vector2i.ZERO}}
+	previous.call(&"restore_view_state", initial_view)
+	previous.call(&"restore_view_state", initial_view)
+	await _frames(3)
+	_expect(_error_count() == errors, "restoring a window view again before layout keeps one pending focus callback")
+	ui.close_top()
+	await _frames(2)
+	var parent := ui.get_parent()
+	var index := ui.get_index()
+	errors = _error_count()
+	_tree.process_frame.connect(func() -> void: parent.remove_child(ui), CONNECT_ONE_SHOT)
+	ui.open(ui.settings_screen)
+	await _frames(3)
+	_expect(not ui.is_inside_tree() and not _tree.paused and _error_count() == errors,
+			"a remembered settings window never restores focus through a departed UI root")
+	parent.add_child(ui)
+	parent.move_child(ui, index)
+	await _frames(2)
+	ui.close_top()
+	await _frames(2)
 	var center := _tree.root.get_visible_rect().size / 2.0
 	_send_motion(center, Vector2.ZERO)
 	_send_button(MOUSE_BUTTON_RIGHT, true, center)
@@ -20,6 +211,10 @@ func _check_settings_window() -> void:
 	_send_key(KEY_F10)
 	await _frames(2)
 	var screen := ui.get_top_screen()
+	for frame in 4:
+		if screen == null or _tree.root.gui_get_focus_owner() == screen.initial_focus:
+			break
+		await _frames(1)
 	var opened := screen != null
 	print("window open %s, paused %s, focus on %s; camera was rotating %s, now %s, mouse mode %d" % [
 		opened, _tree.paused, _tree.root.gui_get_focus_owner(), rotating_before, _rig.is_rotating(), Input.mouse_mode])

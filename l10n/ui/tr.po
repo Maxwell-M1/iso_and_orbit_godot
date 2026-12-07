@@ -686,3 +686,339 @@ msgstr "Yol ver. Babamın kim olduğunu biliyor musun?"
 #: gdscript/ui/subtitle_display.gd
 msgid "%s: %s"
 msgstr "%s: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Updates"
+msgstr "Güncellemeler"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Check for a new version"
+msgstr "Yeni sürüm denetle"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Enable automatic checking"
+msgstr "Otomatik denetimi etkinleştir"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checks at startup and immediately when enabled. Automatic checking is off by default."
+msgstr "Başlangıçta ve bu seçenek etkinleştirilir etkinleştirilmez denetlenir. Otomatik denetim varsayılan olarak kapalıdır."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Installed version: %s"
+msgstr "Yüklü sürüm: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Version %s is available"
+msgstr "%s sürümü kullanılabilir"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Released: %s"
+msgstr "Yayın tarihi: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Release date is unavailable on GitHub."
+msgstr "Yayın tarihi GitHub'da bulunamadı."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open the Store"
+msgstr "Store'u aç"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open GitHub"
+msgstr "GitHub'ı aç"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checking GitHub and the Store…"
+msgstr "GitHub ve Store denetleniyor…"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "The installed version is not set."
+msgstr "Yüklü sürüm belirtilmemiş."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Press the button to check GitHub and the Store."
+msgstr "GitHub ve Store'u denetlemek için düğmeye basın."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Could not check: %s. Try again."
+msgstr "Denetlenemedi: %s. Tekrar deneyin."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "An update is available."
+msgstr "Bir güncelleme kullanılabilir."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "You have the latest version."
+msgstr "En son sürümü kullanıyorsunuz."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Image"
+msgstr "Görüntü"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Post-processing"
+msgstr "Son işleme"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Exposure"
+msgstr "Pozlama"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Saturation"
+msgstr "Doygunluk"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow"
+msgstr "Parlama"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow intensity"
+msgstr "Parlama yoğunluğu"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ambient occlusion (SSAO)"
+msgstr "Ortam gölgelendirmesi (SSAO)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting"
+msgstr "Aydınlatma"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun brightness"
+msgstr "Güneş parlaklığı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Light in shadows"
+msgstr "Gölgelerdeki ışık"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog"
+msgstr "Sis"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable fog"
+msgstr "Sisi etkinleştir"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog density"
+msgstr "Sis yoğunluğu"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Changes apply immediately. Reset restores the level's original appearance."
+msgstr "Değişiklikler anında uygulanır. Sıfırla, bölümün özgün görünümünü geri getirir."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Graphics"
+msgstr "Grafikler"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Antialiasing and resolution"
+msgstr "Kenar yumuşatma ve çözünürlük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry antialiasing (MSAA)"
+msgstr "Geometri kenar yumuşatma (MSAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space antialiasing"
+msgstr "Ekran alanı kenar yumuşatma"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Temporal antialiasing (TAA)"
+msgstr "Zamansal kenar yumuşatma (TAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "3D render scale"
+msgstr "3B işleme ölçeği"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Resolution scaling"
+msgstr "Çözünürlük ölçekleme"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Bilinear"
+msgstr "Çift doğrusal"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR sharpness"
+msgstr "FSR keskinliği"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
+msgstr "FSR 2 zamansal kenar yumuşatma içerir. %100 üzerinde çift doğrusal süper örnekleme kullanılır. Arayüz net kalır."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry detail"
+msgstr "Geometri ayrıntısı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mesh LOD threshold"
+msgstr "Örgü LOD eşiği"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Full detail"
+msgstr "Tam ayrıntı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.1f px"
+msgstr "%.1f piksel"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.0f m"
+msgstr "%.0f m"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
+msgstr "Düşük değerler uzaktaki ayrıntıları korur; 0 her zaman tam ayrıntı kullanır. Yalnızca LOD içeren örgüler etkilenir."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun shadows"
+msgstr "Güneş gölgeleri"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable sun shadows"
+msgstr "Güneş gölgelerini etkinleştir"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow map resolution"
+msgstr "Gölge haritası çözünürlüğü"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow filtering"
+msgstr "Gölge filtreleme"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hard"
+msgstr "Sert"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Very low"
+msgstr "Çok düşük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Low"
+msgstr "Düşük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Medium"
+msgstr "Orta"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "High"
+msgstr "Yüksek"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ultra"
+msgstr "Ultra"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow distance"
+msgstr "Gölge mesafesi"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
+msgstr "Uzun mesafeler uzaktaki gölgeleri gösterir, ancak aynı gölge haritasını daha geniş bir alana yayar."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space effects"
+msgstr "Ekran alanı efektleri"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO quality"
+msgstr "SSAO kalitesi"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO intensity"
+msgstr "SSAO yoğunluğu"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable ambient occlusion on the Image tab to adjust its quality and strength."
+msgstr "Kalite ve yoğunluğu ayarlamak için Görüntü sekmesinde ortam kapatmayı etkinleştirin."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space reflections (SSR)"
+msgstr "Ekran alanı yansımaları (SSR)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "Ekran alanı dolaylı aydınlatması (SSIL)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Reduce gradient banding"
+msgstr "Gradyan bantlaşmasını azalt"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
+msgstr "SSR ve SSIL görünür yüzeyleri kullanır. Yansımalar ve dolaylı ışık ekran kenarlarında veya nesnelerin arkasında kaybolabilir."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog"
+msgstr "Hacimsel sis"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable volumetric fog"
+msgstr "Hacimsel sisi etkinleştir"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog density"
+msgstr "Hacimsel sis yoğunluğu"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog adds depth and can be combined with the regular fog on the Image tab."
+msgstr "Hacimsel sis derinlik katar ve Görüntü sekmesindeki normal sisle birlikte kullanılabilir."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Some effects are unavailable with the current renderer."
+msgstr "Bazı efektler mevcut işleyicide kullanılamaz."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FXAA"
+msgstr "FXAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SMAA"
+msgstr "SMAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 1.0"
+msgstr "FSR 1.0"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2.2"
+msgstr "FSR 2.2"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Blend shadow cascades"
+msgstr "Gölge kademelerini harmanla"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
+msgstr "Gölge ayrıntı bölgeleri arasındaki geçişleri yumuşatır. GPU yükünü artırır ve gölge ayrıntısını biraz azaltır."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow fade start"
+msgstr "Gölgelerin solmaya başladığı nokta"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
+msgstr "Gölgeler, görünme mesafelerinin bu yüzdesinde solmaya başlar. Düşük değerler geçişi uzatır; %100 değerinde gölgeler aniden kaybolur."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting preset"
+msgstr "Aydınlatma ön ayarı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Classic (1.3.0)"
+msgstr "Klasik (1.3.0)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Current"
+msgstr "Güncel"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Switching presets restores their image adjustments. Further manual changes are saved."
+msgstr "Ön ayar değiştirildiğinde görüntü ayarları o ön ayarın değerlerine döner. Sonraki elle yapılan değişiklikler kaydedilir."

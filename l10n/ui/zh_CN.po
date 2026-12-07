@@ -686,3 +686,339 @@ msgstr "让开。你知道我父亲是谁吗？"
 #: gdscript/ui/subtitle_display.gd
 msgid "%s: %s"
 msgstr "%s：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Updates"
+msgstr "更新"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Check for a new version"
+msgstr "检查新版本"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Enable automatic checking"
+msgstr "启用自动检查"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checks at startup and immediately when enabled. Automatic checking is off by default."
+msgstr "启动时以及启用此选项后立即检查。自动检查默认关闭。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Installed version: %s"
+msgstr "已安装版本：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Version %s is available"
+msgstr "版本 %s 已可用"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Released: %s"
+msgstr "发布日期：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Release date is unavailable on GitHub."
+msgstr "无法从 GitHub 获取发布日期。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open the Store"
+msgstr "前往 Store"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open GitHub"
+msgstr "前往 GitHub"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checking GitHub and the Store…"
+msgstr "正在检查 GitHub 和 Store…"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "The installed version is not set."
+msgstr "未设置已安装的版本。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Press the button to check GitHub and the Store."
+msgstr "点击按钮检查 GitHub 和 Store。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Could not check: %s. Try again."
+msgstr "无法检查：%s。请重试。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "An update is available."
+msgstr "有可用更新。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "You have the latest version."
+msgstr "您已使用最新版本。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Image"
+msgstr "画面"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Post-processing"
+msgstr "后期处理"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Exposure"
+msgstr "曝光"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Contrast"
+msgstr "对比度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Saturation"
+msgstr "饱和度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow"
+msgstr "辉光"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow intensity"
+msgstr "辉光强度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ambient occlusion (SSAO)"
+msgstr "环境光遮蔽（SSAO）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting"
+msgstr "光照"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun brightness"
+msgstr "太阳亮度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Light in shadows"
+msgstr "阴影亮度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog"
+msgstr "雾"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable fog"
+msgstr "启用雾"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog density"
+msgstr "雾浓度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Changes apply immediately. Reset restores the level's original appearance."
+msgstr "更改会立即生效。重置可恢复关卡原有的画面效果。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Graphics"
+msgstr "图形"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Antialiasing and resolution"
+msgstr "抗锯齿与分辨率"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry antialiasing (MSAA)"
+msgstr "几何抗锯齿 (MSAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space antialiasing"
+msgstr "屏幕空间抗锯齿"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Temporal antialiasing (TAA)"
+msgstr "时间抗锯齿 (TAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "3D render scale"
+msgstr "3D 渲染比例"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Resolution scaling"
+msgstr "分辨率缩放"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Bilinear"
+msgstr "双线性"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR sharpness"
+msgstr "FSR 锐度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
+msgstr "FSR 2 自带时间抗锯齿。比例高于 100% 时使用双线性超级采样。界面始终保持清晰。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry detail"
+msgstr "几何细节"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mesh LOD threshold"
+msgstr "网格 LOD 阈值"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Full detail"
+msgstr "完整细节"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.1f px"
+msgstr "%.1f 像素"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.0f m"
+msgstr "%.0f 米"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
+msgstr "较低的值会让远处网格保留更多细节；0 始终使用完整细节。仅影响带有 LOD 的网格。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun shadows"
+msgstr "太阳阴影"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable sun shadows"
+msgstr "启用太阳阴影"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow map resolution"
+msgstr "阴影贴图分辨率"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow filtering"
+msgstr "阴影过滤"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hard"
+msgstr "硬阴影"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Very low"
+msgstr "极低"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Low"
+msgstr "低"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Medium"
+msgstr "中"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "High"
+msgstr "高"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ultra"
+msgstr "极高"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow distance"
+msgstr "阴影距离"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
+msgstr "距离越大，可显示的远处阴影越多，但同一张阴影贴图需要覆盖更大的区域。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space effects"
+msgstr "屏幕空间效果"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO quality"
+msgstr "SSAO 质量"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO intensity"
+msgstr "SSAO 强度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable ambient occlusion on the Image tab to adjust its quality and strength."
+msgstr "在“画面”选项卡启用环境光遮蔽后，即可调整其质量和强度。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space reflections (SSR)"
+msgstr "屏幕空间反射 (SSR)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "屏幕空间间接光照 (SSIL)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Reduce gradient banding"
+msgstr "减少渐变色带"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
+msgstr "SSR 和 SSIL 使用可见表面。反射和间接光可能在屏幕边缘或物体后方消失。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog"
+msgstr "体积雾"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable volumetric fog"
+msgstr "启用体积雾"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog density"
+msgstr "体积雾密度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog adds depth and can be combined with the regular fog on the Image tab."
+msgstr "体积雾可增加纵深感，并能与“画面”选项卡中的普通雾叠加使用。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Some effects are unavailable with the current renderer."
+msgstr "当前渲染器不支持部分效果。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FXAA"
+msgstr "FXAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SMAA"
+msgstr "SMAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 1.0"
+msgstr "FSR 1.0"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2.2"
+msgstr "FSR 2.2"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Blend shadow cascades"
+msgstr "混合阴影级联"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
+msgstr "平滑阴影细节区域之间的过渡。会增加 GPU 负载，并略微降低阴影细节。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow fade start"
+msgstr "阴影淡出起点"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
+msgstr "阴影从其显示距离的这个百分比处开始淡出。数值越低，过渡越长；设为 100% 时，阴影会突然消失。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting preset"
+msgstr "光照预设"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Classic (1.3.0)"
+msgstr "经典（1.3.0）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Current"
+msgstr "当前"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Switching presets restores their image adjustments. Further manual changes are saved."
+msgstr "切换预设会恢复其图像调整值。之后的手动调整也会保存。"

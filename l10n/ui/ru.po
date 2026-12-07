@@ -281,7 +281,7 @@ msgstr "Забор или стена закрыли персонажа почт�
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Display"
-msgstr "Изображение"
+msgstr "Экран"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Fullscreen"
@@ -686,3 +686,339 @@ msgstr "Дай пройти. Ты знаешь, кто мой отец?"
 #: gdscript/ui/subtitle_display.gd
 msgid "%s: %s"
 msgstr "%s: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Updates"
+msgstr "Обновления"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Check for a new version"
+msgstr "Проверить новую версию"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Enable automatic checking"
+msgstr "Включить автоматическую проверку"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checks at startup and immediately when enabled. Automatic checking is off by default."
+msgstr "Проверка при запуске и сразу при включении. По умолчанию автоматическая проверка выключена."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Installed version: %s"
+msgstr "Установленная версия: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Version %s is available"
+msgstr "Доступна версия %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Released: %s"
+msgstr "Дата выхода: %s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Release date is unavailable on GitHub."
+msgstr "Дата выхода недоступна в GitHub."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open the Store"
+msgstr "Перейти в Store"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open GitHub"
+msgstr "Перейти на GitHub"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checking GitHub and the Store…"
+msgstr "Проверяем GitHub и Store…"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "The installed version is not set."
+msgstr "Установленная версия не указана."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Press the button to check GitHub and the Store."
+msgstr "Нажмите кнопку, чтобы проверить GitHub и Store."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Could not check: %s. Try again."
+msgstr "Не удалось проверить: %s. Попробуйте ещё раз."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "An update is available."
+msgstr "Доступно обновление."
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "You have the latest version."
+msgstr "У вас последняя версия."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Image"
+msgstr "Изображение"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Post-processing"
+msgstr "Постобработка"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Exposure"
+msgstr "Экспозиция"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Contrast"
+msgstr "Контраст"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Saturation"
+msgstr "Насыщенность"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow"
+msgstr "Свечение (Glow)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow intensity"
+msgstr "Сила свечения"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ambient occlusion (SSAO)"
+msgstr "Затенение окружения (SSAO)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting"
+msgstr "Освещение"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun brightness"
+msgstr "Яркость солнца"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Light in shadows"
+msgstr "Свет в тенях"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog"
+msgstr "Туман"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable fog"
+msgstr "Включить туман"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog density"
+msgstr "Плотность тумана"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Changes apply immediately. Reset restores the level's original appearance."
+msgstr "Изменения видны сразу. Сброс возвращает исходный вид уровня."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Graphics"
+msgstr "Графика"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Antialiasing and resolution"
+msgstr "Сглаживание и разрешение"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry antialiasing (MSAA)"
+msgstr "Сглаживание геометрии (MSAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space antialiasing"
+msgstr "Экранное сглаживание"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Temporal antialiasing (TAA)"
+msgstr "Временное сглаживание (TAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "3D render scale"
+msgstr "Масштаб рендера 3D"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Resolution scaling"
+msgstr "Масштабирование"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Bilinear"
+msgstr "Билинейное"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR sharpness"
+msgstr "Резкость FSR"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
+msgstr "FSR 2 уже включает временное сглаживание. При масштабе выше 100% используется билинейный суперсэмплинг. Интерфейс остаётся чётким."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry detail"
+msgstr "Детализация геометрии"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mesh LOD threshold"
+msgstr "Порог детализации (LOD)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Full detail"
+msgstr "Полная детализация"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.1f px"
+msgstr "%.1f пикс."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.0f m"
+msgstr "%.0f м"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
+msgstr "Меньшие значения сохраняют детализацию вдали; 0 всегда даёт полную детализацию. Действует только на модели с LOD."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun shadows"
+msgstr "Тени от солнца"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable sun shadows"
+msgstr "Включить тени от солнца"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow map resolution"
+msgstr "Разрешение карты теней"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow filtering"
+msgstr "Фильтрация теней"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hard"
+msgstr "Жёсткие"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Very low"
+msgstr "Очень низкое"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Low"
+msgstr "Низкое"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Medium"
+msgstr "Среднее"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "High"
+msgstr "Высокое"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ultra"
+msgstr "Ультра"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow distance"
+msgstr "Дальность теней"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
+msgstr "Большая дальность показывает далёкие тени, но растягивает ту же карту теней на большую площадь."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space effects"
+msgstr "Экранные эффекты"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO quality"
+msgstr "Качество SSAO"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO intensity"
+msgstr "Сила SSAO"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable ambient occlusion on the Image tab to adjust its quality and strength."
+msgstr "Включите SSAO во вкладке «Изображение», чтобы настраивать его качество и силу."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space reflections (SSR)"
+msgstr "Экранные отражения (SSR)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "Непрямое экранное освещение (SSIL)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Reduce gradient banding"
+msgstr "Устранение полос градиента"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
+msgstr "SSR и SSIL используют видимые поверхности. Отражения и непрямой свет могут пропадать у краёв экрана и за предметами."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog"
+msgstr "Объёмный туман"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable volumetric fog"
+msgstr "Включить объёмный туман"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog density"
+msgstr "Плотность объёмного тумана"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog adds depth and can be combined with the regular fog on the Image tab."
+msgstr "Объёмный туман добавляет глубину; его можно сочетать с обычным туманом во вкладке «Изображение»."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Some effects are unavailable with the current renderer."
+msgstr "Часть эффектов недоступна в текущем рендерере."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FXAA"
+msgstr "FXAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SMAA"
+msgstr "SMAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 1.0"
+msgstr "FSR 1.0"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2.2"
+msgstr "FSR 2.2"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Blend shadow cascades"
+msgstr "Смешивание каскадов теней"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
+msgstr "Сглаживает переходы между зонами детализации теней. Увеличивает нагрузку на GPU и немного снижает чёткость теней."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow fade start"
+msgstr "Начало исчезновения теней"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
+msgstr "Тени начинают исчезать на указанном проценте их дальности. Меньшее значение растягивает переход; при 100% тени обрываются резко."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting preset"
+msgstr "Пресет освещения"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Classic (1.3.0)"
+msgstr "Классическое (1.3.0)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Current"
+msgstr "Текущее"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Switching presets restores their image adjustments. Further manual changes are saved."
+msgstr "При смене пресета параметры изображения возвращаются к его значениям. Последующие ручные изменения сохраняются."

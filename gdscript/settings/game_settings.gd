@@ -73,6 +73,87 @@ const VSYNC := &"display/vsync"
 const PHYSICS_INTERPOLATION := &"display/physics_interpolation"
 ## The outline of the character's silhouette behind obstacles (OccludedSilhouette.outline_enabled).
 const SILHOUETTE_OUTLINE := &"display/silhouette_outline"
+## Runtime rendering preferences; startup values come from the viewport and the project's rendering settings.
+const GRAPHICS_MSAA := &"graphics/msaa"
+const GRAPHICS_SCREEN_AA := &"graphics/screen_aa"
+const GRAPHICS_TAA := &"graphics/taa"
+const GRAPHICS_RENDER_SCALE := &"graphics/render_scale"
+const GRAPHICS_UPSCALER := &"graphics/upscaler"
+## Increasing this percentage increases sharpness (Godot's fsr_sharpness has the opposite direction).
+const GRAPHICS_SHARPNESS := &"graphics/sharpness"
+const GRAPHICS_MESH_LOD := &"graphics/mesh_lod"
+const GRAPHICS_SHADOWS := &"graphics/shadows"
+const GRAPHICS_SHADOW_SIZE := &"graphics/shadow_size"
+const GRAPHICS_SHADOW_FILTER := &"graphics/shadow_filter"
+const GRAPHICS_SHADOW_DISTANCE := &"graphics/shadow_distance"
+## Blend the transitions between the sun's shadow cascades.
+const GRAPHICS_SHADOW_BLEND_SPLITS := &"graphics/shadow_blend_splits"
+## The percentage of the shadow distance at which the sun's shadows start fading.
+const GRAPHICS_SHADOW_FADE_START := &"graphics/shadow_fade_start"
+const GRAPHICS_SSAO_QUALITY := &"graphics/ssao_quality"
+const GRAPHICS_SSAO_INTENSITY := &"graphics/ssao_intensity"
+const GRAPHICS_SSR := &"graphics/ssr"
+const GRAPHICS_SSIL := &"graphics/ssil"
+const GRAPHICS_DEBANDING := &"graphics/debanding"
+const GRAPHICS_VOLUMETRIC_FOG := &"graphics/volumetric_fog"
+const GRAPHICS_VOLUMETRIC_FOG_DENSITY := &"graphics/volumetric_fog_density"
+
+const GRAPHICS_RANGES := {
+	GRAPHICS_RENDER_SCALE: Vector2(50.0, 200.0),
+	GRAPHICS_SHARPNESS: Vector2(0.0, 100.0),
+	GRAPHICS_MESH_LOD: Vector2(0.0, 8.0),
+	GRAPHICS_SHADOW_DISTANCE: Vector2(10.0, 150.0),
+	GRAPHICS_SHADOW_FADE_START: Vector2(0.0, 100.0),
+	GRAPHICS_SSAO_INTENSITY: Vector2(0.0, 4.0),
+	GRAPHICS_VOLUMETRIC_FOG_DENSITY: Vector2(0.0, 0.2),
+}
+const GRAPHICS_CHOICES := {
+	GRAPHICS_MSAA: [0, 1, 2, 3],
+	GRAPHICS_SCREEN_AA: [0, 1, 2],
+	GRAPHICS_UPSCALER: [0, 1, 2],
+	GRAPHICS_SHADOW_SIZE: [512, 1024, 2048, 4096, 8192],
+	GRAPHICS_SHADOW_FILTER: [0, 1, 2, 3, 4, 5],
+	GRAPHICS_SSAO_QUALITY: [0, 1, 2, 3, 4],
+}
+const _GRAPHICS_VIEWPORT_PROPERTIES := {
+	GRAPHICS_MSAA: &"msaa_3d",
+	GRAPHICS_SCREEN_AA: &"screen_space_aa",
+	GRAPHICS_TAA: &"use_taa",
+	GRAPHICS_UPSCALER: &"scaling_3d_mode",
+	GRAPHICS_MESH_LOD: &"mesh_lod_threshold",
+	GRAPHICS_DEBANDING: &"use_debanding",
+}
+const _GRAPHICS_PROJECT_PROPERTIES := {
+	GRAPHICS_SHADOW_SIZE: "rendering/lights_and_shadows/directional_shadow/size",
+	GRAPHICS_SHADOW_FILTER: "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality",
+	GRAPHICS_SSAO_QUALITY: "rendering/environment/ssao/quality",
+}
+
+## The lighting base, including sky and tone mapping; switching it restores its image adjustment values.
+const IMAGE_LIGHTING_PRESET := &"image/lighting_preset"
+## Image controls apply to the active level and the selected lighting base.
+const IMAGE_EXPOSURE := &"image/exposure"
+const IMAGE_CONTRAST := &"image/contrast"
+const IMAGE_SATURATION := &"image/saturation"
+const IMAGE_GLOW := &"image/glow"
+const IMAGE_GLOW_INTENSITY := &"image/glow_intensity"
+const IMAGE_SSAO := &"image/ssao"
+const IMAGE_SUN_ENERGY := &"image/sun_energy"
+const IMAGE_AMBIENT_ENERGY := &"image/ambient_energy"
+const IMAGE_FOG := &"image/fog"
+const IMAGE_FOG_DENSITY := &"image/fog_density"
+
+## Bounds for image values read from preferences or supplied by a control. Non-finite values use the scene default.
+const IMAGE_RANGES := {
+	IMAGE_EXPOSURE: Vector2(0.05, 3.0),
+	IMAGE_CONTRAST: Vector2(0.5, 2.0),
+	IMAGE_SATURATION: Vector2(0.0, 3.0),
+	IMAGE_GLOW_INTENSITY: Vector2(0.0, 1.0),
+	IMAGE_SUN_ENERGY: Vector2(0.0, 5.0),
+	IMAGE_AMBIENT_ENERGY: Vector2(0.0, 3.0),
+	IMAGE_FOG_DENSITY: Vector2(0.0, 0.04),
+}
+
 ## The scale of the whole interface in percent: 100 is as designed in the scenes, 50 is half the size.
 const UI_SCALE := &"interface/ui_scale"
 const FPS_COUNTER := &"interface/fps_counter"
@@ -90,6 +171,8 @@ const HELP := &"interface/help"
 const PATH_LINE := &"interface/path_line"
 ## The panel with what the character is doing and its latest events ([CharacterMonitor]).
 const CHARACTER_STATE := &"interface/character_state"
+## Check GitHub and the Store at startup, and immediately when this option is enabled. Off until the player opts in.
+const AUTO_UPDATE_CHECK := &"updates/automatic_check"
 
 ## Default values; their type is the type of the setting.
 const DEFAULTS := {
@@ -128,6 +211,37 @@ const DEFAULTS := {
 	VSYNC: false,
 	PHYSICS_INTERPOLATION: true,  # as physics/common/physics_interpolation in project.godot
 	SILHOUETTE_OUTLINE: true,
+	GRAPHICS_MSAA: 2,
+	GRAPHICS_SCREEN_AA: 0,
+	GRAPHICS_TAA: false,
+	GRAPHICS_RENDER_SCALE: 100.0,
+	GRAPHICS_UPSCALER: 0,
+	GRAPHICS_SHARPNESS: 90.0,
+	GRAPHICS_MESH_LOD: 1.0,
+	GRAPHICS_SHADOWS: true,
+	GRAPHICS_SHADOW_SIZE: 4096,
+	GRAPHICS_SHADOW_FILTER: 5,
+	GRAPHICS_SHADOW_DISTANCE: 70.0,
+	GRAPHICS_SHADOW_BLEND_SPLITS: false,
+	GRAPHICS_SHADOW_FADE_START: 80.0,
+	GRAPHICS_SSAO_QUALITY: 2,
+	GRAPHICS_SSAO_INTENSITY: 2.0,
+	GRAPHICS_SSR: false,
+	GRAPHICS_SSIL: false,
+	GRAPHICS_DEBANDING: false,
+	GRAPHICS_VOLUMETRIC_FOG: false,
+	GRAPHICS_VOLUMETRIC_FOG_DENSITY: 0.05,
+	IMAGE_LIGHTING_PRESET: 1,
+	IMAGE_EXPOSURE: 0.95,
+	IMAGE_CONTRAST: 0.99,
+	IMAGE_SATURATION: 1.35,
+	IMAGE_GLOW: true,
+	IMAGE_GLOW_INTENSITY: 0.15,
+	IMAGE_SSAO: true,
+	IMAGE_SUN_ENERGY: 1.5,
+	IMAGE_AMBIENT_ENERGY: 0.8,
+	IMAGE_FOG: true,
+	IMAGE_FOG_DENSITY: 0.004,
 	UI_SCALE: 75.0,
 	FPS_COUNTER: true,
 	LANGUAGE: "en",
@@ -138,6 +252,7 @@ const DEFAULTS := {
 	HELP: true,
 	PATH_LINE: false,
 	CHARACTER_STATE: false,
+	AUTO_UPDATE_CHECK: false,
 }
 
 ## Keys that no longer exist: they are removed from the file on load.
@@ -170,10 +285,17 @@ func _ensure_loaded() -> void:
 		if _config.has_section_key(_section(key), _name(key)):
 			_config.erase_section_key(_section(key), _name(key))
 			_dirty = true
+	# Manually edited or older files may request FSR and supersampling together. Keep the requested resolution.
+	var upscaler: Variant = _config.get_value("graphics", "upscaler", 0)
+	var scale: Variant = _config.get_value("graphics", "render_scale", 100.0)
+	if upscaler is int and upscaler in [1, 2] and (scale is float or scale is int) and scale > 100.0:
+		_config.set_value("graphics", "upscaler", 0)
+		_dirty = true
 
 
 func _ready() -> void:
 	_ensure_loaded()
+	_capture_render_defaults()
 	for key: StringName in DEFAULTS:
 		_apply_to_engine(key, get_value(key))
 
@@ -195,9 +317,9 @@ func get_value(key: StringName) -> Variant:
 	# The file may have been edited by hand: a value of the wrong type is replaced with the default value (an integer
 	# where a float is expected is converted).
 	if typeof(value) == typeof(default):
-		return value
+		return _bound_value(key, value)
 	if typeof(default) == TYPE_FLOAT and typeof(value) == TYPE_INT:
-		return float(value)
+		return _bound_value(key, float(value))
 	return default
 
 
@@ -205,6 +327,12 @@ func set_value(key: StringName, value: Variant) -> void:
 	assert(has_setting(key), "Unknown setting \"%s\"." % key)
 	if typeof(DEFAULTS[key]) == TYPE_FLOAT:
 		value = float(value)
+	value = _bound_value(key, value)
+	# Change the other preference first so neither intermediate render state asks FSR to supersample.
+	if key == GRAPHICS_RENDER_SCALE and value > 100.0:
+		set_value(GRAPHICS_UPSCALER, 0)
+	elif key == GRAPHICS_UPSCALER and value != 0 and get_value(GRAPHICS_RENDER_SCALE) > 100.0:
+		set_value(GRAPHICS_RENDER_SCALE, 100.0)
 	if get_value(key) == value:
 		return
 	_config.set_value(_section(key), _name(key), value)
@@ -213,13 +341,31 @@ func set_value(key: StringName, value: Variant) -> void:
 	changed.emit(key, value)
 
 
+func _bound_value(key: StringName, value: Variant) -> Variant:
+	var default: Variant = _scene_defaults.get(key, DEFAULTS[key])
+	if key == IMAGE_LIGHTING_PRESET:
+		return value if value in [0, 1] else default
+	if GRAPHICS_CHOICES.has(key):
+		return value if value in GRAPHICS_CHOICES[key] else default
+	if not IMAGE_RANGES.has(key) and not GRAPHICS_RANGES.has(key):
+		return value
+	var limits: Vector2 = IMAGE_RANGES[key] if IMAGE_RANGES.has(key) else GRAPHICS_RANGES[key]
+	var amount := float(value)
+	if not is_finite(amount):
+		return default
+	return clampf(amount, limits.x, limits.y)
+
+
 ## The values the scene was set up with, by key: they take the place of [constant DEFAULTS] where the player has saved
 ## nothing, and [method reset_to_defaults] returns to them. The saved settings stay as they are; [signal changed] tells
 ## the controls the value now in effect.
+##
+## All defaults are installed before any change signal is emitted.
 func set_scene_defaults(values: Dictionary) -> void:
 	for key: StringName in values:
 		assert(has_setting(key), "Unknown setting \"%s\"." % key)
 		_scene_defaults[key] = values[key]
+	for key: StringName in values:
 		changed.emit(key, get_value(key))
 
 
@@ -240,6 +386,9 @@ func save() -> void:
 
 
 func _apply_to_engine(key: StringName, value: Variant) -> void:
+	if String(key).begins_with("graphics/"):
+		_apply_render_setting(key, value)
+		return
 	match key:
 		FULLSCREEN:
 			_apply_fullscreen(value)
@@ -254,6 +403,69 @@ func _apply_to_engine(key: StringName, value: Variant) -> void:
 			_apply_volume(value)
 		LANGUAGE:
 			TranslationServer.set_locale(value)
+
+
+func _capture_render_defaults() -> void:
+	var viewport := get_tree().root
+	var defaults := {}
+	for key: StringName in _GRAPHICS_VIEWPORT_PROPERTIES:
+		defaults[key] = viewport.get(_GRAPHICS_VIEWPORT_PROPERTIES[key])
+	defaults[GRAPHICS_RENDER_SCALE] = float(viewport.scaling_3d_scale) * 100.0
+	defaults[GRAPHICS_SHARPNESS] = snappedf((2.0 - viewport.fsr_sharpness) * 50.0, 0.01)
+	for key: StringName in _GRAPHICS_PROJECT_PROPERTIES:
+		defaults[key] = ProjectSettings.get_setting(_GRAPHICS_PROJECT_PROPERTIES[key], DEFAULTS[key])
+	set_scene_defaults(defaults)
+
+
+## Whether the active renderer can apply this preference. Unsupported choices remain saved for later runs.
+static func supports_render_setting(key: StringName) -> bool:
+	var renderer := RenderingServer.get_current_rendering_method()
+	if key in [GRAPHICS_TAA, GRAPHICS_UPSCALER, GRAPHICS_SHARPNESS, GRAPHICS_SSR, GRAPHICS_SSIL,
+			GRAPHICS_SSAO_QUALITY, GRAPHICS_SSAO_INTENSITY, IMAGE_SSAO,
+			GRAPHICS_VOLUMETRIC_FOG, GRAPHICS_VOLUMETRIC_FOG_DENSITY]:
+		return renderer == "forward_plus"
+	if key in [GRAPHICS_SCREEN_AA, GRAPHICS_DEBANDING]:
+		return renderer != "gl_compatibility"
+	return true
+
+
+func _apply_render_setting(key: StringName, value: Variant) -> void:
+	if not is_inside_tree():
+		return
+	var viewport := get_tree().root
+	match key:
+		GRAPHICS_RENDER_SCALE, GRAPHICS_UPSCALER, GRAPHICS_TAA:
+			_apply_upscaling(viewport)
+		GRAPHICS_SHARPNESS:
+			viewport.fsr_sharpness = 2.0 - float(value) / 50.0
+		GRAPHICS_SHADOW_SIZE:
+			RenderingServer.directional_shadow_atlas_set_size(value,
+					ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/16_bits", true))
+		GRAPHICS_SHADOW_FILTER:
+			if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+				RenderingServer.directional_soft_shadow_filter_set_quality(value)
+		GRAPHICS_SSAO_QUALITY:
+			if supports_render_setting(key):
+				RenderingServer.environment_set_ssao_quality(value,
+						ProjectSettings.get_setting("rendering/environment/ssao/half_size", true),
+						ProjectSettings.get_setting("rendering/environment/ssao/adaptive_target", 0.5),
+						ProjectSettings.get_setting("rendering/environment/ssao/blur_passes", 2),
+						ProjectSettings.get_setting("rendering/environment/ssao/fadeout_from", 50.0),
+						ProjectSettings.get_setting("rendering/environment/ssao/fadeout_to", 300.0))
+		_:
+			if _GRAPHICS_VIEWPORT_PROPERTIES.has(key) and supports_render_setting(key):
+				viewport.set(_GRAPHICS_VIEWPORT_PROPERTIES[key], value)
+
+
+func _apply_upscaling(viewport: Viewport) -> void:
+	var mode: int = get_value(GRAPHICS_UPSCALER) if supports_render_setting(GRAPHICS_UPSCALER) else 0
+	# Disable TAA before FSR2 and leave a temporal mode before increasing the render resolution.
+	viewport.use_taa = false
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_scale = float(get_value(GRAPHICS_RENDER_SCALE)) / 100.0
+	viewport.scaling_3d_mode = mode as Viewport.Scaling3DMode
+	if supports_render_setting(GRAPHICS_TAA):
+		viewport.use_taa = get_value(GRAPHICS_TAA) and mode != Viewport.SCALING_3D_MODE_FSR2
 
 
 ## Only switches between full screen and a window: a window that is already maximized stays so at startup.

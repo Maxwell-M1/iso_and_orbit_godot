@@ -686,3 +686,339 @@ msgstr "通してくれ。俺の父親が誰か知っているか？"
 #: gdscript/ui/subtitle_display.gd
 msgid "%s: %s"
 msgstr "%s：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Updates"
+msgstr "更新"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Check for a new version"
+msgstr "新しいバージョンを確認"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Enable automatic checking"
+msgstr "自動確認を有効にする"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checks at startup and immediately when enabled. Automatic checking is off by default."
+msgstr "起動時とこの設定を有効にした直後に確認します。自動確認は初期設定では無効です。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Installed version: %s"
+msgstr "インストール済みのバージョン：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Version %s is available"
+msgstr "バージョン %s が利用可能です"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Released: %s"
+msgstr "公開日：%s"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Release date is unavailable on GitHub."
+msgstr "GitHub で公開日を取得できません。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open the Store"
+msgstr "Store を開く"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Open GitHub"
+msgstr "GitHub を開く"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Checking GitHub and the Store…"
+msgstr "GitHub と Store を確認中…"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "The installed version is not set."
+msgstr "インストール済みのバージョンが設定されていません。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Press the button to check GitHub and the Store."
+msgstr "ボタンを押して GitHub と Store を確認してください。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "Could not check: %s. Try again."
+msgstr "確認できませんでした：%s。もう一度お試しください。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "An update is available."
+msgstr "更新が利用可能です。"
+
+#: gdscript/ui/settings/updates_page.gd gdscript/ui/settings/settings_screen.tscn
+msgid "You have the latest version."
+msgstr "最新のバージョンを使用しています。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Image"
+msgstr "映像"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Post-processing"
+msgstr "ポストプロセス"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Exposure"
+msgstr "露出"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Contrast"
+msgstr "コントラスト"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Saturation"
+msgstr "彩度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow"
+msgstr "グロー"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Glow intensity"
+msgstr "グローの強さ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ambient occlusion (SSAO)"
+msgstr "アンビエントオクルージョン（SSAO）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting"
+msgstr "ライティング"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun brightness"
+msgstr "太陽の明るさ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Light in shadows"
+msgstr "影の明るさ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog"
+msgstr "霧"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable fog"
+msgstr "霧を有効にする"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Fog density"
+msgstr "霧の濃さ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Changes apply immediately. Reset restores the level's original appearance."
+msgstr "変更はすぐに反映されます。リセットすると、レベル本来の見た目に戻ります。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Graphics"
+msgstr "グラフィックス"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Antialiasing and resolution"
+msgstr "アンチエイリアスと解像度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry antialiasing (MSAA)"
+msgstr "ジオメトリのアンチエイリアス (MSAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space antialiasing"
+msgstr "スクリーンスペースのアンチエイリアス"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Temporal antialiasing (TAA)"
+msgstr "時間的アンチエイリアス (TAA)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "3D render scale"
+msgstr "3Dレンダリング倍率"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Resolution scaling"
+msgstr "解像度スケーリング"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Bilinear"
+msgstr "バイリニア"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR sharpness"
+msgstr "FSRシャープネス"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
+msgstr "FSR 2には時間的アンチエイリアスが含まれます。100%を超えるとバイリニアのスーパーサンプリングを使います。UIの鮮明さは変わりません。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Geometry detail"
+msgstr "ジオメトリの詳細度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mesh LOD threshold"
+msgstr "メッシュLODしきい値"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Full detail"
+msgstr "最大詳細度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.1f px"
+msgstr "%.1f px"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "%.0f m"
+msgstr "%.0f m"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
+msgstr "値を下げると遠くのメッシュも詳細に表示します。0は常に最大詳細度です。LODのあるメッシュのみに適用されます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Sun shadows"
+msgstr "太陽の影"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable sun shadows"
+msgstr "太陽の影を有効化"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow map resolution"
+msgstr "シャドウマップ解像度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow filtering"
+msgstr "影のフィルタリング"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hard"
+msgstr "ハード"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Very low"
+msgstr "最低"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Low"
+msgstr "低"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Medium"
+msgstr "中"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "High"
+msgstr "高"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Ultra"
+msgstr "最高"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow distance"
+msgstr "影の描画距離"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
+msgstr "距離を伸ばすと遠くの影を表示しますが、同じシャドウマップをより広い範囲に割り当てます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space effects"
+msgstr "スクリーンスペース効果"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO quality"
+msgstr "SSAO品質"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSAO intensity"
+msgstr "SSAO強度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable ambient occlusion on the Image tab to adjust its quality and strength."
+msgstr "「映像」タブでアンビエントオクルージョンを有効にすると、品質と強度を調整できます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space reflections (SSR)"
+msgstr "スクリーンスペース反射 (SSR)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "スクリーンスペース間接照明 (SSIL)"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Reduce gradient banding"
+msgstr "グラデーションの縞模様を軽減"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
+msgstr "SSRとSSILは画面内の表面を使います。画面の端や物体の後ろでは、反射や間接光が消えることがあります。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog"
+msgstr "ボリュームフォグ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Enable volumetric fog"
+msgstr "ボリュームフォグを有効化"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog density"
+msgstr "ボリュームフォグの密度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Volumetric fog adds depth and can be combined with the regular fog on the Image tab."
+msgstr "ボリュームフォグで奥行きを表現できます。「映像」タブの通常のフォグと併用できます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Some effects are unavailable with the current renderer."
+msgstr "現在のレンダラーでは一部の効果を利用できません。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FXAA"
+msgstr "FXAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "SMAA"
+msgstr "SMAA"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 1.0"
+msgstr "FSR 1.0"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "FSR 2.2"
+msgstr "FSR 2.2"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Blend shadow cascades"
+msgstr "影のカスケードをブレンド"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
+msgstr "影の詳細度が異なる領域の境界を滑らかにします。GPU 負荷が増え、影の細部が少し失われます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadow fade start"
+msgstr "影のフェード開始"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
+msgstr "影の表示距離に対する割合で、フェードを開始する位置を指定します。値を下げるほどフェード区間が長くなり、100% では急に消えます。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Lighting preset"
+msgstr "ライティングプリセット"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Classic (1.3.0)"
+msgstr "クラシック（1.3.0）"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Current"
+msgstr "現在の設定"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Switching presets restores their image adjustments. Further manual changes are saved."
+msgstr "プリセットを切り替えると、その画像調整値に戻ります。その後の手動調整も保存されます。"

@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://b4ctkjfjpifij" path="res://gdscript/ui/settings/setting_slider.gd" id="4_slider"]
 [ext_resource type="Script" uid="uid://cda01lqluddgm" path="res://gdscript/ui/settings/setting_language_button.gd" id="5_language"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="6_action_texts"]
+[ext_resource type="Script" uid="uid://b3sxekfy06l0w" path="res://gdscript/ui/settings/updates_page.gd" id="6_wke1o"]
+[ext_resource type="Texture2D" uid="uid://dcs08jkqy4q2g" path="res://gdscript/ui/settings/update_available.svg" id="7_g2a4b"]
 
 [node name="SettingsScreen" type="Control" unique_id=384895692 node_paths=PackedStringArray("initial_focus")]
 layout_mode = 3
@@ -64,8 +66,10 @@ custom_minimum_size = Vector2(0, 440)
 layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
+clip_tabs = false
 tab_0/title = "Controls"
 tab_3/title = "Display"
+tab_4/title = "Graphics"
 
 [node name="Gameplay" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=773889368]
 layout_mode = 2
@@ -806,12 +810,814 @@ theme_type_variation = &"HintLabel"
 text = "When a tree, a house or the mountain hides the hero, the hero shows as a solid silhouette with the staff outlined on top. The outline is a light rim around the whole silhouette."
 autowrap_mode = 3
 
-[node name="Interface" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1586534465]
+[node name="Rendering" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1368736900]
 visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 metadata/_tab_index = 4
+metadata/_tab_name = "Graphics"
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Rendering" unique_id=816426099]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page" unique_id=853956743]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="AntialiasingTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1729133343]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Antialiasing and resolution"
+
+[node name="MsaaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=360540328]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MsaaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MsaaRow" unique_id=967384571]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Geometry antialiasing (MSAA)"
+
+[node name="Msaa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MsaaRow" unique_id=1249090382]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 2
+item_count = 4
+popup/item_0/text = "Off"
+popup/item_0/id = 0
+popup/item_1/text = "2×"
+popup/item_1/id = 1
+popup/item_2/text = "4×"
+popup/item_2/id = 2
+popup/item_3/text = "8×"
+popup/item_3/id = 3
+script = ExtResource("3_option")
+key = &"graphics/msaa"
+
+[node name="ScreenAaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1828275417]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ScreenAaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ScreenAaRow" unique_id=588573907]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Screen-space antialiasing"
+
+[node name="ScreenAa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ScreenAaRow" unique_id=240635206]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Off"
+popup/item_0/id = 0
+popup/item_1/text = "FXAA"
+popup/item_1/id = 1
+popup/item_2/text = "SMAA"
+popup/item_2/id = 2
+script = ExtResource("3_option")
+key = &"graphics/screen_aa"
+
+[node name="TemporalAa" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1449668523]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Temporal antialiasing (TAA)"
+script = ExtResource("2_check")
+key = &"graphics/taa"
+
+[node name="RenderScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1706139756]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RenderScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=1974353517]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3D render scale"
+
+[node name="RenderScale" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=979720453 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 200.0
+step = 5.0
+value = 100.0
+script = ExtResource("4_slider")
+key = &"graphics/render_scale"
+value_label = NodePath("../RenderScaleValue")
+value_format = "%.0f%%"
+
+[node name="RenderScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=306687712]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="UpscalerRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1062978530]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="UpscalerLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/UpscalerRow" unique_id=1170414846]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Resolution scaling"
+
+[node name="Upscaler" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/UpscalerRow" unique_id=1166545684]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Bilinear"
+popup/item_0/id = 0
+popup/item_1/text = "FSR 1.0"
+popup/item_1/id = 1
+popup/item_2/text = "FSR 2.2"
+popup/item_2/id = 2
+script = ExtResource("3_option")
+key = &"graphics/upscaler"
+
+[node name="FsrSharpnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1396812845]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FsrSharpnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=1912461140]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FSR sharpness"
+
+[node name="FsrSharpness" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=400100618 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+value = 90.0
+script = ExtResource("4_slider")
+key = &"graphics/sharpness"
+value_label = NodePath("../FsrSharpnessValue")
+value_format = "%.0f%%"
+
+[node name="FsrSharpnessValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=1102110194]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "90%"
+horizontal_alignment = 2
+
+[node name="ScalingHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=836289818]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
+autowrap_mode = 3
+
+[node name="DetailSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1043018324]
+layout_mode = 2
+
+[node name="DetailsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=220084643]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Geometry detail"
+
+[node name="MeshLodRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=907866609]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MeshLodLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=1541487391]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mesh LOD threshold"
+
+[node name="MeshLod" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=1011948639 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 8.0
+step = 0.1
+value = 1.0
+script = ExtResource("4_slider")
+key = &"graphics/mesh_lod"
+value_label = NodePath("../MeshLodValue")
+value_format = "%.1f px"
+zero_text = "Full detail"
+
+[node name="MeshLodValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=323666502]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "1"
+horizontal_alignment = 2
+
+[node name="LodHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=605461500]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
+autowrap_mode = 3
+
+[node name="ShadowsSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1242672393]
+layout_mode = 2
+
+[node name="ShadowsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1905697599]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Sun shadows"
+
+[node name="SunShadows" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=788203639]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Enable sun shadows"
+script = ExtResource("2_check")
+key = &"graphics/shadows"
+
+[node name="ShadowSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1044726005]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShadowSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowSizeRow" unique_id=2024511848]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shadow map resolution"
+
+[node name="ShadowSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowSizeRow" unique_id=1434849282]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 3
+item_count = 5
+popup/item_0/text = "512"
+popup/item_0/id = 512
+popup/item_1/text = "1024"
+popup/item_1/id = 1024
+popup/item_2/text = "2048"
+popup/item_2/id = 2048
+popup/item_3/text = "4096"
+popup/item_3/id = 4096
+popup/item_4/text = "8192"
+popup/item_4/id = 8192
+script = ExtResource("3_option")
+key = &"graphics/shadow_size"
+
+[node name="ShadowFilterRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1650671940]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShadowFilterLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFilterRow" unique_id=1618644496]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shadow filtering"
+
+[node name="ShadowFilter" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFilterRow" unique_id=1426745629]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 5
+item_count = 6
+popup/item_0/text = "Hard"
+popup/item_0/id = 0
+popup/item_1/text = "Very low"
+popup/item_1/id = 1
+popup/item_2/text = "Low"
+popup/item_2/id = 2
+popup/item_3/text = "Medium"
+popup/item_3/id = 3
+popup/item_4/text = "High"
+popup/item_4/id = 4
+popup/item_5/text = "Ultra"
+popup/item_5/id = 5
+script = ExtResource("3_option")
+key = &"graphics/shadow_filter"
+
+[node name="ShadowDistanceRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1765690350]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShadowDistanceLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=394951148]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shadow distance"
+
+[node name="ShadowDistance" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=1324054240 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 10.0
+max_value = 150.0
+step = 5.0
+value = 70.0
+script = ExtResource("4_slider")
+key = &"graphics/shadow_distance"
+value_label = NodePath("../ShadowDistanceValue")
+value_format = "%.0f m"
+
+[node name="ShadowDistanceValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=161749138]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "70"
+horizontal_alignment = 2
+
+[node name="ShadowHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=796754862]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
+autowrap_mode = 3
+
+[node name="ShadowBlendSplits" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1715802794]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Blend shadow cascades"
+script = ExtResource("2_check")
+key = &"graphics/shadow_blend_splits"
+
+[node name="ShadowBlendHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1900792257]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
+autowrap_mode = 3
+
+[node name="ShadowFadeStartRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1244045046]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShadowFadeStartLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=786674854]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shadow fade start"
+
+[node name="ShadowFadeStart" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=104703994 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+value = 80.0
+script = ExtResource("4_slider")
+key = &"graphics/shadow_fade_start"
+value_label = NodePath("../ShadowFadeStartValue")
+value_format = "%.0f%%"
+
+[node name="ShadowFadeStartValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=1726172666]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="ShadowFadeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=986639546]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
+autowrap_mode = 3
+
+[node name="EffectsSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=53227894]
+layout_mode = 2
+
+[node name="EffectsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1260219732]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Screen-space effects"
+
+[node name="SsaoQualityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=2045550963]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SsaoQualityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoQualityRow" unique_id=761875772]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SSAO quality"
+
+[node name="SsaoQuality" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoQualityRow" unique_id=1451096878]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 2
+item_count = 5
+popup/item_0/text = "Very low"
+popup/item_0/id = 0
+popup/item_1/text = "Low"
+popup/item_1/id = 1
+popup/item_2/text = "Medium"
+popup/item_2/id = 2
+popup/item_3/text = "High"
+popup/item_3/id = 3
+popup/item_4/text = "Ultra"
+popup/item_4/id = 4
+script = ExtResource("3_option")
+key = &"graphics/ssao_quality"
+
+[node name="SsaoIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1125914433]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SsaoIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=1238301876]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SSAO intensity"
+
+[node name="SsaoIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=481868169 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 4.0
+step = 0.05
+value = 2.0
+script = ExtResource("4_slider")
+key = &"graphics/ssao_intensity"
+value_label = NodePath("../SsaoIntensityValue")
+value_format = "%.2f"
+
+[node name="SsaoIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=426138368]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "2"
+horizontal_alignment = 2
+
+[node name="SsaoHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1990721157]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Enable ambient occlusion on the Image tab to adjust its quality and strength."
+autowrap_mode = 3
+
+[node name="ScreenReflections" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1866028722]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Screen-space reflections (SSR)"
+script = ExtResource("2_check")
+key = &"graphics/ssr"
+
+[node name="IndirectLight" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1908292597]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Screen-space indirect lighting (SSIL)"
+script = ExtResource("2_check")
+key = &"graphics/ssil"
+
+[node name="Debanding" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=41401387]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reduce gradient banding"
+script = ExtResource("2_check")
+key = &"graphics/debanding"
+
+[node name="EffectsHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=184038307]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
+autowrap_mode = 3
+
+[node name="VolumeSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=183653234]
+layout_mode = 2
+
+[node name="VolumeTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=231849225]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Volumetric fog"
+
+[node name="VolumetricFog" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=96728933]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enable volumetric fog"
+script = ExtResource("2_check")
+key = &"graphics/volumetric_fog"
+
+[node name="VolumetricDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1146602352]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VolumetricDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=363453377]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Volumetric fog density"
+
+[node name="VolumetricDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=1769504295 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 0.2
+step = 0.001
+value = 0.05
+script = ExtResource("4_slider")
+key = &"graphics/volumetric_fog_density"
+value_label = NodePath("../VolumetricDensityValue")
+value_format = "%.3f"
+
+[node name="VolumetricDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=144754376]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.05"
+horizontal_alignment = 2
+
+[node name="VolumeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=710228671]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Volumetric fog adds depth and can be combined with the regular fog on the Image tab."
+autowrap_mode = 3
+
+[node name="UnsupportedRenderer" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1422683207]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Some effects are unavailable with the current renderer."
+autowrap_mode = 3
+
+[node name="Image" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=912611257]
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+metadata/_tab_index = 5
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Image" unique_id=1529024302]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page" unique_id=1156260039]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="LightingPresetRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=661784169]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LightingPresetLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingPresetRow" unique_id=135428082]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Lighting preset"
+
+[node name="LightingPreset" type="OptionButton" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingPresetRow" unique_id=1766137369]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+selected = 1
+item_count = 2
+popup/item_0/text = "Classic (1.3.0)"
+popup/item_0/id = 0
+popup/item_1/text = "Current"
+popup/item_1/id = 1
+script = ExtResource("3_option")
+key = &"image/lighting_preset"
+
+[node name="LightingPresetHint" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=155494393]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Switching presets restores their image adjustments. Further manual changes are saved."
+autowrap_mode = 3
+
+[node name="PostProcessingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=742895737]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Post-processing"
+
+[node name="ExposureRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1947401139]
+layout_mode = 2
+
+[node name="ExposureLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=859620179]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Exposure"
+
+[node name="Exposure" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=1663702215 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.05
+max_value = 3.0
+step = 0.01
+value = 0.9500000000000001
+script = ExtResource("4_slider")
+key = &"image/exposure"
+value_label = NodePath("../ExposureValue")
+value_format = "%.2f"
+
+[node name="ExposureValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=2279301]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.95"
+horizontal_alignment = 2
+
+[node name="ContrastRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1188893148]
+layout_mode = 2
+
+[node name="ContrastLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=1929463986]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Contrast"
+
+[node name="Contrast" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=276552835 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.5
+max_value = 2.0
+step = 0.01
+value = 0.99
+script = ExtResource("4_slider")
+key = &"image/contrast"
+value_label = NodePath("../ContrastValue")
+value_format = "%.2f"
+
+[node name="ContrastValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=2055985521]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.99"
+horizontal_alignment = 2
+
+[node name="SaturationRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1063934104]
+layout_mode = 2
+
+[node name="SaturationLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=332452913]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Saturation"
+
+[node name="Saturation" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=1530575501 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 3.0
+step = 0.01
+value = 1.35
+script = ExtResource("4_slider")
+key = &"image/saturation"
+value_label = NodePath("../SaturationValue")
+value_format = "%.2f"
+
+[node name="SaturationValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=224416785]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "1.35"
+horizontal_alignment = 2
+
+[node name="Glow" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1899338126]
+layout_mode = 2
+text = "Glow"
+script = ExtResource("2_check")
+key = &"image/glow"
+
+[node name="GlowIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=62236965]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GlowIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=1692879528]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Glow intensity"
+
+[node name="GlowIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=2133941996 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 0.15
+script = ExtResource("4_slider")
+key = &"image/glow_intensity"
+value_label = NodePath("../GlowIntensityValue")
+value_format = "%.2f"
+
+[node name="GlowIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=105359997]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.15"
+horizontal_alignment = 2
+
+[node name="Ssao" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=38149072]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ambient occlusion (SSAO)"
+script = ExtResource("2_check")
+key = &"image/ssao"
+
+[node name="LightingSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=117448337]
+layout_mode = 2
+
+[node name="LightingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=128555007]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Lighting"
+
+[node name="SunBrightnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=394362558]
+layout_mode = 2
+
+[node name="SunBrightnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=676767645]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sun brightness"
+
+[node name="SunBrightness" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=2092689910 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 5.0
+step = 0.05
+value = 1.5
+script = ExtResource("4_slider")
+key = &"image/sun_energy"
+value_label = NodePath("../SunBrightnessValue")
+value_format = "%.2f"
+
+[node name="SunBrightnessValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=2070960915]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "1.50"
+horizontal_alignment = 2
+
+[node name="LightInShadowsRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=2120678393]
+layout_mode = 2
+
+[node name="LightInShadowsLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=1423197914]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Light in shadows"
+
+[node name="LightInShadows" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=994847544 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 3.0
+step = 0.05
+value = 0.8
+script = ExtResource("4_slider")
+key = &"image/ambient_energy"
+value_label = NodePath("../LightInShadowsValue")
+value_format = "%.2f"
+
+[node name="LightInShadowsValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=1441605341]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.80"
+horizontal_alignment = 2
+
+[node name="FogSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=902087950]
+layout_mode = 2
+
+[node name="FogTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1298685021]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Fog"
+
+[node name="FogEnabled" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=542258808]
+layout_mode = 2
+text = "Enable fog"
+script = ExtResource("2_check")
+key = &"image/fog"
+
+[node name="FogDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1562291993]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FogDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=88650412]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fog density"
+
+[node name="FogDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=1112707069 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 0.04
+step = 0.0005
+value = 0.004
+script = ExtResource("4_slider")
+key = &"image/fog_density"
+value_label = NodePath("../FogDensityValue")
+value_format = "%.4f"
+
+[node name="FogDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=1377018329]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "0.0040"
+horizontal_alignment = 2
+
+[node name="ImageHint" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1014176371]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Changes apply immediately. Reset restores the level's original appearance."
+autowrap_mode = 3
+
+[node name="Interface" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1586534465]
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+metadata/_tab_index = 6
 metadata/_tab_name = "Interface"
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Interface" unique_id=753602007]
@@ -899,7 +1705,7 @@ visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 5
+metadata/_tab_index = 7
 metadata/_tab_name = "Sound"
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Sound" unique_id=1394768796]
@@ -961,6 +1767,87 @@ custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Footsteps follow the distance covered, so when sprinting they come faster and a little brighter. The higher the jump, the louder the landing."
+autowrap_mode = 3
+
+[node name="Updates" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=23951008]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+script = ExtResource("6_wke1o")
+notification_icon = ExtResource("7_g2a4b")
+metadata/_tab_index = 8
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Updates" unique_id=1765116724]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page" unique_id=685651446]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="InstalledVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1203578685]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Installed version: …"
+
+[node name="UpdateStatus" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=56270194]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Press the button to check GitHub and the Store."
+autowrap_mode = 3
+
+[node name="NewVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=593359244]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+text = "Version … is available"
+
+[node name="ReleaseDate" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1721595596]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Released: …"
+
+[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=202026334]
+layout_mode = 2
+
+[node name="CheckUpdates" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/Actions" unique_id=1067958343]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Check for a new version"
+
+[node name="OpenDownload" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/Actions" unique_id=1660672565]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+text = "Open the Store"
+
+[node name="Separator" type="HSeparator" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=2035096304]
+layout_mode = 2
+
+[node name="AutomaticCheck" type="CheckButton" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1194705002]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enable automatic checking"
+script = ExtResource("2_check")
+key = &"updates/automatic_check"
+
+[node name="AutomaticCheckHint" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=403369592]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Checks at startup and immediately when enabled. Automatic checking is off by default."
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Window/Layout" unique_id=1143365279]

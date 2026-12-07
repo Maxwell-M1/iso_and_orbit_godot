@@ -8,6 +8,12 @@ extends "res://tests/check_suite.gd"
 const SCRIPT_STRINGS: Array[String] = [
 	"Speed: %.1f m/s", "Speed: %.1f m/s · %.1f m",
 	" (%d Hz)",
+	# UpdatesPage: release information and request state.
+	"Installed version: %s", "Version %s is available", "Released: %s",
+	"Release date is unavailable on GitHub.", "Open the Store", "Open GitHub",
+	"Checking GitHub and the Store…", "The installed version is not set.",
+	"Press the button to check GitHub and the Store.", "Could not check: %s. Try again.",
+	"An update is available.", "You have the latest version.",
 	# SubtitleDisplay: the name and the line.
 	"%s: %s",
 	"With V-Sync there are never more frames than the monitor's refresh rate%s, and an FPS limit above it has no "
