@@ -1026,3 +1026,55 @@ msgstr "当前"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Switching presets restores their image adjustments. Further manual changes are saved."
 msgstr "切换预设会恢复其图像调整值。之后的手动调整也会保存。"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connection lost"
+msgstr "连接已断开"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "Leave"
+msgstr "退出"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "OK"
+msgstr "确定"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connecting to the server…"
+msgstr "正在连接服务器…"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "You can come back for %d s more"
+msgstr "还可在 %d 秒内返回"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not come back to the game"
+msgstr "无法返回游戏"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The time to come back has run out"
+msgstr "返回时间已过"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Another game on this computer plays as this player"
+msgstr "这台电脑上的另一个游戏正以此玩家身份进行"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server runs another version of the game"
+msgstr "服务器运行的是另一个版本的游戏"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server is full"
+msgstr "服务器已满"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not connect to the server"
+msgstr "无法连接到服务器"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server has stopped"
+msgstr "服务器已停止"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The connection failed"
+msgstr "连接失败"

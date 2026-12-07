@@ -1026,3 +1026,55 @@ msgstr "Atual"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Switching presets restores their image adjustments. Further manual changes are saved."
 msgstr "Mudar de predefinição restaura seus ajustes de imagem. Os ajustes manuais feitos depois são salvos."
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connection lost"
+msgstr "Conexão perdida"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "Leave"
+msgstr "Sair"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "OK"
+msgstr "OK"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connecting to the server…"
+msgstr "Conectando ao servidor…"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "You can come back for %d s more"
+msgstr "Você pode voltar por mais %d s"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not come back to the game"
+msgstr "Não foi possível voltar ao jogo"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The time to come back has run out"
+msgstr "O tempo para voltar acabou"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Another game on this computer plays as this player"
+msgstr "Outra cópia do jogo neste computador já joga como este jogador"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server runs another version of the game"
+msgstr "O servidor usa outra versão do jogo"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server is full"
+msgstr "O servidor está cheio"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not connect to the server"
+msgstr "Não foi possível conectar ao servidor"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server has stopped"
+msgstr "O servidor foi encerrado"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The connection failed"
+msgstr "Falha na conexão"

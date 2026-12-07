@@ -1026,3 +1026,55 @@ msgstr "Actual"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Switching presets restores their image adjustments. Further manual changes are saved."
 msgstr "Al cambiar de preajuste se restablecen sus ajustes de imagen. Los cambios manuales posteriores se guardan."
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connection lost"
+msgstr "Conexión perdida"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "Leave"
+msgstr "Salir"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "OK"
+msgstr "Aceptar"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connecting to the server…"
+msgstr "Conectando con el servidor…"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "You can come back for %d s more"
+msgstr "Puedes volver durante %d s más"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not come back to the game"
+msgstr "No se pudo volver a la partida"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The time to come back has run out"
+msgstr "Se ha agotado el tiempo para volver"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Another game on this computer plays as this player"
+msgstr "Otra copia del juego en este equipo ya juega como este jugador"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server runs another version of the game"
+msgstr "El servidor usa otra versión del juego"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server is full"
+msgstr "El servidor está lleno"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not connect to the server"
+msgstr "No se pudo conectar con el servidor"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server has stopped"
+msgstr "El servidor se ha detenido"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The connection failed"
+msgstr "Error de conexión"

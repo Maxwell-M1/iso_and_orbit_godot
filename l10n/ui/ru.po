@@ -1026,3 +1026,55 @@ msgstr "Текущее"
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Switching presets restores their image adjustments. Further manual changes are saved."
 msgstr "При смене пресета параметры изображения возвращаются к его значениям. Последующие ручные изменения сохраняются."
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connection lost"
+msgstr "Связь потеряна"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "Leave"
+msgstr "Выйти"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.tscn
+msgid "OK"
+msgstr "ОК"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Connecting to the server…"
+msgstr "Подключение к серверу…"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "You can come back for %d s more"
+msgstr "Вернуться можно ещё %d с"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not come back to the game"
+msgstr "Не удалось вернуться в игру"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The time to come back has run out"
+msgstr "Время на возвращение истекло"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Another game on this computer plays as this player"
+msgstr "Другая копия игры на этом компьютере уже играет за этого игрока"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server runs another version of the game"
+msgstr "На сервере другая версия игры"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server is full"
+msgstr "Сервер заполнен"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "Could not connect to the server"
+msgstr "Не удалось подключиться к серверу"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The server has stopped"
+msgstr "Сервер остановлен"
+
+#: addons/iso_orbit/network/ui/net_connection_overlay.gd
+msgid "The connection failed"
+msgstr "Ошибка соединения"

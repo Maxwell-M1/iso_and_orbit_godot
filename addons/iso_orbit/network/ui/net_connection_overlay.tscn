@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cdn78to3i2rbv"]
+
+[ext_resource type="Script" uid="uid://clcfjheyip2l7" path="res://addons/iso_orbit/network/ui/net_connection_overlay.gd" id="1_3spwb"]
+
+[node name="NetConnectionOverlay" type="CanvasLayer" unique_id=388119156 node_paths=PackedStringArray("panel", "message_label", "time_label", "leave_button", "confirm_button")]
+process_mode = 3
+layer = 30
+script = ExtResource("1_3spwb")
+panel = NodePath("Panel")
+message_label = NodePath("Panel/Margin/Content/Message")
+time_label = NodePath("Panel/Margin/Content/TimeLeft")
+leave_button = NodePath("Panel/Margin/Content/Buttons/Leave")
+confirm_button = NodePath("Panel/Margin/Content/Buttons/Confirm")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1545623602]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 32.0
+offset_right = 280.0
+grow_horizontal = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=539542044]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Panel/Margin" unique_id=1751901298]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Message" type="Label" parent="Panel/Margin/Content" unique_id=1765808696]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+text = "Connection lost"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeLeft" type="Label" parent="Panel/Margin/Content" unique_id=794547979]
+auto_translate_mode = 2
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Content" unique_id=1212512746]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Leave" type="Button" parent="Panel/Margin/Content/Buttons" unique_id=1645053352]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Leave"
+
+[node name="Confirm" type="Button" parent="Panel/Margin/Content/Buttons" unique_id=31116087]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "OK"

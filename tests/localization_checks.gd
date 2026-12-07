@@ -33,6 +33,18 @@ const SCRIPT_STRINGS: Array[String] = [
 	InputNames.RIGHT_KEY,
 ]
 
+## Optional scenes, each with its catalog entries: the texts of its nodes and those its script shows from its exported
+## settings. Without the scene's package the entries still count: shared translation files keep them, so removing a
+## package does not require editing a catalog. With it, the list must be what the scene shows.
+const OPTIONAL_SCENES := {
+	"res://addons/iso_orbit/network/ui/net_connection_overlay.tscn": [
+		"Connection lost", "Leave", "OK", "Connecting to the server…", "You can come back for %d s more",
+		"Could not come back to the game", "The time to come back has run out",
+		"Another game on this computer plays as this player", "The server runs another version of the game",
+		"The server is full", "Could not connect to the server", "The server has stopped", "The connection failed",
+	],
+}
+
 ## Strings without letters (numbers, percentages, degrees) need no translation; the letters in "%d", "%.1f" do not
 ## count.
 var _letters := RegEx.create_from_string("\\p{L}")
@@ -80,6 +92,24 @@ func _check_every_string_translated() -> void:
 	for tip in loading.tips:
 		_add(strings, tip, loading)
 	var levels := _collect_levels(strings)
+	for path: String in OPTIONAL_SCENES:
+		var listed: Array = OPTIONAL_SCENES[path]
+		if not ResourceLoader.exists(path):
+			for text: String in listed:
+				_add(strings, text, null)
+			continue
+		var own := {}
+		var scene := (load(path) as PackedScene).instantiate()
+		_collect(scene, own)
+		for property: Dictionary in scene.get_property_list():
+			if property.type == TYPE_STRING and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE \
+					and property.usage & PROPERTY_USAGE_EDITOR:
+				_add(own, scene.get(property.name), scene)
+		scene.free()
+		var differ: Array = own.keys().filter(func(text: String) -> bool: return not text in listed) \
+				+ listed.filter(func(text: String) -> bool: return not own.has(text))
+		_expect(differ.is_empty(), "the catalog entries of %s are the texts it shows %s" % [path.get_file(), differ])
+		strings.merge(own)
 	for text in SCRIPT_STRINGS:
 		# Listed on purpose, also a text without letters: the way a name and a line are joined.
 		if not strings.has(text):
