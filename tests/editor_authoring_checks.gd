@@ -190,7 +190,30 @@ func _check_contracts() -> void:
 	var body := Node3D.new()
 	body.add_child(mover)
 	_expect(mover._get_configuration_warnings().is_empty(), "a valid mover hierarchy clears the warning")
+	var path_view := NavigationPathView.new()
+	_expect(path_view._get_configuration_warnings().size() == 1, "an empty path view asks for its mover")
+	path_view.mover = mover
+	_expect(path_view._get_configuration_warnings().is_empty(), "a path view with its mover has no warning")
+	path_view.process_mode = Node.PROCESS_MODE_DISABLED
+	_tree.root.add_child(path_view)
+	var line := path_view.get_child(0, true) as MeshInstance3D if path_view.get_child_count(true) == 1 else null
+	_expect(path_view.get_child_count() == 0 and line != null and line.mesh != null and line.top_level,
+			"a path view in the game draws with one internal line of its own")
+	var copy := path_view.duplicate() as NavigationPathView
+	_tree.root.add_child(copy)
+	_expect(copy.mover == mover and copy.get_child_count(true) == 1, "a copied path view gets one line, not two")
+	copy.free()
+	path_view.free()
+	var old_type := MeshInstance3D.new()
+	old_type.set_script(NavigationPathView)
+	old_type.set(&"mover", mover)
+	_expect(" ".join(old_type._get_configuration_warnings()).contains("Node3D"),
+			"a path view left on a MeshInstance3D asks for the Node3D type")
+	old_type.free()
 	body.free()
+	var hero_view := _hero.path_view
+	_expect(hero_view.get_class() == "Node3D" and hero_view.get_child_count() == 0
+			and hero_view.get_child_count(true) == 1, "the hero's path view is a Node3D with only its internal line")
 
 
 func _check_initial_level() -> void:

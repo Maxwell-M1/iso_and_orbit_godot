@@ -59,7 +59,7 @@ far = 300.0
 
 [node name="ClickMarker" parent="." unique_id=1722362736 instance=ExtResource("7_marker")]
 
-[node name="PathView" type="MeshInstance3D" parent="." unique_id=480537163 node_paths=PackedStringArray("mover")]
+[node name="PathView" type="Node3D" parent="." unique_id=2043022200 node_paths=PackedStringArray("mover")]
 visible = false
 script = ExtResource("8_path_view")
 mover = NodePath("../Character/NavigationMover")

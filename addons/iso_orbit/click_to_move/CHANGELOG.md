@@ -11,4 +11,7 @@
   the camera or looking around), for feedback such as a controls hint. The run is steered by the same answer.
 - `ClickMarker.show_at()` takes an optional ground normal, so the marker lies flat on a slope.
 - Fixed steering and the path's end points on tilted navigation meshes.
+- `NavigationPathView` extends `Node3D` instead of `MeshInstance3D` and draws its line with an internal child. The
+  Inspector shows only its own settings, and a set-up path view no longer gets a warning in the editor. A path view
+  saved with 1.3.0 asks for the new type: use **Change Type...** in the Scene dock and pick `Node3D`.
 - `NavigationMover` finds the end of a straight run of its path once per waypoint instead of every tick.

@@ -1,9 +1,10 @@
 @tool
 class_name NavigationPathView
-extends MeshInstance3D
+extends Node3D
 ## A debug line of the remaining path of a [NavigationMover]: it shows how the character goes around obstacles.
 ##
-## The line follows the path points at the height of the navigation mesh, that is, slightly above the ground.
+## The line follows the path points at the height of the navigation mesh, that is, slightly above the ground. It is
+## drawn in world coordinates, so the node's own position does not move it.
 
 ## Whose path to draw.
 @export var mover: NavigationMover:
@@ -21,17 +22,20 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	assert(mover != null, "NavigationPathView needs the mover property set.")
+	# An internal child draws the line: it is neither saved into the scene nor copied with this node.
+	var line := MeshInstance3D.new()
+	line.name = "Line"
+	line.mesh = _lines
 	# The line is built every frame in world coordinates and must neither be smoothed nor move with the parent.
-	top_level = true
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	global_transform = Transform3D.IDENTITY
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh = _lines
+	line.top_level = true
+	line.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = color
 	material.no_depth_test = true
-	material_override = material
+	line.material_override = material
+	add_child(line, false, Node.INTERNAL_MODE_BACK)
 
 
 func _process(_delta: float) -> void:
@@ -57,4 +61,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if mover == null:
 		warnings.append("Assign Mover in the Inspector.")
+	# A scene made for an earlier version keeps this node as a MeshInstance3D, which then asks for a Mesh of its own.
+	if is_class("GeometryInstance3D"):
+		warnings.append("Change the type of this node to Node3D: it draws its line with an internal child.")
 	return warnings
