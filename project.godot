@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Settings="*res://gdscript/settings/game_settings.gd"
+ShaderIncludes="res://shared/world/shaders/shader_includes.gd"
 
 [display]
 

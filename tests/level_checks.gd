@@ -8,13 +8,186 @@ extends "res://tests/check_suite.gd"
 ## does not. A click on the offer brings it back, to the spawn point by the meadow's pad, where the places found before
 ## stay quiet. A portal added beside the pad, a scene that cannot be a level, a portal that travels by itself with
 ## nothing to wait for and the navigation ready at once, a change in slow motion, the controls given back as they were,
-## and a wrong level file that keeps the level.
+## and a wrong level file that keeps the level. A set of levels, as a network server holds them, each in a world of its
+## own, with a body moved from one to another; free places at a spawn point, and around any point, never inside an area
+## that would notice the body; a body standing in a pad. A change held
+## once its level is made, a change cancelled at each of its steps, and a control that input reaches through the
+## loading screen.
 
 const MEADOW := "res://shared/world/levels/world/world.tscn"
 const ISLAND := "res://shared/world/levels/island/island.tscn"
 
+## Supplies an arrival marker for small runtime levels before the ordinary arrival lookup.
+class ArrivalHost extends LevelHost:
+	## Finds an arrival point, adding one if the fixture level has none.
+	func find_spawn_point(spawn_name := &"default", level: Node3D = null) -> SpawnPoint:
+		var point := super(spawn_name, level)
+		if point == null and level != null:
+			point = SpawnPoint.new()
+			point.spawn_name = spawn_name
+			level.add_child(point)
+		return point
+
+
+## Holds one screen operation until the check releases it, without drawing an interface: until then it neither covers
+## the game nor has gone.
+class HeldScreen extends LoadingScreen:
+	## Releases the operation held by this screen.
+	signal released
+	## Hold the next opening operation.
+	var hold_open := false
+	## Hold the next closing operation.
+	var hold_close := false
+	## An operation is waiting for [signal released].
+	var waiting := false
+	## The screen is asked to cover the game.
+	var shown := false
+
+	func _ready() -> void:
+		visible = false
+		set_process(false)
+		set_process_input(false)
+
+	func open(_title: String) -> void:
+		shown = true
+		if hold_open:
+			hold_open = false
+			waiting = true
+			await released
+			waiting = false
+
+	func close() -> void:
+		shown = false
+		if hold_close:
+			hold_close = false
+			waiting = true
+			await released
+			waiting = false
+
+	func is_covering() -> bool:
+		return shown and not waiting
+
+	func is_open() -> bool:
+		return shown or waiting
+
+
+## Tracks the boundaries of the default screen's opening and closing.
+class ObservedScreen extends LoadingScreen:
+	## Whether the screen is asked to open and does not cover the game yet.
+	var opening := false
+	## Whether the screen is asked to close and has not gone yet.
+	var closing := false
+
+	func _ready() -> void:
+		super()
+		covered.connect(func() -> void: opening = false)
+		gone.connect(func() -> void: closing = false)
+
+	func open(title: String) -> void:
+		opening = true
+		closing = false
+		super(title)
+
+	func close() -> void:
+		closing = true
+		opening = false
+		super()
+
+
+## Counts the input events that reach the game: first in the tree, it hears them after every other node.
+class InputProbe extends Node:
+	## The events heard in [method Node._input].
+	var seen := 0
+	## The events no node and no control took.
+	var unhandled := 0
+
+	func _input(_event: InputEvent) -> void:
+		seen += 1
+
+	func _unhandled_input(_event: InputEvent) -> void:
+		unhandled += 1
+
+
+## Counts the frames the screen takes, so that a check knows which opening took one.
+class CountedCaptureScreen extends LoadingScreen:
+	## How many frames the screen has taken.
+	var captures := 0
+
+	func _capture() -> Texture2D:
+		captures += 1
+		return null
+
+
+## A screen whose public operations can wait independently without calling the base implementation.
+class HeldCleanupScreen extends LoadingScreen:
+	## Releases an overridden opening operation.
+	signal opening_released
+	## Releases an overridden closing operation.
+	signal closing_released
+	## Hold the next opening.
+	var hold_open := true
+	## Hold the next closing.
+	var hold_close := false
+	## The number of calls to the public closing override.
+	var closes := 0
+	## An opening is awaiting its release.
+	var opening := false
+	## A closing is awaiting its release.
+	var closing := false
+	## The override currently covers the game.
+	var shown := false
+	## The latest opening has come up: one held and then superseded does not count when it is released.
+	var covering := false
+	## An optional synchronous action performed by the closing override.
+	var on_close: Callable
+	var _opens := 0
+
+	func _ready() -> void:
+		visible = false
+		set_process(false)
+		set_process_input(false)
+
+	func open(_title: String) -> void:
+		_opens += 1
+		var this_open := _opens
+		shown = true
+		visible = true
+		set_process_input(true)
+		if hold_open:
+			hold_open = false
+			opening = true
+			covering = false
+			await opening_released
+			opening = false
+			if this_open == _opens:
+				covering = true
+			return
+		covering = true
+
+	func close() -> void:
+		closes += 1
+		shown = false
+		visible = false
+		set_process_input(false)
+		if on_close.is_valid():
+			on_close.call()
+		if hold_close:
+			hold_close = false
+			closing = true
+			await closing_released
+			closing = false
+
+	func is_covering() -> bool:
+		return shown and covering
+
+	func is_open() -> bool:
+		return shown or closing
+
+
 var _loading: LoadingScreen
 var _prompt: TravelPrompt
+# The set of levels of the last checks, with the island in it.
+var _set: LevelSet
 
 
 func setup(tree: SceneTree, main: Node3D) -> void:
@@ -36,8 +209,1071 @@ func _checks() -> Array[Callable]:
 		_check_auto_travel,
 		_check_slow_motion,
 		_check_controls_given_back,
+		_check_network_options,
 		_check_wrong_level,
+		_check_level_set,
+		_check_free_places,
+		_check_places_around,
+		_check_reserved_shapes,
+		_check_spawn_parent_basis,
+		_check_portal_body,
+		_check_freed_while_loading,
+		_check_held_change,
+		_check_cancelled_changes,
+		_check_input_through,
+		_check_navigation_wait_cleanup,
+		_check_cancelled_deferred_change,
+		_check_cancelled_load_ownership,
+		_check_reentered_change.bind(MEADOW, true),
+		_check_reentered_change.bind(ISLAND, true),
+		_check_reentered_change.bind(ISLAND, false),
+		_check_signal_cancellation.bind(false),
+		_check_signal_cancellation.bind(true),
+		_check_warmup_cancellation,
+		_check_superseded_screen,
+		_check_freed_screen_wait,
+		_check_minimum_cancellation,
+		_check_portal_cancellation,
+		_check_screen_close_reentry,
+		_check_screen_departure,
+		_check_portal_membership,
+		_check_portal_callback_transfer,
+		_check_departing_portal_offer,
+		_check_retained_loading_screen,
+		_check_external_screen_operation,
+		_check_external_screen_progress,
+		_check_cancelled_screen_capture,
+		_check_held_screen_cleanup,
+		_check_closing_screen_cleanup,
+		_check_cancelled_base_close,
+		_check_cancelled_fades,
+		_check_freed_frame_wait,
+		_check_offtree_change,
+		_check_departed_screen,
+		_check_replaced_screen_claim,
 	]
+
+
+## Losing an optional screen during either public operation cannot retain the host's request or pause.
+func _check_departed_screen() -> void:
+	print("\n== optional loading screen departure")
+	for scenario: Array in [[false, false, true], [true, false, true], [false, true, true], [true, true, true],
+			[false, false, false], [true, false, false]]:
+		var during_close: bool = scenario[0]
+		var overridden: bool = scenario[1]
+		var freed: bool = scenario[2]
+		var view := _host_view(ArrivalHost.new())
+		var host := view.get_child(0) as LevelHost
+		var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+		scene.set_script(HeldCleanupScreen if overridden else ObservedScreen)
+		var screen := scene as LoadingScreen
+		if overridden:
+			screen.set(&"hold_open", not during_close)
+			screen.set(&"hold_close", during_close)
+		else:
+			screen.fade_time = 0.0 if during_close else 1.0
+			if during_close:
+				host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void:
+					screen.fade_time = 1.0, CONNECT_ONE_SHOT)
+		view.add_child(screen)
+		host.loading_screen = screen
+		var finished: Array[int] = [0]
+		host.level_change_finished.connect(func(_level: Node3D) -> void: finished[0] += 1)
+		var errors := _error_count()
+		var accepted := host.change_level("res://shared/world/props/solid_box.tscn")
+		var phase := &"closing" if during_close else &"opening"
+		await _host_until(func() -> bool: return bool(screen.get(phase)))
+		var reached := bool(screen.get(phase)) and host.is_changing()
+		if freed:
+			screen.queue_free()
+		else:
+			view.remove_child(screen)
+		await _host_until(func() -> bool: return not host.is_changing())
+		_expect(accepted == OK and reached and finished[0] == 1 and not host.is_changing() and not _tree.paused,
+				"a freed or retained screen leaves during open or close without retaining its host's change or pause")
+		host.loading_screen = null
+		var next := host.change_level("res://shared/world/props/barrel/barrel.tscn")
+		if next == OK:
+			await _host_until(func() -> bool: return not host.is_changing())
+		_expect(next == OK and finished[0] == 2 and not host.is_changing() and _error_count() == errors,
+				"the surviving host completes another request after losing a default or overridden screen")
+		if not freed:
+			screen.free()
+		view.queue_free()
+		await _frames(3)
+
+
+## A newer claim releases the previous host's held override without letting that host close the new operation.
+func _check_replaced_screen_claim() -> void:
+	var first_view := _host_view(ArrivalHost.new())
+	var second_view := _host_view(ArrivalHost.new())
+	var first := first_view.get_child(0) as LevelHost
+	var second := second_view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(HeldCleanupScreen)
+	var screen := scene as HeldCleanupScreen
+	first_view.add_child(screen)
+	first.loading_screen = screen
+	second.loading_screen = screen
+	var completed: Array[int] = [0, 0]
+	first.level_change_finished.connect(func(_level: Node3D) -> void: completed[0] += 1)
+	second.level_change_finished.connect(func(_level: Node3D) -> void: completed[1] += 1)
+	first.change_level("res://shared/world/props/solid_box.tscn")
+	await _host_until(func() -> bool: return screen.opening)
+	var errors := _error_count()
+	second.change_level("res://shared/world/props/barrel/barrel.tscn")
+	await _host_until(func() -> bool: return not first.is_changing() and not second.is_changing())
+	_expect(completed == [1, 1] and screen.opening and screen.closes == 1 and not screen.shown,
+			"a superseded held opening does not block its host or close the newer owner's screen")
+	screen.opening_released.emit()
+	await _frames(3)
+	_expect(completed == [1, 1] and screen.closes == 1 and _error_count() == errors,
+			"the late overridden completion cannot finish either request again or close another operation")
+	first_view.queue_free()
+	second_view.queue_free()
+	await _frames(3)
+
+
+## An accepted request waits for the host's first entry or re-entry; a later departure cancels its queued resume.
+func _check_offtree_change() -> void:
+	print("\n== accepted level requests outside the tree")
+	var first := "res://shared/world/props/solid_box.tscn"
+	var second := "res://shared/world/props/barrel/barrel.tscn"
+	for variant in 4:
+		var view := SubViewport.new()
+		view.own_world_3d = true
+		_tree.root.add_child(view)
+		var host := ArrivalHost.new()
+		host.pause_game = false
+		host.min_loading_time = 0.0
+		host.navigation_timeout = 0.0
+		host.warmup_frames = 0
+		var initial := Node3D.new()
+		host.add_child(initial)
+		if variant == 1:
+			view.add_child(host)
+			view.remove_child(host)
+		var started: Array[String] = []
+		var finished := [0]
+		var ready_at_start := [true]
+		host.level_change_started.connect(func(path: String) -> void:
+			started.append(path)
+			ready_at_start[0] = ready_at_start[0] and host.is_node_ready())
+		host.level_change_finished.connect(func(_level: Node3D) -> void: finished[0] += 1)
+		var result := host.change_level(first)
+		if variant < 2:
+			_expect(result == OK and host.is_changing(), "an off-tree host accepts and owns its pending change")
+		await _frames(3)
+		if variant < 2:
+			_expect(host.is_changing() and started.is_empty() and finished[0] == 0,
+					"the pending change emits no premature start or completion while its host is absent")
+		if variant == 3:
+			var errors := _error_count()
+			host.free()
+			await _frames(2)
+			_expect(ResourceLoader.load_threaded_get_status(first) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+					and _error_count() == errors, "freeing a host waiting for entry releases its pending load")
+			view.free()
+			continue
+		view.add_child(host)
+		if variant == 2:
+			view.remove_child(host)
+			view.add_child(host)
+			result = host.change_level(second)
+		await _host_until(func() -> bool: return not host.is_changing())
+		var current := host.get_current_level()
+		if variant == 2:
+			_expect(result == OK and not host.is_changing() and started == [second] and finished[0] == 1
+					and current != null and current.scene_file_path == second,
+					"departure before the queued resume cancels the old request without reviving it")
+		else:
+			_expect(not host.is_changing() and ready_at_start[0] and started == [first] and finished[0] == 1
+					and current != null and current.scene_file_path == first,
+					"entry completes the accepted replacement exactly once")
+			result = host.change_level(second)
+			_expect(result == OK, "a completed off-tree request leaves the host available for another change")
+			if result == OK:
+				await _host_until(func() -> bool: return not host.is_changing())
+			current = host.get_current_level()
+			_expect(not host.is_changing() and started == [first, second] and finished[0] == 2
+					and current != null and current.scene_file_path == second,
+					"the next ordinary request still completes after the host returns")
+		host.free()
+		view.free()
+		await _frames(2)
+
+
+## A cancelled host releases its actual surviving screen, even after the exported assignment changes.
+func _check_retained_loading_screen() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.min_loading_time = 1.0
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	var other := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 1.0
+	other.fade_time = 0.0
+	view.add_child(screen)
+	view.add_child(other)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.is_open())
+	var was_open := screen.is_open() and screen.is_processing_input()
+	await _open_screen(other, "independent")
+	host.loading_screen = other
+	view.remove_child(host)
+	_expect(was_open and not host.is_changing() and not _tree.paused and not screen.is_open()
+			and not screen.visible and not screen.is_processing_input(),
+			"cancelling a host immediately releases the input and visibility of its surviving loading screen")
+	_expect(other.is_open() and other.visible and other.is_processing_input(),
+			"cancellation closes the captured screen rather than a later exported assignment")
+	await _close_screen(other)
+	var errors := _error_count()
+	host.free()
+	view.queue_free()
+	await _frames(3)
+	_expect(_error_count() == errors, "freeing a cancelled host inside a frame signal cannot resume its freed instance")
+
+
+## Immediate deletion inside an emitting frame cannot resume a cancelled host's warmup continuation.
+func _check_freed_frame_wait() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.warmup_frames = 100
+	var loaded := [false]
+	host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void: loaded[0] = true)
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return loaded[0] and not _tree.paused)
+	var errors := _error_count()
+	view.remove_child(host)
+	host.free()
+	await _frames(3)
+	_expect(loaded[0] and _error_count() == errors,
+			"immediate deletion cannot resume a cancelled host's warmup continuation from the frame signal")
+	view.queue_free()
+	await _frames(2)
+
+
+## A direct newer opening owns the base screen independently of the older host change.
+func _check_external_screen_operation() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.min_loading_time = 1.0
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.is_open())
+	await _open_screen(screen, "newer")
+	view.remove_child(host)
+	_expect(screen.is_open() and screen.visible and screen.is_processing_input(),
+			"an old host's cancellation cannot close a newer independent screen operation")
+	await _close_screen(screen)
+	var errors := _error_count()
+	host.free()
+	view.queue_free()
+	await _frames(3)
+	_expect(_error_count() == errors, "immediate deletion cannot resume a cancelled host's pending frame continuation")
+
+
+## A host that lost screen ownership cannot overwrite the progress of the newer operation.
+func _check_external_screen_progress() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.min_loading_time = 1.0
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.is_open())
+	await _open_screen(screen, "independent")
+	await _host_until(func() -> bool: return not host.is_changing())
+	_expect(screen.is_open() and screen.visible and screen.get_shown_progress() == 0.0,
+			"an older host cannot update or close a newer independent screen operation")
+	await _close_screen(screen)
+	view.queue_free()
+	await _frames(3)
+
+
+## A host that leaves while its screen waits for the frame to take lets the screen go at once; the cancelled opening
+## never takes its frame, and the next request opens the screen on its own.
+func _check_cancelled_screen_capture() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.min_loading_time = 1.0
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(CountedCaptureScreen)
+	var screen := scene as CountedCaptureScreen
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return _is_capturing(screen))
+	var capturing := _is_capturing(screen)
+	view.remove_child(host)
+	_expect(capturing and not screen.visible and not screen.is_open() and not screen.is_processing_input(),
+			"host departure releases a screen that has not taken its frame yet")
+	await _frames(3)
+	var left_alone := screen.captures == 0 and not screen.is_open()
+	view.add_child(host)
+	host.change_level(ISLAND)
+	await _host_until(func() -> bool: return screen.captures == 1)
+	await _frames(1)
+	_expect(left_alone and host.is_changing() and screen.visible and screen.is_processing_input(),
+			"the cancelled opening takes no frame, and the new request's screen comes up")
+	await _host_until(func() -> bool: return not host.is_changing())
+	_expect(host.get_current_level().scene_file_path == ISLAND and not screen.is_open() and screen.captures == 1,
+			"the new request still finishes and closes its own screen after the cancelled opening")
+	view.queue_free()
+	await _frames(3)
+
+
+## Cancellation closes through the public override immediately, and its callback cannot restart the departing host.
+func _check_held_screen_cleanup() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(HeldCleanupScreen)
+	var screen := scene as HeldCleanupScreen
+	view.add_child(screen)
+	host.loading_screen = screen
+	var attempted: Array[Error] = []
+	screen.on_close = func() -> void: attempted.append(host.change_level(ISLAND))
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.opening)
+	view.remove_child(host)
+	_expect(screen.opening and screen.closes == 1 and not screen.shown and not screen.is_processing_input(),
+			"cancellation calls the public closing override without waiting for its held opening")
+	_expect(attempted == [ERR_BUSY] and not host.is_changing(),
+			"a closing callback cannot start a replacement while its host is leaving")
+	screen.on_close = Callable()
+	screen.opening_released.emit()
+	await _frames(2)
+	host.free()
+	view.queue_free()
+	await _frames(3)
+
+
+## A normal close already underway is not repeated, and its late cleanup cannot release a new claim.
+func _check_closing_screen_cleanup() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(HeldCleanupScreen)
+	var screen := scene as HeldCleanupScreen
+	screen.hold_open = false
+	screen.hold_close = true
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.closing)
+	view.remove_child(host)
+	_expect(screen.closing and screen.closes == 1 and not screen.is_processing_input(),
+			"cancellation does not dispatch a public close twice while that close is already waiting")
+	view.add_child(host)
+	host.min_loading_time = 1.0
+	host.change_level(ISLAND)
+	await _host_until(func() -> bool: return screen.shown)
+	screen.closing_released.emit()
+	await _frames(2)
+	_expect(host.is_changing() and screen.shown and screen.is_processing_input(),
+			"a cancelled close's return cannot release a newer screen claim")
+	await _host_until(func() -> bool: return not host.is_changing())
+	_expect(screen.closes == 2 and not screen.shown and host.get_current_level().scene_file_path == ISLAND,
+			"the new claim receives its own single public close")
+	view.queue_free()
+	await _frames(3)
+
+
+## Cancellation releases a default close that is already catching up with progress or fading.
+func _check_cancelled_base_close() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void: screen.fade_time = 1.0)
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool:
+		return host.get_current_level().scene_file_path == MEADOW and not _tree.paused)
+	var was_closing := host.is_changing() and screen.is_open() and screen.is_processing_input()
+	view.remove_child(host)
+	_expect(was_closing and not screen.is_open() and not screen.visible and not screen.is_processing_input(),
+			"a host departure immediately releases its default close already in progress")
+	await _frames(3)
+	host.free()
+	view.queue_free()
+	await _frames(3)
+
+
+## A closing that comes in the middle of the opening's fade, and an opening in the middle of that closing, each take
+## the screen from where it is: the last call wins, and covered and gone come only for what got done.
+func _check_cancelled_fades() -> void:
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 1.0
+	_tree.root.add_child(screen)
+	var heard := [0, 0]
+	screen.covered.connect(func() -> void: heard[0] += 1)
+	screen.gone.connect(func() -> void: heard[1] += 1)
+	screen.open("first")
+	await _host_until(func() -> bool: return screen.visible)
+	await _frames(2)
+	screen.close()
+	await _frames(2)
+	var going := screen.is_open() and not screen.is_covering() and heard == [0, 0]
+	screen.fade_time = 0.0
+	screen.open("newest")
+	await _frames(2)
+	_expect(going and heard == [1, 0] and screen.visible and screen.is_covering() and screen.is_processing_input(),
+			"an opening in the middle of a closing fade covers the game again, and the screen was never gone")
+	await _close_screen(screen)
+	_expect(heard == [1, 1] and not screen.visible and not screen.is_processing_input(),
+			"the last closing ends with one gone")
+	screen.queue_free()
+	await _frames(3)
+
+
+## Moving a portal between levels transfers its host subscriptions; detached signals belong to neither host.
+func _check_portal_membership() -> void:
+	var views: Array[SubViewport] = [_host_view(), _host_view()]
+	var hosts: Array[LevelHost] = [views[0].get_child(0), views[1].get_child(0)]
+	var travel := [0, 0]
+	var entered := [0, 0]
+	var exited := [0, 0]
+	for index in 2:
+		hosts[index].portals_change_level = false
+		hosts[index].portal_travel_requested.connect(func(_portal: LevelPortal) -> void: travel[index] += 1)
+		hosts[index].portal_entered.connect(func(_portal: LevelPortal) -> void: entered[index] += 1)
+		hosts[index].portal_exited.connect(func(_portal: LevelPortal) -> void: exited[index] += 1)
+	var portal := LevelPortal.new()
+	hosts[0].get_current_level().add_child(portal)
+	portal.reparent(hosts[1].get_current_level())
+	portal.travel()
+	portal.traveller_entered.emit(_player)
+	portal.traveller_exited.emit(_player)
+	_expect(travel == [0, 1] and entered == [0, 1] and exited == [0, 1],
+			"a moved portal reports travel and travellers only to its current host")
+	hosts[1].get_current_level().remove_child(portal)
+	portal.travel()
+	portal.traveller_entered.emit(_player)
+	portal.traveller_exited.emit(_player)
+	_expect(travel == [0, 1] and entered == [0, 1] and exited == [0, 1],
+			"a detached portal reports no events to its former hosts")
+	_expect(portal.travel_requested.get_connections().is_empty()
+			and portal.traveller_entered.get_connections().is_empty()
+			and portal.traveller_exited.get_connections().is_empty(),
+			"a portal departure releases the host's signal connections")
+	hosts[0].get_current_level().add_child(portal)
+	portal.travel()
+	_expect(travel == [1, 1], "a returned portal has exactly one current host connection")
+	for view in views:
+		view.queue_free()
+	await _ticks(2)
+
+
+## A public travel callback can transfer the portal before its old host's automatic response.
+func _check_portal_callback_transfer() -> void:
+	var first_view := _host_view()
+	var second_view := _host_view()
+	var first := first_view.get_child(0) as LevelHost
+	var second := second_view.get_child(0) as LevelHost
+	var portal := LevelPortal.new()
+	portal.target_level = MEADOW
+	first.get_current_level().add_child(portal)
+	first.portal_travel_requested.connect(func(moved: LevelPortal) -> void:
+		moved.reparent(second.get_current_level()))
+	portal.travel()
+	_expect(not first.is_changing() and portal.get_parent() == second.get_current_level(),
+			"an automatic response cannot change the old host after a public callback transfers its portal")
+	first_view.queue_free()
+	second_view.queue_free()
+	await _ticks(2)
+
+
+## Removing a portal occupied by the actual hero dismisses its offer and releases the host's subscriptions.
+func _check_departing_portal_offer() -> void:
+	var level := _levels.get_current_level()
+	var original := _player.global_position
+	await _teleport(Vector3.ZERO)
+	var portal := LevelPortal.new()
+	portal.title = "Lonely Isle"
+	portal.target_level = ISLAND
+	portal.collision_layer = 0
+	portal.collision_mask = 2
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 1.1
+	cylinder.height = 2.0
+	shape.shape = cylinder
+	shape.position = Vector3(0, 1, 0)
+	portal.add_child(shape)
+	portal.position = level.to_local(_player.global_position)
+	level.add_child(portal)
+	await _ticks(3)
+	var was_offered := _prompt.get_portal() == portal and portal.has_traveller()
+	level.remove_child(portal)
+	_expect(was_offered and _prompt.get_portal() != portal,
+			"a departing occupied portal dismisses its offer without retaining stale subscriptions")
+	portal.free()
+	await _teleport(original)
+
+
+## A request cancelled before its deferred start neither announces nor replaces a level or pauses the game.
+func _check_cancelled_deferred_change() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var initial := host.get_current_level()
+	var started: Array[String] = []
+	host.level_change_started.connect(func(path: String) -> void: started.append(path))
+	var errors := _error_count()
+	var accepted := host.change_level(MEADOW)
+	view.remove_child(host)
+	await _frames(2)
+	_expect(accepted == OK and started.is_empty() and not host.is_changing()
+			and host.get_current_level() == initial and not _tree.paused and _error_count() == errors,
+			"a host removed before the deferred start cancels without signals, replacement, pause or errors")
+	host.free()
+	view.queue_free()
+	await _frames(2)
+
+
+## Consecutive cancellations retain every load reference, including a path requested again before collection.
+func _check_cancelled_load_ownership() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var accepted: Array[Error] = []
+	for path: String in [MEADOW, ISLAND, MEADOW]:
+		accepted.append(host.change_level(path))
+		view.remove_child(host)
+		view.add_child(host)
+	host.free()
+	await _frames(2)
+	_expect(accepted == [OK, OK, OK]
+			and ResourceLoader.load_threaded_get_status(MEADOW) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+			and ResourceLoader.load_threaded_get_status(ISLAND) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+			"freeing a repeatedly detached host collects all outstanding loads without a duplicate reference")
+	# A failed implementation still releases its loader references before the check process exits.
+	for path: String in [MEADOW, ISLAND]:
+		while ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_get(path)
+	view.queue_free()
+	await _frames(2)
+
+
+## A cancelled screen wait cannot resume the old request, even after the host accepts the same path again.
+func _check_reentered_change(path: String, during_open: bool) -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(HeldScreen)
+	var screen := scene as HeldScreen
+	screen.hold_open = during_open
+	screen.hold_close = not during_open
+	view.add_child(screen)
+	host.loading_screen = screen
+	var finished: Array[Node3D] = []
+	host.level_change_finished.connect(func(level: Node3D) -> void: finished.append(level))
+	host.change_level(MEADOW, &"default", "first")
+	await _host_until(func() -> bool: return screen.waiting)
+	var reached_wait := screen.waiting
+	view.remove_child(host)
+	view.add_child(host)
+	host.min_loading_time = 1.0
+	var accepted := host.change_level(path, &"default", "second")
+	await _frames(1)
+	screen.released.emit()
+	await _frames(2)
+	var new_request_alive := host.is_changing() and finished.is_empty()
+	await _host_until(func() -> bool: return not host.is_changing())
+	var level := host.get_current_level()
+	_expect(reached_wait and accepted == OK and new_request_alive and finished == [level]
+			and level.scene_file_path == path and not _tree.paused,
+			"a cancelled %s wait cannot replace or finish the next level request (%s)"
+			% ["open" if during_open else "close", path.get_file()])
+	view.queue_free()
+	await _frames(3)
+
+
+## Synchronous lifecycle changes in either public progress signal cancel the emitting request at that boundary.
+func _check_signal_cancellation(after_swap: bool) -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var finished: Array[Node3D] = []
+	host.level_change_finished.connect(func(level: Node3D) -> void: finished.append(level))
+	if after_swap:
+		host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void:
+			view.remove_child(host), CONNECT_ONE_SHOT)
+	else:
+		host.level_change_started.connect(func(_path: String) -> void: view.remove_child(host), CONNECT_ONE_SHOT)
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return not host.is_inside_tree())
+	var cancelled := not host.is_inside_tree() and not host.is_changing() and not _tree.paused
+	view.add_child(host)
+	host.change_level(ISLAND)
+	await _host_until(func() -> bool: return not host.is_changing())
+	var level := host.get_current_level()
+	_expect(cancelled and finished == [level] and level.scene_file_path == ISLAND,
+			"cancellation from level_%s leaves the retained host ready for a new change"
+			% ["loaded" if after_swap else "change_started"])
+	view.queue_free()
+	await _frames(3)
+
+
+## An old warmup continuation cannot finish after a new request has begun on the reattached host.
+func _check_warmup_cancellation() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.warmup_frames = 6
+	var loaded: Array[Node3D] = []
+	var finished: Array[Node3D] = []
+	host.level_loaded.connect(func(level: Node3D, _spawn: Node3D) -> void: loaded.append(level))
+	host.level_change_finished.connect(func(level: Node3D) -> void: finished.append(level))
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return not loaded.is_empty())
+	view.remove_child(host)
+	view.add_child(host)
+	host.min_loading_time = 1.0
+	host.change_level(ISLAND)
+	await _frames(8)
+	var still_changing := host.is_changing() and finished.is_empty()
+	await _host_until(func() -> bool: return not host.is_changing())
+	_expect(still_changing and finished == [host.get_current_level()]
+			and host.get_current_level().scene_file_path == ISLAND,
+			"a cancelled warmup cannot finish or clear the next request")
+	view.queue_free()
+	await _frames(3)
+
+
+## A request cancelled while its screen waits for the frame to take never takes it, before or after its replacement
+## has finished.
+func _check_superseded_screen() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(CountedCaptureScreen)
+	var screen := scene as CountedCaptureScreen
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return _is_capturing(screen))
+	view.remove_child(host)
+	view.add_child(host)
+	host.change_level(ISLAND)
+	await _host_until(func() -> bool: return not host.is_changing())
+	var replacement_finished := not screen.visible and not screen.is_open()
+	await _frames(3)
+	_expect(replacement_finished and screen.captures == 1 and not screen.visible and not screen.is_open()
+			and not screen.is_processing(),
+			"a superseded opening takes no frame and cannot reopen the screen after the new level change has finished")
+	view.queue_free()
+	await _frames(3)
+
+
+## A screen can finish after its host has been freed without resuming a coroutine on the freed host.
+func _check_freed_screen_wait() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(HeldScreen)
+	var screen := scene as HeldScreen
+	screen.hold_open = true
+	view.add_child(screen)
+	host.loading_screen = screen
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return screen.waiting)
+	var errors := _error_count()
+	host.free()
+	screen.released.emit()
+	await _frames(2)
+	_expect(_error_count() == errors and not _tree.paused,
+			"a late screen completion does not resume a freed host or retain its pause")
+	view.queue_free()
+	await _frames(2)
+
+
+## An obsolete minimum-duration timer cannot finish a newer change on the same retained host.
+func _check_minimum_cancellation() -> void:
+	var view := _host_view(ArrivalHost.new())
+	var host := view.get_child(0) as LevelHost
+	host.min_loading_time = 1.0
+	var loaded: Array[Node3D] = []
+	var finished: Array[Node3D] = []
+	host.level_loaded.connect(func(level: Node3D, _spawn: Node3D) -> void: loaded.append(level))
+	host.level_change_finished.connect(func(level: Node3D) -> void: finished.append(level))
+	host.change_level("res://shared/world/props/solid_box.tscn")
+	await _host_until(func() -> bool: return not loaded.is_empty())
+	var first_waiting := host.is_changing() and finished.is_empty()
+	view.remove_child(host)
+	view.add_child(host)
+	host.min_loading_time = 5.0
+	host.change_level("res://shared/world/props/barrel/barrel.tscn")
+	await _tree.create_timer(1.2, true, false, true).timeout
+	var still_changing := first_waiting and host.is_changing() and finished.is_empty()
+	await _host_until(func() -> bool: return loaded.size() == 2)
+	var deadline := _tree.create_timer(host.min_loading_time + 1.0, true, false, true)
+	while host.is_changing() and deadline.time_left > 0.0:
+		await _tree.process_frame
+	_expect(still_changing and finished == [host.get_current_level()],
+			"an obsolete minimum-duration wait cannot finish the next request")
+	view.queue_free()
+	await _frames(3)
+
+
+## A portal handler can detach its host without the automatic response starting a new detached request.
+func _check_portal_cancellation() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var portal := LevelPortal.new()
+	portal.target_level = MEADOW
+	host.get_current_level().add_child(portal)
+	host.portal_travel_requested.connect(func(_portal: LevelPortal) -> void: view.remove_child(host))
+	portal.travel()
+	await _frames(2)
+	_expect(not host.is_inside_tree() and not host.is_changing(),
+			"the automatic portal response respects a host departure from the request signal")
+	host.free()
+	view.queue_free()
+	await _frames(2)
+
+
+## A screen opened again while its bar was catching up stays up: the closing it superseded does not hide it.
+func _check_screen_close_reentry() -> void:
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 0.0
+	_tree.root.add_child(screen)
+	await _open_screen(screen, "first")
+	screen.set_progress(1.0)
+	screen.close()
+	var catching_up := screen.is_open() and not screen.is_covering()
+	screen.open("second")
+	await _frames(3)
+	_expect(catching_up and screen.visible and screen.is_covering() and screen.is_processing(),
+			"a superseded closing cannot hide the reopened screen")
+	screen.queue_free()
+	await _frames(2)
+
+
+## Leaving the tree ends a screen's opening even if the same screen returns before it would take its frame.
+func _check_screen_departure() -> void:
+	var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+	scene.set_script(CountedCaptureScreen)
+	var screen := scene as CountedCaptureScreen
+	screen.fade_time = 0.0
+	_tree.root.add_child(screen)
+	screen.open("cancelled")
+	_tree.root.remove_child(screen)
+	_tree.root.add_child(screen)
+	await _frames(3)
+	_expect(screen.captures == 0 and not screen.visible and not screen.is_open() and not screen.is_processing(),
+			"an opening ended by departure stays ended after the screen returns")
+	screen.queue_free()
+	await _frames(2)
+
+
+## A small independent world with a retained initial level and no navigation wait or loading-time minimum.
+func _host_view(host: LevelHost = null) -> SubViewport:
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	_tree.root.add_child(view)
+	if host == null:
+		host = LevelHost.new()
+	host.navigation_timeout = 0.0
+	host.min_loading_time = 0.0
+	host.warmup_frames = 0
+	var initial := Node3D.new()
+	host.add_child(initial)
+	view.add_child(host)
+	return view
+
+
+## Waits for an asynchronous loading boundary, using a real-time deadline rather than accelerated frame time.
+func _host_until(condition: Callable) -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		OS.delay_usec(1000)
+		await _tree.process_frame
+
+
+## Opens [param screen] and waits until it covers the game.
+func _open_screen(screen: LoadingScreen, title: String) -> void:
+	screen.open(title)
+	await _host_until(func() -> bool: return screen.is_covering())
+
+
+## Closes [param screen] and waits until it has gone.
+func _close_screen(screen: LoadingScreen) -> void:
+	screen.close()
+	await _host_until(func() -> bool: return not screen.is_open())
+
+
+## [param screen] is asked to open and waits for the frame to take: up, and not shown yet.
+static func _is_capturing(screen: LoadingScreen) -> bool:
+	return screen.is_open() and not screen.visible
+
+
+## A held change stops once the new level is made: the level is not in the tree, the old one is current and the screen
+## covers the game, until release_change(); then the old level hears level_leaving while it is still in place, and the
+## change ends as any other. A change released before it is made does not stop; with no held change, release and
+## cancel say so.
+func _check_held_change() -> void:
+	print("\n== a held change")
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	var screen := (
+			(load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate() as LoadingScreen)
+	screen.fade_time = 0.0
+	view.add_child(screen)
+	host.loading_screen = screen
+	var old := host.get_current_level()
+	var old_id := old.get_instance_id()
+	var heard: Array[String] = []
+	var built: Array[Node3D] = []
+	var leaving_in_place := [false]
+	host.level_change_started.connect(func(_path: String) -> void: heard.append("started"))
+	host.level_built.connect(func(level: Node3D) -> void:
+		heard.append("built")
+		built.append(level))
+	host.level_leaving.connect(func(level: Node3D) -> void:
+		heard.append("leaving")
+		if level.get_instance_id() == old_id:
+			leaving_in_place[0] = level.is_inside_tree() and host.get_current_level() == level)
+	host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void: heard.append("loaded"))
+	host.level_change_finished.connect(func(_level: Node3D) -> void: heard.append("finished"))
+	var idle := [host.release_change(), host.cancel_change()]
+	var accepted := host.change_level(ISLAND, &"default", "", true)
+	await _host_until(func() -> bool: return not built.is_empty())
+	var made_outside := built.size() == 1 and not built[0].is_inside_tree() and built[0].get_parent() == null
+	await _frames(5)
+	var waited := host.is_changing() and host.get_current_level() == old and screen.is_covering() \
+			and heard == ["started", "built"] and not built[0].is_inside_tree()
+	var released := host.release_change()
+	await _host_until(func() -> bool: return not host.is_changing())
+	var level := host.get_current_level()
+	var order := heard.duplicate()
+	var swapped: bool = released == OK and level == built[0] and level.is_inside_tree() and leaving_in_place[0] \
+			and not is_instance_id_valid(old_id) and order == ["started", "built", "leaving", "loaded", "finished"] \
+			and not screen.is_open()
+	var not_held := host.change_level(MEADOW)
+	var unheld_release := host.release_change()
+	await _host_until(func() -> bool: return not host.is_changing())
+	heard.clear()
+	var early := host.change_level(ISLAND, &"default", "", true)
+	var early_release := host.release_change()
+	await _host_until(func() -> bool: return not host.is_changing())
+	print("idle release and cancel %s; held: accepted %s, made outside the tree %s, waited %s, released %s; %s; " % [
+			idle.map(error_string), error_string(accepted), made_outside, waited, error_string(released), order]
+			+ "release of a change not held %s (%s), released early %s (%s): %s" % [error_string(unheld_release),
+			error_string(not_held), error_string(early_release), error_string(early), heard])
+	_expect(idle == [ERR_DOES_NOT_EXIST, ERR_DOES_NOT_EXIST] and unheld_release == ERR_DOES_NOT_EXIST,
+			"with no held change, release_change and cancel_change say there is none")
+	_expect(accepted == OK and made_outside and waited,
+			"a held change waits with the new level made outside the tree, the old one current and the screen up")
+	_expect(swapped,
+			"released, the change swaps the levels and finishes; the old level hears level_leaving while in place")
+	_expect(not_held == OK and early == OK and early_release == OK
+			and heard == ["started", "built", "leaving", "loaded", "finished"]
+			and host.get_current_level().scene_file_path == ISLAND,
+			"a change released before its level is made goes through without stopping")
+	view.queue_free()
+	await _frames(3)
+
+
+## A change cancelled at each of its steps ends there: before the old level has gone it stays and the level made for
+## the change is freed, after that the new one stays (a cancel during the swap comes right after level_loaded). The
+## pause ends, the screen goes, level_change_cancelled comes once and nothing of the change after it, and a new change
+## started from that signal goes through.
+func _check_cancelled_changes() -> void:
+	print("\n== a change cancelled at each step")
+	var before_swap := ["started"]
+	var after_swap := ["started", "built", "leaving", "loaded"]
+	var expected := {
+		"requested": [], "started": before_swap, "opening": before_swap, "built": ["started", "built"],
+		"leaving": after_swap, "loaded": after_swap, "warmup": after_swap, "closing": after_swap,
+	}
+	for step: String in expected:
+		var view := _host_view(ArrivalHost.new())
+		var host := view.get_child(0) as LevelHost
+		host.warmup_frames = 30 if step == "warmup" else 0
+		var scene := (load("res://addons/iso_orbit/levels/loading_screen.tscn") as PackedScene).instantiate()
+		scene.set_script(HeldScreen)
+		var screen := scene as HeldScreen
+		screen.hold_open = step == "opening"
+		screen.hold_close = step == "closing"
+		view.add_child(screen)
+		host.loading_screen = screen
+		var old_id := host.get_current_level().get_instance_id()
+		var heard: Array[String] = []
+		var built: Array[Node3D] = []
+		var results: Array[Error] = []
+		var at_cancel := {}
+		var swapped := step in ["leaving", "loaded", "warmup", "closing"]
+		# Only the first change is cancelled; the one started from level_change_cancelled goes through.
+		var cancel := func() -> void:
+			if results.is_empty():
+				results.append(host.cancel_change())
+		host.level_change_started.connect(func(_path: String) -> void:
+			heard.append("started")
+			if step == "started":
+				cancel.call())
+		host.level_built.connect(func(level: Node3D) -> void:
+			heard.append("built")
+			if results.is_empty():
+				built.append(level))
+		host.level_leaving.connect(func(_level: Node3D) -> void:
+			heard.append("leaving")
+			if step == "leaving":
+				cancel.call())
+		host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void:
+			heard.append("loaded")
+			if step == "loaded":
+				cancel.call())
+		host.level_change_finished.connect(func(_level: Node3D) -> void: heard.append("finished"))
+		host.level_change_failed.connect(func(_path: String, _error: Error) -> void: heard.append("failed"))
+		host.level_change_cancelled.connect(func(_path: String) -> void:
+			var level := host.get_current_level()
+			var in_place := level != null and (
+					level.scene_file_path == ISLAND if swapped else level.get_instance_id() == old_id)
+			at_cancel.merge({heard = heard.duplicate(), in_place = in_place, paused = _tree.paused,
+					changing = host.is_changing(), shown = screen.shown}, true)
+			heard.append("cancelled")
+			heard.append(error_string(host.change_level("res://shared/world/props/barrel/barrel.tscn"))))
+		var errors := _error_count()
+		var accepted := host.change_level(ISLAND, &"default", "", step == "built")
+		if step == "requested":
+			cancel.call()
+		elif step == "opening" or step == "closing":
+			await _host_until(func() -> bool: return screen.waiting)
+			cancel.call()
+			screen.released.emit()
+		elif step == "built":
+			await _host_until(func() -> bool: return not built.is_empty())
+			await _frames(2)
+			cancel.call()
+		elif step == "warmup":
+			await _host_until(func() -> bool: return heard.has("loaded"))
+			await _frames(3)
+			cancel.call()
+		await _host_until(func() -> bool: return heard.has("cancelled") and not host.is_changing())
+		var current := host.get_current_level()
+		var in_place: bool = at_cancel.get("in_place", false)
+		var freed := swapped or built.is_empty() or not is_instance_valid(built[0])
+		var tail := heard.slice(heard.find("cancelled"))
+		print("%s: cancel %s, heard %s, then %s; the level in place %s, the one made freed %s, paused %s, screen up %s"
+				% [step, results.map(error_string), at_cancel.get("heard"), tail, in_place, freed,
+				at_cancel.get("paused"), at_cancel.get("shown")])
+		_expect(accepted == OK and results == [OK] and at_cancel.get("heard") == expected[step] and in_place and freed
+				and not at_cancel.get("paused") and not at_cancel.get("changing") and not at_cancel.get("shown"),
+				"a change cancelled at %s ends there, with its level in place, no pause and no screen" % step)
+		_expect(tail == ["cancelled", "OK", "started", "built", "leaving", "loaded", "finished"]
+				and current.scene_file_path == "res://shared/world/props/barrel/barrel.tscn" and not _tree.paused
+				and _error_count() == errors,
+				"after a cancel at %s nothing of the old change comes, and a new change goes through" % step)
+		view.queue_free()
+		await _frames(3)
+
+
+## A control let through the loading screen gets its clicks and, while the focus is in it, its keys; the game still
+## gets nothing: a click beside it and the settings key with the focus in the control are lost. A press on the control
+## released beside it does not keep it held, and once it is no longer let through, it gets nothing either.
+func _check_input_through() -> void:
+	print("\n== input let through the loading screen")
+	var layer := CanvasLayer.new()
+	layer.layer = _loading.layer + 10
+	var button := Button.new()
+	button.text = "Leave"
+	button.position = Vector2(100, 100)
+	button.size = Vector2(200, 60)
+	layer.add_child(button)
+	_main.add_child(layer)
+	var probe := InputProbe.new()
+	_main.add_child(probe)
+	_main.move_child(probe, 0)
+	var presses := [0]
+	button.pressed.connect(func() -> void: presses[0] += 1)
+	var fade_time := _loading.fade_time
+	_loading.fade_time = 0.0
+	_loading.let_input_through(button)
+	await _open_screen(_loading, "")
+	var ui: UiRoot = _main.get_node("UiRoot")
+	var on_button := button.position + button.size / 2.0
+	var beside := Vector2(700, 450)
+	await _click(on_button, on_button)
+	var clicked: bool = presses[0] == 1
+	await _click(on_button, beside)
+	await _click(on_button, on_button)
+	var not_held: bool = presses[0] == 2
+	var seen := probe.seen
+	await _click(beside, beside)
+	var lost_click: bool = presses[0] == 2 and probe.seen == seen
+	button.grab_focus()
+	_send_key(KEY_ENTER)
+	await _frames(2)
+	var by_key: bool = presses[0] == 3
+	_send_key(KEY_F10)
+	await _frames(2)
+	var settings := ui.has_open_screens()
+	_loading.stop_letting_through(button)
+	await _click(on_button, on_button)
+	_send_key(KEY_ENTER)
+	await _frames(2)
+	var stopped: bool = presses[0] == 3
+	var unhandled := probe.unhandled
+	await _close_screen(_loading)
+	_loading.fade_time = fade_time
+	layer.queue_free()
+	probe.queue_free()
+	await _frames(2)
+	print("clicked %s, a press released beside it not held %s, a click beside it lost %s, by key %s, the settings %s, "
+			% [clicked, not_held, lost_click, by_key, settings]
+			+ "nothing once stopped %s (%d presses); left unhandled %d" % [stopped, presses[0], unhandled])
+	_expect(clicked and not_held and by_key, "a control let through gets its clicks and, with the focus, its keys")
+	_expect(lost_click and not settings and unhandled == 0,
+			"the game gets nothing: a click beside the control, the settings key, nothing left unhandled")
+	_expect(stopped, "once no longer let through, the control gets nothing")
+
+
+## A click of the left button pressed at [param pressed] and released at [param released], in viewport coordinates.
+func _click(pressed: Vector2, released: Vector2) -> void:
+	_send_button(MOUSE_BUTTON_LEFT, true, pressed)
+	await _frames(1)
+	# A button follows the pointer, not the release: it must have seen the pointer leave.
+	if released != pressed:
+		_send_motion(released, released - pressed)
+		await _frames(1)
+	_send_button(MOUSE_BUTTON_LEFT, false, released)
+	await _frames(2)
+
+
+## Removing a host while it waits for the navigation map releases its global signal at once.
+func _check_navigation_wait_cleanup() -> void:
+	var view := _host_view()
+	var host := view.get_child(0) as LevelHost
+	host.navigation_timeout = 10.0
+	var loaded := [false]
+	host.level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void: loaded[0] = true)
+	host.change_level(MEADOW)
+	await _host_until(func() -> bool: return loaded[0])
+	var callback := host._on_map_changed
+	var was_connected: bool = loaded[0] and host.is_changing() and NavigationServer3D.map_changed.is_connected(callback)
+	view.remove_child(host)
+	var disconnected := not NavigationServer3D.map_changed.is_connected(callback)
+	_expect(was_connected and disconnected, "a departing level host releases its unfinished navigation callback")
+	# A failing implementation must still let the check process shut down normally after reporting the failure.
+	if not disconnected:
+		NavigationServer3D.map_changed.disconnect(callback)
+	host.free()
+	view.queue_free()
+	await _ticks(2)
 
 
 ## The meadow is the level the game starts on; its spawn point is where the hero stood before the levels came: at the
@@ -435,6 +1671,41 @@ func _check_controls_given_back() -> void:
 			"off, the input nodes stop; back, they process as they did before, even after a second \"off\"")
 
 
+## For a game played over the network: with portals_change_level off, a portal's request only comes out of the host
+## (portal_travel_requested), and the level stays; with pause_game off, a change keeps the game going behind the
+## loading screen: the tree is never paused, and the hero's tick goes on.
+func _check_network_options() -> void:
+	print("\n== a portal only reported, a change without the pause")
+	var requests: Array[LevelPortal] = []
+	var on_request := func(portal: LevelPortal) -> void: requests.append(portal)
+	_levels.portal_travel_requested.connect(on_request)
+	_levels.portals_change_level = false
+	var pad := _get_portal()
+	pad.travel()
+	var started := await _wait_for_start()
+	_levels.portals_change_level = true
+	_levels.portal_travel_requested.disconnect(on_request)
+	_levels.pause_game = false
+	var ticks := [0]
+	var count_tick := func() -> void: ticks[0] += 1
+	_tree.physics_frame.connect(count_tick)
+	var there := _levels.change_level(ISLAND, &"default", "Lonely Isle")
+	var change := await _wait_for_change()
+	var back := _levels.change_level(MEADOW, &"from_island", "Green Vale")
+	var change_back := await _wait_for_change()
+	_tree.physics_frame.disconnect(count_tick)
+	_levels.pause_game = true
+	var home := _levels.get_current_level().scene_file_path
+	print("the request: reported %s, a change started %s; without the pause: there %s, back %s, paused %s, %d ticks "
+			% [requests == [pad], started, error_string(there), error_string(back), change.paused or change_back.paused,
+			ticks[0]] + "in %d frames, on %s" % [change.frames + change_back.frames, home])
+	_expect(requests == [pad] and not started, "with portals_change_level off the request is reported, and the level stays")
+	_expect(there == OK and back == OK and not change.paused and not change_back.paused and home == MEADOW,
+			"with pause_game off the level changes there and back, and the game is never paused")
+	_expect(ticks[0] > 0, "the physics ticks go on during the change")
+	await _teleport(Vector3.ZERO)
+
+
 ## A wrong level file: no such file, or a file that is not a scene. The change does not start, the level stays.
 func _check_wrong_level() -> void:
 	print("\n== wrong level files")
@@ -450,12 +1721,12 @@ func _check_wrong_level() -> void:
 			"the level stays, and no loading screen comes")
 
 
-## Waits until a level change starts (input reaches the game a frame or two later), no longer than [param max_frames].
-## Returns whether it has started.
+## Waits until the loading screen opens after the accepted request, no longer than [param max_frames]. Returns
+## whether it has opened.
 func _wait_for_start(max_frames := 10) -> bool:
 	for i in max_frames:
 		await _tree.process_frame
-		if _levels.is_changing():
+		if _loading.is_open():
 			return true
 	return false
 
@@ -480,6 +1751,481 @@ func _wait_for_change(max_msec := 30000) -> Dictionary:
 		bar.append(shown)
 		paused = paused or _tree.paused
 	return {frames = frames, bar = bar, grew = grew, paused = paused}
+
+
+## A set of levels, as a network server holds them: the meadow comes at once, the island in the background, each in a
+## world of its own. A second request for the island, the meadow again (also by a path through ".."), no such file and
+## a file that is no scene are refused; a scene that is no level fails, with an error. A level is known by its file
+## however its path is written, by "uid://" too. A body on the meadow moved to the island's arrival point is in the
+## island's world only, and the set knows the level of a node; a level removed goes with its world.
+func _check_level_set() -> void:
+	print("\n== a set of levels in worlds of their own")
+	_set = LevelSet.new()
+	_set.initial_level = MEADOW
+	var made: Array[Node3D] = []
+	var made_outside := [true]
+	_set.level_made.connect(func(level: Node3D) -> void:
+		made.append(level)
+		made_outside[0] = made_outside[0] and not level.is_inside_tree() and _set.get_level(MEADOW if made.size() == 1
+				else ISLAND) == level)
+	var leaving_in_place := [false]
+	_set.level_leaving.connect(func(level: Node3D) -> void:
+		leaving_in_place[0] = level.is_inside_tree() and _set.get_level(MEADOW) == null)
+	_tree.root.add_child(_set)
+	var meadow := _set.get_level(MEADOW)
+	var added: Array[Node3D] = []
+	var failed: Array[Error] = []
+	_set.level_added.connect(func(level: Node3D) -> void: added.append(level))
+	_set.level_add_failed.connect(func(_path: String, error: Error) -> void: failed.append(error))
+	var results := [_set.add_level(ISLAND), _set.add_level(ISLAND), _set.add_level(MEADOW),
+			_set.add_level("res://shared/world/levels/../levels/world/world.tscn"), _set.add_level("res://no_such_level.tscn"),
+			_set.add_level("res://icon.svg")]
+	var files := [LevelSet.file_of(ResourceUID.id_to_text(ResourceLoader.get_resource_uid(ISLAND))),
+			LevelSet.file_of("res://shared/world/levels/../levels/world/./world.tscn")]
+	_tree.call(&"expect_error", "could not be added")
+	var not_a_level := _set.add_level("res://gdscript/ui/travel_prompt.tscn")
+	# The island loads in the background. Without a window the frames run much faster than a level loads, and a busy
+	# machine slows the load down: wait by real time, as _wait_for_change() does.
+	var start := Time.get_ticks_msec()
+	while not (added.size() == 1 and failed.size() == 1) and Time.get_ticks_msec() - start < 30000:
+		await _tree.process_frame
+	var missed: Array = _tree.call(&"take_expected_errors")
+	var island := _set.get_level(ISLAND)
+	if island == null:
+		_expect(false, "the island is added within 30 s (added %s, failed %s)" % [added, failed.map(error_string)])
+		_set.queue_free()
+		_set = null
+		return
+	var body := (load("res://gdscript/player/player.tscn") as PackedScene).instantiate() as GroundCharacter
+	_set.move_into(body, meadow, Transform3D.IDENTITY)
+	await _ticks(2)
+	var arrival := _set.find_spawn_point(island)
+	_set.move_into(body, island, Transform3D(Basis.IDENTITY, arrival.global_position))
+	await _ticks(2)
+	var worlds_apart: bool = meadow != null and island != null \
+			and meadow.get_world_3d() != island.get_world_3d() and island.get_world_3d() != _player.get_world_3d()
+	var on_island := _found_at(island.get_world_3d(), arrival.global_position, [body.get_rid()])
+	var on_meadow := _found_at(meadow.get_world_3d(), Vector3.ZERO, [body.get_rid()])
+	var level_of: bool = _set.get_level_of(body) == island and _set.get_level_of(meadow) == meadow \
+			and _set.get_level_of(_player) == null and _set.get_container(island).is_ancestor_of(body)
+	var made_first: bool = made == [meadow, island] and made_outside[0]
+	_set.remove_level(meadow)
+	await _tree.process_frame
+	print("results %s, not a level %s, added %s, failed %s, the error reported %s; worlds apart %s; the body on the "
+			% [results.map(error_string), error_string(not_a_level), added, failed.map(error_string), missed.is_empty(),
+			worlds_apart] + "island %s, on the meadow %s; levels of nodes %s; the meadow gone %s, the levels %s" % [
+			on_island, on_meadow, level_of, _set.get_level(MEADOW) == null and not is_instance_valid(meadow),
+			_set.get_levels()])
+	print("the files of the island's uid and of a path through \"..\": %s" % [files])
+	_expect(results == [OK, ERR_BUSY, ERR_ALREADY_EXISTS, ERR_ALREADY_EXISTS, ERR_FILE_NOT_FOUND, ERR_INVALID_PARAMETER]
+			and not_a_level == OK and failed == [ERR_INVALID_DATA] and missed.is_empty(),
+			"the set refuses what it cannot add, and a scene that is no level fails with an error")
+	_expect(files == [ISLAND, MEADOW], "a level is known by its file, however its path is written")
+	_expect(added == [island] and worlds_apart,
+			"the meadow comes at once and the island later, each in a world of its own")
+	_expect(on_island and not on_meadow and level_of, "a body moved to the island is in the island's world only")
+	_expect(_set.get_level(MEADOW) == null and not is_instance_valid(meadow) and _set.get_levels() == [island],
+			"a level removed goes with its world")
+	_expect(made_first and leaving_in_place[0],
+			"each level is announced made before it enters the tree, and leaving while its nodes are still there")
+	body.queue_free()
+	await _ticks(2)
+
+
+## The island of the set of levels that _check_level_set() built, for the checks after it; null, with the failure
+## reported for [param check], if the set never got it.
+func _set_island(check: String) -> Node3D:
+	var island: Node3D = _set.get_level(ISLAND) if _set != null else null
+	if island == null:
+		_expect(false, "%s: the set of levels has no island" % check)
+	return island
+
+
+## Free places at the island's arrival point, with the ranger out of the way: characters stand on the point and on the
+## places beside it, a crate on the place behind it; a newcomer goes to the nearest free place, behind and to the right,
+## on the ground, the spacing of the point away from the others. With a body ignored, its place is free.
+func _check_free_places() -> void:
+	print("\n== free places at a spawn point")
+	var island := _set_island("free places at a spawn point")
+	if island == null:
+		return
+	var spawn := _set.find_spawn_point(island)
+	var ranger := island.find_child("IslandPatrol", true, false) as PatrolActor
+	ranger.controller.stop()
+	ranger.character.teleport(ranger.route.global_transform * ranger.route.curve.get_point_position(0))
+	var container := _set.get_container(island)
+	var others: Array[GroundCharacter] = [_dummy(container, spawn.global_position),
+			_dummy(container, _spot(spawn, Vector2(1, 0))), _dummy(container, _spot(spawn, Vector2(-1, 0)))]
+	var crate := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3.ONE
+	shape.shape = box
+	crate.add_child(shape)
+	crate.position = _spot(spawn, Vector2(0, 1)) + Vector3.UP * 0.5
+	container.add_child(crate)
+	# The physics server moves the bodies put there at its next step.
+	await _ticks(2)
+	var newcomer := (load("res://gdscript/player/player.tscn") as PackedScene).instantiate() as GroundCharacter
+	var place := spawn.find_free_place(newcomer)
+	var second := spawn.find_free_place(newcomer)
+	var on_spawn := spawn.find_free_place(newcomer, [others[0].get_rid()])
+	newcomer.free()
+	var nearest := INF
+	for other in others:
+		var apart := place - other.global_position
+		nearest = minf(nearest, Vector2(apart.x, apart.z).length())
+	var expected := _spot(spawn, Vector2(1, 1))
+	print("the newcomer at %s (expected %s), the nearest character %.3f m; the next place given %s; with the character "
+			% [place, expected, nearest, second] + "on the point ignored %s (the point %s)" % [on_spawn,
+			spawn.global_position])
+	_expect(place.distance_to(expected) < 0.01 and nearest >= spawn.spacing - 0.01,
+			"a newcomer takes the nearest free place, past characters and a crate, on the ground")
+	_expect(second.distance_to(place) > 0.5, "a place given in this physics step is not given again")
+	_expect(on_spawn.distance_to(spawn.global_position) < 0.01, "with the character on it ignored, the point is free")
+	for other in others:
+		other.queue_free()
+	crate.queue_free()
+	await _ticks(2)
+
+
+## Free places around any point, as beside a network game's host: the host's own place is taken, a place inside an area
+## that sees the body is not free, one that does not see it is; with areas not looked at the area's place is free; with
+## no free place the answer is NAN. A spawn point inside an area gives the place beside it.
+func _check_places_around() -> void:
+	print("\n== free places around a point, out of the areas that would notice the body")
+	var fixture := _reservation_world()
+	var level: Node3D = fixture.level
+	var host := _reservation_capsule(0.35, 1.8)
+	level.add_child(host)
+	var sees := _area_at(level, Vector3(1.5, 0.0, 0.0), 0.5, 2)
+	_area_at(level, Vector3(-1.5, 0.0, 0.0), 0.5, 4)
+	await _ticks(2)
+	var newcomer := _reservation_capsule(0.35, 1.8)
+	var origin := Transform3D.IDENTITY
+	var none: Array[RID] = []
+	var beside := SpawnPoint.find_free_place_around(level, origin, newcomer, Basis(), none)
+	await _ticks(1)
+	var into_area := SpawnPoint.find_free_place_around(level, origin, newcomer, Basis(), none, 1.5, false)
+	await _ticks(1)
+	(sees.get_child(0) as CollisionShape3D).shape.set(&"radius", 40.0)
+	var everywhere := SpawnPoint.find_free_place_around(level, origin, newcomer, Basis(), none)
+	(sees.get_child(0) as CollisionShape3D).shape.set(&"radius", 0.5)
+	await _ticks(1)
+	var point := SpawnPoint.new()
+	point.position = Vector3(1.5, 0.0, 6.0)
+	level.add_child(point)
+	_area_at(level, point.position, 0.5, 2)
+	await _ticks(2)
+	var at_point := point.find_free_place(newcomer)
+	print("beside the host %s; with areas not looked at %s; areas everywhere %s; at a point in an area %s" % [beside,
+			into_area, everywhere, at_point])
+	_expect(beside.distance_to(Vector3(-1.5, 0.0, 0.0)) < 0.01,
+			"past the host's own place and an area that sees the body, to an area that does not")
+	_expect(into_area.distance_to(Vector3(1.5, 0.0, 0.0)) < 0.01, "with areas not looked at, the area's place is free")
+	_expect(is_nan(everywhere.y), "with no free place the answer is NAN")
+	_expect(at_point.distance_to(point.position + Vector3(1.5, 0.0, 0.0)) < 0.01,
+			"a spawn point inside an area gives the place beside it")
+	newcomer.free()
+	fixture.view.queue_free()
+	await _ticks(2)
+
+
+## A monitoring area with a sphere of [param radius] at [param at] under [param level], on no layer of its own and
+## seeing [param mask], as a portal or a use zone is.
+static func _area_at(level: Node3D, at: Vector3, radius: float, mask: int) -> Area3D:
+	var area := Area3D.new()
+	area.collision_layer = 0
+	area.collision_mask = mask
+	var collision := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	collision.shape = sphere
+	collision.position.y = 0.5
+	area.add_child(collision)
+	area.position = at
+	level.add_child(area)
+	return area
+
+
+## A flat private world for checking pending placement geometry without level props or live characters.
+func _reservation_world() -> Dictionary:
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	_tree.root.add_child(view)
+	var level := Node3D.new()
+	view.add_child(level)
+	var floor_body := StaticBody3D.new()
+	floor_body.position.y = -0.5
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(80, 1, 80)
+	collision.shape = box
+	floor_body.add_child(collision)
+	level.add_child(floor_body)
+	return {view = view, level = level}
+
+
+## An unattached capsule whose feet are at its origin and whose shape can be reserved before physics sees it.
+static func _reservation_capsule(radius: float, height: float) -> CharacterBody3D:
+	var body := CharacterBody3D.new()
+	body.collision_layer = 2
+	body.collision_mask = 3
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = radius
+	capsule.height = height
+	collision.shape = capsule
+	collision.position.y = height * 0.5
+	body.add_child(collision)
+	return body
+
+
+## Same-step places account for enabled shapes, local transforms and other points in the same world.
+func _check_reserved_shapes() -> void:
+	print("\n== pending spawn shapes and independent worlds")
+	var fixture := _reservation_world()
+	var separate := _reservation_world()
+	await _ticks(2)
+	var points: Array[SpawnPoint] = []
+	var places: Array[Vector3] = []
+	for variant in 4:
+		var point := SpawnPoint.new()
+		point.position.x = -12.0 + variant * 6.0
+		point.spacing = 1.5 if variant == 1 else 0.5
+		fixture.level.add_child(point)
+		points.append(point)
+		var first := _reservation_capsule(1.0 if variant == 1 else 0.35, 2.2 if variant == 1 else 1.8)
+		var second := _reservation_capsule(1.0 if variant == 1 else 0.35, 2.2 if variant == 1 else 1.8)
+		if variant == 2:
+			for body in [first, second]:
+				var collision := body.get_child(0) as CollisionShape3D
+				var box := BoxShape3D.new()
+				box.size = Vector3(0.2, 1, 2)
+				collision.shape = box
+				collision.position.y = 0.5
+				body.rotation.y = PI * 0.25
+		elif variant == 3:
+			(first.get_child(0) as CollisionShape3D).position.x = 0.25
+			(second.get_child(0) as CollisionShape3D).position.x = -0.25
+			var disabled := CollisionShape3D.new()
+			var sphere := SphereShape3D.new()
+			sphere.radius = 0.6
+			disabled.shape = sphere
+			disabled.position.y = 0.9
+			disabled.disabled = true
+			first.add_child(disabled)
+		var at := point.find_free_place(first)
+		places.append(at)
+		# A reservation keeps its shape alive even if the original, still-unattached body is released.
+		first.free()
+		var next := point.find_free_place(second)
+		if variant < 2:
+			var diameter := 2.0 if variant == 1 else 0.7
+			_expect(at.distance_to(next) >= diameter - 0.001,
+					"same-step capsules do not overlap at small spacing or with larger supported bodies")
+		elif variant == 2:
+			_expect(next.distance_to(at + Vector3(0.5, 0, 0)) < 0.001,
+					"rotated thin shapes use their actual geometry, preserving the nearest free candidate")
+		else:
+			_expect(next.distance_to(at + Vector3(-0.5, 0, 0)) < 0.001,
+					"reservation queries preserve local shape offsets and omit disabled shapes")
+		second.free()
+	var nearby := SpawnPoint.new()
+	nearby.position = places[0] + Vector3(0.2, 0, 0)
+	nearby.spacing = 0.5
+	fixture.level.add_child(nearby)
+	var body := _reservation_capsule(0.35, 1.8)
+	var adjacent := nearby.find_free_place(body)
+	_expect(adjacent.distance_to(places[0]) >= 0.699,
+			"different spawn points in one world respect pending occupied geometry")
+	var other := SpawnPoint.new()
+	other.position = places[0]
+	separate.level.add_child(other)
+	_expect(other.find_free_place(body).distance_to(places[0]) < 0.001,
+			"matching coordinates in separate worlds have independent reservations")
+	await _ticks(2)
+	_expect(points[0].find_free_place(body).distance_to(places[0]) < 0.001,
+			"the next physics step releases pending places that have no physical occupant")
+	var reserved_shape: WeakRef = weakref((body.get_child(0) as CollisionShape3D).shape)
+	body.free()
+	fixture.view.queue_free()
+	separate.view.queue_free()
+	await _ticks(2)
+	_expect(reserved_shape.get_ref() == null, "unloading the world releases its last reserved spawn shape")
+
+
+## World geometry and reservations use the same current or explicit future basis, without turning the live body.
+func _check_spawn_parent_basis() -> void:
+	for variant in 3:
+		var attached := variant == 1
+		var explicit := variant == 2
+		var fixture := _reservation_world()
+		var point := SpawnPoint.new()
+		point.spacing = 0.5
+		fixture.level.add_child(point)
+		var blocker := StaticBody3D.new()
+		blocker.position = Vector3(0.8, 0.5, 0)
+		var obstacle_shape := CollisionShape3D.new()
+		var obstacle_box := BoxShape3D.new()
+		obstacle_box.size = Vector3(0.25, 1, 0.25)
+		obstacle_shape.shape = obstacle_box
+		blocker.add_child(obstacle_shape)
+		fixture.level.add_child(blocker)
+		var pivot := Node3D.new()
+		pivot.rotation.y = PI * 0.5
+		fixture.level.add_child(pivot)
+		var body := CharacterBody3D.new()
+		body.collision_mask = 1
+		body.position = Vector3(0, 0, 10)
+		var collision := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.2, 1, 2)
+		collision.shape = box
+		collision.position.y = 0.5
+		body.add_child(collision)
+		if attached:
+			pivot.add_child(body)
+		elif not explicit:
+			body.rotation.y = PI * 0.5
+		await _ticks(3)
+		var basis := Basis(Vector3.UP, PI * 0.5) if explicit else (body.global_basis if attached else body.basis)
+		var first := point.find_free_place_with_basis(body, basis) if explicit else point.find_free_place(body)
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = box
+		query.transform = Transform3D(basis, first + Vector3.UP * 0.05) * collision.transform
+		query.collision_mask = 1
+		query.exclude = [body.get_rid()]
+		var hits := (fixture.level as Node3D).get_world_3d().direct_space_state.intersect_shape(query)
+		_expect(first.distance_to(Vector3(-0.5, 0, 0)) < 0.001 and hits.is_empty(),
+				"the nearest spawn position clears the actual shape of an attached or unattached rotated body")
+		body.free()
+		var newcomer := CharacterBody3D.new()
+		newcomer.collision_mask = 1
+		if not explicit:
+			newcomer.rotation.y = PI * 0.5
+		collision = CollisionShape3D.new()
+		collision.shape = box
+		collision.position.y = 0.5
+		newcomer.add_child(collision)
+		var next := (point.find_free_place_with_basis(newcomer, basis) if explicit
+				else point.find_free_place(newcomer))
+		_expect(next.distance_to(Vector3(0, 0, 0.5)) < 0.001,
+				"the same world orientation reserves the first shape without blocking a nearer free row")
+		if explicit:
+			_expect(newcomer.basis.is_equal_approx(Basis.IDENTITY),
+					"querying a future basis leaves the body's live collision orientation untouched")
+		newcomer.free()
+		fixture.view.queue_free()
+		await _ticks(2)
+
+
+## A body in the island's pad, of no traveller group: the pad has it, though it has no traveller; a body beside the pad
+## it has not. Two bodies that swap places in one physics frame: the pad has the one now in it at once, and not the one
+## that left; nor a body moved into another world, nor any body while the pad does not monitor.
+func _check_portal_body() -> void:
+	print("\n== a body standing in a pad")
+	var island := _set_island("a body standing in a pad")
+	if island == null:
+		return
+	var pad := island.find_children("*", "Area3D", true, false).filter(
+			func(node: Node) -> bool: return node is LevelPortal).front() as LevelPortal
+	var container := _set.get_container(island)
+	var inside := _dummy(container, pad.global_position)
+	var beside := _dummy(container, pad.global_position + Vector3(4, 0, 0))
+	await _ticks(3)
+	var found := [pad.has_body(inside), pad.has_body(beside), pad.has_traveller()]
+	# Before the physics server has moved either: a server checks a command right after the frame its body moved in.
+	inside.global_position = pad.global_position + Vector3(4, 0, 0)
+	beside.global_position = pad.global_position
+	beside.rotation.y = PI * 0.5
+	var swapped := [pad.has_body(inside), pad.has_body(beside)]
+	pad.monitoring = false
+	var unwatched := pad.has_body(beside)
+	pad.monitoring = true
+	# Into another world, as a set of levels moves a character to another level: before the pad's next physics step.
+	var other_world := SubViewport.new()
+	other_world.own_world_3d = true
+	_tree.root.add_child(other_world)
+	container.remove_child(beside)
+	other_world.add_child(beside)
+	var after_move := pad.has_body(beside)
+	print("in the pad %s, beside it %s, travellers %s; swapped in one frame %s; not monitoring %s; moved into another"
+			% [found[0], found[1], found[2], swapped, unwatched] + " world, in the pad %s" % after_move)
+	_expect(found == [true, false, false], "the pad knows a body standing in it, whatever its group")
+	_expect(swapped == [false, true], "the pad knows at once a body moved into it and one moved out, in the same frame")
+	_expect(not unwatched, "a pad that does not monitor has no body")
+	_expect(not after_move, "a body moved into another world is no longer in the pad, at once")
+	other_world.queue_free()
+	_set.queue_free()
+	_set = null
+	await _ticks(2)
+
+
+## A level host freed in the middle of a change, and a set of levels freed while it adds a level, wait for the load and
+## take it from the loader, without an error: a load left to the loader ends in errors and leaked resources when the
+## game quits.
+func _check_freed_while_loading() -> void:
+	print("\n== freed while a level loads")
+	var errors := _error_count()
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	_tree.root.add_child(view)
+	var host := LevelHost.new()
+	host.pause_game = false
+	var meadow := (load(MEADOW) as PackedScene).instantiate() as Node3D
+	host.add_child(meadow)
+	host.initial_level = meadow
+	view.add_child(host)
+	await _tree.process_frame
+	host.change_level(ISLAND)
+	await _tree.process_frame
+	var host_loading := ResourceLoader.load_threaded_get_status(ISLAND) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	# Freed at the end of the frame, as a game frees it: not while the signal its change awaits is being emitted.
+	host.queue_free()
+	await _tree.process_frame
+	var after_host := ResourceLoader.load_threaded_get_status(ISLAND)
+	var level_set := LevelSet.new()
+	view.add_child(level_set)
+	level_set.add_level(ISLAND)
+	await _tree.process_frame
+	var set_loading := level_set.is_loading(ISLAND)
+	level_set.queue_free()
+	await _tree.process_frame
+	var after_set := ResourceLoader.load_threaded_get_status(ISLAND)
+	view.queue_free()
+	await _frames(3)
+	print("the host: loading when freed %s, the loader's status then %d; the set: %s, %d; errors %d" % [host_loading,
+		after_host, set_loading, after_set, _error_count() - errors])
+	_expect(host_loading and set_loading and after_host == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+			and after_set == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE and _error_count() == errors,
+			"a host or a set freed while a level loads takes the load from the loader")
+
+
+## A character of the player's scene in [param parent], made at [param at].
+static func _dummy(parent: Node, at: Vector3) -> GroundCharacter:
+	var body := (load("res://gdscript/player/player.tscn") as PackedScene).instantiate() as GroundCharacter
+	body.position = at
+	parent.add_child(body)
+	return body
+
+
+## Whether a physics query in [param world] finds one of [param bodies] at [param point], 0.9 m above it, in the middle
+## of a capsule.
+static func _found_at(world: World3D, point: Vector3, bodies: Array[RID]) -> bool:
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = point + Vector3.UP * 0.9
+	query.collision_mask = 0xffffffff
+	for hit: Dictionary in world.direct_space_state.intersect_point(query):
+		if hit.rid in bodies:
+			return true
+	return false
+
+
+## The place [param spot] of [param spawn]: across it to the right (x) and behind it (y), in its spacing.
+static func _spot(spawn: SpawnPoint, spot: Vector2) -> Vector3:
+	return spawn.global_position + (spawn.global_basis.x.normalized() * spot.x
+			+ spawn.global_basis.z.normalized() * spot.y) * spawn.spacing
 
 
 ## The navigation map has [param level]: the point of the map closest to the hero belongs to a region of the level, and

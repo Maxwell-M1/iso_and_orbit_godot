@@ -18,6 +18,8 @@ signal travel_requested(portal: LevelPortal)
 
 ## The group that contains all portals.
 const GROUP := &"level_portals"
+# How many bodies one physics query of [method has_body] returns at most.
+const _HITS_PER_QUERY := 32
 
 ## The level to travel to: its scene file.
 @export_file("*.tscn", "*.scn") var target_level := "":
@@ -43,7 +45,8 @@ const GROUP := &"level_portals"
 		title_label = value
 		_show_title()
 
-## Who can travel: a body in this group.
+## Who can travel: a body in this group ([method is_traveller]). A network server checks it too, so there the players'
+## characters must be in it.
 @export var traveller_group := &"player"
 
 ## Travel as soon as a traveller enters, without asking: a door, the edge of a map. Off: the game asks first and calls
@@ -87,8 +90,53 @@ func has_traveller() -> bool:
 	return not _travellers.is_empty()
 
 
+## Whether [param body] stands in the area now, a traveller or not: a network server checks so that the character of the
+## player whose game asks to travel by the portal is there. It compares the shapes of both where they stand now, also
+## in the physics frame they moved, unlike [method Area3D.overlaps_body]; a body on a layer the portal does not see, a
+## body in another world (another level of a [LevelSet]) and every body while the portal does not monitor are not in it.
+func has_body(body: Node3D) -> bool:
+	var physics_body := body as PhysicsBody3D
+	if not monitoring or not is_inside_tree() or physics_body == null or not physics_body.is_inside_tree() \
+			or physics_body.get_world_3d() != get_world_3d():
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = collision_mask & physics_body.collision_layer
+	if query.collision_mask == 0:
+		return false
+	# The physics server moves a body only at its next step. Each shape of the portal is put around the body as the
+	# server has it, the way it stands around the body now.
+	var body_rid := physics_body.get_rid()
+	var server_at: Transform3D = PhysicsServer3D.body_get_state(body_rid, PhysicsServer3D.BODY_STATE_TRANSFORM)
+	var shift := server_at * physics_body.global_transform.affine_inverse()
+	var space := get_world_3d().direct_space_state
+	for owner_id: int in get_shape_owners():
+		if is_shape_owner_disabled(owner_id):
+			continue
+		query.transform = shift * global_transform * shape_owner_get_transform(owner_id)
+		for index: int in shape_owner_get_shape_count(owner_id):
+			query.shape = shape_owner_get_shape(owner_id, index)
+			# Bodies found are left out of the next query, until a query finds fewer than it may.
+			var found: Array[RID] = []
+			while true:
+				query.exclude = found
+				var hits := space.intersect_shape(query, _HITS_PER_QUERY)
+				for hit: Dictionary in hits:
+					if hit.rid == body_rid:
+						return true
+					found.append(hit.rid)
+				if hits.size() < _HITS_PER_QUERY:
+					break
+	return false
+
+
+## Whether the portal lets [param body] travel: it is in [member traveller_group]. A network server checks it for the
+## character of the player whose game asks to travel by the portal.
+func is_traveller(body: Node) -> bool:
+	return body != null and body.is_in_group(traveller_group)
+
+
 func _on_body_entered(body: Node3D) -> void:
-	if not body.is_in_group(traveller_group) or body in _travellers:
+	if not is_traveller(body) or body in _travellers:
 		return
 	_travellers.append(body)
 	traveller_entered.emit(body)

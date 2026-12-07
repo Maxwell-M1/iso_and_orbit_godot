@@ -28,6 +28,7 @@ const SUITES := [
 	preload("res://tests/settings_window_checks.gd"),
 	preload("res://tests/localization_checks.gd"),
 	preload("res://tests/level_checks.gd"),
+	preload("res://tests/level_load_leak_checks.gd"),
 	preload("res://tests/patrol_checks.gd"),
 	preload("res://tests/editor_authoring_checks.gd"),
 ]

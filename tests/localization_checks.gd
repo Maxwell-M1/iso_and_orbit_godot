@@ -358,7 +358,7 @@ func _check_rebound_interface() -> void:
 	var fade_time := loading.fade_time
 	loading.tips = PackedStringArray(["{sprint} makes the hero run faster for as long as stamina lasts."])
 	loading.fade_time = 0.0
-	await loading.open(portal.title)
+	loading.open(portal.title)
 	var tip: Label = loading.get_node("%Tip")
 	_expect(badge.text == "E" and tip.text == "Shift makes the hero run faster for as long as stamina lasts.",
 			"the visible travel offer and loading tip initially name the default keys")
@@ -418,7 +418,9 @@ func _check_rebound_interface() -> void:
 			and extra.tooltip_text == "Не назначено — прыжок",
 			"clearing a binding displays a translated unassigned label")
 
-	await loading.close()
+	loading.close()
+	while loading.is_open():
+		await _tree.process_frame
 	loading.tips = tips
 	loading.fade_time = fade_time
 	prompt.dismiss()
