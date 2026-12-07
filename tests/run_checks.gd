@@ -4,7 +4,7 @@ extends SceneTree
 ## interface languages, levels and the teleport. The check suites are [code]tests/*_checks.gd[/code] (the base is
 ## [code]tests/check_suite.gd[/code]); they run in the order of [constant SUITES] on the same main scene.
 ##
-## Run from the project folder (saves nothing, exit code 1 on failure):
+## Run from the project folder (never saves the player's settings, exit code 1 on failure):
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ## Only some suites: parts of their names after "--":
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- camera input
@@ -30,35 +30,68 @@ const SUITES := [
 	preload("res://tests/editor_authoring_checks.gd"),
 ]
 const CheckSuite := preload("res://tests/check_suite.gd")
-## If a check hangs (the script crashed before quit()), it ends in failure after this many seconds of game time. While a
-## level loads in the background, the frames without a window run much faster than on a screen, and game time with them.
-const TIMEOUT := 1200.0
+## If a suite hangs, the run ends in failure after this many seconds of real time. Background loading waits in real
+## time too; accelerated game time does not shorten this bound.
+const TIMEOUT := 600.0
 
 
 ## Counts engine and script errors, except the expected ones.
 class ErrorCounter extends Logger:
 	var errors := 0
+	## The messages of the counted errors, in the order they came.
+	var messages := PackedStringArray()
 	## Parts of the messages of the errors the checks expect: each one excuses one error.
 	var expected: Array[String] = []
 
-	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
 			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 		for part in expected:
 			if part in code or part in rationale:
 				expected.erase(part)
 				return
 		errors += 1
+		messages.append("%s (%s, %s:%d)" % [rationale if not rationale.is_empty() else code, function, file, line])
 
 var _main: Node3D
+# The worker-pool task queued in the previous physics frame ([method _physics_process]), or -1.
+var _pool_mark := -1
+var _pacing := true
 var _failures := 0
 var _summary := PackedStringArray()
 var _errors := ErrorCounter.new()
+var _deadline_msec := 0
+var _watched_part := ""
 
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
-	create_timer(TIMEOUT).timeout.connect(_on_timeout)
+	_watch("the start")
 	_run.call_deferred()
+
+
+func _process(_delta: float) -> bool:
+	if _deadline_msec > 0 and Time.get_ticks_msec() >= _deadline_msec:
+		_deadline_msec = 0
+		_on_timeout(_watched_part)
+	return false
+
+
+## With a fixed frame rate the physics frames follow each other at once, often dozens in a millisecond, while the
+## worker pool wakes up in about a millisecond. Jolt frees a physics job only when the job's pool task has run, even
+## if the main thread has run the job itself, and it has 2048 jobs: a pool a few dozen frames behind runs it out of
+## jobs (a warning, a failed run). So each frame waits until the pool has taken the mark of the previous frame, which
+## it queued after all tasks of the frame before: at most the jobs of about two frames are left to free.
+func _physics_process(_delta: float) -> bool:
+	if _pool_mark >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pool_mark)
+		_pool_mark = -1
+	if _pacing:
+		_pool_mark = WorkerThreadPool.add_task(_mark_pool, true, "check runner pace")
+	return false
+
+
+func _mark_pool() -> void:
+	pass
 
 
 func _run() -> void:
@@ -72,7 +105,8 @@ func _run() -> void:
 	# Core checks use stationary fixtures; the patrol suite explicitly starts and exercises the moving NPCs.
 	_main.get_node("Levels").level_loaded.connect(func(level: Node3D, _spawn: Node3D): _stop_patrols(level))
 	_stop_patrols(_main)
-	print("viewport: ", root.get_visible_rect().size, " interpolation: ", physics_interpolation)
+	print("viewport: ", root.get_visible_rect().size, " interpolation: ", physics_interpolation,
+			" physics Hz: ", Engine.physics_ticks_per_second)
 	for i in 10:
 		await physics_frame
 
@@ -82,6 +116,7 @@ func _run() -> void:
 		if not filters.is_empty() and not Array(filters).any(func(part: String) -> bool: return part in suite_name):
 			continue
 		print("\n######## %s" % suite_name)
+		_watch(suite_name)
 		var suite: CheckSuite = script.new()
 		suite.setup(self, _main)
 		await suite.run_checks()
@@ -98,11 +133,19 @@ func _stop_patrols(level: Node) -> void:
 
 
 func _finish() -> void:
+	_deadline_msec = 0
 	OS.remove_logger(_errors)
 	print("\n" + "\n".join(_summary))
 	print("engine and script errors: %d" % _errors.errors)
+	for message in _errors.messages:
+		print("  " + message)
 	_failures += _errors.errors
 	print("FAILURES: %d" % _failures)
+	# The pool must have no task left that nobody waits for when the game quits.
+	_pacing = false
+	if _pool_mark >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pool_mark)
+		_pool_mark = -1
 	# Sounds that are still playing hold playbacks in the audio server. If we quit at once, the engine reports
 	# "leaked" AudioStreamPlayback objects on exit (whether there are any depends on the audio thread). So first remove
 	# the scene: the players stop, and the audio thread has time to release them.
@@ -133,7 +176,18 @@ func get_error_count() -> int:
 	return _errors.errors
 
 
-func _on_timeout() -> void:
-	print("\nTIMEOUT: the check did not finish in %d s of game time" % TIMEOUT)
+## The messages of the counted errors after the first [param count] of them.
+func get_errors_since(count: int) -> PackedStringArray:
+	return _errors.messages.slice(count)
+
+
+## Gives [param part] of the run [constant TIMEOUT] seconds of real time from now; the part before it is done.
+func _watch(part: String) -> void:
+	_watched_part = part
+	_deadline_msec = Time.get_ticks_msec() + int(TIMEOUT * 1000)
+
+
+func _on_timeout(part: String) -> void:
+	print("\nTIMEOUT: %s did not finish in %d s of real time" % [part, TIMEOUT])
 	_failures += 1
 	await _finish()
