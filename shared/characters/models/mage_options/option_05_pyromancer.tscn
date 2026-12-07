@@ -1,24 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://0ikusvmifrt"]
 
-[ext_resource type="Material" path="res://shared/characters/materials/dark_steel.tres" id="dark_steel"]
-[ext_resource type="Material" path="res://shared/characters/materials/flame.tres" id="flame"]
-[ext_resource type="PackedScene" path="res://shared/characters/equipment/staff_fire.tscn" id="staff_fire"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/pyromancer_tunic.tres" id="pyromancer_tunic"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/pyromancer_robe.tres" id="pyromancer_robe"]
+[ext_resource type="Material" uid="uid://bmj8ocsgtxv5w" path="res://shared/characters/materials/dark_steel.tres" id="dark_steel"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/pyromancer_eye_flame.tres" id="pyromancer_eye_flame"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/pyromancer_eye_core.tres" id="pyromancer_eye_core"]
+[ext_resource type="Material" uid="uid://2iee3wyyo8mx" path="res://shared/characters/materials/flame.tres" id="flame"]
+[ext_resource type="PackedScene" uid="uid://b03mp2q3mb4l3" path="res://shared/characters/equipment/staff_fire.tscn" id="staff_fire"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9a205"]
-albedo_color = Color(0.45, 0.1, 0.08, 1)
-roughness = 0.7
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_9398b"]
-material = SubResource("StandardMaterial3D_9a205")
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_8a648"]
+material = ExtResource("pyromancer_tunic")
 radius = 0.35
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_41bb4"]
-albedo_color = Color(0.62, 0.13, 0.07, 1)
-roughness = 0.7
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_83799"]
-material = SubResource("StandardMaterial3D_41bb4")
+[sub_resource type="CylinderMesh" id="CylinderMesh_c5377"]
+material = ExtResource("pyromancer_robe")
 top_radius = 0.36
 bottom_radius = 0.44
 height = 1.0
@@ -41,29 +37,15 @@ height = 0.07
 radial_segments = 24
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_be7c1"]
-albedo_color = Color(1, 0.35, 0.05, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.3, 0, 1)
-emission_energy_multiplier = 1.2
-
-[sub_resource type="SphereMesh" id="SphereMesh_4495e"]
-material = SubResource("StandardMaterial3D_be7c1")
+[sub_resource type="SphereMesh" id="SphereMesh_9434f"]
+material = ExtResource("pyromancer_eye_flame")
 radius = 0.055
 height = 0.042
 radial_segments = 16
 rings = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aba34"]
-albedo_color = Color(1, 0.85, 0.3, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.75, 0.2, 1)
-emission_energy_multiplier = 1.2
-
-[sub_resource type="SphereMesh" id="SphereMesh_f9de9"]
-material = SubResource("StandardMaterial3D_aba34")
+[sub_resource type="SphereMesh" id="SphereMesh_eaa6f"]
+material = ExtResource("pyromancer_eye_core")
 radius = 0.026
 height = 0.02
 radial_segments = 10
@@ -281,11 +263,11 @@ rings = 1
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=2088969747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_9398b")
+mesh = SubResource("CapsuleMesh_8a648")
 
 [node name="Robe" type="MeshInstance3D" parent="." unique_id=2089544653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("CylinderMesh_83799")
+mesh = SubResource("CylinderMesh_c5377")
 
 [node name="Hem" type="MeshInstance3D" parent="." unique_id=193458847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
@@ -300,22 +282,22 @@ transform = Transform3D(0.8887499, -0.3584563, -0.28571427, 0.3397792, 0.9335357
 
 [node name="Flame" type="MeshInstance3D" parent="EyeRight" unique_id=1706161114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, 0)
-mesh = SubResource("SphereMesh_4495e")
+mesh = SubResource("SphereMesh_9434f")
 
 [node name="Core" type="MeshInstance3D" parent="EyeRight" unique_id=181748382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, -0.016)
-mesh = SubResource("SphereMesh_f9de9")
+mesh = SubResource("SphereMesh_eaa6f")
 
 [node name="EyeLeft" type="Node3D" parent="." unique_id=1690387571]
 transform = Transform3D(0.8887499, 0.3584563, 0.28571427, -0.3397792, 0.9335357, -0.11428557, -0.30769086, 0.0044915304, 0.9514758, -0.1, 1.49, -0.3330165)
 
 [node name="Flame" type="MeshInstance3D" parent="EyeLeft" unique_id=819960711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, 0)
-mesh = SubResource("SphereMesh_4495e")
+mesh = SubResource("SphereMesh_9434f")
 
 [node name="Core" type="MeshInstance3D" parent="EyeLeft" unique_id=870721707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, -0.016)
-mesh = SubResource("SphereMesh_f9de9")
+mesh = SubResource("SphereMesh_eaa6f")
 
 [node name="HemFlame01" type="MeshInstance3D" parent="." unique_id=1966697637]
 transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0.14, -0.43)

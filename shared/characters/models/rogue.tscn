@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b3nvkwhp7vino"]
 
-[ext_resource type="Material" path="res://shared/characters/materials/leather.tres" id="leather"]
-[ext_resource type="Material" path="res://shared/characters/materials/shadow.tres" id="shadow"]
-[ext_resource type="Material" path="res://shared/characters/materials/eyes_glow.tres" id="eyes_glow"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/rogue_tunic.tres" id="rogue_tunic"]
+[ext_resource type="Material" uid="uid://da8erlmcjbf4w" path="res://shared/characters/materials/leather.tres" id="leather"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/rogue_hood.tres" id="rogue_hood"]
+[ext_resource type="Material" uid="uid://023d6bqhiyvs" path="res://shared/characters/materials/shadow.tres" id="shadow"]
+[ext_resource type="Material" uid="uid://bu1cvnh1ivikr" path="res://shared/characters/materials/eyes_glow.tres" id="eyes_glow"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/rogue_mask.tres" id="rogue_mask"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/rogue_cape.tres" id="rogue_cape"]
 [ext_resource type="PackedScene" path="res://shared/characters/equipment/dagger.tscn" id="dagger"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d4c60"]
-albedo_color = Color(0.2, 0.2, 0.24, 1)
-roughness = 0.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_cea63"]
-material = SubResource("StandardMaterial3D_d4c60")
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_d92cb"]
+material = ExtResource("rogue_tunic")
 radius = 0.33
 height = 1.72
 
@@ -26,19 +26,15 @@ rings = 1
 material = ExtResource("leather")
 size = Vector3(0.1, 0.12, 0.06)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9fe66"]
-albedo_color = Color(0.12, 0.12, 0.15, 1)
-roughness = 0.85
-
-[sub_resource type="SphereMesh" id="SphereMesh_75a5d"]
-material = SubResource("StandardMaterial3D_9fe66")
+[sub_resource type="SphereMesh" id="SphereMesh_25005"]
+material = ExtResource("rogue_hood")
 radius = 0.36
 height = 0.66
 radial_segments = 16
 rings = 8
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_ba61c"]
-material = SubResource("StandardMaterial3D_9fe66")
+[sub_resource type="CylinderMesh" id="CylinderMesh_1b5ba"]
+material = ExtResource("rogue_hood")
 top_radius = 0.0
 bottom_radius = 0.12
 height = 0.32
@@ -57,27 +53,19 @@ rings = 1
 material = ExtResource("eyes_glow")
 size = Vector3(0.065, 0.018, 0.012)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12dd0"]
-albedo_color = Color(0.58, 0.1, 0.12, 1)
-roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_08f44"]
-material = SubResource("StandardMaterial3D_12dd0")
+[sub_resource type="BoxMesh" id="BoxMesh_fedca"]
+material = ExtResource("rogue_mask")
 size = Vector3(0.3, 0.13, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acdfe"]
-albedo_color = Color(0.33, 0.1, 0.14, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="BoxMesh_ba4d8"]
-material = SubResource("StandardMaterial3D_acdfe")
+[sub_resource type="BoxMesh" id="BoxMesh_6440c"]
+material = ExtResource("rogue_cape")
 size = Vector3(0.27, 1.12, 0.025)
 
 [node name="Rogue" type="Node3D" unique_id=177619]
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=2088969747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
-mesh = SubResource("CapsuleMesh_cea63")
+mesh = SubResource("CapsuleMesh_d92cb")
 
 [node name="Belt" type="MeshInstance3D" parent="." unique_id=2088959116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
@@ -89,11 +77,11 @@ mesh = SubResource("BoxMesh_bd9a4")
 
 [node name="Hood" type="MeshInstance3D" parent="." unique_id=2089185711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 0.03)
-mesh = SubResource("SphereMesh_75a5d")
+mesh = SubResource("SphereMesh_25005")
 
 [node name="HoodTip" type="MeshInstance3D" parent="." unique_id=891173532]
 transform = Transform3D(1, 0, 0, 0, -0.25881904, -0.9659258, 0, 0.9659258, -0.25881904, 0, 1.56, 0.4)
-mesh = SubResource("CylinderMesh_ba61c")
+mesh = SubResource("CylinderMesh_1b5ba")
 
 [node name="Face" type="MeshInstance3D" parent="." unique_id=2089098196]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1.25, 0, 1, -5.4639237e-08, 0, 1.47, -0.335)
@@ -109,19 +97,19 @@ mesh = SubResource("BoxMesh_051a5")
 
 [node name="Mask" type="MeshInstance3D" parent="." unique_id=2089350289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.345)
-mesh = SubResource("BoxMesh_08f44")
+mesh = SubResource("BoxMesh_fedca")
 
 [node name="CapeLeft" type="MeshInstance3D" parent="." unique_id=139452265]
 transform = Transform3D(0.7431448, 0.0699432, -0.66546506, 0, 0.9945219, 0.104528464, 0.6691306, -0.07767978, 0.7390738, -0.24757832, 0.8, 0.2749636)
-mesh = SubResource("BoxMesh_ba4d8")
+mesh = SubResource("BoxMesh_6440c")
 
 [node name="CapeMiddle" type="MeshInstance3D" parent="." unique_id=1583454669]
 transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, 0, 0.8, 0.37)
-mesh = SubResource("BoxMesh_ba4d8")
+mesh = SubResource("BoxMesh_6440c")
 
 [node name="CapeRight" type="MeshInstance3D" parent="." unique_id=314217532]
 transform = Transform3D(0.7431448, -0.0699432, 0.66546506, 0, 0.9945219, 0.104528464, -0.6691306, -0.07767978, 0.7390738, 0.24757832, 0.8, 0.2749636)
-mesh = SubResource("BoxMesh_ba4d8")
+mesh = SubResource("BoxMesh_6440c")
 
 [node name="RightHand" type="Node3D" parent="." unique_id=480002366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 0.92, -0.22)

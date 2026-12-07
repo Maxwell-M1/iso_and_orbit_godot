@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b84kc8ko6v3wx"]
+
+[ext_resource type="Shader" uid="uid://c00st7c5c35q5" path="res://shared/characters/materials/character_lighting.tres" id="character_lighting"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("character_lighting")
+shader_parameter/lighting_influence = 1.0
+shader_parameter/albedo_color = Color(0.9, 0.15, 0.15, 1)
+shader_parameter/roughness = 0.2
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/emission_color = Color(0.72, 0.12, 0.12, 0.8)
+shader_parameter/emission_energy = 0.6

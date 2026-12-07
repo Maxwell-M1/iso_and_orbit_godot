@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cw1ggt0l61s8b"]
 
-[ext_resource type="Material" path="res://shared/world/materials/wood.tres" id="wood"]
-[ext_resource type="Material" path="res://shared/characters/materials/leather.tres" id="leather"]
-[ext_resource type="Material" path="res://shared/characters/materials/brass.tres" id="brass"]
-[ext_resource type="Material" path="res://shared/characters/materials/gem_amber.tres" id="gem_amber"]
+[ext_resource type="Material" uid="uid://caedfycoq0ncf" path="res://shared/characters/materials/wood.tres" id="wood"]
+[ext_resource type="Material" uid="uid://da8erlmcjbf4w" path="res://shared/characters/materials/leather.tres" id="leather"]
+[ext_resource type="Material" uid="uid://vwnavv8xuoi8" path="res://shared/characters/materials/brass.tres" id="brass"]
+[ext_resource type="Material" uid="uid://c2thwfofpgf6j" path="res://shared/characters/materials/gem_amber.tres" id="gem_amber"]
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_4f4d0"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_9fe8e"]
 material = ExtResource("wood")
 top_radius = 0.021
 bottom_radius = 0.026
@@ -64,7 +64,7 @@ rings = 2
 
 [node name="Shaft" type="MeshInstance3D" parent="." unique_id=236430235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
-mesh = SubResource("CylinderMesh_4f4d0")
+mesh = SubResource("CylinderMesh_9fe8e")
 
 [node name="Grip" type="MeshInstance3D" parent="." unique_id=2089152855]
 mesh = SubResource("CylinderMesh_cb04d")

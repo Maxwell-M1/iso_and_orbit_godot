@@ -1,25 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b7etfsrdbflbc"]
 
-[ext_resource type="Material" path="res://shared/characters/materials/brass.tres" id="brass"]
-[ext_resource type="Material" path="res://shared/characters/materials/gem_blue.tres" id="gem_blue"]
-[ext_resource type="Material" path="res://shared/characters/materials/rune_glow.tres" id="rune_glow"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/archmage_robe.tres" id="archmage_robe"]
+[ext_resource type="Material" uid="uid://vwnavv8xuoi8" path="res://shared/characters/materials/brass.tres" id="brass"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/archmage_mantle.tres" id="archmage_mantle"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/archmage_eye_iris.tres" id="archmage_eye_iris"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/archmage_beard.tres" id="archmage_beard"]
+[ext_resource type="Material" uid="uid://xshl3ti8h8sa" path="res://shared/characters/materials/gem_blue.tres" id="gem_blue"]
+[ext_resource type="Material" uid="uid://i03qet50c75r" path="res://shared/characters/materials/rune_glow.tres" id="rune_glow"]
 [ext_resource type="PackedScene" path="res://shared/characters/equipment/staff_archmage.tscn" id="staff_archmage"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6c89f"]
-albedo_color = Color(0.94, 0.93, 0.9, 1)
-roughness = 0.6
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_a65f6"]
-material = SubResource("StandardMaterial3D_6c89f")
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_6a7c4"]
+material = ExtResource("archmage_robe")
 radius = 0.35
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2b0df"]
-albedo_color = Color(0.94, 0.93, 0.9, 1)
-roughness = 0.65
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_e2b05"]
-material = SubResource("StandardMaterial3D_2b0df")
+[sub_resource type="CylinderMesh" id="CylinderMesh_b3717"]
+material = ExtResource("archmage_robe")
 top_radius = 0.36
 bottom_radius = 0.44
 height = 1.0
@@ -42,12 +38,8 @@ height = 0.07
 radial_segments = 24
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bed78"]
-albedo_color = Color(0.82, 0.62, 0.24, 1)
-roughness = 0.6
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_913fd"]
-material = SubResource("StandardMaterial3D_bed78")
+[sub_resource type="CylinderMesh" id="CylinderMesh_31771"]
+material = ExtResource("archmage_mantle")
 top_radius = 0.3
 bottom_radius = 0.45
 height = 0.26
@@ -62,14 +54,8 @@ height = 0.03
 radial_segments = 24
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_92b44"]
-albedo_color = Color(0.2, 0.4, 1, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.15, 0.35, 1, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_8f851"]
-material = SubResource("StandardMaterial3D_92b44")
+[sub_resource type="SphereMesh" id="SphereMesh_e27a9"]
+material = ExtResource("archmage_eye_iris")
 radius = 0.036
 height = 0.036
 radial_segments = 12
@@ -82,28 +68,24 @@ outer_radius = 0.054
 rings = 28
 ring_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edf4a"]
-albedo_color = Color(0.95, 0.95, 0.93, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_49c7d"]
-material = SubResource("StandardMaterial3D_edf4a")
+[sub_resource type="CylinderMesh" id="CylinderMesh_ef14b"]
+material = ExtResource("archmage_beard")
 top_radius = 0.18
 bottom_radius = 0.0
 height = 0.75
 radial_segments = 12
 rings = 1
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_a5e3b"]
-material = SubResource("StandardMaterial3D_2b0df")
+[sub_resource type="CylinderMesh" id="CylinderMesh_2eba4"]
+material = ExtResource("archmage_robe")
 top_radius = 0.46
 bottom_radius = 0.46
 height = 0.035
 radial_segments = 28
 rings = 1
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_f776e"]
-material = SubResource("StandardMaterial3D_2b0df")
+[sub_resource type="CylinderMesh" id="CylinderMesh_8698e"]
+material = ExtResource("archmage_robe")
 top_radius = 0.15
 bottom_radius = 0.29
 height = 0.6
@@ -118,8 +100,8 @@ height = 0.07
 radial_segments = 16
 rings = 1
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_b1591"]
-material = SubResource("StandardMaterial3D_2b0df")
+[sub_resource type="CylinderMesh" id="CylinderMesh_dc069"]
+material = ExtResource("archmage_robe")
 top_radius = 0.0
 bottom_radius = 0.15
 height = 0.36
@@ -163,11 +145,11 @@ size = Vector3(0.06, 0.08, 0.012)
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=2088969747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_a65f6")
+mesh = SubResource("CapsuleMesh_6a7c4")
 
 [node name="Robe" type="MeshInstance3D" parent="." unique_id=2089544653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("CylinderMesh_e2b05")
+mesh = SubResource("CylinderMesh_b3717")
 
 [node name="Hem" type="MeshInstance3D" parent="." unique_id=193458847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
@@ -179,7 +161,7 @@ mesh = SubResource("CylinderMesh_4e57c")
 
 [node name="Mantle" type="MeshInstance3D" parent="." unique_id=1117115270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-mesh = SubResource("CylinderMesh_913fd")
+mesh = SubResource("CylinderMesh_31771")
 
 [node name="MantleTrim" type="MeshInstance3D" parent="." unique_id=2029005122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
@@ -190,7 +172,7 @@ transform = Transform3D(0.95275986, 0.13629061, -0.27142859, -0.17251043, 0.9783
 
 [node name="Iris" type="MeshInstance3D" parent="EyeRight" unique_id=181966988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, 0)
-mesh = SubResource("SphereMesh_8f851")
+mesh = SubResource("SphereMesh_e27a9")
 
 [node name="Monocle" type="MeshInstance3D" parent="EyeRight" unique_id=1019335330]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.01)
@@ -201,22 +183,22 @@ transform = Transform3D(0.95275986, -0.13629061, 0.27142859, 0.17251043, 0.97835
 
 [node name="Iris" type="MeshInstance3D" parent="EyeLeft" unique_id=870940313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0, 0, 0)
-mesh = SubResource("SphereMesh_8f851")
+mesh = SubResource("SphereMesh_e27a9")
 
 [node name="Beard" type="MeshInstance3D" parent="." unique_id=216162147]
 transform = Transform3D(1, 0, 0, 0, 0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 1, -0.28)
-mesh = SubResource("CylinderMesh_49c7d")
+mesh = SubResource("CylinderMesh_ef14b")
 
 [node name="Brim" type="MeshInstance3D" parent="." unique_id=2088973167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
-mesh = SubResource("CylinderMesh_a5e3b")
+mesh = SubResource("CylinderMesh_2eba4")
 
 [node name="Hat" type="Node3D" parent="." unique_id=193458722]
 transform = Transform3D(1, 0, 0, 0, 0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 1.67, 0)
 
 [node name="Crown" type="MeshInstance3D" parent="Hat" unique_id=235982362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-mesh = SubResource("CylinderMesh_f776e")
+mesh = SubResource("CylinderMesh_8698e")
 
 [node name="Band" type="MeshInstance3D" parent="Hat" unique_id=722924358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
@@ -227,7 +209,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 
 [node name="Cone" type="MeshInstance3D" parent="Hat/Tip" unique_id=2110777042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
-mesh = SubResource("CylinderMesh_b1591")
+mesh = SubResource("CylinderMesh_dc069")
 
 [node name="Finial" type="MeshInstance3D" parent="Hat/Tip" unique_id=938993696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)

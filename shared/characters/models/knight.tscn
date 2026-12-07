@@ -1,6 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cm1g0whma2nbf"]
 
 [ext_resource type="Material" path="res://shared/characters/materials/steel.tres" id="steel"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/knight_tabard.tres" id="knight_tabard"]
 [ext_resource type="Material" path="res://shared/characters/materials/brass.tres" id="brass"]
 [ext_resource type="Material" path="res://shared/characters/materials/leather.tres" id="leather"]
 [ext_resource type="Material" path="res://shared/characters/materials/shadow.tres" id="shadow"]
@@ -12,12 +13,8 @@ material = ExtResource("steel")
 radius = 0.38
 height = 1.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0d5ae"]
-albedo_color = Color(0.6, 0.11, 0.12, 1)
-roughness = 0.7
-
-[sub_resource type="BoxMesh" id="BoxMesh_9f0af"]
-material = SubResource("StandardMaterial3D_0d5ae")
+[sub_resource type="BoxMesh" id="BoxMesh_507f1"]
+material = ExtResource("knight_tabard")
 size = Vector3(0.42, 0.8, 0.03)
 
 [sub_resource type="BoxMesh" id="BoxMesh_201a7"]
@@ -72,8 +69,8 @@ size = Vector3(0.34, 0.045, 0.04)
 material = ExtResource("shadow")
 size = Vector3(0.045, 0.16, 0.04)
 
-[sub_resource type="BoxMesh" id="BoxMesh_87680"]
-material = SubResource("StandardMaterial3D_0d5ae")
+[sub_resource type="BoxMesh" id="BoxMesh_b5026"]
+material = ExtResource("knight_tabard")
 size = Vector3(0.07, 0.16, 0.44)
 
 [node name="Knight" type="Node3D" unique_id=177619]
@@ -84,11 +81,11 @@ mesh = SubResource("CapsuleMesh_5bd5a")
 
 [node name="TabardFront" type="MeshInstance3D" parent="." unique_id=139539580]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.385)
-mesh = SubResource("BoxMesh_9f0af")
+mesh = SubResource("BoxMesh_507f1")
 
 [node name="TabardBack" type="MeshInstance3D" parent="." unique_id=1500796836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.385)
-mesh = SubResource("BoxMesh_9f0af")
+mesh = SubResource("BoxMesh_507f1")
 
 [node name="EmblemVertical" type="MeshInstance3D" parent="." unique_id=1355552721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.404)
@@ -132,7 +129,7 @@ mesh = SubResource("BoxMesh_2faa7")
 
 [node name="Plume" type="MeshInstance3D" parent="." unique_id=233038216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, 0.03)
-mesh = SubResource("BoxMesh_87680")
+mesh = SubResource("BoxMesh_b5026")
 
 [node name="RightHand" type="Node3D" parent="." unique_id=480002366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 0.98, -0.16)

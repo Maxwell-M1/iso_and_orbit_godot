@@ -1,18 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b74soh5mibbqu"]
 
-[ext_resource type="Material" path="res://shared/characters/materials/leather.tres" id="leather"]
-[ext_resource type="Material" path="res://shared/characters/materials/brass.tres" id="brass"]
-[ext_resource type="Material" path="res://shared/characters/materials/bone.tres" id="bone"]
-[ext_resource type="Material" path="res://shared/characters/materials/shadow.tres" id="shadow"]
-[ext_resource type="Material" path="res://shared/characters/materials/steel.tres" id="steel"]
-[ext_resource type="PackedScene" path="res://shared/characters/equipment/axe.tscn" id="axe"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/dwarf_tunic.tres" id="dwarf_tunic"]
+[ext_resource type="Material" uid="uid://da8erlmcjbf4w" path="res://shared/characters/materials/leather.tres" id="leather"]
+[ext_resource type="Material" uid="uid://vwnavv8xuoi8" path="res://shared/characters/materials/brass.tres" id="brass"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/dwarf_beard.tres" id="dwarf_beard"]
+[ext_resource type="Material" path="res://shared/characters/materials/looks/dwarf_skin.tres" id="dwarf_skin"]
+[ext_resource type="Material" uid="uid://b6ktsnk18k4vj" path="res://shared/characters/materials/bone.tres" id="bone"]
+[ext_resource type="Material" uid="uid://023d6bqhiyvs" path="res://shared/characters/materials/shadow.tres" id="shadow"]
+[ext_resource type="Material" uid="uid://b5k3f21rx4n6f" path="res://shared/characters/materials/steel.tres" id="steel"]
+[ext_resource type="PackedScene" uid="uid://queaf1qnbsg5" path="res://shared/characters/equipment/axe.tscn" id="axe"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_21150"]
-albedo_color = Color(0.52, 0.27, 0.15, 1)
-roughness = 0.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_5f4fa"]
-material = SubResource("StandardMaterial3D_21150")
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_2b537"]
+material = ExtResource("dwarf_tunic")
 radius = 0.42
 height = 1.25
 
@@ -28,12 +27,8 @@ rings = 1
 material = ExtResource("brass")
 size = Vector3(0.13, 0.1, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4169c"]
-albedo_color = Color(0.85, 0.4, 0.13, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_65fbe"]
-material = SubResource("StandardMaterial3D_4169c")
+[sub_resource type="CylinderMesh" id="CylinderMesh_227ab"]
+material = ExtResource("dwarf_beard")
 top_radius = 0.27
 bottom_radius = 0.05
 height = 0.6
@@ -47,12 +42,8 @@ height = 0.08
 radial_segments = 8
 rings = 4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e488c"]
-albedo_color = Color(0.88, 0.62, 0.5, 1)
-roughness = 0.7
-
-[sub_resource type="SphereMesh" id="SphereMesh_8a6e8"]
-material = SubResource("StandardMaterial3D_e488c")
+[sub_resource type="SphereMesh" id="SphereMesh_d79fa"]
+material = ExtResource("dwarf_skin")
 radius = 0.06
 height = 0.12
 radial_segments = 10
@@ -108,7 +99,7 @@ rings = 1
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=2088969747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
-mesh = SubResource("CapsuleMesh_5f4fa")
+mesh = SubResource("CapsuleMesh_2b537")
 
 [node name="Belt" type="MeshInstance3D" parent="." unique_id=2088959116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -120,7 +111,7 @@ mesh = SubResource("BoxMesh_52c50")
 
 [node name="Beard" type="MeshInstance3D" parent="." unique_id=216162147]
 transform = Transform3D(1, 0, 0, 0, 0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0, 0.68, -0.26)
-mesh = SubResource("CylinderMesh_65fbe")
+mesh = SubResource("CylinderMesh_227ab")
 
 [node name="Bead" type="MeshInstance3D" parent="." unique_id=2088958737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -0.302)
@@ -128,7 +119,7 @@ mesh = SubResource("SphereMesh_415ee")
 
 [node name="Nose" type="MeshInstance3D" parent="." unique_id=2089401466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.41)
-mesh = SubResource("SphereMesh_8a6e8")
+mesh = SubResource("SphereMesh_d79fa")
 
 [node name="EyeRight" type="MeshInstance3D" parent="." unique_id=2102958726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.105, 1.045, -0.352)
