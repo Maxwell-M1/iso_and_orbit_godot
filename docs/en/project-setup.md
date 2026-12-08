@@ -51,9 +51,11 @@ Add these actions under **Project → Project Settings → Input Map**, using ph
 | `interact` | E | `ActionPrompt.action`: confirms the active action prompt (teleport pad or usable object in the demo) |
 | `ui_cancel` | Esc (built-in) | `UiRoot`: closes the top window |
 | `watch_player` | Tab | Network demo `DemoNetClient`: cycles the camera across other players on the level and back |
+| `toggle_net_debug` | F3 | Network demo `DemoNetDebugPanel`: shows and hides the network debug panel |
 
 The standalone playable hero requires the first seven rows (ten actions). `toggle_settings`, `interact`, and
-`ui_cancel` belong to the optional demo UI and interaction shell, and `watch_player` belongs to the network demo. You
+`ui_cancel` belong to the optional demo UI and interaction shell, and `watch_player` and `toggle_net_debug` belong to
+the network demo. You
 can also copy the required entries from this repository's `[input]` section into your own `project.godot`—never
 overwrite your entire project file.
 

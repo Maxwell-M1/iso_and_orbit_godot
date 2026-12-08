@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ e82eeb79be6d -->
+<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
 # Primeiros passos
 
 > Esta é uma tradução do [original em inglês](../en/getting-started.md).
@@ -103,6 +103,9 @@ O que acontece em um cliente multijogador:
   você de volta ao inicializador.
 - **F10** abre **Configurações** sem pausar uma sessão multijogador; um host só pausa quando não há outros jogadores
   conectados.
+- **F3** exibe ou oculta o painel de depuração de rede no canto inferior direito: tempo de ida e volta, perdas, tráfego,
+  réplicas, predições e comandos; o painel de um host também lista seus jogadores. Para exibi-lo desde o início, passe
+  `-- --net-debug` na linha de comando; o teste local repassa essa opção para a segunda janela.
 
 ## Configurações
 

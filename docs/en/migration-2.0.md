@@ -172,7 +172,8 @@ so Godot rewrites their references. A game that loads these levels in the backgr
 autoload (`res://shared/world/shaders/shader_includes.gd`), which keeps the world's shader includes loaded; without it
 Godot 4.7 reports leaks at exit (see [Known issues](known-issues.md#project-files)). The network demo adds the
 **Input Map** action `watch_player` (Tab): `DemoNetClient` hands the camera to the next player on the level and back.
-Add it only if you copy the network demo (see [Project setup](project-setup.md#input-actions)).
+It also adds `toggle_net_debug` (F3), which shows and hides its debug panel (`DemoNetDebugPanel`). Add them only if you
+copy the network demo (see [Project setup](project-setup.md#input-actions)).
 
 The demo settings window now preserves active tab and scroll positions via `get_view_state()` /
 `restore_view_state(state)` and binds updates via `setup_updates(checker)`. Copy its scene and script together if you

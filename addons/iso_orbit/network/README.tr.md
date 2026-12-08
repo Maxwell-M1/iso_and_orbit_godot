@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d5cc7f714d46 -->
+<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -717,6 +717,51 @@ için şifreleme isteğe bağlıdır:
 - Adanmış sunucular ve testler için komut satırı geçersiz kılmaları: `--dtls` / `--no-dtls`, `--cert <path>`,
   `--key <path>`, `--ca <path>` (demo istemcisini doğrulanmış `TLSOptions.client()` kipine geçirir) ve
   `--tls-hostname <name>`.
+
+## Hata ayıklama
+
+`NetSession.get_debug_facts()`, oturum ağının şu anda ne yaptığını `JSON.stringify()` için hazır düz değerler (sayılar,
+dizeler ve dize anahtarlı dizi ile sözlükler) olarak döndürür. Kayıplar akışın kendi paket numaralarından sayılır ve
+baytlar aktarım başlıkları hariç akış paketlerinin boyutudur; dolayısıyla veriler ENet ve geri döngü (loopback)
+üzerinde aynı şekilde okunur. Oturum çalışmıyorken yalnızca `state` ve `close_reason` bulunur.
+
+| Anahtar | Taraf | Anlamı |
+|---|---|---|
+| `role`, `state`, `tick`, `tick_rate`, `paused` | her ikisi | `"server"` veya `"client"`, oturum durumu, adımı, saniyedeki fizik adımı sayısı ve ağacın duraklatılmış olup olmadığı |
+| `net_time_usec` | her ikisi | Son 5 sn içinde fizik karesi başına oturumun kendi işinin mikrosaniye cinsinden `mean`, `p99` ve `max` değerleri |
+| `round_trip_ms` | her ikisi, sunucuda oyuncu başına | Milisaniye cinsinden gidiş-dönüş süresi; ilk örnekten önce −1 |
+| `loss_in_pct`, `loss_out_pct` | her ikisi, sunucuda oyuncu başına | Son 32 paket içindeki kayıp oranı: karşı tarafın gönderdiklerinden ve bu tarafın gönderdiklerinden (alındı onaylarına göre); ilk paketten önce −1. İstemci yalnızca sunucunun en yeni paketlerini kullanır; bu yüzden daha yeni bir paketten sonra gelen sunucu paketi de kayıp sayılır |
+| `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | her ikisi, sunucuda oyuncu başına | Son tam saniyedeki akış paketleri ve baytları |
+| `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | her ikisi, sunucuda oyuncu başına | Bağlantı başlangıcından beri toplamlar |
+| `spaces` | her ikisi | Her uzayın `id`, `key`, `state` değerleri ve etkin `objects` sayısı |
+| `slots` | sunucu | Oyuncu başına bir girdi: `id`, `name`, `state`, `epoch`, `local`, `connected`, `dropped_frames`, `commands_run`, `commands_refused`, yukarıdaki akış anahtarları ve aşağıdaki anahtarlar |
+| `budget_use_pct` | sunucu, oyuncu başına | Oyuncu paketlerinin son saniyede `slot_budget` bütçesinden kullandığı pay; bütçe yoksa veya yerel oyuncu için −1 |
+| `seen`, `waiting`, `followed`, `frames_queued` | sunucu, oyuncu başına | Oyuncunun görüşündeki nesneler, hâlâ gönderilecek verisi olanlar, oyuncunun izlediği seviye ve nesne numarasına göre bekleyen girdi kareleri |
+| `objects`, `digest` | sunucu, oyuncu başına | Oyuncunun oyununun tutması gerekenler: nesne sayısı ve kimliklerinin özeti |
+| `joining`, `unknown_connections`, `objects` | sunucu | Karşılanan oyuncular, henüz kimliğini bildirmemiş bağlantılar ve tüm ağ nesneleri |
+| `slot`, `name`, `attempt` | istemci | Oyuncunun yuvası, adı ve bağlantı denemesi |
+| `buffer_ticks`, `display_delay_ticks` | istemci | En yeni sunucu durumunun görüntüleme adımından ne kadar önde olduğu (sıfırın altındaysa ağ kopyaları onu bekler) ve görüntülemenin hedeflediği gecikme |
+| `copies` | istemci | Role göre ağ kopyaları: `controlled`, `predicted` ve `observer` |
+| `objects`, `digest`, `followed` | istemci | Tutulan ağ kopyaları, kimliklerinin özeti ve duyurulan en yeni seviye |
+| `corrections`, `last_correction_m`, `last_correction_reason` | istemci | Öngörü düzeltmeleri, son düzeltmenin metre cinsinden büyüklüğü ve neyin farklı olduğu |
+| `set_back`, `resent_differ` | istemci | Ağ dışında değiştirilip geri alınan ağ kopyaları ve yeniden gönderildiğinde ağ kopyasından farklı çıkan durumlar |
+| `commands_sent`, `commands_waiting`, `frames_waiting` | istemci | Gönderilen komutlar, henüz onaylanmamış komutlar ve henüz onaylanmamış girdi kareleri |
+
+Bir özet, her nesnenin numara, sahip, uzay ve dönem bilgileri üzerinden numara sırasıyla hesaplanan MD5 özetinin ilk 12
+onaltılık basamağıdır: sunucudaki bir oyuncunun `digest` değeri istemcininkiyle eşit olduğunda, her iki taraf oyuncunun
+hangi nesnelere sahip olduğu ve bunların kime ait olduğu konusunda hemfikirdir. Sunucuda oyun dışı kalan bir seviye
+nesnesi istemcinin seviyesinde son kimliğini korur; bu nedenle oyun dışındayken sahibi veya dönemi değişirse, nesne
+geri dönene kadar iki özet farklı olur.
+
+`NetSession.get_debug_log()`, oturum protokolünün son 128 olayını en eskiden en yeniye doğru, her biri gerçekleştiği
+oturum adımından sonra gelecek şekilde döndürür: oturum durumları ve denemeler, retler ve kopmalar, katılan, bağlantısı
+kopan, dönen ve ayrılan oyuncular, reddedilen komutlar, duyurulan, tamamlanan ve kaldırılan seviyeler, öngörü
+düzeltmeleri ve geri alınan ağ kopyaları. Günlük, oturumun başlatmaları arasında korunur.
+
+Demo deposunda başarısız olan bir denetim ağaçtaki her oturumun verilerini ve günlüğünü yazdırır (bkz.
+[Testler](../../../docs/tr/testing.md)), demo ise bu verileri bir hata ayıklama panelinde gösterir: **F3**
+(`toggle_net_debug`) veya komut satırında `--net-debug`. Bir oyuncunun oyunu kendi bağlantısını, ağ kopyalarını,
+öngörülerini ve komutlarını gösterir; bir sunucu ve oyun kurucu oyunu ek olarak oyuncuları da listeler.
 
 ## Denetimler
 

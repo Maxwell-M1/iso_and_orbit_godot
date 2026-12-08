@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
+<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
 # Migración de 1.3.0 a 2.0.0
 
 [← Índice de documentación](index.md)
@@ -188,7 +188,8 @@ Un juego que carga estos niveles en segundo plano también necesita el autoload 
 (`res://shared/world/shaders/shader_includes.gd`), que mantiene cargados los includes de shader del mundo; sin él,
 Godot 4.7 informa de fugas al salir (consulta [Problemas conocidos](known-issues.md#archivos-del-proyecto)). La demo en
 red añade la acción de **Input Map** (Mapa de Entrada) `watch_player` (Tab): `DemoNetClient` pasa la cámara al
-siguiente jugador del nivel y de vuelta. Añádela solo si copias la demo en red (consulta
+siguiente jugador del nivel y de vuelta. También añade `toggle_net_debug` (F3), que muestra y oculta su panel de
+depuración (`DemoNetDebugPanel`). Añádelas solo si copias la demo en red (consulta
 [Preparación del proyecto](project-setup.md#acciones-de-entrada)).
 
 La ventana de configuración de la demo ahora conserva la pestaña activa y las posiciones de desplazamiento mediante

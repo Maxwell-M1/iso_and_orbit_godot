@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ e4783f3c9508 -->
+<!-- translation of docs/en/testing.md @ 1fbfc96dea40 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -29,7 +29,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 
 ## 插件包
 
-完整运行会先执行包检查；只运行包检查可使用 `godot --headless --path . --script res://tests/run_checks.gd -- package`。依赖图检查会把每个 `module.json`（ID、类别、版本、依赖：无循环、无未使用的条目、适配器恰好依赖其名称中的两个独立插件）与插件文件中的类型引用以及字面 `res://` 和 `uid://` 路径进行比对。随后，每个插件会连同它声明的依赖一起被复制到一个全新项目中并导入，其中每个 `.gd`、`.tscn` 和 `.tres` 文件都必须能加载（非抽象脚本和场景必须能实例化）；每个适配器所连接的两个插件还会在不含该适配器的情况下一起加载。反向对照检查确认这些检查能发现未声明的引用和缺失的资源。隔离项目及其日志写入 `.godot/package-checks/` 下。
+完整运行会先执行包检查；只运行包检查可使用 `godot --headless --path . --script res://tests/run_checks.gd -- package`。依赖图检查会把每个 `module.json`（ID、类别、版本、依赖：无循环、无未使用的条目、适配器恰好依赖其名称中的两个独立插件）与插件文件中的类型引用以及字面 `res://` 和 `uid://` 路径进行比对。随后，每个插件会连同它声明的依赖一起被复制到一个全新项目中并导入，其中每个 `.gd`、`.tscn` 和 `.tres` 文件都必须能加载（非抽象脚本和场景必须能实例化）；每个适配器所连接的两个插件还会在不含该适配器的情况下一起加载。演示项目本身也会在不含网络部分的情况下接受检查：复制一份移除了 `network` 插件、依赖它的插件、`gdscript/network/` 及网络检查的项目副本并导入，其中的每个 `.gd`、`.tscn` 和 `.tres` 文件都必须能加载，启动场景必须能在无网络情况下启动游戏，且设置窗口必须隐藏其**网络**选项卡。反向对照检查确认这些检查能发现未声明的引用、缺失的资源，以及演示中遗留的对网络插件的引用。隔离项目及其日志写入 `.godot/package-checks/` 下；通过的运行会将其清理。
 
 包检查和关卡加载检查会用运行检查的那个可执行文件启动 Godot 子进程。若要通过其他启动器运行它们，请为测试进程设置 `ISO_ORBIT_TEST_GODOT_COMMAND`，其值为一个 JSON 数组：可执行文件后跟它的前缀参数；运行器会在后面追加 Godot 参数。该启动器必须原样传回 Godot 的退出码，并保留其输出和日志文件。
 
@@ -87,12 +87,12 @@ common/physics_ticks_per_second=25
 | 套件 | 主要覆盖范围 |
 |---|---|
 | `net_transport_checks.gd` | `LoopbackNetwork` 延迟、丢包、抖动、重复、突发、断流（按种子可复现）、三次握手、半开连接清理、满员拒绝、断开原因码、静默重置及包大小上限 |
-| `net_session_checks.gd` | 数据包校验、唯一名称、加入／满员／版本不匹配／离开／停止、跨 20 个弱网种子的单向链路与重连竞态、通过 `NetReturnFile` 崩溃返回、玩家表准确性，以及主机／单人暂停协调 |
+| `net_session_checks.gd` | 数据包校验、唯一名称、加入／满员／版本不匹配／离开／停止、跨 20 个弱网种子的单向链路与重连竞态、通过 `NetReturnFile` 崩溃返回、玩家表准确性、主机／单人暂停协调，以及调试指标与日志（每秒速率、按数据包编号统计的丢包、累计值、JSON 友好值、128 行日志） |
 | `net_enet_checks.gd` | 位于 `127.0.0.1` 的真实 `ENetTransport`：加入、拒绝、网络副本（network replica）、40 个移动对象、载体／乘客搭乘、拥有者与观察者差异复制、逐刻输入流、有序命令以及 DTLS 加密（校验、已验证／非安全客户端、最大 1200 字节载荷、不匹配拒绝、崩溃恢复） |
 | `net_world_checks.gd` | 服务器 `NetWorld`：目录校验与模式哈希、入树前变换／参数、批量生成、嵌套销毁、拥有者／纪元、重入通知、手动释放、空间生命周期、可见性，以及 `NetOperation` 完成／取消 |
 | `net_world_random_checks.gd` | 50 个带种子的 240 物理刻模糊场景，覆盖加入／掉线、随机变更、手动节点释放和服务器重启，校验场景树与注册表一致性及严格的生成／销毁通知顺序 |
-| `net_stream_checks.gd` | 全部属性类型、量化、角度／周期回绕、损坏数据拒绝、RTT／显示刻、可靠增量、短生命周期对象、网络副本、插值／传送瞬移对齐、场景文件增量同步、所有权交接、兴趣预算、载体、自定义编解码器与英雄接管 |
-| `net_stream_random_checks.gd` | 50 个带种子的 600 物理刻 4 客户端模糊场景，在延迟、抖动、丢包、重复、断流、客户端崩溃／重连、紧凑带宽预算和偏快客户端时钟下校验网络副本一致性、命令送达与客户端预测 |
+| `net_stream_checks.gd` | 全部属性类型、量化、角度／周期回绕、损坏数据拒绝、RTT／显示刻、可靠增量、短生命周期对象、网络副本、插值／传送瞬移对齐、场景文件增量同步、所有权交接、兴趣预算、载体、自定义编解码器、英雄接管与身份摘要 |
+| `net_stream_random_checks.gd` | 50 个带种子的 600 物理刻 4 客户端模糊场景，在延迟、抖动、丢包、重复、断流、客户端崩溃／重连、紧凑带宽预算和偏快客户端时钟下校验网络副本一致性、身份摘要、命令送达与客户端预测 |
 | `net_command_checks.gd` | 共享命令表校验、丢包链路上的有序执行、过期纪元／所有权／洪泛拒绝、网络追赶以及偏快时钟输入限流 |
 | `net_character_checks.gd` | 隔离服务器／客户端世界下的 `adapter_ground_character_to_network`：NPC 巡逻复制（脚步、跳跃、落地、状态）、玩家移动与体力复制、输入停滞／超时、畸形输入帧、突发上限，以及英雄接管／停放 |
 | `net_prediction_checks.gd` | 经由回环网络（loopback）与真实 ENet 的客户端英雄预测：抖动／丢包下的零纠偏奔跑、仅服务器障碍物的平滑视觉纠偏、纠偏途中的转向／跳跃／悬浮升起重放、移动升降台、断流、静默传送以及静止英雄交接 |
@@ -102,7 +102,7 @@ common/physics_ticks_per_second=25
 | `net_travel_random_checks.gd` | 30 个带种子的弱网传送模糊场景，校验场景树与注册表一致性、跨传送保留仅拥有者对象，以及稳定的关卡／网络副本收敛 |
 | `net_overlay_checks.gd` | `NetConnectionOverlay` 各状态（连接中、已连接、带 RTT 余量的断线倒计时、结束原因）、暂停时点击**退出**按钮（忽略 Space（空格）／Enter），以及点击**确定**重启 |
 | `net_demo_objects_checks.gd` | `DemoNetGame` 与 `DemoUsePolicy`：版本检查、服务器校验的拉杆／火盆同步、巡逻网络副本注视阻挡者（`look_offset`）同步、循环帆船网络副本，以及英雄外观／偏好复制 |
-| `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出）、拉杆／传送门切换、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停，以及无网络时的启动回退 |
+| `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出）、拉杆／传送门切换、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停、F3 网络调试面板，以及无网络时的启动回退 |
 
 ## 测试的运行机制
 
@@ -110,6 +110,7 @@ common/physics_ticks_per_second=25
 - 除 `patrol_checks.gd` 之外，所有套件均暂停巡逻 NPC，使其不会干扰无关路线。
 - 每项检查都会清理自身变更并将 `Engine.time_scale = 1.0` 复位，既能全量运行也能单独通过。
 - 通过 `OS.add_logger()` 挂钩，所有预期之外的引擎／脚本错误与警告都会计为测试失败，除非显式使用 `expect_error()` / `take_expected_errors()` 包裹。
+- 当断言失败时，套件会为每项检查打印一次场景树中每个网络会话的调试指标（`NetSession.get_debug_facts()`，JSON 格式）以及协议日志（`get_debug_log()`）；随机网络套件会在遇到第一个问题时打印这些信息。
 - 在 `--fixed-fps` 模式下，`_physics_process()` 每个物理刻排空一个工作线程池任务，以防触发 Jolt 任务队列警告（见[已知问题：测试](known-issues.md#测试)）。
 - 600 秒的真实墙钟看门狗会终止挂起的套件，且不会因 `--fixed-fps` 加速游戏时间而误报。
 - 退出前，运行器会释放主场景并等待 0.1 秒，让音频服务器释放实时播放，而不报告泄漏的 `AudioStreamPlayback` 对象。

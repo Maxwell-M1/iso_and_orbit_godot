@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
+<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
 # 从 1.3.0 迁移到 2.0.0
 
 [← 文档目录](index.md)
@@ -122,7 +122,7 @@ hero.mover.stop()
 
 1.3.0 的 `shared/world/world_environment.tres` 预设已被 `shared/world/lighting/world_environment_vibrant.tres` 取代。若复制的关卡仍引用旧路径，请保留你自己的环境资源，或在 **Inspector**（检查器）中改配新预设；可复用的相机和移动包不受影响。复制更新后的演示关卡也会带来它们新配置的光照，因此如果想保留游戏以前的外观，请保留你自己的环境资源。演示的**设置（F10）→ 画面**选项卡使用每个关卡的 `WorldLighting` 根节点（见[设置：画面](settings.md#画面)）。
 
-如果你复制过演示关卡或道具，请注意 `shared/` 已重新组织（规则见 [shared/README.zh_CN.md](../../shared/README.zh_CN.md)）：`shared/world/world.tscn` 现为 `shared/world/levels/world/world.tscn`，岛屿从 `shared/world/island/` 移到了 `shared/world/levels/island/`，山体移入 `shared/world/levels/world/mountain/`，所有世界着色器和包含文件移入 `shared/world/shaders/`，环境预设移入 `shared/world/lighting/`。只被一个关卡或道具使用的材质移到了其旁边，被多个对象共用的材质仍留在 `shared/world/materials/` 中；道具移入了 `shared/world/props/` 的子文件夹（例如 `house/house.tscn`、`trees/`、`stones/`）。请整目录重新复制这些文件夹，或在 **FileSystem**（文件系统）面板中移动你自己的文件，让 Godot 改写它们的引用。在后台加载这些关卡的游戏还需要 `ShaderIncludes` 自动加载（`res://shared/world/shaders/shader_includes.gd`），它让世界的着色器包含文件保持已加载状态；没有它，Godot 4.7 会在退出时报告泄漏（见[已知问题](known-issues.md#项目文件)）。网络演示新增了 **Input Map**（输入映射）动作 `watch_player`（Tab）：`DemoNetClient` 会把相机交给本关卡的下一位玩家，再切换回来。只有复制网络演示时才需要添加它（见[项目配置](project-setup.md#输入动作)）。
+如果你复制过演示关卡或道具，请注意 `shared/` 已重新组织（规则见 [shared/README.zh_CN.md](../../shared/README.zh_CN.md)）：`shared/world/world.tscn` 现为 `shared/world/levels/world/world.tscn`，岛屿从 `shared/world/island/` 移到了 `shared/world/levels/island/`，山体移入 `shared/world/levels/world/mountain/`，所有世界着色器和包含文件移入 `shared/world/shaders/`，环境预设移入 `shared/world/lighting/`。只被一个关卡或道具使用的材质移到了其旁边，被多个对象共用的材质仍留在 `shared/world/materials/` 中；道具移入了 `shared/world/props/` 的子文件夹（例如 `house/house.tscn`、`trees/`、`stones/`）。请整目录重新复制这些文件夹，或在 **FileSystem**（文件系统）面板中移动你自己的文件，让 Godot 改写它们的引用。在后台加载这些关卡的游戏还需要 `ShaderIncludes` 自动加载（`res://shared/world/shaders/shader_includes.gd`），它让世界的着色器包含文件保持已加载状态；没有它，Godot 4.7 会在退出时报告泄漏（见[已知问题](known-issues.md#项目文件)）。网络演示新增了 **Input Map**（输入映射）动作 `watch_player`（Tab）：`DemoNetClient` 会把相机交给本关卡的下一位玩家，再切换回来。它还新增了 `toggle_net_debug`（F3），用于显示和隐藏调试面板（`DemoNetDebugPanel`）。只有复制网络演示时才需要添加它们（见[项目配置](project-setup.md#输入动作)）。
 
 演示设置窗口现可通过 `get_view_state()` / `restore_view_state(state)` 保存当前选项卡与滚动位置，并通过 `setup_updates(checker)` 绑定更新检查器。若使用演示设置 UI，请将场景和脚本一并复制。`GameSettings` 新增了画面、图形和可选更新偏好以及 `supports_render_setting(key)`；所有原有键保持原意，插件也依旧不依赖 `Settings`。
 

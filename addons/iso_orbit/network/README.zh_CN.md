@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d5cc7f714d46 -->
+<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
 # 网络联机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -507,6 +507,38 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 - 即使创建或保存证书失败（例如被杀毒软件拦截或目录权限受限），演示项目也绝不会崩溃或阻断游玩：加密保持关闭，错误提示会引导玩家前往**设置（F10）→ 网络**稍后重试，启动器本身继续正常运行。
 - 开启 `network/dtls_enabled` 后，若证书文件缺失或无法读取，服务端绝不会静默回退到明文；启动器会发出警告，并提供**打开网络设置**按钮以重新生成证书或关闭加密。
 - 面向专用服务器与测试的命令行覆盖参数：`--dtls` / `--no-dtls`、`--cert <path>`、`--key <path>`、`--ca <path>`（将演示客户端切换为带校验的 `TLSOptions.client()`），以及 `--tls-hostname <name>`。
+
+## 调试
+
+`NetSession.get_debug_facts()` 以可直接传给 `JSON.stringify()` 的纯值（数字、字符串，以及使用字符串键的数组与字典）返回会话网络当前正在进行的状态。丢包基于复制流自身的数据包编号计数，字节数统计的是不含传输层头部的流数据包体积，因此通过 ENet 和回环网络（loopback）读到的指标口径完全一致。会话未运行时，仅包含 `state` 和 `close_reason`。
+
+| 键名 | 所属方 | 含义 |
+|---|---|---|
+| `role`、`state`、`tick`、`tick_rate`、`paused` | 双方 | `"server"` 或 `"client"`、会话状态、当前刻号、每秒物理刻数，以及场景树是否处于暂停状态 |
+| `net_time_usec` | 双方 | 过去 5 秒内每个物理帧中会话自身工作的耗时微秒数：`mean`、`p99` 与 `max` |
+| `round_trip_ms` | 双方，服务端按玩家统计 | 往返时延（毫秒）；首次采样前为 −1 |
+| `loss_in_pct`、`loss_out_pct` | 双方，服务端按玩家统计 | 最近 32 个数据包中的丢包占比：对方发送的包丢包率，以及本方发送的包丢包率（根据确认回执统计）；首个数据包前为 −1。客户端只使用服务端最新的数据包，因此在更新的包之后才抵达的服务端包也会计入丢包 |
+| `packets_out_s`、`bytes_out_s`、`packets_in_s`、`bytes_in_s` | 双方，服务端按玩家统计 | 最近一整秒内的流数据包数量与字节数 |
+| `packets_out`、`bytes_out`、`packets_in`、`bytes_in` | 双方，服务端按玩家统计 | 自连接建立以来的累计值 |
+| `spaces` | 双方 | 每个空间的 `id`、`key`、`state` 以及活跃 `objects` 数量 |
+| `slots` | 服务端 | 每名玩家一条记录：`id`、`name`、`state`、`epoch`、`local`、`connected`、`dropped_frames`、`commands_run`、`commands_refused`、上述流统计键以及下列键 |
+| `budget_use_pct` | 服务端，按玩家统计 | 过去一秒内该玩家的数据包占 `slot_budget` 的比例；未设预算或本地玩家为 −1 |
+| `seen`、`waiting`、`followed`、`frames_queued` | 服务端，按玩家统计 | 玩家视野内的对象数、仍有待发送数据的对象数、玩家正在跟随的关卡，以及按对象编号统计的排队输入帧数 |
+| `objects`、`digest` | 服务端，按玩家统计 | 该玩家游戏端应当持有的状态：对象数量及其身份摘要 |
+| `joining`、`unknown_connections`、`objects` | 服务端 | 正在接入的玩家数、尚未声明身份的连接数，以及全部网络对象数 |
+| `slot`、`name`、`attempt` | 客户端 | 玩家槽位、名称与连接尝试次数 |
+| `buffer_ticks`、`display_delay_ticks` | 客户端 | 最新服务端状态领先显示刻的刻数（小于零时网络副本需等待数据抵达），以及显示端的目标延迟 |
+| `copies` | 客户端 | 按角色分类的网络副本数：`controlled`、`predicted` 与 `observer` |
+| `objects`、`digest`、`followed` | 客户端 | 当前持有的网络副本数、其身份摘要，以及最新通告的关卡 |
+| `corrections`、`last_correction_m`、`last_correction_reason` | 客户端 | 预测纠偏次数、最近一次纠偏幅度（米）以及具体差异项 |
+| `set_back`、`resent_differ` | 客户端 | 在网络之外被改动并被拉回的网络副本数，以及重发状态与网络副本不一致的次数 |
+| `commands_sent`、`commands_waiting`、`frames_waiting` | 客户端 | 已发出的命令数、尚未收到确认的命令数，以及尚未收到确认的输入帧数 |
+
+摘要是按对象编号顺序，对每个对象的编号、拥有者、空间与纪元计算 MD5 哈希后取前 12 位十六进制字符：当服务端上某位玩家的 `digest` 与客户端一致时，说明双方对该玩家拥有哪些对象以及各自归属达成一致。服务端上离场的关卡对象在客户端关卡中仍保留最后一次身份，因此若其拥有者或纪元在离场期间发生变化，两端摘要会在其重新回到场内之前保持不同。
+
+`NetSession.get_debug_log()` 按从旧到新返回会话协议最近的 128 条事件，每条均附带发生时的会话刻号：会话状态与连接尝试、拒绝与断连、玩家加入／掉线／回归／离开、被拒命令、关卡的通告／完成／移除、预测纠偏，以及被拉回的网络副本。该日志在会话多次重启之间持续保留。
+
+在演示仓库中，断言失败的检查会打印场景树中每个会话的调试指标与协议日志（见[测试](../../../docs/zh_CN/testing.md)），演示项目本身也会在调试面板中展示这些指标：按 **F3**（`toggle_net_debug`）或在命令行传入 `--net-debug`。玩家客户端会显示自身连接、网络副本、预测与命令；服务端以及主机游戏还会列出所有玩家。
 
 ## 检查
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ e4783f3c9508 -->
+<!-- translation of docs/en/testing.md @ 1fbfc96dea40 -->
 # Pruebas
 
 [← Índice de documentación](index.md)
@@ -42,9 +42,13 @@ Una ejecución completa empieza por las comprobaciones de paquetes; ejecuta solo
 los dos addons independientes de su nombre) con las referencias tipadas y las rutas literales `res://` y `uid://` de los
 archivos del addon. Después, cada addon se copia en un proyecto nuevo solo con sus dependencias declaradas y se
 importa, y todo archivo `.gd`, `.tscn` y `.tres` que contenga debe cargarse (los scripts no abstractos y las escenas
-deben poder instanciarse); los dos addons de cada adaptador también se cargan juntos sin ese adaptador. Unos controles
-negativos confirman que las comprobaciones detectan referencias no declaradas y recursos faltantes. Los proyectos
-aislados y sus registros se escriben en `.godot/package-checks/`.
+deben poder instanciarse); los dos addons de cada adaptador también se cargan juntos sin ese adaptador. La propia demo
+se comprueba sin su parte de red: se importa una copia del proyecto sin el addon `network`, sin los addons que dependen
+de él, sin `gdscript/network/` y sin las comprobaciones de red; todos los archivos `.gd`, `.tscn` y `.tres` deben
+cargarse, la escena de arranque debe iniciar el juego sin red y la ventana de configuración debe ocultar su pestaña
+**Red**. Unos controles negativos confirman que las comprobaciones detectan referencias no declaradas, recursos
+faltantes y cualquier referencia al addon de red que quede en la demo. Los proyectos aislados y sus registros se
+escriben en `.godot/package-checks/`; una ejecución exitosa los elimina.
 
 Las comprobaciones de paquetes y de carga de niveles inician procesos hijos de Godot con el mismo ejecutable que ejecuta
 las comprobaciones. Para ejecutarlas a través de otro lanzador, establece para el proceso de pruebas
@@ -126,12 +130,12 @@ automáticamente cuando sus archivos están presentes (omitir un addon opcional 
 | Suite | Cobertura principal |
 |---|---|
 | `net_transport_checks.gd` | Latencia, pérdida de paquetes, fluctuación, duplicados, ráfagas y cortes en `LoopbackNetwork` (con semilla/repetibles), saludo en 3 vías, limpieza de semiabiertas, rechazo con cupo lleno, códigos de desconexión, reinicios silenciosos y límites de tamaño |
-| `net_session_checks.gd` | Validación de paquetes, nombres únicos, unión/lleno/versión distinta/salida/parada, enlaces unidireccionales y carreras de reconexión en 20 semillas de red mala, retorno tras fallo mediante `NetReturnFile`, exactitud de tabla de jugadores y coordinación de pausa de host/un jugador |
+| `net_session_checks.gd` | Validación de paquetes, nombres únicos, unión/lleno/versión distinta/salida/parada, enlaces unidireccionales y carreras de reconexión en 20 semillas de red mala, retorno tras fallo mediante `NetReturnFile`, exactitud de tabla de jugadores, coordinación de pausa de host/un jugador, y datos y registro de depuración (tasas por segundo, pérdidas según números de paquete, totales, valores listos para JSON y el registro de 128 líneas) |
 | `net_enet_checks.gd` | `ENetTransport` real en `127.0.0.1`: uniones, rechazos, réplicas de red, 40 objetos en movimiento, transporte portador/pasajero, replicación propietario frente a observador, flujos de entrada por tick, órdenes ordenadas y cifrado DTLS (validación, clientes verificados y sin verificar, carga útil máxima de 1200 bytes, rechazo por discrepancia y retorno tras fallo) |
 | `net_world_checks.gd` | `NetWorld` del servidor: validación de catálogo y hash de esquemas, transformación/parámetros previos al árbol, apariciones por lotes, desapariciones anidadas, propietarios/épocas, notificaciones reentrantes, liberaciones manuales, ciclo de vida de espacios, visibilidad y finalización/cancelación de `NetOperation` |
 | `net_world_random_checks.gd` | 50 escenarios aleatorios con semilla de 240 ticks que ejercitan uniones/pérdidas, mutaciones aleatorias, liberaciones manuales de nodos y reinicios del servidor verificando paridad árbol/registro y orden estricto de notificaciones de aparición/desaparición |
-| `net_stream_checks.gd` | Todos los tipos de propiedades, cuantización, ajuste cíclico de ángulos/periodos, rechazo de corrupción, RTT/tick de visualización, deltas fiables, objetos efímeros, réplicas de red, interpolación/ajuste de teletransporte, sincronización delta de archivos de escena, traspasos de propietario, presupuestos de interés, portadores, códecs personalizados y adopción del héroe |
-| `net_stream_random_checks.gd` | 50 escenarios aleatorios con semilla de 600 ticks y 4 clientes con latencia, fluctuación, pérdida, duplicados, cortes, caídas/reconexiones de cliente, presupuestos estrechos de ancho de banda y relojes de cliente adelantados, verificando paridad de réplicas, entrega de órdenes y predicción en cliente |
+| `net_stream_checks.gd` | Todos los tipos de propiedades, cuantización, ajuste cíclico de ángulos/periodos, rechazo de corrupción, RTT/tick de visualización, deltas fiables, objetos efímeros, réplicas de red, interpolación/ajuste de teletransporte, sincronización delta de archivos de escena, traspasos de propietario, presupuestos de interés, portadores, códecs personalizados, adopción del héroe y resúmenes de identidad |
+| `net_stream_random_checks.gd` | 50 escenarios aleatorios con semilla de 600 ticks y 4 clientes con latencia, fluctuación, pérdida, duplicados, cortes, caídas/reconexiones de cliente, presupuestos estrechos de ancho de banda y relojes de cliente adelantados, verificando paridad de réplicas, resúmenes de identidad, entrega de órdenes y predicción en cliente |
 | `net_command_checks.gd` | Validación de tabla de órdenes compartida, ejecución ordenada sobre enlaces con pérdida, rechazos por época obsoleta/propiedad/inundación, puesta al día de red y limitación de entrada con reloj adelantado |
 | `net_character_checks.gd` | `adapter_ground_character_to_network` entre mundos aislados de servidor/cliente: replicación de patrullas PNJ (pasos, saltos, aterrizajes, estados), replicación de movimiento del jugador + resistencia, bloqueos/tiempos de espera de entrada, fotogramas de entrada mal formados, límites de ráfaga y adopción/estacionamiento del héroe |
 | `net_prediction_checks.gd` | Predicción del héroe en cliente sobre red loopback y ENet real: carreras sin correcciones con fluctuación/pérdida, corrección por obstáculo solo en servidor con suavizado visual, repeticiones de dirección/salto/elevación de flotación en mitad de corrección, ascensores móviles, cortes de paquetes, teletransportes silenciosos y traspaso de héroe quieto |
@@ -141,7 +145,7 @@ automáticamente cuando sus archivos están presentes (omitir un addon opcional 
 | `net_travel_random_checks.gd` | 30 escenarios aleatorios con semilla de viaje en red mala verificando paridad árbol/registro, retención de elementos exclusivos del propietario entre viajes y convergencia estable de nivel/réplica |
 | `net_overlay_checks.gd` | Estados de `NetConnectionOverlay` (conectando, conectado, cuenta atrás de pérdida con reserva de RTT, motivos de fin), clics en el botón **Salir** en pausa (ignorando Space (Espacio)/Enter) y reinicio con **Aceptar** |
 | `net_demo_objects_checks.gd` | `DemoNetGame` y `DemoUsePolicy`: comprobación de versión, sincronización de palanca/brasero validada por servidor, sincronización de mirada al bloqueador (`look_offset`) de réplicas de patrulla, réplica del velero en bucle y replicación de aspecto/opciones del héroe |
-| `net_demo_checks.gd` | `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` y `DemoBoot` de extremo a extremo sobre ENet y transporte en memoria: unión de dos jugadores/pilares de luz, observación con Tab (sincronizando `CameraArm.fade_target`, `CharacterMonitor.character` y desvanecimiento de `DemoLostBadges`), viaje por palanca/portal, superposición de desconexión/reconexión, DTLS opcional (aviso inicial, recuperación ante errores y conexión cifrada), pausa de host individual y respaldo de arranque sin red |
+| `net_demo_checks.gd` | `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` y `DemoBoot` de extremo a extremo sobre ENet y transporte en memoria: unión de dos jugadores/pilares de luz, observación con Tab (sincronizando `CameraArm.fade_target`, `CharacterMonitor.character` y desvanecimiento de `DemoLostBadges`), viaje por palanca/portal, superposición de desconexión/reconexión, DTLS opcional (aviso inicial, recuperación ante errores y conexión cifrada), pausa de host individual, el panel de depuración de red con F3 y respaldo de arranque sin red |
 
 ## Cómo se comportan las pruebas
 
@@ -155,6 +159,9 @@ automáticamente cuando sus archivos están presentes (omitir un addon opcional 
   como de forma independiente.
 - Un gancho `OS.add_logger()` cuenta todos los errores y advertencias inesperados del motor o de scripts como fallos de
   prueba, salvo los acotados explícitamente con `expect_error()` / `take_expected_errors()`.
+- Cuando falla una aserción, la suite imprime, una vez por comprobación, los datos de depuración
+  (`NetSession.get_debug_facts()`, en JSON) y el registro del protocolo (`get_debug_log()`) de cada sesión de red en el
+  árbol; las suites de red aleatorias los imprimen con su primer problema.
 - Con `--fixed-fps`, `_physics_process()` vacía una tarea del grupo de hilos por tick para evitar advertencias de la
   cola de trabajos de Jolt (consulta [Problemas conocidos: Pruebas](known-issues.md#pruebas)).
 - Un vigilante de tiempo real de 600 s hace fallar suites colgadas sin falsos positivos por el tiempo de juego acelerado

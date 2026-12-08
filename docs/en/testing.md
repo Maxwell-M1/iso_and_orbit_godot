@@ -36,9 +36,12 @@ A full run starts with the package checks; run only them with
 standalone addons in its name) against typed references and literal `res://` and `uid://` paths in the addon files.
 Then each addon is copied into a fresh project with only its declared dependencies and imported, and every `.gd`,
 `.tscn`, and `.tres` file in it must load (non-abstract scripts and scenes must be instantiable); the two addons of
-each adapter are also loaded together without that adapter. Negative controls confirm that the checks detect
-undeclared references and missing resources. The isolated projects and their logs are written under
-`.godot/package-checks/`.
+each adapter are also loaded together without that adapter. The demo itself is checked without its network part: a
+copy of the project without the `network` addon, the addons that need it, `gdscript/network/`, and the network checks
+is imported, every `.gd`, `.tscn`, and `.tres` file in it must load, the boot scene must start the game without the
+network, and the settings window must hide its **Network** tab. Negative controls confirm that the checks detect
+undeclared references, missing resources, and a reference to the network addon left in the demo. The isolated
+projects and their logs are written under `.godot/package-checks/`; a passing run removes them.
 
 The package and level-loading checks start child Godot processes with the executable that runs the checks. To run them
 through another launcher, set `ISO_ORBIT_TEST_GODOT_COMMAND` for the test process to a JSON array of the executable
@@ -116,12 +119,12 @@ their files are present (omitting an optional addon skips only its suites):
 | Suite | Main coverage |
 |---|---|
 | `net_transport_checks.gd` | `LoopbackNetwork` latency, packet loss, jitter, duplicates, bursts, outages (seeded/repeatable), 3-way handshake, half-open cleanup, full-pool rejection, disconnect codes, silent resets, and size caps |
-| `net_session_checks.gd` | Packet validation, unique names, join/full/version mismatch/leave/stop, one-way link and reconnect races across 20 poor-network seeds, crash return via `NetReturnFile`, player table accuracy, and host/single-player pause coordination |
+| `net_session_checks.gd` | Packet validation, unique names, join/full/version mismatch/leave/stop, one-way link and reconnect races across 20 poor-network seeds, crash return via `NetReturnFile`, player table accuracy, host/single-player pause coordination, and debug facts and log (per-second rates, losses from packet numbers, totals, JSON-ready values, the 128-line log) |
 | `net_enet_checks.gd` | Real `ENetTransport` on `127.0.0.1`: joins, refusals, network replicas, 40 moving objects, carrier/passenger riding, owner-vs-observer replication, per-tick input streams, ordered commands, and DTLS encryption (validation, verified/unsafe clients, 1200-byte max payload, mismatch rejection, crash return) |
 | `net_world_checks.gd` | Server `NetWorld`: catalog validation and schema hashing, pre-tree transform/params, batched spawns, nested despawns, owners/epochs, re-entrant notifications, manual frees, space lifecycle, visibility, and `NetOperation` completion/cancellation |
 | `net_world_random_checks.gd` | 50 seeded 240-tick fuzz scenarios exercising joins/losses, random mutations, manual node frees, and server restarts while verifying tree/registry parity and strict spawn/despawn notification order |
-| `net_stream_checks.gd` | All property types, quantization, angle/period wrapping, corruption rejection, RTT/display tick, reliable deltas, short-lived objects, network replicas, interpolation/teleport snapping, scene-file delta sync, owner handovers, interest budgets, carriers, custom codecs, and hero adoption |
-| `net_stream_random_checks.gd` | 50 seeded 600-tick 4-client fuzz scenarios under latency, jitter, loss, duplicates, outages, client crashes/reconnects, tight bandwidth budgets, and fast client clocks, verifying replica parity, command delivery, and client prediction |
+| `net_stream_checks.gd` | All property types, quantization, angle/period wrapping, corruption rejection, RTT/display tick, reliable deltas, short-lived objects, network replicas, interpolation/teleport snapping, scene-file delta sync, owner handovers, interest budgets, carriers, custom codecs, hero adoption, and identity digests |
+| `net_stream_random_checks.gd` | 50 seeded 600-tick 4-client fuzz scenarios under latency, jitter, loss, duplicates, outages, client crashes/reconnects, tight bandwidth budgets, and fast client clocks, verifying replica parity, identity digests, command delivery, and client prediction |
 | `net_command_checks.gd` | Shared command table validation, ordered execution over lossy links, stale-epoch/ownership/flood refusals, network catch-up, and fast-clock input throttling |
 | `net_character_checks.gd` | `adapter_ground_character_to_network` across isolated server/client worlds: NPC patrol replication (steps, jumps, landings, states), player movement + stamina replication, input stalls/timeouts, malformed input frames, burst caps, and hero adoption/parking |
 | `net_prediction_checks.gd` | Client-side hero prediction over loopback and real ENet: zero-correction runs under jitter/loss, server-only obstacle correction with visual smoothing, mid-correction steer/jump/hover-rise replays, moving lifts, packet outages, silent teleports, and standing-hero handover |
@@ -131,7 +134,7 @@ their files are present (omitting an optional addon skips only its suites):
 | `net_travel_random_checks.gd` | 30 seeded poor-network travel fuzz scenarios verifying tree/registry parity, owner-only item retention across travels, and settled level/replica convergence |
 | `net_overlay_checks.gd` | `NetConnectionOverlay` states (connecting, connected, lost countdown with RTT reserve, finished reasons), **Leave** button clicks while paused (ignoring Space/Enter), and **OK** restart |
 | `net_demo_objects_checks.gd` | `DemoNetGame` and `DemoUsePolicy`: version check, server-validated lever/brazier sync, patrol replica look-at-blocker (`look_offset`) sync, looping sailboat replica, and hero look/choice replication |
-| `net_demo_checks.gd` | End-to-end `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls`, and `DemoBoot` over ENet and memory transport: two-player join/light pillars, Tab spectating (syncing `CameraArm.fade_target`, `CharacterMonitor.character`, and `DemoLostBadges` fade), lever/portal travel, disconnect/reconnect overlay, optional DTLS first-run prompt/error recovery/encrypted join, single-player host pause, and non-network boot fallback |
+| `net_demo_checks.gd` | End-to-end `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls`, and `DemoBoot` over ENet and memory transport: two-player join/light pillars, Tab spectating (syncing `CameraArm.fade_target`, `CharacterMonitor.character`, and `DemoLostBadges` fade), lever/portal travel, disconnect/reconnect overlay, optional DTLS first-run prompt/error recovery/encrypted join, single-player host pause, the F3 network debug panel, and non-network boot fallback |
 
 ## How the tests behave
 
@@ -142,6 +145,9 @@ their files are present (omitting an optional addon skips only its suites):
 - Every check cleans up its mutations and resets `Engine.time_scale = 1.0`, passing both in full runs and standalone.
 - An `OS.add_logger()` hook counts all unexpected engine/script errors and warnings as test failures unless explicitly
   bracketed with `expect_error()` / `take_expected_errors()`.
+- When an assertion fails, the suite prints, once per check, the debug facts (`NetSession.get_debug_facts()`, as JSON)
+  and the protocol log (`get_debug_log()`) of every network session in the tree; the random network suites print them
+  with their first problem.
 - Under `--fixed-fps`, `_physics_process()` drains one worker-pool task per tick to prevent Jolt job queue warnings
   (see [Known issues: Tests](known-issues.md#tests)).
 - A 600 s wall-clock watchdog fails hung suites without false positives from accelerated `--fixed-fps` game time.

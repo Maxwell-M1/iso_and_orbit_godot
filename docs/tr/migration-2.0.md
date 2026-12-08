@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
+<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
 # 1.3.0 sürümünden 2.0.0 sürümüne geçiş
 
 [← Belge dizini](index.md)
@@ -186,8 +186,9 @@ yeniden yazması için kendi dosyalarınızı **FileSystem** (DosyaSistemi) pane
 yükleyen bir oyunun, dünyanın gölgelendirici içermelerini yüklü tutan `ShaderIncludes` otomatik yüklemesine
 (`res://shared/world/shaders/shader_includes.gd`) de ihtiyacı vardır; o olmadan Godot 4.7 çıkışta sızıntı bildirir
 (bkz. [Bilinen sorunlar](known-issues.md#proje-dosyaları)). Ağ demosu `watch_player` (Tab) **Input Map** (Girdi
-Haritası) eylemini ekler: `DemoNetClient` kamerayı seviyedeki bir sonraki oyuncuya ve geri geçirir. Bunu yalnızca ağ
-demosunu kopyalıyorsanız ekleyin (bkz. [Proje kurulumu](project-setup.md#girdi-eylemleri)).
+Haritası) eylemini ekler: `DemoNetClient` kamerayı seviyedeki bir sonraki oyuncuya ve geri geçirir. Ayrıca hata
+ayıklama panelini (`DemoNetDebugPanel`) gösteren ve gizleyen `toggle_net_debug` (F3) eylemini de ekler. Bunları
+yalnızca ağ demosunu kopyalıyorsanız ekleyin (bkz. [Proje kurulumu](project-setup.md#girdi-eylemleri)).
 
 Demo ayarlar penceresi artık `get_view_state()` / `restore_view_state(state)` ile etkin sekmeyi ve kaydırma konumlarını
 korur ve `setup_updates(checker)` ile güncellemeleri bağlar. Demo ayarlar arayüzünü kullanıyorsanız sahnesini ve

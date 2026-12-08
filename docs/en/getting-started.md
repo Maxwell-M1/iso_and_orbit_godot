@@ -91,6 +91,9 @@ What happens in a multiplayer client:
   launcher.
 - **F10** opens **Settings** without pausing a multiplayer session; a host pauses only when no other players are
   connected.
+- **F3** shows or hides the network debug panel in the bottom-right corner: round trip, losses, traffic, replicas,
+  predictions, and commands; a host's panel also lists its players. To show it from the start, pass `-- --net-debug`
+  on the command line; the local test passes it on to the second window.
 
 ## Settings
 

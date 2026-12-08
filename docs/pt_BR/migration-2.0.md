@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
+<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
 # Migrando de 1.3.0 para 2.0.0
 
 > Esta é uma tradução do [original em inglês](../en/migration-2.0.md).
@@ -188,8 +188,9 @@ Godot reescreva as referências deles. Um jogo que carrega esses níveis em segu
 `ShaderIncludes` (`res://shared/world/shaders/shader_includes.gd`), que mantém carregados os includes de shader do
 mundo; sem ele, o Godot 4.7 relata vazamentos ao sair (veja
 [Problemas conhecidos](known-issues.md#arquivos-do-projeto)). A demo em rede adiciona a ação `watch_player` (Tab) no
-**Input Map** (Mapa de Entrada): `DemoNetClient` passa a câmera para o próximo jogador no nível e de volta. Adicione-a
-apenas se copiar a demo em rede (veja [Configuração do projeto](project-setup.md#ações-de-entrada)).
+**Input Map** (Mapa de Entrada): `DemoNetClient` passa a câmera para o próximo jogador no nível e de volta. Ela também
+adiciona `toggle_net_debug` (F3), que exibe e oculta seu painel de depuração (`DemoNetDebugPanel`). Adicione-as apenas
+se copiar a demo em rede (veja [Configuração do projeto](project-setup.md#ações-de-entrada)).
 
 A janela de configurações da demo agora preserva a aba ativa e a rolagem via `get_view_state()` /
 `restore_view_state(state)` e vincula atualizações via `setup_updates(checker)`. Copie cena e script juntos se usar a

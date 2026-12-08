@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
+<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -41,8 +41,9 @@
 | `interact` | E | `ActionPrompt.action`：确认当前显示的操作提示（演示中的传送台或可交互对象） |
 | `ui_cancel` | Esc（内置） | `UiRoot`：关闭最顶层窗口 |
 | `watch_player` | Tab | 网络演示 `DemoNetClient`：在当前关卡的其他玩家间切换视角并切回 |
+| `toggle_net_debug` | F3 | 网络演示 `DemoNetDebugPanel`：显示和隐藏网络调试面板 |
 
-独立可操控英雄需要前七行（共 10 个动作）。`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的演示 UI 与交互框架，`watch_player` 属于网络演示。你也可以从本仓库的 `project.godot` 中复制 `[input]` 节内所需的条目到自己的项目中——切勿直接覆盖整个项目文件。
+独立可操控英雄需要前七行（共 10 个动作）。`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的演示 UI 与交互框架，`watch_player` 和 `toggle_net_debug` 属于网络演示。你也可以从本仓库的 `project.godot` 中复制 `[input]` 节内所需的条目到自己的项目中——切勿直接覆盖整个项目文件。
 
 字母键按物理键位绑定，使 WASD 在不同键盘布局下保持相同的物理键群位置。每个组件都将动作名暴露为导出属性，因此你也可以改为绑定自己的动作名称。如果配置的动作在 **Input Map**（输入映射）中缺失，对应组件（以及 `UiRoot` 和 `ActionPrompt`）会在启动时记录一条错误，此后跳过读取该动作：该绑定不会生效且不会刷屏报错，其余已存在的移动按键仍照常工作。
 

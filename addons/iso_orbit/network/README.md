@@ -695,6 +695,51 @@ manual certificate setup:
 - Command-line overrides for dedicated servers and testing: `--dtls` / `--no-dtls`, `--cert <path>`, `--key <path>`,
   `--ca <path>` (switches the demo client to verified `TLSOptions.client()`), and `--tls-hostname <name>`.
 
+## Debugging
+
+`NetSession.get_debug_facts()` returns what the session's network is doing right now as plain values (numbers,
+strings, and arrays and dictionaries of them, with string keys), ready for `JSON.stringify()`. Losses are counted from
+the stream's own packet numbers, and bytes are those of the stream packets without the transport's headers, so the
+facts read the same over ENet and the loopback. While the session is not running, only `state` and `close_reason` are
+present.
+
+| Key | Side | Meaning |
+|---|---|---|
+| `role`, `state`, `tick`, `tick_rate`, `paused` | both | `"server"` or `"client"`, the session state, its tick, physics ticks per second, and whether the tree is paused |
+| `net_time_usec` | both | `mean`, `p99`, and `max` microseconds of the session's own work per physics frame over the last 5 s |
+| `round_trip_ms` | both, per player on the server | Round trip in milliseconds; −1 before the first sample |
+| `loss_in_pct`, `loss_out_pct` | both, per player on the server | Share of lost packets among the last 32: of those the other side sent, and of those this side sent (from the acknowledgements); −1 before the first packet. A client uses only the newest packets of the server, so a server packet that comes after a newer one counts as lost too |
+| `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | both, per player on the server | Stream packets and bytes in the last whole second |
+| `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | both, per player on the server | Totals since the connection began |
+| `spaces` | both | Each space's `id`, `key`, `state`, and number of active `objects` |
+| `slots` | server | One entry per player: `id`, `name`, `state`, `epoch`, `local`, `connected`, `dropped_frames`, `commands_run`, `commands_refused`, the stream keys above, and the keys below |
+| `budget_use_pct` | server, per player | Share of `slot_budget` the player's packets took in the last second; −1 without a budget or for a local player |
+| `seen`, `waiting`, `followed`, `frames_queued` | server, per player | Objects in the player's view, those with something still to send, the level the player follows, and the input frames waiting by object number |
+| `objects`, `digest` | server, per player | What the player's game should hold: the number of objects and a digest of their identities |
+| `joining`, `unknown_connections`, `objects` | server | Players being welcomed, connections that have not said who they are yet, and all networked objects |
+| `slot`, `name`, `attempt` | client | The player's slot, name, and connection attempt |
+| `buffer_ticks`, `display_delay_ticks` | client | How far the newest server state is ahead of the display tick (below zero, replicas wait for it), and the delay the display aims at |
+| `copies` | client | Replicas by role: `controlled`, `predicted`, and `observer` |
+| `objects`, `digest`, `followed` | client | Replicas held, the digest of their identities, and the newest level announced |
+| `corrections`, `last_correction_m`, `last_correction_reason` | client | Prediction corrections, the size of the last one in meters, and what differed |
+| `set_back`, `resent_differ` | client | Replicas changed outside the network and set back, and states sent again that differed from the replica |
+| `commands_sent`, `commands_waiting`, `frames_waiting` | client | Commands given, those not acknowledged yet, and input frames not acknowledged yet |
+
+A digest is the first 12 hexadecimal digits of an MD5 hash over the number, owner, space, and epoch of each object, in
+order of number: when a player's `digest` on the server equals the client's, both agree on which objects the player
+has and whose they are. A level object that is out of play on the server keeps its last identity in the client's
+level, so if its owner or epoch changes while it is out of play, the two digests differ until it is back.
+
+`NetSession.get_debug_log()` returns the last 128 happenings of the session's protocol, oldest first, each after the
+session tick it happened at: session states and attempts, refusals and disconnects, players joining, lost, returning
+and leaving, refused commands, levels announced, complete and removed, prediction corrections, and replicas set back.
+The log is kept across the session's starts.
+
+In the demo repository, a failed check prints the facts and the log of every session in the tree (see
+[Testing](../../../docs/en/testing.md)), and the demo shows the facts in a debug panel: **F3** (`toggle_net_debug`) or
+`--net-debug` on the command line. A player's game shows its connection, replicas, predictions, and commands; a server,
+and a host's game, also lists the players.
+
 ## Checks
 
 In the demo repository, all network suites are optional and run automatically via `tests/run_checks.gd` when this addon

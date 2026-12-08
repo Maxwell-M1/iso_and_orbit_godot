@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 8b67388176e9 -->
+<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
 # 1.3.0から2.0.0への移行
 
 [← ドキュメント目次](index.md)
@@ -122,7 +122,7 @@ hero.mover.stop()
 
 1.3.0の`shared/world/world_environment.tres`プリセットは`shared/world/lighting/world_environment_vibrant.tres`に置き換わりました。コピー済みレベルがまだ古いパスを参照している場合は、独自の環境リソースを使い続けるか、**Inspector**（インスペクター）で新しいプリセットを割り当ててください。再利用可能なカメラと移動のパッケージには影響しません。更新されたデモレベルをコピーすると、新たに作り込まれたライティングも一緒に入るため、ゲームの以前の見た目を保ちたい場合は独自の環境リソースを使い続けてください。デモの**設定（F10）→ 映像**タブは各レベルの`WorldLighting`ルートを使います（[設定：映像](settings.md#映像)を参照）。
 
-デモのレベルや小道具をコピーした場合は、`shared/`が再編成されている点に注意してください（ルールは[shared/README.ja.md](../../shared/README.ja.md)）。`shared/world/world.tscn`は`shared/world/levels/world/world.tscn`になり、島は`shared/world/island/`から`shared/world/levels/island/`へ、山は`shared/world/levels/world/mountain/`へ、ワールドのすべてのシェーダーとincludeは`shared/world/shaders/`へ、環境プリセットは`shared/world/lighting/`へ移動しました。1つのレベルや小道具だけが使うマテリアルはその隣へ移り、複数で共有するものは`shared/world/materials/`に残ります。小道具は`shared/world/props/`のサブフォルダ（たとえば`house/house.tscn`、`trees/`、`stones/`）へ移動しました。フォルダを丸ごとコピーし直すか、Godotが参照を書き換えるよう**FileSystem**（ファイルシステム）ドックで自分のファイルを移動してください。これらのレベルをバックグラウンドで読み込むゲームには、ワールドのシェーダーincludeを読み込んだ状態に保つ`ShaderIncludes`自動読み込み（`res://shared/world/shaders/shader_includes.gd`）も必要です。これがないと、Godot 4.7は終了時にリークを報告します（[既知の問題](known-issues.md#プロジェクトファイル)を参照）。ネットワークデモは**Input Map**（インプットマップ）アクション`watch_player`（Tab）を追加します。`DemoNetClient`はこのアクションで、カメラをレベル上の次のプレイヤーへ渡し、また元に戻します。このアクションはネットワークデモをコピーする場合にのみ追加してください（[プロジェクトのセットアップ](project-setup.md#入力アクション)を参照）。
+デモのレベルや小道具をコピーした場合は、`shared/`が再編成されている点に注意してください（ルールは[shared/README.ja.md](../../shared/README.ja.md)）。`shared/world/world.tscn`は`shared/world/levels/world/world.tscn`になり、島は`shared/world/island/`から`shared/world/levels/island/`へ、山は`shared/world/levels/world/mountain/`へ、ワールドのすべてのシェーダーとincludeは`shared/world/shaders/`へ、環境プリセットは`shared/world/lighting/`へ移動しました。1つのレベルや小道具だけが使うマテリアルはその隣へ移り、複数で共有するものは`shared/world/materials/`に残ります。小道具は`shared/world/props/`のサブフォルダ（たとえば`house/house.tscn`、`trees/`、`stones/`）へ移動しました。フォルダを丸ごとコピーし直すか、Godotが参照を書き換えるよう**FileSystem**（ファイルシステム）ドックで自分のファイルを移動してください。これらのレベルをバックグラウンドで読み込むゲームには、ワールドのシェーダーincludeを読み込んだ状態に保つ`ShaderIncludes`自動読み込み（`res://shared/world/shaders/shader_includes.gd`）も必要です。これがないと、Godot 4.7は終了時にリークを報告します（[既知の問題](known-issues.md#プロジェクトファイル)を参照）。ネットワークデモは**Input Map**（インプットマップ）アクション`watch_player`（Tab）を追加します。`DemoNetClient`はこのアクションで、カメラをレベル上の次のプレイヤーへ渡し、また元に戻します。さらに、デバッグパネル（`DemoNetDebugPanel`）を表示・非表示にする`toggle_net_debug`（F3）も追加します。これらはネットワークデモをコピーする場合にのみ追加してください（[プロジェクトのセットアップ](project-setup.md#入力アクション)を参照）。
 
 デモの設定ウィンドウは`get_view_state()`／`restore_view_state(state)`でアクティブタブとスクロール位置を保持し、`setup_updates(checker)`で更新チェッカーと連携するようになりました。デモの設定UIを使っている場合はシーンとスクリプトを一緒にコピーしてください。`GameSettings`には映像・グラフィックス・オプトイン更新設定と`supports_render_setting(key)`が追加されましたが、既存キーの意味は変わらず、アドオンも引き続き`Settings`から独立しています。
 

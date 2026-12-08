@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
+<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
 # Configuração do projeto
 
 > Esta é uma tradução do [original em inglês](../en/project-setup.md).
@@ -59,11 +59,12 @@ Entrada), usando eventos de tecla física para as teclas de letra:
 | `interact` | E | `ActionPrompt.action`: confirma o aviso de ação ativo (plataforma de teletransporte ou objeto utilizável na demo) |
 | `ui_cancel` | Esc (nativa) | `UiRoot`: fecha a janela no topo |
 | `watch_player` | Tab | `DemoNetClient` da demo em rede: alterna a câmera entre outros jogadores no nível e de volta |
+| `toggle_net_debug` | F3 | `DemoNetDebugPanel` da demo em rede: exibe e oculta o painel de depuração de rede |
 
 O herói jogável independente requer as sete primeiras linhas (dez ações). `toggle_settings`, `interact` e `ui_cancel`
-pertencem à interface e camada de interação opcionais da demo, e `watch_player` pertence à demo em rede. Você também
-pode copiar as entradas necessárias da seção `[input]` deste repositório para o seu `project.godot` — nunca sobrescreva
-todo o arquivo do seu projeto.
+pertencem à interface e camada de interação opcionais da demo, e `watch_player` e `toggle_net_debug` pertencem à demo em
+rede. Você também pode copiar as entradas necessárias da seção `[input]` deste repositório para o seu `project.godot` —
+nunca sobrescreva todo o arquivo do seu projeto.
 
 As teclas de letra são vinculadas pela posição física para que WASD permaneça no mesmo grupo físico em qualquer layout
 de teclado. Cada componente expõe seus nomes de ação como propriedades exportadas, permitindo vincular seus próprios

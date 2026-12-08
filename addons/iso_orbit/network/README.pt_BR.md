@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d5cc7f714d46 -->
+<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
 # Jogo em rede
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -725,6 +725,52 @@ sejam obrigados a passar por uma configuração manual de certificados:
 - Substituições por linha de comando para servidores dedicados e testes: `--dtls` / `--no-dtls`, `--cert <path>`,
   `--key <path>`, `--ca <path>` (alterna o cliente da demo para `TLSOptions.client()` verificado) e
   `--tls-hostname <name>`.
+
+## Depuração
+
+`NetSession.get_debug_facts()` retorna o que a rede da sessão está fazendo no momento como valores simples (números,
+strings, e arrays e dicionários deles, com chaves string), prontos para `JSON.stringify()`. As perdas são contadas a
+partir dos números de pacote do próprio fluxo, e os bytes correspondem aos pacotes do fluxo sem os cabeçalhos do
+transporte, de modo que os dados são lidos da mesma forma sobre ENet e sobre loopback. Enquanto a sessão não estiver em
+execução, apenas `state` e `close_reason` estarão presentes.
+
+| Chave | Lado | Significado |
+|---|---|---|
+| `role`, `state`, `tick`, `tick_rate`, `paused` | ambos | `"server"` ou `"client"`, o estado da sessão, seu tick, ticks de física por segundo e se a árvore está pausada |
+| `net_time_usec` | ambos | `mean`, `p99` e `max` em microssegundos do trabalho próprio da sessão por quadro de física nos últimos 5 s |
+| `round_trip_ms` | ambos, por jogador no servidor | Tempo de ida e volta em milissegundos; −1 antes da primeira amostra |
+| `loss_in_pct`, `loss_out_pct` | ambos, por jogador no servidor | Parcela de pacotes perdidos entre os últimos 32: dos enviados pelo outro lado e dos enviados por este lado (pelas confirmações); −1 antes do primeiro pacote. O cliente usa apenas os pacotes mais recentes do servidor, então um pacote do servidor que chega após outro mais novo também conta como perdido |
+| `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | ambos, por jogador no servidor | Pacotes e bytes do fluxo no último segundo completo |
+| `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | ambos, por jogador no servidor | Totais desde o início da conexão |
+| `spaces` | ambos | `id`, `key`, `state` e número de `objects` ativos de cada espaço |
+| `slots` | servidor | Uma entrada por jogador: `id`, `name`, `state`, `epoch`, `local`, `connected`, `dropped_frames`, `commands_run`, `commands_refused`, as chaves de fluxo acima e as chaves abaixo |
+| `budget_use_pct` | servidor, por jogador | Parcela de `slot_budget` consumida pelos pacotes do jogador no último segundo; −1 sem orçamento ou para um jogador local |
+| `seen`, `waiting`, `followed`, `frames_queued` | servidor, por jogador | Objetos no campo de visão do jogador, os que ainda têm algo a enviar, o nível acompanhado pelo jogador e os quadros de entrada em espera por número de objeto |
+| `objects`, `digest` | servidor, por jogador | O que o jogo do jogador deve manter: o número de objetos e um resumo (digest) de suas identidades |
+| `joining`, `unknown_connections`, `objects` | servidor | Jogadores em processo de entrada, conexões que ainda não se identificaram e todos os objetos em rede |
+| `slot`, `name`, `attempt` | cliente | Vaga do jogador, nome e tentativa de conexão |
+| `buffer_ticks`, `display_delay_ticks` | cliente | Quanto o estado mais recente do servidor está à frente do tick de exibição (abaixo de zero, as réplicas aguardam por ele) e o atraso alvo da exibição |
+| `copies` | cliente | Réplicas por papel: `controlled`, `predicted` e `observer` |
+| `objects`, `digest`, `followed` | cliente | Réplicas mantidas, o resumo de suas identidades e o nível mais recente anunciado |
+| `corrections`, `last_correction_m`, `last_correction_reason` | cliente | Correções de predição, o tamanho da última em metros e o que divergiu |
+| `set_back`, `resent_differ` | cliente | Réplicas alteradas fora da rede e recolocadas no estado anterior, e estados reenviados que diferiam da réplica |
+| `commands_sent`, `commands_waiting`, `frames_waiting` | cliente | Comandos enviados, os ainda não confirmados e os quadros de entrada ainda não confirmados |
+
+Um resumo (digest) são os 12 primeiros dígitos hexadecimais de um hash MD5 sobre o número, dono, espaço e época de cada
+objeto, em ordem de número: quando o `digest` de um jogador no servidor é igual ao do cliente, ambos concordam sobre
+quais objetos o jogador possui e a quem pertencem. Um objeto de nível que sai de jogo no servidor mantém sua última
+identidade no nível do cliente, portanto, se seu dono ou época mudarem enquanto estiver fora de jogo, os dois resumos
+divergirão até que ele retorne.
+
+`NetSession.get_debug_log()` retorna os últimos 128 acontecimentos do protocolo da sessão, do mais antigo para o mais
+recente, cada um após o tick da sessão em que ocorreu: estados de sessão e tentativas, recusas e desconexões, jogadores
+entrando, perdendo conexão, retornando e saindo, comandos recusados, níveis anunciados, concluídos e removidos,
+correções de predição e réplicas revertidas. O registro é mantido entre inicializações da sessão.
+
+No repositório da demo, uma verificação que falha imprime os dados e o registro de cada sessão na árvore (veja
+[Testes](../../../docs/pt_BR/testing.md)), e a demo exibe os dados em um painel de depuração: **F3**
+(`toggle_net_debug`) ou `--net-debug` na linha de comando. O jogo de um jogador mostra sua conexão, réplicas, predições
+e comandos; um servidor, e o jogo de um host, também listam os jogadores.
 
 ## Verificações
 

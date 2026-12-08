@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ be4751b94580 -->
+<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -58,11 +58,12 @@ tuşları için fiziksel tuş olaylarını kullanın:
 | `interact` | E | `ActionPrompt.action`: etkin eylem istemini onaylar (demoda ışınlanma platformu veya kullanılabilir nesne) |
 | `ui_cancel` | Esc (yerleşik) | `UiRoot`: en üstteki pencereyi kapatır |
 | `watch_player` | Tab | Ağ demosu `DemoNetClient`: kamerayı seviyedeki diğer oyuncular arasında ve geriye döndürür |
+| `toggle_net_debug` | F3 | Ağ demosu `DemoNetDebugPanel`: ağ hata ayıklama panelini gösterir ve gizler |
 
 Tek başına oynanabilir kahraman ilk yedi satırı (on eylem) gerektirir. `toggle_settings`, `interact` ve `ui_cancel`
-isteğe bağlı demo arayüzü ve etkileşim kabuğuna, `watch_player` ise ağ demosuna aittir. Gerekli girdileri bu deponun
-`[input]` bölümünden kendi `project.godot` dosyanıza da kopyalayabilirsiniz — proje dosyanızın tamamının üzerine asla
-yazmayın.
+isteğe bağlı demo arayüzü ve etkileşim kabuğuna, `watch_player` ve `toggle_net_debug` ise ağ demosuna aittir. Gerekli
+girdileri bu deponun `[input]` bölümünden kendi `project.godot` dosyanıza da kopyalayabilirsiniz — proje dosyanızın
+tamamının üzerine asla yazmayın.
 
 WASD tuşlarının tüm klavye düzenlerinde aynı fiziksel kümede kalması için harf tuşları fiziksel tuş konumuna atanır.
 Her bileşen kendi eylem adlarını dışa aktarılmış özellik olarak sunar; dolayısıyla kendi eylem adlarınızı da

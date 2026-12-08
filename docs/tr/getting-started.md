@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ e82eeb79be6d -->
+<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
 # Başlarken
 
 [← Belge dizini](index.md)
@@ -106,6 +106,9 @@ aynı seviyeleri paylaşır.
   başlatıcıya döndürür.
 - **F10**, çok oyunculu bir oturumu duraklatmadan **Ayarlar** penceresini açar; oyun kurucu yalnızca başka oyuncu bağlı
   değilken duraklatır.
+- **F3**, sağ alt köşedeki ağ hata ayıklama panelini gösterir veya gizler: gidiş-dönüş süresi, kayıplar, trafik, ağ
+  kopyaları, öngörüler ve komutlar; oyun kurucu paneli oyuncularını da listeler. Baştan göstermek için komut satırında
+  `-- --net-debug` geçirin; yerel test bu seçeneği ikinci pencereye de aktarır.
 
 ## Ayarlar
 

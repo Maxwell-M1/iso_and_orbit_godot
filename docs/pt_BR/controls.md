@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ f11510f8e8a5 -->
+<!-- translation of docs/en/controls.md @ 4b9e4eaa34de -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -30,6 +30,7 @@ alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-tex
 | E | Confirma o aviso de ação ativo (usar uma plataforma de teletransporte ou puxar uma alavanca). Um clique com BEM no aviso faz o mesmo |
 | F10 | Abre ou fecha **Configurações** (pausa jogos solo e hosts vazios; Esc também fecha). No multijogador com outros jogadores conectados, o mundo continua rodando enquanto a entrada do herói fica desativada |
 | Tab | Somente na demo em rede: alterna a câmera entre outros jogadores no seu nível e de volta ao seu herói (os controles ficam desativados enquanto observa outro jogador) |
+| F3 | Somente na demo em rede: exibe ou oculta o painel de depuração de rede (tempo de ida e volta, perdas, tráfego, réplicas, predições e comandos; um host também lista seus jogadores). `--net-debug` na linha de comando o exibe desde o início |
 
 ## Clique ou segurar
 

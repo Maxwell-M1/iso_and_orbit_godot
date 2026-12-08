@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ e4783f3c9508 -->
+<!-- translation of docs/en/testing.md @ 1fbfc96dea40 -->
 # Testler
 
 [← Belge dizini](index.md)
@@ -41,9 +41,13 @@ Tam bir çalıştırma eklenti paketi denetimleriyle başlar; yalnızca bunları
 olarak adındaki iki bağımsız eklentiye bağımlıdır) eklenti dosyalarındaki tür başvuruları ve düz `res://` ile `uid://`
 yollarıyla karşılaştırır. Ardından her eklenti yalnızca bildirdiği bağımlılıklarla yeni bir projeye kopyalanıp içe
 aktarılır ve içindeki her `.gd`, `.tscn` ve `.tres` dosyası yüklenebilmelidir (soyut olmayan betikler ve sahneler
-örneklenebilir olmalıdır); her bağdaştırıcının iki eklentisi o bağdaştırıcı olmadan birlikte de yüklenir. Negatif
-kontroller, denetimlerin bildirilmemiş başvuruları ve eksik kaynakları yakaladığını doğrular. Yalıtılmış projeler ve
-günlükleri `.godot/package-checks/` altına yazılır.
+örneklenebilir olmalıdır); her bağdaştırıcının iki eklentisi o bağdaştırıcı olmadan birlikte de yüklenir. Demonun
+kendisi de ağ bölümü olmadan sınanır: `network` eklentisi, ona bağımlı eklentiler, `gdscript/network/` ve ağ
+denetimleri çıkarılmış bir proje kopyası içe aktarılır, içindeki her `.gd`, `.tscn` ve `.tres` dosyası yüklenebilmeli,
+başlangıç sahnesi oyunu ağ olmadan başlatmalı ve ayarlar penceresi **Ağ** sekmesini gizlemelidir. Negatif kontroller,
+denetimlerin bildirilmemiş başvuruları, eksik kaynakları ve demoda bırakılmış bir ağ eklentisi başvurusunu yakaladığını
+doğrular. Yalıtılmış projeler ve günlükleri `.godot/package-checks/` altına yazılır; geçen bir çalıştırma bunları
+temizler.
 
 Eklenti paketi ve seviye yükleme denetimleri, denetimleri çalıştıran çalıştırılabilir dosyayla alt Godot süreçleri
 başlatır. Bunları başka bir başlatıcı üzerinden çalıştırmak için test sürecinde `ISO_ORBIT_TEST_GODOT_COMMAND`
@@ -123,12 +127,12 @@ olduğunda otomatik çalışır (isteğe bağlı bir eklentiyi dışarıda bıra
 | Paket | Ana kapsam |
 |---|---|
 | `net_transport_checks.gd` | `LoopbackNetwork` gecikme, paket kaybı, seğirme, yineleme, patlama, kesinti (tohumlu/tekrarlanabilir), 3 yönlü el sıkışma, yarı açık temizlik, dolu havuz reddi, bağlantı kesme kodları, sessiz sıfırlamalar ve boyut sınırları |
-| `net_session_checks.gd` | Paket doğrulaması, benzersiz adlar, katılım/dolu/sürüm uyumsuzluğu/ayrılma/durdurma, 20 kötü ağ tohumunda tek yönlü bağlantı ve yeniden bağlanma yarışları, `NetReturnFile` ile çökme sonrası dönüş, oyuncu tablosu doğruluğu ve oyun kurucu/tek oyunculu duraklatma eşgüdümü |
+| `net_session_checks.gd` | Paket doğrulaması, benzersiz adlar, katılım/dolu/sürüm uyumsuzluğu/ayrılma/durdurma, 20 kötü ağ tohumunda tek yönlü bağlantı ve yeniden bağlanma yarışları, `NetReturnFile` ile çökme sonrası dönüş, oyuncu tablosu doğruluğu, oyun kurucu/tek oyunculu duraklatma eşgüdümü ve hata ayıklama verileri ile günlüğü (saniyelik oranlar, paket numaralarından kayıplar, toplamlar, JSON'a hazır değerler, 128 satırlık günlük) |
 | `net_enet_checks.gd` | `127.0.0.1` üzerinde gerçek `ENetTransport`: katılımlar, redler, ağ kopyaları (network replicas), 40 hareketli nesne, taşıyıcı/yolcu sürüşü, sahip ve gözlemci eşlemesi, adım başına girdi akışları, sıralı komutlar ve DTLS şifrelemesi (doğrulama, doğrulanmış/güvensiz istemciler, 1200 bayt azami yük, uyumsuzluk reddi, çökme dönüşü) |
 | `net_world_checks.gd` | Sunucu `NetWorld`: katalog doğrulaması ve şema özeti, ağaç öncesi dönüşüm/parametreler, toplu doğurmalar, iç içe kaldırmalar, sahipler/dönemler, yeniden girişli bildirimler, elle serbest bırakmalar, uzay yaşam döngüsü, görünürlük ve `NetOperation` tamamlanma/iptali |
 | `net_world_random_checks.gd` | Katılımları/kayıpları, rastgele değişiklikleri, elle düğüm silmelerini ve sunucu yeniden başlatmalarını sınayan, ağaç/kayıt defteri eşitliğini ve katı doğurma/kaldırma bildirim sırasını doğrulayan 50 tohumlu 240 adımlı bulanık test senaryosu |
-| `net_stream_checks.gd` | Tüm özellik türleri, nicemleme, açı/periyot sarma, bozulma reddi, RTT/görüntü adımı, güvenilir farklar, kısa ömürlü nesneler, ağ kopyaları, ara değerleme/ışınlanma oturtması, sahne dosyası fark eşzamanlaması, sahip devirleri, ilgi bütçeleri, taşıyıcılar, özel kodekler ve kahraman sahiplenme |
-| `net_stream_random_checks.gd` | Gecikme, seğirme, kayıp, yineleme, kesintiler, istemci çökmeleri/yeniden bağlanmaları, sıkı bant genişliği bütçeleri ve hızlı istemci saatleri altında ağ kopyası eşitliğini, komut teslimini ve istemci öngörüsünü doğrulayan 50 tohumlu 600 adımlı 4 istemcili bulanık test senaryosu |
+| `net_stream_checks.gd` | Tüm özellik türleri, nicemleme, açı/periyot sarma, bozulma reddi, RTT/görüntü adımı, güvenilir farklar, kısa ömürlü nesneler, ağ kopyaları, ara değerleme/ışınlanma oturtması, sahne dosyası fark eşzamanlaması, sahip devirleri, ilgi bütçeleri, taşıyıcılar, özel kodekler, kahraman sahiplenme ve kimlik özetleri |
+| `net_stream_random_checks.gd` | Gecikme, seğirme, kayıp, yineleme, kesintiler, istemci çökmeleri/yeniden bağlanmaları, sıkı bant genişliği bütçeleri ve hızlı istemci saatleri altında ağ kopyası eşitliğini, kimlik özetlerini, komut teslimini ve istemci öngörüsünü doğrulayan 50 tohumlu 600 adımlı 4 istemcili bulanık test senaryosu |
 | `net_command_checks.gd` | Paylaşılan komut tablosu doğrulaması, kayıplı bağlantılarda sıralı yürütme, eski dönem/sahiplik/taşma redleri, ağ yakalaması ve hızlı saat girdi kısma |
 | `net_character_checks.gd` | Yalıtılmış sunucu/istemci dünyalarında `adapter_ground_character_to_network`: NPC devriye eşlemesi (adımlar, zıplamalar, inişler, durumlar), oyuncu hareketi + dayanıklılık eşlemesi, girdi duraklamaları/zaman aşımları, bozuk girdi kareleri, patlama sınırları ve kahraman sahiplenme/park etme |
 | `net_prediction_checks.gd` | Süreç içi geri döngü ağı (in-process loopback) ve gerçek ENet üzerinde istemci tarafı kahraman öngörüsü: seğirme/kayıp altında sıfır düzeltmeli koşular, görsel yumuşatmalı yalnızca sunucu engel düzeltmesi, düzeltme ortası yönlendirme/zıplama/süzülme yükselişi yeniden oynatmaları, hareketli asansörler, paket kesintileri, sessiz ışınlanmalar ve duran kahraman devri |
@@ -138,7 +142,7 @@ olduğunda otomatik çalışır (isteğe bağlı bir eklentiyi dışarıda bıra
 | `net_travel_random_checks.gd` | Ağaç/kayıt defteri eşitliğini, yolculuklar boyunca yalnızca sahip öğelerinin korunmasını ve oturmuş seviye/ağ kopyası yakınsamasını doğrulayan 30 tohumlu kötü ağ yolculuk bulanık test senaryosu |
 | `net_overlay_checks.gd` | `NetConnectionOverlay` durumları (bağlanıyor, bağlı, RTT yedekli kopma geri sayımı, bitiş nedenleri), duraklatılmışken **Ayrıl** düğmesi tıklamaları (Space (Boşluk)/Enter yok sayılır) ve **Tamam** yeniden başlatması |
 | `net_demo_objects_checks.gd` | `DemoNetGame` ve `DemoUsePolicy`: sürüm denetimi, sunucu doğrulamalı kol/mangal eşzamanlaması, devriye ağ kopyası engelleyene bakma (`look_offset`) eşzamanlaması, döngüsel yelkenli ağ kopyası ve kahraman görünümü/seçimi eşlemesi |
-| `net_demo_checks.gd` | ENet ve bellek aktarımı üzerinden uçtan uca `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` ve `DemoBoot`: iki oyunculu katılım/ışık sütunları, Tab izleme (`CameraArm.fade_target`, `CharacterMonitor.character` ve `DemoLostBadges` saydamlaşmasını eşzamanlar), kol/portal yolculuğu, kopma/yeniden bağlanma katmanı, isteğe bağlı DTLS ilk çalıştırma istemi/hata kurtarma/şifreli katılım, tek oyunculu oyun kurucu duraklatması ve ağsız başlatma yedeği |
+| `net_demo_checks.gd` | ENet ve bellek aktarımı üzerinden uçtan uca `DemoNetServer`, `DemoNetClient`, `DemoNetLauncher`, `DemoNetHost`, `DemoNetTls` ve `DemoBoot`: iki oyunculu katılım/ışık sütunları, Tab izleme (`CameraArm.fade_target`, `CharacterMonitor.character` ve `DemoLostBadges` saydamlaşmasını eşzamanlar), kol/portal yolculuğu, kopma/yeniden bağlanma katmanı, isteğe bağlı DTLS ilk çalıştırma istemi/hata kurtarma/şifreli katılım, tek oyunculu oyun kurucu duraklatması, F3 ağ hata ayıklama paneli ve ağsız başlatma yedeği |
 
 ## Testler nasıl davranır
 
@@ -151,6 +155,9 @@ olduğunda otomatik çalışır (isteğe bağlı bir eklentiyi dışarıda bıra
   hem de tek başına geçer.
 - Bir `OS.add_logger()` kancası, `expect_error()` / `take_expected_errors()` ile açıkça çevrelenmediği sürece tüm
   beklenmedik motor/betik hatalarını ve uyarılarını test başarısızlığı sayar.
+- Bir doğrulama başarısız olduğunda paket, denetim başına bir kez, ağaçtaki her ağ oturumunun hata ayıklama verilerini
+  (`NetSession.get_debug_facts()`, JSON olarak) ve protokol günlüğünü (`get_debug_log()`) yazdırır; rastgele ağ
+  paketleri bunları ilk sorunlarıyla birlikte yazdırır.
 - `--fixed-fps` altında `_physics_process()`, Jolt iş kuyruğu uyarılarını önlemek için fizik adımı başına bir işçi
   havuzu görevini boşaltır (bkz. [Bilinen sorunlar: Testler](known-issues.md#testler)).
 - 600 sn'lik gerçek saat gözcüsü, hızlandırılmış `--fixed-fps` oyun süresinden yanlış pozitif üretmeden takılan
