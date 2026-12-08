@@ -708,7 +708,7 @@ present.
 | `role`, `state`, `tick`, `tick_rate`, `paused` | both | `"server"` or `"client"`, the session state, its tick, physics ticks per second, and whether the tree is paused |
 | `net_time_usec` | both | `mean`, `p99`, and `max` microseconds of the session's own work per physics frame over the last 5 s |
 | `round_trip_ms` | both, per player on the server | Round trip in milliseconds; −1 before the first sample |
-| `loss_in_pct`, `loss_out_pct` | both, per player on the server | Share of lost packets among the last 32: of those the other side sent, and of those this side sent (from the acknowledgements); −1 before the first packet. A client uses only the newest packets of the server, so a server packet that comes after a newer one counts as lost too |
+| `loss_in_pct`, `loss_out_pct`, `late_in_pct` | both, per player on the server | Share of lost packets among the last 32: of those the other side sent, and of those this side sent (from the acknowledgements); −1 before the first packet. A client uses only the newest packets of the server: one that comes after a newer one is not lost but late (`late_in_pct`, 0 on the server). The client does not acknowledge it, so on the server it counts in `loss_out_pct` |
 | `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | both, per player on the server | Stream packets and bytes in the last whole second |
 | `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | both, per player on the server | Totals since the connection began |
 | `spaces` | both | Each space's `id`, `key`, `state`, and number of active `objects` |

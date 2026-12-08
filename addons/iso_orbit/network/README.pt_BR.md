@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
+<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
 # Jogo em rede
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -739,7 +739,7 @@ execução, apenas `state` e `close_reason` estarão presentes.
 | `role`, `state`, `tick`, `tick_rate`, `paused` | ambos | `"server"` ou `"client"`, o estado da sessão, seu tick, ticks de física por segundo e se a árvore está pausada |
 | `net_time_usec` | ambos | `mean`, `p99` e `max` em microssegundos do trabalho próprio da sessão por quadro de física nos últimos 5 s |
 | `round_trip_ms` | ambos, por jogador no servidor | Tempo de ida e volta em milissegundos; −1 antes da primeira amostra |
-| `loss_in_pct`, `loss_out_pct` | ambos, por jogador no servidor | Parcela de pacotes perdidos entre os últimos 32: dos enviados pelo outro lado e dos enviados por este lado (pelas confirmações); −1 antes do primeiro pacote. O cliente usa apenas os pacotes mais recentes do servidor, então um pacote do servidor que chega após outro mais novo também conta como perdido |
+| `loss_in_pct`, `loss_out_pct`, `late_in_pct` | ambos, por jogador no servidor | Parcela de pacotes perdidos entre os últimos 32: dos enviados pelo outro lado e dos enviados por este lado (pelas confirmações); −1 antes do primeiro pacote. O cliente usa apenas os pacotes mais recentes do servidor: um pacote que chega após outro mais novo não é perdido, mas atrasado (`late_in_pct`, 0 no servidor). O cliente não o confirma, então no servidor ele entra em `loss_out_pct` |
 | `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | ambos, por jogador no servidor | Pacotes e bytes do fluxo no último segundo completo |
 | `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | ambos, por jogador no servidor | Totais desde o início da conexão |
 | `spaces` | ambos | `id`, `key`, `state` e número de `objects` ativos de cada espaço |

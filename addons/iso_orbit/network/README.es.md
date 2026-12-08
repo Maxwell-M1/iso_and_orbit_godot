@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
+<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
 # Juego en red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -757,7 +757,7 @@ no está en ejecución, solo están presentes `state` y `close_reason`.
 | `role`, `state`, `tick`, `tick_rate`, `paused` | ambos | `"server"` o `"client"`, el estado de la sesión, su tick, los ticks de física por segundo y si el árbol está en pausa |
 | `net_time_usec` | ambos | `mean`, `p99` y `max` en microsegundos del trabajo propio de la sesión por fotograma de física durante los últimos 5 s |
 | `round_trip_ms` | ambos, por jugador en el servidor | Tiempo de ida y vuelta en milisegundos; −1 antes de la primera muestra |
-| `loss_in_pct`, `loss_out_pct` | ambos, por jugador en el servidor | Porcentaje de paquetes perdidos entre los últimos 32: de los que envió el otro lado y de los que envió este lado (según los acuses de recibo); −1 antes del primer paquete. El cliente solo usa los paquetes más recientes del servidor, así que un paquete del servidor que llega después de otro más nuevo también cuenta como perdido |
+| `loss_in_pct`, `loss_out_pct`, `late_in_pct` | ambos, por jugador en el servidor | Porcentaje de paquetes perdidos entre los últimos 32: de los que envió el otro lado y de los que envió este lado (según los acuses de recibo); −1 antes del primer paquete. El cliente solo usa los paquetes más recientes del servidor: uno que llega después de otro más nuevo no se pierde sino que llega tarde (`late_in_pct`, 0 en el servidor). El cliente no acusa recibo de él, así que en el servidor cuenta en `loss_out_pct` |
 | `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | ambos, por jugador en el servidor | Paquetes y bytes del flujo en el último segundo completo |
 | `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | ambos, por jugador en el servidor | Totales desde el inicio de la conexión |
 | `spaces` | ambos | `id`, `key`, `state` y número de `objects` activos de cada espacio |

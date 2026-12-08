@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
+<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
 # 网络联机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -517,7 +517,7 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 | `role`、`state`、`tick`、`tick_rate`、`paused` | 双方 | `"server"` 或 `"client"`、会话状态、当前刻号、每秒物理刻数，以及场景树是否处于暂停状态 |
 | `net_time_usec` | 双方 | 过去 5 秒内每个物理帧中会话自身工作的耗时微秒数：`mean`、`p99` 与 `max` |
 | `round_trip_ms` | 双方，服务端按玩家统计 | 往返时延（毫秒）；首次采样前为 −1 |
-| `loss_in_pct`、`loss_out_pct` | 双方，服务端按玩家统计 | 最近 32 个数据包中的丢包占比：对方发送的包丢包率，以及本方发送的包丢包率（根据确认回执统计）；首个数据包前为 −1。客户端只使用服务端最新的数据包，因此在更新的包之后才抵达的服务端包也会计入丢包 |
+| `loss_in_pct`、`loss_out_pct`、`late_in_pct` | 双方，服务端按玩家统计 | 最近 32 个数据包中的丢包占比：对方发送的包丢包率，以及本方发送的包丢包率（根据确认回执统计）；首个数据包前为 −1。客户端只使用服务端最新的数据包：在更新的包之后抵达的包不算丢失，而是算作迟到（`late_in_pct`，服务端恒为 0）。客户端不会对其进行确认，因此在服务端会计入 `loss_out_pct` |
 | `packets_out_s`、`bytes_out_s`、`packets_in_s`、`bytes_in_s` | 双方，服务端按玩家统计 | 最近一整秒内的流数据包数量与字节数 |
 | `packets_out`、`bytes_out`、`packets_in`、`bytes_in` | 双方，服务端按玩家统计 | 自连接建立以来的累计值 |
 | `spaces` | 双方 | 每个空间的 `id`、`key`、`state` 以及活跃 `objects` 数量 |

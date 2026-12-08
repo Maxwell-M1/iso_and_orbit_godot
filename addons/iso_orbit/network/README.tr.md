@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
+<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -730,7 +730,7 @@ baytlar aktarım başlıkları hariç akış paketlerinin boyutudur; dolayısıy
 | `role`, `state`, `tick`, `tick_rate`, `paused` | her ikisi | `"server"` veya `"client"`, oturum durumu, adımı, saniyedeki fizik adımı sayısı ve ağacın duraklatılmış olup olmadığı |
 | `net_time_usec` | her ikisi | Son 5 sn içinde fizik karesi başına oturumun kendi işinin mikrosaniye cinsinden `mean`, `p99` ve `max` değerleri |
 | `round_trip_ms` | her ikisi, sunucuda oyuncu başına | Milisaniye cinsinden gidiş-dönüş süresi; ilk örnekten önce −1 |
-| `loss_in_pct`, `loss_out_pct` | her ikisi, sunucuda oyuncu başına | Son 32 paket içindeki kayıp oranı: karşı tarafın gönderdiklerinden ve bu tarafın gönderdiklerinden (alındı onaylarına göre); ilk paketten önce −1. İstemci yalnızca sunucunun en yeni paketlerini kullanır; bu yüzden daha yeni bir paketten sonra gelen sunucu paketi de kayıp sayılır |
+| `loss_in_pct`, `loss_out_pct`, `late_in_pct` | her ikisi, sunucuda oyuncu başına | Son 32 paket içindeki kayıp oranı: karşı tarafın gönderdiklerinden ve bu tarafın gönderdiklerinden (alındı onaylarına göre); ilk paketten önce −1. İstemci yalnızca sunucunun en yeni paketlerini kullanır: daha yeni bir paketten sonra gelen paket kayıp değil, gecikmiş sayılır (`late_in_pct`, sunucuda 0). İstemci bunu onaylamadığı için sunucuda `loss_out_pct` içinde sayılır |
 | `packets_out_s`, `bytes_out_s`, `packets_in_s`, `bytes_in_s` | her ikisi, sunucuda oyuncu başına | Son tam saniyedeki akış paketleri ve baytları |
 | `packets_out`, `bytes_out`, `packets_in`, `bytes_in` | her ikisi, sunucuda oyuncu başına | Bağlantı başlangıcından beri toplamlar |
 | `spaces` | her ikisi | Her uzayın `id`, `key`, `state` değerleri ve etkin `objects` sayısı |

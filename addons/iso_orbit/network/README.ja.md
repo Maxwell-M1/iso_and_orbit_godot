@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ b037a55e813e -->
+<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
 # ネットワークプレイ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -517,7 +517,7 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 | `role`、`state`、`tick`、`tick_rate`、`paused` | 両方 | `"server"`または`"client"`、セッション状態、現在のティック、毎秒の物理ティック数、ツリーが一時停止中かどうか |
 | `net_time_usec` | 両方 | 直近5秒間における1物理フレームあたりのセッション自身の処理時間（マイクロ秒）の`mean`、`p99`、`max` |
 | `round_trip_ms` | 両方、サーバーではプレイヤーごと | ミリ秒単位の往復時間（最初の計測前は−1） |
-| `loss_in_pct`、`loss_out_pct` | 両方、サーバーではプレイヤーごと | 直近32パケット中の損失率：相手側が送ったパケットの損失率と、こちら側が送ったパケットの損失率（確認応答から算出）。最初のパケット前は−1。クライアントはサーバーの最新パケットのみを使うため、より新しいパケットのあとに届いたサーバーパケットも損失として数えられる |
+| `loss_in_pct`、`loss_out_pct`、`late_in_pct` | 両方、サーバーではプレイヤーごと | 直近32パケット中の損失率：相手側が送ったパケットの損失率と、こちら側が送ったパケットの損失率（確認応答から算出）。最初のパケット前は−1。クライアントはサーバーの最新パケットのみを使うため、より新しいパケットのあとに届いたパケットは損失ではなく遅延到着として扱われる（`late_in_pct`、サーバーでは0）。クライアントはそれに確認応答を返さないため、サーバー側では`loss_out_pct`に計上される |
 | `packets_out_s`、`bytes_out_s`、`packets_in_s`、`bytes_in_s` | 両方、サーバーではプレイヤーごと | 直近の完全な1秒間のストリームパケット数とバイト数 |
 | `packets_out`、`bytes_out`、`packets_in`、`bytes_in` | 両方、サーバーではプレイヤーごと | 接続開始からの累計 |
 | `spaces` | 両方 | 各空間の`id`、`key`、`state`、およびアクティブな`objects`数 |
