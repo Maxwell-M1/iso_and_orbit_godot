@@ -227,9 +227,9 @@ func _on_travel_command(slot: PlayerSlot, node: Node, portal_path: String) -> vo
 		push_warning("DemoTravelPolicy: the portal %s lets only the bodies of the group \"%s\" travel; %s is not in it."
 				% [portal.name, portal.traveller_group, node.name])
 		return
+	# Not a mistake of the game: at the portal's edge the player's game may still see its predicted character inside
+	# while the server's stands just out. The character stays, with no warning, and the game takes it back out.
 	if not portal.has_body(body):
-		push_warning("DemoTravelPolicy: %s of the player %s does not stand in the portal %s; it stays."
-				% [node.name, slot.name, portal.name])
 		return
 	travel(body, portal.target_level, portal.target_spawn)
 

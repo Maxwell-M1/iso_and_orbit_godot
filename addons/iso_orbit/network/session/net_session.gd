@@ -667,6 +667,7 @@ func _stream_facts(stream: NetStream) -> Dictionary:
 	return {
 		"loss_in_pct": _percent(stream.get_loss_in()),
 		"loss_out_pct": _percent(stream.get_loss_out()),
+		"late_in_pct": _percent(stream.get_late_in()),
 		"packets_out_s": second[0],
 		"bytes_out_s": second[1],
 		"packets_in_s": second[2],

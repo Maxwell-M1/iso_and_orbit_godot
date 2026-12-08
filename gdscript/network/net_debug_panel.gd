@@ -79,8 +79,8 @@ static func _player_lines(facts: Dictionary) -> PackedStringArray:
 		return lines
 	var copies: Dictionary = facts.get("copies", {})
 	lines.append("PLAYER  %s #%d  %s  tick %d" % [facts.get("name", ""), facts.get("slot", 0), facts.state, facts.tick])
-	lines.append("round trip %s   loss in %s  out %s" % [_ms(facts.round_trip_ms), _percent(facts.loss_in_pct),
-			_percent(facts.loss_out_pct)])
+	lines.append("round trip %s   loss in %s  out %s   late %s" % [_ms(facts.round_trip_ms),
+			_percent(facts.loss_in_pct), _percent(facts.loss_out_pct), _percent(facts.get("late_in_pct", -1.0))])
 	lines.append("in  %3d pk/s %9s   out %3d pk/s %9s" % [facts.packets_in_s, _rate(facts.bytes_in_s),
 			facts.packets_out_s, _rate(facts.bytes_out_s)])
 	lines.append("buffer %5.1f of %4.1f ticks   level %d" % [facts.buffer_ticks, facts.display_delay_ticks,

@@ -322,9 +322,10 @@ func _hear_meadow(heard: Array[String]) -> void:
 
 func _check_alone() -> void:
 	await _begin("each player travels alone: a player's game takes a portal, its character travels and the game"
-			+ " follows, the other player stays; a command for no portal, for a character outside the portal or not in"
-			+ " its group is refused with a warning; a travel by a uid:// path ends on its level; the meadow goes once"
-			+ " no player is left on it", false, 0.5)
+			+ " follows, the other player stays; a command for no portal or for a character not in the portal's group is"
+			+ " refused with a warning, one for a character outside the portal quietly (its game may still see it"
+			+ " inside); a travel by a uid:// path ends on its level; the meadow goes once no player is left on it",
+			false, 0.5)
 	var first := await _join("First")
 	var second := await _join("Second")
 	if first == null or second == null:
@@ -334,8 +335,7 @@ func _check_alone() -> void:
 	var walker := _character(first)
 	var other := _character(second)
 	var second_changes := second.changes
-	for part: String in ["which is no portal", "does not stand in"]:
-		_tree.call(&"expect_error", part)
+	_tree.call(&"expect_error", "which is no portal")
 	first.session.send_command(DemoTravelPolicy.TRAVEL_COMMAND, ["Travel"], _copy(first, walker))
 	first.session.send_command(DemoTravelPolicy.TRAVEL_COMMAND, [str(HOME_PAD)], _copy(first, walker))
 	await _ticks(20)

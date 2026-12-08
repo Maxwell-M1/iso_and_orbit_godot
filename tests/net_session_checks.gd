@@ -960,6 +960,14 @@ func _check_stream_losses() -> void:
 	fresh.receive(102)
 	_expect(is_equal_approx(fresh.get_loss_in(), 1.0 / 3.0), "only packets from the floor count: %.4f"
 			% fresh.get_loss_in())
+	# A client uses only the newest packets: 5 comes after 6, late and not acknowledged; 3 never comes; 10 twice.
+	var client := NetStream.new()
+	for seq: int in [1, 2, 4, 6, 5, 7, 8, 9, 10, 10]:
+		client.receive(seq, false)
+	_expect(is_equal_approx(client.get_loss_in(), 0.1) and is_equal_approx(client.get_late_in(), 0.1)
+			and client.received_mask & (1 << 4) == 0 and fresh.get_late_in() == 0.0,
+			"of 10 packets 3 is lost and 5 late, not acknowledged: %.4f, %.4f" % [client.get_loss_in(),
+			client.get_late_in()])
 
 
 func _check_debug_facts() -> void:

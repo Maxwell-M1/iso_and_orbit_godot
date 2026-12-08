@@ -19,6 +19,9 @@ var next_seq := 1
 var received_seq := 0
 ## Bit [code]i[/code]: packet [code]received_seq − 1 − i[/code] of the other side came too.
 var received_mask := 0
+## Bit [code]i[/code]: packet [code]received_seq − 1 − i[/code] of the other side came after a newer one and was not
+## used ([method receive] without [param note_older]).
+var late_mask := 0
 ## The newest packet of this side the other side has acknowledged; 0 before the first.
 var acked_seq := 0
 ## Bit [code]i[/code]: the other side has acknowledged packet [code]acked_seq − 1 − i[/code] of this side too.
@@ -49,17 +52,24 @@ func take_seq() -> int:
 ## packet below [member floor_seq] is not noted and is not newer. An older packet is noted (acknowledged) only with
 ## [param note_older]: a client uses only the newest packets of the server and acknowledges only those.
 func receive(seq: int, note_older := true) -> bool:
-	if seq < floor_seq or (not note_older and seq <= received_seq):
+	if seq < floor_seq:
+		return false
+	var back := received_seq - seq - 1
+	if not note_older and seq <= received_seq:
+		# It came after a newer one and is not used: late, not lost.
+		if back >= 0 and back < 32 and received_mask & (1 << back) == 0:
+			late_mask |= 1 << back
 		return false
 	if seq > received_seq:
 		var shift := seq - received_seq
 		if received_seq == 0 or shift > 32:
 			received_mask = 0
+			late_mask = 0
 		else:
 			received_mask = ((received_mask << shift) | (1 << (shift - 1))) & 0xFFFFFFFF
+			late_mask = (late_mask << shift) & 0xFFFFFFFF
 		received_seq = seq
 		return true
-	var back := received_seq - seq - 1
 	if back >= 0 and back < 32:
 		received_mask |= 1 << back
 	return false
@@ -86,12 +96,21 @@ func acknowledge(ack: int, mask := 0) -> bool:
 
 
 ## The share of the other side's packets, from 0 to 1, that did not come of the last [constant LOSS_WINDOW] up to the
-## newest that came, or came too late to be used; −1 before the first. A packet below [member floor_seq] belongs to an
-## earlier connection and does not count.
+## newest that came; −1 before the first. A packet that came too late to be used is late ([method get_late_in]), not
+## lost. A packet below [member floor_seq] belongs to an earlier connection and does not count.
 func get_loss_in() -> float:
 	if received_seq == 0:
 		return -1.0
-	return _loss(received_seq - maxi(floor_seq, 1), received_mask)
+	return _loss(received_seq - maxi(floor_seq, 1), received_mask | late_mask)
+
+
+## The share of the other side's packets, from 0 to 1, that came after a newer one and were not used, of the same
+## packets as [method get_loss_in]; −1 before the first. Only a side that uses only the newest packets has them (a
+## client: [method receive] without [param note_older]).
+func get_late_in() -> float:
+	if received_seq == 0:
+		return -1.0
+	return _loss(received_seq - maxi(floor_seq, 1), ~late_mask & 0xFFFFFFFF)
 
 
 ## The share of this side's packets, from 0 to 1, that the other side has not acknowledged of the last
