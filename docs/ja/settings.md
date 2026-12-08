@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -43,7 +43,7 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 
 | 設定項目 | キー | デフォルト | 適用先 |
 |---|---|---|---|
-| **カメラプロファイル**：標準 / ヒーローに近く / 遠くまで見渡す | `camera/framing` | 標準 | `OrbitCameraRig.framing`：`gdscript/player/framing/`のプロファイル（標準ではクリアされ、リグ自身のピッチ角と距離の設定が使われる） |
+| **カメラプロファイル**：標準 / ヒーローに近く / 遠くまで見渡す / なめらかな傾き | `camera/framing` | 標準 | `OrbitCameraRig.framing`：`gdscript/player/framing/`のプロファイル（標準ではクリアされ、リグ自身のピッチ角と距離の設定が使われる） |
 | **右ボタンでカメラを上下に傾ける** | `camera/mouse_pitch` | オフ | `OrbitCameraRig.mouse_pitch` |
 | **走る方向へカメラを回す** | `camera/follow` | オフ | `OrbitCameraRig.follow_movement` |
 | **回転時間** 0…10秒（0で「即時」） | `camera/follow_time` | 1.1秒 | `OrbitCameraRig.follow_time`（スクリプトデフォルト：1.5秒） |

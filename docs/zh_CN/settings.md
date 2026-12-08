@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -43,7 +43,7 @@
 
 | 设置项 | 键名 | 默认值 | 作用目标 |
 |---|---|---|---|
-| **摄像机配置**：标准 / 更靠近英雄 / 远景视野 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
+| **摄像机配置**：标准 / 更靠近英雄 / 远景视野 / 平滑倾角 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
 | **右键可上下倾斜相机** | `camera/mouse_pitch` | 关 | `OrbitCameraRig.mouse_pitch` |
 | **相机随奔跑方向转动** | `camera/follow` | 关 | `OrbitCameraRig.follow_movement` |
 | **转动用时** 0…10 秒（0 时显示“立即”） | `camera/follow_time` | 1.1 秒 | `OrbitCameraRig.follow_time`（脚本默认值：1.5 秒） |

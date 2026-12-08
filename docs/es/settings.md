@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -58,7 +58,7 @@ aparezca en la pestaña **Personaje**.
 
 | Ajuste | Clave | Predeterminado | Se aplica a |
 |---|---|---|---|
-| **Perfil de cámara**: Estándar / Más cerca del héroe / Vista lejana | `camera/framing` | Estándar | `OrbitCameraRig.framing`: el perfil de `gdscript/player/framing/` (Estándar lo vacía y deja los ajustes propios de inclinación y distancia del rig) |
+| **Perfil de cámara**: Estándar / Más cerca del héroe / Vista lejana / Inclinación suave | `camera/framing` | Estándar | `OrbitCameraRig.framing`: el perfil de `gdscript/player/framing/` (Estándar lo vacía y deja los ajustes propios de inclinación y distancia del rig) |
 | **Clic der. inclina la cámara arriba/abajo** | `camera/mouse_pitch` | Desactivado | `OrbitCameraRig.mouse_pitch` |
 | **Girar la cámara siguiendo la carrera** | `camera/follow` | Desactivado | `OrbitCameraRig.follow_movement` |
 | **Girar en** 0…10 s ("al instante" en 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (en script: 1,5 s) |

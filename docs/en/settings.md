@@ -50,7 +50,7 @@ on the **Character** tab.
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Camera profile**: Standard / Closer to the hero / Far view | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
+| **Camera profile**: Standard / Closer to the hero / Far view / Smooth tilt | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
 | **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
 | **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
 | **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |

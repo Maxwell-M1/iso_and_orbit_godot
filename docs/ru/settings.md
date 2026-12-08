@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -57,7 +57,7 @@
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
 |---|---|---|---|
-| **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
+| **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор / Плавный наклон | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
 | **ПКМ наклоняет камеру вверх-вниз** | `camera/mouse_pitch` | Выкл. | `OrbitCameraRig.mouse_pitch` |
 | **Поворачивать камеру за бегом** | `camera/follow` | Выкл. | `OrbitCameraRig.follow_movement` |
 | **Доворачивать за** 0…10 с («сразу» при 0) | `camera/follow_time` | 1,1 с | `OrbitCameraRig.follow_time` (в скрипте: 1,5 с) |

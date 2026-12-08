@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -57,7 +57,7 @@ na aba **Personagem**.
 
 | Configuração | Chave | Padrão | Aplicado a |
 |---|---|---|---|
-| **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
+| **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante / Inclinação suave | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
 | **BDM inclina a câmera na vertical** | `camera/mouse_pitch` | Desligado | `OrbitCameraRig.mouse_pitch` |
 | **Virar a câmera para seguir a corrida** | `camera/follow` | Desligado | `OrbitCameraRig.follow_movement` |
 | **Virar em** 0…10 s ("imediato" em 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (padrão do script: 1,5 s) |

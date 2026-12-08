@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 760a1c948df5 -->
+<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -56,7 +56,7 @@ altında saklar.
 
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
 |---|---|---|---|
-| **Kamera profili**: Standart / Kahramana daha yakın / Uzak görüş | `camera/framing` | Standart | `OrbitCameraRig.framing`: `gdscript/player/framing/` klasöründeki profil (Standart onu temizler; düzeneğin kendi dikey açı (pitch) ve mesafe ayarları geçerli kalır) |
+| **Kamera profili**: Standart / Kahramana daha yakın / Uzak görüş / Yumuşak eğim | `camera/framing` | Standart | `OrbitCameraRig.framing`: `gdscript/player/framing/` klasöründeki profil (Standart onu temizler; düzeneğin kendi dikey açı (pitch) ve mesafe ayarları geçerli kalır) |
 | **Sağ tuş kamerayı yukarı ve aşağı eğer** | `camera/mouse_pitch` | Kapalı | `OrbitCameraRig.mouse_pitch` |
 | **Kamerayı koşu yönüne çevir** | `camera/follow` | Kapalı | `OrbitCameraRig.follow_movement` |
 | **Dönme süresi** 0…10 sn (0'da "anında") | `camera/follow_time` | 1,1 sn | `OrbitCameraRig.follow_time` (betik varsayılanı: 1,5 sn) |
