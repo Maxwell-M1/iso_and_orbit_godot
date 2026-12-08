@@ -207,6 +207,10 @@ msgstr "Uzak görüş"
 msgid "Closer to the hero"
 msgstr "Kahramana daha yakın"
 
+#: gdscript/player/framing/smooth_tilt.tres
+msgid "Smooth tilt"
+msgstr "Yumuşak eğim"
+
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "{camera_rotate} tilts the camera up and down"
 msgstr "{camera_rotate} kamerayı yukarı ve aşağı eğer"

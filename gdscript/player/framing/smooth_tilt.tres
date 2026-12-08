@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OrbitCameraFraming" format=3 uid="uid://c1giu8u8vw10b"]
+
+[ext_resource type="Script" uid="uid://ckdl2dp8itxuo" path="res://addons/iso_orbit/orbit_camera/orbit_camera_framing.gd" id="1_pr2u5"]
+
+[sub_resource type="Curve" id="Curve_p2275"]
+_limits = [1.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 9), 0.0, 11.0, 0, 0, Vector2(1, 20), 15.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_l1u2x"]
+_limits = [-90.0, 0.0, 0.0, 1.0]
+_data = [Vector2(0, -13.3), 0.0, -37.1, 0, 0, Vector2(1, -50.4), -28.4, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+resource_name = "Smooth tilt"
+script = ExtResource("1_pr2u5")
+pitch_curve = SubResource("Curve_l1u2x")
+distance_curve = SubResource("Curve_p2275")

@@ -489,7 +489,7 @@ func _check_settings_window() -> void:
 	framing.item_selected.emit(far_view)
 	print("camera profiles %s; \"Far view\" chosen: given to the camera %s; a profile whose file is gone: %s" % [
 		framing_items, far_view_used, "the camera's own settings" if removed_gives_way else "kept"])
-	_expect(framing_items == PackedStringArray(["Standard", "Closer to the hero", "Far view"]),
+	_expect(framing_items == PackedStringArray(["Standard", "Closer to the hero", "Far view", "Smooth tilt"]),
 			"the camera profiles: the camera's own settings, then the profiles of the folder")
 	_expect(far_view_used, "a chosen profile frames the camera at once")
 	_expect(removed_gives_way, "a profile whose file is gone gives the camera its own settings")

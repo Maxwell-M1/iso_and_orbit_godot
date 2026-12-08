@@ -207,6 +207,10 @@ msgstr "遠くまで見渡す"
 msgid "Closer to the hero"
 msgstr "ヒーローに近く"
 
+#: gdscript/player/framing/smooth_tilt.tres
+msgid "Smooth tilt"
+msgstr "なめらかな傾き"
+
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "{camera_rotate} tilts the camera up and down"
 msgstr "{camera_rotate}でカメラを上下に傾ける"
