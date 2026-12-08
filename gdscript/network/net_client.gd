@@ -58,6 +58,8 @@ const DEFAULT_NAME := "Wanderer"
 		update_configuration_warnings()
 ## The line with the state of the game.
 @export var status: Label
+## The debug panel ([constant DemoNetDebugPanel.TOGGLE_ACTION]); a host gives it its server's session too.
+@export var debug_panel: DemoNetDebugPanel
 ## The disconnect badges over players whose connection was lost.
 @export var badges: DemoLostBadges
 ## Where the columns of light go.

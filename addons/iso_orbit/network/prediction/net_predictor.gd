@@ -242,6 +242,8 @@ func _correct(record: NetWorld.Record, server: NetCopy.State, kept: Frame, later
 	corrections += 1
 	last_error = moved.length()
 	last_reason = reason
+	if _world._client_stream != null:
+		_world._client_stream.count_correction(record, last_error, reason)
 
 
 # What the player sees is put where the object is, at once.

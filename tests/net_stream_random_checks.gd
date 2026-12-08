@@ -490,6 +490,9 @@ func _read_errors() -> void:
 func _problem(text: String) -> void:
 	if _problems.is_empty():
 		_trace_at_problem = _trace.size()
+		# The sessions as they are at the seed's first problem.
+		print("  first problem: tick %d: %s" % [_tick, text])
+		_print_network()
 	_problems.append("tick %d: %s" % [_tick, text])
 
 
@@ -618,6 +621,22 @@ func _check_agreement(index: int) -> void:
 		if not expected.has(id):
 			_problem("client %d has %s, which its player does not see; %s" % [index, actual[id].label,
 					_stream_of(view, id, copies)])
+	# The debug facts say the same: the digests of the identities agree, unless a level object out of play on the server
+	# got another owner meanwhile; its copy keeps the last it had.
+	var kept_apart := false
+	for id: int in expected:
+		var record: NetWorld.Record = expected[id]
+		var copy: NetWorld.Record = actual.get(id)
+		if record.detached and copy != null and (copy.owner != record.owner or copy.epoch != record.epoch):
+			kept_apart = true
+	var mine := client.get_debug_facts()
+	var theirs := {}
+	for entry: Dictionary in _server.get_debug_facts().slots:
+		if entry.id == slot_id:
+			theirs = entry
+	if mine.get("objects") != theirs.get("objects") or (mine.get("digest") != theirs.get("digest") and not kept_apart):
+		_problem("client %d: the debug digest %s of %s objects, its slot's %s of %s" % [index, mine.get("digest"),
+				mine.get("objects"), theirs.get("digest"), theirs.get("objects")])
 
 
 # The predictions of client [param index]'s game by object number, each with how often it was corrected:

@@ -72,6 +72,9 @@ var table_sent_tick := -1
 ## Frames of the player's input that were dropped: for an object the player does not control, that could not be read
 ## ([method NetInputSource.apply_frame]), or that came early ([member NetSessionSettings.input_queue_frames]).
 var dropped_frames := 0
+## The player's commands that ran on the server, and those it refused ([signal NetSession.command_refused]).
+var commands_run := 0
+var commands_refused := 0
 ## How many commands the player may still send ([member NetSessionSettings.commands_per_second]), as of the session tick
 ## [member command_tick]; that tick is −1 before the first command.
 var command_allowance := 0.0

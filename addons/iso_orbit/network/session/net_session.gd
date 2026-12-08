@@ -138,6 +138,10 @@ const FINAL_PACKETS := 3
 ## The command that carries a player's choice of a property of an object it controls ([member NetProperty.choice]),
 ## registered by the session itself.
 const CHOICE_COMMAND := &"net_choice"
+## How many happenings of the protocol [method get_debug_log] keeps.
+const DEBUG_LOG_LINES := 128
+## Over how many seconds of physics frames [method get_debug_facts] gives the network time of a frame.
+const DEBUG_COST_SECONDS := 5
 
 ## The session's settings; read when it starts. Defaults if empty.
 @export var settings: NetSessionSettings
@@ -265,6 +269,17 @@ var _next_heartbeat := 0
 # they went to (0: the client's own packets, and the server's last ones).
 var _cost_usec := PackedInt64Array()
 var _sent_bytes := {}
+# For debugging: the network time of each of the last DEBUG_COST_SECONDS of physics frames in microseconds, round from
+# the next place to write; the sum of [member _cost_usec] at the end of the last frame.
+var _frame_costs := PackedInt32Array()
+var _frame_cost_at := 0
+var _frame_costs_filled := 0
+var _cost_mark := 0
+# Client: the newest server tick a stream packet brought; −1 before the first.
+var _newest_server_tick := -1
+# The last DEBUG_LOG_LINES happenings of the protocol, round from the next place to write ([method get_debug_log]).
+var _log_lines := PackedStringArray()
+var _log_at := 0
 
 
 ## A node that calls back in the physics process at its priority: a phase of the tick.
@@ -571,6 +586,123 @@ func send_command(command: StringName, arguments := [], object: Node = null) -> 
 	return _world._send_command(entry.code, buffer.data_array, object)
 
 
+## What the session's network does now, for a debug panel or a failed check: plain values only (numbers, strings,
+## arrays and dictionaries of them), ready for [method JSON.stringify]. Counted the same over every transport: losses
+## from the stream's own packet numbers, bytes of the stream packets without the transport's headers. The keys are
+## listed in the network README. While the session does not run, only its state and why it closed.
+func get_debug_facts() -> Dictionary:
+	if not _is_running():
+		return {"state": State.keys()[_state], "close_reason": CloseReason.keys()[_close_reason]}
+	var facts := {
+		"role": "server" if _state == State.SERVING else "client",
+		"state": State.keys()[_state],
+		"tick": _tick,
+		"tick_rate": Engine.physics_ticks_per_second,
+		"paused": get_tree().paused,
+		"net_time_usec": _frame_cost_facts(),
+	}
+	if _state == State.SERVING:
+		var slots := []
+		for slot in _slots:
+			var entry := {
+				"id": slot.id,
+				"name": slot.name,
+				"state": PlayerSlot.State.keys()[slot.state],
+				"epoch": slot.epoch,
+				"local": slot.is_local,
+				"connected": slot.is_connected_now(),
+				"round_trip_ms": _ms(slot.clock.get_rtt()),
+				"dropped_frames": slot.dropped_frames,
+				"commands_run": slot.commands_run,
+				"commands_refused": slot.commands_refused,
+			}
+			entry.merge(_stream_facts(slot.stream))
+			# The share of the player's budget its packets took in the last second; −1 without a budget.
+			var budget := _slot_budget * Engine.physics_ticks_per_second
+			entry["budget_use_pct"] = snappedf(100.0 * entry.bytes_out_s / budget, 0.1) \
+					if budget > 0.0 and not slot.is_local else -1.0
+			entry.merge(_world._slot_facts(slot))
+			slots.append(entry)
+		facts["slots"] = slots
+		facts["joining"] = _joining.size()
+		facts["unknown_connections"] = _pending.size()
+	else:
+		facts["slot"] = _slot_id
+		facts["name"] = _slot_name
+		facts["attempt"] = _attempt
+		facts["round_trip_ms"] = _ms(_clock.get_rtt())
+		facts.merge(_stream_facts(_stream))
+		# How far the newest state of the server is ahead of what the copies show: below zero they wait for it.
+		var display := get_display_tick()
+		facts["buffer_ticks"] = snappedf(_newest_server_tick - display, 0.1) \
+				if display >= 0.0 and _newest_server_tick >= 0 else -1.0
+		facts["display_delay_ticks"] = snappedf(_delay_ticks, 0.1)
+	_world._add_debug_facts(facts)
+	return facts
+
+
+## The last [constant DEBUG_LOG_LINES] happenings of the session's protocol, oldest first, each after the session tick
+## it happened at: states of the session, attempts, refusals and disconnects, players joining, lost, back and leaving,
+## refused commands, levels announced, complete and removed, corrections of predictions, copies set back. Kept across
+## the session's starts.
+func get_debug_log() -> PackedStringArray:
+	if _log_lines.size() < DEBUG_LOG_LINES:
+		return _log_lines.duplicate()
+	return _log_lines.slice(_log_at) + _log_lines.slice(0, _log_at)
+
+
+# Notes a happening of the protocol for get_debug_log().
+func _note(text: String) -> void:
+	var line := "%d %s" % [_tick, text]
+	if _log_lines.size() < DEBUG_LOG_LINES:
+		_log_lines.append(line)
+	else:
+		_log_lines[_log_at] = line
+		_log_at = (_log_at + 1) % DEBUG_LOG_LINES
+
+
+# The losses and the traffic of [param stream] for get_debug_facts().
+func _stream_facts(stream: NetStream) -> Dictionary:
+	var second := stream.get_last_second(_tick)
+	return {
+		"loss_in_pct": _percent(stream.get_loss_in()),
+		"loss_out_pct": _percent(stream.get_loss_out()),
+		"packets_out_s": second[0],
+		"bytes_out_s": second[1],
+		"packets_in_s": second[2],
+		"bytes_in_s": second[3],
+		"packets_out": stream.packets_out,
+		"bytes_out": stream.bytes_out,
+		"packets_in": stream.packets_in,
+		"bytes_in": stream.bytes_in,
+	}
+
+
+# The network time of the last physics frames: mean, 99th percentile and longest, in microseconds.
+func _frame_cost_facts() -> Dictionary:
+	if _frame_costs_filled == 0:
+		return {"mean": 0, "p99": 0, "max": 0}
+	var values := _frame_costs.slice(0, _frame_costs_filled)
+	values.sort()
+	var total := 0
+	for value in values:
+		total += value
+	return {
+		"mean": roundi(float(total) / values.size()),
+		"p99": values[ceili(values.size() * 0.99) - 1],
+		"max": values[-1],
+	}
+
+
+static func _percent(share: float) -> float:
+	return snappedf(share * 100.0, 0.1) if share >= 0.0 else -1.0
+
+
+# [param ticks] in milliseconds; −1 for −1.
+static func _ms(ticks: int) -> int:
+	return roundi(ticks * 1000.0 / Engine.physics_ticks_per_second) if ticks >= 0 else -1
+
+
 func _is_running() -> bool:
 	return _state != State.IDLE and _state != State.CLOSED
 
@@ -600,6 +732,7 @@ func _can_start() -> Error:
 func _set_state(state: State) -> void:
 	if _state != state:
 		_state = state
+		_note("state " + State.keys()[state])
 		state_changed.emit(state)
 
 
@@ -636,6 +769,12 @@ func _prepare() -> void:
 	_cost_usec.resize(_Cost.size())
 	_cost_usec.fill(0)
 	_sent_bytes.clear()
+	_frame_costs.resize(DEBUG_COST_SECONDS * Engine.physics_ticks_per_second)
+	_frame_costs.fill(0)
+	_frame_cost_at = 0
+	_frame_costs_filled = 0
+	_cost_mark = 0
+	_newest_server_tick = -1
 	# The commands' codes are their places among the names in order: the same on every side with the same table.
 	var names: Array = _commands.keys()
 	names.sort_custom(func(first: StringName, second: StringName) -> bool: return str(first) < str(second))
@@ -695,6 +834,7 @@ func _end(reason: CloseReason) -> void:
 
 
 func _close(reason: CloseReason, notify := true) -> void:
+	_note("closed: " + CloseReason.keys()[reason])
 	_closing = true
 	_world._tear_down(notify)
 	if _state == State.SERVING:
@@ -825,11 +965,26 @@ func _end_tick() -> void:
 			if host != null:
 				host.flush()
 	_count(_Cost.FLUSH, time)
+	_keep_frame_cost()
 	if _requested != CloseReason.NONE:
 		_close(_requested)
 	elif _state == State.SERVING and (_owns_pause or not _pause_sources.is_empty() or get_tree().paused):
 		# Players come and go, sources are freed, someone else pauses: the pause is looked at after the tick.
 		_queue_pause()
+
+
+# Keeps the network time of the physics frame that ends now for get_debug_facts(): all the parts counted since the
+# last one ended.
+func _keep_frame_cost() -> void:
+	if _frame_costs.is_empty():
+		return
+	var total := 0
+	for value in _cost_usec:
+		total += value
+	_frame_costs[_frame_cost_at] = mini(total - _cost_mark, 0x7FFFFFFF)
+	_cost_mark = total
+	_frame_cost_at = (_frame_cost_at + 1) % _frame_costs.size()
+	_frame_costs_filled = mini(_frame_costs_filled + 1, _frame_costs.size())
 
 
 # Adds the time since [param since] to [param cost]; returns the time now, the start of the next part.
@@ -885,6 +1040,7 @@ func _send_stream(host: NetHost, peer: int, stream: NetStream, slot: PlayerSlot 
 	var data := buffer.data_array
 	var slot_id := slot.id if slot != null else 0
 	_sent_bytes[slot_id] = _sent_bytes.get(slot_id, 0) + data.size()
+	stream.count_out(data.size(), _tick)
 	if budgeted and _slot_budget > 0.0:
 		slot.budget_left -= data.size()
 	if budgeted and _server_budget > 0.0:
@@ -956,6 +1112,7 @@ func _on_server_packet(key: Vector2i, data: PackedByteArray) -> void:
 			# A connection without a slot sends a stream only after its slot moved to a newer one: stale.
 			if slot == null:
 				return
+			slot.stream.count_in(data.size(), _tick)
 			var reader := NetReader.of(data)
 			var header := NetPackets.read_stream_header(reader)
 			if header == null or not _on_slot_stream(slot, header, reader):
@@ -966,6 +1123,7 @@ func _on_server_packet(key: Vector2i, data: PackedByteArray) -> void:
 
 # A connection sent what cannot be read: it is dropped, and its player with it.
 func _drop_peer(key: Vector2i) -> void:
+	_note("dropped a connection that sent what cannot be read")
 	_hosts[key.x].disconnect_now(key.y, NetPackets.Code.PROTOCOL_ERROR)
 	_pending.erase(key)
 	var slot: PlayerSlot = _slot_by_peer.get(key)
@@ -1040,6 +1198,7 @@ func _on_hello(key: Vector2i, hello: NetPackets.Hello) -> void:
 
 
 func _reject(key: Vector2i, attempt: int, code: NetPackets.Code) -> void:
+	_note("refused attempt %d of a connection: %s" % [attempt, NetPackets.Code.find_key(code)])
 	var reject := NetPackets.Reject.new()
 	reject.attempt = attempt
 	reject.reason = code
@@ -1084,7 +1243,7 @@ func _on_slot_stream(slot: PlayerSlot, header: NetPackets.StreamHeader, reader: 
 	if not _world._read_part(slot, reader, header, newer):
 		return false
 	slot.last_heard = _tick
-	slot.stream.acknowledge(header.ack)
+	slot.stream.acknowledge(header.ack, header.ack_mask)
 	# A paused tree counts no ticks: a packet then would give a round trip of none.
 	if newer and not get_tree().paused:
 		slot.clock.note(_tick, header.tick, header.echo, header.wait)
@@ -1155,6 +1314,8 @@ func _slot_gone(slot: PlayerSlot, reason: PlayerSlot.LeftReason) -> void:
 # The table of players changed for [param slot]: its version grows, [param what] comes with the slot, then
 # [signal slots_changed], unless the session is to end.
 func _slot_changed(what: Signal, slot: PlayerSlot) -> void:
+	_note("player %d (%s): %s, epoch %d%s" % [slot.id, slot.name, what.get_name(), slot.epoch,
+			", " + PlayerSlot.LeftReason.keys()[slot.left_reason] if slot.state == PlayerSlot.State.LEFT else ""])
 	_table_version += 1
 	what.emit(slot)
 	if _requested == CloseReason.NONE:
@@ -1277,6 +1438,7 @@ func _start_attempt() -> bool:
 	if peer < 0:
 		host.destroy()
 		return false
+	_note("attempt %d to %s:%d" % [_attempt, _address, _port])
 	_attempt_host = host
 	_attempt_peer = peer
 	# A game that crashes now comes back with a newer attempt than this one.
@@ -1303,6 +1465,7 @@ func _receive_client() -> void:
 func _on_link_event() -> void:
 	match _event.type:
 		NetHostEvent.Type.DISCONNECT:
+			_note("the connection ended, code %d" % _event.code)
 			var reason := _reason_of(_event.code)
 			if reason != CloseReason.NONE:
 				_end(reason)
@@ -1374,6 +1537,7 @@ func _send_hello() -> void:
 
 
 func _on_welcome(welcome: NetPackets.Welcome) -> void:
+	_note("welcome to slot %d (%s), attempt %d" % [welcome.slot, welcome.name, welcome.attempt])
 	_slot_id = welcome.slot
 	_slot_name = welcome.name
 	_welcome_token = welcome.token
@@ -1450,6 +1614,7 @@ func _on_client_stream(data: PackedByteArray) -> void:
 	if header == null or header.flags & NetPackets.FLAG_LEAVE:
 		_end(CloseReason.PROTOCOL_ERROR)
 		return
+	_stream.count_in(data.size(), _tick)
 	if header.seq < _stream.floor_seq:
 		return
 	_last_heard = _tick
@@ -1457,7 +1622,7 @@ func _on_client_stream(data: PackedByteArray) -> void:
 	# Only a packet newer than every one before is used and acknowledged: an older one could bring back what a newer
 	# one has taken away.
 	var newer := _stream.receive(header.seq, false)
-	if _stream.acknowledge(header.ack):
+	if _stream.acknowledge(header.ack, header.ack_mask):
 		_last_ack_growth = _tick
 		_acked_since_lost = true
 	if header.flags & NetPackets.FLAG_STOP:
@@ -1470,6 +1635,7 @@ func _on_client_stream(data: PackedByteArray) -> void:
 		if _requested != CloseReason.NONE:
 			return
 	if newer:
+		_newest_server_tick = maxi(_newest_server_tick, header.tick)
 		# A paused tree counts no ticks: a packet then would give a round trip of none.
 		if not get_tree().paused:
 			_clock.note(_tick, header.tick, header.echo, header.wait)

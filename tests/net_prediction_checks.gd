@@ -216,6 +216,10 @@ func _check_server_wall() -> void:
 	_expect(walker.global_position.x < wall.position.x - 0.2 and apart < 0.01,
 			"the server stops the walker at the wall, and its player's game, stopped, ends where the server has it")
 	_expect(predictor.corrections > 0, "the player's game is corrected")
+	var facts := _client.get_debug_facts()
+	_expect(facts.corrections == predictor.corrections and facts.last_correction_m == snappedf(predictor.last_error,
+			0.001) and Array(_client.get_debug_log()).any(func(line: String) -> bool:
+				return line.contains("corrected by")), "the debug facts and the log count the corrections")
 	_expect(largest_model < 12.0 * DT and predictor.offset.length() < 0.001,
 			"the model glides to the corrected place instead of jumping, and comes back onto the walker")
 	await _end()

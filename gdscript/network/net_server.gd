@@ -33,6 +33,9 @@ extends Node3D
 		update_configuration_warnings()
 ## The line that tells who is in the game, in a server with a window.
 @export var status: Label
+## The debug panel with the table of players, in a server with a window
+## ([constant DemoNetDebugPanel.TOGGLE_ACTION]).
+@export var debug_panel: DemoNetDebugPanel
 
 ## The transports the server listens on; empty: ENet on the port of the options. Set before the server enters the tree
 ## (the demo's checks give it a loopback network).

@@ -895,6 +895,46 @@ func check_records() -> PackedStringArray:
 	return problems
 
 
+# --- Debugging, called by the session ---
+
+
+# Adds the world's part to [param facts] ([method NetSession.get_debug_facts]): the spaces with their objects in play,
+# and a client's copies.
+func _add_debug_facts(facts: Dictionary) -> void:
+	var counts := {}
+	for record: Record in _records.values():
+		if record.state == Record.State.ACTIVE:
+			counts[record.space.id] = int(counts.get(record.space.id, 0)) + 1
+	var spaces := []
+	for space: NetSpace in _spaces.values():
+		spaces.append({"id": space.id, "key": space.key, "state": NetSpace.State.keys()[space.state],
+				"objects": counts.get(space.id, 0)})
+	facts["spaces"] = spaces
+	if _side == _Side.CLIENT:
+		_client_stream.add_debug_facts(facts)
+	elif _side == _Side.SERVER:
+		facts["objects"] = _records.size()
+
+
+# Server: the world's part of the facts of [param slot]'s player.
+func _slot_facts(slot: PlayerSlot) -> Dictionary:
+	return _server_stream.get_slot_facts(slot) if _side == _Side.SERVER else {}
+
+
+# A short digest of the identities of objects ([number, owner, space, epoch] each), whatever their order: two sides
+# that agree on them have the same digest.
+static func _digest_of(identities: Array[PackedInt64Array]) -> String:
+	identities.sort_custom(func(first: PackedInt64Array, second: PackedInt64Array) -> bool: return first[0] < second[0])
+	var bytes := PackedByteArray()
+	for identity in identities:
+		bytes.append_array(identity.to_byte_array())
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_MD5)
+	if not bytes.is_empty():
+		hashing.update(bytes)
+	return hashing.finish().hex_encode().left(12)
+
+
 # --- Phases, called by the session ---
 
 
@@ -969,6 +1009,7 @@ func _tell_synced() -> void:
 			var space: NetSpace = _spaces.get(held.id)
 			if view.held.get(held.id) != held or space == null or space.state != NetSpace.State.ACTIVE:
 				continue
+			_session._note("player %d has level %d (%s) complete" % [slot.id, space.id, space.key])
 			_notifying += 1
 			slot_space_synced.emit(slot, space)
 			_notifying -= 1

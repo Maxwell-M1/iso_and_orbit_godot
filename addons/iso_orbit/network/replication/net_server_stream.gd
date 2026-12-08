@@ -113,6 +113,39 @@ func space_gone(space: NetSpace) -> void:
 			view.followed_acked = 0
 
 
+## What the server's side of the stream knows of [param slot]'s player, for debugging
+## ([method NetSession.get_debug_facts]): the objects in its view and those with something to send, the level it
+## follows, the frames of input waiting by object, and the digest of the identities of the objects its client must
+## have.
+func get_slot_facts(slot: PlayerSlot) -> Dictionary:
+	var view := slot.view
+	var frames := {}
+	for id: int in view.inputs:
+		var queue: NetSlotView.InputQueue = view.inputs[id]
+		frames[str(id)] = queue.numbers.size()
+	var identities: Array[PackedInt64Array] = []
+	for record: NetWorld.Record in _world._records.values():
+		if record.state != NetWorld.Record.State.ACTIVE:
+			continue
+		var visible := false
+		if record.space.is_global():
+			visible = not record.detached and (record.schema.visibility == NetSchema.Visibility.ALL
+					or record.owner == slot.id)
+		else:
+			# A level object stays in the client's level while it is out of play on the server.
+			visible = view.held.has(record.space.id) and (record.authored or not record.detached)
+		if visible:
+			identities.append(PackedInt64Array([record.id, record.owner, record.space.id, record.epoch]))
+	return {
+		"seen": view.seen.size(),
+		"waiting": view.pending.size(),
+		"followed": view.followed,
+		"frames_queued": frames,
+		"objects": identities.size(),
+		"digest": NetWorld._digest_of(identities),
+	}
+
+
 ## Before the packets of a tick: the versions of the objects, what each player follows and sees, and where the new
 ## events go.
 func prepare() -> void:
@@ -539,11 +572,16 @@ static func _refusal(slot: PlayerSlot, command: NetSlotView.CommandIn,
 # [param command] of [param slot]'s player runs for [param target] (null: the slot), or is refused for [param refusal].
 func _finish(slot: PlayerSlot, command: NetSlotView.CommandIn, target: NetWorld.Record,
 		refusal: NetSession.CommandRefusal) -> void:
+	var session := _world._session
 	_world._notifying += 1
 	if refusal != NetSession.CommandRefusal.NONE:
-		_world._session.command_refused.emit(slot, command.command.name if command.command != null else &"",
-				command.arguments, refusal)
+		slot.commands_refused += 1
+		var command_name := command.command.name if command.command != null else &""
+		session._note("player %d: command %d %s refused: %s" % [slot.id, command.number, command_name,
+				NetSession.CommandRefusal.keys()[refusal]])
+		session.command_refused.emit(slot, command_name, command.arguments, refusal)
 	else:
+		slot.commands_run += 1
 		command.command.handler.callv([slot, target.node if target != null else null] + command.arguments)
 	_world._notifying -= 1
 	# The player's game hears in the owner section which commands of an object it controls are done.
@@ -928,6 +966,7 @@ func _put_state(record: NetWorld.Record, slot: PlayerSlot, appearing: bool, chec
 		bytes = _body.data_array
 	elif not _too_large.has(record.id):
 		_too_large[record.id] = true
+		_world._session._note("the state of %s takes %d bytes: it does not go" % [record.label, _state.get_size()])
 		push_error("NetWorld: the state of %s takes %d bytes, more than %d: send fewer or smaller properties."
 				% [record.label, _state.get_size(), NetLayout.MAX_STATE_BYTES])
 	if not appearing:

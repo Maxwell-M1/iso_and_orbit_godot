@@ -205,6 +205,9 @@ func _read_errors() -> void:
 func _problem(text: String) -> void:
 	if _problems.is_empty():
 		_trace_at_problem = _trace.size()
+		# The sessions as they are at the seed's first problem.
+		print("  first problem: tick %d: %s" % [_tick, text])
+		_print_network()
 	_problems.append("tick %d: %s" % [_tick, text])
 
 

@@ -53,7 +53,8 @@ var _enet_port := 0
 
 func _checks() -> Array[Callable]:
 	return [_check_join_over_enet, _check_two_players.bind(false), _check_overlay.bind(false), _check_launcher,
-			_check_dtls_demo, _check_single_game, _check_isolation, _check_host_with_guest, _check_host_over_enet,
+			_check_dtls_demo, _check_single_game, _check_isolation, _check_host_with_guest, _check_debug_panel,
+			_check_host_over_enet,
 			_check_two_players.bind(true), _check_overlay.bind(true), _check_boot,
 			_check_window_close_skips_launcher]
 
@@ -862,6 +863,32 @@ func _check_host_with_guest() -> void:
 	await _ticks(2)
 	_expect(line == guest.overlay.server_stopped_text and heard == [NetSession.CloseReason.SERVER_STOPPED],
 			"the host's window closes: the guest's game shows that the server has stopped")
+	await _end()
+
+
+func _check_debug_panel() -> void:
+	var host := await _begin_host("the debug panel: F3 shows and hides it, --net-debug shows it from the start, a host"
+			+ " shows its game and its server", false)
+	var guest := await _join("Guest", {DemoNetDebugPanel.SWITCH: true}) if host != null else null
+	if guest == null:
+		await _end()
+		return
+	var panel := host.client.debug_panel
+	var hidden := not panel.visible and not host.server.debug_panel.enabled and not host.server.debug_panel.visible
+	await _press(host.client, KEY_F3)
+	await _tree.create_timer(0.5).timeout
+	var first := panel.label.text
+	await _tree.create_timer(1.0).timeout
+	var later := panel.label.text
+	print(later)
+	_expect(hidden and panel.visible, "the host's panel is hidden at first, F3 shows it; its server's own stays off")
+	_expect(later.begins_with("PLAYER  Host #") and later.contains("\nSERVER  tick ") and later.contains(" Guest ")
+			and later != first, "it shows the game's connection and the server's players, and goes on: %s" % later)
+	await _press(host.client, KEY_F3)
+	_expect(not panel.visible, "F3 again hides it")
+	var own := guest.debug_panel.label.text
+	_expect(guest.debug_panel.visible and own.begins_with("PLAYER  Guest #") and not own.contains("SERVER"),
+			"the guest's game, started with --net-debug, shows its own panel from the start: %s" % own)
 	await _end()
 
 

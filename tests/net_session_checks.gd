@@ -19,7 +19,7 @@ func _checks() -> Array[Callable]:
 			_check_exit_tree, _check_new_connection, _check_old_link_first, _check_expiry, _check_attempt_races,
 			_check_slot_busy, _check_restart, _check_dropped_attempt, _check_lost_welcomes, _check_late_welcome,
 			_check_given_up, _check_lost_first_packets, _check_back_to_full_server, _check_server_table, _check_pause,
-			_check_pause_with_remote]
+			_check_pause_with_remote, _check_stream_losses, _check_debug_facts]
 
 
 func _begin(title: String) -> void:
@@ -927,6 +927,108 @@ func _check_pause_with_remote() -> void:
 	server.request_pause(menu, false)
 	await _ticks(2)
 	_expect(not _tree.paused, "the request taken back lifts the pause")
+	await _end()
+
+
+func _check_stream_losses() -> void:
+	print("\n== session: the losses each way from a stream's packet numbers")
+	var stream := NetStream.new()
+	_expect(stream.get_loss_in() == -1.0 and stream.get_loss_out() == -1.0, "nothing is known before the first packet")
+	# Every fourth of the other side's packets is lost: of the last 32 up to the newest that came, 39, those from 8.
+	for seq in range(1, 41):
+		if seq % 4 != 0:
+			stream.receive(seq)
+	_expect(is_equal_approx(stream.get_loss_in(), 8.0 / 32.0),
+			"8 of the last 32 packets that should have come did not: %.4f" % stream.get_loss_in())
+	# Of this side's packets the other side has 40 and those of 9-39 but every fifth.
+	for index in 40:
+		stream.take_seq()
+	var mask := 0
+	for back in 31:
+		if (39 - back) % 5 != 0:
+			mask |= 1 << back
+	stream.acknowledge(40, mask)
+	var first := stream.get_loss_out()
+	# A late packet, 35, acknowledged later under the same newest one.
+	stream.acknowledge(40, 1 << 4)
+	_expect(is_equal_approx(first, 6.0 / 32.0) and is_equal_approx(stream.get_loss_out(), 5.0 / 32.0),
+			"6 of this side's last 32 packets are unacknowledged, then 5: %.4f, %.4f" % [first, stream.get_loss_out()])
+	# Packets of an earlier connection do not count.
+	var fresh := NetStream.new()
+	fresh.floor_seq = 100
+	fresh.receive(100)
+	fresh.receive(102)
+	_expect(is_equal_approx(fresh.get_loss_in(), 1.0 / 3.0), "only packets from the floor count: %.4f"
+			% fresh.get_loss_in())
+
+
+func _check_debug_facts() -> void:
+	_begin("debug facts: losses, traffic, network time and the protocol log")
+	var idle := _session()
+	_expect(idle.get_debug_facts() == {"state": "IDLE", "close_reason": "NONE"} and idle.get_debug_log().is_empty(),
+			"a session that does not run has only its state")
+	var network := LoopbackNetwork.new()
+	network.set_seed(5)
+	var server := _server(network)
+	var client := _client(network, "10.0.0.2")
+	await _wait_state([client], NetSession.State.CONNECTED, 60)
+	await _ticks(Engine.physics_ticks_per_second * 2)
+	var mine := client.get_debug_facts()
+	var facts := server.get_debug_facts()
+	var theirs: Dictionary = facts.slots[0] if not facts.slots.is_empty() else {}
+	var rate := Engine.physics_ticks_per_second
+	print("client: %s\nserver: %s" % [JSON.stringify(mine), JSON.stringify(facts)])
+	_expect(mine.role == "client" and mine.state == "CONNECTED" and facts.role == "server" and theirs.get("id") == 1
+			and theirs.name == "Wanderer" and theirs.state == "ACTIVE", "both name their roles; the server its player")
+	_expect(mine.packets_out_s == rate and theirs.packets_out_s == rate and mine.packets_in_s == rate
+			and theirs.packets_in_s == rate, "a packet a tick each way in the last second")
+	_expect(absi(mine.packets_out - theirs.packets_in) <= 2 and absi(theirs.packets_out - mine.packets_in) <= 2
+			and absi(mine.bytes_out - theirs.bytes_in) <= 2 * NetHost.MAX_PAYLOAD and mine.bytes_out > 0,
+			"what one side sent the other got, but for the packets on the way")
+	_expect(mine.loss_in_pct == 0.0 and mine.loss_out_pct == 0.0 and theirs.loss_in_pct == 0.0
+			and theirs.loss_out_pct == 0.0 and theirs.budget_use_pct > 0.0, "nothing is lost; the budget is in use")
+	_expect(mine.net_time_usec.mean > 0 and mine.net_time_usec.p99 >= mine.net_time_usec.mean
+			and facts.net_time_usec.max >= facts.net_time_usec.p99, "the network time of the frames is kept")
+	var json: Variant = JSON.parse_string(JSON.stringify(facts))
+	var keys := facts.keys()
+	keys.sort()
+	_expect(json is Dictionary and json.keys() == keys and json.slots[0].keys().size() == theirs.size(),
+			"the facts go into JSON as they are")
+	# A tenth of the packets each way is lost: the losses seen, tick by tick, average a tenth.
+	network.loss = 0.1
+	await _ticks(rate)
+	var sums := PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
+	var samples := rate * 20
+	for tick in samples:
+		await _tree.physics_frame
+		mine = client.get_debug_facts()
+		theirs = server.get_debug_facts().slots[0]
+		for index in 4:
+			sums[index] += [mine.loss_in_pct, mine.loss_out_pct, theirs.loss_in_pct, theirs.loss_out_pct][index]
+	var means := Array(sums).map(func(total: float) -> float: return total / samples)
+	print("losses seen, mean %%: client in %.1f out %.1f, server in %.1f out %.1f; lost %d of %d"
+			% [means[0], means[1], means[2], means[3], network.lost_count, network.sent_count])
+	_expect(means.all(func(mean: float) -> bool: return absf(mean - 10.0) < 3.0),
+			"both sides see a tenth of the packets lost each way")
+	network.loss = 0.0
+	await _ticks(rate)
+	# A short loss of the connection is in both logs.
+	network.outage("10.0.0.2", 700.0)
+	await _ticks(70)
+	var server_log := server.get_debug_log()
+	var client_log := client.get_debug_log()
+	print("server log: %s\nclient log: %s" % [server_log, client_log])
+	var has := func(lines: PackedStringArray, text: String) -> bool:
+		return Array(lines).any(func(line: String) -> bool: return line.contains(text))
+	_expect(has.call(server_log, "player 1 (Wanderer): slot_joined") and has.call(server_log, "slot_lost")
+			and has.call(server_log, "slot_returned") and has.call(client_log, "welcome to slot 1")
+			and has.call(client_log, "state LOST") and client_log[-1].ends_with("state CONNECTED"),
+			"the logs hold the player joining, lost and back")
+	for index in 200:
+		server._note("line %d" % index)
+	server_log = server.get_debug_log()
+	_expect(server_log.size() == NetSession.DEBUG_LOG_LINES and server_log[0].ends_with("line 72")
+			and server_log[-1].ends_with("line 199"), "the log keeps its last lines, oldest first")
 	await _end()
 
 

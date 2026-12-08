@@ -162,6 +162,15 @@ var _showing := {}
 var _check_ids: Array = []
 var _check_at := 0
 
+## For debugging ([method NetSession.get_debug_facts]): how often the player's predictions were corrected, how far the
+## last correction moved its object, m, and why ([member NetPredictor.last_reason]); how many copies were set back after
+## a write outside the network; how many states sent again differed from the copy's state of the same version.
+var corrections := 0
+var last_correction := 0.0
+var last_correction_reason := &""
+var set_back := 0
+var resent_differ := 0
+
 
 func _init(world: NetWorld) -> void:
 	_world = world
@@ -655,6 +664,8 @@ func _add_state(record: NetWorld.Record, tick: int, version: int, jumps: int, ep
 		return true
 	_showing[record.id] = true
 	if again and not record.layout.same(last.values, state.values, flags & NetEntries.STATE_OWNER != 0):
+		resent_differ += 1
+		_world._session._note("the state of %s sent again differs from the copy's" % record.label)
 		push_warning("NetWorld: the state of %s sent again differs from the copy's state of the same version; the"
 				% record.label + " server's is taken. The stream lost a change: a defect of the network.")
 		last.values = state.values
@@ -684,6 +695,7 @@ func _take_space(entry: SpaceIn) -> void:
 	if _announced == entry.id:
 		return
 	_announced = entry.id
+	_world._session._note("level %d (%s) announced" % [entry.id, entry.key])
 	var space := _world.find_space(entry.id)
 	if space == null:
 		space = NetSpace.new()
@@ -708,6 +720,7 @@ func _space_synced(id: int, hold: int) -> void:
 	if space == null or not space.held or space.hold != hold or space.synced or space.state != NetSpace.State.PENDING:
 		return
 	space.synced = true
+	_world._session._note("level %d (%s) complete" % [id, space.key])
 	# The level the player was in goes as this one comes.
 	for other: NetSpace in _world.get_spaces():
 		if other != space and not other.is_global() and other.state == NetSpace.State.ACTIVE:
@@ -742,6 +755,7 @@ func _space_removed(id: int) -> void:
 	if _announced == id:
 		_announced = 0
 		_announce_due = false
+	_world._session._note("level %d (%s) removed" % [id, space.key])
 	_leave_space(space, NetWorld.SPACE_REMOVED)
 
 
@@ -1044,6 +1058,43 @@ func is_in_transit(id: int) -> bool:
 func get_predictor(id: int) -> NetPredictor:
 	var record: NetWorld.Record = _world._records.get(id)
 	return record.copy.predictor if record != null and record.copy != null else null
+
+
+## Counts a correction of the prediction of [param record] that moved it [param error] m, for [param reason].
+func count_correction(record: NetWorld.Record, error: float, reason: StringName) -> void:
+	corrections += 1
+	last_correction = error
+	last_correction_reason = reason
+	_world._session._note("the prediction of %s corrected by %.3f m: %s" % [record.label, error, reason])
+
+
+## Adds what the client's side of the stream knows to [param facts] ([method NetSession.get_debug_facts]).
+func add_debug_facts(facts: Dictionary) -> void:
+	var roles := {"controlled": 0, "predicted": 0, "observer": 0}
+	var identities: Array[PackedInt64Array] = []
+	for record: NetWorld.Record in _world._records.values():
+		if record.state != NetWorld.Record.State.ACTIVE:
+			continue
+		match _role_of(record.id):
+			NetWorld.Role.PREDICTED:
+				roles.predicted += 1
+			NetWorld.Role.CONTROLLED:
+				roles.controlled += 1
+			_:
+				roles.observer += 1
+		identities.append(PackedInt64Array([record.id, record.owner, record.space.id, record.epoch]))
+	facts["copies"] = roles
+	facts["digest"] = NetWorld._digest_of(identities)
+	facts["objects"] = identities.size()
+	facts["followed"] = _announced
+	facts["corrections"] = corrections
+	facts["last_correction_m"] = snappedf(last_correction, 0.001)
+	facts["last_correction_reason"] = str(last_correction_reason)
+	facts["set_back"] = set_back
+	facts["resent_differ"] = resent_differ
+	facts["commands_sent"] = _command
+	facts["commands_waiting"] = _commands.size()
+	facts["frames_waiting"] = _window.size()
 
 
 ## The input phase: a frame of the player's input for each controlled copy in play that records it. The player's
@@ -1647,6 +1698,9 @@ func _check_foreign_writes(record: NetWorld.Record) -> void:
 		var value: Variant = property.read(record.node, frame)
 		if NetCodec.equal(record.layout.types[index], value, shown):
 			continue
+		set_back += 1
+		_world._session._note("%s of the copy %s was changed outside the network: set back" % [property.path,
+				record.label])
 		if OS.is_debug_build():
 			push_warning("NetWorld: %s of the copy %s was changed outside the network; it is set back. A copy shows the"
 					% [property.path, record.label] + " server's state: change it on the server.")

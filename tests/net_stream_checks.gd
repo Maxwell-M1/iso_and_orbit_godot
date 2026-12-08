@@ -55,7 +55,7 @@ func _checks() -> Array[Callable]:
 			_check_boarding, _check_carrier_gone, _check_carrier_spawns, _check_carrier_refused, _check_owner_values,
 			_check_adopted_parts, _check_one_version_a_tick, _check_written_once, _check_poll_periods,
 			_check_slow_reads, _check_resting_copies, _check_freed_copy, _check_return_without_world, _check_events,
-			_check_slot_table]
+			_check_slot_table, _check_debug_digest]
 
 
 # --- Setup ---
@@ -753,6 +753,9 @@ func _check_refresh_differs() -> void:
 	await _wait_until(func() -> bool: return _copy(mover).get(&"count") == 5, 11 * Engine.physics_ticks_per_second)
 	_expect(wrong and _copy(mover).get(&"count") == 5 and _tree.call(&"take_expected_errors").is_empty(),
 			"the server's state comes again within 10 s; the copy takes it, with a warning")
+	_expect(_client.get_debug_facts().resent_differ == 1 and Array(_client.get_debug_log()).any(
+			func(line: String) -> bool: return line.contains("sent again differs")),
+			"the debug facts and the log count it")
 	await _end()
 
 
@@ -1083,6 +1086,7 @@ func _check_display() -> void:
 	await _ticks(20)
 	_expect(copy.get(&"on") == false and _tree.call(&"take_expected_errors").is_empty(),
 			"a value of a copy changed outside the network is set back, with a warning")
+	_expect(_client.get_debug_facts().set_back == 1, "the debug facts count it")
 	await _end()
 
 
@@ -1914,6 +1918,33 @@ func _check_slot_table() -> void:
 	_expect(table.slice(-3) == [["%d Wanderer ACTIVE" % own, "%d Wanderer 2 LOST" % other_id],
 			["%d Wanderer ACTIVE" % own, "%d Wanderer 2 ACTIVE" % other_id], ["%d Wanderer ACTIVE" % own]],
 			"the loss, return and leave of another player reach the client %s" % [table])
+	await _end()
+
+
+func _check_debug_digest() -> void:
+	await _begin_with_client("debug facts: the digest of what a client has is its slot's on the server once quiet")
+	var space := await _level("Digest")
+	var hero := _spawn_hero(space)
+	for index in 3:
+		_world.spawn(&"mover", _world.global_space, Transform3D(Basis(), Vector3(index, 0.0, 0.0)))
+	# Seen by its owner alone: one of the player's, one of nobody's.
+	var item := _world.spawn(&"item", _world.global_space, Transform3D.IDENTITY, {}, _client.get_slot_id())
+	_world.spawn(&"item", _world.global_space)
+	await _wait_until(func() -> bool: return _copy(item) != null and _copy(hero) != null, 120)
+	await _ticks(30)
+	var mine := _client.get_debug_facts()
+	var theirs: Dictionary = _server.get_debug_facts().slots[0]
+	print("client %s %d, server %s %d" % [mine.digest, mine.objects, theirs.digest, theirs.objects])
+	# The level's own objects, the hero, three movers and the player's item.
+	_expect(mine.digest == theirs.digest and mine.objects == theirs.objects and mine.objects >= 5
+			and theirs.followed == space.id and mine.followed == space.id and mine.copies.predicted
+			+ mine.copies.controlled == 1, "the client has what its slot sees, and follows the hero's level")
+	# A probe: the client's copy of the item thinks another player owns it.
+	var record: NetWorld.Record = _copies._records[_world.get_id(item)]
+	record.owner += 1
+	var differs: bool = _client.get_debug_facts().digest != theirs.digest
+	record.owner -= 1
+	_expect(differs and _client.get_debug_facts().digest == theirs.digest, "a copy with another owner changes it")
 	await _end()
 
 

@@ -6,16 +6,18 @@
 [ext_resource type="Script" uid="uid://cifnsryavyf4l" path="res://addons/iso_orbit/adapter_levels_to_network/net_levels.gd" id="4_kx757"]
 [ext_resource type="Script" uid="uid://dixgecr1qk0oc" path="res://gdscript/network/demo_travel_policy.gd" id="5_xds18"]
 [ext_resource type="Script" uid="uid://dn0gt71f8b3qd" path="res://gdscript/network/demo_use_policy.gd" id="6_a52gg"]
+[ext_resource type="PackedScene" uid="uid://7rn6g1mlvqy3" path="res://gdscript/network/net_debug_panel.tscn" id="7_s0k7f"]
 
 [sub_resource type="SystemFont" id="SystemFont_fg8ho"]
 font_names = PackedStringArray("Consolas", "DejaVu Sans Mono", "monospace")
 
-[node name="NetServer" type="Node3D" unique_id=346857249 node_paths=PackedStringArray("session", "level_set", "net_levels", "status")]
+[node name="NetServer" type="Node3D" unique_id=346857249 node_paths=PackedStringArray("session", "level_set", "net_levels", "status", "debug_panel")]
 script = ExtResource("1_1cmjf")
 session = NodePath("Session")
 level_set = NodePath("Levels")
 net_levels = NodePath("NetLevels")
 status = NodePath("Overlay/Panel/Status")
+debug_panel = NodePath("DebugPanel")
 
 [node name="Session" type="Node" parent="." unique_id=1827464095]
 script = ExtResource("2_s0k7f")
@@ -53,3 +55,6 @@ auto_translate_mode = 2
 layout_mode = 2
 theme_override_fonts/font = SubResource("SystemFont_fg8ho")
 theme_override_font_sizes/font_size = 20
+
+[node name="DebugPanel" parent="." unique_id=1343725510 node_paths=PackedStringArray("server_session") instance=ExtResource("7_s0k7f")]
+server_session = NodePath("../Session")

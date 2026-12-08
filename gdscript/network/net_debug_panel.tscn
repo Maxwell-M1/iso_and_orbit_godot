@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://7rn6g1mlvqy3"]
+
+[ext_resource type="Script" uid="uid://b2bpnlw3fxjtp" path="res://gdscript/network/net_debug_panel.gd" id="1_bbujf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_42fgw"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.043137256, 0.05490196, 0.078431375, 0.8509804)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="SystemFont" id="SystemFont_hro76"]
+font_names = PackedStringArray("Consolas", "DejaVu Sans Mono", "monospace")
+
+[node name="NetDebugPanel" type="CanvasLayer" unique_id=1343725510 node_paths=PackedStringArray("label")]
+layer = 3
+script = ExtResource("1_bbujf")
+label = NodePath("Panel/Text")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1278633542]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -120.0
+offset_right = -12.0
+offset_bottom = -120.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_42fgw")
+
+[node name="Text" type="Label" parent="Panel" unique_id=14623006]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9019608, 0.92941177, 0.9529412, 1)
+theme_override_fonts/font = SubResource("SystemFont_hro76")
+theme_override_font_sizes/font_size = 16

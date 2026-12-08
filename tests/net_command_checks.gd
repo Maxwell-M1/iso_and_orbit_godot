@@ -249,6 +249,11 @@ func _check_command_refusals() -> void:
 			[&"", NetSession.CommandRefusal.INVALID], [&"say", NetSession.CommandRefusal.INVALID],
 			[&"use", NetSession.CommandRefusal.INVALID]],
 			"what cannot be read is refused and acknowledged: %s" % [_refused])
+	var mine := _client.get_debug_facts()
+	var theirs: Dictionary = _server.get_debug_facts().slots[0]
+	_expect(mine.commands_sent == 11 and mine.commands_waiting == 0 and theirs.commands_run == 5
+			and theirs.commands_refused == 6, "the debug facts count them: %d sent, %d run, %d refused"
+			% [mine.commands_sent, theirs.commands_run, theirs.commands_refused])
 	# Commands that wait for a frame the player's game does not send yet: the server's game takes the object out of
 	# the tree, then the player leaves.
 	var space := await _level("Commands")

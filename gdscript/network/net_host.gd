@@ -72,6 +72,11 @@ func _enter_tree() -> void:
 	client.session.settings = settings.duplicate() as NetSessionSettings
 	client.session.settings.return_file = ""
 	client.pause_session = server.session
+	# One debug panel shows both: the game's connection and its server's players.
+	if client.debug_panel != null:
+		client.debug_panel.server_session = server.session
+	if server.debug_panel != null:
+		server.debug_panel.enabled = false
 	DemoNetGame.hide_status(server.status)
 	if is_single():
 		DemoNetGame.hide_status(client.status)

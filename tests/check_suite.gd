@@ -61,6 +61,8 @@ var _input: PointClickMoveInput
 var _actions: CharacterActionInput
 # The character has reached the destination (NavigationMover.arrived): for _run_until_arrived().
 var _arrived := false
+# The running check has printed what the network did ([method _print_network]).
+var _network_printed := false
 
 
 ## Take the nodes of the main scene [param main], which is already in the tree [param tree].
@@ -82,6 +84,7 @@ func setup(tree: SceneTree, main: Node3D) -> void:
 func run_checks() -> void:
 	_mover.arrived.connect(_on_arrived)
 	for check: Callable in _checks():
+		_network_printed = false
 		await check.call()
 		# A check that slows or stops time sets it back itself, but a crashed one cannot: the next check runs at
 		# full speed.
@@ -277,6 +280,25 @@ func _expect(condition: bool, what: String) -> void:
 	else:
 		failures += 1
 		print("  FAIL: ", what)
+		# What the network did, at the check's first failure while it has sessions.
+		if not _network_printed:
+			_network_printed = _print_network()
+
+
+## Prints the debug facts and the protocol log of each network session in the tree: each node that has
+## [code]get_debug_facts()[/code] and [code]get_debug_log()[/code]. Found by the methods, not by a class, so that the
+## checks run without the network addon too. Returns whether there was one.
+func _print_network() -> bool:
+	if _tree == null:
+		return false
+	var printed := false
+	for node in _tree.root.find_children("*", "", true, false):
+		if node.has_method(&"get_debug_facts") and node.has_method(&"get_debug_log"):
+			printed = true
+			print("  network facts of %s: %s" % [node.get_path(), JSON.stringify(node.call(&"get_debug_facts"))])
+			for line: String in node.call(&"get_debug_log"):
+				print("    ", line)
+	return printed
 
 
 ## Whether [param a] and [param b] hold the same values, one by one. Unlike [code]==[/code] between arrays, it does not

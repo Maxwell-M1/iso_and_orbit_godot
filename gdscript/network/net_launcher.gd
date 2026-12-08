@@ -164,6 +164,9 @@ func get_second_game_arguments(on_port: int, at: Vector2i, window_size: Vector2i
 			window_size.y], CLIENT_SCENE, "--", "--connect", "127.0.0.1", "--port", str(on_port), "--name", _name(),
 			"--return-file", SECOND_RETURN_FILE])
 	_append_tls_cli_overrides(arguments)
+	# A launcher started with the debug panel shown starts the second game with it too.
+	if DemoNetGame.has_switch(DemoNetDebugPanel.SWITCH):
+		arguments.append("--" + DemoNetDebugPanel.SWITCH)
 	return arguments
 
 
