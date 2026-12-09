@@ -21,17 +21,19 @@ var _refused := []
 
 func _checks() -> Array[Callable]:
 	return [_check_join_and_leave, _check_refusals, _check_stop, _check_stranger, _check_stream, _check_two_clients,
-			_check_input_and_commands, _check_dtls_session]
+			_check_input_and_commands, _check_dtls_session, _check_compression]
 
 
-func _begin(title: String) -> NetSession:
+func _begin(title: String, compression := ENetConnection.COMPRESS_RANGE_CODER) -> NetSession:
 	print("\n== ENet: %s" % title)
 	_box = Node.new()
 	_box.name = &"NetEnetChecks"
 	_tree.root.add_child(_box)
 	_port = _free_port()
 	var server := _session()
-	var transports: Array[NetTransport] = [ENetTransport.new(_port, SERVER)]
+	var transport := ENetTransport.new(_port, SERVER)
+	transport.compression = compression
+	var transports: Array[NetTransport] = [transport]
 	_expect(server.start_server(transports) == OK, "the server listens on port %d" % _port)
 	return server
 
@@ -78,10 +80,13 @@ func _on_command(slot: PlayerSlot, object: Node, argument: Variant, command: Str
 	_ran.append([command, argument, queue.last if queue != null else -1])
 
 
-func _client(player_name := "Wanderer", game_hash := 0) -> NetSession:
+func _client(player_name := "Wanderer", game_hash := 0,
+		compression := ENetConnection.COMPRESS_RANGE_CODER) -> NetSession:
 	var client := _session()
 	client.game_hash = game_hash
-	client.start_client(ENetTransport.new(), SERVER, _port, player_name)
+	var transport := ENetTransport.new()
+	transport.compression = compression
+	client.start_client(transport, SERVER, _port, player_name)
 	return client
 
 
@@ -486,3 +491,37 @@ func _service(hosts: Array) -> int:
 			if event.type == NetHostEvent.Type.CONNECT:
 				connected += 1
 	return connected
+
+
+# ENet compresses with the range coder by default, on the server and on its players: the stream of moving objects takes
+# fewer bytes on the wire than it holds. With the coder off on both sides it takes more (ENet's own headers).
+func _check_compression() -> void:
+	_kinds = NetKinds.new().add(&"mover", Checks._pack(Checks._thing("Mover")),
+			Stream._schema(NetSchema.Visibility.ALL))
+	var ratios := {}
+	for mode: ENetConnection.CompressionMode in [ENetConnection.COMPRESS_RANGE_CODER, ENetConnection.COMPRESS_NONE]:
+		var server := _begin("compression %d: bytes on the wire against the stream's" % mode, mode)
+		var client := _client("Wanderer", 0, mode)
+		var joined := await _wait_state([client], NetSession.State.CONNECTED, 120)
+		var movers: Array[Node3D] = []
+		for index in 20:
+			movers.append(server.world.spawn(&"mover", server.world.global_space,
+					Transform3D(Basis(), Vector3(index, 0.0, 0.0))) as Node3D)
+		await _ticks(30)
+		var connection: ENetConnection = server._hosts[0].get(&"_connection")
+		connection.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
+		var before: int = server.get_debug_facts().slots[0].bytes_out
+		for tick in 120:
+			for mover in movers:
+				mover.position.z += 0.05
+			await _ticks(1)
+		var wire := connection.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
+		var payload: int = server.get_debug_facts().slots[0].bytes_out - before
+		ratios[mode] = wire / maxf(payload, 1.0)
+		_expect(joined and payload > 0, "a player with the same compression joins and gets the stream")
+		await _end()
+	print("bytes on the wire for each byte of the stream: %s" % ratios)
+	_expect(ENetTransport.new().compression == ENetConnection.COMPRESS_RANGE_CODER
+			and ratios[ENetConnection.COMPRESS_RANGE_CODER] < 0.9 * ratios[ENetConnection.COMPRESS_NONE]
+			and ratios[ENetConnection.COMPRESS_NONE] >= 1.0, "the range coder is on by default and takes bytes off")
+	_kinds = null
