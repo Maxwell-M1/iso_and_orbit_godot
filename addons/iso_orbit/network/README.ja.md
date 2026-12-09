@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
+<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
 # ネットワークプレイ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -22,7 +22,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 | `session/net_packets.gd`、`session/net_stream.gd` | `NetPackets`、`NetStream`（`RefCounted`） | 境界チェック付きパケットシリアライズ、切断コード、シーケンス番号、確認応答 |
 | `session/net_clock.gd` | `NetClock`（`RefCounted`） | 往復時間の推定、推定サーバーティック、レプリカ補間用のクライアント表示ティック |
 | `transport/net_transport.gd`、`transport/net_host.gd`、`transport/net_host_event.gd` | `NetTransport`、`NetHost`、`NetHostEvent` | トランスポート抽象化：ホスト、ピア、最大1200バイトの非信頼パケット、コード付き切断 |
-| `transport/enet_transport.gd`、`transport/enet_host.gd` | `ENetTransport`、`ENetHost` | Godotの`ENetConnection`を用いたUDPトランスポート。任意のDTLS暗号化（`tls_options`、`tls_hostname`）に対応 |
+| `transport/enet_transport.gd`、`transport/enet_host.gd` | `ENetTransport`、`ENetHost` | Godotの`ENetConnection`を用いたUDPトランスポート。レンジコーダー圧縮（`compression`、デフォルトでオン）および任意のDTLS暗号化（`tls_options`、`tls_hostname`）に対応 |
 | `transport/loopback_network.gd`、`transport/loopback_transport.gd`、`transport/loopback_host.gd` | `LoopbackNetwork`、`LoopbackTransport`、`LoopbackHost` | シードで再現可能な、ENet相当のハンドシェイク・遅延・ジッター・パケット損失/重複・連続損失・片方向/双方向通信断・アドレス変更を備えた決定論的な同一プロセス内ネットワーク |
 | `world/net_world.gd` | `NetWorld`（`Node`） | 権威オブジェクトレジストリ（`session.world`）：ID、所有者、空間、エポック、遅延サーバーリクエスト（`spawn()`、`despawn()`、`set_owner_slot()`、`set_controlled()`、`set_carrier()`、`move_to_space()`、`add_space()`、`remove_space()`、`mark_teleported()`、`mark_dirty()`、`emit_event()`、`emit_space_event()`）、ライフサイクルシグナル。クライアントのレプリカ、レベル追従（`describe_space()`、`release_space()`）、ヒーロー採用（`adopt()`、`release()`） |
 | `world/net_space.gd` | `NetSpace`（`RefCounted`） | 登録済みのレベルまたはグローバル空間：レベルオブジェクトID、シーンオブジェクト一覧ハッシュ、有効化状態 |
@@ -553,6 +553,7 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 
 ## 制限事項
 
+- ENetはデフォルトでレンジコーダーによるパケット圧縮を行います（`ENetTransport.compression`）。これにより回線上のバイト数は約3分の1削減されます。サーバーとプレイヤーは同じモードを使う必要があります。ENetは小さくなる場合にのみパケットを圧縮して送るため、モードが異なると参加自体はできたあとで接続が切れることがあります。
 - 暗号化はオプトイン方式です。`ENetTransport.tls_options`が`null`の場合、ENetはパケットとスロットトークンを平文で送信します。自己署名証明書（`TLSOptions.client_unsafe()`）でDTLSを有効にすると共有ネットワーク上の盗聴から通信を守れますが、サーバーへのなりすまし（MITM）を防ぐには信頼済み証明書と`TLSOptions.client()`が必要です。
 - 期限とシーケンスはティック数で数えるため、サーバーとクライアントは同じ物理ティックレートで動かす必要があります。
 - ピアの切断と同時に届いたパケットは破棄されます（ENetの仕様に一致）。切断理由は`NetPackets.Code`で伝えてください。

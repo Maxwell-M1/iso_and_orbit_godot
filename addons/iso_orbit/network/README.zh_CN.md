@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
+<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
 # 网络联机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -22,7 +22,7 @@
 | `session/net_packets.gd`、`session/net_stream.gd` | `NetPackets`、`NetStream`（`RefCounted`） | 带边界校验的数据包序列化、断开码、序号与确认应答 |
 | `session/net_clock.gd` | `NetClock`（`RefCounted`） | 往返时延估算、推算服务端物理刻以及用于网络副本插值的客户端显示刻 |
 | `transport/net_transport.gd`、`transport/net_host.gd`、`transport/net_host_event.gd` | `NetTransport`、`NetHost`、`NetHostEvent` | 传输抽象层：主机、对等端、上限 1200 字节的不可靠数据包以及带原因码的断开 |
-| `transport/enet_transport.gd`、`transport/enet_host.gd` | `ENetTransport`、`ENetHost` | 基于 Godot `ENetConnection` 的 UDP 传输，支持可选的 DTLS 加密（`tls_options`、`tls_hostname`） |
+| `transport/enet_transport.gd`、`transport/enet_host.gd` | `ENetTransport`、`ENetHost` | 基于 Godot `ENetConnection` 的 UDP 传输，支持区间编码器压缩（`compression`，默认开启）与可选的 DTLS 加密（`tls_options`、`tls_hostname`） |
 | `transport/loopback_network.gd`、`transport/loopback_transport.gd`、`transport/loopback_host.gd` | `LoopbackNetwork`、`LoopbackTransport`、`LoopbackHost` | 确定性的进程内回环网络（in-process loopback），模拟类 ENet 握手、延迟、抖动、丢包/重复、突发丢包、单向/双向断连与地址变更，并可按随机种子精确复现 |
 | `world/net_world.gd` | `NetWorld`（`Node`） | 权威对象注册表（`session.world`）：ID、所有者、空间、纪元、服务端延迟请求（`spawn()`、`despawn()`、`set_owner_slot()`、`set_controlled()`、`set_carrier()`、`move_to_space()`、`add_space()`、`remove_space()`、`mark_teleported()`、`mark_dirty()`、`emit_event()`、`emit_space_event()`）及生命周期信号；客户端网络副本、关卡跟随（`describe_space()`、`release_space()`）及英雄接管（`adopt()`、`release()`） |
 | `world/net_space.gd` | `NetSpace`（`RefCounted`） | 已注册的关卡或全局空间：关卡对象 ID、场景对象列表哈希与激活状态 |
@@ -553,6 +553,7 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 
 ## 限制与边界
 
+- ENet 默认使用其区间编码器压缩数据包（`ENetTransport.compression`），可将线上传输的字节数减少约三分之一。服务端与玩家必须使用相同的模式：ENet 仅在压缩后体积更小时才以压缩形式发送数据包，因此模式不一致时，玩家可能会先成功加入，随后掉线。
 - 加密为可选启用：当 `ENetTransport.tls_options` 为 `null` 时，ENet 会以明文发送数据包和槽位令牌。使用自签名证书（`TLSOptions.client_unsafe()`）启用 DTLS 后，通信流量可在共享网络中免遭窃听；而要防范主动服务端冒充（MITM），仍需使用受信任证书并配合 `TLSOptions.client()`。
 - 服务端与客户端必须运行在相同的物理刻率下，因为所有超时和序号均以物理刻计数。
 - 与对等端断开事件同时抵达的数据包会被丢弃（与 ENet 一致）；断开原因应通过 `NetPackets.Code` 传递。

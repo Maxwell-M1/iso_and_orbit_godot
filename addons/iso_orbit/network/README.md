@@ -25,7 +25,7 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 | `session/net_packets.gd`, `session/net_stream.gd` | `NetPackets`, `NetStream` (`RefCounted`) | Bounds-checked packet serialization, disconnect codes, sequence numbers, and acknowledgements |
 | `session/net_clock.gd` | `NetClock` (`RefCounted`) | Round-trip estimation, estimated server tick, and client display tick for replica interpolation |
 | `transport/net_transport.gd`, `transport/net_host.gd`, `transport/net_host_event.gd` | `NetTransport`, `NetHost`, `NetHostEvent` | Transport abstraction: hosts, peers, unreliable packets up to 1200 bytes, and coded disconnects |
-| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | UDP transport backed by Godot's `ENetConnection`, with optional DTLS encryption (`tls_options`, `tls_hostname`) |
+| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | UDP transport backed by Godot's `ENetConnection`, with range coder compression (`compression`, on by default) and optional DTLS encryption (`tls_options`, `tls_hostname`) |
 | `transport/loopback_network.gd`, `transport/loopback_transport.gd`, `transport/loopback_host.gd` | `LoopbackNetwork`, `LoopbackTransport`, `LoopbackHost` | Deterministic in-process network with ENet-like handshake, latency, jitter, packet loss/duplication, loss bursts, one-way/two-way outages, and address changes repeatable by seed |
 | `world/net_world.gd` | `NetWorld` (`Node`) | Authoritative object registry (`session.world`): IDs, owners, spaces, epochs, deferred server requests (`spawn()`, `despawn()`, `set_owner_slot()`, `set_controlled()`, `set_carrier()`, `move_to_space()`, `add_space()`, `remove_space()`, `mark_teleported()`, `mark_dirty()`, `emit_event()`, `emit_space_event()`), lifecycle signals; client replicas, level following (`describe_space()`, `release_space()`), and hero adoption (`adopt()`, `release()`) |
 | `world/net_space.gd` | `NetSpace` (`RefCounted`) | Registered level or global space: level object IDs, scene object-list hash, and activation state |
@@ -772,6 +772,9 @@ is present:
 
 ## Limits
 
+- ENet compresses packets with its range coder by default (`ENetTransport.compression`), which takes about a third
+  off the bytes on the wire. A server and its players must use the same mode: ENet sends a packet compressed only
+  when that makes it smaller, so with different modes a player may join and then lose the connection.
 - Encryption is opt-in: when `ENetTransport.tls_options` is `null`, ENet sends packets and slot tokens in plaintext.
   With DTLS enabled using a self-signed certificate (`TLSOptions.client_unsafe()`), traffic is protected against
   eavesdropping on shared networks, while preventing active server impersonation (MITM) requires a trusted certificate

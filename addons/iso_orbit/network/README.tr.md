@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
+<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -29,7 +29,7 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 | `session/net_packets.gd`, `session/net_stream.gd` | `NetPackets`, `NetStream` (`RefCounted`) | Sınır denetimli paket serileştirme, bağlantı kopma kodları, sıra numaraları ve onaylar |
 | `session/net_clock.gd` | `NetClock` (`RefCounted`) | Gidiş-dönüş süresi tahmini, tahmini sunucu adımı ve ağ kopyası ara değerlemesi için istemci görüntü adımı |
 | `transport/net_transport.gd`, `transport/net_host.gd`, `transport/net_host_event.gd` | `NetTransport`, `NetHost`, `NetHostEvent` | Aktarım soyutlaması: konaklar, eşler, 1200 bayta kadar güvenilmez paketler ve kodlu bağlantı kopmaları |
-| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | Godot'nun `ENetConnection` sınıfına dayanan ve isteğe bağlı DTLS şifrelemesi (`tls_options`, `tls_hostname`) sunan UDP aktarımı |
+| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | Godot'nun `ENetConnection` sınıfına dayanan, aralık kodlayıcı sıkıştırması (`compression`, varsayılan olarak açık) ve isteğe bağlı DTLS şifrelemesi (`tls_options`, `tls_hostname`) sunan UDP aktarımı |
 | `transport/loopback_network.gd`, `transport/loopback_transport.gd`, `transport/loopback_host.gd` | `LoopbackNetwork`, `LoopbackTransport`, `LoopbackHost` | ENet benzeri el sıkışma, gecikme, titreşim, paket kaybı/çoğaltma, kayıp patlamaları, tek yönlü/çift yönlü kesintiler ve tohumla tekrarlanabilir adres değişiklikleri içeren belirlenimci süreç içi ağ |
 | `world/net_world.gd` | `NetWorld` (`Node`) | Yetkili nesne kayıt defteri (`session.world`): kimlikler, sahipler, uzaylar, dönemler, ertelenmiş sunucu istekleri (`spawn()`, `despawn()`, `set_owner_slot()`, `set_controlled()`, `set_carrier()`, `move_to_space()`, `add_space()`, `remove_space()`, `mark_teleported()`, `mark_dirty()`, `emit_event()`, `emit_space_event()`), yaşam döngüsü sinyalleri; istemci ağ kopyaları, seviye takibi (`describe_space()`, `release_space()`) ve kahraman benimseme (`adopt()`, `release()`) |
 | `world/net_space.gd` | `NetSpace` (`RefCounted`) | Kayıtlı seviye veya küresel uzay: seviye nesne kimlikleri, sahne nesne listesi özeti ve etkinleştirme durumu |
@@ -796,6 +796,10 @@ Demo deposunda tüm ağ paketleri isteğe bağlıdır ve bu eklenti mevcutken `t
 
 ## Sınırlar
 
+- ENet varsayılan olarak paketleri kendi aralık kodlayıcısıyla sıkıştırır (`ENetTransport.compression`); bu da ağ
+  üzerinden giden baytları yaklaşık üçte bir azaltır. Bir sunucu ile oyuncuları aynı kipi kullanmalıdır: ENet bir
+  paketi yalnızca sıkıştırınca küçülüyorsa sıkıştırarak gönderir; bu nedenle farklı kiplerde bir oyuncu katılıp
+  ardından bağlantıyı kaybedebilir.
 - Şifreleme isteğe bağlıdır: `ENetTransport.tls_options` `null` olduğunda ENet paketleri ve yuva belirteçlerini düz
   metin gönderir. Kendinden imzalı bir sertifikayla (`TLSOptions.client_unsafe()`) DTLS etkinleştirildiğinde trafik
   paylaşılan ağlarda dinlenmeye karşı korunur; ancak etkin sunucu taklidini (MITM) önlemek için güvenilen bir

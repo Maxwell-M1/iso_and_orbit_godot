@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
+<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
 # Сетевая игра
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -28,7 +28,7 @@
 | `session/net_packets.gd`, `session/net_stream.gd` | `NetPackets`, `NetStream` (`RefCounted`) | Сериализация пакетов с проверкой всех границ, коды разрыва, номера пакетов и подтверждения |
 | `session/net_clock.gd` | `NetClock` (`RefCounted`) | Оценка RTT, оценка серверного тика и клиентский тик отображения для интерполяции сетевых копий |
 | `transport/net_transport.gd`, `transport/net_host.gd`, `transport/net_host_event.gd` | `NetTransport`, `NetHost`, `NetHostEvent` | Абстракция транспорта: хосты, пиры, ненадёжные пакеты до 1200 байт и разрывы с кодом |
-| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | UDP-транспорт поверх `ENetConnection` Godot с необязательным шифрованием DTLS (`tls_options`, `tls_hostname`) |
+| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | UDP-транспорт поверх `ENetConnection` Godot со сжатием диапазонным кодером (`compression`, включено по умолчанию) и необязательным шифрованием DTLS (`tls_options`, `tls_hostname`) |
 | `transport/loopback_network.gd`, `transport/loopback_transport.gd`, `transport/loopback_host.gd` | `LoopbackNetwork`, `LoopbackTransport`, `LoopbackHost` | Детерминированная внутрипроцессная сеть с рукопожатием как у ENet, задержкой, джиттером, потерями/дубликатами, всплесками потерь, односторонними/двусторонними обрывами и сменой адреса, повторяемая по seed |
 | `world/net_world.gd` | `NetWorld` (`Node`) | Авторитативный реестр объектов (`session.world`): ID, владельцы, пространства, эпохи, отложенные запросы сервера (`spawn()`, `despawn()`, `set_owner_slot()`, `set_controlled()`, `set_carrier()`, `move_to_space()`, `add_space()`, `remove_space()`, `mark_teleported()`, `mark_dirty()`, `emit_event()`, `emit_space_event()`), сигналы жизненного цикла; клиентские сетевые копии, следование уровням (`describe_space()`, `release_space()`) и усыновление героя (`adopt()`, `release()`) |
 | `world/net_space.gd` | `NetSpace` (`RefCounted`) | Зарегистрированный уровень или глобальное пространство: ID объектов уровня, хэш списка объектов сцены и состояние активации |
@@ -787,6 +787,10 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 
 ## Ограничения
 
+- По умолчанию ENet сжимает пакеты встроенным диапазонным кодером (`ENetTransport.compression`), что сокращает объём
+  байтов в сети примерно на треть. Сервер и его игроки должны использовать один и тот же режим: ENet отправляет пакет
+  сжатым только тогда, когда он от этого становится меньше, поэтому при разных режимах игрок может сначала войти, а
+  затем потерять соединение.
 - Шифрование включается явно: пока `ENetTransport.tls_options` равно `null`, ENet передаёт пакеты и токены слота
   открытым текстом. При включении DTLS с самоподписанным сертификатом (`TLSOptions.client_unsafe()`) трафик защищён от
   перехвата в общей сети, но защита от активной подмены сервера (MITM) требует доверенного сертификата и

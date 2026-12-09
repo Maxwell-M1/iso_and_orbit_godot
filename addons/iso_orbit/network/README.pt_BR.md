@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 68b89413a758 -->
+<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
 # Jogo em rede
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -30,7 +30,7 @@ Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
 | `session/net_packets.gd`, `session/net_stream.gd` | `NetPackets`, `NetStream` (`RefCounted`) | Serialização de pacotes com verificação de limites, códigos de desconexão, números de sequência e confirmações |
 | `session/net_clock.gd` | `NetClock` (`RefCounted`) | Estimativa de ida e volta, tick estimado do servidor e tick de exibição do cliente para interpolação de réplicas |
 | `transport/net_transport.gd`, `transport/net_host.gd`, `transport/net_host_event.gd` | `NetTransport`, `NetHost`, `NetHostEvent` | Abstração de transporte: hosts, pares, pacotes não confiáveis de até 1200 bytes e desconexões codificadas |
-| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | Transporte UDP baseado em `ENetConnection` do Godot, com criptografia DTLS opcional (`tls_options`, `tls_hostname`) |
+| `transport/enet_transport.gd`, `transport/enet_host.gd` | `ENetTransport`, `ENetHost` | Transporte UDP baseado em `ENetConnection` do Godot, com compressão por codificador de intervalo (`compression`, ativada por padrão) e criptografia DTLS opcional (`tls_options`, `tls_hostname`) |
 | `transport/loopback_network.gd`, `transport/loopback_transport.gd`, `transport/loopback_host.gd` | `LoopbackNetwork`, `LoopbackTransport`, `LoopbackHost` | Rede loopback determinística no mesmo processo com handshake estilo ENet, latência, oscilação, perda/duplicação de pacotes, rajadas de perda, quedas unidirecionais/bidirecionais e trocas de endereço reproduzíveis por semente |
 | `world/net_world.gd` | `NetWorld` (`Node`) | Registro autoritativo de objetos (`session.world`): IDs, donos, espaços, épocas, solicitações adiadas no servidor (`spawn()`, `despawn()`, `set_owner_slot()`, `set_controlled()`, `set_carrier()`, `move_to_space()`, `add_space()`, `remove_space()`, `mark_teleported()`, `mark_dirty()`, `emit_event()`, `emit_space_event()`), sinais de ciclo de vida; réplicas no cliente, acompanhamento de nível (`describe_space()`, `release_space()`) e adoção de herói (`adopt()`, `release()`) |
 | `world/net_space.gd` | `NetSpace` (`RefCounted`) | Nível registrado ou espaço global: IDs dos objetos do nível, hash da lista de objetos da cena e estado de ativação |
@@ -809,6 +809,10 @@ quando este addon está presente:
 
 ## Limites
 
+- O ENet comprime pacotes com seu codificador de intervalo por padrão (`ENetTransport.compression`), o que reduz em
+  cerca de um terço os bytes na rede. Um servidor e seus jogadores precisam usar o mesmo modo: o ENet envia um pacote
+  comprimido apenas quando isso o torna menor, portanto, com modos diferentes, um jogador pode entrar e depois perder a
+  conexão.
 - A criptografia é opcional (opt-in): quando `ENetTransport.tls_options` é `null`, o ENet envia pacotes e tokens de
   compartimento em texto simples. Com o DTLS ativado usando um certificado autoassinado (`TLSOptions.client_unsafe()`),
   o tráfego fica protegido contra interceptação em redes compartilhadas, enquanto impedir personificação ativa do
