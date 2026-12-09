@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://migeksmrww8a"]
+
+[ext_resource type="Texture2D" uid="uid://b7lgrlm64oybb" path="res://shared/world/levels/world/stone_boundary/weathered_fieldstone_albedo.webp" id="1_iadmq"]
+[ext_resource type="Texture2D" uid="uid://bkh43ruug1hx2" path="res://shared/world/levels/world/stone_boundary/weathered_fieldstone_normal.webp" id="2_bvbqt"]
+[ext_resource type="Texture2D" uid="uid://euhcjaeh7x66" path="res://shared/world/levels/world/stone_boundary/weathered_fieldstone_roughness.webp" id="3_2wbqu"]
+
+[resource]
+resource_name = "Weathered fieldstone"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_iadmq")
+roughness_texture = ExtResource("3_2wbqu")
+normal_enabled = true
+normal_scale = 0.78
+normal_texture = ExtResource("2_bvbqt")
+uv1_scale = Vector3(1.18, 1.18, 1)
+texture_filter = 5

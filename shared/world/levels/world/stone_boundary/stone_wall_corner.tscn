@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://tb8jpf61pabg"]
+
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_xqvls"]
+[ext_resource type="Material" uid="uid://toe7x4yvcmto" path="res://shared/world/levels/world/stone_boundary/wall_granite.tres" id="2_v0gfg"]
+[ext_resource type="PackedScene" uid="uid://bf8g2r22s5wdr" path="res://shared/world/levels/world/stone_boundary/stone_wall_corner.glb" id="3_uokd3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xqvls"]
+size = Vector3(3.16, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0gfg"]
+size = Vector3(0.5, 1, 2.67)
+
+[node name="StoneWallCorner" type="StaticBody3D" unique_id=67535101]
+script = ExtResource("1_xqvls")
+surface_material = ExtResource("2_v0gfg")
+
+[node name="Model" parent="." unique_id=1209890910 instance=ExtResource("3_uokd3")]
+
+[node name="IncomingCollision" type="CollisionShape3D" parent="." unique_id=1065947935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 0.5, 0)
+shape = SubResource("BoxShape3D_xqvls")
+
+[node name="OutgoingCollision" type="CollisionShape3D" parent="." unique_id=57210782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -1.575)
+shape = SubResource("BoxShape3D_v0gfg")
+
+[node name="Start" type="Marker3D" parent="." unique_id=1788347829]
+
+[node name="End" type="Marker3D" parent="." unique_id=234769526]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.9, 0, -2.9)

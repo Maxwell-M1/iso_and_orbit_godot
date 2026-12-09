@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bjrbylbuvr537"]
+
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_yipd2"]
+[ext_resource type="Material" uid="uid://toe7x4yvcmto" path="res://shared/world/levels/world/stone_boundary/wall_granite.tres" id="2_mhmt1"]
+[ext_resource type="PackedScene" uid="uid://djjymt7qo80uf" path="res://shared/world/levels/world/stone_boundary/stone_wall_long_alternate.glb" id="3_k1ej5"]
+[ext_resource type="Shape3D" uid="uid://brmtys7gfxc0k" path="res://shared/world/levels/world/stone_boundary/long_collision.tres" id="4_mhmt1"]
+
+[node name="StoneWallLongAlternate" type="StaticBody3D" unique_id=2115242767]
+script = ExtResource("1_yipd2")
+surface_material = ExtResource("2_mhmt1")
+
+[node name="Model" parent="." unique_id=54306412 instance=ExtResource("3_k1ej5")]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=2107566757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.5, 0)
+shape = ExtResource("4_mhmt1")
+
+[node name="Start" type="Marker3D" parent="." unique_id=2055658189]
+
+[node name="End" type="Marker3D" parent="." unique_id=2055293960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 0)

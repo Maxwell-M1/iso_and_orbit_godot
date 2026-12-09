@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dlcd5fch80v3y"]
+
+[ext_resource type="PackedScene" uid="uid://chg8d6j3x03q6" path="res://shared/world/levels/world/stone_boundary/stone_wall_side.tscn" id="1_uxyhp"]
+[ext_resource type="PackedScene" uid="uid://tb8jpf61pabg" path="res://shared/world/levels/world/stone_boundary/stone_wall_corner.tscn" id="2_gifi5"]
+[ext_resource type="Material" uid="uid://migeksmrww8a" path="res://shared/world/levels/world/stone_boundary/weathered_fieldstone.tres" id="3_gifi5"]
+
+[node name="StonePerimeter" type="Node3D" unique_id=220366574]
+
+[node name="South" parent="." unique_id=747712804 instance=ExtResource("1_uxyhp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.1, 0, 38)
+
+[node name="SouthEast" parent="." unique_id=67535101 instance=ExtResource("2_gifi5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1, 0, 38)
+surface_material = ExtResource("3_gifi5")
+
+[node name="East" parent="." unique_id=1397064396 instance=ExtResource("1_uxyhp")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 38, 0, 35.1)
+
+[node name="NorthEast" parent="." unique_id=1789841471 instance=ExtResource("2_gifi5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 38, 0, -35.1)
+surface_material = ExtResource("3_gifi5")
+
+[node name="North" parent="." unique_id=1710530178 instance=ExtResource("1_uxyhp")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 35.1, 0, -38)
+
+[node name="NorthWest" parent="." unique_id=837966779 instance=ExtResource("2_gifi5")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -35.1, 0, -38)
+surface_material = ExtResource("3_gifi5")
+
+[node name="West" parent="." unique_id=1791399575 instance=ExtResource("1_uxyhp")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -38, 0, -35.1)
+
+[node name="SouthWest" parent="." unique_id=1318104051 instance=ExtResource("2_gifi5")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -38, 0, 35.1)
+surface_material = ExtResource("3_gifi5")

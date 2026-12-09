@@ -15,6 +15,7 @@ func _checks() -> Array[Callable]:
 		_check_characters_at_places,
 		_check_mage_options,
 		_check_navigation_climb,
+		_check_perimeter_joins,
 	]
 
 
@@ -299,3 +300,36 @@ func _check_navigation_climb() -> void:
 	print("agent_max_climb %.2f m, max_step_height %.2f m" % [climb, _player.max_step_height])
 	_expect(is_equal_approx(climb, _player.max_step_height),
 			"the navigation mesh's agent_max_climb equals the character's max_step_height")
+
+
+## Every exit of the modular perimeter meets the next inlet, including the last corner.
+## A transverse ray exactly on each join also catches submillimetre gaps between adjacent physics shapes.
+func _check_perimeter_joins() -> void:
+	var level := _levels.get_current_level()
+	var fence: Node3D = level.get_node("NavigationRegion3D/Fence")
+	var starts: Array[Transform3D] = []
+	var ends: Array[Marker3D] = []
+	var excluded: Array[RID] = []
+	var broken := PackedStringArray()
+	for body: PhysicsBody3D in level.find_children("*", "PhysicsBody3D", true, false):
+		if not fence.is_ancestor_of(body):
+			excluded.append(body.get_rid())
+			continue
+		var start := body.get_node_or_null("Start") as Marker3D
+		var end := body.get_node_or_null("End") as Marker3D
+		if start and end:
+			starts.append(start.global_transform)
+			ends.append(end)
+		else:
+			broken.append(str(fence.get_path_to(body)))
+	var space := fence.get_world_3d().direct_space_state
+	for end in ends:
+		var at := end.global_position + Vector3.UP * 0.55
+		var across := end.global_basis.z * 0.45
+		var query := PhysicsRayQueryParameters3D.create(at + across, at - across, 1, excluded)
+		var hit := space.intersect_ray(query)
+		var aligned := starts.any(func(start: Transform3D) -> bool:
+			return start.origin.distance_to(end.global_position) < 0.0002 and start.basis.x.dot(end.global_basis.x) > 0.9999)
+		if not aligned or hit.is_empty() or not fence.is_ancestor_of(hit.collider):
+			broken.append(str(fence.get_path_to(end)))
+	_expect(not ends.is_empty() and broken.is_empty(), "the perimeter joins form a closed, solid loop: %s" % [broken])

@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://chg8d6j3x03q6"]
+
+[ext_resource type="PackedScene" uid="uid://cdp3r3cuswnbf" path="res://shared/world/levels/world/stone_boundary/stone_wall_long.tscn" id="1_0iwhi"]
+[ext_resource type="Material" uid="uid://migeksmrww8a" path="res://shared/world/levels/world/stone_boundary/weathered_fieldstone.tres" id="2_qnbd0"]
+[ext_resource type="PackedScene" uid="uid://dctlrcxpul8aq" path="res://shared/world/levels/world/stone_boundary/stone_wall_short.tscn" id="2_rk8l3"]
+[ext_resource type="PackedScene" uid="uid://bjrbylbuvr537" path="res://shared/world/levels/world/stone_boundary/stone_wall_long_alternate.tscn" id="3_qnbd0"]
+
+[node name="StoneWallSide" type="Node3D" unique_id=747712804]
+
+[node name="Section01" parent="." unique_id=1759427405 instance=ExtResource("1_0iwhi")]
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section02" parent="." unique_id=20785547 instance=ExtResource("2_rk8l3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section03" parent="." unique_id=2115242767 instance=ExtResource("3_qnbd0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section04" parent="." unique_id=152477567 instance=ExtResource("1_0iwhi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section05" parent="." unique_id=551627455 instance=ExtResource("2_rk8l3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.8, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section06" parent="." unique_id=1408006292 instance=ExtResource("3_qnbd0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.4, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section07" parent="." unique_id=745771447 instance=ExtResource("2_rk8l3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.8, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section08" parent="." unique_id=1726029595 instance=ExtResource("1_0iwhi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Section09" parent="." unique_id=410164225 instance=ExtResource("3_qnbd0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.8, 0, 0)
+surface_material = ExtResource("2_qnbd0")
+
+[node name="Start" type="Marker3D" parent="." unique_id=922408730]
+
+[node name="End" type="Marker3D" parent="." unique_id=919652893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.2, 0, 0)
