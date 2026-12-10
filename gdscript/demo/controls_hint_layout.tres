@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DebugPanelLayout" format=3 uid="uid://dn5ghqmpq3dpl"]
+
+[ext_resource type="Script" uid="uid://i20kmwfugb0w" path="res://addons/iso_orbit/debug_panels/debug_panel_layout.gd" id="1_athvd"]
+[ext_resource type="Script" uid="uid://c4ji04cky5ypo" path="res://addons/iso_orbit/debug_panels/debug_panel_widget.gd" id="2_jn81a"]
+[ext_resource type="Script" uid="uid://b4oxiryeqt5j0" path="res://addons/iso_orbit/debug_panels/debug_panel_log.gd" id="3_wxrgf"]
+
+[sub_resource type="Resource" id="Resource_athvd"]
+script = ExtResource("3_wxrgf")
+lines = 12
+length = 37.0
+path = "lines"
+
+[resource]
+script = ExtResource("1_athvd")
+widgets = Array[ExtResource("2_jn81a")]([SubResource("Resource_athvd")])

@@ -1574,7 +1574,7 @@ func _check_shared_highlight_meshes() -> void:
 func _check_debug_setting() -> void:
 	print("\n== interactables: the setting of the debug panel and view")
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
-	var panel := _main.get_node(^"Hud/TopRight/InteractablesState") as DebugPanel
+	var panel := _main.get_node(^"DebugPanels/Dock/InteractablesState") as DebugPanel
 	var view := _hero.interactable_debug
 	var hidden := not panel.visible and not view.visible
 	settings.set_value(GameSettings.INTERACTABLES_DEBUG, true)

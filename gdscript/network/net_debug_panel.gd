@@ -7,6 +7,10 @@ extends CanvasLayer
 ## and its predictions; a server, and a host's game, the table of its players. Hidden at first: [constant TOGGLE_ACTION]
 ## (F3) shows and hides them, and [code]--net-debug[/code] on the command line shows them from the start. Their text
 ## is numbers and short fixed labels, and is not translated.
+## [br][br]
+## The panels stand in a dock of this scene ([DebugPanelDock]); a player's game moves them into the dock of its game
+## ([method move_panels_to]), so that they stand apart from the game's own panels. Shown or hidden, this layer
+## shows or hides them wherever they stand.
 
 ## The input action that shows and hides the panels.
 const TOGGLE_ACTION := &"toggle_net_debug"
@@ -36,7 +40,16 @@ var enabled := true
 func _ready() -> void:
 	# The panels go on while a host's game holds the pause.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	visibility_changed.connect(_show_panels)
 	visible = enabled and DemoNetGame.has_switch(SWITCH)
+	_show_panels()
+
+
+## Moves the panels into [param dock], where they stand with the other panels of a game; they keep their corners.
+func move_panels_to(dock: DebugPanelDock) -> void:
+	for panel: DebugPanel in [player_panel, server_panel]:
+		if panel != null and panel.get_parent() != dock:
+			panel.reparent(dock, false)
 	_show_panels()
 
 
@@ -46,11 +59,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-# Shows only the panels whose session there is.
+# Shows the panels whose session there is while this layer is shown, also those moved into another dock.
 func _show_panels() -> void:
 	if not is_node_ready():
 		return
 	if player_panel != null:
-		player_panel.visible = session != null
+		player_panel.visible = visible and session != null
 	if server_panel != null:
-		server_panel.visible = server_session != null
+		server_panel.visible = visible and server_session != null

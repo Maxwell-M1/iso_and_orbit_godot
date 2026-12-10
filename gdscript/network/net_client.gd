@@ -110,7 +110,10 @@ func _ready() -> void:
 	if Engine.is_editor_hint() or _game == null:
 		return
 	_hero = _game.get(&"hero") as PlayableHero
-	_character_panel = _game.get_node_or_null(^"Hud/TopRight/CharacterState") as DebugPanel
+	_character_panel = _game.get_node_or_null(^"DebugPanels/Dock/CharacterState") as DebugPanel
+	var dock := _game.get(&"debug_panels") as DebugPanelDock
+	if debug_panel != null and dock != null:
+		debug_panel.move_panels_to(dock)
 	_subtitles = _game.get(&"subtitles") as SubtitleDisplay
 	_ui = _game.get_node(^"UiRoot") as UiRoot
 	if badges != null and _hero.camera_arm != null:

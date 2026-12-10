@@ -522,8 +522,8 @@ func _check_distance_left() -> void:
 		for index in range(remaining.size() - 1):
 			manual_path_length += _flat_distance(remaining[index], remaining[index + 1])
 	await _frames(2)
-	var speed_label := _main.get_node(^"Hud/Panel/Lines/SpeedLabel") as Label
-	var hud_while_moving := speed_label.text
+	var hint := _main.get_node(^"ControlsHint") as DemoControlsHint
+	var hud_while_moving := hint.get_speed_text()
 	await _ticks(45)
 	var mid_left := _mover.get_distance_left()
 	# A new destination before the next tick: its path is not searched yet, so the distance is the straight one to it,
@@ -536,7 +536,7 @@ func _check_distance_left() -> void:
 	var run := await _run_until_arrived(target, 20.0, false)
 	await _frames(2)
 	var end_left := _mover.get_distance_left()
-	var hud_after := speed_label.text
+	var hud_after := hint.get_speed_text()
 	await _teleport(Vector3.ZERO)
 	print(("idle %.2f, steering %.2f; detour start %.2f m (path %.2f m, straight %.2f m) -> mid %.2f m -> end %.2f m; "
 			+ "HUD \"%s\" -> \"%s\"") % [idle_left, steer_left, start_left, manual_path_length, straight, mid_left,

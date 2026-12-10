@@ -28,6 +28,9 @@ extends Node3D
 	set(value):
 		subtitles = value
 		update_configuration_warnings()
+## Where the debug panels of the game stand, apart from one another; a game over the network puts its own panels
+## there too. It stays on screen while the level changes.
+@export var debug_panels: DebugPanelDock
 
 ## What activating an interactable the player confirmed does: the one place where interaction becomes an action.
 ## Empty: the hero activates the interactable directly ([method Interactable.interact]). A game over the network sets

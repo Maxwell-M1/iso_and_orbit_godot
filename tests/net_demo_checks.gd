@@ -412,7 +412,7 @@ func _check_overlay(as_host: bool) -> void:
 	# CameraArm.get_fade().
 	first._watch(lost_copy)
 	var first_hero := _hero_of(first)
-	var first_panel := first.get_game().get_node(^"Hud/TopRight/CharacterState") as DebugPanel
+	var first_panel := first.get_game().get_node(^"DebugPanels/Dock/CharacterState") as DebugPanel
 	var watched_links := first_hero.camera_arm.fade_target == lost_copy.visual and first_panel.source_node == lost_copy
 	var arm := first_hero.camera_arm
 	var blocker := StaticBody3D.new()
@@ -884,6 +884,22 @@ func _check_debug_panel() -> void:
 	await _tree.create_timer(1.0).timeout
 	var missing := panel.player_panel.get_missing_paths() + panel.server_panel.get_missing_paths()
 	_expect(missing.is_empty(), "every value of the layouts is in the running sessions' facts; missing: %s" % missing)
+	# The character panel shown beside them: the game's dock places them all. The headless window is too small for the
+	# panels to stand apart (the dock's own checks cover that); here none leaves the dock.
+	var dock := host.client.get_game().get(&"debug_panels") as DebugPanelDock
+	var character_panel := dock.get_node(^"CharacterState") as DebugPanel
+	character_panel.show()
+	await _tree.process_frame
+	var rects: Array[Rect2] = []
+	for child in dock.get_children():
+		if child is DebugPanel and (child as DebugPanel).visible:
+			rects.append((child as DebugPanel).get_rect())
+	var inside := true
+	for rect in rects:
+		inside = inside and rect.position.x >= dock.margin - 0.5 and rect.position.y >= dock.margin - 0.5
+	character_panel.hide()
+	_expect(panel.player_panel.get_parent() == dock and panel.server_panel.get_parent() == dock and rects.size() >= 3
+			and inside, "the network panels stand in the game's dock with its own panels, inside it: %s" % [rects])
 	await _press(host.client, KEY_F3)
 	_expect(not panel.visible, "F3 again hides them")
 	var own := guest.debug_panel

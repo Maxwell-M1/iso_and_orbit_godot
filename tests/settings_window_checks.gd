@@ -178,6 +178,7 @@ func _check_ui_root_departure() -> void:
 
 
 func _check_settings_window() -> void:
+	var hint: DemoControlsHint = _main.get_node("ControlsHint")
 	print("\n== settings window (F10)")
 	var ui: UiRoot = _main.get_node("UiRoot")
 	# Establish the first page at its top before testing the initial focus, independent of a remembered window view.
@@ -246,7 +247,6 @@ func _check_settings_window() -> void:
 	(screen.find_child("HideCursor") as CheckButton).button_pressed = false
 	(screen.find_child("LookAround") as CheckButton).button_pressed = false
 	var input := _input
-	var look_help: Control = _main.get_node("Hud/Panel/Lines/LookHelp")
 	var follow_time := screen.find_child("FollowTime") as HSlider
 	var follow_time_text := screen.find_child("FollowTimeValue") as Label
 	var slider_locked := not follow_time.editable
@@ -274,7 +274,7 @@ func _check_settings_window() -> void:
 	var angle_locked_by_switch := not toward_angle.editable
 	toward.button_pressed = true
 	var toward_back := rad_to_deg(_rig.follow_toward_camera_angle)
-	var fps_counter: Control = _main.get_node("Hud/TopRight/FpsCounter")
+	var fps_counter: Control = _main.get_node("DebugPanels/Dock/FpsCounter")
 	print(("after the clicks: ledge guard %s, max_fps %d, interpolation %s, FPS counter %s, follow %s in %.1f s " +
 			"(\"%s\"), slider locked while off %s") % [
 		_player.ledge_guard.enabled, Engine.max_fps, _tree.physics_interpolation, fps_counter.visible,
@@ -287,7 +287,7 @@ func _check_settings_window() -> void:
 	_expect(not fps_counter.visible, "the FPS counter hides")
 	_expect(panel_style.size == DebugPanelStyle.Size.TINY, "the debug panel size reaches the panels' shared style")
 	_expect(not input.hide_cursor_while_held, "the hide-cursor switch reaches the input")
-	_expect(not input.look_around_while_held and not look_help.visible,
+	_expect(not input.look_around_while_held and not hint.is_line_shown(&"look"),
 			"the look-around switch reaches the input, and its hint line hides")
 	_expect(slider_locked and follow_time.editable and _rig.follow_movement and _rig.follow_time == 0.0
 			and follow_time_text.text == "instant", "camera follow and its speed reach the camera")
@@ -330,8 +330,6 @@ func _check_settings_window() -> void:
 			and is_equal_approx(height_level.min_value, 0.0) and is_equal_approx(height_level.max_value, 100.0),
 			"height alignment, its level over the whole wheel range and its own speed reach the camera")
 
-	var keys_help: Control = _main.get_node("Hud/Panel/Lines/KeysHelp")
-	var strafe_help: Control = _main.get_node("Hud/Panel/Lines/StrafeHelp")
 	var backward := screen.find_child("BackwardSlowdown") as HSlider
 	backward.value = 50.0
 	var backward_text := (screen.find_child("BackwardSlowdownValue") as Label).text
@@ -368,16 +366,15 @@ func _check_settings_window() -> void:
 	camera_steer_keys.item_selected.emit(0)
 	print(("controls tab: right button keys %s (hint %s), both buttons keys %s (hint %s); " +
 			"backward slider locked by TURN %s") % [
-		input.keys_with_camera, keys_help.visible, input.keys_with_camera_steer, strafe_help.visible,
+		input.keys_with_camera, hint.is_line_shown(&"keys"), input.keys_with_camera_steer,
+		hint.is_line_shown(&"strafe"),
 		backward_locked_by_turn])
 	_expect(turn_applied and steer_turn_applied and input.keys_with_camera == PointClickMoveInput.KeysMode.OFF
-			and input.keys_with_camera_steer == PointClickMoveInput.KeysMode.OFF and not keys_help.visible
-			and not strafe_help.visible, "both key lists reach the input, OFF hides their hints")
+			and input.keys_with_camera_steer == PointClickMoveInput.KeysMode.OFF and not hint.is_line_shown(&"keys")
+			and not hint.is_line_shown(&"strafe"), "both key lists reach the input, OFF hides their hints")
 	_expect(backward_locked_by_turn and not backward.editable,
 			"the backward slowdown works only for sidestepping with the right button")
 
-	var jump_help: Control = _main.get_node("Hud/Panel/Lines/JumpHelp")
-	var sprint_help: Control = _main.get_node("Hud/Panel/Lines/SprintHelp")
 	var sprint_bonus := screen.find_child("SprintBonus") as HSlider
 	var actions := _actions
 	var jump_height := screen.find_child("JumpHeight") as HSlider
@@ -405,12 +402,25 @@ func _check_settings_window() -> void:
 	var bonus_text := (screen.find_child("SprintBonusValue") as Label).text
 	print(("character tab: can_jump %s, jump hint %s; can_sprint %s, sprint hint %s, bonus slider %s -> %s; " +
 			"bonus 80%% (\"%s\") -> multiplier %.2f") % [
-		_player.can_jump, jump_help.visible, _player.can_sprint, sprint_help.visible,
+		_player.can_jump, hint.is_line_shown(&"jump"), _player.can_sprint, hint.is_line_shown(&"sprint"),
 		"unlocked" if bonus_unlocked else "locked", "locked" if bonus_locked else "unlocked", bonus_text,
 		_mover.settings.sprint_speed_multiplier])
-	_expect(not _player.can_jump and not jump_help.visible, "the jump switch reaches the character, its hint hides")
-	_expect(not _player.can_sprint and not sprint_help.visible and bonus_unlocked and bonus_locked,
+	_expect(not _player.can_jump and not hint.is_line_shown(&"jump"),
+			"the jump switch reaches the character, its hint hides")
+	_expect(not _player.can_sprint and not hint.is_line_shown(&"sprint") and bonus_unlocked and bonus_locked,
 			"the sprint switch reaches the character, its hint hides, its controls lock (and jump height without jump)")
+	# The hint panel keeps its size: the switched-off lines leave empty places above the speed, which stays last.
+	var hint_lines: PackedStringArray = hint.get_hint().lines
+	var hint_panel := _main.get_node("DebugPanels/Dock/Controls") as DebugPanel
+	var shown_count := hint.lines.filter(func(line: DemoHintLine) -> bool: return hint.is_line_shown(line.id)).size()
+	var shown_texts := hint_lines.slice(0, shown_count)
+	var empty_places := hint_lines.slice(shown_count, hint.lines.size())
+	_expect(hint_lines.size() == hint.lines.size() + 1 and hint_lines[-1] == hint.get_speed_text()
+			and shown_count < hint.lines.size() and not shown_texts.has("")
+			and Array(empty_places).all(func(text: String) -> bool: return text.is_empty())
+			and hint_panel.get_missing_paths().is_empty(),
+			"the hint panel keeps its size: switched-off lines leave empty places, the speed stays last: %s"
+			% hint_lines)
 	_expect(is_equal_approx(_mover.settings.sprint_speed_multiplier, 1.8) and bonus_text == "+80%",
 			"sprint bonus 80% makes the sprint 1.8 times faster")
 	var hover_switch := screen.find_child("Hover") as CheckButton
@@ -534,7 +544,7 @@ func _check_settings_window() -> void:
 			and fps_counter.visible and panel_style.size == DebugPanelStyle.Size.MEDIUM
 			and not _rig.follow_movement and not _rig.follow_pitch and input.hide_cursor_while_held
 			and input.look_around_while_held == GameSettings.DEFAULTS[GameSettings.LOOK_AROUND]
-			and look_help.visible == GameSettings.DEFAULTS[GameSettings.LOOK_AROUND]
+			and hint.is_line_shown(&"look") == GameSettings.DEFAULTS[GameSettings.LOOK_AROUND]
 			and max_fps.get_selected_id() == 0 and not pitch_angle.editable and not pitch_time.editable
 			and not follow_time.editable and toward.button_pressed and toward.disabled and not toward_angle.editable
 			and is_equal_approx(rad_to_deg(_rig.follow_toward_camera_angle),
@@ -545,14 +555,16 @@ func _check_settings_window() -> void:
 			and is_equal_approx(_rig.follow_zoom_time, GameSettings.DEFAULTS[GameSettings.CAMERA_ALIGN_HEIGHT_TIME])
 			and _rig.framing == null and framing.selected == 0
 			and is_equal_approx(_tree.root.content_scale_factor, expected_scale)
-			and _player.can_jump and _player.can_sprint and jump_help.visible and sprint_help.visible
+			and _player.can_jump and _player.can_sprint and hint.is_line_shown(&"jump")
+			and hint.is_line_shown(&"sprint")
 			and is_equal_approx(_mover.settings.sprint_speed_multiplier, 1.5) and sprint_bonus.editable
 			and is_equal_approx(_player.jump_height, 1.0)
 			and actions.sprint_mode == CharacterActionInput.SprintMode.HOLD
 			and _player.sprint_tires and is_equal_approx(_player.sprint_duration, 5.0) and jump_height.editable
 			and not sprint_mode.disabled and not fatigue.disabled and duration.editable
-			and input.keys_with_camera == keys_default and keys_help.visible == (keys_default != 0)
-			and input.keys_with_camera_steer == steer_keys_default and strafe_help.visible == (steer_keys_default != 0)
+			and input.keys_with_camera == keys_default and hint.is_line_shown(&"keys") == (keys_default != 0)
+			and input.keys_with_camera_steer == steer_keys_default
+			and hint.is_line_shown(&"strafe") == (steer_keys_default != 0)
 			and camera_keys.get_selected_id() == keys_default and camera_steer_keys.get_selected_id() == steer_keys_default
 			and [sounds.footsteps_enabled, sounds.jump_enabled, sounds.sprint_enabled] == flipped.map(
 				func(flip: bool) -> bool: return not flip)

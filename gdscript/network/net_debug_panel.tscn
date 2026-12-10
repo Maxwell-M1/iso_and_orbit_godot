@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://7rn6g1mlvqy3"]
 
 [ext_resource type="Script" uid="uid://b2bpnlw3fxjtp" path="res://gdscript/network/net_debug_panel.gd" id="1_bbujf"]
+[ext_resource type="Script" uid="uid://dmmucvkdktfoc" path="res://addons/iso_orbit/debug_panels/debug_panel_dock.gd" id="2_7moda"]
 [ext_resource type="Script" uid="uid://d3qyo2sfu132u" path="res://addons/iso_orbit/debug_panels/debug_panel.gd" id="2_evubq"]
 [ext_resource type="Resource" uid="uid://djxwdijup1bao" path="res://gdscript/network/net_server_layout.tres" id="3_7moda"]
 [ext_resource type="Resource" uid="uid://d0e1i1fujljrl" path="res://gdscript/network/net_player_layout.tres" id="4_d2ae7"]
@@ -8,34 +9,26 @@
 [node name="NetDebugPanel" type="CanvasLayer" unique_id=1343725510 node_paths=PackedStringArray("player_panel", "server_panel")]
 layer = 0
 script = ExtResource("1_bbujf")
-player_panel = NodePath("Corner/Player")
-server_panel = NodePath("Corner/Server")
+player_panel = NodePath("Dock/Player")
+server_panel = NodePath("Dock/Server")
 
-[node name="Corner" type="HBoxContainer" parent="." unique_id=1575825653]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+[node name="Dock" type="Container" parent="." unique_id=2040854616]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -12.0
-offset_top = -120.0
-offset_right = -12.0
-offset_bottom = -120.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 12
+offset_bottom = -108.0
+script = ExtResource("2_7moda")
 
-[node name="Server" type="Control" parent="Corner" unique_id=985746720 node_paths=PackedStringArray("source_node")]
+[node name="Player" type="Control" parent="Dock" unique_id=344359562 node_paths=PackedStringArray("source_node")]
 layout_mode = 2
-size_flags_vertical = 8
-script = ExtResource("2_evubq")
-layout = ExtResource("3_7moda")
-source_node = NodePath("../..")
-
-[node name="Player" type="Control" parent="Corner" unique_id=344359562 node_paths=PackedStringArray("source_node")]
-layout_mode = 2
-size_flags_vertical = 8
 script = ExtResource("2_evubq")
 layout = ExtResource("4_d2ae7")
 source_node = NodePath("../..")
+dock_corner = 2
+
+[node name="Server" type="Control" parent="Dock" unique_id=985746720 node_paths=PackedStringArray("source_node")]
+layout_mode = 2
+script = ExtResource("2_evubq")
+layout = ExtResource("3_7moda")
+source_node = NodePath("../..")
+dock_corner = 2

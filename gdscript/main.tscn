@@ -11,13 +11,14 @@
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
 [ext_resource type="Resource" uid="uid://dfiub5sxsvh70" path="res://gdscript/demo/interactables_layout.tres" id="10_4qdjk"]
 [ext_resource type="PackedScene" uid="uid://e4su21ibhgny" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
+[ext_resource type="Script" uid="uid://dmmucvkdktfoc" path="res://addons/iso_orbit/debug_panels/debug_panel_dock.gd" id="11_2thcx"]
 [ext_resource type="PackedScene" uid="uid://5opq6tu7ypa1" path="res://gdscript/ui/action_prompt.tscn" id="11_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ground_character/stamina_bar.tscn" id="12_stamina_bar"]
+[ext_resource type="Resource" uid="uid://dn5ghqmpq3dpl" path="res://gdscript/demo/controls_hint_layout.tres" id="13_l5aoe"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/points_of_interest/discovery_toast.tscn" id="13_toast"]
 [ext_resource type="Script" uid="uid://bq47hmsbveofc" path="res://gdscript/demo/image_settings_applier.gd" id="16_chbht"]
 [ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="17_2lfxh"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
-[ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="18_action_texts"]
 [ext_resource type="Script" uid="uid://bhr3h7lvelvvm" path="res://addons/iso_orbit/cursors/cursor_controller.gd" id="19_rjf1f"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
 [ext_resource type="Script" uid="uid://ctqgqtrxnsfg3" path="res://addons/iso_orbit/cursors/cursor_binding.gd" id="20_4qdjk"]
@@ -26,6 +27,8 @@
 [ext_resource type="Resource" uid="uid://ddvui57dkk36b" path="res://shared/ui/cursors/cursor_gear.tres" id="23_l5aoe"]
 [ext_resource type="Resource" uid="uid://cocfykudxb5dq" path="res://shared/ui/cursors/cursor_portal.tres" id="24_fqmum"]
 [ext_resource type="Resource" uid="uid://c6gihtjawrn5u" path="res://shared/ui/cursors/cursor_talk.tres" id="25_e0gea"]
+[ext_resource type="Script" uid="uid://dfmdegxfdk7t2" path="res://gdscript/demo/controls_hint.gd" id="29_fqmum"]
+[ext_resource type="Script" uid="uid://y03p3w0thnjd" path="res://gdscript/demo/hint_line.gd" id="30_fqmum"]
 
 [sub_resource type="Resource" id="Resource_kegqw"]
 script = ExtResource("20_4qdjk")
@@ -51,13 +54,69 @@ script = ExtResource("20_4qdjk")
 shape = 16
 style = ExtResource("25_e0gea")
 
-[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles")]
+[sub_resource type="Resource" id="Resource_e0gea"]
+script = ExtResource("30_fqmum")
+id = &"click"
+text = "{move_to_cursor} on the ground — run there"
+
+[sub_resource type="Resource" id="Resource_s5cja"]
+script = ExtResource("30_fqmum")
+id = &"hold"
+text = "Hold {move_to_cursor} — run after the cursor"
+
+[sub_resource type="Resource" id="Resource_l30tm"]
+script = ExtResource("30_fqmum")
+id = &"orbit"
+text = "{camera_rotate} + mouse — orbit the camera"
+
+[sub_resource type="Resource" id="Resource_ayli2"]
+script = ExtResource("30_fqmum")
+id = &"zoom"
+text = "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
+
+[sub_resource type="Resource" id="Resource_vjccx"]
+script = ExtResource("30_fqmum")
+id = &"camera_run"
+text = "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
+
+[sub_resource type="Resource" id="Resource_1t06v"]
+script = ExtResource("30_fqmum")
+id = &"look"
+text = "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
+
+[sub_resource type="Resource" id="Resource_oaswf"]
+script = ExtResource("30_fqmum")
+id = &"keys"
+text = "{camera_rotate} + {move_forward+move_left+move_back+move_right} — move relative to the camera"
+
+[sub_resource type="Resource" id="Resource_08yw7"]
+script = ExtResource("30_fqmum")
+id = &"strafe"
+text = "{move_to_cursor} + {camera_rotate} + {move_left/move_right} — run diagonally"
+
+[sub_resource type="Resource" id="Resource_thry5"]
+script = ExtResource("30_fqmum")
+id = &"sprint"
+text = "{sprint} — run faster"
+
+[sub_resource type="Resource" id="Resource_igaur"]
+script = ExtResource("30_fqmum")
+id = &"jump"
+text = "{jump} — jump"
+
+[sub_resource type="Resource" id="Resource_j78ab"]
+script = ExtResource("30_fqmum")
+id = &"menu"
+text = "{toggle_settings} — settings"
+
+[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles", "debug_panels")]
 script = ExtResource("1_main")
 levels = NodePath("Levels")
 hero = NodePath("Hero")
 hud = NodePath("Hud")
 action_prompt = NodePath("Hud/ActionPrompt")
 subtitles = NodePath("Hud/Subtitles")
+debug_panels = NodePath("DebugPanels/Dock")
 
 [node name="Levels" type="Node3D" parent="." unique_id=412706328 node_paths=PackedStringArray("initial_level", "loading_screen")]
 script = ExtResource("2_levels")
@@ -68,107 +127,10 @@ loading_screen = NodePath("../LoadingScreen")
 
 [node name="Hero" parent="." unique_id=170348475 instance=ExtResource("4_hero")]
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=1610239526 node_paths=PackedStringArray("hero", "character")]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1610239526]
 script = ExtResource("7_hud")
-hero = NodePath("../Hero")
-character = NodePath("../Hero/Character")
 
 [node name="Subtitles" parent="Hud" unique_id=539597410 instance=ExtResource("19_subtitles")]
-
-[node name="Panel" type="PanelContainer" parent="Hud" unique_id=883681759]
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 12.0
-offset_bottom = 12.0
-mouse_filter = 2
-
-[node name="Lines" type="VBoxContainer" parent="Hud/Panel" unique_id=1239027514]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ClickHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1635511370]
-layout_mode = 2
-text = "{move_to_cursor} on the ground — run there"
-
-[node name="HoldHelp" type="Label" parent="Hud/Panel/Lines" unique_id=131963179]
-layout_mode = 2
-text = "Hold {move_to_cursor} — run after the cursor"
-
-[node name="OrbitHelp" type="Label" parent="Hud/Panel/Lines" unique_id=336325766]
-layout_mode = 2
-text = "{camera_rotate} + mouse — orbit the camera"
-
-[node name="ZoomHelp" type="Label" parent="Hud/Panel/Lines" unique_id=936990141]
-layout_mode = 2
-text = "{camera_zoom_in/camera_zoom_out} — lower or raise the camera"
-
-[node name="CameraRunHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1781611454]
-layout_mode = 2
-text = "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-
-[node name="LookHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1063502185]
-layout_mode = 2
-text = "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
-
-[node name="KeysHelp" type="Label" parent="Hud/Panel/Lines" unique_id=309071952]
-layout_mode = 2
-text = "{camera_rotate} + {move_forward+move_left+move_back+move_right} — move relative to the camera"
-
-[node name="StrafeHelp" type="Label" parent="Hud/Panel/Lines" unique_id=134204790]
-layout_mode = 2
-text = "{move_to_cursor} + {camera_rotate} + {move_left/move_right} — run diagonally"
-
-[node name="SprintHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1022974947]
-layout_mode = 2
-text = "{sprint} — run faster"
-
-[node name="JumpHelp" type="Label" parent="Hud/Panel/Lines" unique_id=415046652]
-layout_mode = 2
-text = "{jump} — jump"
-
-[node name="MenuHelp" type="Label" parent="Hud/Panel/Lines" unique_id=1126561867]
-layout_mode = 2
-text = "{toggle_settings} — settings"
-
-[node name="SpeedLabel" type="Label" parent="Hud/Panel/Lines" unique_id=1600821109]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Speed: 0.0 m/s"
-
-[node name="TopRight" type="VBoxContainer" parent="Hud" unique_id=708641470]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -16.0
-offset_top = 10.0
-offset_right = -16.0
-offset_bottom = 10.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="FpsCounter" type="Control" parent="Hud/TopRight" unique_id=999702611]
-layout_mode = 2
-size_flags_horizontal = 8
-script = ExtResource("7_82vdo")
-layout = ExtResource("8_52xk8")
-source = 1
-
-[node name="CharacterState" type="Control" parent="Hud/TopRight" unique_id=286247171 node_paths=PackedStringArray("source_node")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 8
-script = ExtResource("7_82vdo")
-layout = ExtResource("9_82vdo")
-source_node = NodePath("../../../Hero/Character")
-
-[node name="InteractablesState" type="Control" parent="Hud/TopRight" unique_id=651126690 node_paths=PackedStringArray("source_node")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 8
-script = ExtResource("7_82vdo")
-layout = ExtResource("10_4qdjk")
-source_node = NodePath("../../../Hero")
 
 [node name="DiscoveryToast" parent="Hud" unique_id=1319316861 instance=ExtResource("13_toast")]
 
@@ -177,24 +139,54 @@ stamina = NodePath("../../Hero/Character/Stamina")
 
 [node name="ActionPrompt" parent="Hud" unique_id=413280102 instance=ExtResource("11_chbht")]
 
-[node name="ActionTexts" type="Node" parent="Hud" unique_id=338964639]
-script = ExtResource("18_action_texts")
+[node name="DebugPanels" type="CanvasLayer" parent="." unique_id=1397874732]
 
-[node name="SettingsApplier" type="Node" parent="." unique_id=2100275332 node_paths=PackedStringArray("hero", "help_panel", "fps_counter", "character_state", "interactables_panel", "action_prompt", "cursor_controller", "game", "look_help", "keys_help", "strafe_help", "sprint_help", "jump_help")]
+[node name="Dock" type="Container" parent="DebugPanels" unique_id=294756786]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -108.0
+script = ExtResource("11_2thcx")
+
+[node name="Controls" type="Control" parent="DebugPanels/Dock" unique_id=1466083261 node_paths=PackedStringArray("source_node")]
+layout_mode = 2
+script = ExtResource("7_82vdo")
+layout = ExtResource("13_l5aoe")
+source_node = NodePath("../../../ControlsHint")
+source_method = &"get_hint"
+dock_corner = 0
+
+[node name="FpsCounter" type="Control" parent="DebugPanels/Dock" unique_id=999702611]
+layout_mode = 2
+script = ExtResource("7_82vdo")
+layout = ExtResource("8_52xk8")
+source = 1
+
+[node name="CharacterState" type="Control" parent="DebugPanels/Dock" unique_id=286247171 node_paths=PackedStringArray("source_node")]
+visible = false
+layout_mode = 2
+script = ExtResource("7_82vdo")
+layout = ExtResource("9_82vdo")
+source_node = NodePath("../../../Hero/Character")
+
+[node name="InteractablesState" type="Control" parent="DebugPanels/Dock" unique_id=651126690 node_paths=PackedStringArray("source_node")]
+visible = false
+layout_mode = 2
+script = ExtResource("7_82vdo")
+layout = ExtResource("10_4qdjk")
+source_node = NodePath("../../../Hero")
+
+[node name="SettingsApplier" type="Node" parent="." unique_id=2100275332 node_paths=PackedStringArray("hero", "help_panel", "controls_hint", "fps_counter", "character_state", "interactables_panel", "action_prompt", "cursor_controller", "game")]
 script = ExtResource("9_applier")
 hero = NodePath("../Hero")
-help_panel = NodePath("../Hud/Panel")
-fps_counter = NodePath("../Hud/TopRight/FpsCounter")
-character_state = NodePath("../Hud/TopRight/CharacterState")
-interactables_panel = NodePath("../Hud/TopRight/InteractablesState")
+help_panel = NodePath("../DebugPanels/Dock/Controls")
+controls_hint = NodePath("../ControlsHint")
+fps_counter = NodePath("../DebugPanels/Dock/FpsCounter")
+character_state = NodePath("../DebugPanels/Dock/CharacterState")
+interactables_panel = NodePath("../DebugPanels/Dock/InteractablesState")
 action_prompt = NodePath("../Hud/ActionPrompt")
 cursor_controller = NodePath("../CursorController")
 game = NodePath("..")
-look_help = NodePath("../Hud/Panel/Lines/LookHelp")
-keys_help = NodePath("../Hud/Panel/Lines/KeysHelp")
-strafe_help = NodePath("../Hud/Panel/Lines/StrafeHelp")
-sprint_help = NodePath("../Hud/Panel/Lines/SprintHelp")
-jump_help = NodePath("../Hud/Panel/Lines/JumpHelp")
 
 [node name="UiRoot" parent="." unique_id=414458971 instance=ExtResource("10_ui_root")]
 
@@ -210,3 +202,8 @@ levels = NodePath("../Levels")
 [node name="CursorController" type="Node" parent="." unique_id=888260505]
 script = ExtResource("19_rjf1f")
 bindings = Array[ExtResource("20_4qdjk")]([SubResource("Resource_kegqw"), SubResource("Resource_bexap"), SubResource("Resource_rcoj8"), SubResource("Resource_mhivc"), SubResource("Resource_ko8y3")])
+
+[node name="ControlsHint" type="Node" parent="." unique_id=486882728 node_paths=PackedStringArray("hero")]
+script = ExtResource("29_fqmum")
+lines = Array[ExtResource("30_fqmum")]([SubResource("Resource_e0gea"), SubResource("Resource_s5cja"), SubResource("Resource_l30tm"), SubResource("Resource_ayli2"), SubResource("Resource_vjccx"), SubResource("Resource_1t06v"), SubResource("Resource_oaswf"), SubResource("Resource_08yw7"), SubResource("Resource_thry5"), SubResource("Resource_igaur"), SubResource("Resource_j78ab")])
+hero = NodePath("../Hero")

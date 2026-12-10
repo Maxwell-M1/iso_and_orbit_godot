@@ -17,8 +17,11 @@ extends Node
 		hero = value
 		update_configuration_warnings()
 
-## The controls hint.
+## The debug panel of the controls hint.
 @export var help_panel: Control
+## The lines of the controls hint: those about looking around on the run, the keys with RMB, sprint and jump are
+## switched off when these are turned off.
+@export var controls_hint: DemoControlsHint
 
 @export var fps_counter: Control
 
@@ -33,13 +36,6 @@ extends Node
 @export var cursor_controller: CursorController
 ## Root game node supporting [method set_highlight_nearby] (optional).
 @export var game: Node
-
-## Hint lines about looking around on the run, the keys with RMB, sprint and jump: they hide when these are turned off.
-@export var look_help: Control
-@export var keys_help: Control
-@export var strafe_help: Control
-@export var sprint_help: Control
-@export var jump_help: Control
 
 # The parts of the hero the settings change.
 var _player: GroundCharacter
@@ -100,18 +96,18 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.CAMERA_KEYS_MODE:
 			if _player_input != null:
 				_player_input.keys_with_camera = int(value) as PointClickMoveInput.KeysMode
-			if keys_help != null:
-				keys_help.visible = int(value) != PointClickMoveInput.KeysMode.OFF
+			if controls_hint != null:
+				controls_hint.set_line_shown(&"keys", int(value) != PointClickMoveInput.KeysMode.OFF)
 		GameSettings.CAMERA_STEER_KEYS_MODE:
 			if _player_input != null:
 				_player_input.keys_with_camera_steer = int(value) as PointClickMoveInput.KeysMode
-			if strafe_help != null:
-				strafe_help.visible = int(value) != PointClickMoveInput.KeysMode.OFF
+			if controls_hint != null:
+				controls_hint.set_line_shown(&"strafe", int(value) != PointClickMoveInput.KeysMode.OFF)
 		GameSettings.LOOK_AROUND:
 			if _player_input != null:
 				_player_input.look_around_while_held = value
-			if look_help != null:
-				look_help.visible = value
+			if controls_hint != null:
+				controls_hint.set_line_shown(&"look", value)
 		GameSettings.BACKWARD_SLOWDOWN:
 			if _player_mover != null:
 				_player_mover.settings.backward_speed_multiplier = 1.0 - value / 100.0
@@ -134,13 +130,13 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.JUMP:
 			if _player != null:
 				_player.can_jump = value
-			if jump_help != null:
-				jump_help.visible = value
+			if controls_hint != null:
+				controls_hint.set_line_shown(&"jump", value)
 		GameSettings.SPRINT:
 			if _player != null:
 				_player.can_sprint = value
-			if sprint_help != null:
-				sprint_help.visible = value
+			if controls_hint != null:
+				controls_hint.set_line_shown(&"sprint", value)
 		GameSettings.JUMP_HEIGHT:
 			if _player != null:
 				_player.jump_height = value

@@ -187,7 +187,7 @@ func _check_language_switch() -> void:
 	var follow_time_text := screen.find_child("FollowTimeValue") as Label
 	var vsync_hint := screen.find_child("VsyncHint") as Label
 	var toast: DiscoveryToast = _main.get_node("Hud/DiscoveryToast")
-	var speed_label: Label = _main.get_node("Hud/Panel/Lines/SpeedLabel")
+	var hint: DemoControlsHint = _main.get_node("ControlsHint")
 	follow_time.value = 0.0
 	toast.show_discovery("Windswept Peak")
 	var names_before := _item_texts(language)
@@ -203,7 +203,7 @@ func _check_language_switch() -> void:
 	var title_translated := tr("Settings")
 	await _close_settings()
 	await _frames(2)
-	var russian_speed := speed_label.text
+	var russian_speed := hint.get_speed_text()
 	print(("English: %s; after picking Russian: locale %s, %s, speed \"%s\", \"Settings\" -> \"%s\"; " +
 			"language list %s -> %s, shown \"%s\" -> \"%s\"") % [
 		english, russian_locale, russian, russian_speed, title_translated, names_before, names_after,
@@ -238,6 +238,10 @@ func _collect(node: Node, strings: Dictionary) -> void:
 		_add(strings, (node as PatrolActor).greeting_line, node)
 	if node is Interactable:
 		_add(strings, (node as Interactable).prompt_text, node)
+	# The controls hint shows its lines with the names of the keys in: the source texts are its templates.
+	if node is DemoControlsHint:
+		for line in (node as DemoControlsHint).lines:
+			_add(strings, line.text, node)
 	# A control that names keys (ActionTexts) shows its texts with the names in: the source texts are its templates.
 	var templates := ActionTexts.get_templates(node)
 	for template: Variant in templates.values():
@@ -330,14 +334,10 @@ func _where(node: Node) -> String:
 func _check_key_names() -> void:
 	print("\n== the hints name the keys bound now, in the language chosen")
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
-	var lines := "Hud/Panel/Lines/"
-	var click_help: Label = _main.get_node(lines + "ClickHelp")
-	var zoom_help: Label = _main.get_node(lines + "ZoomHelp")
-	var keys_help: Label = _main.get_node(lines + "KeysHelp")
-	var sprint_help: Label = _main.get_node(lines + "SprintHelp")
-	var jump_help: Label = _main.get_node(lines + "JumpHelp")
+	var hint: DemoControlsHint = _main.get_node("ControlsHint")
 	var loading: LoadingScreen = _main.get_node("LoadingScreen")
-	var english := [zoom_help.text, keys_help.text, sprint_help.text, jump_help.text,
+	var english := [hint.get_line_text(&"zoom"), hint.get_line_text(&"keys"), hint.get_line_text(&"sprint"),
+			hint.get_line_text(&"jump"),
 			loading.tip_format.call("{sprint} makes the hero run faster")]
 	var formats := [InputNames.format("{move_left/move_right}"), InputNames.format("{move_back+jump}"),
 			InputNames.format("{no_such_action} and {sprint"), InputNames.of_event(_key_event(KEY_S, true))]
@@ -347,13 +347,13 @@ func _check_key_names() -> void:
 	InputMap.action_erase_events(&"sprint")
 	InputMap.action_add_event(&"sprint", _key_event(KEY_CTRL, false))
 	_tree.call_group(ActionTexts.GROUP, &"refresh")
-	var rebound := sprint_help.text
+	var rebound := hint.get_line_text(&"sprint")
 	settings.set_value(GameSettings.LANGUAGE, "ru")
 	await _frames(2)
 	var screen := await _open_settings()
 	var sprint_switch := screen.find_child("Sprint") as CheckButton if screen != null else null
 	var keys_mode := screen.find_child("CameraKeys") as OptionButton if screen != null else null
-	var russian := [click_help.text, sprint_help.text, jump_help.text,
+	var russian := [hint.get_line_text(&"click"), hint.get_line_text(&"sprint"), hint.get_line_text(&"jump"),
 			sprint_switch.text if sprint_switch != null else "",
 			keys_mode.get_item_text(1) if keys_mode != null else "",
 			loading.tip_format.call(tr("{sprint} makes the hero run faster for as long as stamina lasts."))]
@@ -364,7 +364,7 @@ func _check_key_names() -> void:
 		InputMap.action_add_event(&"sprint", event)
 	settings.set_value(GameSettings.LANGUAGE, "en")
 	await _frames(2)
-	var restored := sprint_help.text
+	var restored := hint.get_line_text(&"sprint")
 	print("English %s; formats %s; sprint on Ctrl: \"%s\"; Russian %s; back: \"%s\"" % [
 		english, formats, rebound, russian, restored])
 	_expect(english == ["Wheel — lower or raise the camera", "RMB + WASD — move relative to the camera",
@@ -494,21 +494,21 @@ func _check_rebound_interface() -> void:
 		saved[action] = InputMap.action_get_events(action)
 		_replace_events(action, [bindings[action]])
 	_tree.call_group(ActionTexts.GROUP, &"refresh")
-	var lines: Node = _main.get_node("Hud/Panel/Lines")
+	var hint: DemoControlsHint = _main.get_node("ControlsHint")
 	var mouse_lines := PackedStringArray()
-	for line: String in ["ClickHelp", "HoldHelp", "OrbitHelp", "ZoomHelp", "CameraRunHelp"]:
-		mouse_lines.append((lines.get_node(line) as Label).text)
+	for line: StringName in [&"click", &"hold", &"orbit", &"zoom", &"camera_run"]:
+		mouse_lines.append(hint.get_line_text(line))
 	_expect(mouse_lines == PackedStringArray(["Ctrl+MMB on the ground — run there",
 			"Hold Ctrl+MMB — run after the cursor", "Alt+Mouse back + mouse — orbit the camera",
 			"PageUp/PageDown — lower or raise the camera",
 			"Hold Alt+Mouse back, then Ctrl+MMB — run where the camera looks"]),
 			"mouse chords and keyboard zoom replace the default buttons and wheel throughout the HUD")
-	_expect((lines.get_node("KeysHelp") as Label).text == "Alt+Mouse back + Up/Left/Down/Right — move relative to the camera"
-			and (lines.get_node("StrafeHelp") as Label).text == "Ctrl+MMB + Alt+Mouse back + Left/Right — run diagonally"
-			and (lines.get_node("LookHelp") as Label).text == "Hold Ctrl+MMB, then Alt+Mouse back — look around on the run"
-			and (lines.get_node("SprintHelp") as Label).text == "F8 — run faster"
-			and (lines.get_node("JumpHelp") as Label).text == "J — jump"
-			and (lines.get_node("MenuHelp") as Label).text == "F6 — settings",
+	_expect(hint.get_line_text(&"keys") == "Alt+Mouse back + Up/Left/Down/Right — move relative to the camera"
+			and hint.get_line_text(&"strafe") == "Ctrl+MMB + Alt+Mouse back + Left/Right — run diagonally"
+			and hint.get_line_text(&"look") == "Hold Ctrl+MMB, then Alt+Mouse back — look around on the run"
+			and hint.get_line_text(&"sprint") == "F8 — run faster"
+			and hint.get_line_text(&"jump") == "J — jump"
+			and hint.get_line_text(&"menu") == "F6 — settings",
 			"all movement, sprint, jump and settings hints name the current bindings")
 	_expect((screen.find_child("Sprint") as CheckButton).text == "Sprint (F8)"
 			and keys_mode.get_item_text(1) == "Sidestep: face forward, Down backs up"
@@ -528,7 +528,7 @@ func _check_rebound_interface() -> void:
 			"changing the language also translates already open tips, options and tooltips after rebinding")
 	_replace_events(&"jump", [])
 	_tree.call_group(ActionTexts.GROUP, &"refresh")
-	_expect((lines.get_node("JumpHelp") as Label).text == "Не назначено — прыжок"
+	_expect(hint.get_line_text(&"jump") == "Не назначено — прыжок"
 			and extra.tooltip_text == "Не назначено — прыжок",
 			"clearing a binding displays a translated unassigned label")
 
@@ -544,8 +544,8 @@ func _check_rebound_interface() -> void:
 	settings.set_value(GameSettings.LANGUAGE, "en")
 	_tree.call_group(ActionTexts.GROUP, &"refresh")
 	await _close_settings()
-	_expect((lines.get_node("KeysHelp") as Label).text == "RMB + WASD — move relative to the camera"
-			and (lines.get_node("JumpHelp") as Label).text == "Space — jump",
+	_expect(hint.get_line_text(&"keys") == "RMB + WASD — move relative to the camera"
+			and hint.get_line_text(&"jump") == "Space — jump",
 			"restoring the bindings restores the original hints from their templates")
 
 

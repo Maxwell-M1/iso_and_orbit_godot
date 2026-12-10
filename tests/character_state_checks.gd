@@ -1088,7 +1088,7 @@ func _get_frozen_state(hover: CharacterHover, hand: Node3D) -> Array:
 ## every value it names on the ground and in a jump.
 func _check_state_panel() -> void:
 	print("\n== the character's panel")
-	var panel := _main.get_node("Hud/TopRight/CharacterState") as DebugPanel
+	var panel := _main.get_node("DebugPanels/Dock/CharacterState") as DebugPanel
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
 	var hidden := not panel.visible
 	settings.set_value(GameSettings.CHARACTER_STATE, true)
