@@ -3,9 +3,10 @@ extends "res://tests/check_suite.gd"
 ## size while its values change, in any interface language; a panel that grows for a wider value and keeps that size
 ## while shown; a hidden panel reads nothing, a shown one reads its data at its rate and draws only when something has
 ## changed; text sizes in pixels of the screen whatever the scale of the interface, one size setting for every panel of
-## the shared style, thin text at the smallest size; the engine's values; the toggle action shared by several panels;
-## warnings about a layout the panel cannot show; graphs, tables and the last lines of a log; previews of a layout;
-## a dock that keeps the panels apart in the corners; the scripts of the package form no cycle of references.
+## the shared style, every size readable on a background unless the style makes it thin or bare; the engine's values;
+## the toggle action shared by several panels; warnings about a layout the panel cannot show; graphs, tables and the
+## last lines of a log; previews of a layout; a dock that keeps the panels apart in the corners; the scripts of the
+## package form no cycle of references.
 
 const TOGGLE := &"debug_panels_check_toggle"
 ## The folder of the package whose scripts [method _check_no_script_cycles] looks at.
@@ -241,7 +242,8 @@ func _check_screen_pixels() -> void:
 	panel.free()
 
 
-## One change of the shared style resizes every panel without a style of its own; the smallest size is thin and bare.
+## One change of the shared style resizes every panel without a style of its own. Every size, the smallest too, has
+## regular text on the background; a style can make a size thin and bare (text with a shadow over the game).
 func _check_size_setting() -> void:
 	print("Debug panels: the size setting")
 	var shared := load(DebugPanelStyle.DEFAULT_PATH) as DebugPanelStyle
@@ -264,9 +266,14 @@ func _check_size_setting() -> void:
 	var tiny := shared.duplicate() as DebugPanelStyle
 	tiny.size = DebugPanelStyle.Size.TINY
 	var look := DebugPanel.Look.new(tiny)
-	_expect(look.font is FontVariation and (look.font as FontVariation).variation_embolden < 0.0,
-			"tiny: thin text")
-	_expect(look.background == null and look.shadow_offset != Vector2.ZERO, "tiny: no background, a shadow")
+	_expect(not look.font is FontVariation and look.background != null and look.shadow_offset == Vector2.ZERO
+			and look.font_size == tiny.tiny_px, "tiny: regular text on a background, %d px" % look.font_size)
+	tiny.thin_sizes = 1 << DebugPanelStyle.Size.TINY
+	tiny.bare_sizes = 1 << DebugPanelStyle.Size.TINY
+	look = DebugPanel.Look.new(tiny)
+	_expect(look.font is FontVariation and (look.font as FontVariation).variation_embolden < 0.0
+			and look.background == null and look.shadow_offset != Vector2.ZERO,
+			"tiny made thin and bare by the style: thin text with a shadow, no background")
 	look = DebugPanel.Look.new(shared)
 	_expect(not look.font is FontVariation and look.background != null, "medium: regular text on a background")
 	_expect(look.font_size == shared.medium_px, "medium: %d px" % look.font_size)

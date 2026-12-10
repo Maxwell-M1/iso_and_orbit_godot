@@ -13,7 +13,7 @@ const SYSTEM_FONTS: PackedStringArray = ["Consolas", "Cascadia Mono", "DejaVu Sa
 
 ## The size of the text.
 enum Size {
-	## [member tiny_px]; with the defaults, thin text without a background, like a stats line in a corner.
+	## [member tiny_px]: a short panel in a corner takes little of the screen.
 	TINY,
 	## [member small_px].
 	SMALL,
@@ -31,7 +31,7 @@ enum Size {
 
 @export_group("Sizes")
 ## The height of the text at the size [constant TINY], pixels of the screen.
-@export_range(6, 96, 1, "suffix:px") var tiny_px := 12
+@export_range(6, 96, 1, "suffix:px") var tiny_px := 14
 ## The height of the text at the size [constant SMALL], pixels of the screen.
 @export_range(6, 96, 1, "suffix:px") var small_px := 15
 ## The height of the text at the size [constant MEDIUM], pixels of the screen.
@@ -39,9 +39,9 @@ enum Size {
 ## The height of the text at the size [constant LARGE], pixels of the screen.
 @export_range(6, 96, 1, "suffix:px") var large_px := 24
 ## The sizes whose text is thin: [member thin_font], or [member font] made thinner by [member thinning].
-@export_flags("Tiny", "Small", "Medium", "Large") var thin_sizes := 1
+@export_flags("Tiny", "Small", "Medium", "Large") var thin_sizes := 0
 ## The sizes drawn without the background: the text gets a shadow instead, to stay readable over the game.
-@export_flags("Tiny", "Small", "Medium", "Large") var bare_sizes := 1
+@export_flags("Tiny", "Small", "Medium", "Large") var bare_sizes := 0
 
 @export_group("Text")
 ## The font of the panels; empty: the first of [constant SYSTEM_FONTS] found on the computer.
