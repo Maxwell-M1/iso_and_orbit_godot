@@ -20,8 +20,21 @@ var _refused := []
 
 
 func _checks() -> Array[Callable]:
-	return [_check_join_and_leave, _check_refusals, _check_stop, _check_stranger, _check_stream, _check_two_clients,
-			_check_input_and_commands, _check_dtls_session, _check_compression]
+	return [_check_free_port, _check_join_and_leave, _check_refusals, _check_stop, _check_stranger, _check_stream,
+			_check_two_clients, _check_input_and_commands, _check_dtls_session, _check_compression]
+
+
+## A port another socket holds is found taken without an engine error, so that the checks choosing a port never count
+## one; the port is free again once the socket closes.
+func _check_free_port() -> void:
+	print("\n== ENet: choosing a free port")
+	var port := _free_port()
+	var holder := PacketPeerUDP.new()
+	_expect(holder.bind(port, SERVER) == OK, "a socket takes port %d" % port)
+	var errors := _error_count()
+	_expect(not _is_port_free(port) and _error_count() == errors, "the taken port is not free, and nothing errs")
+	holder.close()
+	_expect(_is_port_free(port), "free again once the socket closes")
 
 
 func _begin(title: String, compression := ENetConnection.COMPRESS_RANGE_CODER) -> NetSession:
@@ -44,18 +57,26 @@ func _end() -> void:
 	await _ticks(2)
 
 
-# A free port on SERVER: another program may hold one.
+# A free port on SERVER: another program may hold one, and Windows keeps some for itself. Below Windows' range of
+# ports for outgoing connections (from 49152), where it also keeps its reserved ones.
 static func _free_port() -> int:
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	var port := 0
-	for attempt in 10:
-		port = random.randi_range(40000, 49999)
-		var probe := ENetConnection.new()
-		if probe.create_host_bound(SERVER, port, 1) == OK:
-			probe.destroy()
+	for attempt in 20:
+		port = random.randi_range(40000, 48999)
+		if _is_port_free(port):
 			break
 	return port
+
+
+# Whether a UDP socket can take [param port] on SERVER: a plain socket that cannot reports no engine error, while an
+# ENet host that cannot does, and the checks would count it.
+static func _is_port_free(port: int) -> bool:
+	var probe := PacketPeerUDP.new()
+	var free := probe.bind(port, SERVER) == OK
+	probe.close()
+	return free
 
 
 func _session(max_players := 8) -> NetSession:
