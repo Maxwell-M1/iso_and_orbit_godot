@@ -10,9 +10,10 @@ extends Control
 ## The panel reads its data [member refresh_seconds] apart and draws again only when a text or a color has changed:
 ## in between it costs the game nothing. Every value has a place of a fixed width, so the panel keeps its size while
 ## its values change; a value wider than its place widens the panel until it is hidden. A hidden panel reads nothing.
-## Its size is the size of its contents, in pixels of the screen set by the style: anchor it to a corner, with its
-## grow direction away from the corner; a larger rectangle holds the contents on the side it grows from. It lets
-## the mouse through and keeps working while the game is paused.
+## Its size is the size of its contents, in pixels of the screen set by the style: put it in a [DebugPanelDock],
+## which keeps the panels of a game apart, or anchor it to a corner, with its grow direction away from the corner;
+## a larger rectangle holds the contents on the side it grows from. It lets the mouse through and keeps working while
+## the game is paused.
 ## [br][br]
 ## In the editor the panel shows its layout with the samples of its values ([method preview]), at the scale of the
 ## project's base window, and reads no data.
@@ -28,6 +29,8 @@ const LogView := preload("views/log_view.gd")
 ## The group of the panels that show a preview in the editor: the editor plugin of the package previews them again
 ## after every edit, undo and redo.
 const PREVIEW_GROUP := &"debug_panel_previews"
+## The group of the docks of panels: a panel whose parent is in it shows [member dock_corner] in the Inspector.
+const DOCK_GROUP := &"debug_panel_docks"
 
 ## Where the data of the panel comes from.
 enum Source {
@@ -83,6 +86,13 @@ enum Source {
 		toggle_action = value
 		update_configuration_warnings()
 		set_process_unhandled_input(toggle_action != &"" and not Engine.is_editor_hint())
+## The corner of its dock the panel stands in, when its parent is a dock of panels.
+@export var dock_corner := CORNER_TOP_RIGHT:
+	set(value):
+		dock_corner = value
+		var dock := get_parent() as Container
+		if dock != null and dock.is_in_group(DOCK_GROUP):
+			dock.queue_sort()
 
 var _look: Look
 var _views: Array[WidgetView] = []
@@ -128,6 +138,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	# Moved into a dock or out of one: the Inspector shows or hides the corner.
+	if what == NOTIFICATION_PARENTED and Engine.is_editor_hint():
+		notify_property_list_changed()
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and not Engine.is_editor_hint():
 		if is_visible_in_tree():
 			_show()
@@ -306,6 +319,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _validate_property(property: Dictionary) -> void:
 	if property.name in [&"source_node", &"source_method"] and source != Source.NODE:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+	if property.name == &"dock_corner" and not (get_parent() != null and get_parent().is_in_group(DOCK_GROUP)):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 

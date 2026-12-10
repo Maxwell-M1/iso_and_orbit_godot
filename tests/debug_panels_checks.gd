@@ -5,7 +5,7 @@ extends "res://tests/check_suite.gd"
 ## changed; text sizes in pixels of the screen whatever the scale of the interface, one size setting for every panel of
 ## the shared style, thin text at the smallest size; the engine's values; the toggle action shared by several panels;
 ## warnings about a layout the panel cannot show; graphs, tables and the last lines of a log; previews of a layout;
-## the scripts of the package form no cycle of references.
+## a dock that keeps the panels apart in the corners; the scripts of the package form no cycle of references.
 
 const TOGGLE := &"debug_panels_check_toggle"
 ## The folder of the package whose scripts [method _check_no_script_cycles] looks at.
@@ -28,7 +28,7 @@ func _checks() -> Array[Callable]:
 			_check_hidden_reads_nothing, _check_draws_on_change, _check_screen_pixels, _check_size_setting,
 			_check_engine_values, _check_toggle, _check_warnings, _check_widget_paths, _check_graph, _check_table,
 			_check_log, _check_preview, _check_content_corner, _check_columns_line_up, _check_missing_paths,
-			_check_no_script_cycles]
+			_check_dock, _check_no_script_cycles]
 
 
 func _check_paths() -> void:
@@ -543,6 +543,94 @@ func _check_columns_line_up() -> void:
 			"frames a second and the frame time: places %.0f and %.0f, unit rooms %.0f and %.0f" % [fps.get_place(),
 			frame.get_place(), fps.get_unit_room(), frame.get_unit_room()])
 	panel.free()
+
+
+## A dock stands its panels in their corners without covering one another: down from a top corner and up from a
+## bottom one, the two corners of a side sharing columns, a panel that does not fit starting the next column inward;
+## hidden panels take no place, a changed corner moves its panel, and the dock lets the mouse through.
+func _check_dock() -> void:
+	print("Debug panels: the dock")
+	var dock := DebugPanelDock.new()
+	dock.margin = 10.0
+	dock.gap = 5.0
+	_tree.root.add_child(dock)
+	dock.position = Vector2.ZERO
+	dock.size = Vector2(1000.0, 600.0)
+	var panels := {}
+	for spec: Array in [["A", CORNER_TOP_RIGHT, Vector2(200, 300)],
+			["B", CORNER_TOP_RIGHT, Vector2(150, 200)], ["C", CORNER_TOP_RIGHT, Vector2(100, 150)],
+			["D", CORNER_BOTTOM_RIGHT, Vector2(120, 60)], ["E", CORNER_BOTTOM_RIGHT, Vector2(80, 100)],
+			["F", CORNER_TOP_LEFT, Vector2(100, 50)], ["G", CORNER_TOP_LEFT, Vector2(70, 40)]]:
+		var panel := DebugPanel.new()
+		panel.name = spec[0]
+		panel.source = DebugPanel.Source.CODE
+		panel.dock_corner = spec[1]
+		panel.custom_minimum_size = spec[2]
+		panel.visible = spec[0] != "G"
+		dock.add_child(panel)
+		panels[spec[0]] = panel
+	var label := Label.new()
+	dock.add_child(label)
+	await _frames(2)
+	var places := func() -> Dictionary:
+		var found := {}
+		for key: String in panels:
+			if (panels[key] as Control).visible:
+				found[key] = (panels[key] as Control).get_rect()
+		return found
+	var first: Dictionary = places.call()
+	# The right side: A and B from the top and D from the bottom fill the first column (200 wide, 570 of 580 high);
+	# C and E do not fit and start the second, 5 to the left of it. F stands alone at the top left.
+	var expected := {"A": Rect2(790, 10, 200, 300), "B": Rect2(840, 315, 150, 200), "D": Rect2(870, 530, 120, 60),
+			"C": Rect2(685, 10, 100, 150), "E": Rect2(705, 490, 80, 100), "F": Rect2(10, 10, 100, 50)}
+	_expect(first == expected, "the panels stand in their corners in columns: %s" % first)
+	_expect(not _overlap(first.values()), "no two panels overlap")
+	panels["G"].visible = true
+	panels["F"].dock_corner = CORNER_BOTTOM_LEFT
+	await _frames(2)
+	var second: Dictionary = places.call()
+	_expect(second["G"] == Rect2(10, 10, 70, 40) and second["F"] == Rect2(10, 540, 100, 50),
+			"a shown panel takes its place, a panel moved to another corner stands there: %s, %s"
+			% [second["G"], second["F"]])
+	panels["B"].visible = false
+	await _frames(2)
+	var third: Dictionary = places.call()
+	_expect(third["C"] == Rect2(890, 315, 100, 150) and third["E"] == Rect2(705, 490, 80, 100)
+			and third["D"] == Rect2(870, 530, 120, 60),
+			"a hidden panel frees its place: C moves up into the first column, E keeps the second: %s" % third)
+	_expect(dock.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the dock lets the mouse through")
+	# A panel goes into the first column with room for it: C, now tall at the bottom, starts the second column, and
+	# D and E after it still go into the first.
+	panels["C"].dock_corner = CORNER_BOTTOM_RIGHT
+	panels["C"].custom_minimum_size = Vector2(100, 400)
+	for key: String in panels:
+		(panels[key] as Control).visible = key in ["A", "C", "D", "E"]
+	await _frames(2)
+	var fitted: Dictionary = places.call()
+	_expect(fitted == {"A": Rect2(790, 10, 200, 300), "C": Rect2(685, 190, 100, 400), "D": Rect2(870, 530, 120, 60),
+			"E": Rect2(910, 425, 80, 100)}, "each panel goes into the first column with room for it: %s" % fitted)
+	# Out of room: a small dock keeps every panel inside it, a column over the one before it, a tall panel from the top.
+	dock.size = Vector2(300.0, 200.0)
+	for key: String in panels:
+		(panels[key] as Control).visible = key in ["A", "B", "D"]
+	await _frames(2)
+	var cramped: Dictionary = places.call()
+	_expect(cramped["A"].position == Vector2(90, 10) and cramped["B"].position == Vector2(10, 10)
+			and cramped["D"].position == Vector2(10, 130),
+			"out of room no panel leaves the dock: the second column stands at its left edge, D at the bottom of it: %s"
+			% cramped)
+	var warnings := dock._get_configuration_warnings()
+	_expect(warnings.size() == 1 and warnings[0].contains(label.name), "a control that is no panel is named: %s"
+			% warnings)
+	dock.free()
+
+
+static func _overlap(rects: Array) -> bool:
+	for first in rects.size():
+		for second in range(first + 1, rects.size()):
+			if (rects[first] as Rect2).intersects(rects[second]):
+				return true
+	return false
 
 
 ## A panel names the paths of its layout that find nothing in its data, a table's columns in its first row.
