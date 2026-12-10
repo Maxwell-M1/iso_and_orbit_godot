@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
+<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
 # Использование в своём проекте
 
 [← Оглавление документации](index.md)
@@ -28,10 +28,13 @@
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | Источник движения `CharacterDrive` (`NavigationMoverDrive` из адаптера ниже или собственный). Для клавиш: `sprint` и `jump`. Для звука: свои файлы или `shared/audio/character/`. Для `HandSway` и `CharacterAppearance`: модели, смотрящие вдоль −Z, с узлом руки |
 | `occluded_silhouette` | `OccludedSilhouette` (с шейдерами и материалами) | Нет — работает с любой 3D-моделью |
 | `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Тело игрока в группе `player` на слое физики, который видят области |
+| `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Отдельный слой физики (по умолчанию слой 5) для объёмов `Interactable` и активная `Camera3D` |
+| `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Только движок. Привяжите ресурсы `CursorStyle` к слотам `Input.CursorShape` в `CursorController` |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Встроенное `ui_cancel`; `toggle_settings`, если окно открывается клавишей. Форматирование клавиш читает **Input Map** (Список действий) |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Только движок. Тело путешественника в группе `player` на слое физики, который видят порталы |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Только движок. `NetSession` должен быть в дереве сцены (работает в физических тиках); сервер и клиенты должны разделять частоту тиков, виды, схемы и команды. Клиенты загружают и описывают (`describe_space()`) уровни, объявленные миром |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: связывает `NavigationMover` с `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`: подводит персонажа по навигации к выбранным щелчком объектам и активирует их по прибытии |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: реплицирует состояние `GroundCharacter` в сетевые копии и передаёт/предсказывает ввод игрока |
 | `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: представляет серверные уровни `LevelSet` как пространства мира и синхронизирует переходы `LevelHost` на клиенте (правила переходов игры остаются в игровом коде, например `gdscript/network/demo_travel_policy.gd`) |
 
@@ -51,11 +54,12 @@
 `gdscript/demo/settings_applier.gd`.
 
 Примеры интерактивных объектов — рычаг и жаровня (скрипты в `gdscript/things/`, префабы в
-`shared/world/levels/world/brazier/`) и лодка (`gdscript/things/boat.tscn`). `UseZone` сообщает о вошедших телах и
-испускает `used`, как только оболочка подтверждает право тела на взаимодействие; оболочка отдаёт приоритет последнему
-вошедшему порталу или `UseZone` и передаёт его в `ActionPrompt.show_for(source, text, arguments)`, который переводит
-текст при смене языка и испускает `confirmed(source)` по клавише E или щелчку ЛКМ. Берите их как примеры — ни один аддон
-от них не зависит.
+`shared/world/levels/world/brazier/`), патрулирующие NPC (`gdscript/npc/`) и лодка (`gdscript/things/boat.tscn`). На
+каждом интерактивном объекте стоит переиспользуемый `Interactable` (`addons/iso_orbit/interactables/`), который
+проверяет допустимость и испускает `interacted(actor)` после подтверждения; оболочка выбирает ближайший портал или
+`Interactable` с наивысшим приоритетом (с гистерезисом и учётом направления взгляда при равенстве) и передаёт его в
+`ActionPrompt.show_for(source, text, arguments)`, который переводит текст при смене языка и испускает
+`confirmed(source)` по клавише E или щелчку ЛКМ. Берите их как примеры — ни один аддон от них не зависит.
 
 ## Только камера
 

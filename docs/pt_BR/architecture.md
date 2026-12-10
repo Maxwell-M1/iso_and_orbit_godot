@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
+<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
 # Arquitetura
 
 > Esta é uma tradução do [original em inglês](../en/architecture.md).
@@ -158,6 +158,11 @@ snake_case de seu `class_name` (por exemplo, `OrbitCameraRig` → `addons/iso_or
 | `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Sobreposição baseada em estêncil com silhueta plana, contorno de equipamento e borda atrás de obstáculos |
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Zona de descoberta que emite `discovered(title)` na primeira entrada do jogador |
 | | `DiscoveryToast` (`Label`) | Faixa temporizada "Descoberto: …" (`discovery_toast.tscn`) |
+| `interactables` | `Interactable` (`Area3D`) | Volume clicável em sua própria camada, `can_interact()` / `get_refusal_reason()` unificados, `pick_nearby()`, `approach_point`, `track_proximity` opcional e destaques não destrutivos via `material_overlay` |
+| | `InteractablePointer` (`Node`) | Raycasts da câmera limitados por quadro, ordenação por `priority`, oclusão por paredes (`occluder_mask`), supressão sobre UI/cursor e restauração da forma do cursor |
+| | `InteractableDebugView` (`Node3D`) | Sobreposição 3D opcional de aramado, ponto de aproximação e leitura de foco quando `visible` é `true` |
+| `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Definições reutilizáveis de cursores por hardware estáticos/animados (`frames`, `fps`, `hotspot`, `base_size`, `loop`) e vínculos tipados de forma |
+| | `CursorController` (`Node`) | Preparação de cursores por hardware com DPI (16–256 px), atualizações ao vivo de `cursor_scale` e avanço de animação na forma ativa |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Pilha de janelas que gerencia Esc/F10, posse da pausa, visibilidade do cursor e foco |
 | | `UiScreen` (`Control`) | Classe base de janela (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Exibição de FPS em tempo real (`fps_counter.tscn`) |
@@ -174,6 +179,7 @@ snake_case de seu `class_name` (por exemplo, `OrbitCameraRig` → `addons/iso_or
 | | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Catálogo de criação dinâmica, esquemas de cenas, replicação de propriedades, codecs personalizados e fluxos de entrada por tick |
 | | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Envio de instantâneos, gestão de interesse/orçamento, interpolação/extrapolação e predição no cliente |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | Faz a ponte entre `NavigationMover` e `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` (`Node`) | Intercepta cliques com BEM sobre interagíveis (`PointClickMoveInput.click_filter`), caminha via `NavigationMover` e invoca `interact_action` ou `Interactable.interact()` ao chegar |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | Replica `GroundCharacter` para réplicas de rede e transmite/prediz a entrada do dono |
 | `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Faz a ponte entre `LevelSet` no servidor, `LevelHost` no cliente e `NetSession` |
 
@@ -185,15 +191,15 @@ A demo em `gdscript/` monta esses pacotes:
 | Arquivo | Responsabilidade |
 |---|---|
 | `boot.tscn`, `boot.gd` | `DemoBoot` (cena principal): inicia o modo solo via `network/net_host.tscn` local se disponível, senão `main.tscn` (sem dependência estática de classes de rede) |
-| `main.tscn`, `main.gd` | Estrutura persistente do jogo conectando `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay` e `LoadingScreen`. `use_action` é o único lugar onde um "usar" confirmado vira uma ação (vazio: o herói usa a zona imediatamente), e `places_hero = false` deixa o posicionamento do herói para outra parte, como o servidor de rede |
+| `main.tscn`, `main.gd` | Estrutura persistente do jogo conectando `LevelHost`, `PlayableHero`, `ActionPrompt`, `Interactable`, `CursorController`, `SubtitleDisplay` e `LoadingScreen`. `use_action` é o único lugar onde uma ativação vira ação (vazio: o herói chama `Interactable.interact()` imediatamente), e `places_hero = false` deixa o posicionamento do herói para outra parte, como o servidor de rede |
 | `player/player.tscn`, `player_locomotion.tres` | Montagem reutilizável do corpo do personagem e `LocomotionSettings` padrão |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: personagem + entrada + câmera + marcador de clique alinhado à inclinação + visualização de caminho |
-| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: aviso de ação compartilhado para portais e objetos `UseZone` |
-| `things/` | `UseZone`, os scripts da alavanca e do braseiro (seus prefabs ficam em `shared/world/levels/world/brazier/`), a cena do veleiro e `DemoBoatSailing`, que avança o barco em ticks de física |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: personagem + entrada + câmera + marcador de clique alinhado à inclinação + visualização de caminho + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: aviso de ação compartilhado para portais e objetos `Interactable` |
+| `things/` | Os scripts da alavanca e do braseiro (seus prefabs ficam em `shared/world/levels/world/brazier/`), a cena do veleiro e `DemoBoatSailing`, que avança o barco em ticks de física |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: legendas de falas de personagens na parte inferior da tela |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: NPC em patrulha com pré-visualização de modelo/nome e giro de cabeça/corpo para olhar quem bloqueia (`state_changed` + `get_blocker()`) |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`: as regras de viagem da demo sobre `NetLevels`: o comando do portal, viagem solo ou em grupo (`travel_together`), onde os recém-chegados aparecem e quando um nível sem jogadores é descarregado |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`: um cliente pede ao servidor para usar uma `UseZone` (pelo `use_action` de `main.gd`), e o servidor a usa com o personagem desse jogador; o jogo de um jogador nunca usa as próprias zonas, que são partes de réplicas de rede |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: um cliente pede ao servidor para ativar um `Interactable` (pelo `use_action` de `main.gd`), e o servidor o valida e ativa com o personagem desse jogador; o jogo de um jogador nunca ativa seus próprios interagíveis em réplicas de rede |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: em cada cliente, um indicador sobre cada objeto de um jogador cuja conexão o servidor perdeu, lido da tabela de jogadores; ele esmaece com `CameraArm.get_fade()` de perto |
 | `network/demo_net_game.gd` | `DemoNetGame`: o que servidor e clientes compartilham: tipo do herói com as escolhas do jogador, esquemas de alavanca/braseiro/barco/patrulha (incluindo `look_offset` da patrulha), versão e opções do inicializador |
 | `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: tela inicial da demo em rede: teste local, entrar, hospedar, servidor nesta janela e retorno após um travamento |
@@ -220,7 +226,7 @@ Conexões de sinais em `PlayableHero`:
 
 Conexões originadas dentro da instância de `player.tscn` (`NavigationMover`) são feitas em `playable_hero.gd`, porque
 salvar uma cena no Godot não mantém conexões criadas pelo editor cuja origem está dentro de uma cena instanciada.
-`main.gd` conecta `LevelHost`, `UseZone`, `ActionPrompt` e `SubtitleDisplay` em código (veja
+`main.gd` conecta `LevelHost`, `Interactable`, `ActionPrompt` e `SubtitleDisplay` em código (veja
 [A estrutura principal](systems/levels.md#a-estrutura-principal)).
 
 ## Configurações

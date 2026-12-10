@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
+<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -154,6 +154,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Плоский трафаретный силуэт, контур снаряжения и внешняя кайма за препятствиями |
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Зона открытия, испускающая `discovered(title)` при первом входе игрока |
 | | `DiscoveryToast` (`Label`) | Временный баннер «Открыто место: …» (`discovery_toast.tscn`) |
+| `interactables` | `Interactable` (`Area3D`) | Область наведения и щелчка на отдельном слое, единые `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, необязательный `track_proximity` и неразрушающая подсветка через `material_overlay` |
+| | `InteractablePointer` (`Node`) | Прореженные по кадрам лучи камеры, сортировка по `priority`, перекрытие стенами (`occluder_mask`), подавление при UI/скрытом курсоре и возврат формы курсора |
+| | `InteractableDebugView` (`Node3D`) | Необязательная 3D-сетка, точка подхода и сводка наведения, когда `visible` равно `true` |
+| `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Переиспользуемые описания статичных/анимированных аппаратных курсоров (`frames`, `fps`, `hotspot`, `base_size`, `loop`) и типизированные привязки форм |
+| | `CursorController` (`Node`) | Запекание аппаратных курсоров с учётом DPI (16–256 пикс.), живое обновление `cursor_scale` и пошаговая анимация активной формы |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Стек окон: Esc/F10, владение паузой, видимость курсора и фокус |
 | | `UiScreen` (`Control`) | Базовый класс окна (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Живой счётчик FPS (`fps_counter.tscn`) |
@@ -170,6 +175,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Каталог динамического спавна, схемы сцен, репликация свойств, кодеки и потиковые потоки ввода |
 | | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Потоки снимков, видимость и бюджеты, интерполяция/экстраполяция и клиентское предсказание |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | Связывает `NavigationMover` с `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` (`Node`) | Перехватывает щелчки ЛКМ по интерактивным объектам (`PointClickMoveInput.click_filter`), подводит персонажа через `NavigationMover` и вызывает `interact_action` или `Interactable.interact()` по прибытии |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | Реплицирует `GroundCharacter` в сетевые копии и передаёт/предсказывает ввод владельца |
 | `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Связывает серверный `LevelSet` и клиентский `LevelHost` с `NetSession` |
 
@@ -181,15 +187,15 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | Файл | Назначение |
 |---|---|
 | `boot.tscn`, `boot.gd` | `DemoBoot` (главная сцена): запускает одиночную игру через локальный `network/net_host.tscn`, если он доступен, иначе `main.tscn` (без статической зависимости от сетевых классов) |
-| `main.tscn`, `main.gd` | Постоянная оболочка игры, связывающая `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay` и `LoadingScreen`. `use_action` — единственное место, где подтверждённое «использование» превращается в действие (если оно пустое, герой сразу использует зону), а `places_hero = false` оставляет размещение героя другому коду, например сетевому серверу |
+| `main.tscn`, `main.gd` | Постоянная оболочка игры, связывающая `LevelHost`, `PlayableHero`, `ActionPrompt`, `Interactable`, `CursorController`, `SubtitleDisplay` и `LoadingScreen`. `use_action` — единственное место, где активация превращается в действие (если оно пустое, герой сразу вызывает `Interactable.interact()`), а `places_hero = false` оставляет размещение героя другому коду, например сетевому серверу |
 | `player/player.tscn`, `player_locomotion.tres` | Переиспользуемая сборка тела персонажа и стандартный `LocomotionSettings` |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: персонаж, ввод, камера, выровненная по уклону метка щелчка и линия пути |
-| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: общая подсказка для порталов и объектов с `UseZone` |
-| `things/` | `UseZone`, скрипты рычага и жаровни (их префабы лежат в `shared/world/levels/world/brazier/`), сцена парусной лодки и `DemoBoatSailing`, который продвигает лодку в физических тиках |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: персонаж, ввод, камера, выровненная по уклону метка щелчка, линия пути и `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: общая подсказка для порталов и объектов `Interactable` |
+| `things/` | Скрипты рычага и жаровни (их префабы лежат в `shared/world/levels/world/brazier/`), сцена парусной лодки и `DemoBoatSailing`, который продвигает лодку в физических тиках |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: субтитры реплик персонажей внизу экрана |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: патрульный NPC с предпросмотром модели/имени и поворотом к помехе (`state_changed` + `get_blocker()`) |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`: правила переходов демо поверх `NetLevels`: команда портала, одиночный или групповой переход (`travel_together`), место появления новичков и момент выгрузки уровня без игроков |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`: клиент просит сервер использовать `UseZone` (через `use_action` в `main.gd`), и сервер использует её персонажем этого игрока; игра игрока никогда не использует свои зоны сама: они — части сетевых копий |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: клиент просит сервер активировать `Interactable` (через `use_action` в `main.gd`), а сервер проверяет и активирует его персонажем этого игрока; игра игрока никогда не активирует свои интерактивные объекты на сетевых копиях |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: на каждом клиенте значок над каждым объектом игрока, с которым сервер потерял связь, по данным таблицы игроков; вблизи значок затухает вместе с `CameraArm.get_fade()` |
 | `network/demo_net_game.gd` | `DemoNetGame`: общее для сервера и клиентов: вид героя с выбором игрока, схемы рычага/жаровни/лодки/патрулей (включая `look_offset` патрулей), версия и опции запуска |
 | `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: стартовый экран сетевого демо: локальный тест, подключение, хост, сервер в этом окне и возврат после сбоя |
@@ -216,7 +222,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 Соединения, исходящие из узлов внутри инстанцированной `player.tscn` (`NavigationMover`), выполняются в
 `playable_hero.gd`, потому что Godot при сохранении сцены не удерживает созданные в редакторе соединения от внутренних
-узлов вложенной сцены. `main.gd` связывает `LevelHost`, `UseZone`, `ActionPrompt` и `SubtitleDisplay` в коде (см.
+узлов вложенной сцены. `main.gd` связывает `LevelHost`, `Interactable`, `ActionPrompt` и `SubtitleDisplay` в коде (см.
 [Оболочка игры](systems/levels.md#оболочка-игры)).
 
 ## Настройки

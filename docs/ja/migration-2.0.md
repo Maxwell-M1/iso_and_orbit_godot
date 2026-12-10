@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
+<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
 # 1.3.0から2.0.0への移行
 
 [← ドキュメント目次](index.md)
@@ -112,7 +112,7 @@ hero.mover.stop()
 | `show_for(portal)` | `show_for(source, text, arguments)`。ポータル用には`show_for(portal, "Teleport to %s", [portal.title])` |
 | プロンプトにエクスポートされた`text_format` | `show_for()`の`text`引数として渡し、書式プレースホルダーを`arguments`に渡す |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node`（ポータル専用呼び出し元は`get_offer() as LevelPortal`へキャスト可能） |
-| `confirmed(portal)` | `confirmed(source)`。ゲームシェル側でポータル移動または`UseZone`操作へ振り分ける |
+| `confirmed(portal)` | `confirmed(source)`。ゲームシェル側でポータル移動または`Interactable`操作へ振り分ける |
 
 リネーム前後でスクリプトUIDは維持されています。コピーしたシーンパス、クラス名、エクスポート参照、呼び出し箇所をまとめて更新してください（独自プロンプトを使うゲームは変更不要です）。デモはレバー、かがり火、帆船のスクリプトを`gdscript/things/`に置いており、レバーとかがり火のプレハブは`shared/world/levels/world/brazier/`にあります。
 

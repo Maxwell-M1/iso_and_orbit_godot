@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 91ef98e8d8eb -->
+<!-- translation of README.md @ 570336fbb135 -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -42,6 +42,7 @@ ipuçları ve hız** seçeneğini kapatın. Arayüz dili de aynı sekmeden seçi
 | Girdi | Eylem |
 |---|---|
 | Zemine Sol tuşla tıklama | O noktaya navigasyon yolu boyunca koşar |
+| Etkileşimli nesneye Sol tuşla tıklama | Üzerine gelmek nesneyi vurgular ve imleci değiştirir; Sol tuşla tıklamak yanına yürüyüp etkinleştirir |
 | Sol tuşu basılı tutma | İmlecin peşinden kesintisiz yönlendirir |
 | Sol tuşu basılı tutup ardından Sağ tuşa basma | Kahraman rotasını korurken koşarken etrafa bakar |
 | Sağ tuşu basılı tutup ardından Sol tuşa basma | Kameranın ileri yönünde koşar; A ve D çapraz ileri yönlendirir |
@@ -50,7 +51,7 @@ ipuçları ve hız** seçeneğini kapatın. Arayüz dili de aynı sekmeden seçi
 | Fare tekerleği | Yakınlaştırma: yukarı kaydırmak alçaltıp yaklaştırır, aşağı kaydırmak yükseltip uzaklaştırır |
 | Shift | Basılı tutulduğu sürece hızlı koşu (sprint) (veya basınca aç/kapa, **Ayarlar** penceresinden yapılandırılır) |
 | Space (Boşluk) | Zıplar |
-| E | Etkin eylem istemini onaylar (ışınlanma platformu veya yakındaki kol) |
+| E | Etkin eylem istemini onaylar (ışınlanma platformu, yakındaki kol veya devriye NPC) |
 | F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculuda oyunu duraklatır; Esc de kapatır) |
 
 Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
@@ -122,12 +123,13 @@ Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
 - Animasyonlar, görsel efektler, ses ve arayüz için karakter gözlemlenebilirliği: durum sinyalleri,
   adım/ayak/yürüyüş sorguları, yerel hareket ve ivme vektörleri, dönüş hızı, zemin yüzeyi/normali/eğimi sorguları
   (`GroundSurface`) ve canlı `CharacterMonitor` katmanı (**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar**).
-- `LevelPortal` geçişleriyle birbirine bağlı iki demo seviyesi (navigasyon, merdivenler ve eğimler, devriye rotaları,
-  ilgi noktaları, etkileşimli nesneler, engel arkası siluetler ve seçilebilir kahraman görünümleri sunar) ile 8 oyuncuya
-  kadar ağ demosu (`gdscript/network/net_launcher.tscn`).
+- `LevelPortal` geçişleriyle birbirine bağlı üç demo seviyesi (navigasyon, merdivenler ve eğimler, devriye rotaları,
+  ilgi noktaları, tıklayarak etkileşim ve yakınlık öncelikli nesneler, DPI duyarlı özel imleçler, engel arkası
+  siluetler ve seçilebilir kahraman görünümleri sunar) ile 8 oyuncuya kadar ağ demosu
+  (`gdscript/network/net_launcher.tscn`).
 - Hareket, girdi, eylemler, durum gözlemlenebilirliği, basamaklar/eğimler, kamera ve kolu, görünümler,
-  ayarlar/yerelleştirme (l10n), seviyeler, devriyeler, dekor nesneleri, yeniden oynatmalar ve ağ için penceresiz test
-  paketi ile editör içi denetimler.
+  ayarlar/yerelleştirme (l10n), seviyeler, devriyeler, etkileşimli nesneler, özel imleçler, dekor nesneleri, yeniden
+  oynatmalar ve ağ için penceresiz test paketi ile editör içi denetimler.
 
 **Dahil olmayanlar:** oyun kumandası desteği, oyun içi tuş yeniden atama menüsü veya iskelet karakter animasyonları.
 Girdi atamaları **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası) bölümünden
@@ -174,10 +176,13 @@ iki eklentiyi `adapter_<one>_to_<other>` adıyla birleştirir):
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `CharacterAppearance`, `CharacterMonitor` ve `StaminaBar` |
 | `occluded_silhouette` | Engellerin arkasında düz siluet + ekipman konturu + kenar çizgisi gölgelendiricisi |
 | `points_of_interest` | `PointOfInterest` alanları ve `DiscoveryToast` bildirimleri |
+| `interactables` | `Interactable`, `InteractablePointer` ve `InteractableDebugView`: üzerine gelme vurguları, duvar engellemesi, birleşik menzil/yakınlık denetimleri ve öncelik seçimi |
+| `cursors` | `CursorStyle`, `CursorBinding` ve `CursorController`: `Input.CursorShape` yuvalarına bağlı DPI duyarlı durağan ve animasyonlu donanım fare imleçleri |
 | `ui_screens` | Duraklatılabilir `UiRoot` pencere yığını, `FpsCounter`, `InputNames` ve `ActionTexts` |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` ve `LoadingScreen` |
 | `network` | Yetkili sunucu-istemci ağı (`ENetTransport`, `LoopbackNetwork`, öngörü, yeniden bağlanma, dünya/uzay şemaları, bağlantı katmanı) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: `click_to_move` eklentisini `ground_character` eklentisine bağlar |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`: uzaktan tıklayarak etkileşim için `click_to_move` eklentisini `interactables` eklentisine bağlar |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec` ve `GroundCharacterNetInput`: `ground_character` eklentisini `network` eklentisine bağlar |
 | `adapter_levels_to_network` | `NetLevels` ve `NetLevelLoad`: `levels` eklentisini `network` eklentisine bağlar |
 

@@ -21,6 +21,7 @@ layer numbers affect runtime collisions):
 | 2 | `characters` | Player body and patrolling characters (`collision_layer = 2`) | `PointOfInterest` and `LevelPortal` areas (`collision_mask = 2`); player and patrol bodies (so they block one another, and indirectly `LedgeGuard` via the body's mask); ignored by `CameraArm` |
 | 3 | `camera` | Camera-only blockers such as `RoofCameraBlocker` in `shared/world/props/house/house.tscn` | `CameraArm.collision_mask` only |
 | 4 | `bounds` | Invisible level boundary walls such as Lonely Isle's `Edge` | Player and patrol bodies (`collision_mask` = layers 1, 2, and 4), `LedgeGuard`, and navigation mesh baking where explicitly enabled (Lonely Isle) |
+| 5 | `interactables` | Clickable `Interactable` `Area3D` volumes (`collision_layer = 16`, `collision_mask = 0`) | `InteractablePointer.interactable_mask` only |
 
 `CameraArm.collision_mask` defaults to layers 1 and 3 (`0b101`), so characters on layer 2 never push the camera. A
 body on layer 3 stops the camera while remaining invisible to LMB clicks, navigation baking, and characters (useful for
@@ -73,11 +74,11 @@ include an in-game key-rebinding menu (see [Key names in texts](systems/ui.md#ke
 
 | Group | Meaning |
 |---|---|
-| `player` | Player character body. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`), and demo `UseZone` (`user_group`) filter on it. Assigned to `Character` in `gdscript/player/playable_hero.tscn` |
+| `player` | Player character body. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`), and `Interactable` (`user_group`) filter on it. Assigned to `Character` in `gdscript/player/playable_hero.tscn` |
 | `camera_ignore` | Bodies ignored by `CameraArm` (`CameraArm.ignored_groups`). Applies recursively to all descendants, so set it once on a prop root or level folder node (unused by the demo) |
 | `points_of_interest` | Added automatically by each `PointOfInterest`; `DiscoveryToast` and the demo shell discover places through it |
 | `level_portals`, `spawn_points` | Added automatically by each `LevelPortal` and `SpawnPoint`; `LevelHost` discovers level portals and spawns through them |
-| `demo_use_zones` | Added automatically by each demo `UseZone`; the demo shell discovers usable zones on the active level through it |
+| `interactables` | Added automatically by each `Interactable`; `InteractablePointer`, `InteractableDebugView`, and the demo shell discover live interactables on the active level through it |
 
 ## Autoloads
 

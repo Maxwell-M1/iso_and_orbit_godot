@@ -3,7 +3,7 @@
 **English** · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
 
 A click-to-move character controller and orbit camera framework for isometric and top-down RPGs in Godot 4.7, shipped
-with a two-level single-player and network demo. Start with the [README](../../README.md) for a high-level overview.
+with a three-level single-player and network demo. Start with the [README](../../README.md) for a high-level overview.
 
 The English documentation is maintained first and serves as the reference for translations, which may lag behind it.
 
@@ -67,6 +67,9 @@ Choose a topic below. Standalone addon setup guides follow the system references
 - [Click-to-move components](../../addons/iso_orbit/click_to_move/README.md)
 - [Ground character](../../addons/iso_orbit/ground_character/README.md)
 - [Click to move → ground character](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md)
+- [Interactables](../../addons/iso_orbit/interactables/README.md)
+- [Click to move → interactables](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.md)
+- [Cursors](../../addons/iso_orbit/cursors/README.md)
 - [Network play](../../addons/iso_orbit/network/README.md)
 - [Ground character → network](../../addons/iso_orbit/adapter_ground_character_to_network/README.md)
 - [Levels → network](../../addons/iso_orbit/adapter_levels_to_network/README.md)

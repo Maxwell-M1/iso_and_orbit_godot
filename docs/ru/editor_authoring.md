@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # Редактирование сцен в редакторе
 
 [← Оглавление документации](index.md)
@@ -70,10 +70,10 @@
 - **Меняйте материал** через `surface_material`, перекрывающий материалы всех дочерних мешей (оставьте пустым для
   авторских материалов).
 
-Области взаимодействия (`UseZone`, `LevelPortal`, `PointOfInterest`) сохраняют собственный заданный радиус: их формы не
-входят в естественный размер декорации, а `dimensions` их не масштабирует. Размещайте их вне движущихся визуальных
-веток. Рычаг и жаровня демо соблюдают тот же контракт цельного префаба: их твёрдые формы принадлежат их собственным
-префабам, а уровень задаёт только их расстановку и `Lever.brazier`.
+Области взаимодействия (`Interactable`, `LevelPortal`, `PointOfInterest`) сохраняют собственный заданный радиус: их
+формы не входят в естественный размер декорации, а `dimensions` их не масштабирует. Размещайте их вне движущихся
+визуальных веток. Рычаг и жаровня демо соблюдают тот же контракт цельного префаба: их твёрдые формы принадлежат их
+собственным префабам, а уровень задаёт только их расстановку и `Lever.brazier`.
 
 Общие сцены декораций находятся в `shared/world/props/`: `solid_box.tscn` (стены, ящики, платформа, пандус),
 `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`, `trees/grove_tree.tscn`
@@ -116,11 +116,12 @@
 
 ## Рычаг, жаровня и лодка
 
-Префабы рычага и жаровни — `shared/world/levels/world/brazier/brazier_lever.tscn` и `start_brazier.tscn`; их скрипты,
-`UseZone` и лодка (`boat.tscn`) находятся в `gdscript/things/`. В Зелёной долине `Things/Lever.brazier` указывает на
-`Things/Brazier`. Зона `UseZone` рычага задаёт текст подсказки действия и разрешённую группу `user_group`, а её
-`CollisionShape3D` — радиус взаимодействия. Начальные состояния `on` и `lit` задаются в **Inspector** (Инспектор;
-анимация рукоятки и переключение огня/света выполняются в игре, не меняя префаб в редакторе).
+Префабы рычага и жаровни — `shared/world/levels/world/brazier/brazier_lever.tscn` и `start_brazier.tscn`; их скрипты и
+лодка (`boat.tscn`) находятся в `gdscript/things/`. В Зелёной долине `Things/Lever.brazier` указывает на
+`Things/Brazier`. Узел `Interactable` рычага (`addons/iso_orbit/interactables/`) задаёт `prompt_text`, `user_group`,
+`cursor_shape` и `interaction_range` (или `proximity_area`), а его дочерний узел `ClickShape` — объём наведения и
+щелчка. Начальные состояния `on` и `lit` задаются в **Inspector** (Инспектор; анимация рукоятки и переключение
+огня/света выполняются в игре, не меняя префаб в редакторе).
 
 На Одиноком острове `Things/Boat.route` указывает на `Routes/BoatRoute` (`Path3D`). Держите кривую замкнутой для
 непрерывного круга; настраивайте `speed` (м/с) и начальный `progress` (м вдоль кривой). Дочерний узел `Sailing`

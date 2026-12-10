@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
+<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -156,6 +156,11 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Engellerin arkasında şablon arabelleği tabanlı düz siluet, ekipman konturu ve kenar çizgisi katmanı |
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | İlk oyuncu girişinde `discovered(title)` yayan keşif bölgesi |
 | | `DiscoveryToast` (`Label`) | Süreli "Keşfedildi: …" şeridi (`discovery_toast.tscn`) |
+| `interactables` | `Interactable` (`Area3D`) | Kendi katmanında tıklanabilir hacim, birleşik `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, isteğe bağlı `track_proximity` ve tahribatsız `material_overlay` vurguları |
+| | `InteractablePointer` (`Node`) | Kare hızıyla sınırlı kamera ışınları, `priority` sıralaması, duvar engellemesi (`occluder_mask`), arayüz/imleç bastırması ve imleç şekli geri yükleme |
+| | `InteractableDebugView` (`Node3D`) | `visible` değeri `true` iken isteğe bağlı 3B tel kafes, yaklaşma noktası ve üzerine gelme göstergesi |
+| `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Yeniden kullanılabilir durağan/animasyonlu donanım imleci tanımları (`frames`, `fps`, `hotspot`, `base_size`, `loop`) ve türlendirilmiş şekil bağları |
+| | `CursorController` (`Node`) | DPI duyarlı donanım imleci hazırlama (16–256 px), canlı `cursor_scale` güncellemeleri ve etkin şekil animasyonu ilerletme |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Esc/F10, duraklatma sahipliği, imleç görünürlüğü ve odağı yöneten pencere yığını |
 | | `UiScreen` (`Control`) | Temel pencere sınıfı (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Canlı FPS göstergesi (`fps_counter.tscn`) |
@@ -172,6 +177,7 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Dinamik doğurma kataloğu, sahne şemaları, özellik eşlemesi, özel kodekler ve adım başına girdi akışları |
 | | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Anlık görüntü akışı, ilgi/bütçe yönetimi, ara değerleme/dış değerleme ve istemci tarafı öngörü |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | `NavigationMover` ile `GroundCharacter` arasında köprü kurar |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` (`Node`) | Etkileşimli nesnelerdeki Sol tuş tıklamalarını (`PointClickMoveInput.click_filter`) yakalar, `NavigationMover` ile yürür ve varışta `interact_action` ya da `Interactable.interact()` çağırır |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | `GroundCharacter` durumunu ağ kopyalarına (network replicas) eşler ve sahip girdisini aktarır/öngörür |
 | `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Sunucu `LevelSet` ve istemci `LevelHost` düğümlerini `NetSession` oturumuna bağlar |
 
@@ -183,15 +189,15 @@ eklentiye bağımlıdır. Eklenti başına gereksinimler için bkz. [Kendi proje
 | Dosya | Sorumluluk |
 |---|---|
 | `boot.tscn`, `boot.gd` | `DemoBoot` (ana sahne): mevcutsa tek oyunculuyu yerel `network/net_host.tscn` üzerinden, değilse `main.tscn` üzerinden başlatır (ağ sınıflarına durağan bağımlılık yoktur) |
-| `main.tscn`, `main.gd` | `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay` ve `LoadingScreen` düğümlerini bağlayan kalıcı oyun kabuğu. Onaylanan bir "kullan" isteği yalnızca `use_action` içinde eyleme dönüşür (boşsa kahraman alanı hemen kullanır); `places_hero = false` ise kahramanın yerleştirilmesini ağ sunucusu gibi başka bir şeye bırakır |
+| `main.tscn`, `main.gd` | `LevelHost`, `PlayableHero`, `ActionPrompt`, `Interactable`, `CursorController`, `SubtitleDisplay` ve `LoadingScreen` düğümlerini bağlayan kalıcı oyun kabuğu. Bir etkinleştirme yalnızca `use_action` içinde eyleme dönüşür (boşsa kahraman doğrudan `Interactable.interact()` çağırır); `places_hero = false` ise kahramanın yerleştirilmesini ağ sunucusu gibi başka bir şeye bırakır |
 | `player/player.tscn`, `player_locomotion.tres` | Yeniden kullanılabilir karakter gövdesi birleşimi ve varsayılan `LocomotionSettings` |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: karakter + girdi + kamera + eğime hizalanan tıklama işaretçisi + yol önizlemesi |
-| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: portallar ve `UseZone` nesneleri için paylaşılan eylem istemi |
-| `things/` | `UseZone`, kol ve mangal betikleri (prefabrik sahneleri `shared/world/levels/world/brazier/` içindedir), yelkenli sahnesi ve tekneyi fizik adımlarıyla ilerleten `DemoBoatSailing` |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: karakter + girdi + kamera + eğime hizalanan tıklama işaretçisi + yol önizlemesi + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: portallar ve `Interactable` nesneleri için paylaşılan eylem istemi |
+| `things/` | Kol ve mangal betikleri (prefabrik sahneleri `shared/world/levels/world/brazier/` içindedir), yelkenli sahnesi ve tekneyi fizik adımlarıyla ilerleten `DemoBoatSailing` |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: ekran altı karakter konuşma altyazıları |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: model/ad önizlemeli ve engelleyene dönen baş/gövde dönüşlü devriye NPC'si (`state_changed` + `get_blocker()`) |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`: demonun `NetLevels` üzerindeki yolculuk kuralları: portal komutu, tekil veya grup yolculuğu (`travel_together`), yeni gelenlerin nerede belireceği ve oyuncusu kalmayan bir seviyenin ne zaman boşaltılacağı |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`: istemci sunucudan bir `UseZone` kullanmasını ister (`main.gd` içindeki `use_action` üzerinden), sunucu da onu o oyuncunun karakteriyle kullanır; bir oyuncunun oyunu kendi bölgelerini asla kendisi kullanmaz, çünkü bunlar ağ kopyalarının parçalarıdır |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: istemci sunucudan bir `Interactable` etkinleştirmesini ister (`main.gd` içindeki `use_action` üzerinden), sunucu da onu o oyuncunun karakteriyle doğrulayıp etkinleştirir; bir oyuncunun oyunu ağ kopyaları üzerindeki kendi etkileşimli nesnelerini asla yerel olarak etkinleştirmez |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: her istemcide, sunucunun bağlantısını kaybettiği bir oyuncunun her nesnesinin üzerinde oyuncu tablosundan okunan bir rozet; yakın mesafede `CameraArm.get_fade()` ile solar |
 | `network/demo_net_game.gd` | `DemoNetGame`: sunucu ile istemcilerin paylaştıkları: oyuncunun seçimleriyle kahraman türü, kol/mangal/tekne/devriye şemaları (devriye `look_offset` dahil), sürüm ve başlatıcı seçenekleri |
 | `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: ağ demosunun başlangıç ekranı: yerel test, katılma, oyun kurma, bu pencerede sunucu ve çökme sonrası oyuna dönüş |
@@ -218,7 +224,7 @@ Düğüm başvuruları `main.tscn`, `playable_hero.tscn` ve `player.tscn` içind
 
 Örneklenen `player.tscn` içinden (`NavigationMover`) kaynaklanan bağlantılar `playable_hero.gd` içinde kurulur; çünkü
 Godot'da bir sahneyi kaydetmek, iç içe bir sahne örneğinin içinden kaynaklanan editör bağlantılarını korumaz. `main.gd`
-ise `LevelHost`, `UseZone`, `ActionPrompt` ve `SubtitleDisplay` bağlantılarını kodda kurar (bkz.
+ise `LevelHost`, `Interactable`, `ActionPrompt` ve `SubtitleDisplay` bağlantılarını kodda kurar (bkz.
 [Kabuk](systems/levels.md#kabuk)).
 
 ## Ayarlar

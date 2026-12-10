@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # Bilinen sorunlar
 
 [← Belge dizini](index.md)
@@ -87,13 +87,13 @@ Bilinen proje sınırlamaları ve Godot motor tuhaflıkları ile pratik geçici 
 - **Yuvarlanmış döndürmeler "non-uniform scale" uyarılarını tetikler:** `.tscn` içinde `Transform3D` taban değerlerini
   yalnızca 4 basamakla kaydetmek > `1e-5` eksen uzunluğu kaymasına yol açar. `Transform3D` değerlerini her zaman tam
   duyarlılıkla (9 anlamlı basamak) serileştirin.
-- **`shared/` hâlâ birkaç GDScript bağlantısı barındırır:** Seviye sahneleri ve `teleport_pad.tscn`,
-  `point_of_interest.gd`, `spawn_point.gd` ve `level_portal.gd` betiklerini bağlar; demo seviyeleri `gdscript/npc/`
-  devriyelerini ve `gdscript/things/` içindeki tekneyi yerleştirir; kol ve mangal prefab'ları `gdscript/things/`
-  içindeki `lever.gd`, `brazier.gd` ve `use_zone.gd` betiklerini bağlar; `shared/world/` içinde ise `WorldLighting`,
-  `shader_includes.gd` ile üç dekor nesnesi betiği
-  (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`) bulunur. Bir C# uyarlaması eşleşen C# bileşenleri veya dilden
-  bağımsız işaretçiler gerektirecektir.
+- **`shared/` hâlâ birkaç GDScript bağlantısı barındırır:** Seviye sahneleri, `teleport_pad.tscn` ve
+  `brazier_lever.tscn`, `point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd` ve `interactable.gd` betiklerini
+  bağlar; demo seviyeleri `gdscript/npc/` devriyelerini ve `gdscript/things/` içindeki tekneyi yerleştirir; kol ve
+  mangal prefab'ları `gdscript/things/` içindeki `lever.gd` ve `brazier.gd` betiklerini bağlar; `shared/world/` içinde
+  ise `WorldLighting`, `shader_includes.gd` ile dört dekor nesnesi betiği (`static_prop.gd`, `flicker.gd`,
+  `hover_spin.gd`, `interact_zone_ring.gd`) bulunur. Bir C# uyarlaması eşleşen C# bileşenleri veya dilden bağımsız
+  işaretçiler gerektirecektir.
 - **Penceresiz hemen çıkışta ses yürütme sızıntıları:** `--fixed-fps` altında simüle edilen oyun süresi gerçek zamanlı
   ses yürütümünü geride bırakır; bu nedenle ayak seslerinden hemen sonra çıkmak sızdırılmış `AudioStreamPlayback`
   nesneleri bildirebilir. Çıkmadan önce sahneyi serbest bırakın ve kısa süre bekleyin (`tests/run_checks.gd` 0,1 sn

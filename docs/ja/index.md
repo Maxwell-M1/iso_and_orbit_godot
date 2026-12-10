@@ -1,11 +1,11 @@
-<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
+<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
 # ドキュメント
 
 [English](../en/index.md) · [Español](../es/index.md) · **日本語** · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
 
 > これは[英語の原文](../en/index.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-Godot 4.7でアイソメトリックやトップダウンのRPGを作るための、クリック移動式キャラクターコントローラーとオービットカメラのフレームワークです。2つのレベルを使ったシングルプレイヤーおよびネットワークデモを同梱しています。全体像は[README](../../README.ja.md)からご覧ください。
+Godot 4.7でアイソメトリックやトップダウンのRPGを作るための、クリック移動式キャラクターコントローラーとオービットカメラのフレームワークです。3つのレベルを使ったシングルプレイヤーおよびネットワークデモを同梱しています。全体像は[README](../../README.ja.md)からご覧ください。
 
 英語のドキュメントが最初に保守されており、翻訳の基準となります。翻訳は英語版の更新から遅れる場合があります。
 
@@ -51,6 +51,9 @@ Godot 4.7でアイソメトリックやトップダウンのRPGを作るため�
 - [クリック移動コンポーネント](../../addons/iso_orbit/click_to_move/README.ja.md)
 - [地上キャラクター](../../addons/iso_orbit/ground_character/README.ja.md)
 - [クリック移動 → 地上キャラクター](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.ja.md)
+- [インタラクト可能オブジェクト](../../addons/iso_orbit/interactables/README.ja.md)
+- [クリック移動 → インタラクト可能オブジェクト](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.ja.md)
+- [カーソル](../../addons/iso_orbit/cursors/README.ja.md)
 - [ネットワークプレイ](../../addons/iso_orbit/network/README.ja.md)
 - [地上キャラクター → ネットワーク](../../addons/iso_orbit/adapter_ground_character_to_network/README.ja.md)
 - [レベル → ネットワーク](../../addons/iso_orbit/adapter_levels_to_network/README.ja.md)

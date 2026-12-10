@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
+<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
 # 从 1.3.0 迁移到 2.0.0
 
 [← 文档目录](index.md)
@@ -112,7 +112,7 @@ hero.mover.stop()
 | `show_for(portal)` | `show_for(source, text, arguments)`；传送门示例：`show_for(portal, "Teleport to %s", [portal.title])` |
 | 在提示上导出 `text_format` | 作为 `text` 传入 `show_for()`，格式占位符参数通过 `arguments` 传入 |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node`（仅处理传送门的调用方可以写 `get_offer() as LevelPortal`） |
-| `confirmed(portal)` | `confirmed(source)`；由游戏框架分派传送门传送或 `UseZone` 交互 |
+| `confirmed(portal)` | `confirmed(source)`；由游戏框架分派传送门传送或 `Interactable` 交互 |
 
 重命名过程中脚本 UID 已完整保留。请一并更新复制的场景路径、类名、导出引用和调用点（使用自定义提示的游戏无需修改）。演示将拉杆、火盆和帆船的脚本放在 `gdscript/things/` 中；拉杆和火盆的预制体位于 `shared/world/levels/world/brazier/`。
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
+<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
 # Belgeler
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · **Türkçe** · [简体中文](../zh_CN/index.md)
@@ -6,7 +6,7 @@
 > Bu, [İngilizce orijinalin](../en/index.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
 Godot 4.7 için izometrik ve yukarıdan bakışlı RPG'lere yönelik tıklayarak hareket eden karakter kontrolcüsü ve yörünge
-kamerası çatısı; iki seviyeli tek oyunculu ve ağ demosuyla birlikte gelir. Genel bakış için
+kamerası çatısı; üç seviyeli tek oyunculu ve ağ demosuyla birlikte gelir. Genel bakış için
 [README](../../README.tr.md) ile başlayın.
 
 İngilizce belgeler önce güncellenir ve geriden gelebilecek çeviriler için başvuru kaynağı işlevi görür.
@@ -75,6 +75,10 @@ Aşağıdan bir konu seçin. Bağımsız eklenti kurulum kılavuzları sistem ba
 - [Tıklayarak hareket bileşenleri](../../addons/iso_orbit/click_to_move/README.tr.md)
 - [Yerde hareket eden karakter](../../addons/iso_orbit/ground_character/README.tr.md)
 - [Tıklayarak hareket → yer karakteri](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.tr.md)
+- [Etkileşimli nesneler](../../addons/iso_orbit/interactables/README.tr.md)
+- [Tıklayarak hareket → etkileşimli
+  nesneler](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.tr.md)
+- [İmleçler](../../addons/iso_orbit/cursors/README.tr.md)
 - [Ağ oyunu](../../addons/iso_orbit/network/README.tr.md)
 - [Yerde hareket eden karakter → ağ](../../addons/iso_orbit/adapter_ground_character_to_network/README.tr.md)
 - [Seviyeler → ağ](../../addons/iso_orbit/adapter_levels_to_network/README.tr.md)

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
+<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
 # Migración de 1.3.0 a 2.0.0
 
 [← Índice de documentación](index.md)
@@ -153,7 +153,7 @@ El aviso de viaje de la demo se generalizó en `ActionPrompt`:
 | `show_for(portal)` | `show_for(source, text, arguments)`; para un portal: `show_for(portal, "Teleport to %s", [portal.title])` |
 | `text_format` exportado en el aviso | Se pasa como `text` a `show_for()`, con marcadores de formato en `arguments` |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node` (los llamadores exclusivos de portal pueden convertir `get_offer() as LevelPortal`) |
-| `confirmed(portal)` | `confirmed(source)`; el contenedor del juego despacha viaje por portal o interacción `UseZone` |
+| `confirmed(portal)` | `confirmed(source)`; el contenedor del juego despacha viaje por portal o interacción `Interactable` |
 
 El UID del script se preservó en el renombrado. Actualiza juntos las rutas de escena copiadas, nombres de clase,
 referencias exportadas y puntos de llamada (los juegos que usan su propio aviso no necesitan cambios). La demo

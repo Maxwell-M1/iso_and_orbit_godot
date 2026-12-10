@@ -3,7 +3,7 @@
 [← Documentation index](../index.md)
 
 How levels are managed and swapped: `LevelHost` and `LoadingScreen`, `LevelPortal` and `SpawnPoint`, `LevelSet` for
-multi-level servers, `PlayableHero`, and the demo's two levels. The reusable package is `addons/iso_orbit/levels/`;
+multi-level servers, `PlayableHero`, and the demo's three levels. The reusable package is `addons/iso_orbit/levels/`;
 `PlayableHero`, `ActionPrompt`, and the game shell (`gdscript/main.tscn`) are demo files assembled from the addons.
 
 ## The shell
@@ -24,9 +24,9 @@ multi-level servers, `PlayableHero`, and the demo's two levels. The reusable pac
 
 | Signal | Shell action |
 |---|---|
-| `LevelHost.portal_entered(portal)` | Shows the action prompt for `portal` (unless `auto_travel` is `true`). When overlapping two portals, shows the most recently entered one |
-| `LevelHost.portal_exited(portal)` | Hides that prompt; if the hero still stands inside another portal or use zone, restores its prompt |
-| `ActionPrompt.confirmed(source)` | Verifies the hero can still interact with `source`, then calls `portal.travel()` or `UseZone.use(hero.character)` |
+| `LevelHost.portal_entered(portal)` | Shows the action prompt for `portal` (unless `auto_travel` is `true`). When overlapping multiple offers, selects by highest `priority` then closest horizontal distance |
+| `LevelHost.portal_exited(portal)` | Hides that prompt; if the hero still stands inside another portal or `Interactable`, restores its prompt |
+| `ActionPrompt.confirmed(source)` | Verifies the hero can still interact with `source`, then calls `portal.travel()` or activates `Interactable` |
 | `LevelHost.level_change_started` | Hides the action prompt, subtitles, and HUD; disables hero controls |
 | `LevelHost.level_loaded(level, spawn)` | Restores previously discovered `PointOfInterest` states, connects level character speech to `SubtitleDisplay`, places the hero at `spawn` with the camera behind it, and restores HUD visibility behind the loading screen |
 | `LevelHost.level_change_finished` | Re-enables hero controls |
@@ -40,10 +40,11 @@ places are tracked per session by level path and node path: reloading a level ma
 The `Hero` instance persists across level changes, keeping its stamina, selected look, and floating state.
 Teleportation clears active movement and resets camera tracking; saved preferences remain in the `Settings` autoload.
 
-Portals and `UseZone` areas (`gdscript/things/use_zone.gd`) share one ordered prompt stack in the shell. The most
-recently entered zone supplies the active prompt; leaving or freeing it restores the previous overlapping zone. A
-single E press or LMB click confirms only the top prompt. A level change hides the prompt, a successful transition
-clears the stack, and a failed transition restores any valid prompt on the current level.
+Portals and proximity-tracked `Interactable` nodes (`addons/iso_orbit/interactables/`) share one active prompt in the
+shell. When multiple offers overlap, the shell chooses the highest `priority` first and the closest horizontal distance
+second (with hysteresis and a slight facing tie-break), updating live as the hero moves and optionally highlighting the
+chosen object. A single E press or LMB click on the prompt confirms only the active offer. A level change hides the
+prompt, a successful transition clears the list, and a failed transition restores any valid prompt on the current level.
 
 ## A level change
 
@@ -185,8 +186,8 @@ When multiple characters spawn at one marker (such as multiplayer players), `fin
 returns the nearest unobstructed spot in a grid spaced `spacing` (1.5 m) apart—marker center first, then alternating
 right/left, then rows behind. A candidate spot is valid when `body`'s enabled collision shapes touch no colliding world
 geometry or characters (excluding `ignored`), solid non-character ground lies beneath it, and—when `keep_out_of_areas`
-is `true`—no monitoring `Area3D` matching the body's layer overlaps it (avoiding spawning inside portals, use zones, or
-discovery areas). Returned spots stay reserved until the next physics step so simultaneous spawns never stack on top
+is `true`—no monitoring `Area3D` matching the body's layer overlaps it (avoiding spawning inside portals, proximity
+areas, or discovery areas). Returned spots stay reserved until the next physics step so simultaneous spawns never stack
 of each other (reservations are scoped per 3D world and respect `body`'s full collision shape transforms). The body need
 not be in the tree yet. The search uses the body's world orientation (its own basis if it is not in the tree); if
 placement rotates the body, call `find_free_place_with_basis(body, body_basis, ignored = [])` with its intended global
@@ -287,11 +288,11 @@ Never move the `PlayableHero` root node at runtime—`Character` moves inside it
 ## The demo's levels
 
 **Green Vale** (`shared/world/levels/world/world.tscn`; see [World and navigation](world-and-navigation.md)) contains
-under `Travel`: `Start` (`spawn_name = &"default"`) at origin facing north, `IslandPad` beside the Ancient Circle 12 m
-north of spawn, and `FromIsland` (`spawn_name = &"from_island"`) beside that pad facing east. Near spawn,
-`Things/Lever` toggles `Things/Brazier` (stand nearby and press E or LMB click the action prompt; both prefabs live in
-`shared/world/levels/world/brazier/`). Both levels reuse `shared/world/props/teleport_pad/teleport_pad.tscn` with
-per-instance target settings.
+under `Travel`: `Start` (`spawn_name = &"default"`) at origin facing north, `IslandPad` and `YardPad` beside the Ancient
+Circle 12 m north of spawn, and `FromIsland` (`spawn_name = &"from_island"`) and `FromYard`
+(`spawn_name = &"from_yard"`) beside those pads. Near spawn, `Things/Lever` toggles `Things/Brazier` (LMB click it from
+afar, or stand nearby and press E; both prefabs live in `shared/world/levels/world/brazier/`). All three levels reuse
+`shared/world/props/teleport_pad/teleport_pad.tscn` with per-instance target settings.
 
 **Lonely Isle** (`shared/world/levels/island/island.tscn`) is a 30 m diameter island built from Green Vale's shared
 props and shaders plus two island-local materials:
@@ -312,7 +313,12 @@ props and shaders plus two island-local materials:
 bobbing purely from wrapped route distance in meters. The boat has no collision; disabling its `Sailing` child lets
 external code (such as a network schema) drive its progress directly.
 
-Both levels share `shared/world/lighting/world_environment_vibrant.tres`, with per-level `Sun` nodes bound via
+**Interaction Yard** (`shared/world/levels/interact_yard/interact_yard.tscn`), reached through Green Vale's `YardPad`
+and returning via `HomePad` to `from_yard`, is a calibration yard with 8 stations demonstrating `Interactable`
+configurations: equal-priority overlap, priority override, nested ranges, custom click `approach_point`, wall occlusion,
+disabled and unreachable states, three-way overlap, and one-sided `proximity_area`.
+
+All three levels share `shared/world/lighting/world_environment_vibrant.tres`, with per-level `Sun` nodes bound via
 `WorldLighting` for the **Settings (F10) → Image** tab (see [Settings: Image](../settings.md#image)). The teleport pad
 prefab has no collision so navigation meshes beneath it remain continuous.
 

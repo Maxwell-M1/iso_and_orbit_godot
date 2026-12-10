@@ -1,11 +1,11 @@
-<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
+<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
 # 关卡
 
 [← 文档目录](../index.md)
 
 > 本文是[英文原文](../../en/systems/levels.md)的翻译。两者不一致时，以英文版为准。
 
-本页介绍关卡的管理与切换：`LevelHost` 和 `LoadingScreen`、`LevelPortal` 和 `SpawnPoint`、面向多关卡服务端的 `LevelSet`、`PlayableHero`，以及演示项目的两个关卡。可复用插件包位于 `addons/iso_orbit/levels/`；`PlayableHero`、`ActionPrompt` 和游戏外壳（`gdscript/main.tscn`）是由这些插件组装而成的演示项目文件。
+本页介绍关卡的管理与切换：`LevelHost` 和 `LoadingScreen`、`LevelPortal` 和 `SpawnPoint`、面向多关卡服务端的 `LevelSet`、`PlayableHero`，以及演示项目的三个关卡。可复用插件包位于 `addons/iso_orbit/levels/`；`PlayableHero`、`ActionPrompt` 和游戏外壳（`gdscript/main.tscn`）是由这些插件组装而成的演示项目文件。
 
 ## 外壳场景
 
@@ -24,9 +24,9 @@
 
 | 信号 | 外壳响应 |
 |---|---|
-| `LevelHost.portal_entered(portal)` | 显示 `portal` 的操作提示（除非 `auto_travel` 为 `true`）。同时重叠两个传送门时显示最近进入的那一个 |
-| `LevelHost.portal_exited(portal)` | 隐藏该提示；若英雄仍站在另一传送门或交互区内，恢复其操作提示 |
-| `ActionPrompt.confirmed(source)` | 验证英雄仍可与 `source` 交互，随后调用 `portal.travel()` 或 `UseZone.use(hero.character)` |
+| `LevelHost.portal_entered(portal)` | 显示 `portal` 的操作提示（除非 `auto_travel` 为 `true`）。同时重叠多个候选项时，先按最高 `priority`、再按最近水平距离选择 |
+| `LevelHost.portal_exited(portal)` | 隐藏该提示；若英雄仍站在另一传送门或 `Interactable` 内，恢复其操作提示 |
+| `ActionPrompt.confirmed(source)` | 验证英雄仍可与 `source` 交互，随后调用 `portal.travel()` 或激活 `Interactable` |
 | `LevelHost.level_change_started` | 隐藏操作提示、字幕和 HUD；禁用英雄操作 |
 | `LevelHost.level_loaded(level, spawn)` | 恢复之前已发现的 `PointOfInterest` 状态，将关卡角色语音连接到 `SubtitleDisplay`，把英雄摆放到 `spawn` 并将相机对准其背后，然后在加载画面背后恢复 HUD 可见性 |
 | `LevelHost.level_change_finished` | 重新启用英雄操作 |
@@ -36,7 +36,7 @@
 
 `Hero` 实例在关卡切换之间保持存活，保留体力、已选外观和悬浮状态。传送会清空活动移动并重置相机追踪；保存的偏好设置保留在 `Settings` 自动加载中。
 
-传送门与 `UseZone` 区域（`gdscript/things/use_zone.gd`）在外壳中共用同一个有序提示栈。最近进入的区域提供当前操作提示；离开或销毁该区域时会恢复上一个重叠区域的提示。按一次 E 或左键点击仅确认栈顶提示。关卡开始切换时会隐藏提示，切换成功会清空栈，切换失败则恢复当前关卡上仍有效的提示。
+传送门与启用近距离追踪的 `Interactable` 节点（`addons/iso_orbit/interactables/`）在外壳中共用同一个活动操作提示。当多个候选项重叠时，外壳先按最高 `priority`、再按最近水平距离选择（带有滞回和轻微的朝向打破平局机制），并随英雄移动实时更新，还可选择高亮所选物体。按一次 E 或左键点击提示仅确认当前活动候选项。关卡开始切换时会隐藏提示，切换成功会清空列表，切换失败则恢复当前关卡上仍有效的提示。
 
 ## 关卡切换
 
@@ -125,7 +125,7 @@
 
 `LevelHost.find_spawn_point(name, level)` 在 `level`（省略则为当前关卡）中查找匹配的 `SpawnPoint`，找不到时回退到 `default` 或 `null`（关卡切换时找不到会记录警告并回退到根节点）。每个关卡都应定义一个 `default` 出生点；注意查找匹配的是 `spawn_name` 而非节点名（演示项目中 `Start` 和 `Arrival` 均具有 `spawn_name = &"default"`）。若有多个点共用同一 `spawn_name`，场景树顺序最靠前的生效。没有 `LevelHost` 时可用 `SpawnPoint.find(level, name)` 执行相同查找。
 
-多名角色在同一个标记处生成（例如多人游戏玩家）时，`find_free_place(body, ignored = [])` 会在间距为 `spacing`（1.5 米）的网格中查找最近的无遮挡空位——先查标记中心，再左右交替，再逐排向后。候选点有效的条件是：`body` 启用的碰撞形状不与任何碰撞世界几何体或角色重叠（排除 `ignored`），下方有非角色的实体地面，且当 `keep_out_of_areas` 为 `true` 时不与任何掩码匹配刚体物理层的监控中 `Area3D` 重叠（避免生成在传送门、交互区或地点发现区内）。返回的位置会保留占位直到下一个物理步，防止同时生成的多个角色叠在一起（占位按各自 3D 世界隔离，并完整考虑 `body` 的碰撞形状变换）。该刚体此时不必已在场景树中。搜索使用刚体在世界中的朝向（若不在场景树中，则使用其自身的基矩阵）；如果摆放时还会旋转刚体，请调用 `find_free_place_with_basis(body, body_basis, ignored = [])` 并传入目标全局基矩阵。若找不到空位，`find_free_place()` 会回退到标记原点并记录警告。
+多名角色在同一个标记处生成（例如多人游戏玩家）时，`find_free_place(body, ignored = [])` 会在间距为 `spacing`（1.5 米）的网格中查找最近的无遮挡空位——先查标记中心，再左右交替，再逐排向后。候选点有效的条件是：`body` 启用的碰撞形状不与任何碰撞世界几何体或角色重叠（排除 `ignored`），下方有非角色的实体地面，且当 `keep_out_of_areas` 为 `true` 时不与任何掩码匹配刚体物理层的监控中 `Area3D` 重叠（避免生成在传送门、近距离区域或地点发现区内）。返回的位置会保留占位直到下一个物理步，防止同时生成的多个角色叠在一起（占位按各自 3D 世界隔离，并完整考虑 `body` 的碰撞形状变换）。该刚体此时不必已在场景树中。搜索使用刚体在世界中的朝向（若不在场景树中，则使用其自身的基矩阵）；如果摆放时还会旋转刚体，请调用 `find_free_place_with_basis(body, body_basis, ignored = [])` 并传入目标全局基矩阵。若找不到空位，`find_free_place()` 会回退到标记原点并记录警告。
 
 若需围绕任意变换搜索空位（例如让新加入的玩家生成在主机玩家身旁），请调用 `SpawnPoint.find_free_place_around(near, origin, body, body_basis)`（可选参数 `ignored = []`、`spacing = 1.5`、`keep_out_of_areas = true`）。它在 `near` 所在的世界中搜索，各排沿 `origin` 的 x 轴横向排布并沿其 z 轴向后延伸，共享同一套按世界隔离的占位机制，找不到空位时返回 `NAN` 向量。
 
@@ -187,7 +187,7 @@
 
 ## 演示项目的关卡
 
-**翠谷**（`shared/world/levels/world/world.tscn`；见[世界与导航](world-and-navigation.md)）在 `Travel` 节点下包含：位于原点面朝北方的 `Start`（`spawn_name = &"default"`），位于出生点以北 12 米远古石环旁的 `IslandPad`，以及紧邻该传送阵面朝东方的 `FromIsland`（`spawn_name = &"from_island"`）。出生点附近的 `Things/Lever` 控制 `Things/Brazier` 的开关（走近后按 E 或左键点击操作提示；两个预制件位于 `shared/world/levels/world/brazier/`）。两个关卡都复用 `shared/world/props/teleport_pad/teleport_pad.tscn` 并按实例配置目标参数。
+**翠谷**（`shared/world/levels/world/world.tscn`；见[世界与导航](world-and-navigation.md)）在 `Travel` 节点下包含：位于原点面朝北方的 `Start`（`spawn_name = &"default"`），位于出生点以北 12 米远古石环旁的 `IslandPad` 和 `YardPad`，以及紧邻这些传送阵的 `FromIsland`（`spawn_name = &"from_island"`）和 `FromYard`（`spawn_name = &"from_yard"`）。出生点附近的 `Things/Lever` 控制 `Things/Brazier` 的开关（可从远处左键点击它，或走近后按 E；两个预制件位于 `shared/world/levels/world/brazier/`）。三个关卡都复用 `shared/world/props/teleport_pad/teleport_pad.tscn` 并按实例配置目标参数。
 
 **孤岛**（`shared/world/levels/island/island.tscn`）是一座直径 30 米的小岛，由翠谷的共享道具和着色器加两份岛屿专属材质搭建而成：
 
@@ -201,7 +201,9 @@
 
 `Things/Boat` 沿 `Routes/BoatRoute`（孤岛边界外的一条闭合曲线）以 2 米/秒航行，纯粹依据循环绕行的米制路程计算位置和起伏。小船没有碰撞；禁用其 `Sailing` 子节点后即可由外部代码（例如网络模式）直接驱动其进度。
 
-两个关卡共用 `shared/world/lighting/world_environment_vibrant.tres`，并通过 `WorldLighting` 绑定各关卡的 `Sun` 节点，供 **设置 (F10) → 画面** 选项卡调整（见[设置：画面](../settings.md#画面)）。传送阵预制件不含碰撞体，以保持其下方导航网格连续不断裂。
+**交互演练场**（`shared/world/levels/interact_yard/interact_yard.tscn`）可经由翠谷的 `YardPad` 前往，并通过 `HomePad` 返回 `from_yard`，是一处带有 8 个展台的校准场地，用于演示各种 `Interactable` 配置：相同优先级重叠、优先级覆盖、嵌套范围、自定义点击 `approach_point`、墙壁遮挡、禁用与不可达状态、三方重叠以及单侧 `proximity_area`。
+
+三个关卡共用 `shared/world/lighting/world_environment_vibrant.tres`，并通过 `WorldLighting` 绑定各关卡的 `Sun` 节点，供 **设置 (F10) → 画面** 选项卡调整（见[设置：画面](../settings.md#画面)）。传送阵预制件不含碰撞体，以保持其下方导航网格连续不断裂。
 
 ## 添加新关卡
 

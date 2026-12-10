@@ -141,7 +141,7 @@ The demo's travel prompt was generalized into `ActionPrompt`:
 | `show_for(portal)` | `show_for(source, text, arguments)`; for a portal: `show_for(portal, "Teleport to %s", [portal.title])` |
 | `text_format` exported on the prompt | Passed as `text` to `show_for()`, with format placeholders in `arguments` |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node` (portal-only callers can cast `get_offer() as LevelPortal`) |
-| `confirmed(portal)` | `confirmed(source)`; the game shell dispatches portal travel or `UseZone` interaction |
+| `confirmed(portal)` | `confirmed(source)`; the game shell dispatches portal travel or `Interactable` interaction |
 
 The script UID was preserved across the rename. Update copied scene paths, class names, exported references, and call
 sites together (games using their own prompt need no change). The demo keeps the scripts of its lever, brazier,

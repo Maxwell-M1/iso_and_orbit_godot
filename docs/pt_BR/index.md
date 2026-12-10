@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
+<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
 # Documentação
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · **Português (Brasil)** · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -7,7 +7,7 @@
 > Onde houver diferenças, a versão em inglês é a correta.
 
 Um framework de controlador de personagem de clicar para mover e câmera orbital para RPGs isométricos e de visão
-superior no Godot 4.7, distribuído com uma demo solo e em rede de dois níveis. Comece pelo
+superior no Godot 4.7, distribuído com uma demo solo e em rede de três níveis. Comece pelo
 [README](../../README.pt_BR.md) para uma visão geral.
 
 A documentação em inglês é mantida primeiro e serve como referência para as traduções, que podem ficar defasadas em
@@ -78,6 +78,9 @@ Escolha um tópico abaixo. Os guias de configuração de cada addon independente
 - [Personagem terrestre](../../addons/iso_orbit/ground_character/README.pt_BR.md)
 - [Clicar para mover → personagem
   terrestre](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.pt_BR.md)
+- [Interagíveis](../../addons/iso_orbit/interactables/README.pt_BR.md)
+- [Clicar para mover → interagíveis](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.pt_BR.md)
+- [Cursores](../../addons/iso_orbit/cursors/README.pt_BR.md)
 - [Jogo em rede](../../addons/iso_orbit/network/README.pt_BR.md)
 - [Personagem terrestre → rede](../../addons/iso_orbit/adapter_ground_character_to_network/README.pt_BR.md)
 - [Níveis → rede](../../addons/iso_orbit/adapter_levels_to_network/README.pt_BR.md)

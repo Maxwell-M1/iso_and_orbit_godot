@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
+<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -33,6 +33,8 @@ Demo menüsü olmadan tek başına bir kahraman için **Inspector** (Denetleyici
 | **Geri yürürken (S) yavaşlama** %0…80 (yalnızca Yana adım) | `gameplay/backward_slowdown` | %30 | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Basılı Sol tuş ile koşarken imleci gizle** | `gameplay/hide_cursor_on_hold` | Açık | `PointClickMoveInput.hide_cursor_while_held` |
 | **Sol tuş ile koşarken Sağ tuş yalnızca kamerayı döndürür** | `gameplay/look_around` | Açık | `PointClickMoveInput.look_around_while_held`; Kapalı, HUD ipucu satırını da gizler |
+| **Etkileşim**: Fare ve tuş / Yalnızca fare / Yalnızca tuş | `gameplay/interaction_mode` | Fare ve tuş | `InteractablePointer.enabled`, `ClickToInteract.enabled` ve `ActionPrompt.enabled` |
+| **E için yakındaki nesneyi vurgula** | `gameplay/highlight_nearby` | Açık | `Main.set_highlight_nearby()` (**Etkileşim** **Yalnızca fare** iken kilitlidir) |
 
 ## Karakter
 
@@ -194,6 +196,7 @@ pencere açılıp kapansa da yaşamayı sürdürür.
 |---|---|---|---|
 | **Dil** (kurulu arayüz çevirileri) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Arayüz ölçeği** %50…100 | `interface/ui_scale` | %75 | Kök pencere `content_scale_factor` |
+| **İmleç ölçeği** %50…200 | `interface/cursor_scale` | %100 | `CursorController.cursor_scale = value / 100` (%100 her stilin `CursorStyle.base_size` değerini kullanır, varsayılan 48 px) |
 | **FPS sayacı** | `interface/fps_counter` | Açık | `Hud/FpsCounter` görünürlüğü |
 | **Kontrol ipuçları ve hız** | `interface/help` | Açık | `Hud/Panel` görünürlüğü |
 | **Karakter yol çizgisi** | `interface/path_line` | Kapalı | `Hero/PathView` görünürlüğü |
@@ -238,9 +241,9 @@ değerini korur.
 ## Bağımlı ayarlar
 
 Üst seçeneği kapalıyken etkisi olmayan ayarlar otomatik olarak soluklaşır ve kilitlenir: **Yana adım** olmadan geri
-yavaşlama, **Zıplama** olmadan zıplama yüksekliği, hızlı koşu (sprint) (**Depar**) olmadan alt seçenekleri, **Depar
-yorgunluğu** olmadan dayanıklılık süresi, anahtarları olmadan kamera takip süreleri ve dikey açı (pitch)/yükseklik
-hedefleri ile süzülürken ayak sesleri.
+yavaşlama, **Yalnızca fare** altında **E için yakındaki nesneyi vurgula**, **Zıplama** olmadan zıplama yüksekliği,
+hızlı koşu (sprint) (**Depar**) olmadan alt seçenekleri, **Depar yorgunluğu** olmadan dayanıklılık süresi, anahtarları
+olmadan kamera takip süreleri ve dikey açı (pitch)/yükseklik hedefleri ile süzülürken ayak sesleri.
 
 ---
 

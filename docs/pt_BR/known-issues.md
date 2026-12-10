@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # Problemas conhecidos
 
 > Esta é uma tradução do [original em inglês](../en/known-issues.md).
@@ -91,12 +91,13 @@ Limitações atuais do projeto e peculiaridades da engine Godot, com soluções 
 - **Rotações arredondadas disparam avisos de "escala não uniforme":** Salvar valores de base de `Transform3D` em `.tscn`
   com apenas 4 dígitos causa desvio no comprimento dos eixos > `1e-5`. Serialize sempre valores `Transform3D` com
   precisão completa (9 dígitos significativos).
-- **`shared/` ainda mantém alguns acoplamentos em GDScript:** As cenas de nível e `teleport_pad.tscn` anexam
-  `point_of_interest.gd`, `spawn_point.gd` e `level_portal.gd`; os níveis da demo instanciam patrulhas de
-  `gdscript/npc/` e o barco de `gdscript/things/`; os prefabs da alavanca e do braseiro anexam `lever.gd`,
-  `brazier.gd` e `use_zone.gd` de `gdscript/things/`; e `shared/world/` contém `WorldLighting`, `shader_includes.gd`
-  e três scripts de objetos (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`). Um porte em C# precisará de
-  componentes C# equivalentes ou marcadores independentes de linguagem.
+- **`shared/` ainda mantém alguns acoplamentos em GDScript:** As cenas de nível, `teleport_pad.tscn` e
+  `brazier_lever.tscn` anexam `point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd` e `interactable.gd`; os níveis
+  da demo instanciam patrulhas de `gdscript/npc/` e o barco de `gdscript/things/`; os prefabs da alavanca e do braseiro
+  anexam `lever.gd` e `brazier.gd` de `gdscript/things/`; e `shared/world/` contém `WorldLighting`,
+  `shader_includes.gd` e quatro scripts de objetos (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`,
+  `interact_zone_ring.gd`). Um porte em C# precisará de componentes C# equivalentes ou marcadores independentes de
+  linguagem.
 - **Vazamento de reprodução de áudio em saída imediata no modo headless:** Sob `--fixed-fps`, o tempo simulado do jogo
   ultrapassa a reprodução de áudio em tempo real, de modo que sair imediatamente após passos pode relatar objetos
   `AudioStreamPlayback` vazados. Libere a cena e aguarde brevemente antes de encerrar (`tests/run_checks.gd` aguarda

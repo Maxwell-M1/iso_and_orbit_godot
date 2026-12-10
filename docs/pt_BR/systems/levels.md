@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
+<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
 # Níveis
 
 [← Índice da documentação](../index.md)
@@ -7,7 +7,7 @@
 > é a correta.
 
 Como os níveis são gerenciados e trocados: `LevelHost` e `LoadingScreen`, `LevelPortal` e `SpawnPoint`, `LevelSet` para
-servidores com vários níveis, `PlayableHero` e os dois níveis da demo. O pacote reutilizável é
+servidores com vários níveis, `PlayableHero` e os três níveis da demo. O pacote reutilizável é
 `addons/iso_orbit/levels/`; `PlayableHero`, `ActionPrompt` e a estrutura principal do jogo (`gdscript/main.tscn`) são
 arquivos da demo montados a partir dos addons.
 
@@ -30,9 +30,9 @@ deles.
 
 | Sinal | Ação na estrutura principal |
 |---|---|
-| `LevelHost.portal_entered(portal)` | Exibe o aviso de ação para `portal` (salvo se `auto_travel` for `true`). Ao sobrepor dois portais, exibe o que foi acessado mais recentemente |
-| `LevelHost.portal_exited(portal)` | Oculta esse aviso; se o herói ainda estiver em outro portal ou zona de uso, restaura seu aviso |
-| `ActionPrompt.confirmed(source)` | Verifica se o herói ainda pode interagir com `source` e então chama `portal.travel()` ou `UseZone.use(hero.character)` |
+| `LevelHost.portal_entered(portal)` | Exibe o aviso de ação para `portal` (salvo se `auto_travel` for `true`). Ao sobrepor várias ofertas, seleciona pela maior `priority` e depois pela menor distância horizontal |
+| `LevelHost.portal_exited(portal)` | Oculta esse aviso; se o herói ainda estiver em outro portal ou `Interactable`, restaura seu aviso |
+| `ActionPrompt.confirmed(source)` | Verifica se o herói ainda pode interagir com `source` e então chama `portal.travel()` ou ativa `Interactable` |
 | `LevelHost.level_change_started` | Oculta o aviso de ação, legendas e HUD; desativa os controles do herói |
 | `LevelHost.level_loaded(level, spawn)` | Restaura estados de `PointOfInterest` descobertos antes, conecta falas de personagens do nível a `SubtitleDisplay`, posiciona o herói em `spawn` com a câmera atrás dele e restaura a visibilidade do HUD atrás da tela de carregamento |
 | `LevelHost.level_change_finished` | Reativa os controles do herói |
@@ -48,11 +48,12 @@ A instância `Hero` persiste entre trocas de nível, mantendo fôlego, aparênci
 teletransporte limpa movimentos ativos e redefine o rastreamento da câmera; preferências salvas permanecem no autoload
 `Settings`.
 
-Portais e áreas `UseZone` (`gdscript/things/use_zone.gd`) compartilham uma única pilha ordenada de avisos na estrutura
-principal. A zona em que o jogador entrou mais recentemente fornece o aviso ativo; sair dela ou liberá-la da memória
-restaura a zona sobreposta anterior. Um único pressionamento de E ou clique com BEM confirma apenas o aviso do topo. Uma
-troca de nível oculta o aviso, uma transição bem-sucedida limpa a pilha e uma transição falha restaura qualquer aviso
-válido no nível atual.
+Portais e nós `Interactable` com acompanhamento de proximidade (`addons/iso_orbit/interactables/`) compartilham um único
+aviso ativo na estrutura principal. Quando várias ofertas se sobrepõem, a estrutura escolhe primeiro a maior `priority`
+e depois a menor distância horizontal (com histerese e leve desempate pela direção do olhar), atualizando ao vivo
+conforme o herói se move e destacando opcionalmente o objeto escolhido. Um único pressionamento de E ou clique com BEM
+no aviso confirma apenas a oferta ativa. Uma troca de nível oculta o aviso, uma transição bem-sucedida limpa a lista e
+uma transição falha restaura qualquer aviso válido no nível atual.
 
 ## Uma troca de nível
 
@@ -205,8 +206,8 @@ Quando vários personagens surgem em um mesmo marcador (como jogadores em multij
 (1,5 m) — primeiro o centro do marcador, depois alternando direita/esquerda e em seguida fileiras atrás. Um ponto
 candidato é válido quando as formas de colisão habilitadas de `body` não tocam geometria do mundo nem personagens em
 colisão (excluindo `ignored`), há chão sólido não-personagem abaixo dele e — quando `keep_out_of_areas` é `true` —
-nenhuma `Area3D` em monitoramento compatível com a camada do corpo o sobrepõe (evitando surgir dentro de portais, zonas
-de uso ou áreas de descoberta). Os locais retornados ficam reservados até o próximo passo de física para que surgimentos
+nenhuma `Area3D` em monitoramento compatível com a camada do corpo o sobrepõe (evitando surgir dentro de portais, áreas
+de proximidade ou áreas de descoberta). Os locais retornados ficam reservados até o próximo passo de física para que
 simultâneos nunca se empilhem (as reservas valem por mundo 3D e respeitam as transformações completas das formas de
 colisão de `body`). O corpo ainda não precisa estar na árvore. A busca usa a orientação do corpo no mundo (sua própria
 base, se ele não estiver na árvore); se o posicionamento girar o corpo, chame
@@ -313,10 +314,11 @@ concluir.
 ## Os níveis da demo
 
 **Vale Verde** (`shared/world/levels/world/world.tscn`; veja [Mundo e navegação](world-and-navigation.md)) contém sob
-`Travel`: `Start` (`spawn_name = &"default"`) na origem apontando para o norte, `IslandPad` ao lado do Círculo Antigo
-12 m ao norte do ponto inicial e `FromIsland` (`spawn_name = &"from_island"`) ao lado dessa plataforma apontando para
-leste. Perto do início, `Things/Lever` alterna `Things/Brazier` (fique por perto e pressione E ou faça clique com BEM no
-aviso de ação; ambos os prefabs ficam em `shared/world/levels/world/brazier/`). Ambos os níveis reutilizam
+`Travel`: `Start` (`spawn_name = &"default"`) na origem apontando para o norte, `IslandPad` e `YardPad` ao lado do
+Círculo Antigo 12 m ao norte do ponto inicial, e `FromIsland` (`spawn_name = &"from_island"`) e `FromYard`
+(`spawn_name = &"from_yard"`) ao lado dessas plataformas. Perto do início, `Things/Lever` alterna `Things/Brazier`
+(clique com BEM de longe ou fique por perto e pressione E; ambos os prefabs ficam em
+`shared/world/levels/world/brazier/`). Todos os três níveis reutilizam
 `shared/world/props/teleport_pad/teleport_pad.tscn` com configurações de destino por instância.
 
 **Ilha Solitária** (`shared/world/levels/island/island.tscn`) é uma ilha de 30 m de diâmetro construída com os adereços
@@ -338,8 +340,15 @@ e shaders compartilhados do Vale Verde, mais dois materiais locais da ilha:
 balanço apenas a partir da distância percorrida na rota em metros. O barco não tem colisão; desativar seu filho
 `Sailing` permite que código externo (como um esquema de rede) conduza seu progresso diretamente.
 
-Ambos os níveis compartilham `shared/world/lighting/world_environment_vibrant.tres`, com nós `Sun` por nível vinculados
-via `WorldLighting` à aba **Configurações (F10) → Imagem** (veja [Configurações: Imagem](../settings.md#imagem)). O
+**Interaction Yard** (`shared/world/levels/interact_yard/interact_yard.tscn`), acessível pelo `YardPad` do Vale Verde e
+retornando por `HomePad` para `from_yard`, é um pátio de calibração com 8 estações demonstrando configurações de
+`Interactable`: sobreposição com mesma prioridade, sobrescrita por prioridade, alcances aninhados, `approach_point`
+personalizado para clique, oclusão por parede, estados desativado e inacessível, sobreposição tripla e `proximity_area`
+unilateral.
+
+Todos os três níveis compartilham `shared/world/lighting/world_environment_vibrant.tres`, com nós `Sun` por nível
+vinculados via `WorldLighting` à aba **Configurações (F10) → Imagem** (veja
+[Configurações: Imagem](../settings.md#imagem)). O
 prefab da plataforma de teletransporte não tem colisão para que as malhas de navegação abaixo dele permaneçam contínuas.
 
 ## Adicionando um nível

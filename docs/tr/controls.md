@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 4b9e4eaa34de -->
+<!-- translation of docs/en/controls.md @ a49ac20009eb -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -17,6 +17,7 @@ ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomat
 | Girdi | Eylem |
 |---|---|
 | Zemine Sol tuşla tıklama | Engellerin etrafından bir navigasyon yolu boyunca o noktaya koşar; zeminde tıklama işaretçisi görünür |
+| Etkileşimli nesneye Sol tuşla tıklama | Üzerine gelmek nesneyi vurgular ve imleci değiştirir; Sol tuşla tıklamak zemin işaretçisi koymadan navigasyon yolu boyunca yaklaşma konumuna yürür ve nesneyi etkinleştirir |
 | Sol tuşu basılı tutma | İmlecin peşinden kesintisiz koşar; koşarken imleç gizlenir |
 | Sol tuşu basılı tutup ardından Sağ tuşa basma | Koşarken etrafa bakma: fareyi hareket ettirmek kamerayı döndürürken kahraman rotasını korur. Fareyle yönlendirmeye dönmek için Sağ tuşu bırakın |
 | Sağ tuşu basılı tutup ardından Sol tuşa basma (veya ikisi 0,2 sn içinde) | Kameranın ileri yönünde koşar ve kamerayla birlikte döner; A ve D çapraz ileri yönlendirir. Durmak için Sol tuşu (veya her iki tuşu herhangi bir sırayla) bırakın |
@@ -25,7 +26,7 @@ ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomat
 | Fare tekerleği | Yukarı kaydırmak kamerayı alçaltıp yakınlaştırır; aşağı kaydırmak yükseltip uzaklaştırır |
 | Shift | Basılı tutulduğu sürece hızlı koşu (sprint) veya basınca aç/kapa (yapılandırılabilir). Yorgunluk açıkken dayanıklılık bitene kadar sürer (ekranın altındaki dayanıklılık çubuğu) |
 | Space (Boşluk) | Zıplar |
-| E | Etkin eylem istemini onaylar (ışınlanma platformunu kullanır veya kolu çeker). İsteme Sol tuşla tıklamak da aynı işi yapar |
+| E | Etkin eylem istemini onaylar (ışınlanma platformunu kullanır, kolu çeker veya devriye NPC ile konuşur). İsteme Sol tuşla tıklamak da aynı işi yapar. Mod (**Fare ve tuş**, **Yalnızca fare** veya **Yalnızca tuş**) **Ayarlar (F10) → Kontroller** altından ayarlanabilir |
 | F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculu oyunları ve boş oyun kurucuları duraklatır; Esc de kapatır). Başka oyuncuların bağlı olduğu çok oyunculuda dünya çalışmayı sürdürürken kahraman girdisi devre dışı kalır |
 | Tab | Yalnızca ağ demosunda: kamerayı seviyenizdeki diğer oyuncular arasında ve tekrar kahramanınıza döndürür (başka bir oyuncuyu izlerken kontroller devre dışıdır) |
 | F3 | Yalnızca ağ demosunda: ağ hata ayıklama panelini gösterir veya gizler (gidiş-dönüş süresi, kayıplar, trafik, ağ kopyaları, öngörüler ve komutlar; oyun kurucu ayrıca oyuncularını da listeler). Komut satırında `--net-debug` paneli baştan gösterir |

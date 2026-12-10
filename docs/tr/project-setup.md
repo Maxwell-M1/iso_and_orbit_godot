@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
+<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -26,6 +26,7 @@ numaraları etkiler):
 | 2 | `characters` | Oyuncu gövdesi ve devriye gezen karakterler (`collision_layer = 2`) | `PointOfInterest` ve `LevelPortal` alanları (`collision_mask = 2`); oyuncu ve devriye gövdeleri (birbirlerini engellemeleri için ve gövde maskesi üzerinden dolaylı olarak `LedgeGuard`); `CameraArm` tarafından yok sayılır |
 | 3 | `camera` | `shared/world/props/house/house.tscn` içindeki `RoofCameraBlocker` gibi yalnızca kamera engelleyicileri | Yalnızca `CameraArm.collision_mask` |
 | 4 | `bounds` | Issız Ada'daki `Edge` gibi görünmez seviye sınır duvarları | Oyuncu ve devriye gövdeleri (`collision_mask` = katman 1, 2 ve 4), `LedgeGuard` ve açıkça etkinleştirildiğinde navigasyon örgüsü fırınlaması (Issız Ada) |
+| 5 | `interactables` | Tıklanabilir `Interactable` `Area3D` hacimleri (`collision_layer = 16`, `collision_mask = 0`) | Yalnızca `InteractablePointer.interactable_mask` |
 
 `CameraArm.collision_mask` varsayılan olarak 1 ve 3. katmanları (`0b101`) kullanır; böylece katman 2'deki karakterler
 kamerayı asla itmez. Katman 3'teki bir gövde Sol tuşla tıklamalara, navigasyon fırınlamasına ve karakterlere görünmez
@@ -80,11 +81,11 @@ HUD, ayarlar penceresi ve yükleme ipuçları tuş etiketlerini bu eylemlerden d
 
 | Grup | Anlam |
 |---|---|
-| `player` | Oyuncu karakter gövdesi. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) ve demo `UseZone` (`user_group`) bu gruba göre süzer. `gdscript/player/playable_hero.tscn` içinde `Character` düğümüne atanır |
+| `player` | Oyuncu karakter gövdesi. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) ve `Interactable` (`user_group`) bu gruba göre süzer. `gdscript/player/playable_hero.tscn` içinde `Character` düğümüne atanır |
 | `camera_ignore` | `CameraArm` tarafından yok sayılan gövdeler (`CameraArm.ignored_groups`). Tüm alt ögelere özyinelemeli olarak uygulanır; bu nedenle bir dekor nesnesi köküne veya seviye klasörü düğümüne bir kez atayın (demoda kullanılmaz) |
 | `points_of_interest` | Her `PointOfInterest` tarafından otomatik eklenir; `DiscoveryToast` ve demo kabuğu yerleri bu grup üzerinden bulur |
 | `level_portals`, `spawn_points` | Her `LevelPortal` ve `SpawnPoint` tarafından otomatik eklenir; `LevelHost` seviye portallarını ve doğuş noktalarını bu gruplar üzerinden bulur |
-| `demo_use_zones` | Her demo `UseZone` tarafından otomatik eklenir; demo kabuğu etkin seviyedeki kullanılabilir alanları bu grup üzerinden bulur |
+| `interactables` | Her `Interactable` tarafından otomatik eklenir; `InteractablePointer`, `InteractableDebugView` ve demo kabuğu etkin seviyedeki etkileşimli nesneleri bu grup üzerinden bulur |
 
 ## Otomatik yüklemeler
 

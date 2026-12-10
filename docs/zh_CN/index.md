@@ -1,11 +1,11 @@
-<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
+<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
 # 文档
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · **简体中文**
 
 > 本文是[英文原文](../en/index.md)的翻译。两者不一致时，以英文版为准。
 
-适用于 Godot 4.7 等距视角和俯视角 RPG 的点击移动角色控制器与环绕相机框架，随附双关卡单人及网络演示项目。高层次概览请先阅读 [README](../../README.zh_CN.md)。
+适用于 Godot 4.7 等距视角和俯视角 RPG 的点击移动角色控制器与环绕相机框架，随附三关卡单人及网络演示项目。高层次概览请先阅读 [README](../../README.zh_CN.md)。
 
 英文文档先行维护，并作为各语言译本的参考依据；译本可能略有滞后。
 
@@ -51,6 +51,9 @@
 - [点击移动组件](../../addons/iso_orbit/click_to_move/README.zh_CN.md)
 - [地面角色](../../addons/iso_orbit/ground_character/README.zh_CN.md)
 - [点击移动 → 地面角色](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.zh_CN.md)
+- [可交互对象](../../addons/iso_orbit/interactables/README.zh_CN.md)
+- [点击移动 → 可交互对象](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.zh_CN.md)
+- [自定义光标](../../addons/iso_orbit/cursors/README.zh_CN.md)
 - [网络联机](../../addons/iso_orbit/network/README.zh_CN.md)
 - [地面角色 → 网络](../../addons/iso_orbit/adapter_ground_character_to_network/README.zh_CN.md)
 - [关卡 → 网络](../../addons/iso_orbit/adapter_levels_to_network/README.zh_CN.md)

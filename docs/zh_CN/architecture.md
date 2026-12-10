@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
+<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
 # 架构
 
 [← 文档目录](index.md)
@@ -129,6 +129,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `occluded_silhouette` | `OccludedSilhouette`（`Node`） | 基于模板缓冲的障碍物后纯色剪影、装备描边和边缘光浮层 |
 | `points_of_interest` | `PointOfInterest`（`Area3D`） | 玩家首次进入时发出 `discovered(title)` 的发现区域 |
 | | `DiscoveryToast`（`Label`） | 限时显示的“发现地点：……”横幅（`discovery_toast.tscn`） |
+| `interactables` | `Interactable`（`Area3D`） | 位于独立物理层的可点击悬停体积、统一的 `can_interact()` / `get_refusal_reason()`、`pick_nearby()`、`approach_point`、可选的 `track_proximity` 以及非破坏性 `material_overlay` 高亮 |
+| | `InteractablePointer`（`Node`） | 按帧节流的相机射线检测、`priority` 排序、墙壁遮挡（`occluder_mask`）、UI／光标抑制及光标形状恢复 |
+| | `InteractableDebugView`（`Node3D`） | 当 `visible` 为 `true` 时显示的可选 3D 线框、接近点与悬停读数叠层 |
+| `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 可复用的静态／动态硬件光标定义（`frames`、`fps`、`hotspot`、`base_size`、`loop`）与强类型形状绑定 |
+| | `CursorController`（`Node`） | DPI 感知硬件光标烘焙（16–256 px）、实时 `cursor_scale` 更新与活动形状动画推进 |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | 管理 Esc/F10、暂停归属、光标可见性与焦点的窗口栈 |
 | | `UiScreen`（`Control`） | 窗口基类（`initial_focus`、`close_requested`） |
 | | `FpsCounter`（`Label`） | 实时 FPS 显示（`fps_counter.tscn`） |
@@ -145,6 +150,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource` | 动态生成目录、场景模式、属性复制、自定义编解码器与逐刻输入流 |
 | | `NetServerStream`、`NetClientStream`、`NetClock`、`NetPredictor` | 快照流、兴趣与带宽预算管理、插值／外推以及客户端预测 |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`（`Node`） | 将 `NavigationMover` 桥接到 `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`（`Node`） | 拦截指向可交互对象的左键点击（`PointClickMoveInput.click_filter`），通过 `NavigationMover` 走近，并在到达时调用 `interact_action` 或 `Interactable.interact()` |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput`（`Resource`） | 将 `GroundCharacter` 复制到网络副本，并传输／预测拥有者输入 |
 | `adapter_levels_to_network` | `NetLevels`（`Node`）、`NetLevelLoad`（`RefCounted`） | 将服务器 `LevelSet` 和客户端 `LevelHost` 桥接到 `NetSession` |
 
@@ -155,15 +161,15 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | 文件 | 职责 |
 |---|---|
 | `boot.tscn`、`boot.gd` | `DemoBoot`（主场景）：若存在本地 `network/net_host.tscn` 则借其启动单人游戏，否则直接运行 `main.tscn`（对网络类无静态依赖） |
-| `main.tscn`、`main.gd` | 常驻游戏框架，连接 `LevelHost`、`PlayableHero`、`ActionPrompt`、`UseZone`、`SubtitleDisplay` 和 `LoadingScreen`。`use_action` 是把已确认的“使用”变为动作的唯一位置（为空时英雄立即使用该区域），`places_hero = false` 则把英雄的摆放交给其他部分，例如网络服务器 |
+| `main.tscn`、`main.gd` | 常驻游戏框架，连接 `LevelHost`、`PlayableHero`、`ActionPrompt`、`Interactable`、`CursorController`、`SubtitleDisplay` 和 `LoadingScreen`。`use_action` 是把一次激活变为动作的唯一位置（为空时英雄立即调用 `Interactable.interact()`），`places_hero = false` 则把英雄的摆放交给其他部分，例如网络服务器 |
 | `player/player.tscn`、`player_locomotion.tres` | 可复用角色身体组件装配与默认 `LocomotionSettings` |
-| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：角色 + 输入 + 相机 + 贴合坡度的点击标记 + 路径预览 |
-| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：传送门与 `UseZone` 对象共用的操作提示 |
-| `things/` | `UseZone`、拉杆与火盆的脚本（其预制体位于 `shared/world/levels/world/brazier/`）、帆船场景，以及按物理刻推进帆船的 `DemoBoatSailing` |
+| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：角色 + 输入 + 相机 + 贴合坡度的点击标记 + 路径预览 + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
+| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：传送门与 `Interactable` 对象共用的操作提示 |
+| `things/` | 拉杆与火盆的脚本（其预制体位于 `shared/world/levels/world/brazier/`）、帆船场景，以及按物理刻推进帆船的 `DemoBoatSailing` |
 | `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：屏幕底部的角色台词字幕 |
 | `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：带模型／名称预览及受阻时转头／转身注视阻挡者的巡逻 NPC（`state_changed` + `get_blocker()`） |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`：演示在 `NetLevels` 上的传送规则：传送门命令、单独或集体传送（`travel_together`）、新加入者出现的位置，以及何时卸载没有玩家的关卡 |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`：客户端请求服务器使用某个 `UseZone`（通过 `main.gd` 的 `use_action`），服务器用该玩家的角色来使用它；玩家的游戏从不自行使用这些区域，因为它们属于网络副本的一部分 |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`：客户端请求服务器激活某个 `Interactable`（通过 `main.gd` 的 `use_action`），服务器用该玩家的角色进行校验并激活；玩家的游戏从不在网络副本上自行激活其可交互对象 |
 | `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：在每个客户端上，为服务器已失去连接的玩家的每个对象显示头顶标记（从玩家表读取）；近距离时随 `CameraArm.get_fade()` 淡出 |
 | `network/demo_net_game.gd` | `DemoNetGame`：服务器与客户端共享的内容：英雄类型及玩家的选择、拉杆／火盆／小船／巡逻模式（含巡逻 `look_offset`）、版本与启动器选项 |
 | `network/net_launcher.tscn`、`.gd` | `DemoNetLauncher`：网络演示的启动界面：本地测试、加入、主持、在本窗口运行服务器，以及崩溃后返回 |
@@ -187,7 +193,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out`（位于 `playable_hero.gd`） | 路径被取消时淡出标记 |
 | `PlayerInput.run_requested` | `CameraRig.end_follow_wait`（位于 `playable_hero.tscn`） | 发起新的移动命令时结束相机手动环绕后的等待 |
 
-源自实例化子场景 `player.tscn` 内部（`NavigationMover`）的信号连接在 `playable_hero.gd` 中建立，因为 Godot 保存场景时不会保留编辑器中从嵌套场景实例内部发起的信号连接。`main.gd` 在代码中连接 `LevelHost`、`UseZone`、`ActionPrompt` 和 `SubtitleDisplay`（见[外壳场景](systems/levels.md#外壳场景)）。
+源自实例化子场景 `player.tscn` 内部（`NavigationMover`）的信号连接在 `playable_hero.gd` 中建立，因为 Godot 保存场景时不会保留编辑器中从嵌套场景实例内部发起的信号连接。`main.gd` 在代码中连接 `LevelHost`、`Interactable`、`ActionPrompt` 和 `SubtitleDisplay`（见[外壳场景](systems/levels.md#外壳场景)）。
 
 ## 设置
 

@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 91ef98e8d8eb -->
+<!-- translation of README.md @ 570336fbb135 -->
 # Iso & Orbit - Camera and Character Controller Template
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -30,6 +30,7 @@
 | 入力 | 動作 |
 |---|---|
 | 地面を左ボタンでクリック | その地点までナビゲーション経路に沿って走る |
+| インタラクト可能オブジェクトを左ボタンでクリック | ホバーで強調表示されてカーソルが切り替わる。左ボタンクリックで近づいて起動する |
 | 左ボタン長押し | カーソルを追って連続的に操舵する |
 | 左ボタン長押し、続けて右ボタン | 走りながら見回す（主人公は進路を保つ） |
 | 右ボタン長押し、続けて左ボタン | カメラの前方へ走る。AとDで斜め前方に曲がる |
@@ -38,7 +39,7 @@
 | マウスホイール | ズーム：上スクロールで低く接近、下スクロールで高く離れる |
 | Shift | 押している間ダッシュ（**設定**で切り替え式に変更可能） |
 | Space（スペース） | ジャンプ |
-| E | 表示中のアクションプロンプトを実行する（テレポートパッドまたは近くのレバー） |
+| E | 表示中のアクションプロンプトを実行する（テレポートパッド、近くのレバー、または巡回中のNPC） |
 | F10 | **設定**を開閉する（シングルプレイヤーを一時停止。Escでも閉じられる） |
 
 すべての入力モードと組み合わせ：[操作方法](docs/ja/controls.md)。
@@ -82,8 +83,8 @@
 
 - ゲーム内の**設定（F10）**ウィンドウ（操作、キャラクター、カメラ、表示、グラフィックス、映像、インターフェース、サウンド、更新、および任意のネットワーク）を備え、`user://settings.cfg`へ保存し、インターフェース言語をリアルタイムに切り替えられます。
 - アニメーション、VFX、オーディオ、UI向けのキャラクター状態取得機能：状態シグナル、歩数・足・歩行周期のクエリ、ローカル移動ベクトルと加速度ベクトル、旋回速度、地面の表面・法線・傾斜クエリ（`GroundSurface`）、およびリアルタイムの`CharacterMonitor`オーバーレイ（**設定（F10）→ インターフェース → キャラクターの状態とイベント**）。
-- `LevelPortal`の遷移で結ばれた2つのデモレベル（ナビゲーション、階段と斜面、巡回ルート、注目ポイント、インタラクティブオブジェクト、遮蔽シルエット、切り替え可能な主人公の外見を実装）に加え、最大8人対応のネットワークデモ（`gdscript/network/net_launcher.tscn`）を収録しています。
-- 移動、入力、アクション、状態観測、階段・斜面、カメラとアーム、外見、設定・ローカライズ（l10n）、レベル、巡回、小道具、リプレイ、ネットワークを網羅するヘッドレステストスイートと、エディター側のチェックを備えています。
+- `LevelPortal`の遷移で結ばれた3つのデモレベル（ナビゲーション、階段と斜面、巡回ルート、注目ポイント、クリックでインタラクトできるオブジェクトや近接優先度付きオブジェクト、DPI対応カスタムカーソル、遮蔽シルエット、切り替え可能な主人公の外見を実装）に加え、最大8人対応のネットワークデモ（`gdscript/network/net_launcher.tscn`）を収録しています。
+- 移動、入力、アクション、状態観測、階段・斜面、カメラとアーム、外見、設定・ローカライズ（l10n）、レベル、巡回、インタラクト可能オブジェクト、カスタムカーソル、小道具、リプレイ、ネットワークを網羅するヘッドレステストスイートと、エディター側のチェックを備えています。
 
 **含まれないもの：**ゲームパッド対応、ゲーム内のキー割り当て変更メニュー、骨格アニメーションです。入力バインドは**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）で編集でき、UIは現在の割り当てを動的に読み込みます。キャラクターモデルは静的なプリミティブの組み合わせです。
 
@@ -121,10 +122,13 @@ Shift, Space ──► CharacterActionInput ────────────
 | `ground_character` | `GroundCharacter`、`CharacterDrive`、`GroundSurface`、`FallSettings`、`LedgeGuard`、`Stamina`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`CharacterAppearance`、`CharacterMonitor`、`StaminaBar` |
 | `occluded_silhouette` | 障害物の裏に描画するフラットシルエット＋装備輪郭＋リムシェーダーオーバーレイ |
 | `points_of_interest` | `PointOfInterest`エリアと`DiscoveryToast`通知 |
+| `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView`：ホバー強調表示、壁の遮蔽、統一された射程／近接判定、優先度選択 |
+| `cursors` | `CursorStyle`、`CursorBinding`、`CursorController`：`Input.CursorShape`に紐づけるDPI対応の静的・アニメーションハードウェアマウスカーソル |
 | `ui_screens` | 一時停止可能なウィンドウスタック`UiRoot`、`FpsCounter`、`InputNames`、`ActionTexts` |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` |
 | `network` | 権威サーバー／クライアント型ネットワーク（`ENetTransport`、`LoopbackNetwork`、予測、再接続、ワールド／スペーススキーマ、接続オーバーレイ） |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`：`click_to_move`を`ground_character`へ接続 |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`：遠距離からのクリックインタラクト用に`click_to_move`を`interactables`へ接続 |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`と`GroundCharacterNetInput`：`ground_character`を`network`へ接続 |
 | `adapter_levels_to_network` | `NetLevels`と`NetLevelLoad`：`levels`を`network`へ接続 |
 

@@ -79,12 +79,12 @@ Known project limitations and Godot engine quirks, with practical workarounds.
 - **Rounded rotations trigger "non-uniform scale" warnings:** Saving `Transform3D` basis values in `.tscn` with only 4
   digits causes axis length drift > `1e-5`. Always serialize `Transform3D` values at full precision (9 significant
   digits).
-- **`shared/` still holds a few GDScript couplings:** Level scenes and `teleport_pad.tscn` attach
-  `point_of_interest.gd`, `spawn_point.gd`, and `level_portal.gd`; demo levels place `gdscript/npc/` patrols and the
-  boat from `gdscript/things/`; the lever and brazier prefabs attach `lever.gd`, `brazier.gd`, and `use_zone.gd` from
-  `gdscript/things/`; and `shared/world/` contains `WorldLighting`, `shader_includes.gd`, and three prop scripts
-  (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`). A C# port will need matching C# components or language-neutral
-  markers.
+- **`shared/` still holds a few GDScript couplings:** Level scenes, `teleport_pad.tscn`, and `brazier_lever.tscn`
+  attach `point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd`, and `interactable.gd`; demo levels place
+  `gdscript/npc/` patrols and the boat from `gdscript/things/`; the lever and brazier prefabs attach `lever.gd` and
+  `brazier.gd` from `gdscript/things/`; and `shared/world/` contains `WorldLighting`, `shader_includes.gd`, and four
+  prop scripts (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`, `interact_zone_ring.gd`). A C# port will need matching
+  C# components or language-neutral markers.
 - **Audio playback leaks on immediate headless exit:** Under `--fixed-fps`, simulated game time outruns real-time audio
   playback, so exiting immediately after footsteps can report leaked `AudioStreamPlayback` objects. Free the scene and
   wait briefly before quitting (`tests/run_checks.gd` waits 0.1 s).

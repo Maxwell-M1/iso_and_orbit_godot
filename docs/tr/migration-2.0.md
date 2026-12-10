@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
+<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
 # 1.3.0 sürümünden 2.0.0 sürümüne geçiş
 
 [← Belge dizini](index.md)
@@ -151,7 +151,7 @@ Demonun yolculuk istemi `ActionPrompt` olarak genelleştirildi:
 | `show_for(portal)` | `show_for(source, text, arguments)`; bir portal için: `show_for(portal, "Teleport to %s", [portal.title])` |
 | İstem üzerinde dışa aktarılmış `text_format` | Biçim yer tutucuları `arguments` içinde olmak üzere `show_for()` yöntemine `text` olarak aktarılır |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node` (yalnızca portal kullanan çağırıcılar `get_offer() as LevelPortal` çevrimi yapabilir) |
-| `confirmed(portal)` | `confirmed(source)`; oyun kabuğu portal yolculuğunu veya `UseZone` etkileşimini yönlendirir |
+| `confirmed(portal)` | `confirmed(source)`; oyun kabuğu portal yolculuğunu veya `Interactable` etkileşimini yönlendirir |
 
 Yeniden adlandırma boyunca betik UID'si korundu. Kopyalanan sahne yollarını, sınıf adlarını, dışa aktarılmış başvuruları
 ve çağrı noktalarını birlikte güncelleyin (kendi istemini kullanan oyunlarda değişiklik gerekmez). Demo kol, mangal ve

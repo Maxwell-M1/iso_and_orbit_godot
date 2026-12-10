@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # Editörde sahne düzenleme
 
 [← Belge dizini](index.md)
@@ -75,7 +75,7 @@ dekor nesnesinin tamamını seçer:
 - **Yeniden renklendirme:** Tüm alt örgü materyallerini geçersiz kılan `surface_material` özelliğini kullanın (özgün
   materyalleri korumak için boş bırakın).
 
-Etkileşim alanları (`UseZone`, `LevelPortal`, `PointOfInterest`) kendi yazılmış erişim alanlarını korur: şekilleri
+Etkileşim alanları (`Interactable`, `LevelPortal`, `PointOfInterest`) kendi yazılmış erişim alanlarını korur: şekilleri
 dekor nesnesinin doğal boyutuna sayılmaz ve `dimensions` onları yeniden boyutlandırmaz. Bunları hareket eden görsel
 dalların dışına yerleştirin. Demodaki kol ve mangal aynı bütün nesne sözleşmesini izler: katı şekilleri kendi prefabrik
 sahnelerine aittir ve seviye yalnızca konumlarını ve `Lever.brazier` bağlantısını ayarlar.
@@ -125,11 +125,12 @@ bkz. [PatrolController](systems/locomotion.md#patrolcontroller-bir-rotada-yürü
 ## Kol, mangal ve tekne
 
 Kol ve mangal prefabrikleri `shared/world/levels/world/brazier/brazier_lever.tscn` ve `start_brazier.tscn`
-sahneleridir; betikleri, `UseZone` ve tekne (`boat.tscn`) `gdscript/things/` klasöründedir. Yeşil Vadi'de
-`Things/Lever.brazier`, `Things/Brazier` düğümüne işaret eder. Kolun `UseZone` düğümü eylem istemi metnini ve izin
-verilen `user_group` grubunu belirlerken `CollisionShape3D` etkileşim erişimini tanımlar. **Inspector** (Denetleyici)
-panelinde başlangıç `on` ve `lit` değerlerini ayarlayın (kol animasyonu ile alev/ışık değişiklikleri editörde
-prefabriği değiştirmeden çalışma zamanında çalışır).
+sahneleridir; betikleri ve tekne (`boat.tscn`) `gdscript/things/` klasöründedir. Yeşil Vadi'de `Things/Lever.brazier`,
+`Things/Brazier` düğümüne işaret eder. Kolun `Interactable` düğümü (`addons/iso_orbit/interactables/`) `prompt_text`,
+`user_group`, `cursor_shape` ve `interaction_range` (veya `proximity_area`) değerlerini belirlerken alt düğümü
+`ClickShape` üzerine gelme/tıklama hacmini tanımlar. **Inspector** (Denetleyici) panelinde başlangıç `on` ve `lit`
+değerlerini ayarlayın (kol animasyonu ile alev/ışık değişiklikleri editörde prefabriği değiştirmeden çalışma zamanında
+çalışır).
 
 Issız Ada'da `Things/Boat.route`, `Routes/BoatRoute` (`Path3D`) eğrisine işaret eder. Kesintisiz döngü için eğriyi
 kapalı tutun; `speed` (m/sn) ve başlangıç `progress` (eğri boyunca m) değerlerini yapılandırın. `Sailing` alt düğümü

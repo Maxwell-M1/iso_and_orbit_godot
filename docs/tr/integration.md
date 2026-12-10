@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
+<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -29,10 +29,13 @@ Aşağıdaki dosya yolları proje köküne (`project.godot` yanına) göredir; G
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | Bir `CharacterDrive` (aşağıdaki bağdaştırıcıdan `NavigationMoverDrive` veya özel bir hareket kaynağı). Tuşlar için: `sprint` ve `jump` eylemleri. Ses için: kendi dosyalarınız veya `shared/audio/character/`. `HandSway` ve `CharacterAppearance` için: −Z yönüne bakan ve el soketi olan modeller |
 | `occluded_silhouette` | `OccludedSilhouette` (gölgelendiriciler ve materyallerle) | Yok — herhangi bir 3B modelde çalışır |
 | `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Alanların gördüğü bir fizik katmanında ve `player` grubunda yer alan oyuncu gövdesi |
+| `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Tıklanabilir `Interactable` hacimleri için ayrılmış bir fizik katmanı (varsayılan katman 5) ve etkin bir `Camera3D` |
+| `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Yalnızca motor. `CursorController` içinde `CursorStyle` varlıklarını `Input.CursorShape` yuvalarına bağlayın |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Yerleşik `ui_cancel`; pencereyi tuşla açmak için `toggle_settings`. Tuş biçimlendirme **Input Map** (Girdi Haritası) verisini okur |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Yalnızca motor. Portalların gördüğü bir fizik katmanında ve `player` grubunda yer alan yolcu gövdesi |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Yalnızca motor. `NetSession` sahne ağacında yer almalıdır (fizik adımlarında çalışır); sunucu ve istemciler aynı fizik adım (physics tick) hızını, türleri, şemaları ve komutları paylaşmalıdır. İstemciler dünyanın duyurduğu seviyeleri yükler ve tanımlar (`describe_space()`) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: `NavigationMover` ile `GroundCharacter` düğümlerini bağlar |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`: aktörü navigasyonla tıklanan etkileşimli nesnelere yürütür ve varışta etkinleştirir |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: `GroundCharacter` durumunu ağ kopyalarına (network replicas) eşler ve oyuncu girdisini aktarır/öngörür |
 | `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: sunucudaki `LevelSet` seviyelerini dünya uzayları olarak sunar ve istemci `LevelHost` geçişlerini eşzamanlar (oyun yolculuk kuralları oyun kodunda kalır, örn. `gdscript/network/demo_travel_policy.gd`) |
 
@@ -52,11 +55,13 @@ Demoya özgü dosyalar demoyu bir araya getirdiği için `addons/` dışında ye
 `gdscript/demo/hud.gd` ve `gdscript/demo/settings_applier.gd`.
 
 Örnek etkileşimli nesneler kol ve mangal (betikleri `gdscript/things/` içinde, prefabrikleri
-`shared/world/levels/world/brazier/` içinde) ile teknedir (`gdscript/things/boat.tscn`). `UseZone`, alana giren
-gövdeleri bildirir ve kabuk gövdenin hâlâ uygun olduğunu onayladığında `used` sinyali yayar; kabuk en son girilen portal
-veya `UseZone` nesnesine öncelik verip bunu `ActionPrompt.show_for(source, text, arguments)` yöntemine aktarır; bu
-yöntem dil değişikliklerinde metni yeniden çevirir ve E veya Sol tuşla tıklama üzerine `confirmed(source)` yayar.
-Bunları örnek olarak kopyalayın — hiçbir eklenti bunlara bağımlı değildir.
+`shared/world/levels/world/brazier/` içinde), devriye NPC'leri (`gdscript/npc/`) ve teknedir
+(`gdscript/things/boat.tscn`). Her etkileşimli nesne, uygunluğu doğrulayıp onaylandığında `interacted(actor)` yayan
+yeniden kullanılabilir bir `Interactable` (`addons/iso_orbit/interactables/`) ekler; kabuk en yüksek öncelikli ve en
+yakın portal veya `Interactable` nesnesini seçer (histerezis ve bakış yönü eşitlik bozmasıyla) ve bunu
+`ActionPrompt.show_for(source, text, arguments)` yöntemine aktarır; bu yöntem dil değişikliklerinde metni yeniden
+çevirir ve E veya Sol tuşla tıklama üzerine `confirmed(source)` yayar. Bunları örnek olarak kopyalayın — hiçbir eklenti
+bunlara bağımlı değildir.
 
 ## Tek başına kamera
 

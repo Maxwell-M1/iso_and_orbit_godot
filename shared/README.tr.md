@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dff76e046be0 -->
+<!-- translation of shared/README.md @ b238456b98df -->
 # Paylaşılan Kaynak Düzeni (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -44,7 +44,7 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
     patika maskeleri, `levels/world/ancient_circle/`, `levels/world/brazier/`, `levels/world/tower/`,
     `levels/world/mountain/` gibi seviyeye özgü bölgeler ve simge yapılar).
   - `props/`: birden çok seviyenin kullandığı dekor nesneleri ve dekor nesnesi betikleri (`static_prop.gd`,
-    `flicker.gd`, `hover_spin.gd`):
+    `flicker.gd`, `hover_spin.gd`, `interact_zone_ring.gd`):
     - kendi varlıkları olmayan basit, tek sahneli dekor nesneleri bir kategori klasörünü paylaşabilir (`props/trees/`,
       `props/stones/`) veya doğrudan `props/` içinde durabilir;
     - kendi `.glb` dosyası, dokuları veya tek kullanımlık materyalleri olan bir dekor nesnesi kendi klasörünü alır

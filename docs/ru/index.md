@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 26c4aa67d553 -->
+<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
 # Документация
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · **Русский** · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -6,7 +6,7 @@
 > Это перевод [английского оригинала](../en/index.md). При расхождениях верен оригинал.
 
 Фреймворк контроллера персонажа с перемещением по щелчку и орбитальной камерой для изометрических RPG и игр с видом
-сверху на Godot 4.7, поставляемый с двухуровневым одиночным и сетевым демо. Краткий обзор — в
+сверху на Godot 4.7, поставляемый с трёхуровневым одиночным и сетевым демо. Краткий обзор — в
 [README](../../README.ru.md).
 
 Английская документация ведётся первой и служит эталоном для переводов, которые могут отставать от неё.
@@ -74,6 +74,10 @@
 - [Наземный персонаж](../../addons/iso_orbit/ground_character/README.ru.md)
 - [Перемещение по щелчку → наземный
   персонаж](../../addons/iso_orbit/adapter_click_to_move_to_ground_character/README.ru.md)
+- [Интерактивные объекты](../../addons/iso_orbit/interactables/README.ru.md)
+- [Перемещение по щелчку → интерактивные
+  объекты](../../addons/iso_orbit/adapter_click_to_move_to_interactables/README.ru.md)
+- [Курсоры](../../addons/iso_orbit/cursors/README.ru.md)
 - [Сетевая игра](../../addons/iso_orbit/network/README.ru.md)
 - [Наземный персонаж → сеть](../../addons/iso_orbit/adapter_ground_character_to_network/README.ru.md)
 - [Уровни → сеть](../../addons/iso_orbit/adapter_levels_to_network/README.ru.md)

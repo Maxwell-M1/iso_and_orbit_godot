@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dff76e046be0 -->
+<!-- translation of shared/README.md @ b238456b98df -->
 # Organización de los recursos compartidos (`shared/`)
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -44,7 +44,7 @@ imágenes en modelos `.glb`, los formatos y tamaños de las texturas y el númer
     de senderos, zonas y lugares emblemáticos propios del nivel, como `levels/world/ancient_circle/`,
     `levels/world/brazier/`, `levels/world/tower/`, `levels/world/mountain/`).
   - `props/`: objetos que usan varios niveles, y los scripts de objetos (`static_prop.gd`, `flicker.gd`,
-    `hover_spin.gd`):
+    `hover_spin.gd`, `interact_zone_ring.gd`):
     - los objetos simples de una sola escena sin recursos propios pueden compartir una carpeta de categoría
       (`props/trees/`, `props/stones/`) o estar directamente en `props/`;
     - un objeto con su propio `.glb`, texturas o materiales de un solo uso tiene su propia carpeta (`props/<name>/`, por

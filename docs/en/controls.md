@@ -13,6 +13,7 @@ and update automatically if you change them (see [Key names in texts](systems/ui
 | Input | Action |
 |---|---|
 | LMB click on the ground | Run along a navigation path to that point around obstacles; a click marker appears on the ground |
+| LMB click on an interactable | Hovering highlights the object and switches the cursor; LMB clicking walks along a navigation path to its approach position and activates it without placing a ground marker |
 | Hold LMB | Run continuously after the cursor; the cursor hides while running |
 | Hold LMB, then RMB | Look around on the run: moving the mouse orbits the camera while the hero keeps its course. Release RMB to resume mouse steering |
 | Hold RMB, then LMB (or both within 0.2 s) | Run in the camera's forward direction and turn with the camera; A and D veer diagonally forward. Release LMB (or both buttons in any order) to stop |
@@ -21,7 +22,7 @@ and update automatically if you change them (see [Key names in texts](systems/ui
 | Mouse wheel | Scroll up to lower and zoom in the camera; scroll down to raise and zoom it out |
 | Shift | Sprint while held, or toggle sprint on press (configurable). With fatigue enabled, lasts until stamina runs out (stamina bar at the bottom of the screen) |
 | Space | Jump |
-| E | Confirm the active action prompt (use a teleport pad or pull a lever). An LMB click on the prompt does the same |
+| E | Confirm the active action prompt (use a teleport pad, pull a lever, or talk to a patrolling NPC). An LMB click on the prompt does the same. Mode (**Mouse and key**, **Mouse only**, or **Key only**) is configurable in **Settings (F10) → Controls** |
 | F10 | Open or close **Settings** (pauses single-player games and empty hosts; Esc also closes it). In multiplayer with other players connected, the world keeps running while hero input is disabled |
 | Tab | Network demo only: cycle the camera across other players on your level and back to your hero (controls are disabled while watching another player) |
 | F3 | Network demo only: show or hide the network debug panel (round trip, losses, traffic, replicas, predictions, and commands; a host also lists its players). `--net-debug` on the command line shows it from the start |

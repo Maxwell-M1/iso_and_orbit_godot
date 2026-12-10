@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
+<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
@@ -19,6 +19,7 @@
 | 2 | `characters` | プレイヤーボディと巡回キャラクター（`collision_layer = 2`） | `PointOfInterest`と`LevelPortal`のエリア（`collision_mask = 2`）、プレイヤーと巡回ボディ（互いをブロックし、ボディのマスク経由で間接的に`LedgeGuard`も参照）。`CameraArm`は無視 |
 | 3 | `camera` | `shared/world/props/house/house.tscn`の`RoofCameraBlocker`などのカメラ専用ブロッカー | `CameraArm.collision_mask`のみ |
 | 4 | `bounds` | 孤島の`Edge`などの見えないレベル境界壁 | プレイヤーと巡回ボディ（`collision_mask` = レイヤー1、2、4）、`LedgeGuard`、明示的に有効化されたナビゲーションメッシュのベイク（孤島） |
+| 5 | `interactables` | クリック可能な`Interactable`の`Area3D`ボリューム（`collision_layer = 16`、`collision_mask = 0`） | `InteractablePointer.interactable_mask`のみ |
 
 `CameraArm.collision_mask`のデフォルトはレイヤー1と3（`0b101`）なので、レイヤー2のキャラクターがカメラを押し出すことはありません。レイヤー3のボディは左ボタンクリック、ナビゲーションベイク、キャラクターに対して透明なままカメラだけを止めます（屋根を歩行可能にせずにカメラの侵入だけを防ぎたい場合に便利です）。レイヤー4は逆の働きをします。キャラクターを遮りつつ左ボタンクリックと`CameraArm`を通過させるため、見えない境界の向こう側の地面や水面をクリックしても境界壁に吸われません。
 
@@ -53,11 +54,11 @@ HUD、設定ウィンドウ、ローディング画面のヒントはこれら�
 
 | グループ | 意味 |
 |---|---|
-| `player` | プレイヤーキャラクターのボディ。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）、デモの`UseZone`（`user_group`）がこのグループで判定する。`gdscript/player/playable_hero.tscn`の`Character`に付与されている |
+| `player` | プレイヤーキャラクターのボディ。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）、`Interactable`（`user_group`）がこのグループで判定する。`gdscript/player/playable_hero.tscn`の`Character`に付与されている |
 | `camera_ignore` | `CameraArm`が無視するボディ（`CameraArm.ignored_groups`）。すべての子孫ノードに再帰的に適用されるため、小道具ルートやレベルフォルダノードに1回設定すれば足りる（デモでは未使用） |
 | `points_of_interest` | 各`PointOfInterest`が自動で自身を追加する。`DiscoveryToast`とデモシェルがこれを経由して場所を検出する |
 | `level_portals`、`spawn_points` | 各`LevelPortal`と`SpawnPoint`が自動で自身を追加する。`LevelHost`がこれを経由してポータルとスポーン地点を検出する |
-| `demo_use_zones` | デモの各`UseZone`が自動で自身を追加する。デモシェルがこれを経由して現在レベルの使用可能ゾーンを検出する |
+| `interactables` | 各`Interactable`が自動で自身を追加する。`InteractablePointer`、`InteractableDebugView`、およびデモシェルがこれを経由して現在レベル上のアクティブなインタラクト可能オブジェクトを検出する |
 
 ## 自動読み込み（Autoload）
 

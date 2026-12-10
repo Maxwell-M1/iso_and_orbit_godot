@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
+<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -19,6 +19,7 @@
 | 2 | `characters` | 玩家身体与巡逻角色（`collision_layer = 2`） | `PointOfInterest` 和 `LevelPortal` 区域（`collision_mask = 2`）；玩家与巡逻角色身体（使彼此相互阻挡，并通过身体遮罩间接供 `LedgeGuard` 使用）；被 `CameraArm` 忽略 |
 | 3 | `camera` | 仅阻挡相机的碰撞体，例如 `shared/world/props/house/house.tscn` 中的 `RoofCameraBlocker` | 仅 `CameraArm.collision_mask` |
 | 4 | `bounds` | 隐形关卡边界墙，例如孤岛的 `Edge` | 玩家与巡逻角色身体（`collision_mask` = 第 1、2、4 层）、`LedgeGuard`，以及显式启用时的导航网格烘焙（孤岛） |
+| 5 | `interactables` | 可点击的 `Interactable` `Area3D` 体积（`collision_layer = 16`，`collision_mask = 0`） | 仅 `InteractablePointer.interactable_mask` |
 
 `CameraArm.collision_mask` 默认包含第 1 层和第 3 层（`0b101`），因此第 2 层的角色永远不会顶撞相机。位于第 3 层的物体会挡住相机，但对左键点击、导航烘焙和角色完全不可见（适合阻挡相机进入屋顶内部，同时不让屋顶变为可行走表面）。第 4 层的作用相反：它阻挡角色，但左键点击和 `CameraArm` 会穿透它，因此点击隐形边界外的地面或水面时绝不会误点中边界墙。
 
@@ -53,11 +54,11 @@ HUD、设置窗口和加载提示都会从这些动作动态生成按键标签�
 
 | 分组 | 含义 |
 |---|---|
-| `player` | 玩家角色身体。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）和演示的 `UseZone`（`user_group`）均按此过滤。在 `gdscript/player/playable_hero.tscn` 中分配给 `Character` |
+| `player` | 玩家角色身体。`PointOfInterest`（`player_group`）、`LevelPortal`（`traveller_group`）和 `Interactable`（`user_group`）均按此过滤。在 `gdscript/player/playable_hero.tscn` 中分配给 `Character` |
 | `camera_ignore` | 被 `CameraArm` 忽略的物体（`CameraArm.ignored_groups`）。递归作用于所有后代节点，因此只需设置在道具根节点或关卡文件夹节点上（演示中未使用） |
 | `points_of_interest` | 由每个 `PointOfInterest` 自动加入；`DiscoveryToast` 和演示框架据此发现地点 |
 | `level_portals`、`spawn_points` | 由每个 `LevelPortal` 和 `SpawnPoint` 自动加入；`LevelHost` 据此发现关卡传送门与出生点 |
-| `demo_use_zones` | 由演示中的每个 `UseZone` 自动加入；演示框架据此发现当前关卡中的可交互区域 |
+| `interactables` | 由每个 `Interactable` 自动加入；`InteractablePointer`、`InteractableDebugView` 和演示框架据此发现当前关卡中活跃的可交互对象 |
 
 ## 自动加载
 

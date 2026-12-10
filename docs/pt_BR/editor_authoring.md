@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # Editando cenas no editor
 
 > Esta é uma tradução do [original em inglês](../en/editor_authoring.md).
@@ -75,7 +75,7 @@ objeto inteiro:
 - **Altere o material** via `surface_material`, que sobrescreve os materiais de todas as malhas filhas (deixe vazio para
   manter os materiais originais).
 
-Áreas de interação (`UseZone`, `LevelPortal`, `PointOfInterest`) preservam seu próprio alcance configurado: suas
+Áreas de interação (`Interactable`, `LevelPortal`, `PointOfInterest`) preservam seu próprio alcance configurado: suas
 formas não contam para o tamanho natural do objeto, e `dimensions` não as redimensiona. Coloque-as fora de ramos visuais
 móveis. A alavanca e o braseiro da demo seguem o mesmo contrato de objeto inteiro: suas formas sólidas pertencem aos
 próprios prefabs, e o nível define apenas sua posição e `Lever.brazier`.
@@ -124,11 +124,11 @@ Cavaleiro), **Blocking Distance** (1 m) e **Blocking Angle** (25°); veja
 ## Alavanca, braseiro e barco
 
 Os prefabs da alavanca e do braseiro são `shared/world/levels/world/brazier/brazier_lever.tscn` e `start_brazier.tscn`;
-seus scripts, `UseZone` e o barco (`boat.tscn`) ficam em `gdscript/things/`. No Vale Verde, `Things/Lever.brazier`
-aponta para `Things/Brazier`. A `UseZone` da alavanca define o texto do aviso de ação e o `user_group` permitido,
-enquanto seu `CollisionShape3D` define o alcance da interação. Defina os valores iniciais de `on` e `lit`
-no **Inspector** (Inspetor; a animação da alavanca e as mudanças de chama/luz ocorrem em execução sem alterar o prefab
-no editor).
+seus scripts e o barco (`boat.tscn`) ficam em `gdscript/things/`. No Vale Verde, `Things/Lever.brazier` aponta para
+`Things/Brazier`. O `Interactable` da alavanca (`addons/iso_orbit/interactables/`) define `prompt_text`, `user_group`,
+`cursor_shape` e `interaction_range` (ou `proximity_area`), enquanto seu filho `ClickShape` define o volume de clique e
+foco. Defina os valores iniciais de `on` e `lit` no **Inspector** (Inspetor; a animação da alavanca e as mudanças de
+chama/luz ocorrem em execução sem alterar o prefab no editor).
 
 Na Ilha Solitária, `Things/Boat.route` aponta para `Routes/BoatRoute` (`Path3D`). Mantenha a curva fechada para circuito
 contínuo; configure `speed` (m/s) e `progress` inicial (m ao longo da curva). O filho `Sailing` avança o progresso

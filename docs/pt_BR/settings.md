@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
+<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -34,6 +34,8 @@ tempo real pelas teclas atuais do **Input Map** (Mapa de Entrada).
 | **Recuo (S) mais lento em** 0…80% (somente Lateral) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Ocultar o cursor ao correr segurando BEM** | `gameplay/hide_cursor_on_hold` | Ligado | `PointClickMoveInput.hide_cursor_while_held` |
 | **BDM durante a corrida com BEM só gira a câmera** | `gameplay/look_around` | Ligado | `PointClickMoveInput.look_around_while_held`; Desligado também oculta sua linha na dica do HUD |
+| **Interação**: Mouse e tecla / Somente mouse / Somente tecla | `gameplay/interaction_mode` | Mouse e tecla | `InteractablePointer.enabled`, `ClickToInteract.enabled` e `ActionPrompt.enabled` |
+| **Destacar objeto próximo para E** | `gameplay/highlight_nearby` | Ligado | `Main.set_highlight_nearby()` (bloqueado quando **Interação** está em **Somente mouse**) |
 
 ## Personagem
 
@@ -196,6 +198,7 @@ segundo plano.
 |---|---|---|---|
 | **Idioma** (traduções de interface instaladas) | `interface/language` | Inglês | `TranslationServer.set_locale()` |
 | **Escala da interface** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` da janela raiz |
+| **Escala do cursor** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% usa o `CursorStyle.base_size` de cada estilo, 48 px por padrão) |
 | **Contador de FPS** | `interface/fps_counter` | Ligado | Visibilidade de `Hud/FpsCounter` |
 | **Dica de controles e velocidade** | `interface/help` | Ligado | Visibilidade de `Hud/Panel` |
 | **Linha do caminho do personagem** | `interface/path_line` | Desligado | Visibilidade de `Hero/PathView` |
@@ -239,9 +242,10 @@ nunca reapareça.
 ## Configurações dependentes
 
 Opções sem efeito enquanto a opção pai estiver desligada ficam esmaecidas e bloqueadas automaticamente: redução de
-velocidade no recuo sem **Lateral**, altura do pulo sem **Pulo**, subopções de corrida rápida sem **Corrida rápida**,
-duração do fôlego sem **Cansaço na corrida rápida**, tempos e alvos de pitch/altura do acompanhamento da câmera sem seus
-interruptores, e áudio de passos durante a flutuação.
+velocidade no recuo sem **Lateral**, **Destacar objeto próximo para E** em **Somente mouse**, altura do pulo sem
+**Pulo**, subopções de corrida rápida sem **Corrida rápida**, duração do fôlego sem **Cansaço na corrida rápida**,
+tempos e alvos de pitch/altura do acompanhamento da câmera sem seus interruptores, e áudio de passos durante a
+flutuação.
 
 ---
 

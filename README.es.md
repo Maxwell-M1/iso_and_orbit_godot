@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 91ef98e8d8eb -->
+<!-- translation of README.md @ 570336fbb135 -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -42,6 +42,7 @@ Interfaz** y desactiva **Ayuda de controles y velocidad**. El idioma de la inter
 | Entrada | Acción |
 |---|---|
 | Clic izq. en el suelo | Correr por una ruta de navegación hasta ese punto |
+| Clic izq. en un objeto interactuable | Al pasar el cursor se resalta y cambia el cursor; Clic izq. acerca al héroe y lo activa |
 | Mantener Clic izq. | Dirigir continuamente tras el cursor |
 | Mantener Clic izq. y luego Clic der. | Mirar alrededor al correr mientras el héroe mantiene el rumbo |
 | Mantener Clic der. y luego Clic izq. | Correr en la dirección hacia la que mira la cámara; A y D desvían en diagonal hacia delante |
@@ -50,7 +51,7 @@ Interfaz** y desactiva **Ayuda de controles y velocidad**. El idioma de la inter
 | Rueda del ratón | Zoom: subir la rueda para bajar y acercar la cámara; bajarla para subir y alejarla |
 | Shift | Esprintar mientras se mantiene pulsado (o alternar al pulsar, configurable en **Configuración**) |
 | Space (Espacio) | Saltar |
-| E | Confirmar el aviso de acción activo (plataforma de teletransporte o palanca cercana) |
+| E | Confirmar el aviso de acción activo (plataforma de teletransporte, palanca cercana o PNJ de patrulla) |
 | F10 | Abrir o cerrar **Configuración** (pausa en un jugador; Esc también la cierra) |
 
 Todos los modos de entrada y combinaciones: [Controles](docs/es/controls.md).
@@ -124,12 +125,13 @@ Todos los modos de entrada y combinaciones: [Controles](docs/es/controls.md).
   de paso/pie/marcha, vectores locales de movimiento y aceleración, velocidad de giro, consultas de
   superficie/normal/pendiente del suelo (`GroundSurface`) y el panel en vivo `CharacterMonitor` (**Configuración (F10) →
   Interfaz → Estado del personaje y eventos**).
-- Dos niveles de demo conectados mediante transiciones `LevelPortal` (demostrando navegación, escaleras y pendientes,
-  rutas de patrulla, puntos de interés, objetos interactivos, siluetas ocluidas y aspectos seleccionables del héroe),
-  además de una demo en red de hasta 8 jugadores (`gdscript/network/net_launcher.tscn`).
+- Tres niveles de demo conectados mediante transiciones `LevelPortal` (demostrando navegación, escaleras y pendientes,
+  rutas de patrulla, puntos de interés, objetos con interacción por clic y prioridad por proximidad, cursores
+  personalizados adaptados al DPI, siluetas ocluidas y aspectos seleccionables del héroe), además de una demo en red de
+  hasta 8 jugadores (`gdscript/network/net_launcher.tscn`).
 - Conjunto de pruebas headless que cubre movimiento, entrada, acciones, observabilidad de estado, escaleras/pendientes,
-  cámara y brazo, aspectos, configuración/l10n, niveles, patrullas, objetos sólidos, repeticiones y red, además de
-  comprobaciones del lado del editor.
+  cámara y brazo, aspectos, configuración/l10n, niveles, patrullas, objetos interactuables, cursores personalizados,
+  objetos sólidos, repeticiones y red, además de comprobaciones del lado del editor.
 
 **No incluido:** compatibilidad con mando (gamepad), menú de reasignación de teclas en partida ni animaciones
 esqueléticas de personajes. Las asignaciones de entrada se editan en **Project → Project Settings → Input Map**
@@ -177,10 +179,13 @@ addons nombrados como `adapter_<one>_to_<other>`):
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `CharacterAppearance`, `CharacterMonitor` y `StaminaBar` |
 | `occluded_silhouette` | Silueta plana + contorno de equipo + superposición de shader de borde tras obstáculos |
 | `points_of_interest` | Áreas `PointOfInterest` y notificaciones `DiscoveryToast` |
+| `interactables` | `Interactable`, `InteractablePointer` e `InteractableDebugView`: resaltado al pasar el cursor, oclusión por muros, comprobaciones unificadas de alcance/proximidad y selección por prioridad |
+| `cursors` | `CursorStyle`, `CursorBinding` y `CursorController`: cursores de ratón por hardware, estáticos y animados, adaptados al DPI y vinculados a `Input.CursorShape` |
 | `ui_screens` | Pila de ventanas pausables `UiRoot`, `FpsCounter`, `InputNames` y `ActionTexts` |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` y `LoadingScreen` |
 | `network` | Red cliente-servidor autoritativa (`ENetTransport`, `LoopbackNetwork`, predicción, reconexión, esquemas de mundo/espacio, superposición de conexión) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: conecta `click_to_move` con `ground_character` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`: conecta `click_to_move` con `interactables` para interactuar por clic a distancia |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec` y `GroundCharacterNetInput`: conecta `ground_character` con `network` |
 | `adapter_levels_to_network` | `NetLevels` y `NetLevelLoad`: conecta `levels` con `network` |
 

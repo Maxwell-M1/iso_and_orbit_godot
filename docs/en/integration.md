@@ -25,10 +25,13 @@ Godot. Keep the supplied folder paths during your first working integration.
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | A `CharacterDrive` (`NavigationMoverDrive` from the adapter below, or a custom drive). For keys: `sprint` and `jump` actions. For audio: your own files or `shared/audio/character/`. For `HandSway` and `CharacterAppearance`: models facing −Z with a hand socket |
 | `occluded_silhouette` | `OccludedSilhouette` (with shaders and materials) | None—works on any 3D model |
 | `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Player body in group `player` on a physics layer seen by the areas |
+| `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Dedicated physics layer (layer 5 by default) for clickable `Interactable` volumes and an active `Camera3D` |
+| `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Engine only. Bind `CursorStyle` assets to `Input.CursorShape` slots in `CursorController` |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Built-in `ui_cancel`; `toggle_settings` if opening a window by key. Key formatting reads **Input Map** |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Engine only. Traveller body in group `player` on a physics layer seen by portals |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Engine only. `NetSession` must sit in the scene tree (runs in physics ticks); server and clients must share physics tick rate, kinds, schemas, and commands. Clients load and describe (`describe_space()`) levels announced by the world |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: connects `NavigationMover` to `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`: walks the actor along navigation to clicked interactables and activates them on arrival |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: replicates `GroundCharacter` state to network replicas and streams/predicts player input |
 | `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: exposes server `LevelSet` levels as world spaces and syncs client `LevelHost` transitions (game travel rules stay in game code, e.g. `gdscript/network/demo_travel_policy.gd`) |
 
@@ -47,10 +50,12 @@ Demo-specific files live outside `addons/` because they glue the demo together: 
 `gdscript/demo/hud.gd`, and `gdscript/demo/settings_applier.gd`.
 
 Example interactive objects are the lever and brazier (scripts in `gdscript/things/`, prefabs in
-`shared/world/levels/world/brazier/`) and the boat (`gdscript/things/boat.tscn`). `UseZone` reports entering bodies and
-emits `used` once the shell confirms the body is still eligible; the shell prioritizes the most recently entered portal
-or `UseZone` and passes it to `ActionPrompt.show_for(source, text, arguments)`, which re-translates on language changes
-and emits `confirmed(source)` on E or an LMB click. Copy these as references—no addon depends on them.
+`shared/world/levels/world/brazier/`), the patrolling NPCs (`gdscript/npc/`), and the boat
+(`gdscript/things/boat.tscn`). Each interactive object attaches a reusable `Interactable`
+(`addons/iso_orbit/interactables/`) that validates eligibility and emits `interacted(actor)` once confirmed; the shell
+picks the highest-priority, closest nearby portal or `Interactable` (with hysteresis and facing tie-breaking) and
+passes it to `ActionPrompt.show_for(source, text, arguments)`, which re-translates on language changes and emits
+`confirmed(source)` on E or an LMB click. Copy these as references—no addon depends on them.
 
 ## The camera alone
 

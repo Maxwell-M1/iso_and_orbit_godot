@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 91ef98e8d8eb -->
+<!-- translation of README.md @ 570336fbb135 -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -30,6 +30,7 @@
 | 输入 | 动作 |
 |---|---|
 | 左键点击地面 | 沿导航路径跑向该点 |
+| 左键点击可交互对象 | 悬停时高亮并切换光标；左键点击会走近并激活它 |
 | 按住左键 | 持续跟随光标转向奔跑 |
 | 按住左键，再按右键 | 奔跑时环顾四周，同时英雄保持原路线 |
 | 按住右键，再按左键 | 朝相机前方奔跑；A 和 D 斜向前方偏转 |
@@ -38,7 +39,7 @@
 | 鼠标滚轮 | 缩放：向上滚动压低视角并拉近，向下滚动抬高视角并拉远 |
 | Shift | 按住时冲刺（或在**设置**中改为按下切换） |
 | Space（空格） | 跳跃 |
-| E | 确认当前显示的操作提示（传送台或附近的拉杆） |
+| E | 确认当前显示的操作提示（传送台、附近的拉杆或巡逻 NPC） |
 | F10 | 打开或关闭**设置**（单人模式下暂停游戏；Esc 也可关闭） |
 
 完整输入模式与组合操作见[操作](docs/zh_CN/controls.md)。
@@ -82,8 +83,8 @@
 
 - 游戏内**设置（F10）**窗口（操作、角色、相机、显示、图形、画面、界面、声音、更新，以及可选的网络），配置保存至 `user://settings.cfg`，支持实时切换界面语言。
 - 面向动画、视觉特效、音频和 UI 的角色可观测接口：状态信号、脚步／左右脚／步态查询、局部移动与加速度向量、转向速率、地面表面／法线／坡度查询（`GroundSurface`），以及实时 `CharacterMonitor` 浮层（**设置（F10）→ 界面 → 角色状态和事件**）。
-- 由 `LevelPortal` 连接的两个演示关卡（展示导航、台阶与斜坡、巡逻路线、兴趣点、可交互对象、遮挡剪影和可选英雄外观），以及支持最多 8 名玩家的网络演示（`gdscript/network/net_launcher.tscn`）。
-- 无头测试套件，覆盖移动、输入、动作、状态观测、台阶／斜坡、相机与相机臂、外观、设置／本地化（l10n）、关卡、巡逻、道具、重放与网络，另附编辑器侧检查。
+- 由 `LevelPortal` 连接的三个演示关卡（展示导航、台阶与斜坡、巡逻路线、兴趣点、点击交互与按近距离优先级排序的可交互对象、DPI 感知自定义光标、遮挡剪影和可选英雄外观），以及支持最多 8 名玩家的网络演示（`gdscript/network/net_launcher.tscn`）。
+- 无头测试套件，覆盖移动、输入、动作、状态观测、台阶／斜坡、相机与相机臂、外观、设置／本地化（l10n）、关卡、巡逻、可交互对象、自定义光标、道具、重放与网络，另附编辑器侧检查。
 
 **不包含：** 手柄支持、游戏内按键重绑定菜单以及骨骼角色动画。输入绑定在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中编辑，UI 会动态读取当前绑定。角色模型为静态基本几何体组合。
 
@@ -121,10 +122,13 @@ Shift, Space ──► CharacterActionInput ────────────
 | `ground_character` | `GroundCharacter`、`CharacterDrive`、`GroundSurface`、`FallSettings`、`LedgeGuard`、`Stamina`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`CharacterAppearance`、`CharacterMonitor` 和 `StaminaBar` |
 | `occluded_silhouette` | 障碍物后的纯色剪影 + 装备描边 + 边缘光着色器浮层 |
 | `points_of_interest` | `PointOfInterest` 区域和 `DiscoveryToast` 发现提示 |
+| `interactables` | `Interactable`、`InteractablePointer` 和 `InteractableDebugView`：悬停高亮、墙壁遮挡、统一的距离／近距离校验与优先级选择 |
+| `cursors` | `CursorStyle`、`CursorBinding` 和 `CursorController`：绑定到 `Input.CursorShape` 的 DPI 感知静态与动态硬件鼠标光标 |
 | `ui_screens` | 支持暂停的 `UiRoot` 窗口栈、`FpsCounter`、`InputNames` 和 `ActionTexts` |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint` 和 `LoadingScreen` |
 | `network` | 权威服务器-客户端网络框架（`ENetTransport`、`LoopbackNetwork`、预测、重连、世界／空间模式、连接浮层） |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`：将 `click_to_move` 接入 `ground_character` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`：将 `click_to_move` 接入 `interactables`，实现远距离点击交互 |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec` 和 `GroundCharacterNetInput`：将 `ground_character` 接入 `network` |
 | `adapter_levels_to_network` | `NetLevels` 和 `NetLevelLoad`：将 `levels` 接入 `network` |
 

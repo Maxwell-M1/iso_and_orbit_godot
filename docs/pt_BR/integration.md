@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
+<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -29,10 +29,13 @@ mesma raiz no Godot. Mantenha os caminhos de pasta fornecidos durante sua primei
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `CharacterState`, `CharacterDriveState`, `CharacterTickComponent`, `CharacterComponentState`, `FallSettings`, `LedgeGuard`, `Stamina`, `StaminaState`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `DampedSpring`, `CharacterAppearance`, `CharacterMonitor`, `StaminaBar` | Uma `CharacterDrive` (`NavigationMoverDrive` do adaptador abaixo ou uma fonte de movimento própria). Para teclas: ações `sprint` e `jump`. Para áudio: seus próprios arquivos ou `shared/audio/character/`. Para `HandSway` e `CharacterAppearance`: modelos voltados para −Z com ponto de encaixe da mão |
 | `occluded_silhouette` | `OccludedSilhouette` (com shaders e materiais) | Nenhum — funciona em qualquer modelo 3D |
 | `points_of_interest` | `PointOfInterest`, `DiscoveryToast` | Corpo do jogador no grupo `player` em uma camada de física vista pelas áreas |
+| `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Camada de física dedicada (camada 5 por padrão) para volumes clicáveis de `Interactable` e uma `Camera3D` ativa |
+| `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Apenas a engine. Vincule assets `CursorStyle` aos espaços `Input.CursorShape` em `CursorController` |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Ação nativa `ui_cancel`; `toggle_settings` para abrir uma janela por tecla. A formatação de teclas lê o **Input Map** (Mapa de Entrada) |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Apenas a engine. Corpo viajante no grupo `player` em uma camada de física vista pelos portais |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Apenas a engine. `NetSession` deve estar na árvore de cenas (executa em ticks de física); servidor e clientes devem compartilhar taxa de ticks de física, tipos, esquemas e comandos. Os clientes carregam e descrevem (`describe_space()`) os níveis anunciados pelo mundo |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: conecta `NavigationMover` a `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`: leva o personagem pela navegação até interagíveis clicados e os ativa ao chegar |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` | `ground_character` + `network`: replica o estado de `GroundCharacter` para réplicas de rede e transmite/prediz a entrada do jogador |
 | `adapter_levels_to_network` | `NetLevels`, `NetLevelLoad` | `levels` + `network`: expõe níveis de `LevelSet` do servidor como espaços do mundo e sincroniza transições de `LevelHost` no cliente (regras de viagem ficam no código do jogo, ex. `gdscript/network/demo_travel_policy.gd`) |
 
@@ -52,9 +55,10 @@ Arquivos específicos da demo ficam fora de `addons/` porque ligam a demo entre 
 `gdscript/main.gd`, `gdscript/demo/hud.gd` e `gdscript/demo/settings_applier.gd`.
 
 Os objetos interativos de exemplo são a alavanca e o braseiro (scripts em `gdscript/things/`, prefabs em
-`shared/world/levels/world/brazier/`) e o barco (`gdscript/things/boat.tscn`). `UseZone` relata corpos que entram e
-emite `used` quando a estrutura principal confirma que o corpo ainda está elegível; a estrutura prioriza o
-portal ou `UseZone` em que o jogador entrou mais recentemente e o passa para
+`shared/world/levels/world/brazier/`), os NPCs em patrulha (`gdscript/npc/`) e o barco (`gdscript/things/boat.tscn`).
+Cada objeto interativo anexa um `Interactable` reutilizável (`addons/iso_orbit/interactables/`) que valida a
+elegibilidade e emite `interacted(actor)` quando confirmado; a estrutura escolhe o portal ou `Interactable` próximo de
+maior prioridade e menor distância (com histerese e desempate pela direção do olhar) e o passa para
 `ActionPrompt.show_for(source, text, arguments)`, que retraduz ao trocar de idioma e emite `confirmed(source)` com E ou
 com um clique com BEM. Copie-os como referência — nenhum addon depende deles.
 

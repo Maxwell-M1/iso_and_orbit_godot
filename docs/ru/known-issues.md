@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # Известные проблемы
 
 [← Оглавление документации](index.md)
@@ -87,12 +87,12 @@
 - **Округлённые повороты вызывают предупреждения «non-uniform scale»:** сохранение значений базиса `Transform3D` в
   `.tscn` всего с 4 знаками даёт погрешность длин осей > `1e-5`. Всегда сериализуйте `Transform3D` с полной точностью
   (9 значащих цифр).
-- **В `shared/` ещё остаётся несколько привязок к GDScript:** сцены уровней и `teleport_pad.tscn` прикрепляют
-  `point_of_interest.gd`, `spawn_point.gd` и `level_portal.gd`; уровни демо размещают патрулей из `gdscript/npc/` и
-  лодку из `gdscript/things/`; префабы рычага и жаровни прикрепляют `lever.gd`, `brazier.gd` и `use_zone.gd` из
-  `gdscript/things/`; а в `shared/world/` лежат `WorldLighting`, `shader_includes.gd` и три скрипта декораций
-  (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`). Для порта на C# понадобятся соответствующие C#-компоненты или
-  языконезависимые маркеры.
+- **В `shared/` ещё остаётся несколько привязок к GDScript:** сцены уровней, `teleport_pad.tscn` и `brazier_lever.tscn`
+  прикрепляют `point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd` и `interactable.gd`; уровни демо размещают
+  патрулей из `gdscript/npc/` и лодку из `gdscript/things/`; префабы рычага и жаровни прикрепляют `lever.gd` и
+  `brazier.gd` из `gdscript/things/`; а в `shared/world/` лежат `WorldLighting`, `shader_includes.gd` и четыре скрипта
+  декораций (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`, `interact_zone_ring.gd`). Для порта на C# понадобятся
+  соответствующие C#-компоненты или языконезависимые маркеры.
 - **Утечки воспроизведения звука при немедленном выходе в headless:** под `--fixed-fps` симулируемое игровое время
   обгоняет воспроизведение звука в реальном времени, поэтому мгновенный выход после шагов может сообщить об утечке
   объектов `AudioStreamPlayback`. Освободите сцену и коротко подождите перед выходом (`tests/run_checks.gd` ждёт 0,1 с).

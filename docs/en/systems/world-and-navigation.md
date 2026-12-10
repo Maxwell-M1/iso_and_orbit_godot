@@ -9,7 +9,8 @@ leads to Lonely Isle. See [The demo's levels](levels.md#the-demos-levels) for le
 ## Physics layers and navigation
 
 Obstacles are `StaticBody3D` nodes on physics layer 1 (`world`), moving characters live on layer 2 (`characters`),
-camera-only blockers live on layer 3 (`camera`), and invisible perimeter walls live on layer 4 (`bounds`); see
+camera-only blockers live on layer 3 (`camera`), invisible perimeter walls live on layer 4 (`bounds`), and clickable
+interactable volumes live on layer 5 (`interactables`); see
 [Physics layers](../project-setup.md#physics-layers). Navigation meshes bake from layer 1 colliders (plus layer 4 on
 Lonely Isle) with a 0.5 m agent radius—wider than the hero's 0.35 m capsule—so routes stay comfortably clear of
 corners.
@@ -94,9 +95,9 @@ navigation live while running from the editor, enable **Debug → Visible Naviga
   south-west (house and well).
 - **Mountain:** 10 m tall in the north-east with a single spiral trail to the summit.
 - **Lever and brazier:** Separate `StaticProp` prefabs beside spawn (`shared/world/levels/world/brazier/`), both baked
-  into navigation. The lever's `UseZone` triggers the action prompt while a separate cylinder collider blocks walking
-  onto the lever base; toggling the lever lights or extinguishes the brazier's flames and light. Lonely Isle's visual
-  boat is described in [The demo's levels](levels.md#the-demos-levels).
+  into navigation. The lever's `Interactable` drives hover highlight, distant LMB clicks, and the nearby action prompt
+  while a separate cylinder collider blocks walking onto the lever base; toggling the lever lights or extinguishes the
+  brazier's flames and light. Lonely Isle's visual boat is described in [The demo's levels](levels.md#the-demos-levels).
 - **Ten hero looks:** Standing in a numbered row along the south wall east of the gap (see
   [Hero looks](characters.md#hero-looks)).
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
+<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -21,6 +21,8 @@
 | **后退（S）减速** 0…80%（仅限侧移） | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **按住左键奔跑时隐藏光标** | `gameplay/hide_cursor_on_hold` | 开 | `PointClickMoveInput.hide_cursor_while_held` |
 | **按住左键奔跑时，右键只旋转相机** | `gameplay/look_around` | 开 | `PointClickMoveInput.look_around_while_held`；关闭时同时隐藏对应 HUD 提示行 |
+| **交互方式**：鼠标和按键 / 仅鼠标 / 仅按键 | `gameplay/interaction_mode` | 鼠标和按键 | `InteractablePointer.enabled`、`ClickToInteract.enabled` 和 `ActionPrompt.enabled` |
+| **高亮附近可用 E 交互的物体** | `gameplay/highlight_nearby` | 开 | `Main.set_highlight_nearby()`（**交互方式**设为**仅鼠标**时锁定） |
 
 ## 角色
 
@@ -144,6 +146,7 @@
 |---|---|---|---|
 | **语言**（已安装的界面翻译） | `interface/language` | English | `TranslationServer.set_locale()` |
 | **界面缩放** 50…100% | `interface/ui_scale` | 75% | 根窗口 `content_scale_factor` |
+| **光标缩放** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100% 使用各 `CursorStyle.base_size`，默认为 48 像素） |
 | **FPS 计数器** | `interface/fps_counter` | 开 | `Hud/FpsCounter` 可见性 |
 | **操作提示和速度** | `interface/help` | 开 | `Hud/Panel` 可见性 |
 | **角色路径线** | `interface/path_line` | 关 | `Hero/PathView` 可见性 |
@@ -176,7 +179,7 @@
 
 ## 联动依赖设置
 
-当父级选项关闭、子选项失去作用时，相关控件会自动变暗并锁定：未选**侧移**时的后退减速、关闭**跳跃**时的跳跃高度、关闭**冲刺**时的全部冲刺子项、关闭**冲刺疲劳**时的体力持续时间、关闭对应开关时的相机跟随用时与倾角／高度目标，以及悬浮状态下的脚步声音效。
+当父级选项关闭、子选项失去作用时，相关控件会自动变暗并锁定：未选**侧移**时的后退减速、选择**仅鼠标**时的**高亮附近可用 E 交互的物体**、关闭**跳跃**时的跳跃高度、关闭**冲刺**时的全部冲刺子项、关闭**冲刺疲劳**时的体力持续时间、关闭对应开关时的相机跟随用时与倾角／高度目标，以及悬浮状态下的脚步声音效。
 
 ---
 

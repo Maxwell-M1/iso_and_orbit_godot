@@ -147,6 +147,11 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | `occluded_silhouette` | `OccludedSilhouette` (`Node`) | Stencil-based flat silhouette, equipment outline, and rim overlay behind obstacles |
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Discovery zone emitting `discovered(title)` on first player entry |
 | | `DiscoveryToast` (`Label`) | Timed "Discovered: …" banner (`discovery_toast.tscn`) |
+| `interactables` | `Interactable` (`Area3D`) | Clickable hover volume on its own layer, unified `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, optional `track_proximity`, and non-destructive `material_overlay` highlights |
+| | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts, `priority` ordering, wall occlusion (`occluder_mask`), UI/cursor suppression, and cursor-shape restoration |
+| | `InteractableDebugView` (`Node3D`) | Optional 3D wireframe, approach-point, and hover readout overlay when `visible` is `true` |
+| `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Reusable static/animated hardware cursor definitions (`frames`, `fps`, `hotspot`, `base_size`, `loop`) and typed shape bindings |
+| | `CursorController` (`Node`) | DPI-aware hardware cursor baking (16–256 px), live `cursor_scale` updates, and active-shape animation ticking |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Window stack managing Esc/F10, pause ownership, cursor visibility, and focus |
 | | `UiScreen` (`Control`) | Base window class (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Live FPS display (`fps_counter.tscn`) |
@@ -163,6 +168,7 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | | `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource` | Dynamic spawn catalog, scene schemas, property replication, custom codecs, and per-tick input streams |
 | | `NetServerStream`, `NetClientStream`, `NetClock`, `NetPredictor` | Snapshot streaming, interest/budget management, interpolation/extrapolation, and client-side prediction |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive` (`Node`) | Bridges `NavigationMover` to `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` (`Node`) | Intercepts LMB clicks on interactables (`PointClickMoveInput.click_filter`), walks via `NavigationMover`, and invokes `interact_action` or `Interactable.interact()` on arrival |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`, `GroundCharacterNetInput` (`Resource`) | Replicates `GroundCharacter` to network replicas and streams/predicts owner input |
 | `adapter_levels_to_network` | `NetLevels` (`Node`), `NetLevelLoad` (`RefCounted`) | Bridges server `LevelSet` and client `LevelHost` to `NetSession` |
 
@@ -174,15 +180,15 @@ The demo under `gdscript/` assembles these packages:
 | File | Responsibility |
 |---|---|
 | `boot.tscn`, `boot.gd` | `DemoBoot` (main scene): launches single-player over local `network/net_host.tscn` if available, else `main.tscn` (no static dependency on network classes) |
-| `main.tscn`, `main.gd` | Persistent game shell wiring `LevelHost`, `PlayableHero`, `ActionPrompt`, `UseZone`, `SubtitleDisplay`, and `LoadingScreen`. `use_action` is the one place where a confirmed "use" becomes an action (empty: the hero uses the zone at once), and `places_hero = false` leaves hero placement to something else, such as the network server |
+| `main.tscn`, `main.gd` | Persistent game shell wiring `LevelHost`, `PlayableHero`, `ActionPrompt`, `Interactable`, `CursorController`, `SubtitleDisplay`, and `LoadingScreen`. `use_action` is the one place where an activation becomes an action (empty: the hero calls `Interactable.interact()` at once), and `places_hero = false` leaves hero placement to something else, such as the network server |
 | `player/player.tscn`, `player_locomotion.tres` | Reusable character body assembly and default `LocomotionSettings` |
-| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: character + input + camera + slope-aligned click marker + path preview |
-| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: shared prompt for portals and `UseZone` objects |
-| `things/` | `UseZone`, the lever and brazier scripts (their prefabs are in `shared/world/levels/world/brazier/`), the sailboat scene, and `DemoBoatSailing`, which advances the boat in physics ticks |
+| `player/playable_hero.tscn`, `.gd` | `PlayableHero`: character + input + camera + slope-aligned click marker + path preview + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
+| `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: shared prompt for portals and `Interactable` objects |
+| `things/` | The lever and brazier scripts (their prefabs are in `shared/world/levels/world/brazier/`), the sailboat scene, and `DemoBoatSailing`, which advances the boat in physics ticks |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: bottom-screen character speech captions |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: patrolling NPC with model/name preview and look-at-blocker head/body turn (`state_changed` + `get_blocker()`) |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`: the demo's travel rules on `NetLevels`: the portal command, solo or group travel (`travel_together`), where newcomers appear, and when a level without players is unloaded |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`: a client asks the server to use a `UseZone` (through `main.gd`'s `use_action`), and the server uses it with that player's character; a player's game never uses its own zones, which are parts of network replicas |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`: a client asks the server to activate an `Interactable` (through `main.gd`'s `use_action`), and the server validates and activates it with that player's character; a player's game never activates its own interactables on network replicas |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: on each client, a badge over every object of a player whose connection the server has lost, read from the player table; it fades with `CameraArm.get_fade()` up close |
 | `network/demo_net_game.gd` | `DemoNetGame`: what server and clients share: hero kind with the player's choices, lever/brazier/boat/patrol schemas (including patrol `look_offset`), version, and launcher options |
 | `network/net_launcher.tscn`, `.gd` | `DemoNetLauncher`: network demo start screen: local test, join, host, server in this window, and return after a crash |
@@ -209,7 +215,7 @@ in `PlayableHero`:
 
 Connections originating inside the instanced `player.tscn` (`NavigationMover`) are made in `playable_hero.gd` because
 saving a scene in Godot does not retain editor-created connections sourced from inside a nested scene instance.
-`main.gd` wires `LevelHost`, `UseZone`, `ActionPrompt`, and `SubtitleDisplay` in code (see
+`main.gd` wires `LevelHost`, `Interactable`, `ActionPrompt`, and `SubtitleDisplay` in code (see
 [The shell](systems/levels.md#the-shell)).
 
 ## Settings

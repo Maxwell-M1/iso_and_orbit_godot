@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
+<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
 # Configuração do projeto
 
 > Esta é uma tradução do [original em inglês](../en/project-setup.md).
@@ -27,6 +27,7 @@ afetam as colisões em tempo de execução:
 | 2 | `characters` | Corpo do jogador e personagens em patrulha (`collision_layer = 2`) | Áreas `PointOfInterest` e `LevelPortal` (`collision_mask = 2`); corpos do jogador e das patrulhas (para que bloqueiem uns aos outros, e indiretamente o `LedgeGuard` pela máscara do corpo); ignorada por `CameraArm` |
 | 3 | `camera` | Bloqueadores exclusivos da câmera, como `RoofCameraBlocker` em `shared/world/props/house/house.tscn` | Apenas `CameraArm.collision_mask` |
 | 4 | `bounds` | Paredes invisíveis de limite do nível, como `Edge` na Ilha Solitária | Corpos do jogador e das patrulhas (`collision_mask` = camadas 1, 2 e 4), `LedgeGuard` e geração da malha de navegação onde habilitada explicitamente (Ilha Solitária) |
+| 5 | `interactables` | Volumes `Area3D` clicáveis de `Interactable` (`collision_layer = 16`, `collision_mask = 0`) | Apenas `InteractablePointer.interactable_mask` |
 
 `CameraArm.collision_mask` usa por padrão as camadas 1 e 3 (`0b101`), de modo que personagens na camada 2 nunca empurram
 a câmera. Um corpo na camada 3 detém a câmera enquanto permanece invisível para cliques com BEM, geração de navegação e
@@ -81,11 +82,11 @@ atualizar esses rótulos. A demo não inclui menu interno de remapeamento de tec
 
 | Grupo | Significado |
 |---|---|
-| `player` | Corpo do personagem do jogador. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) e a `UseZone` da demo (`user_group`) filtram por ele. Atribuído a `Character` em `gdscript/player/playable_hero.tscn` |
+| `player` | Corpo do personagem do jogador. `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) e `Interactable` (`user_group`) filtram por ele. Atribuído a `Character` em `gdscript/player/playable_hero.tscn` |
 | `camera_ignore` | Corpos ignorados por `CameraArm` (`CameraArm.ignored_groups`). Aplica-se recursivamente a todos os descendentes, bastando defini-lo uma vez na raiz de um objeto ou pasta do nível (não usado pela demo) |
 | `points_of_interest` | Adicionado automaticamente por cada `PointOfInterest`; `DiscoveryToast` e a estrutura principal da demo descobrem locais por ele |
 | `level_portals`, `spawn_points` | Adicionados automaticamente por cada `LevelPortal` e `SpawnPoint`; `LevelHost` descobre portais e pontos de entrada por eles |
-| `demo_use_zones` | Adicionado automaticamente por cada `UseZone` da demo; a estrutura principal descobre zonas utilizáveis no nível ativo por ele |
+| `interactables` | Adicionado automaticamente por cada `Interactable`; `InteractablePointer`, `InteractableDebugView` e a estrutura principal da demo descobrem interagíveis ativos no nível por ele |
 
 ## Autoloads
 

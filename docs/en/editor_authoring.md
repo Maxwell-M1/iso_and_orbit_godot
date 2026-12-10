@@ -64,7 +64,7 @@ prop:
 - **Recolor** it via `surface_material`, which overrides all child mesh materials (leave empty to keep authored
   materials).
 
-Interaction areas (`UseZone`, `LevelPortal`, `PointOfInterest`) keep their own authored reach: their shapes do not
+Interaction areas (`Interactable`, `LevelPortal`, `PointOfInterest`) keep their own authored reach: their shapes do not
 count toward the prop's natural size, and `dimensions` does not resize them. Place them outside moving visual branches.
 The demo's lever and brazier follow the same whole-prop contract: their solid shapes belong to their own prefabs, and
 the level sets only their placement and `Lever.brazier`.
@@ -109,10 +109,11 @@ and **Blocking Angle** (25°); see [PatrolController](systems/locomotion.md#patr
 ## Lever, brazier, and boat
 
 The lever and brazier prefabs are `shared/world/levels/world/brazier/brazier_lever.tscn` and `start_brazier.tscn`;
-their scripts, `UseZone`, and the boat (`boat.tscn`) live in `gdscript/things/`. In Green Vale, `Things/Lever.brazier`
-points to `Things/Brazier`. The lever's `UseZone` sets the action prompt text and allowed `user_group`, while its
-`CollisionShape3D` defines interaction reach. Set initial `on` and `lit` values in the **Inspector** (handle animation
-and flame/light changes run at runtime without modifying the prefab in the editor).
+their scripts and the boat (`boat.tscn`) live in `gdscript/things/`. In Green Vale, `Things/Lever.brazier` points to
+`Things/Brazier`. The lever's `Interactable` (`addons/iso_orbit/interactables/`) sets `prompt_text`, `user_group`,
+`cursor_shape`, and `interaction_range` (or `proximity_area`), while its `ClickShape` child defines the hover/click
+volume. Set initial `on` and `lit` values in the **Inspector** (handle animation and flame/light changes run at runtime
+without modifying the prefab in the editor).
 
 On Lonely Isle, `Things/Boat.route` points to `Routes/BoatRoute` (`Path3D`). Keep the curve closed for continuous
 looping; configure `speed` (m/s) and starting `progress` (m along the curve). Its `Sailing` child advances progress

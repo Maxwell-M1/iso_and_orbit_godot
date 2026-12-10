@@ -37,7 +37,8 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
   - `levels/<level>/`: playable level scenes and the assets only that level uses (ground material, trail masks,
     level-specific zones and landmarks such as `levels/world/ancient_circle/`, `levels/world/brazier/`,
     `levels/world/tower/`, `levels/world/mountain/`).
-  - `props/`: props used by several levels, and the prop scripts (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`):
+  - `props/`: props used by several levels, and the prop scripts (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`,
+    `interact_zone_ring.gd`):
     - simple single-scene props without assets of their own may share a category folder (`props/trees/`,
       `props/stones/`) or sit directly in `props/`;
     - a prop with its own `.glb`, textures, or single-use materials gets its own folder (`props/<name>/`, for example

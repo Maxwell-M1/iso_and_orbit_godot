@@ -27,6 +27,8 @@ directly. Labels below show default bindings; the running menu substitutes live 
 | **Backing up (S) slower by** 0…80% (Sidestep only) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Hide the cursor while running with LMB held** | `gameplay/hide_cursor_on_hold` | On | `PointClickMoveInput.hide_cursor_while_held` |
 | **RMB while running with LMB only turns the camera** | `gameplay/look_around` | On | `PointClickMoveInput.look_around_while_held`; Off also hides its HUD hint line |
+| **Interaction**: Mouse and key / Mouse only / Key only | `gameplay/interaction_mode` | Mouse and key | `InteractablePointer.enabled`, `ClickToInteract.enabled`, and `ActionPrompt.enabled` |
+| **Highlight nearby object for E** | `gameplay/highlight_nearby` | On | `Main.set_highlight_nearby()` (locked while **Interaction** is set to **Mouse only**) |
 
 ## Character
 
@@ -182,6 +184,7 @@ across window opens so in-flight checks finish in the background.
 |---|---|---|---|
 | **Language** (installed UI translations) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Interface scale** 50…100% | `interface/ui_scale` | 75% | Root window `content_scale_factor` |
+| **Cursor scale** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% uses each `CursorStyle.base_size`, 48 px by default) |
 | **FPS counter** | `interface/fps_counter` | On | `Hud/FpsCounter` visibility |
 | **Controls hint and speed** | `interface/help` | On | `Hud/Panel` visibility |
 | **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
@@ -224,8 +227,9 @@ answered; **Reset all** preserves `network/dtls_prompted` so a declined prompt n
 ## Dependent settings
 
 Options that have no effect while a parent option is off are dimmed and locked automatically: backward slowdown without
-**Sidestep**, jump height without **Jump**, sprint sub-options without **Sprint**, stamina duration without **Sprint
-fatigue**, camera follow times and pitch/height targets without their toggles, and footsteps audio while floating.
+**Sidestep**, **Highlight nearby object for E** under **Mouse only**, jump height without **Jump**, sprint sub-options
+without **Sprint**, stamina duration without **Sprint fatigue**, camera follow times and pitch/height targets without
+their toggles, and footsteps audio while floating.
 
 ---
 

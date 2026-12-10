@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # Problemas conocidos
 
 [← Índice de documentación](index.md)
@@ -92,12 +92,13 @@ Limitaciones conocidas del proyecto y peculiaridades del motor Godot, con soluci
 - **Las rotaciones redondeadas disparan advertencias de "non-uniform scale":** guardar valores de base `Transform3D` en
   `.tscn` con solo 4 dígitos provoca deriva de longitud de eje > `1e-5`. Serializa siempre los valores de `Transform3D`
   con precisión completa (9 dígitos significativos).
-- **`shared/` aún mantiene unos pocos acoplamientos de GDScript:** las escenas de nivel y `teleport_pad.tscn` adjuntan
-  `point_of_interest.gd`, `spawn_point.gd` y `level_portal.gd`; los niveles de demo colocan patrullas de
-  `gdscript/npc/` y el bote de `gdscript/things/`; los prefabricados de la palanca y del brasero adjuntan `lever.gd`,
-  `brazier.gd` y `use_zone.gd` de `gdscript/things/`; y `shared/world/` contiene `WorldLighting`,
-  `shader_includes.gd` y tres scripts de objetos sólidos (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`). Una
-  versión en C# necesitará componentes equivalentes en C# o marcadores independientes del lenguaje.
+- **`shared/` aún mantiene unos pocos acoplamientos de GDScript:** las escenas de nivel, `teleport_pad.tscn` y
+  `brazier_lever.tscn` adjuntan `point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd` e `interactable.gd`; los
+  niveles de demo colocan patrullas de `gdscript/npc/` y el bote de `gdscript/things/`; los prefabricados de la palanca
+  y del brasero adjuntan `lever.gd` y `brazier.gd` de `gdscript/things/`; y `shared/world/` contiene `WorldLighting`,
+  `shader_includes.gd` y cuatro scripts de objetos sólidos (`static_prop.gd`, `flicker.gd`, `hover_spin.gd`,
+  `interact_zone_ring.gd`). Una versión en C# necesitará componentes equivalentes en C# o marcadores independientes del
+  lenguaje.
 - **Fugas de reproducción de audio al salir de inmediato en modo headless:** con `--fixed-fps`, el tiempo simulado del
   juego supera a la reproducción de audio en tiempo real, por lo que salir justo tras los pasos puede informar objetos
   `AudioStreamPlayback` fugados. Libera la escena y espera brevemente antes de cerrar (`tests/run_checks.gd` espera

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
+<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
 # Seviyeler
 
 [← Belge dizini](../index.md)
@@ -6,7 +6,7 @@
 > Bu, [İngilizce orijinalin](../../en/systems/levels.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
 Seviyelerin nasıl yönetildiği ve değiştirildiği: `LevelHost` ve `LoadingScreen`, `LevelPortal` ve `SpawnPoint`, çok
-seviyeli sunucular için `LevelSet`, `PlayableHero` ve demonun iki seviyesi. Yeniden kullanılabilir paket
+seviyeli sunucular için `LevelSet`, `PlayableHero` ve demonun üç seviyesi. Yeniden kullanılabilir paket
 `addons/iso_orbit/levels/` klasörüdür; `PlayableHero`, `ActionPrompt` ve oyun kabuğu (`gdscript/main.tscn`)
 eklentilerden kurulan demo dosyalarıdır.
 
@@ -28,9 +28,9 @@ kahraman ve arayüz `LevelHost` düğümünün kardeşleri olarak kalır; böyle
 
 | Sinyal | Kabuk eylemi |
 |---|---|
-| `LevelHost.portal_entered(portal)` | `portal` için eylem istemini gösterir (`auto_travel` değeri `true` değilse). İki portal örtüştüğünde en son girileni gösterir |
-| `LevelHost.portal_exited(portal)` | O istemi gizler; kahraman hâlâ başka bir portal veya kullanım alanı içindeyse onun istemini geri getirir |
-| `ActionPrompt.confirmed(source)` | Kahramanın hâlâ `source` ile etkileşime girebildiğini doğrular, ardından `portal.travel()` veya `UseZone.use(hero.character)` çağırır |
+| `LevelHost.portal_entered(portal)` | `portal` için eylem istemini gösterir (`auto_travel` değeri `true` değilse). Birden çok seçenek örtüştüğünde önce en yüksek `priority`, ardından en kısa yatay mesafe seçilir |
+| `LevelHost.portal_exited(portal)` | O istemi gizler; kahraman hâlâ başka bir portal veya `Interactable` içindeyse onun istemini geri getirir |
+| `ActionPrompt.confirmed(source)` | Kahramanın hâlâ `source` ile etkileşime girebildiğini doğrular, ardından `portal.travel()` çağırır veya `Interactable` düğümünü etkinleştirir |
 | `LevelHost.level_change_started` | Eylem istemini, altyazıları ve HUD'ı gizler; kahraman kontrollerini devre dışı bırakır |
 | `LevelHost.level_loaded(level, spawn)` | Daha önce keşfedilmiş `PointOfInterest` durumlarını geri yükler, seviye karakter konuşmalarını `SubtitleDisplay` bileşenine bağlar, kahramanı kamera arkasında olacak biçimde `spawn` noktasına yerleştirir ve yükleme ekranı arkasında HUD görünürlüğünü geri getirir |
 | `LevelHost.level_change_finished` | Kahraman kontrollerini yeniden etkinleştirir |
@@ -45,10 +45,12 @@ saklayabilir).
 `Hero` örneği seviye geçişleri boyunca dayanıklılığını, seçili görünümünü ve süzülme durumunu koruyarak yaşar.
 Işınlanma etkin hareketi temizler ve kamera takibini sıfırlar; kayıtlı tercihler `Settings` otomatik yüklemesinde kalır.
 
-Portallar ve `UseZone` alanları (`gdscript/things/use_zone.gd`) kabukta tek bir sıralı istem yığınını paylaşır. En son
-girilen alan etkin istemi sağlar; ayrılmak veya onu serbest bırakmak önceki örtüşen alanı geri getirir. Tek bir E basışı
-veya Sol tuşla tıklama yalnızca en üstteki istemi onaylar. Seviye geçişi istemi gizler, başarılı bir geçiş yığını
-temizler ve başarısız bir geçiş mevcut seviyedeki geçerli istemi geri getirir.
+Portallar ve yakınlık izlemeli `Interactable` düğümleri (`addons/iso_orbit/interactables/`) kabukta tek bir etkin
+istemi paylaşır. Birden çok seçenek örtüştüğünde kabuk önce en yüksek `priority` değerini, ardından en kısa yatay
+mesafeyi seçer (histerezis ve hafif bakış yönü eşitlik bozmasıyla), kahraman hareket ettikçe canlı günceller ve seçili
+nesneyi isteğe bağlı olarak vurgular. Tek bir E basışı veya isteme Sol tuşla tıklama yalnızca etkin seçeneği onaylar.
+Seviye geçişi istemi gizler, başarılı bir geçiş listeyi temizler ve başarısız bir geçiş mevcut seviyedeki geçerli
+istemi geri getirir.
 
 ## Seviye geçişi
 
@@ -199,7 +201,7 @@ Tek bir işaretçide birden çok karakter doğduğunda (çok oyunculu oyuncular 
 `spacing` (1,5 m) aralıklı bir ızgarada en yakın engelsiz noktayı döndürür — önce işaretçi merkezi, sonra sırayla
 sağ/sol, ardından arka sıralar. Bir aday nokta; `body` gövdesinin etkin çarpışma şekilleri çarpışan dünya geometrisine
 veya karakterlere (`ignored` hariç) değmiyorsa, altında karakter olmayan katı zemin varsa ve `keep_out_of_areas` değeri
-`true` iken gövdenin katmanıyla eşleşen izleyici bir `Area3D` ile örtüşmüyorsa (portallar, kullanım alanları veya keşif
+`true` iken gövdenin katmanıyla eşleşen izleyici bir `Area3D` ile örtüşmüyorsa (portallar, yakınlık alanları veya keşif
 alanları içinde doğmayı önleyerek) geçerlidir. Döndürülen noktalar bir sonraki fizik adımına kadar ayrılmış kalır;
 böylece eşzamanlı doğuşlar üst üste binmez (ayırmalar 3B dünya başına kapsanır ve `body` gövdesinin tam çarpışma şekli
 dönüşümlerini gözetir). Gövdenin henüz ağaçta olması gerekmez. Arama gövdenin dünya yönelimini (ağaçta değilse kendi
@@ -309,10 +311,10 @@ sürebilir.
 
 **Yeşil Vadi** (`shared/world/levels/world/world.tscn`; bkz. [Dünya ve navigasyon](world-and-navigation.md)), `Travel`
 altında şunları barındırır: başlangıç noktasında kuzeye bakan `Start` (`spawn_name = &"default"`), başlangıcın 12 m
-kuzeyinde Kadim Çember yanındaki `IslandPad` ve o platformun yanında doğuya bakan `FromIsland`
-(`spawn_name = &"from_island"`). Başlangıcın yanında `Things/Lever` kolu `Things/Brazier` mangalını açıp kapatır
-(yakınında durup E tuşuna basın veya eylem istemine Sol tuşla tıklayın; her iki hazır sahne de
-`shared/world/levels/world/brazier/` içindedir). Her iki seviye de örnek bazlı hedef ayarlarıyla
+kuzeyinde Kadim Çember yanındaki `IslandPad` ve `YardPad`, ayrıca bu platformların yanındaki `FromIsland`
+(`spawn_name = &"from_island"`) ve `FromYard` (`spawn_name = &"from_yard"`). Başlangıcın yanında `Things/Lever` kolu
+`Things/Brazier` mangalını açıp kapatır (uzaktan Sol tuşla tıklayın veya yakında durup E tuşuna basın; her iki hazır
+sahne de `shared/world/levels/world/brazier/` içindedir). Her üç seviye de örnek bazlı hedef ayarlarıyla
 `shared/world/props/teleport_pad/teleport_pad.tscn` sahnesini yeniden kullanır.
 
 **Issız Ada** (`shared/world/levels/island/island.tscn`), Yeşil Vadi'nin ortak dekor ve gölgelendiricileriyle adaya
@@ -335,7 +337,12 @@ kuzeyinde Kadim Çember yanındaki `IslandPad` ve o platformun yanında doğuya 
 ve sallanmasını tamamen metre cinsinden sarmalanmış rota mesafesinden hesaplar. Teknenin çarpışması yoktur; `Sailing`
 alt düğümünü devre dışı bırakmak haricî kodun (bir ağ şeması gibi) ilerlemesini doğrudan sürmesine izin verir.
 
-Her iki seviye de `shared/world/lighting/world_environment_vibrant.tres` ortamını paylaşır; seviye bazlı `Sun` düğümleri
+**Interaction Yard** (`shared/world/levels/interact_yard/interact_yard.tscn`), Yeşil Vadi'deki `YardPad` üzerinden
+ulaşılan ve `HomePad` ile `from_yard` noktasına dönen, 8 istasyonla `Interactable` yapılandırmalarını sergileyen bir
+kalibrasyon avlusudur: eşit öncelikli çakışma, öncelik baskınlığı, iç içe menziller, özel tıklama `approach_point`
+noktası, duvar engellemesi, devre dışı ve ulaşılamaz durumlar, üçlü çakışma ve tek taraflı `proximity_area`.
+
+Her üç seviye de `shared/world/lighting/world_environment_vibrant.tres` ortamını paylaşır; seviye bazlı `Sun` düğümleri
 **Ayarlar (F10) → Görüntü** sekmesi için `WorldLighting` ile bağlanır (bkz.
 [Ayarlar: Görüntü](../settings.md#görüntü-image)). Altındaki navigasyon örgüleri kesintisiz kalsın diye ışınlanma
 platformu hazır sahnesinin çarpışması yoktur.

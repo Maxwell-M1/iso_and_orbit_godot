@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 4b9e4eaa34de -->
+<!-- translation of docs/en/controls.md @ a49ac20009eb -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -19,6 +19,7 @@ alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-tex
 | Entrada | Ação |
 |---|---|
 | Clique com BEM no chão | Corre por um caminho de navegação até esse ponto contornando obstáculos; um marcador de clique aparece no chão |
+| Clique com BEM em um interagível | Passar o cursor destaca o objeto e muda o cursor; clicar com BEM caminha por um caminho de navegação até sua posição de aproximação e o ativa sem colocar marcador no chão |
 | Segurar BEM | Corre continuamente atrás do cursor; o cursor fica oculto durante a corrida |
 | Segurar BEM e depois BDM | Olha em volta correndo: mover o mouse orbita a câmera enquanto o herói mantém o rumo. Solte BDM para retomar a condução pelo mouse |
 | Segurar BDM e depois BEM (ou ambos dentro de 0,2 s) | Corre na direção frontal da câmera e gira junto com ela; A e D desviam na diagonal para frente. Solte BEM (ou ambos os botões em qualquer ordem) para parar |
@@ -27,7 +28,7 @@ alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-tex
 | Roda do mouse | Rolar para cima abaixa e aproxima a câmera; rolar para baixo eleva e afasta |
 | Shift | Corrida rápida (sprint) enquanto segurado, ou alterna ao apertar (configurável). Com cansaço ativado, dura até o fôlego acabar (barra de fôlego na parte inferior da tela) |
 | Space (Espaço) | Pula |
-| E | Confirma o aviso de ação ativo (usar uma plataforma de teletransporte ou puxar uma alavanca). Um clique com BEM no aviso faz o mesmo |
+| E | Confirma o aviso de ação ativo (usar uma plataforma de teletransporte, puxar uma alavanca ou falar com um NPC em patrulha). Um clique com BEM no aviso faz o mesmo. O modo (**Mouse e tecla**, **Somente mouse** ou **Somente tecla**) é configurável em **Configurações (F10) → Controles** |
 | F10 | Abre ou fecha **Configurações** (pausa jogos solo e hosts vazios; Esc também fecha). No multijogador com outros jogadores conectados, o mundo continua rodando enquanto a entrada do herói fica desativada |
 | Tab | Somente na demo em rede: alterna a câmera entre outros jogadores no seu nível e de volta ao seu herói (os controles ficam desativados enquanto observa outro jogador) |
 | F3 | Somente na demo em rede: exibe ou oculta o painel de depuração de rede (tempo de ida e volta, perdas, tráfego, réplicas, predições e comandos; um host também lista seus jogadores). `--net-debug` na linha de comando o exibe desde o início |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # エディターでのシーン編集
 
 [← ドキュメント目次](index.md)
@@ -37,7 +37,7 @@
 - **サイズ変更**するには**Inspector**（インスペクター）の`dimensions`（ローカル軸に沿ったメートル単位）を編集し、メッシュと衝突形状をまとめて拡縮します。軸を`0`のままにすると元のサイズを保ちます（たとえばYだけを上げて柱を高くできます）。ルートや子ノードのスケールは変えないでください。ルートを拡縮すると構成警告が表示されます。
 - **色・質感の変更**には`surface_material`を使い、すべての子メッシュのマテリアルを上書きします（空のままにすると元のマテリアルを使います）。
 
-インタラクションエリア（`UseZone`、`LevelPortal`、`PointOfInterest`）は独自の設定済み判定範囲を維持します。その形状は小道具の本来のサイズに含まれず、`dimensions`でサイズが変わることもありません。動く見た目用ブランチの外側に配置してください。デモのレバーとかがり火も同じ小道具全体の契約に従っています。固体の形状はそれぞれのプレハブに属し、レベル側では配置と`Lever.brazier`だけを設定します。
+インタラクションエリア（`Interactable`、`LevelPortal`、`PointOfInterest`）は独自の設定済み判定範囲を維持します。その形状は小道具の本来のサイズに含まれず、`dimensions`でサイズが変わることもありません。動く見た目用ブランチの外側に配置してください。デモのレバーとかがり火も同じ小道具全体の契約に従っています。固体の形状はそれぞれのプレハブに属し、レベル側では配置と`Lever.brazier`だけを設定します。
 
 共有の小道具シーンは`shared/world/props/`にあります：`solid_box.tscn`（壁、木箱、足場、スロープ）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（および`trees/`配下の森の木と茂み）、`stones/*.tscn`、`signal_fire/signal_fire.tscn`、`teleport_pad/teleport_pad.tscn`（茂みだけは衝突を持たず`StaticProp`ではありません）。インスタンスごとの`dimensions`と`surface_material`はその配置だけを上書きし、小道具シーン自体を編集すると全インスタンスに反映されます。単発のレベル専用ジオメトリは各レベルフォルダ（`shared/world/levels/world/`と`island/`）内に置きます。生け垣の迷路用ボックスは、葉のシェーダーが`dimensions`による引き伸ばしではなく25 cm間隔の頂点分割を必要とするため、固定メッシュサイズを保っています。
 
@@ -55,7 +55,7 @@
 
 ## レバー、かがり火、ボート
 
-レバーとかがり火のプレハブは`shared/world/levels/world/brazier/brazier_lever.tscn`と`start_brazier.tscn`です。それらのスクリプト、`UseZone`、ボート（`boat.tscn`）は`gdscript/things/`にあります。緑の谷では`Things/Lever.brazier`が`Things/Brazier`を指しています。レバーの`UseZone`でアクションプロンプトの文言と許可する`user_group`を設定し、その`CollisionShape3D`で操作可能距離を定義します。初期状態の`on`と`lit`は**Inspector**（インスペクター）で設定します（ハンドルのアニメーションや炎・ライトの変化は実行時に行われ、エディター上でプレハブを書き換えません）。
+レバーとかがり火のプレハブは`shared/world/levels/world/brazier/brazier_lever.tscn`と`start_brazier.tscn`です。それらのスクリプトとボート（`boat.tscn`）は`gdscript/things/`にあります。緑の谷では`Things/Lever.brazier`が`Things/Brazier`を指しています。レバーの`Interactable`（`addons/iso_orbit/interactables/`）で`prompt_text`、`user_group`、`cursor_shape`、`interaction_range`（または`proximity_area`）を設定し、子の`ClickShape`でホバー／クリック判定ボリュームを定義します。初期状態の`on`と`lit`は**Inspector**（インスペクター）で設定します（ハンドルのアニメーションや炎・ライトの変化は実行時に行われ、エディター上でプレハブを書き換えません）。
 
 孤島では`Things/Boat.route`が`Routes/BoatRoute`（`Path3D`）を指しています。連続周回させるにはカーブを閉じたままにし、`speed`（m/s）と開始位置の`progress`（カーブに沿ったm）を設定してください。子の`Sailing`がプレイ中に進行位置を進めます。ボートは見た目専用で衝突を持ちません。
 

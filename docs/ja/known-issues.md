@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # 既知の問題
 
 [← ドキュメント目次](index.md)
@@ -43,7 +43,7 @@
 ## プロジェクトファイル
 
 - **丸めた回転値による「non-uniform scale」警告：**`.tscn`内で`Transform3D`の基底値を4桁程度に丸めて保存すると、軸長の誤差が`1e-5`を超えます。`Transform3D`の値は常に十分な精度（有効数字9桁）でシリアライズしてください。
-- **`shared/`にわずかなGDScript依存が残っている：**レベルシーンと`teleport_pad.tscn`が`point_of_interest.gd`、`spawn_point.gd`、`level_portal.gd`をアタッチしており、デモレベルには`gdscript/npc/`の巡回と`gdscript/things/`のボートが配置され、レバーとかがり火のプレハブが`gdscript/things/`の`lever.gd`、`brazier.gd`、`use_zone.gd`をアタッチしており、`shared/world/`には`WorldLighting`、`shader_includes.gd`、および3つの小道具スクリプト（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）が含まれています。C#移植時には対応するC#コンポーネントまたは言語非依存マーカーが必要になります。
+- **`shared/`にわずかなGDScript依存が残っている：**レベルシーン、`teleport_pad.tscn`、`brazier_lever.tscn`が`point_of_interest.gd`、`spawn_point.gd`、`level_portal.gd`、`interactable.gd`をアタッチしており、デモレベルには`gdscript/npc/`の巡回と`gdscript/things/`のボートが配置され、レバーとかがり火のプレハブが`gdscript/things/`の`lever.gd`と`brazier.gd`をアタッチしており、`shared/world/`には`WorldLighting`、`shader_includes.gd`、および4つの小道具スクリプト（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`、`interact_zone_ring.gd`）が含まれています。C#移植時には対応するC#コンポーネントまたは言語非依存マーカーが必要になります。
 - **ヘッドレス即時終了時のオーディオ再生リーク：**`--fixed-fps`下ではシミュレートされるゲーム時間が実時間のオーディオ再生より速く進むため、足音の直後に終了すると`AudioStreamPlayback`のリークが報告されることがあります。終了前にシーンを解放して少し待ってください（`tests/run_checks.gd`は0.1秒待ちます）。
 - **終了時のマルチスレッドシェーダーincludeリーク（Godot 4.7）：**メインスレッドで一度も読み込まれていない`.gdshaderinc`ファイルを、`LevelHost.change_level()`または`LevelSet.add_level()`によるバックグラウンド読み込みで初めて読むと、終了時にincludeごとに`RefCounted`が1つリークします（[godotengine/godot#120661](https://github.com/godotengine/godot/issues/120661)）。**Project → Project Settings → Globals → Autoload**（プロジェクト → プロジェクト設定 → グローバル → 自動読み込み）の`shared/world/shaders/shader_includes.gd`のように、起動時にすべてのシェーダーincludeをプリロードしておいてください（自分のゲームのincludeも同じようにリストに加えてください）。`tests/level_load_leak_checks.gd`は各デモレベルを個別のGodotプロセスで読み込み、終了時にリークがあれば失敗するため、そのリストから漏れたincludeを検出できます。
 

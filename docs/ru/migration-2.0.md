@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ aa45fc2640d5 -->
+<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
 # Переход с 1.3.0 на 2.0.0
 
 [← Оглавление документации](index.md)
@@ -149,7 +149,7 @@ hero.mover.stop()
 | `show_for(portal)` | `show_for(source, text, arguments)`; для портала: `show_for(portal, "Teleport to %s", [portal.title])` |
 | `text_format`, экспортированный на подсказке | Передаётся аргументом `text` в `show_for()`, а подстановки — в `arguments` |
 | `get_portal() -> LevelPortal` | `get_offer() -> Node` (если работают только с порталами, можно привести: `get_offer() as LevelPortal`) |
-| `confirmed(portal)` | `confirmed(source)`; оболочка игры различает переход через портал и взаимодействие с `UseZone` |
+| `confirmed(portal)` | `confirmed(source)`; оболочка игры различает переход через портал и взаимодействие с `Interactable` |
 
 UID скрипта сохранён при переименовании. Обновите скопированные пути сцен, имена классов, экспортируемые ссылки и вызовы
 вместе (играм с собственной подсказкой менять ничего не нужно). Скрипты рычага, жаровни и парусной лодки демо лежат в

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # Edición de escenas en el editor
 
 [← Índice de documentación](index.md)
@@ -76,10 +76,10 @@ Clic izq. en el viewport 3D seleccione el objeto entero:
 - **Recolorearlo** mediante `surface_material`, que sobrescribe todos los materiales de mallas hijas (déjalo vacío para
   conservar los materiales originales).
 
-Las áreas de interacción (`UseZone`, `LevelPortal`, `PointOfInterest`) conservan su propio alcance editado: sus formas
-no cuentan para el tamaño natural del objeto, y `dimensions` no las redimensiona. Colócalas fuera de ramas visuales
-móviles. La palanca y el brasero de la demo siguen el mismo contrato de objeto completo: sus formas sólidas pertenecen a
-sus propios prefabs, y el nivel solo define su ubicación y `Lever.brazier`.
+Las áreas de interacción (`Interactable`, `LevelPortal`, `PointOfInterest`) conservan su propio alcance editado: sus
+formas no cuentan para el tamaño natural del objeto, y `dimensions` no las redimensiona. Colócalas fuera de ramas
+visuales móviles. La palanca y el brasero de la demo siguen el mismo contrato de objeto completo: sus formas sólidas
+pertenecen a sus propios prefabs, y el nivel solo define su ubicación y `Lever.brazier`.
 
 Las escenas de objetos sólidos compartidos están en `shared/world/props/`: `solid_box.tscn` (muros, cajas, plataforma,
 rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
@@ -127,11 +127,12 @@ Editables), selecciona `Character/PatrolController` y edita **Cycle Wait** (10 s
 ## Palanca, brasero y bote
 
 Los prefabs de la palanca y el brasero son `shared/world/levels/world/brazier/brazier_lever.tscn` y
-`start_brazier.tscn`; sus scripts, `UseZone` y el bote (`boat.tscn`) viven en `gdscript/things/`. En Valle Verde,
-`Things/Lever.brazier` apunta a `Things/Brazier`. El `UseZone` de la palanca establece el texto del aviso de acción y el
-`user_group` permitido, mientras que su `CollisionShape3D` define el alcance de interacción. Ajusta los valores
-iniciales `on` y `lit` en el **Inspector** (Inspector) (la animación del mango y los cambios de llama/luz se ejecutan en
-tiempo de ejecución sin modificar el prefab en el editor).
+`start_brazier.tscn`; sus scripts y el bote (`boat.tscn`) viven en `gdscript/things/`. En Valle Verde,
+`Things/Lever.brazier` apunta a `Things/Brazier`. El `Interactable` de la palanca (`addons/iso_orbit/interactables/`)
+establece `prompt_text`, `user_group`, `cursor_shape` e `interaction_range` (o `proximity_area`), mientras que su hijo
+`ClickShape` define el volumen de paso del cursor y clic. Ajusta los valores iniciales `on` y `lit` en el **Inspector**
+(Inspector) (la animación del mango y los cambios de llama/luz se ejecutan en tiempo de ejecución sin modificar el
+prefab en el editor).
 
 En Isla Solitaria, `Things/Boat.route` apunta a `Routes/BoatRoute` (`Path3D`). Mantén la curva cerrada para un bucle
 continuo; configura `speed` (m/s) y `progress` inicial (m a lo largo de la curva). Su hijo `Sailing` avanza el progreso

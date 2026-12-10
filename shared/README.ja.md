@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dff76e046be0 -->
+<!-- translation of shared/README.md @ b238456b98df -->
 # 共有リソースの構成（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -28,7 +28,7 @@
 
 - `shared/world/`
   - `levels/<level>/`：プレイ可能なレベルシーンと、そのレベルだけが使うアセット（地面のマテリアル、道のマスク、`levels/world/ancient_circle/`、`levels/world/brazier/`、`levels/world/tower/`、`levels/world/mountain/`のようなレベル固有のゾーンや名所）。
-  - `props/`：複数のレベルで使う小道具と、小道具スクリプト（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）：
+  - `props/`：複数のレベルで使う小道具と、小道具スクリプト（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`、`interact_zone_ring.gd`）：
     - 自前のアセットを持たない単一シーンの単純な小道具は、カテゴリーフォルダ（`props/trees/`、`props/stones/`）を共有するか、`props/`の直下に置けます。
     - 自前の`.glb`、テクスチャ、単一用途のマテリアルを持つ小道具には専用のフォルダを用意します（`props/<name>/`。たとえば`props/teleport_pad/`、`props/signal_fire/`、`props/barrel/`、`props/house/`、`props/well/`、`props/tent/`）。
   - `materials/`：共有のワールドパレット。2つ以上の独立した小道具やレベルが使うマテリアル。

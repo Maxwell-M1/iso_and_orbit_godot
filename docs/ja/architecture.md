@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15fae7bcd0da -->
+<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -129,6 +129,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `occluded_silhouette` | `OccludedSilhouette`（`Node`） | 障害物の裏に描画するステンシル方式のフラットシルエット、装備輪郭、リムオーバーレイ |
 | `points_of_interest` | `PointOfInterest`（`Area3D`） | プレイヤーの初回進入時に`discovered(title)`を発行する発見ゾーン |
 | | `DiscoveryToast`（`Label`） | 一定時間表示される「発見：…」バナー（`discovery_toast.tscn`） |
+| `interactables` | `Interactable`（`Area3D`） | 専用レイヤー上のクリック可能なホバーボリューム、統一された`can_interact()`／`get_refusal_reason()`、`pick_nearby()`、`approach_point`、任意の`track_proximity`、非破壊の`material_overlay`ハイライト |
+| | `InteractablePointer`（`Node`） | フレーム単位のカメラレイキャスト、`priority`順の解決、壁遮蔽（`occluder_mask`）、UI／カーソルによる抑制、カーソル形状の復元 |
+| | `InteractableDebugView`（`Node3D`） | `visible`が`true`のときに表示する任意の3Dワイヤーフレーム、接近地点、ホバー情報のオーバーレイ |
+| `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 再利用可能な静的／アニメーションハードウェアカーソル定義（`frames`、`fps`、`hotspot`、`base_size`、`loop`）と型付きの形状バインディング |
+| | `CursorController`（`Node`） | DPI対応ハードウェアカーソルのベイク（16–256 px）、`cursor_scale`の即時更新、アクティブ形状のアニメーション更新 |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | Esc／F10、一時停止の所有権、カーソル表示、フォーカスを管理するウィンドウスタック |
 | | `UiScreen`（`Control`） | ウィンドウ基底クラス（`initial_focus`、`close_requested`） |
 | | `FpsCounter`（`Label`） | リアルタイムFPS表示（`fps_counter.tscn`） |
@@ -145,6 +150,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource` | 動的スポーンカタログ、シーンスキーマ、プロパティ同期、カスタムコーデック、ティック単位の入力ストリーム |
 | | `NetServerStream`、`NetClientStream`、`NetClock`、`NetPredictor` | スナップショット配信、インタレスト／帯域予算管理、補間／外挿、クライアント側予測 |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`（`Node`） | `NavigationMover`を`GroundCharacter`へ接続 |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`（`Node`） | インタラクト可能オブジェクト上の左ボタンクリックを横取り（`PointClickMoveInput.click_filter`）し、`NavigationMover`で歩いて到着時に`interact_action`または`Interactable.interact()`を呼ぶ |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput`（`Resource`） | `GroundCharacter`をネットワークレプリカへ同期し、所有者の入力を送信・予測 |
 | `adapter_levels_to_network` | `NetLevels`（`Node`）、`NetLevelLoad`（`RefCounted`） | サーバーの`LevelSet`とクライアントの`LevelHost`を`NetSession`へ接続 |
 
@@ -155,15 +161,15 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | ファイル | 責務 |
 |---|---|
 | `boot.tscn`、`boot.gd` | `DemoBoot`（メインシーン）：利用可能ならローカルの`network/net_host.tscn`経由でシングルプレイヤーを起動し、なければ`main.tscn`へフォールバック（ネットワーククラスへの静的依存なし） |
-| `main.tscn`、`main.gd` | `LevelHost`、`PlayableHero`、`ActionPrompt`、`UseZone`、`SubtitleDisplay`、`LoadingScreen`を接続する常駐ゲームシェル。`use_action`は、確定した「使う」操作がアクションになる唯一の場所であり（空なら主人公がその場でゾーンを使う）、`places_hero = false`にすると主人公の配置をネットワークサーバーなど別の仕組みに任せる |
+| `main.tscn`、`main.gd` | `LevelHost`、`PlayableHero`、`ActionPrompt`、`Interactable`、`CursorController`、`SubtitleDisplay`、`LoadingScreen`を接続する常駐ゲームシェル。`use_action`は、起動がアクションになる唯一の場所であり（空なら主人公が即座に`Interactable.interact()`を呼ぶ）、`places_hero = false`にすると主人公の配置をネットワークサーバーなど別の仕組みに任せる |
 | `player/player.tscn`、`player_locomotion.tres` | 再利用可能なキャラクターボディ構成とデフォルトの`LocomotionSettings` |
-| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：キャラクター + 入力 + カメラ + 傾斜追従クリックマーカー + 経路プレビュー |
-| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：ポータルと`UseZone`オブジェクト共通のプロンプト |
-| `things/` | `UseZone`、レバーとかがり火のスクリプト（プレハブは`shared/world/levels/world/brazier/`にある）、帆船シーン、そして物理ティック単位で船を進める`DemoBoatSailing` |
+| `player/playable_hero.tscn`、`.gd` | `PlayableHero`：キャラクター + 入力 + カメラ + 傾斜追従クリックマーカー + 経路プレビュー + `InteractablePointer`／`ClickToInteract`／`InteractableDebugView` |
+| `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：ポータルと`Interactable`オブジェクト共通のプロンプト |
+| `things/` | レバーとかがり火のスクリプト（プレハブは`shared/world/levels/world/brazier/`にある）、帆船シーン、そして物理ティック単位で船を進める`DemoBoatSailing` |
 | `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：画面下部のキャラクターセリフ字幕 |
 | `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：モデル／名前プレビューとブロック相手を見る頭・体の回転（`state_changed` + `get_blocker()`）を備えた巡回NPC |
 | `network/demo_travel_policy.gd` | `DemoTravelPolicy`：`NetLevels`上のデモの移動ルール。ポータルコマンド、単独またはグループでの移動（`travel_together`）、新しく参加したプレイヤーが現れる場所、プレイヤーのいないレベルをアンロードするタイミング |
-| `network/demo_use_policy.gd` | `DemoUsePolicy`：クライアントは（`main.gd`の`use_action`を通じて）`UseZone`の使用をサーバーに依頼し、サーバーはそのプレイヤーのキャラクターでそれを使う。プレイヤー側のゲームが自分の手元のゾーン（ネットワークレプリカの一部）を使うことはない |
+| `network/demo_use_policy.gd` | `DemoUsePolicy`：クライアントは（`main.gd`の`use_action`を通じて）`Interactable`の起動をサーバーに依頼し、サーバーがそのプレイヤーのキャラクターで検証・起動する。プレイヤー側のゲームがネットワークレプリカ上の自身のインタラクト可能オブジェクトを起動することはない |
 | `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：各クライアントで、サーバーとの接続が失われたプレイヤーのすべてのオブジェクトの上にバッジを表示する（プレイヤー一覧から読み取る）。近距離では`CameraArm.get_fade()`に合わせてフェードする |
 | `network/demo_net_game.gd` | `DemoNetGame`：サーバーとクライアントが共有するもの。プレイヤーの選択を含むヒーロー種別、レバー／かがり火／ボート／巡回のスキーマ（巡回の`look_offset`を含む）、バージョン、ランチャー設定 |
 | `network/net_launcher.tscn`、`.gd` | `DemoNetLauncher`：ネットワークデモの開始画面。ローカルテスト、参加、ホスト、このウィンドウでのサーバー起動、クラッシュ後の復帰 |
@@ -187,7 +193,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `Character/NavigationMover.destination_cancelled` | `ClickMarker.fade_out`（`playable_hero.gd`内） | 経路キャンセル時にマーカーをフェードアウトする |
 | `PlayerInput.run_requested` | `CameraRig.end_follow_wait`（`playable_hero.tscn`内） | 新しい移動コマンドが始まったときにカメラ手動回転後の待機を終了する |
 
-インスタンス化された`player.tscn`の内部（`NavigationMover`）を起点とする接続を`playable_hero.gd`で行っているのは、Godotでシーンを保存すると入れ子インスタンス内部からのエディター作成シグナル接続が保持されないためです。`main.gd`は`LevelHost`、`UseZone`、`ActionPrompt`、`SubtitleDisplay`をコードで接続します（[ゲーム全体のシーン](systems/levels.md#ゲーム全体のシーン)を参照）。
+インスタンス化された`player.tscn`の内部（`NavigationMover`）を起点とする接続を`playable_hero.gd`で行っているのは、Godotでシーンを保存すると入れ子インスタンス内部からのエディター作成シグナル接続が保持されないためです。`main.gd`は`LevelHost`、`Interactable`、`ActionPrompt`、`SubtitleDisplay`をコードで接続します（[ゲーム全体のシーン](systems/levels.md#ゲーム全体のシーン)を参照）。
 
 ## 設定
 

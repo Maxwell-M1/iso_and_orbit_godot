@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
+<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
@@ -25,10 +25,13 @@
 | `ground_character` | `GroundCharacter`、`CharacterDrive`、`GroundSurface`、`CharacterState`、`CharacterDriveState`、`CharacterTickComponent`、`CharacterComponentState`、`FallSettings`、`LedgeGuard`、`Stamina`、`StaminaState`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`DampedSpring`、`CharacterAppearance`、`CharacterMonitor`、`StaminaBar` | 一个 `CharacterDrive`（下方适配器中的 `NavigationMoverDrive`，或自定义移动驱动源）。按键需要 `sprint` 和 `jump` 动作。音频需要自有文件或 `shared/audio/character/`。`HandSway` 和 `CharacterAppearance` 需要面朝 −Z 且带手部挂点的模型 |
 | `occluded_silhouette` | `OccludedSilhouette`（含着色器与材质） | 无——适用于任意 3D 模型 |
 | `points_of_interest` | `PointOfInterest`、`DiscoveryToast` | 玩家身体位于 `player` 分组，且处于触发区域检测的物理层上 |
+| `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView` | 供可点击 `Interactable` 体积使用的专用物理层（默认为第 5 层）以及一个活动 `Camera3D` |
+| `cursors` | `CursorStyle`、`CursorBinding`、`CursorController` | 仅需引擎本身。在 `CursorController` 中将 `CursorStyle` 资源绑定到 `Input.CursorShape` 槽位 |
 | `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 内置 `ui_cancel`；若要按键打开窗口，还需 `toggle_settings`。按键格式化直接读取 **Input Map**（输入映射） |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | 仅需引擎本身。旅行者身体位于 `player` 分组，且处于传送门检测的物理层上 |
 | `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetTransport`、`ENetTransport`、`LoopbackNetwork`、`NetWorld`、`NetSpace`、`NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource`、`NetPredictor`、`NetOperation`、`NetEvent`、`NetConnectionOverlay` | 仅需引擎本身。`NetSession` 必须位于场景树中（在物理刻（physics tick）内运行）；服务器与客户端必须共享相同的物理刻率、类型目录、模式与命令。客户端加载并描述（`describe_space()`）世界所宣告的关卡 |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`、`NavigationMoverDriveState` | `click_to_move` + `ground_character`：将 `NavigationMover` 连接到 `GroundCharacter` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`：引导角色沿导航走到被点击的可交互对象并在到达时激活 |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput` | `ground_character` + `network`：将 `GroundCharacter` 状态复制到网络副本（network replica），并传输／预测玩家输入 |
 | `adapter_levels_to_network` | `NetLevels`、`NetLevelLoad` | `levels` + `network`：将服务器 `LevelSet` 关卡暴露为世界空间，并同步客户端 `LevelHost` 切换（游戏传送规则保留在游戏代码中，例如 `gdscript/network/demo_travel_policy.gd`） |
 
@@ -38,7 +41,7 @@ HUD 控件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）会查找 `shared/
 
 演示专属文件位于 `addons/` 之外，负责将演示项目组装在一起：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（见[设置](#设置)）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（见[可操控英雄](#可操控英雄)）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/hud.gd` 和 `gdscript/demo/settings_applier.gd`。
 
-示例交互物体是拉杆和火盆（脚本位于 `gdscript/things/`，预制体位于 `shared/world/levels/world/brazier/`）以及小船（`gdscript/things/boat.tscn`）。`UseZone` 会上报进入的物体，并在游戏框架确认物体仍满足条件后发出 `used`；游戏框架优先选用最近进入的传送门或 `UseZone`，将其传给 `ActionPrompt.show_for(source, text, arguments)`，后者在语言切换时自动重新翻译，并在按 E 或左键点击时发出 `confirmed(source)`。可复制这些脚本作为参考——没有任何插件依赖它们。
+示例交互物体包括拉杆和火盆（脚本位于 `gdscript/things/`，预制体位于 `shared/world/levels/world/brazier/`）、巡逻 NPC（`gdscript/npc/`）以及小船（`gdscript/things/boat.tscn`）。每个交互物体都挂载可复用的 `Interactable`（`addons/iso_orbit/interactables/`），负责校验资格并在确认后发出 `interacted(actor)`；游戏框架从附近选择优先级最高、距离最近的传送门或 `Interactable`（带有滞回与朝向打破平局机制），将其传给 `ActionPrompt.show_for(source, text, arguments)`，后者在语言切换时自动重新翻译，并在按 E 或左键点击时发出 `confirmed(source)`。可复制这些脚本作为参考——没有任何插件依赖它们。
 
 ## 仅使用相机
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 6550962c7896 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
 # Mundo y navegación
 
 [← Índice de documentación](../index.md)
@@ -14,10 +14,11 @@ teletransporte de cristal junto al círculo conduce a Isla Solitaria. Consulta
 ## Capas de física y navegación
 
 Los obstáculos son nodos `StaticBody3D` en la capa de física 1 (`world`), los personajes móviles viven en la capa 2
-(`characters`), los bloqueadores exclusivos de cámara en la capa 3 (`camera`) y los muros perimetrales invisibles en la
-capa 4 (`bounds`); consulta [Capas de física](../project-setup.md#capas-de-física). Las mallas de navegación se
-procesan desde los colisionadores de la capa 1 (más la capa 4 en Isla Solitaria) con un radio de agente de 0.5 m —más
-ancho que la cápsula de 0.35 m del héroe— para que las rutas mantengan buen margen con las esquinas.
+(`characters`), los bloqueadores exclusivos de cámara en la capa 3 (`camera`), los muros perimetrales invisibles en la
+capa 4 (`bounds`) y los volúmenes interactuables clicables en la capa 5 (`interactables`); consulta
+[Capas de física](../project-setup.md#capas-de-física). Las mallas de navegación se procesan desde los colisionadores
+de la capa 1 (más la capa 4 en Isla Solitaria) con un radio de agente de 0.5 m —más ancho que la cápsula de 0.35 m del
+héroe— para que las rutas mantengan buen margen con las esquinas.
 
 | Grupo → propiedad en Inspector | Propiedad de script | Valor en la demo | Motivo |
 |---|---|---|---|
@@ -107,9 +108,10 @@ de ruta del personaje** en juego.
   (casa y pozo).
 - **Montaña:** De 10 m de altura al noreste con un único sendero en espiral hacia la cima.
 - **Palanca y brasero:** Prefabricados `StaticProp` separados junto al inicio (`shared/world/levels/world/brazier/`),
-  ambos procesados en la navegación. El `UseZone` de la palanca activa el aviso de acción mientras un colisionador
-  cilíndrico independiente impide subirse a la base; accionar la palanca enciende o apaga las llamas y la luz del
-  brasero. La barca visual de Isla Solitaria se describe en [Los niveles de la demo](levels.md#los-niveles-de-la-demo).
+  ambos procesados en la navegación. El `Interactable` de la palanca controla el resaltado al pasar el cursor, los
+  Clic izq. a distancia y el aviso de acción cercano mientras un colisionador cilíndrico independiente impide subirse a
+  la base; accionar la palanca enciende o apaga las llamas y la luz del brasero. La barca visual de Isla Solitaria se
+  describe en [Los niveles de la demo](levels.md#los-niveles-de-la-demo).
 - **Diez aspectos del héroe:** Situados en una fila numerada junto al muro sur al este del paso (consulta
   [Aspectos del héroe](characters.md#aspectos-del-héroe)).
 

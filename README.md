@@ -38,6 +38,7 @@ The active controls hint appears in the top-left corner. To hide it, open **Sett
 | Input | Action |
 |---|---|
 | LMB click on the ground | Run along a navigation path to that point |
+| LMB click on an interactable | Hover highlights it and switches the cursor; LMB click walks up and activates it |
 | Hold LMB | Steer continuously after the cursor |
 | Hold LMB, then RMB | Look around on the run while the hero keeps its course |
 | Hold RMB, then LMB | Run in the camera's forward direction; A and D veer diagonally forward |
@@ -46,7 +47,7 @@ The active controls hint appears in the top-left corner. To hide it, open **Sett
 | Mouse wheel | Zoom: scroll up to lower and approach, scroll down to raise and pull back |
 | Shift | Sprint while held (or toggle on press, configurable in **Settings**) |
 | Space | Jump |
-| E | Confirm the active action prompt (teleport pad or nearby lever) |
+| E | Confirm the active action prompt (teleport pad, nearby lever, or patrolling NPC) |
 | F10 | Open or close **Settings** (pauses single-player; Esc also closes it) |
 
 Full input modes and combinations: [Controls](docs/en/controls.md).
@@ -111,11 +112,12 @@ Full input modes and combinations: [Controls](docs/en/controls.md).
 - Character observability for animations, VFX, audio, and UI: state signals, step/foot/gait queries, local
   movement and acceleration vectors, turn rate, ground surface/normal/slope queries (`GroundSurface`), and the live
   `CharacterMonitor` overlay (**Settings (F10) → Interface → Character state and events**).
-- Two demo levels connected by `LevelPortal` transitions (demonstrating navigation, stairs and slopes, patrol routes,
-  points of interest, interactive objects, occluded silhouettes, and selectable hero looks), plus an up-to-8-player
-  network demo (`gdscript/network/net_launcher.tscn`).
+- Three demo levels connected by `LevelPortal` transitions (demonstrating navigation, stairs and slopes, patrol routes,
+  points of interest, click-to-interact and proximity-prioritized objects, DPI-aware custom cursors, occluded
+  silhouettes, and selectable hero looks), plus an up-to-8-player network demo (`gdscript/network/net_launcher.tscn`).
 - Headless test suite covering movement, input, actions, state observability, stairs/slopes, camera and arm, looks,
-  settings/l10n, levels, patrols, props, replays, and networking, plus editor-side checks.
+  settings/l10n, levels, patrols, interactables, custom cursors, props, replays, and networking, plus editor-side
+  checks.
 
 **Not included:** gamepad support, an in-game key-rebinding menu, or skeletal character animations. Input bindings are
 edited in **Project → Project Settings → Input Map**; the UI reads current bindings dynamically. Character models are
@@ -161,10 +163,13 @@ Reusable packages live in `addons/iso_orbit/`, one standalone folder per addon (
 | `ground_character` | `GroundCharacter`, `CharacterDrive`, `GroundSurface`, `FallSettings`, `LedgeGuard`, `Stamina`, `CharacterActionInput`, `CharacterSounds`, `HandSway`, `CharacterHover`, `CharacterAppearance`, `CharacterMonitor`, and `StaminaBar` |
 | `occluded_silhouette` | Flat silhouette + equipment outline + rim shader overlay behind obstacles |
 | `points_of_interest` | `PointOfInterest` areas and `DiscoveryToast` notifications |
+| `interactables` | `Interactable`, `InteractablePointer`, and `InteractableDebugView`: hover highlights, wall occlusion, unified range/proximity checks, and priority selection |
+| `cursors` | `CursorStyle`, `CursorBinding`, and `CursorController`: DPI-aware static and animated hardware mouse cursors bound to `Input.CursorShape` |
 | `ui_screens` | `UiRoot` pauseable window stack, `FpsCounter`, `InputNames`, and `ActionTexts` |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, and `LoadingScreen` |
 | `network` | Authoritative server-client networking (`ENetTransport`, `LoopbackNetwork`, prediction, reconnection, world/space schemas, connection overlay) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: connects `click_to_move` to `ground_character` |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract`: connects `click_to_move` to `interactables` for distant click-to-interact |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec` and `GroundCharacterNetInput`: connects `ground_character` to `network` |
 | `adapter_levels_to_network` | `NetLevels` and `NetLevelLoad`: connects `levels` to `network` |
 

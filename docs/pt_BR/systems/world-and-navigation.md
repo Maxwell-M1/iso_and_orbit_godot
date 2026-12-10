@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 6550962c7896 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
 # Mundo e navegação
 
 [← Índice da documentação](../index.md)
@@ -14,8 +14,9 @@ de viagem entre níveis.
 ## Camadas de física e navegação
 
 Obstáculos são nós `StaticBody3D` na camada de física 1 (`world`), personagens em movimento ficam na camada 2
-(`characters`), bloqueadores exclusivos da câmera ficam na camada 3 (`camera`) e muros perimetrais invisíveis ficam na
-camada 4 (`bounds`); veja [Camadas de física](../project-setup.md#camadas-de-física). As malhas de navegação são geradas
+(`characters`), bloqueadores exclusivos da câmera ficam na camada 3 (`camera`), muros perimetrais invisíveis ficam na
+camada 4 (`bounds`) e volumes clicáveis de interagíveis ficam na camada 5 (`interactables`); veja
+[Camadas de física](../project-setup.md#camadas-de-física). As malhas de navegação são geradas
 a partir de colisores da camada 1 (mais a camada 4 na Ilha Solitária) com raio de agente de 0,5 m — mais largo que a
 cápsula de 0,35 m do herói — para que as rotas passem com folga confortável pelos cantos.
 
@@ -107,9 +108,10 @@ continuam passando. Para inspecionar a navegação ao vivo ao executar pelo edit
   poço).
 - **Montanha:** 10 m de altura a nordeste com uma única trilha em espiral até o cume.
 - **Alavanca e braseiro:** prefabs `StaticProp` separados ao lado do início (`shared/world/levels/world/brazier/`),
-  ambos incluídos na malha de navegação. A `UseZone` da alavanca dispara o aviso de ação enquanto um colisor cilíndrico
-  separado impede subir na base da alavanca; acionar a alavanca acende ou apaga as chamas e a luz do braseiro. O barco
-  visual da Ilha Solitária está descrito em [Os níveis da demo](levels.md#os-níveis-da-demo).
+  ambos incluídos na malha de navegação. O `Interactable` da alavanca controla o destaque ao passar o cursor, cliques
+  com BEM à distância e o aviso de ação próximo, enquanto um colisor cilíndrico separado impede subir na base da
+  alavanca; acionar a alavanca acende ou apaga as chamas e a luz do braseiro. O barco visual da Ilha Solitária está
+  descrito em [Os níveis da demo](levels.md#os-níveis-da-demo).
 - **Dez aparências do herói:** em fila numerada junto ao muro sul, a leste da abertura (veja
   [Aparências do herói](characters.md#aparências-do-herói)).
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
+<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -21,6 +21,8 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | **後退（S）の減速** 0…80%（横移動のみ） | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **左ボタン長押しで走る間はカーソルを隠す** | `gameplay/hide_cursor_on_hold` | オン | `PointClickMoveInput.hide_cursor_while_held` |
 | **左ボタンで走行中の右ボタンはカメラを回すだけ** | `gameplay/look_around` | オン | `PointClickMoveInput.look_around_while_held`。オフ時はHUDヒント行も非表示 |
+| **インタラクション**：マウスとキー / マウスのみ / キーのみ | `gameplay/interaction_mode` | マウスとキー | `InteractablePointer.enabled`、`ClickToInteract.enabled`、`ActionPrompt.enabled` |
+| **Eで使える近くのオブジェクトを強調表示** | `gameplay/highlight_nearby` | オン | `Main.set_highlight_nearby()`（**インタラクション**が**マウスのみ**のときはロック） |
 
 ## キャラクター
 
@@ -144,6 +146,7 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 |---|---|---|---|
 | **言語**（導入済みのUI翻訳） | `interface/language` | English | `TranslationServer.set_locale()` |
 | **UIスケール** 50…100% | `interface/ui_scale` | 75% | ルートウィンドウの`content_scale_factor` |
+| **カーソルスケール** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100%は各`CursorStyle.base_size`、既定で48 pxを使用） |
 | **FPSカウンター** | `interface/fps_counter` | オン | `Hud/FpsCounter`の表示 |
 | **操作ヒントと速度** | `interface/help` | オン | `Hud/Panel`の表示 |
 | **キャラクターの経路線** | `interface/path_line` | オフ | `Hero/PathView`の表示 |
@@ -176,7 +179,7 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 
 ## 依存する設定
 
-親項目がオフのときに意味を持たない設定は、自動的にグレーアウトされてロックされます。**横移動**なしの後退減速、**ジャンプ**なしのジャンプ高さ、**ダッシュ**なしのダッシュ関連項目、**ダッシュの疲労**なしのスタミナ持続時間、対応トグルなしのカメラ追従時間やピッチ角・高さの目標値、浮遊中の足音などが該当します。
+親項目がオフのときに意味を持たない設定は、自動的にグレーアウトされてロックされます。**横移動**なしの後退減速、**マウスのみ**のときの**Eで使える近くのオブジェクトを強調表示**、**ジャンプ**なしのジャンプ高さ、**ダッシュ**なしのダッシュ関連項目、**ダッシュの疲労**なしのスタミナ持続時間、対応トグルなしのカメラ追従時間やピッチ角・高さの目標値、浮遊中の足音などが該当します。
 
 ---
 

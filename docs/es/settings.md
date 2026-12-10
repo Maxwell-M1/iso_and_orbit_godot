@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ e8ad1cfa1852 -->
+<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -35,6 +35,8 @@ en ejecución sustituye las teclas en vivo desde **Input Map** (Mapa de Entrada)
 | **Retroceso (S) más lento en** 0…80% (solo Lateral) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Ocultar cursor al correr con Clic izq. mantenido** | `gameplay/hide_cursor_on_hold` | Activado | `PointClickMoveInput.hide_cursor_while_held` |
 | **Clic der. al correr con Clic izq. solo gira la cámara** | `gameplay/look_around` | Activado | `PointClickMoveInput.look_around_while_held`; Desactivado también oculta su línea de ayuda del HUD |
+| **Interacción**: Ratón y tecla / Solo ratón / Solo tecla | `gameplay/interaction_mode` | Ratón y tecla | `InteractablePointer.enabled`, `ClickToInteract.enabled` y `ActionPrompt.enabled` |
+| **Resaltar objeto cercano para E** | `gameplay/highlight_nearby` | Activado | `Main.set_highlight_nearby()` (bloqueado mientras **Interacción** está en **Solo ratón**) |
 
 ## Personaje
 
@@ -200,6 +202,7 @@ para que las comprobaciones en curso terminen en segundo plano.
 |---|---|---|---|
 | **Idioma** (traducciones de interfaz instaladas) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Escala de la interfaz** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` de la ventana raíz |
+| **Escala del cursor** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% usa el `CursorStyle.base_size` de cada estilo, 48 px por defecto) |
 | **Contador de FPS** | `interface/fps_counter` | Activado | Visibilidad de `Hud/FpsCounter` |
 | **Ayuda de controles y velocidad** | `interface/help` | Activado | Visibilidad de `Hud/Panel` |
 | **Línea de ruta del personaje** | `interface/path_line` | Desactivado | Visibilidad de `Hero/PathView` |
@@ -244,9 +247,10 @@ a aparecer.
 ## Ajustes dependientes
 
 Las opciones que no tienen efecto mientras una opción padre está desactivada se atenúan y bloquean automáticamente: la
-ralentización al retroceder sin **Lateral**, la altura de salto sin **Salto**, las subopciones de esprint sin
-**Sprint**, la duración de la resistencia sin **Fatiga del sprint**, los tiempos de seguimiento de cámara y los
-objetivos de inclinación/altura sin sus interruptores, y el audio de pasos al flotar.
+ralentización al retroceder sin **Lateral**, **Resaltar objeto cercano para E** en **Solo ratón**, la altura de salto
+sin **Salto**, las subopciones de esprint sin **Sprint**, la duración de la resistencia sin **Fatiga del sprint**, los
+tiempos de seguimiento de cámara y los objetivos de inclinación/altura sin sus interruptores, y el audio de pasos al
+flotar.
 
 ---
 

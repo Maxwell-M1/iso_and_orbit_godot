@@ -1,11 +1,11 @@
-<!-- translation of docs/en/systems/levels.md @ d0a02ae5193a -->
+<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
 # レベル
 
 [← ドキュメント目次](../index.md)
 
 > これは[英語の原文](../../en/systems/levels.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-レベルの管理と切り替えの仕組み：`LevelHost`と`LoadingScreen`、`LevelPortal`と`SpawnPoint`、マルチレベルサーバー向けの`LevelSet`、`PlayableHero`、およびデモの2つのレベルについて解説します。再利用可能なパッケージは`addons/iso_orbit/levels/`にあり、`PlayableHero`、`ActionPrompt`、およびゲームシェル（`gdscript/main.tscn`）はアドオンを組み合わせて作られたデモ側ファイルです。
+レベルの管理と切り替えの仕組み：`LevelHost`と`LoadingScreen`、`LevelPortal`と`SpawnPoint`、マルチレベルサーバー向けの`LevelSet`、`PlayableHero`、およびデモの3つのレベルについて解説します。再利用可能なパッケージは`addons/iso_orbit/levels/`にあり、`PlayableHero`、`ActionPrompt`、およびゲームシェル（`gdscript/main.tscn`）はアドオンを組み合わせて作られたデモ側ファイルです。
 
 ## ゲーム全体のシーン
 
@@ -24,9 +24,9 @@
 
 | シグナル | シェルの動作 |
 |---|---|
-| `LevelHost.portal_entered(portal)` | `portal`のアクションプロンプトを表示する（`auto_travel`が`true`でない限り）。2つのポータルが重なっているときは最も新しく入った方を表示 |
-| `LevelHost.portal_exited(portal)` | そのプロンプトを隠す。ヒーローが別のポータルや使用ゾーン内にまだ立っていればそのプロンプトを復元 |
-| `ActionPrompt.confirmed(source)` | ヒーローが引き続き`source`とやり取り可能か検証し、`portal.travel()`または`UseZone.use(hero.character)`を呼ぶ |
+| `LevelHost.portal_entered(portal)` | `portal`のアクションプロンプトを表示する（`auto_travel`が`true`でない限り）。複数の候補が重なっているときは最も高い`priority`、次いで水平距離が最も近いものを選ぶ |
+| `LevelHost.portal_exited(portal)` | そのプロンプトを隠す。ヒーローが別のポータルや`Interactable`内にまだ立っていればそのプロンプトを復元 |
+| `ActionPrompt.confirmed(source)` | ヒーローが引き続き`source`とやり取り可能か検証し、`portal.travel()`を呼ぶか`Interactable`を起動する |
 | `LevelHost.level_change_started` | アクションプロンプト、字幕、HUDを隠し、ヒーローの操作を無効化 |
 | `LevelHost.level_loaded(level, spawn)` | 以前発見済みの`PointOfInterest`状態を復元し、レベルのキャラクターのセリフを`SubtitleDisplay`へ接続し、カメラを背後に向けた状態でヒーローを`spawn`へ配置し、ローディング画面の背後でHUD表示を復元 |
 | `LevelHost.level_change_finished` | ヒーローの操作を再び有効化 |
@@ -36,7 +36,7 @@
 
 `Hero`インスタンスはレベル切り替えをまたいで維持され、スタミナ、選択中の外見、浮遊状態を保ちます。テレポート時にはアクティブな移動がクリアされてカメラ追従がリセットされ、保存済みの設定は`Settings`自動読み込みに残ります。
 
-ポータルと`UseZone`エリア（`gdscript/things/use_zone.gd`）は、シェル内で順序付きの1つのプロンプトスタックを共有します。最も新しく入ったゾーンがアクティブなプロンプトを提供し、そこから出るか解放されると重なっていた前のゾーンが復元されます。Eの1回押しまたは左ボタンクリックで確定されるのは最上位のプロンプトだけです。レベル切り替え時にプロンプトは隠れ、遷移成功でスタックがクリアされ、遷移失敗時は現在のレベル上の有効なプロンプトが復元されます。
+ポータルと近接追跡する`Interactable`ノード（`addons/iso_orbit/interactables/`）は、シェル内で1つのアクティブなプロンプトを共有します。複数の候補が重なっているときは、シェルがまず最も高い`priority`、次に水平距離が最も近い候補（ヒステリシスとわずかな向きのタイブレーク付き）を選び、ヒーローの移動に合わせてリアルタイムに更新し、選択中のオブジェクトを任意で強調表示します。Eの1回押しまたはプロンプトの左ボタンクリックで確定されるのはアクティブな候補だけです。レベル切り替え時にプロンプトは隠れ、遷移成功でリストがクリアされ、遷移失敗時は現在のレベル上の有効なプロンプトが復元されます。
 
 ## レベル切り替えの流れ
 
@@ -125,7 +125,7 @@
 
 `LevelHost.find_spawn_point(name, level)`は`level`内（省略時は現在のレベル）で一致する`SpawnPoint`を返し、なければ`default`または`null`へフォールバックします（レベル切り替え時に見つからない場合は警告を出力してルートへフォールバック）。すべてのレベルに`default`スポーン地点を1つ定義してください。検索はノード名ではなく`spawn_name`で照合する点に注意してください（デモでは`Start`と`Arrival`のどちらも`spawn_name = &"default"`です）。同じ`spawn_name`を持つ地点が複数ある場合はシーンツリー順で最初のものが選ばれます。`LevelHost`なしでも`SpawnPoint.find(level, name)`で同じ検索ができます。
 
-1つのマーカーに複数のキャラクターがスポーンする場合（マルチプレイヤーのプレイヤーなど）、`find_free_place(body, ignored = [])`は`spacing`（1.5 m）間隔のグリッド上で最も近い空き地点（マーカー中央、次いで左右交互、さらに後方の列）を返します。候補地点が有効とみなされる条件は、`body`の有効な衝突形状が（`ignored`を除く）ワールドジオメトリやキャラクターに接触せず、真下にキャラクター以外の固体地面があり、さらに`keep_out_of_areas`が`true`のときはボディのレイヤーに一致する監視中`Area3D`（ポータル、使用ゾーン、発見エリアなど）に重ならないことです。返された地点は次の物理ステップまで予約されるため、同時スポーンでも互いに重なりません（予約は3Dワールドごとに分離され、`body`の衝突形状トランスフォーム全体を尊重します）。このときボディはツリー内にいなくても構いません。探索ではボディのワールド上の向き（ツリー外なら自身の基底）を使います。配置時にボディを回転させる場合は、予定しているグローバル基底を渡して`find_free_place_with_basis(body, body_basis, ignored = [])`を呼びます。空き地点が見つからない場合、`find_free_place()`は警告を出力してマーカー原点へフォールバックします。
+1つのマーカーに複数のキャラクターがスポーンする場合（マルチプレイヤーのプレイヤーなど）、`find_free_place(body, ignored = [])`は`spacing`（1.5 m）間隔のグリッド上で最も近い空き地点（マーカー中央、次いで左右交互、さらに後方の列）を返します。候補地点が有効とみなされる条件は、`body`の有効な衝突形状が（`ignored`を除く）ワールドジオメトリやキャラクターに接触せず、真下にキャラクター以外の固体地面があり、さらに`keep_out_of_areas`が`true`のときはボディのレイヤーに一致する監視中`Area3D`（ポータル、近接エリア、発見エリアなど）に重ならないことです。返された地点は次の物理ステップまで予約されるため、同時スポーンでも互いに重なりません（予約は3Dワールドごとに分離され、`body`の衝突形状トランスフォーム全体を尊重します）。このときボディはツリー内にいなくても構いません。探索ではボディのワールド上の向き（ツリー外なら自身の基底）を使います。配置時にボディを回転させる場合は、予定しているグローバル基底を渡して`find_free_place_with_basis(body, body_basis, ignored = [])`を呼びます。空き地点が見つからない場合、`find_free_place()`は警告を出力してマーカー原点へフォールバックします。
 
 任意のトランスフォーム周囲を探索したい場合（参加プレイヤーをホストの隣にスポーンさせる場合など）は、`SpawnPoint.find_free_place_around(near, origin, body, body_basis)`（任意引数`ignored = []`、`spacing = 1.5`、`keep_out_of_areas = true`）を呼びます。`near`のワールド内で、`origin`のx軸に沿って横に並ぶ行を、そのz軸に沿って後方へ重ねながら探索し、同じワールド単位の予約を共有し、空き地点がない場合は`NAN`ベクトルを返します。
 
@@ -187,7 +187,7 @@
 
 ## デモのレベル
 
-**緑の谷**（`shared/world/levels/world/world.tscn`。[ワールドとナビゲーション](world-and-navigation.md)を参照）の`Travel`配下には、原点で北を向く`Start`（`spawn_name = &"default"`）、スポーン地点から北へ12 mの古代の円環の脇にある`IslandPad`、そのパッドの脇で東を向く`FromIsland`（`spawn_name = &"from_island"`）があります。スポーン地点の近くでは`Things/Lever`が`Things/Brazier`をオン・オフします（近くに立ってEを押すかアクションプロンプトを左ボタンでクリック。両プレハブは`shared/world/levels/world/brazier/`にあります）。どちらのレベルも`shared/world/props/teleport_pad/teleport_pad.tscn`を再利用し、インスタンスごとに遷移先を設定しています。
+**緑の谷**（`shared/world/levels/world/world.tscn`。[ワールドとナビゲーション](world-and-navigation.md)を参照）の`Travel`配下には、原点で北を向く`Start`（`spawn_name = &"default"`）、スポーン地点から北へ12 mの古代の円環の脇にある`IslandPad`と`YardPad`、それらのパッドの脇にある`FromIsland`（`spawn_name = &"from_island"`）と`FromYard`（`spawn_name = &"from_yard"`）があります。スポーン地点の近くでは`Things/Lever`が`Things/Brazier`をオン・オフします（遠くから左ボタンでクリックするか、近くに立ってEを押す。両プレハブは`shared/world/levels/world/brazier/`にあります）。3つのレベルすべてが`shared/world/props/teleport_pad/teleport_pad.tscn`を再利用し、インスタンスごとに遷移先を設定しています。
 
 **孤島**（`shared/world/levels/island/island.tscn`）は緑の谷の共通小道具とシェーダーに2つの島専用マテリアルを加えて作られた直径30 mの島です。
 
@@ -201,7 +201,9 @@
 
 `Things/Boat`は島の境界外にある閉じたカーブ`Routes/BoatRoute`上を2 m/秒で航行し、周回するメートル単位のルート距離のみから位置と上下の揺れを算出します。ボートに衝突判定はなく、子ノードの`Sailing`を無効にすれば外部コード（ネットワークスキーマなど）から進行度を直接駆動できます。
 
-どちらのレベルも`shared/world/lighting/world_environment_vibrant.tres`を共有しており、各レベルの`Sun`ノードは**設定（F10）→ 映像**タブ用に`WorldLighting`経由でバインドされています（[設定：映像](../settings.md#映像)を参照）。テレポートパッドのプレハブは下のナビゲーションメッシュが途切れないよう衝突判定を持ちません。
+**インタラクション広場**（`shared/world/levels/interact_yard/interact_yard.tscn`）は緑の谷の`YardPad`から移動し、`HomePad`で`from_yard`へ戻れる検証用広場で、`Interactable`の各種構成を示す8つのステーションを備えています：同じ優先度の重なり、優先度の上書き、入れ子の範囲、カスタムのクリック`approach_point`、壁による遮蔽、無効と到達不能状態、3方向の重なり、片側だけの`proximity_area`。
+
+3つのレベルすべてが`shared/world/lighting/world_environment_vibrant.tres`を共有しており、各レベルの`Sun`ノードは**設定（F10）→ 映像**タブ用に`WorldLighting`経由でバインドされています（[設定：映像](../settings.md#映像)を参照）。テレポートパッドのプレハブは下のナビゲーションメッシュが途切れないよう衝突判定を持ちません。
 
 ## レベルを追加する
 

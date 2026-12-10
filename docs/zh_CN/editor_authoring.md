@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ b77399f5c704 -->
+<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
 # 在编辑器中编辑场景
 
 [← 文档目录](index.md)
@@ -37,7 +37,7 @@
 - **缩放尺寸：** 在 **Inspector**（检查器）中通过 `dimensions`（沿局部轴的米数）调整，网格与碰撞形状会同步缩放。将某轴留为 `0` 可保留其制作时的原始尺寸（例如仅增大 Y 轴即可拉高石柱）。不要直接缩放根节点或子节点——缩放根节点会触发配置警告。
 - **更换材质：** 通过 `surface_material` 覆盖所有子网格材质（留空则保留原有材质）。
 
-交互区域（`UseZone`、`LevelPortal`、`PointOfInterest`）保持各自配置的作用范围：它们的形状不计入道具的自然尺寸，`dimensions` 也不会调整它们的大小。请将它们放在会移动的视觉分支之外。演示中的拉杆和火盆遵循相同的整体道具约定：它们的实体形状属于各自的预制体，关卡仅设置它们的摆放位置和 `Lever.brazier`。
+交互区域（`Interactable`、`LevelPortal`、`PointOfInterest`）保持各自配置的作用范围：它们的形状不计入道具的自然尺寸，`dimensions` 也不会调整它们的大小。请将它们放在会移动的视觉分支之外。演示中的拉杆和火盆遵循相同的整体道具约定：它们的实体形状属于各自的预制体，关卡仅设置它们的摆放位置和 `Lever.brazier`。
 
 共享道具场景位于 `shared/world/props/`：`solid_box.tscn`（墙体、木箱、平台、坡道）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（以及 `trees/` 下的森林树木和灌木）、`stones/*.tscn`、`signal_fire/signal_fire.tscn` 与 `teleport_pad/teleport_pad.tscn`（仅灌木没有碰撞且不是 `StaticProp`）。单个实例上的 `dimensions` 和 `surface_material` 仅覆盖该处摆放；编辑道具场景本身则会更新所有实例。关卡专属几何体存放在各自关卡目录中（`shared/world/levels/world/` 和 `island/`）。树篱迷宫方块保留固定网格尺寸，因为其枝叶着色器需要 25 厘米的顶点细分，而非通过 `dimensions` 拉伸。
 
@@ -55,7 +55,7 @@
 
 ## 拉杆、火盆与小船
 
-拉杆和火盆的预制体是 `shared/world/levels/world/brazier/brazier_lever.tscn` 和 `start_brazier.tscn`；它们的脚本、`UseZone` 以及小船（`boat.tscn`）位于 `gdscript/things/`。在翠谷中，`Things/Lever.brazier` 指向 `Things/Brazier`。拉杆的 `UseZone` 配置操作提示文本和允许的 `user_group`，其 `CollisionShape3D` 定义交互范围。在 **Inspector**（检查器）中设置初始的 `on` 和 `lit` 值（手柄动画以及火焰／灯光变化均在运行时执行，不会在编辑器中修改预制体）。
+拉杆和火盆的预制体是 `shared/world/levels/world/brazier/brazier_lever.tscn` 和 `start_brazier.tscn`；它们的脚本以及小船（`boat.tscn`）位于 `gdscript/things/`。在翠谷中，`Things/Lever.brazier` 指向 `Things/Brazier`。拉杆的 `Interactable`（`addons/iso_orbit/interactables/`）配置 `prompt_text`、`user_group`、`cursor_shape` 和 `interaction_range`（或 `proximity_area`），其 `ClickShape` 子节点定义悬停／点击体积。在 **Inspector**（检查器）中设置初始的 `on` 和 `lit` 值（手柄动画以及火焰／灯光变化均在运行时执行，不会在编辑器中修改预制体）。
 
 在孤岛上，`Things/Boat.route` 指向 `Routes/BoatRoute`（`Path3D`）。保持曲线闭合即可持续循环航行；可配置 `speed`（米/秒）和起始 `progress`（沿曲线的米数）。其 `Sailing` 子节点在游戏运行时推进进度；小船只是视觉对象，没有碰撞。
 

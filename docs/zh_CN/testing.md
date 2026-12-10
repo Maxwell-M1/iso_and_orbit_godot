@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 1fbfc96dea40 -->
+<!-- translation of docs/en/testing.md @ ab310b03f9aa -->
 # 测试
 
 [← 文档目录](index.md)
@@ -59,6 +59,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
 | `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |
 | `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船 |
+| `cursors_checks.gd` | `CursorStyle` 烘焙（16–256 px 钳制、`AtlasTexture` 裁剪、WebP 解码、热点缩放）、DPI 倍率（Windows/Linux 对比 macOS 逻辑点）、`CursorController` 静态／动态帧推进、`fps`/`loop`、切换形状重置、重复形状处理以及配置警告 |
+| `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、`Interaction Yard` 全部 8 个展示站台、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |
 | `patrol_checks.gd` | 骑士与游侠巡逻、曲线 **Bake Interval** 采样、路点／循环等待、前方阻挡检测（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor` 转向注视阻挡者、脚本提供的路线，以及缺失引用警告 |
 | `editor_authoring_checks.gd` | 共享／替换 `LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、配置警告、`StaticProp` 整道具缩放／材质／动画锚点、相机跟随角度开关，以及取景编辑器（视图几何、拖动、添加与删除点、撤销数据、预览滑块） |
 | `resource_checks.gd` | `shared/` 与 [shared/README.zh_CN.md](../../shared/README.zh_CN.md) 的一致性：没有除测试外无人使用的资源，没有被覆盖遮蔽的网格材质，`.glb` 模型中没有嵌入图像，引用只沿 `levels/` → `props/` → `materials/` → `textures/` 和 `shaders/` 方向，`shared/` 中除[已知问题](known-issues.md#项目文件)列出的之外没有对 `gdscript/` 的引用，`.webp` 纹理边长为 2 的幂且在尺寸上限内、启用 VRAM 压缩和 Mipmap 并正确导入法线贴图，以及 `shared/world/materials/` 中最多 30 个 `.tres` 文件；在整个项目中，场景和资源只含已知的元数据键 |
@@ -101,7 +103,7 @@ common/physics_ticks_per_second=25
 | `net_travel_checks.gd` | `DemoTravelPolicy` 单人与集体传送门传送、无效传送门拒绝、`uid://` 路径、空关卡清理、ENet 往返传送，以及 `DemoLostBadges` 断线标记 |
 | `net_travel_random_checks.gd` | 30 个带种子的弱网传送模糊场景，校验场景树与注册表一致性、跨传送保留仅拥有者对象，以及稳定的关卡／网络副本收敛 |
 | `net_overlay_checks.gd` | `NetConnectionOverlay` 各状态（连接中、已连接、带 RTT 余量的断线倒计时、结束原因）、暂停时点击**退出**按钮（忽略 Space（空格）／Enter），以及点击**确定**重启 |
-| `net_demo_objects_checks.gd` | `DemoNetGame` 与 `DemoUsePolicy`：版本检查、服务器校验的拉杆／火盆同步、巡逻网络副本注视阻挡者（`look_offset`）同步、循环帆船网络副本，以及英雄外观／偏好复制 |
+| `net_demo_objects_checks.gd` | `DemoNetGame` 与 `DemoUsePolicy`：版本检查、服务器校验的拉杆／火盆同步（近距离以及客户端远距离点击交互）、巡逻网络副本注视阻挡者（`look_offset`）同步、循环帆船网络副本，以及英雄外观／偏好复制 |
 | `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出）、拉杆／传送门切换、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停、F3 网络调试面板，以及无网络时的启动回退 |
 
 ## 测试的运行机制

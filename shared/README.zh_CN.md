@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dff76e046be0 -->
+<!-- translation of shared/README.md @ b238456b98df -->
 # 共享资源布局（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -28,7 +28,7 @@
 
 - `shared/world/`
   - `levels/<level>/`：可游玩的关卡场景，以及只有该关卡使用的资源（地面材质、小径遮罩、关卡专属的区域和地标，例如 `levels/world/ancient_circle/`、`levels/world/brazier/`、`levels/world/tower/`、`levels/world/mountain/`）。
-  - `props/`：多个关卡共用的道具，以及道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）：
+  - `props/`：多个关卡共用的道具，以及道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`、`interact_zone_ring.gd`）：
     - 没有自有资源的简单单场景道具可以共用一个分类文件夹（`props/trees/`、`props/stones/`），或直接放在 `props/` 中；
     - 拥有自己的 `.glb`、纹理或仅自己使用的材质的道具，放在单独的文件夹中（`props/<name>/`，例如 `props/teleport_pad/`、`props/signal_fire/`、`props/barrel/`、`props/house/`、`props/well/`、`props/tent/`）。
   - `materials/`：共享的世界调色板，即被两个或更多独立道具或关卡使用的材质。

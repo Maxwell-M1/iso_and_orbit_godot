@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dff76e046be0 -->
+<!-- translation of shared/README.md @ b238456b98df -->
 # Структура общих ресурсов (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · **Русский** · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -42,7 +42,7 @@
     троп, зоны и ориентиры этого уровня, например `levels/world/ancient_circle/`, `levels/world/brazier/`,
     `levels/world/tower/`, `levels/world/mountain/`).
   - `props/`: декорации, которые используют несколько уровней, и скрипты декораций (`static_prop.gd`, `flicker.gd`,
-    `hover_spin.gd`):
+    `hover_spin.gd`, `interact_zone_ring.gd`):
     - простые декорации из одной сцены без собственных ресурсов могут лежать в общей папке категории (`props/trees/`,
       `props/stones/`) или прямо в `props/`;
     - декорация со своим `.glb`, текстурами или материалами, которые нужны только ей, получает собственную папку

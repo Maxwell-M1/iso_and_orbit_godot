@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 1905c186ef2e -->
+<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -25,10 +25,13 @@
 | `ground_character` | `GroundCharacter`、`CharacterDrive`、`GroundSurface`、`CharacterState`、`CharacterDriveState`、`CharacterTickComponent`、`CharacterComponentState`、`FallSettings`、`LedgeGuard`、`Stamina`、`StaminaState`、`CharacterActionInput`、`CharacterSounds`、`HandSway`、`CharacterHover`、`DampedSpring`、`CharacterAppearance`、`CharacterMonitor`、`StaminaBar` | `CharacterDrive`（下記アダプターの`NavigationMoverDrive`または独自の移動ソース）。キー操作には`sprint`と`jump`アクション。オーディオには独自ファイルまたは`shared/audio/character/`。`HandSway`と`CharacterAppearance`には−Z向きで手ソケットを持つモデル |
 | `occluded_silhouette` | `OccludedSilhouette`（シェーダーとマテリアル付き） | なし — 任意の3Dモデルで動作 |
 | `points_of_interest` | `PointOfInterest`、`DiscoveryToast` | エリアが検出する物理レイヤー上で`player`グループに属するプレイヤーボディ |
+| `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView` | クリック可能な`Interactable`ボリューム用の専用物理レイヤー（既定はレイヤー5）とアクティブな`Camera3D` |
+| `cursors` | `CursorStyle`、`CursorBinding`、`CursorController` | エンジンのみ。`CursorController`で`CursorStyle`アセットを`Input.CursorShape`スロットへ割り当てる |
 | `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 組み込みの`ui_cancel`。キーでウィンドウを開く場合は`toggle_settings`。キー表記整形は**Input Map**（インプットマップ）を参照 |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | エンジンのみ。ポータルが検出する物理レイヤー上で`player`グループに属する移動対象ボディ |
 | `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetTransport`、`ENetTransport`、`LoopbackNetwork`、`NetWorld`、`NetSpace`、`NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource`、`NetPredictor`、`NetOperation`、`NetEvent`、`NetConnectionOverlay` | エンジンのみ。`NetSession`はシーンツリー内に配置が必要（物理ティックで実行）。サーバーとクライアントで物理ティックレート、種別、スキーマ、コマンドを一致させる必要がある。クライアントはワールドから通知されたレベルを読み込み`describe_space()`で記述する |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`、`NavigationMoverDriveState` | `click_to_move` + `ground_character`：`NavigationMover`を`GroundCharacter`へ接続 |
+| `adapter_click_to_move_to_interactables` | `ClickToInteract` | `click_to_move` + `interactables`：クリックしたインタラクト可能オブジェクトへナビゲーションで歩かせ、到着時に起動する |
 | `adapter_ground_character_to_network` | `GroundCharacterNetCodec`、`GroundCharacterNetInput` | `ground_character` + `network`：`GroundCharacter`の状態をネットワークレプリカへ同期し、プレイヤー入力を送信・予測 |
 | `adapter_levels_to_network` | `NetLevels`、`NetLevelLoad` | `levels` + `network`：サーバーの`LevelSet`レベルをワールドスペースとして公開し、クライアントの`LevelHost`遷移を同期（ゲーム固有の移動ルールは`gdscript/network/demo_travel_policy.gd`などゲームコード側に置く） |
 
@@ -38,7 +41,7 @@ HUDウィジェット（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）は`sha
 
 デモ専用のファイルはデモ全体を結び付けるため`addons/`の外に配置されています：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（[設定](#設定)を参照）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（[プレイアブルヒーロー](#プレイアブルヒーロー)を参照）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/hud.gd`、`gdscript/demo/settings_applier.gd`。
 
-インタラクティブオブジェクトの例は、レバーとかがり火（スクリプトは`gdscript/things/`、プレハブは`shared/world/levels/world/brazier/`）、およびボート（`gdscript/things/boat.tscn`）です。`UseZone`は進入したボディを通知し、シェル側が引き続き条件を満たすと確認した時点で`used`を発行します。シェルは直近に入ったポータルまたは`UseZone`を優先して`ActionPrompt.show_for(source, text, arguments)`へ渡し、言語切り替え時の再翻訳とEまたは左ボタンクリック時の`confirmed(source)`発行を行います。これらは参考実装としてコピーして使ってください（どのアドオンもこれらに依存しません）。
+インタラクティブオブジェクトの例は、レバーとかがり火（スクリプトは`gdscript/things/`、プレハブは`shared/world/levels/world/brazier/`）、巡回NPC（`gdscript/npc/`）、およびボート（`gdscript/things/boat.tscn`）です。各インタラクティブオブジェクトは再利用可能な`Interactable`（`addons/iso_orbit/interactables/`）をアタッチして条件を検証し、確定時に`interacted(actor)`を発行します。シェルは近くのポータルや`Interactable`の中から最も優先度が高く最も近い対象（ヒステリシスと向きのタイブレーク付き）を選んで`ActionPrompt.show_for(source, text, arguments)`へ渡し、言語切り替え時の再翻訳とEまたは左ボタンクリック時の`confirmed(source)`発行を行います。これらは参考実装としてコピーして使ってください（どのアドオンもこれらに依存しません）。
 
 ## カメラ単体で使う
 

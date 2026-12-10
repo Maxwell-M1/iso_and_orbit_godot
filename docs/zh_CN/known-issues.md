@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ b595375fe143 -->
+<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
 # 已知问题
 
 [← 文档目录](index.md)
@@ -43,7 +43,7 @@
 ## 项目文件
 
 - **四舍五入的旋转触发“non-uniform scale”警告：** 在 `.tscn` 中仅保留 4 位小数保存 `Transform3D` 基向量会导致轴长误差超过 `1e-5`。请始终以完整精度（9 位有效数字）序列化 `Transform3D` 数值。
-- **`shared/` 中仍存在少量 GDScript 耦合：** 关卡场景和 `teleport_pad.tscn` 附加了 `point_of_interest.gd`、`spawn_point.gd` 和 `level_portal.gd`；演示关卡摆放了 `gdscript/npc/` 巡逻角色和 `gdscript/things/` 中的船，拉杆和火盆的预制件附加了 `gdscript/things/` 中的 `lever.gd`、`brazier.gd` 和 `use_zone.gd`，`shared/world/` 也包含 `WorldLighting`、`shader_includes.gd` 以及三个道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`）。未来制作 C# 移植版时，需要对应的 C# 组件或语言中立标记。
+- **`shared/` 中仍存在少量 GDScript 耦合：** 关卡场景、`teleport_pad.tscn` 和 `brazier_lever.tscn` 附加了 `point_of_interest.gd`、`spawn_point.gd`、`level_portal.gd` 和 `interactable.gd`；演示关卡摆放了 `gdscript/npc/` 巡逻角色和 `gdscript/things/` 中的船，拉杆和火盆的预制件附加了 `gdscript/things/` 中的 `lever.gd` 和 `brazier.gd`，`shared/world/` 也包含 `WorldLighting`、`shader_includes.gd` 以及四个道具脚本（`static_prop.gd`、`flicker.gd`、`hover_spin.gd`、`interact_zone_ring.gd`）。未来制作 C# 移植版时，需要对应的 C# 组件或语言中立标记。
 - **无头模式立即退出时的音频播放泄漏：** 在 `--fixed-fps` 下，模拟游戏时间快于真实时间的音频播放，因此在脚步声之后立刻退出可能报告 `AudioStreamPlayback` 对象泄漏。退出前应先释放场景并短暂等待（`tests/run_checks.gd` 等待 0.1 秒）。
 - **退出时的多线程着色器 include 泄漏（Godot 4.7）：** 当某个 `.gdshaderinc` 包含文件从未在主线程加载过时，通过 `LevelHost.change_level()` 或 `LevelSet.add_level()` 后台加载关卡会在退出时对每个 include 泄漏一个 `RefCounted`（[godotengine/godot#120661](https://github.com/godotengine/godot/issues/120661)）。请在启动时预加载所有着色器包含文件（如 `shared/world/shaders/shader_includes.gd` 通过 **Project → Project Settings → Globals → Autoload**（项目 → 项目设置 → 全局 → 自动加载）所做；你自己游戏的包含文件也以同样方式列出）。`tests/level_load_leak_checks.gd` 会在单独的 Godot 进程中加载每个演示关卡，只要退出时出现任何泄漏就判定失败，因此能发现该列表中漏掉的 include。
 

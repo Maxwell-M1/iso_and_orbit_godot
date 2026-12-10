@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 1fbfc96dea40 -->
+<!-- translation of docs/en/testing.md @ ab310b03f9aa -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -59,6 +59,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `level_checks.gd` | `SpawnPoint`検索と複数ボディ向け`find_free_place()`予約、アクションプロンプト、`LoadingScreen`の進捗と一時停止所有権、スレッド切り替え、ヒーロー状態の保持、失敗時の復旧、保持・キャンセルされた遷移、`LevelSet`マルチワールド隔離、`let_input_through()` |
 | `level_load_leak_checks.gd` | 隔離されたGodot子プロセス（`tests/level_load_probe.gd`）を起動して`LevelSet`と`LevelHost`で各デモレベルを読み込み、終了エラー・警告・シェーダーincludeリークを検出（[既知の問題](known-issues.md#プロジェクトファイル)） |
 | `things_checks.gd` | レバーとかがり火（E、修飾キー、左ボタンクリック、操作距離、`user_group`、レプリカ直接状態）、その固体ボディ（インスタンスごとに移動・サイズ変更でき、手動移動をふさぐ）、8方向からレバーに近づいたときに振動せず台座の外側で止まること、カプセルが通れる余裕を残すナビゲーション経路、かがり火の周りと、レバーの周りを東から西へ、およびもう一方の対角線に沿って回る作成済みルート、レバー＋ポータルの優先度付きアクションプロンプト、孤島を周回する帆船 |
+| `cursors_checks.gd` | `CursorStyle`のベイク（16–256 pxへのクランプ、`AtlasTexture`切り出し、WebPデコード、ホットスポット拡縮）、DPI倍率（Windows/LinuxとmacOS論理ポイント）、`CursorController`の静的／アニメーション更新、`fps`／`loop`、形状切り替えリセット、重複形状の扱い、構成警告 |
+| `interactables_checks.gd` | `Interactable`の条件判定／拒否理由、非破壊の`material_overlay`復元、動的メッシュ検出、`InteractablePointer`の優先度／遮蔽／抑制／静止カーソル更新、`ClickToInteract`の即時／遠距離／追尾／キャンセル／到達性、インタラクションモードと近くの強調表示、`Interaction Yard`の全8展示ステーション、空ワールドの`InteractableDebugView`、および130シードのランダム不変条件 |
 | `patrol_checks.gd` | 騎士とレンジャーの巡回、カーブの**Bake Interval**サンプリング、ウェイポイント／周回待機、前方ブロッカー検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor`のブロッカー注視旋回、スクリプト提供ルート、参照欠落警告 |
 | `editor_authoring_checks.gd` | 共有／差し替えられた`LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、構成警告、`StaticProp`の全体サイズ変更／マテリアル／アニメーションアンカー、カメラ追従角度トグル、フレーミングエディター（ビューのジオメトリ、ドラッグ、ポイントの追加と削除、元に戻すためのデータ、プレビュースライダー） |
 | `resource_checks.gd` | `shared/`が[shared/README.ja.md](../../shared/README.ja.md)に適合していること：テスト以外の何からも使われないアセットがないこと、オーバーライドに隠されたメッシュマテリアルがないこと、`.glb`モデルに埋め込まれた画像がないこと、参照が`levels/` → `props/` → `materials/` → `textures/`および`shaders/`の方向だけであること、[既知の問題](known-issues.md#プロジェクトファイル)で挙げたもの以外に`shared/`から`gdscript/`への参照がないこと、`.webp`テクスチャが2のべき乗の寸法でサイズ上限内にあり、VRAM圧縮、ミップマップ、正しい法線マップのインポートを使っていること、`shared/world/materials/`の`.tres`ファイルが30個以下であること。プロジェクト全体で、シーンとリソースが既知のメタデータキーだけを持つこと |
@@ -101,7 +103,7 @@ common/physics_ticks_per_second=25
 | `net_travel_checks.gd` | `DemoTravelPolicy`の単独・グループポータル移動、不正ポータル拒否、`uid://`パス、空レベルの片付け、ENet往復移動、`DemoLostBadges`の切断バッジ |
 | `net_travel_random_checks.gd` | 30シードの悪回線移動ファズシナリオで、ツリーと登録簿の一致、移動をまたぐ所有者専用アイテム保持、最終的なレベル・レプリカ収束を検証 |
 | `net_overlay_checks.gd` | `NetConnectionOverlay`の状態（接続中、接続済み、RTT予備を含む切断カウントダウン、終了理由）、一時停止中の**退出**ボタンクリック（Space（スペース）／Enterは無視）、**OK**による再開 |
-| `net_demo_objects_checks.gd` | `DemoNetGame`と`DemoUsePolicy`：バージョン検証、サーバー検証済みレバー／かがり火同期、巡回レプリカのブロッカー注視（`look_offset`）同期、周回する帆船レプリカ、主人公の外見・選択同期 |
+| `net_demo_objects_checks.gd` | `DemoNetGame`と`DemoUsePolicy`：バージョン検証、サーバー検証済みレバー／かがり火同期（近接およびクライアントの遠距離クリックインタラクト）、巡回レプリカのブロッカー注視（`look_offset`）同期、周回する帆船レプリカ、主人公の外見・選択同期 |
 | `net_demo_checks.gd` | ENetとメモリトランスポート上の`DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls`、`DemoBoot`エンドツーエンド検証：2人参加／光の柱、Tab観戦（`CameraArm.fade_target`、`CharacterMonitor.character`、`DemoLostBadges`フェードの同期）、レバー／ポータル移動、切断・再接続オーバーレイ、任意のDTLS初回プロンプト／エラー回復／暗号化参加、シングルプレイヤーホストの一時停止、F3のネットワークデバッグパネル、非ネットワーク起動フォールバック |
 
 ## テストの振る舞い

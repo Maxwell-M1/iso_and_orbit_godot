@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 6550962c7896 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
 # Dünya ve navigasyon
 
 [← Belge dizini](../index.md)
@@ -13,8 +13,9 @@ bölümüne bakın.
 ## Fizik katmanları ve navigasyon
 
 Engeller fizik katmanı 1 (`world`) üzerinde `StaticBody3D` düğümleri, hareket eden karakterler katman 2 (`characters`),
-yalnızca kamerayı engelleyen yapılar katman 3 (`camera`) ve görünmez çevre duvarları katman 4 (`bounds`) üzerindedir;
-bkz. [Fizik katmanları](../project-setup.md#fizik-katmanları). Navigasyon örgüleri, rotaların köşelerden rahatça uzak
+yalnızca kamerayı engelleyen yapılar katman 3 (`camera`), görünmez çevre duvarları katman 4 (`bounds`) ve tıklanabilir
+etkileşimli hacimler katman 5 (`interactables`) üzerindedir; bkz.
+[Fizik katmanları](../project-setup.md#fizik-katmanları). Navigasyon örgüleri, rotaların köşelerden rahatça uzak
 kalması için kahramanın 0,35 m kapsülünden daha geniş 0,5 m ajan yarıçapıyla katman 1 çarpıştırıcılarından (Issız
 Ada'da ek olarak katman 4) fırınlanır.
 
@@ -103,9 +104,10 @@ Karakter yol çizgisi** seçeneklerini etkinleştirin.
   kuyu).
 - **Dağ:** Kuzeydoğuda zirveye çıkan tek bir sarmal patikayla 10 m yükseklikte.
 - **Kol ve mangal:** Başlangıcın yanında her ikisi de navigasyona fırınlanmış ayrı `StaticProp` hazır sahneleri
-  (`shared/world/levels/world/brazier/`). Kolun `UseZone` alanı eylem istemini tetiklerken ayrı bir silindir
-  çarpıştırıcı kol tabanına yürümeyi engeller; kolu çevirmek mangalın alevlerini ve ışığını yakar veya söndürür. Issız
-  Ada'nın görsel teknesi [Demonun seviyeleri](levels.md#demonun-seviyeleri) bölümünde anlatılır.
+  (`shared/world/levels/world/brazier/`). Kolun `Interactable` bileşeni üzerine gelme vurgusunu, uzaktan Sol tuşla
+  tıklamaları ve yakındaki eylem istemini yönetirken ayrı bir silindir çarpıştırıcı kol tabanına yürümeyi engeller;
+  kolu çevirmek mangalın alevlerini ve ışığını yakar veya söndürür. Issız Ada'nın görsel teknesi
+  [Demonun seviyeleri](levels.md#demonun-seviyeleri) bölümünde anlatılır.
 - **On kahraman görünümü:** Güney duvarı boyunca geçidin doğusunda numaralı bir sıra hâlinde dururlar (bkz.
   [Kahraman görünümleri](characters.md#kahraman-görünümleri)).
 

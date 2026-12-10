@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ a5a4dd11a57c -->
+<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
 # Настройка проекта
 
 [← Оглавление документации](index.md)
@@ -24,6 +24,7 @@
 | 2 | `characters` | Тело игрока и патрулирующие персонажи (`collision_layer = 2`) | Области `PointOfInterest` и `LevelPortal` (`collision_mask = 2`); тела игрока и патрулей (чтобы мешать друг другу, а косвенно и `LedgeGuard` через маску тела); игнорируется `CameraArm` |
 | 3 | `camera` | Препятствия только для камеры, например `RoofCameraBlocker` в `shared/world/props/house/house.tscn` | Только `CameraArm.collision_mask` |
 | 4 | `bounds` | Невидимые стены границ уровня, например `Edge` на Одиноком острове | Тела игрока и патрулей (`collision_mask` = слои 1, 2 и 4), `LedgeGuard` и запекание навигационной сетки там, где включено явно (Одинокий остров) |
+| 5 | `interactables` | Объёмы `Area3D` интерактивных объектов `Interactable` (`collision_layer = 16`, `collision_mask = 0`) | Только `InteractablePointer.interactable_mask` |
 
 `CameraArm.collision_mask` по умолчанию включает слои 1 и 3 (`0b101`), поэтому персонажи на слое 2 никогда не
 отталкивают камеру. Тело на слое 3 останавливает камеру, оставаясь невидимым для щелчков ЛКМ, запекания навигации и
@@ -77,11 +78,11 @@ HUD, окно настроек и советы на экране загрузк�
 
 | Группа | Значение |
 |---|---|
-| `player` | Тело игрового персонажа. По ней фильтруют `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) и демонстрационный `UseZone` (`user_group`). Назначена узлу `Character` в `gdscript/player/playable_hero.tscn` |
+| `player` | Тело игрового персонажа. По ней фильтруют `PointOfInterest` (`player_group`), `LevelPortal` (`traveller_group`) и `Interactable` (`user_group`). Назначена узлу `Character` в `gdscript/player/playable_hero.tscn` |
 | `camera_ignore` | Тела, игнорируемые `CameraArm` (`CameraArm.ignored_groups`). Действует рекурсивно на всех потомков, поэтому достаточно назначить один раз на корень декорации или узел-папку уровня (в демо не используется) |
 | `points_of_interest` | Добавляется автоматически каждым `PointOfInterest`; `DiscoveryToast` и оболочка демо находят места через неё |
 | `level_portals`, `spawn_points` | Добавляются автоматически каждым `LevelPortal` и `SpawnPoint`; `LevelHost` находит порталы и точки появления через них |
-| `demo_use_zones` | Добавляется автоматически каждым демонстрационным `UseZone`; оболочка демо находит интерактивные зоны текущего уровня через неё |
+| `interactables` | Добавляется автоматически каждым `Interactable`; `InteractablePointer`, `InteractableDebugView` и оболочка демо находят активные интерактивные объекты текущего уровня через неё |
 
 ## Автозагрузки
 
