@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bar7y5es7imki"]
+
+[ext_resource type="Shader" uid="uid://bmqrmg84ejsy1" path="res://shared/world/levels/world/larch_fence/weathered_larch.gdshader" id="1_banl3"]
+[ext_resource type="Texture2D" uid="uid://tkh3fgavnu5" path="res://shared/world/textures/hewn_larch.webp" id="2_bkplo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_banl3")
+shader_parameter/wood_grain = ExtResource("2_bkplo")
+shader_parameter/grey_shadow = Color(0.302, 0.29, 0.271, 1)
+shader_parameter/grey_mid = Color(0.58, 0.541, 0.475, 1)
+shader_parameter/grey_light = Color(0.761, 0.722, 0.655, 1)
+shader_parameter/heartwood = Color(0.57, 0.46, 0.325, 1)
+shader_parameter/sapwood = Color(0.765, 0.65, 0.445, 1)
+shader_parameter/split_shadow = Color(0.235, 0.197, 0.148, 1)

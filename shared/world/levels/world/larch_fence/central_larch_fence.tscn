@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bu8lmnwebha7y"]
+
+[ext_resource type="PackedScene" uid="uid://51dqkpgocem" path="res://shared/world/levels/world/larch_fence/larch_rails.tscn" id="1_g673l"]
+[ext_resource type="PackedScene" uid="uid://d4axx6i6w2o87" path="res://shared/world/levels/world/larch_fence/larch_braced.tscn" id="2_mn0ap"]
+[ext_resource type="PackedScene" uid="uid://08upd6k4nn1j" path="res://shared/world/levels/world/larch_fence/larch_terminal.tscn" id="3_ppyc3"]
+
+[node name="CentralLarchFence" type="Node3D" unique_id=256978999]
+
+[node name="West" type="Node3D" parent="." unique_id=1020706986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.169754, 0, 0)
+
+[node name="Section01" parent="West" unique_id=1728180779 instance=ExtResource("1_g673l")]
+dimensions = Vector3(5.3401237, 0, 0)
+
+[node name="Section02" parent="West" unique_id=2134091571 instance=ExtResource("2_mn0ap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2098765, 0, 0)
+dimensions = Vector3(5.3401237, 0, 0)
+
+[node name="Section03" parent="West" unique_id=693849679 instance=ExtResource("1_g673l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.419753, 0, 0)
+dimensions = Vector3(5.3401237, 0, 0)
+
+[node name="Section04" parent="West" unique_id=1574214638 instance=ExtResource("3_ppyc3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.62963, 0, 0)
+dimensions = Vector3(5.4703703, 0, 0)
+
+[node name="East" type="Node3D" parent="." unique_id=913064049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67574257, 0, 0)
+
+[node name="Section01" parent="East" unique_id=925398522 instance=ExtResource("1_g673l")]
+dimensions = Vector3(5.0945544, 0, 0)
+
+[node name="Section02" parent="East" unique_id=151968194 instance=ExtResource("1_g673l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.970297, 0, 0)
+dimensions = Vector3(5.0945544, 0, 0)
+
+[node name="Section03" parent="East" unique_id=414081463 instance=ExtResource("2_mn0ap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.940594, 0, 0)
+dimensions = Vector3(5.0945544, 0, 0)
+
+[node name="Section04" parent="East" unique_id=561936448 instance=ExtResource("1_g673l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.910892, 0, 0)
+dimensions = Vector3(5.0945544, 0, 0)
+
+[node name="Section05" parent="East" unique_id=1982163650 instance=ExtResource("3_ppyc3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.881187, 0, 0)
+dimensions = Vector3(5.218812, 0, 0)
