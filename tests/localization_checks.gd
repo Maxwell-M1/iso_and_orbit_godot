@@ -235,6 +235,9 @@ func _collect(node: Node, strings: Dictionary) -> void:
 	if node is PatrolActor:
 		_add(strings, (node as PatrolActor).speaker_name, node)
 		_add(strings, (node as PatrolActor).blocked_line, node)
+		_add(strings, (node as PatrolActor).greeting_line, node)
+	if node is Interactable:
+		_add(strings, (node as Interactable).prompt_text, node)
 	# A control that names keys (ActionTexts) shows its texts with the names in: the source texts are its templates.
 	var templates := ActionTexts.get_templates(node)
 	for template: Variant in templates.values():

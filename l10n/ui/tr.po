@@ -396,6 +396,10 @@ msgid "Character state and events"
 msgstr "Karakter durumu ve olaylar"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Objects: click areas and reach"
+msgstr "Nesneler: tıklama alanları ve erişim"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Sound"
 msgstr "Ses"
 
@@ -1324,3 +1328,135 @@ msgstr "Dil seçin"
 #: gdscript/ui/language_prompt.tscn
 msgid "You can change this later in Settings."
 msgstr "Bunu daha sonra Ayarlar'dan değiştirebilirsiniz."
+
+#: gdscript/npc/patrol_actor.tscn
+msgid "Talk"
+msgstr "Konuş"
+
+#: gdscript/npc/knight_patrol.tscn
+msgid "Stand aside, traveler."
+msgstr "Kenara çekil, yolcu."
+
+#: gdscript/npc/island_patrol.tscn
+msgid "Quiet waters around the isle today."
+msgstr "Bugün adanın etrafındaki sular sakin."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Interaction"
+msgstr "Etkileşim"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse and key"
+msgstr "Fare ve tuş"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse only"
+msgstr "Yalnızca fare"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Key only"
+msgstr "Yalnızca tuş"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
+msgstr "Nesnelerin üzerine gelip {move_to_cursor} ile tıklayın, yakındaki nesneleri {interact} ile kullanın veya ikisini birden açın."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Cursor scale"
+msgstr "İmleç ölçeği"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
+msgstr "Özel imleçlerin boyutu. %100 varsayılan boyut, %50 yarısı, %200 iki katıdır."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlight nearby object for {interact}"
+msgstr "{interact} için yakındaki nesneyi vurgula"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+msgstr "Fareyle üzerine gelmeden bile {interact} ile kullanabileceğiniz en yakın nesneyi vurgular."
+
+#: shared/world/levels/world/world.tscn shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Interaction Yard"
+msgstr "Etkileşim Alanı"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Equal priority"
+msgstr "Eşit öncelik"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Different priority"
+msgstr "Farklı öncelik"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Nested zones"
+msgstr "İç içe alanlar"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Three-way overlap"
+msgstr "Üçlü çakışma"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Custom approach point"
+msgstr "Özel yaklaşma noktası"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Wall occlusion"
+msgstr "Duvar engeli"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled and unreachable"
+msgstr "Devre dışı ve ulaşılamaz"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 0"
+msgstr "Öncelik 0"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 2"
+msgstr "Öncelik 2"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 5"
+msgstr "Öncelik 5"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Outer"
+msgstr "Dış"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Inner"
+msgstr "İç"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Click approach"
+msgstr "Tıklama noktası"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Unreachable"
+msgstr "Ulaşılamaz"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever A"
+msgstr "A kolunu çek"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever B"
+msgstr "B kolunu çek"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever C"
+msgstr "C kolunu çek"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Proximity area"
+msgstr "Yakınlık alanı"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Activation pad"
+msgstr "Etkinleştirme alanı"

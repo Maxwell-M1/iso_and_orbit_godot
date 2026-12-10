@@ -37,6 +37,12 @@ extends Node3D
 @export var click_marker: ClickMarker
 ## The line of the path (hidden unless the settings show it).
 @export var path_view: NavigationPathView
+## Pointer tracking hoverable [Interactable] objects under the cursor.
+@export var interactable_pointer: InteractablePointer
+## Adapter leading the hero to clicked [Interactable] targets from afar.
+@export var click_to_interact: ClickToInteract
+## Optional debug visualization for interactable click volumes and approach points.
+@export var interactable_debug: InteractableDebugView
 
 @export_group("Character parts")
 ## The steps and the other sounds of the character.
@@ -53,6 +59,9 @@ extends Node3D
 ## a run to a clicked point goes on, unless the hero is stopped or put elsewhere. The camera stays the player's.
 var controls_enabled := true:
 	set = set_controls_enabled
+
+## Optional extra suppression predicate from the game shell (for example level transitions or open non-pausing menus).
+var interaction_suppress_check: Callable
 
 # How the input nodes processed before the controls were taken away: given back as they were.
 var _input_mode := Node.PROCESS_MODE_INHERIT
@@ -76,12 +85,34 @@ func _ready() -> void:
 		input.destination_picked.connect(_on_destination_picked)
 		mover.arrived.connect(click_marker.fade_out)
 		mover.destination_cancelled.connect(click_marker.fade_out)
+	if click_to_interact != null:
+		click_to_interact.suppress_check = _is_interaction_suppressed
+		click_to_interact.approach_started.connect(_on_approach_started)
+	elif interactable_pointer != null:
+		interactable_pointer.suppress_check = _is_interaction_suppressed
 
 
 func _on_destination_picked(point: Vector3) -> void:
 	var surface := character.get_ground_surface(point, 0.5, 1.0)
 	var normal := surface.normal if surface != null else Vector3.UP
 	click_marker.show_at(point, normal)
+
+
+func _on_approach_started(_target: Interactable) -> void:
+	if click_marker != null:
+		click_marker.fade_out()
+	if camera_rig != null:
+		camera_rig.end_follow_wait()
+
+
+func _is_interaction_suppressed() -> bool:
+	if not controls_enabled or input.is_holding() or input.is_cursor_hidden():
+		return true
+	if camera_rig != null and camera_rig.is_rotating():
+		return true
+	if interaction_suppress_check.is_valid() and bool(interaction_suppress_check.call()):
+		return true
+	return false
 
 
 ## Problems in how the parts of the hero work together, one line each; empty if there are none. The same lines are
@@ -110,8 +141,14 @@ func set_controls_enabled(enabled: bool) -> void:
 		input.process_mode = _input_mode
 		if actions != null:
 			actions.process_mode = _actions_mode
+		if interactable_pointer != null:
+			interactable_pointer.mark_dirty()
 		return
 	input.cancel()
+	if click_to_interact != null:
+		click_to_interact.cancel()
+	if interactable_pointer != null:
+		interactable_pointer.clear_hover()
 	# The actions stop updating it: a sprint key held now must not keep the hero sprinting.
 	character.sprint_requested = false
 	_input_mode = input.process_mode
@@ -126,6 +163,8 @@ func set_controls_enabled(enabled: bool) -> void:
 ## into place and follows the hero from scratch.
 func teleport(place: Vector3, facing := Vector3.ZERO, turn_camera := true) -> void:
 	input.cancel()
+	if click_to_interact != null:
+		click_to_interact.cancel()
 	character.teleport(place, facing)
 	if turn_camera:
 		camera_rig.look_along(facing)

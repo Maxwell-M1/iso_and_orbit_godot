@@ -39,7 +39,7 @@ var _games: Array[Game] = []
 
 
 func _checks() -> Array[Callable]:
-	return [_check_version, _check_lever, _check_patrol_and_boat, _check_choices]
+	return [_check_version, _check_lever, _check_distant_click_lever, _check_patrol_and_boat, _check_choices]
 
 
 # --- Setup ---
@@ -223,7 +223,7 @@ func _check_lever() -> void:
 	var copy := first.host.get_current_level().get_node(LEVER) as DemoLever
 	var seen := second.host.get_current_level().get_node(LEVER) as DemoLever
 	await _put(first, lever.global_position + Vector3(-1.0, 0.0, 0.0))
-	var asked := first.uses.use(copy.use_zone)
+	var asked := first.uses.use(copy.interactable)
 	await _wait_for(func() -> bool: return copy.on and copy.brazier.lit and seen.on and seen.brazier.lit, 5.0)
 	print("asked %s; on the server on %s lit %s; in the first game %s %s; in the second %s %s" % [asked, lever.on,
 			lever.brazier.lit, copy.on, copy.brazier.lit, seen.on, seen.brazier.lit])
@@ -231,25 +231,87 @@ func _check_lever() -> void:
 			"near the lever the player's game asks, and the server pulls it and lights the brazier")
 	_expect(copy.on and copy.brazier.lit and seen.on and seen.brazier.lit,
 			"both games show the lever on and the brazier lit")
-	first.uses.use(copy.use_zone)
+	first.uses.use(copy.interactable)
 	await _wait_for(func() -> bool: return not copy.on and not seen.on and not seen.brazier.lit, 5.0)
 	_expect(not lever.on and not lever.brazier.lit and not copy.on and not seen.on and not seen.brazier.lit,
 			"a second use puts the lever and the fire out in every game")
-	var path := str(first.host.get_current_level().get_path_to(copy.use_zone))
+	var path := str(first.host.get_current_level().get_path_to(copy.interactable))
 	await _put(first, lever.global_position + Vector3(-4.0, 0.0, 0.0))
-	var from_afar := first.uses.use(copy.use_zone)
+	var errors_before := _error_count()
+	var from_afar := first.uses.use(copy.interactable)
 	first.session.send_command(DemoUsePolicy.USE_COMMAND, [path], first.hero)
 	await _ticks(30)
-	_expect(not from_afar and not lever.on and not copy.on,
-			"from afar the game does not ask, and a command sent anyway pulls nothing")
-	_tree.call(&"expect_error", "which is no use zone")
-	first.session.send_command(DemoUsePolicy.USE_COMMAND, ["Things/NoSuchZone"], first.hero)
+	_expect(not from_afar and not lever.on and not copy.on and _error_count() == errors_before,
+			"from afar the game does not ask, and a command sent anyway is refused silently without a warning")
+	_tree.call(&"expect_error", "which is no interactable")
+	first.session.send_command(DemoUsePolicy.USE_COMMAND, ["Things/NoSuchInteractable"], first.hero)
 	await _ticks(30)
 	_expect((_tree.call(&"take_expected_errors") as Array).is_empty() and not lever.on,
-			"a command for a path that is no use zone is refused with a warning and pulls nothing")
+			"a command for a path that is no interactable is refused with a warning and pulls nothing")
 	var other := _copy(second, _character(first))
 	_expect(other != null and not other.is_in_group(&"player"),
 			"the copy of the first player's hero in the second game is not in the group of the portals")
+	await _end()
+
+
+## Clicking a distant lever on a client walks the predicted hero via NavigationMover and toggles the server lever once.
+func _check_distant_click_lever() -> void:
+	await _begin("distant click on client walks up and toggles the server lever for everyone once", MEADOW)
+	var first := await _join("First")
+	var second := await _join("Second") if first != null else null
+	if second == null:
+		await _end()
+		return
+	var server_lever := _level_set.get_level(MEADOW).get_node(LEVER) as DemoLever
+	var client_lever := first.host.get_current_level().get_node(LEVER) as DemoLever
+	var seen_lever := second.host.get_current_level().get_node(LEVER) as DemoLever
+	var server_pulls := [0]
+	var on_server_pull := func(_on: bool) -> void: server_pulls[0] += 1
+	server_lever.pulled.connect(on_server_pull)
+
+	await _put(first, server_lever.global_position + Vector3(-5.0, 0.0, 2.0))
+	var mover := first.hero.get_node(^"NavigationMover") as NavigationMover
+	var client_world := first.host.get_parent() as SubViewport
+	var camera := Camera3D.new()
+	camera.position = first.hero.global_position + Vector3(0.0, 8.0, 8.0)
+	client_world.add_child(camera)
+	camera.look_at(client_lever.global_position)
+
+	var move_input := PointClickMoveInput.new()
+	move_input.mover = mover
+	move_input.camera = camera
+	client_world.add_child(move_input)
+
+	var pointer := InteractablePointer.new()
+	pointer.camera = camera
+	pointer.change_cursor = false
+	client_world.add_child(pointer)
+
+	var click_to_interact := ClickToInteract.new()
+	click_to_interact.pointer = pointer
+	click_to_interact.move_input = move_input
+	click_to_interact.mover = mover
+	click_to_interact.actor = first.hero
+	click_to_interact.interact_action = func(item: Interactable, _actor: Node3D) -> void:
+		first.uses.use(item)
+	client_world.add_child(click_to_interact)
+	await _ticks(3)
+
+	var started := click_to_interact.request_interact(client_lever.interactable)
+	var mutated_early := client_lever.on or server_lever.on
+	# The walk and the network both run in ticks: wait for ticks, not for seconds.
+	await _wait_until(func() -> bool:
+		return client_lever.on and client_lever.brazier.lit and seen_lever.on and seen_lever.brazier.lit, 600)
+	await _ticks(30)
+	print("started %s, early %s, pulls %d, server %s/%s, first %s/%s, second %s/%s" % [
+		started, mutated_early, server_pulls[0], server_lever.on, server_lever.brazier.lit,
+		client_lever.on, client_lever.brazier.lit, seen_lever.on, seen_lever.brazier.lit])
+	_expect(started and not mutated_early,
+			"clicking from afar begins approaching without mutating the replicated lever locally")
+	_expect(server_pulls[0] == 1 and server_lever.on and client_lever.on and client_lever.brazier.lit
+			and seen_lever.on and seen_lever.brazier.lit,
+			"arriving at the lever triggers the server exactly once and lights the brazier in every client")
+	server_lever.pulled.disconnect(on_server_pull)
 	await _end()
 
 

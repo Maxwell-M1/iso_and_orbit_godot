@@ -1517,8 +1517,8 @@ func _check_travel_back_by_click() -> void:
 			"a place found before the travel is not announced again")
 
 
-## A portal added to the level while it is in place reports the hero too. Side by side with the pad, the offer is for
-## the portal entered last, and stepping out of it while still on the pad brings the pad's offer back.
+## A portal added to the level while it is in place reports the hero too. Side by side with the pad, the offer switches
+## to the closer portal inside the overlap, and stepping out of it while still on the pad brings the pad's offer back.
 func _check_portals_side_by_side() -> void:
 	print("\n== a portal added beside the pad")
 	var pad := _get_portal()
@@ -1537,9 +1537,9 @@ func _check_portals_side_by_side() -> void:
 	added.add_child(shape)
 	added.position = level.to_local(pad.global_position + Vector3(1.6, 0, 0))
 	level.add_child(added)
-	# Which portal is offered at each spot: the pad's, the added one's, or none.
+	# Which portal is offered at each spot: the pad's, the closer added one in the overlap, back on the pad, or none.
 	var offers: Array[String] = []
-	for spot: Vector3 in [Vector3(-0.6, 0, 0), Vector3(0.8, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 3.5)]:
+	for spot: Vector3 in [Vector3(-0.6, 0, 0), Vector3(0.95, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 3.5)]:
 		await _teleport(pad.global_position + spot)
 		await _ticks(2)
 		var offered := _prompt.get_offer()
@@ -1547,7 +1547,8 @@ func _check_portals_side_by_side() -> void:
 	added.queue_free()
 	await _ticks(2)
 	print("offered: on the pad, on both, back on the pad, away: %s" % [offers])
-	_expect(offers[0] == "pad" and offers[1] == "added", "a portal added later offers too, the one entered last")
+	_expect(offers[0] == "pad" and offers[1] == "added",
+			"a portal added later offers too, taking over when closer inside the overlap")
 	_expect(offers[2] == "pad" and offers[3] == "none",
 			"out of the added portal, still on the pad: the pad's offer is back")
 

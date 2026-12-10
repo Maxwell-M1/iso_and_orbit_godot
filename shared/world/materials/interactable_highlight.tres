@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cnb15snimyq40"]
+
+[ext_resource type="Shader" uid="uid://b4pr8qox0v1r5" path="res://shared/world/shaders/interactable_highlight.gdshader" id="1_svbdx"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_svbdx")
+shader_parameter/highlight_color = Color(1, 0.88, 0.52, 1)
+shader_parameter/rim_power = 2.4
+shader_parameter/rim_strength = 0.72
+shader_parameter/fill_strength = 0.12

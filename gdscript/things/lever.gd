@@ -25,10 +25,10 @@ signal pulled(on: bool)
 	set(value):
 		handle = value
 		update_configuration_warnings()
-## The area whose action pulls this lever.
-@export var use_zone: UseZone:
+## The interactable whose activation pulls this lever.
+@export var interactable: Interactable:
 	set(value):
-		use_zone = value
+		interactable = value
 		update_configuration_warnings()
 ## The optional brazier lit or put out by [signal pulled], assigned by the level.
 @export var brazier: DemoBrazier
@@ -48,8 +48,8 @@ func _ready() -> void:
 		return
 	if handle != null:
 		handle.rotation.z = _angle()
-	if use_zone != null:
-		use_zone.used.connect(pull)
+	if interactable != null:
+		interactable.interacted.connect(_on_interacted)
 	pulled.connect(_on_pulled)
 
 
@@ -57,6 +57,10 @@ func _ready() -> void:
 func pull() -> void:
 	on = not on
 	pulled.emit(on)
+
+
+func _on_interacted(_actor: Node3D) -> void:
+	pull()
 
 
 func _on_pulled(value: bool) -> void:
@@ -81,6 +85,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := super._get_configuration_warnings()
 	if handle == null:
 		warnings.append("Assign Handle in the Inspector.")
-	if use_zone == null:
-		warnings.append("Assign Use Zone in the Inspector.")
+	if interactable == null:
+		warnings.append("Assign Interactable in the Inspector.")
 	return warnings

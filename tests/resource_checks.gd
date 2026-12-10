@@ -7,7 +7,8 @@ extends "res://tests/check_suite.gd"
 ##   and nothing outside `shared/world` points into `levels/`; `shared/` never points to `gdscript/` except the
 ##   exceptions that `docs/en/known-issues.md` records
 ## - textures: `.webp` only, power of two, `<= 1024` in `props/` and `<= 2048` elsewhere, VRAM compression,
-##   mipmaps; RGB normal maps use `compress/normal_map=1`, packed RGBA ones never do
+##   mipmaps (cursor images in `ui/cursors/`: lossless, no mipmaps); RGB normal maps use `compress/normal_map=1`,
+##   packed RGBA ones never do
 ## - flat folder size cap on `res://shared/world/materials/` (`<= 30` files)
 ## - scenes and resources keep only known metadata keys
 
@@ -28,6 +29,8 @@ const KNOWN_METADATA := [
 	"_edit_group_", "_edit_lock_", "_edit_pinned_properties_", "_edit_use_anchors_", "_tab_index", "_tab_name",
 ]
 const LEVELS :="res://shared/world/levels/"
+# Cursor images: imported lossless and without mipmaps.
+const CURSORS := "res://shared/ui/cursors/"
 const PROPS := "res://shared/world/props/"
 const MATERIALS := "res://shared/world/materials/"
 ## What the files under each folder must not reference ([code]shared/README.md[/code], "Strict dependency direction").
@@ -49,7 +52,6 @@ const RECORDED_GDSCRIPT_REFS := [
 	"res://gdscript/things/boat.tscn",
 	"res://gdscript/things/brazier.gd",
 	"res://gdscript/things/lever.gd",
-	"res://gdscript/things/use_zone.gd",
 ]
 
 
@@ -250,10 +252,12 @@ func _check_texture_budget_and_imports() -> void:
 		var compress_mode := int(config.get_value("params", "compress/mode", -1))
 		var mipmaps := bool(config.get_value("params", "mipmaps/generate", false))
 		var normal_mode := int(config.get_value("params", "compress/normal_map", 0))
-		if compress_mode != 2:
+		# A hardware cursor takes the texture's pixels as they are: cursor images are lossless, without mipmaps.
+		var cursor := path.begins_with(CURSORS)
+		if compress_mode != (0 if cursor else 2):
 			bad_imports.append("%s (compress/mode=%d)" % [path, compress_mode])
-		if not mipmaps:
-			bad_imports.append("%s (mipmaps=false)" % path)
+		if mipmaps == cursor:
+			bad_imports.append("%s (mipmaps=%s)" % [path, mipmaps])
 		# Only pure RGB normal maps use compress/normal_map=1; packed RGBA maps keep extra channels in B/A, which the
 		# normal map compression drops.
 		if path.get_basename().ends_with("_normal"):
@@ -271,7 +275,8 @@ func _check_texture_budget_and_imports() -> void:
 			"all textures in res://shared/ are power-of-two, <= %dpx in props/ and <= %dpx elsewhere"
 			% [MAX_PROP_TEXTURE_SIDE, MAX_TEXTURE_SIDE])
 	_expect(bad_imports.is_empty(),
-			"all textures in res://shared/ are .webp with VRAM compression, mipmaps, and valid normal flags")
+			"all textures in res://shared/ are .webp with VRAM compression and mipmaps (cursor images lossless "
+			+ "without them) and valid normal flags")
 
 
 func _check_flat_folder_limits() -> void:

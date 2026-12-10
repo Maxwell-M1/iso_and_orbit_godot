@@ -341,7 +341,7 @@ func _check_two_players(as_host: bool) -> void:
 	var lever := _server_level(MEADOW).get_node(LEVER) as DemoLever
 	await _put(first, lever.global_position + Vector3(-1.0, 0.0, 0.0))
 	var prompt := first.get_game().get_node(^"Hud/ActionPrompt") as ActionPrompt
-	var offered := prompt.get_offer() is UseZone
+	var offered := prompt.get_offer() is Interactable
 	if offered:
 		prompt.confirmed.emit(prompt.get_offer())
 	await _wait_for(func() -> bool: return lever.on, 5.0)
@@ -723,7 +723,7 @@ func _check_isolation() -> void:
 	var meadow := _server_level(MEADOW)
 	# The camp, the hamlet and the ruins, on the ground.
 	var places := meadow.get_node(^"Places").get_children()
-	var zone := meadow.get_node(LEVER).find_children("*", "UseZone", true, false)[0] as UseZone
+	var zone := meadow.get_node(LEVER).find_children("*", "Interactable", true, false)[0] as Interactable
 	var stops: Array[Vector3] = []
 	for place: PointOfInterest in places:
 		stops.append(_ground_under(place.get_child(0) as Node3D))
@@ -745,7 +745,7 @@ func _check_isolation() -> void:
 			bots[index].teleport(at + Vector3(index * 0.6, 0.0, 0.0))
 			_world.mark_teleported(bots[index])
 		await _ticks(15)
-		in_zone = in_zone or bots.any(func(bot: GroundCharacter) -> bool: return zone.has_user(bot))
+		in_zone = in_zone or bots.any(func(bot: GroundCharacter) -> bool: return zone.can_interact(bot))
 		on_pad = on_pad or pad.has_traveller()
 	probe.free()
 	var found := places.filter(func(place: PointOfInterest) -> bool: return place.is_discovered()).size()

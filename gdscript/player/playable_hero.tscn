@@ -8,8 +8,12 @@
 [ext_resource type="Script" uid="uid://c4skgj3oyx1kh" path="res://addons/iso_orbit/orbit_camera/camera_arm.gd" id="6_arm"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/click_to_move/click_marker.tscn" id="7_marker"]
 [ext_resource type="Script" uid="uid://c27yi0w48nkdr" path="res://addons/iso_orbit/click_to_move/navigation_path_view.gd" id="8_path_view"]
+[ext_resource type="Script" uid="uid://bg7oxw3s1ghmc" path="res://addons/iso_orbit/interactables/interactable_pointer.gd" id="9_r8fbr"]
+[ext_resource type="Material" uid="uid://cnb15snimyq40" path="res://shared/world/materials/interactable_highlight.tres" id="10_3sc78"]
+[ext_resource type="Script" uid="uid://cpb1p7lseaj7c" path="res://addons/iso_orbit/adapter_click_to_move_to_interactables/click_to_interact.gd" id="11_buj8d"]
+[ext_resource type="Script" uid="uid://bcuwttgxmk7xk" path="res://addons/iso_orbit/interactables/interactable_debug_view.gd" id="12_lhgab"]
 
-[node name="PlayableHero" type="Node3D" unique_id=1246813154 node_paths=PackedStringArray("character", "mover", "input", "actions", "camera_rig", "camera_arm", "camera", "click_marker", "path_view", "sounds", "appearance", "hover", "silhouette")]
+[node name="PlayableHero" type="Node3D" unique_id=1246813154 node_paths=PackedStringArray("character", "mover", "input", "actions", "camera_rig", "camera_arm", "camera", "click_marker", "path_view", "interactable_pointer", "click_to_interact", "interactable_debug", "sounds", "appearance", "hover", "silhouette")]
 script = ExtResource("1_hero")
 character = NodePath("Character")
 mover = NodePath("Character/NavigationMover")
@@ -20,6 +24,9 @@ camera_arm = NodePath("CameraRig/CameraArm")
 camera = NodePath("CameraRig/CameraArm/Camera3D")
 click_marker = NodePath("ClickMarker")
 path_view = NodePath("PathView")
+interactable_pointer = NodePath("InteractablePointer")
+click_to_interact = NodePath("ClickToInteract")
+interactable_debug = NodePath("InteractableDebug")
 sounds = NodePath("Character/Sounds")
 appearance = NodePath("Character/Appearance")
 hover = NodePath("Character/Visual/Hover")
@@ -63,6 +70,22 @@ far = 300.0
 visible = false
 script = ExtResource("8_path_view")
 mover = NodePath("../Character/NavigationMover")
+
+[node name="InteractablePointer" type="Node" parent="." unique_id=868687380 node_paths=PackedStringArray("camera")]
+script = ExtResource("9_r8fbr")
+camera = NodePath("../CameraRig/CameraArm/Camera3D")
+default_highlight_material = ExtResource("10_3sc78")
+
+[node name="ClickToInteract" type="Node" parent="." unique_id=836421240 node_paths=PackedStringArray("pointer", "move_input", "mover")]
+script = ExtResource("11_buj8d")
+pointer = NodePath("../InteractablePointer")
+move_input = NodePath("../PlayerInput")
+mover = NodePath("../Character/NavigationMover")
+
+[node name="InteractableDebug" type="Node3D" parent="." unique_id=239240441 node_paths=PackedStringArray("pointer")]
+visible = false
+script = ExtResource("12_lhgab")
+pointer = NodePath("../InteractablePointer")
 
 [connection signal="hold_started" from="PlayerInput" to="ClickMarker" method="fade_out"]
 [connection signal="run_requested" from="PlayerInput" to="CameraRig" method="end_follow_wait"]

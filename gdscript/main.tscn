@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://bnqinoo6a4mx3" path="res://addons/iso_orbit/debug_panels/layouts/frame_time.tres" id="8_52xk8"]
 [ext_resource type="Resource" uid="uid://cncn2lfnrk7tm" path="res://gdscript/demo/character_state_layout.tres" id="9_82vdo"]
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
+[ext_resource type="Resource" uid="uid://dfiub5sxsvh70" path="res://gdscript/demo/interactables_layout.tres" id="10_4qdjk"]
 [ext_resource type="PackedScene" uid="uid://e4su21ibhgny" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
 [ext_resource type="PackedScene" uid="uid://5opq6tu7ypa1" path="res://gdscript/ui/action_prompt.tscn" id="11_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ground_character/stamina_bar.tscn" id="12_stamina_bar"]
@@ -17,7 +18,38 @@
 [ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="17_2lfxh"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
 [ext_resource type="Script" uid="uid://bipgg8yaxnu45" path="res://addons/iso_orbit/ui_screens/action_texts.gd" id="18_action_texts"]
+[ext_resource type="Script" uid="uid://bhr3h7lvelvvm" path="res://addons/iso_orbit/cursors/cursor_controller.gd" id="19_rjf1f"]
 [ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
+[ext_resource type="Script" uid="uid://ctqgqtrxnsfg3" path="res://addons/iso_orbit/cursors/cursor_binding.gd" id="20_4qdjk"]
+[ext_resource type="Resource" uid="uid://dq4c2cwom65hn" path="res://shared/ui/cursors/cursor_arrow.tres" id="21_2thcx"]
+[ext_resource type="Resource" uid="uid://fiey743dk0y8" path="res://shared/ui/cursors/cursor_hand.tres" id="22_a0ojd"]
+[ext_resource type="Resource" uid="uid://ddvui57dkk36b" path="res://shared/ui/cursors/cursor_gear.tres" id="23_l5aoe"]
+[ext_resource type="Resource" uid="uid://cocfykudxb5dq" path="res://shared/ui/cursors/cursor_portal.tres" id="24_fqmum"]
+[ext_resource type="Resource" uid="uid://c6gihtjawrn5u" path="res://shared/ui/cursors/cursor_talk.tres" id="25_e0gea"]
+
+[sub_resource type="Resource" id="Resource_kegqw"]
+script = ExtResource("20_4qdjk")
+shape = 0
+style = ExtResource("21_2thcx")
+
+[sub_resource type="Resource" id="Resource_bexap"]
+script = ExtResource("20_4qdjk")
+style = ExtResource("22_a0ojd")
+
+[sub_resource type="Resource" id="Resource_rcoj8"]
+script = ExtResource("20_4qdjk")
+shape = 6
+style = ExtResource("23_l5aoe")
+
+[sub_resource type="Resource" id="Resource_mhivc"]
+script = ExtResource("20_4qdjk")
+shape = 3
+style = ExtResource("24_fqmum")
+
+[sub_resource type="Resource" id="Resource_ko8y3"]
+script = ExtResource("20_4qdjk")
+shape = 16
+style = ExtResource("25_e0gea")
 
 [node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles")]
 script = ExtResource("1_main")
@@ -130,6 +162,14 @@ script = ExtResource("7_82vdo")
 layout = ExtResource("9_82vdo")
 source_node = NodePath("../../../Hero/Character")
 
+[node name="InteractablesState" type="Control" parent="Hud/TopRight" unique_id=651126690 node_paths=PackedStringArray("source_node")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 8
+script = ExtResource("7_82vdo")
+layout = ExtResource("10_4qdjk")
+source_node = NodePath("../../../Hero")
+
 [node name="DiscoveryToast" parent="Hud" unique_id=1319316861 instance=ExtResource("13_toast")]
 
 [node name="StaminaBar" parent="Hud" unique_id=301746729 node_paths=PackedStringArray("stamina") instance=ExtResource("12_stamina_bar")]
@@ -140,12 +180,16 @@ stamina = NodePath("../../Hero/Character/Stamina")
 [node name="ActionTexts" type="Node" parent="Hud" unique_id=338964639]
 script = ExtResource("18_action_texts")
 
-[node name="SettingsApplier" type="Node" parent="." unique_id=2100275332 node_paths=PackedStringArray("hero", "help_panel", "fps_counter", "character_state", "look_help", "keys_help", "strafe_help", "sprint_help", "jump_help")]
+[node name="SettingsApplier" type="Node" parent="." unique_id=2100275332 node_paths=PackedStringArray("hero", "help_panel", "fps_counter", "character_state", "interactables_panel", "action_prompt", "cursor_controller", "game", "look_help", "keys_help", "strafe_help", "sprint_help", "jump_help")]
 script = ExtResource("9_applier")
 hero = NodePath("../Hero")
 help_panel = NodePath("../Hud/Panel")
 fps_counter = NodePath("../Hud/TopRight/FpsCounter")
 character_state = NodePath("../Hud/TopRight/CharacterState")
+interactables_panel = NodePath("../Hud/TopRight/InteractablesState")
+action_prompt = NodePath("../Hud/ActionPrompt")
+cursor_controller = NodePath("../CursorController")
+game = NodePath("..")
 look_help = NodePath("../Hud/Panel/Lines/LookHelp")
 keys_help = NodePath("../Hud/Panel/Lines/KeysHelp")
 strafe_help = NodePath("../Hud/Panel/Lines/StrafeHelp")
@@ -162,3 +206,7 @@ script = ExtResource("16_chbht")
 levels = NodePath("../Levels")
 
 [node name="LanguagePrompt" parent="." unique_id=727017849 instance=ExtResource("17_2lfxh")]
+
+[node name="CursorController" type="Node" parent="." unique_id=888260505]
+script = ExtResource("19_rjf1f")
+bindings = Array[ExtResource("20_4qdjk")]([SubResource("Resource_kegqw"), SubResource("Resource_bexap"), SubResource("Resource_rcoj8"), SubResource("Resource_mhivc"), SubResource("Resource_ko8y3")])

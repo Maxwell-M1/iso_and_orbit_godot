@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CursorStyle" format=3 uid="uid://cocfykudxb5dq"]
+
+[ext_resource type="Texture2D" uid="uid://oudm1g5ffgx0" path="res://shared/ui/cursors/interact_portal.webp" id="1_bg4fh"]
+[ext_resource type="Script" uid="uid://cay5m5jnhbl7s" path="res://addons/iso_orbit/cursors/cursor_style.gd" id="2_2rxm2"]
+
+[resource]
+script = ExtResource("2_2rxm2")
+frames = Array[Texture2D]([ExtResource("1_bg4fh")])
+hotspot = Vector2(3, 3)

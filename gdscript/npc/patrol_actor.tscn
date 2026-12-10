@@ -6,21 +6,25 @@
 [ext_resource type="Script" uid="uid://dhvc312f5cup7" path="res://addons/iso_orbit/click_to_move/patrol_controller.gd" id="4_patrol"]
 [ext_resource type="Script" uid="uid://b0n5g8nyn06si" path="res://addons/iso_orbit/adapter_click_to_move_to_ground_character/navigation_mover_drive.gd" id="5_5xr7s"]
 [ext_resource type="Script" uid="uid://djl06q21djugd" path="res://addons/iso_orbit/click_to_move/locomotion_settings.gd" id="5_settings"]
+[ext_resource type="Script" uid="uid://behsud63oocw" path="res://addons/iso_orbit/interactables/interactable.gd" id="7_5auje"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
 height = 1.8
 
 [sub_resource type="Resource" id="Locomotion_walk"]
-resource_local_to_scene = true
 script = ExtResource("5_settings")
 max_speed = 2.2
 
-[node name="PatrolActor" type="Node3D" unique_id=660428412 node_paths=PackedStringArray("character", "controller", "title")]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mi8ss"]
+radius = 0.52
+
+[node name="PatrolActor" type="Node3D" unique_id=660428412 node_paths=PackedStringArray("character", "controller", "title", "interactable")]
 script = ExtResource("1_actor")
 character = NodePath("Character")
 controller = NodePath("Character/PatrolController")
 title = NodePath("Character/Title")
+interactable = NodePath("Character/Interactable")
 
 [node name="Character" type="CharacterBody3D" parent="." unique_id=1680591669 node_paths=PackedStringArray("drive", "visual")]
 collision_layer = 2
@@ -53,3 +57,18 @@ mover = NodePath("../NavigationMover")
 
 [node name="PatrolController" type="Node" parent="Character" unique_id=1629011202]
 script = ExtResource("4_patrol")
+
+[node name="Interactable" type="Area3D" parent="Character" unique_id=1992298788 node_paths=PackedStringArray("highlight_target")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_5auje")
+prompt_text = "Talk"
+cursor_shape = 16
+interaction_range = 2.3
+track_proximity = true
+highlight_target = NodePath("../Visual")
+
+[node name="ClickShape" type="CollisionShape3D" parent="Character/Interactable" unique_id=1417930047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_mi8ss")

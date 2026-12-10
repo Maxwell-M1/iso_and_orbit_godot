@@ -396,6 +396,10 @@ msgid "Character state and events"
 msgstr "キャラクターの状態とイベント"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Objects: click areas and reach"
+msgstr "オブジェクト：クリック範囲と到達範囲"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Sound"
 msgstr "サウンド"
 
@@ -1324,3 +1328,135 @@ msgstr "言語を選択"
 #: gdscript/ui/language_prompt.tscn
 msgid "You can change this later in Settings."
 msgstr "あとから設定で変更できます。"
+
+#: gdscript/npc/patrol_actor.tscn
+msgid "Talk"
+msgstr "話す"
+
+#: gdscript/npc/knight_patrol.tscn
+msgid "Stand aside, traveler."
+msgstr "道をあけろ、旅人。"
+
+#: gdscript/npc/island_patrol.tscn
+msgid "Quiet waters around the isle today."
+msgstr "今日は島の周りの海も穏やかだな。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Interaction"
+msgstr "インタラクション"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse and key"
+msgstr "マウスとキー"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse only"
+msgstr "マウスのみ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Key only"
+msgstr "キーのみ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
+msgstr "{move_to_cursor}でオブジェクトにカーソルを合わせてクリックするか、近くで{interact}を使うか、両方を有効にします。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Cursor scale"
+msgstr "カーソルスケール"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
+msgstr "カスタムカーソルの大きさ。100%が標準、50%が半分、200%が2倍です。"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlight nearby object for {interact}"
+msgstr "{interact}で使える近くのオブジェクトを強調表示"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+msgstr "マウスを合わせなくても、{interact}で使える最も近いオブジェクトを強調表示します。"
+
+#: shared/world/levels/world/world.tscn shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Interaction Yard"
+msgstr "インタラクション広場"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Equal priority"
+msgstr "同じ優先度"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Different priority"
+msgstr "異なる優先度"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Nested zones"
+msgstr "入れ子の範囲"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Three-way overlap"
+msgstr "3方向の重なり"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Custom approach point"
+msgstr "指定した接近地点"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Wall occlusion"
+msgstr "壁による遮蔽"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled and unreachable"
+msgstr "無効と到達不能"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 0"
+msgstr "優先度 0"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 2"
+msgstr "優先度 2"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 5"
+msgstr "優先度 5"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Outer"
+msgstr "外側"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Inner"
+msgstr "内側"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Click approach"
+msgstr "クリック接近地点"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled"
+msgstr "無効"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Unreachable"
+msgstr "到達不能"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever A"
+msgstr "レバーAを引く"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever B"
+msgstr "レバーBを引く"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever C"
+msgstr "レバーCを引く"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Proximity area"
+msgstr "近接エリア"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Activation pad"
+msgstr "起動パッド"

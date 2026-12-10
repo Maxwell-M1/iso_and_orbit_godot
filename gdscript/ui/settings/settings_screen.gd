@@ -13,9 +13,9 @@ extends UiScreen
 
 ## Settings that decide whether other controls of the window can be changed (see [method _update_dependent_rows]).
 const _DEPENDENCY_KEYS: Array[StringName] = [
-	GameSettings.CAMERA_KEYS_MODE, GameSettings.JUMP, GameSettings.SPRINT, GameSettings.FATIGUE,
-	GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD, GameSettings.CAMERA_ALIGN_PITCH,
-	GameSettings.CAMERA_ALIGN_HEIGHT, GameSettings.CHARACTER_HOVER,
+	GameSettings.CAMERA_KEYS_MODE, GameSettings.INTERACTION_MODE, GameSettings.JUMP, GameSettings.SPRINT,
+	GameSettings.FATIGUE, GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD,
+	GameSettings.CAMERA_ALIGN_PITCH, GameSettings.CAMERA_ALIGN_HEIGHT, GameSettings.CHARACTER_HOVER,
 	GameSettings.IMAGE_GLOW, GameSettings.IMAGE_FOG, GameSettings.IMAGE_SSAO,
 	GameSettings.GRAPHICS_UPSCALER, GameSettings.GRAPHICS_SHADOWS, GameSettings.GRAPHICS_VOLUMETRIC_FOG,
 ]
@@ -35,6 +35,7 @@ const _DEPENDENCY_KEYS: Array[StringName] = [
 @onready var _align_height_time: SettingSlider = %AlignHeightTime
 @onready var _backward_slowdown_row: Control = %BackwardSlowdownRow
 @onready var _backward_slowdown: SettingSlider = %BackwardSlowdown
+@onready var _highlight_nearby: CheckButton = %HighlightNearby
 @onready var _jump_height_row: Control = %JumpHeightRow
 @onready var _jump_height: SettingSlider = %JumpHeight
 @onready var _sprint_mode_row: Control = %SprintModeRow
@@ -211,6 +212,7 @@ func _on_setting_changed(key: StringName, _value: Variant) -> void:
 ## steps).
 func _update_dependent_rows() -> void:
 	var camera_keys: int = Settings.get_value(GameSettings.CAMERA_KEYS_MODE)
+	var interaction_mode: int = Settings.get_value(GameSettings.INTERACTION_MODE)
 	var jump: bool = Settings.get_value(GameSettings.JUMP)
 	var sprint: bool = Settings.get_value(GameSettings.SPRINT)
 	var fatigue: bool = Settings.get_value(GameSettings.FATIGUE)
@@ -220,6 +222,7 @@ func _update_dependent_rows() -> void:
 	var align_height: bool = Settings.get_value(GameSettings.CAMERA_ALIGN_HEIGHT)
 	var hover: bool = Settings.get_value(GameSettings.CHARACTER_HOVER)
 	_set_enabled(_backward_slowdown, camera_keys == PointClickMoveInput.KeysMode.SIDESTEP, _backward_slowdown_row)
+	_set_enabled(_highlight_nearby, interaction_mode != GameSettings.InteractionMode.MOUSE_ONLY)
 	_set_enabled(_jump_height, jump, _jump_height_row)
 	_set_enabled(_sprint_mode, sprint, _sprint_mode_row)
 	_set_enabled(_sprint_bonus, sprint, _sprint_bonus_row)

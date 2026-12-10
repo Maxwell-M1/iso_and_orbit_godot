@@ -248,8 +248,8 @@ func _check_resized_lever() -> void:
 	lever.position = Vector3(-60, 20, -60)
 	var natural := lever.get_natural_size()
 	_tree.root.add_child(lever)
-	var zone_pose := lever.use_zone.transform
-	var reach := lever.use_zone.get_child(0) as CollisionShape3D
+	var zone_pose := lever.interactable.transform
+	var reach := lever.interactable.get_node("ClickShape") as CollisionShape3D
 	var area_shape := reach.shape
 	lever.dimensions = natural * Vector3(2, 1.5, 0.75)
 	lever.pull()
@@ -266,9 +266,9 @@ func _check_resized_lever() -> void:
 	_expect(absf(lever.handle.rotation.z - deg_to_rad(-35)) < 0.01
 			and lever.handle.scale.is_equal_approx(Vector3.ONE),
 		"the resized handle returns to its off angle without changing the model's size")
-	_expect(lever.use_zone.transform.is_equal_approx(zone_pose) and reach.shape == area_shape
-			and is_equal_approx((reach.shape as SphereShape3D).radius, 2.0),
-		"resizing and using the lever preserve its authored two-metre interaction area")
+	_expect(lever.interactable.transform.is_equal_approx(zone_pose) and reach.shape == area_shape
+			and is_equal_approx(lever.interactable.interaction_range, 2.0),
+		"resizing and using the lever preserve its authored interactable transform, click shape, and two-metre range")
 	lever.free()
 
 
@@ -313,14 +313,15 @@ func _check_prop_routes() -> void:
 	await _teleport(Vector3.ZERO)
 
 
-## A use area freed in the frame it was added leaves no stale deferred call or offered action.
+## An interactable freed in the frame it was added leaves no stale deferred call or offered action.
 func _check_freed_zone() -> void:
 	var errors: int = _tree.call(&"get_error_count")
-	var zone := UseZone.new()
+	var zone := Interactable.new()
+	zone.track_proximity = true
 	_levels.get_current_level().add_child(zone)
 	zone.free()
 	await _frames(2)
-	_expect(_tree.call(&"get_error_count") == errors, "a use area freed before deferred wiring causes no error")
+	_expect(_tree.call(&"get_error_count") == errors, "an interactable freed before deferred wiring causes no error")
 
 
 ## A nearby use lights the brazier, another puts it out, and a use from afar does nothing.
@@ -332,7 +333,7 @@ func _check_lever() -> void:
 	lever.on = false
 	brazier.lit = false
 	await _teleport(lever.global_position + Vector3(-1, 0, 0))
-	_expect(prompt.get_offer() == lever.use_zone and prompt.visible, "the nearby lever offers its action")
+	_expect(prompt.get_offer() == lever.interactable and prompt.visible, "the nearby lever offers its action")
 	_send_key(KEY_E, true)
 	await _ticks(ceili(0.35 * Engine.physics_ticks_per_second))
 	_expect(lever.on and brazier.lit and brazier.flames.visible and brazier.light.visible,
@@ -348,8 +349,8 @@ func _check_lever() -> void:
 	await _teleport(lever.global_position + Vector3(-4, 0, 0))
 	_send_key(KEY_E)
 	await _ticks(2)
-	_expect(not prompt.visible and not lever.on and not lever.use_zone.use(_player),
-			"outside the use area there is no offer and neither input nor a direct use acts")
+	_expect(not prompt.visible and not lever.on and not lever.interactable.interact(_player),
+			"outside interaction range there is no offer and neither input nor a direct interact acts")
 	var pulls := [0]
 	var heard := func(_on: bool) -> void: pulls[0] += 1
 	lever.pulled.connect(heard)
@@ -358,13 +359,14 @@ func _check_lever() -> void:
 	lever.on = false
 	lever.pulled.disconnect(heard)
 	await _teleport(lever.global_position + Vector3(-1, 0, 0))
-	_player.remove_from_group(lever.use_zone.user_group)
-	var allowed := lever.use_zone.use(_player)
-	_player.add_to_group(lever.use_zone.user_group)
-	_expect(not allowed and not lever.on, "a body outside the use area's user group cannot use it")
+	_player.remove_from_group(lever.interactable.user_group)
+	var allowed := lever.interactable.interact(_player)
+	_player.add_to_group(lever.interactable.user_group)
+	_expect(not allowed and not lever.on, "a body outside the interactable's user group cannot use it")
 
 
-## Overlapping areas share one offer: the last entered area wins, and leaving it restores the previous one.
+## Overlapping areas share one offer: the closer or higher-priority area wins, and leaving or freeing it restores
+## the previous one.
 func _check_offer_order() -> void:
 	print("\n== a lever beside a portal shares one action")
 	var level := _levels.get_current_level()
@@ -393,21 +395,22 @@ func _check_offer_order() -> void:
 	_send_key(KEY_E)
 	await _ticks(2)
 	_expect(portal_offered and travels[0] == 1 and not lever.on,
-			"one press confirms only the portal entered after the lever's area")
+			"one press confirms only the closer portal inside the lever's area")
 	await _teleport(lever.global_position + Vector3(-1.5, 0, 0))
 	_send_key(KEY_E)
 	await _ticks(2)
-	_expect(prompt.get_offer() == lever.use_zone and lever.on and travels[0] == 1,
+	_expect(prompt.get_offer() == lever.interactable and lever.on and travels[0] == 1,
 			"leaving the portal restores the lever's offer, and one press only pulls it")
 	await _teleport(portal.global_position)
 	var added := LEVER.instantiate() as DemoLever
-	added.position = portal.position + Vector3(0.9, 0, 0)
+	added.position = portal.position + Vector3(1.0, 0, 0)
 	level.get_node("Things").add_child(added)
+	added.interactable.priority = 1
 	await _ticks(5)
 	_send_key(KEY_E)
 	await _ticks(2)
-	_expect(prompt.get_offer() == added.use_zone and added.on and travels[0] == 1,
-			"a use area added around the hero becomes the top offer and consumes one press")
+	_expect(prompt.get_offer() == added.interactable and added.on and travels[0] == 1,
+			"a higher-priority interactable added around the hero becomes the top offer and consumes one press")
 	var button := prompt.get_node("%Button") as Button
 	var point := button.get_global_rect().get_center()
 	_send_button(MOUSE_BUTTON_LEFT, true, point)

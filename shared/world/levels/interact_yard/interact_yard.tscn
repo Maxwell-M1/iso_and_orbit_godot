@@ -1,0 +1,578 @@
+[gd_scene format=3 uid="uid://brglv7fm40hbt"]
+
+[ext_resource type="Script" uid="uid://ctw5fpguneydi" path="res://shared/world/lighting/world_lighting.gd" id="1_t18d3"]
+[ext_resource type="Environment" uid="uid://gfgmbd2xhyok" path="res://shared/world/lighting/world_environment_vibrant.tres" id="2_8hf4a"]
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="3_cq1ax"]
+[ext_resource type="Material" uid="uid://cwwnlia3wswie" path="res://shared/world/levels/interact_yard/yard_ground.tres" id="4_7ou5u"]
+[ext_resource type="PackedScene" path="res://shared/world/props/solid_box.tscn" id="5_d8ymr"]
+[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="6_ce8bd"]
+[ext_resource type="Material" uid="uid://b5id85g2i6q41" path="res://shared/world/materials/weathered_sandstone.tres" id="7_hfcur"]
+[ext_resource type="PackedScene" uid="uid://bawni0qr57mgb" path="res://shared/world/levels/world/brazier/start_brazier.tscn" id="8_voxi4"]
+[ext_resource type="PackedScene" uid="uid://obajdxtakcao" path="res://shared/world/levels/world/brazier/brazier_lever.tscn" id="9_vp3s6"]
+[ext_resource type="Script" uid="uid://brqlw5fjmqs6p" path="res://shared/world/props/interact_zone_ring.gd" id="10_oq28r"]
+[ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="11_783h0"]
+[ext_resource type="Script" uid="uid://0mvvysxf5llp" path="res://addons/iso_orbit/levels/spawn_point.gd" id="12_6vhkm"]
+[ext_resource type="PackedScene" uid="uid://debg2ux1jogqq" path="res://shared/world/props/teleport_pad/teleport_pad.tscn" id="13_ljm3f"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_t18d3"]
+vertices = PackedVector3Array(-11.75, 0.049999952, -11.5, -11, 0.049999952, -11.5, -11, 0.049999952, -12.75, -12.25, 0.049999952, -7.25, -11.75, 0.29999995, -8.75, -12.5, 0.049999952, -9.25, -16.75, 0.049999952, -7.25, -12.5, 0.049999952, -10.75, -16.75, 0.049999952, -12.75, -9.5, 0.049999952, -9.25, -10.25, 0.29999995, -8.75, -9.75, 0.049999952, -8, -2.75, 0.049999952, -6.25, -1.25, 0.049999952, -8, -0.75, 0.29999995, -8.75, -1.5, 0.049999952, -9.25, -2.5, 0.049999952, -6.75, -0.75, 0.049999952, -11.5, 0, 0.049999952, -11.5, 0, 0.049999952, -12.75, -10.25, 0.049999952, -11.5, -1, 0.049999952, -6.75, -9.5, 0.049999952, -10.75, -1.5, 0.049999952, -10.75, -10, 0.049999952, -6.75, 9.75, 0.049999952, -8.75, 10.5, 0.049999952, -8, 10.5, 0.049999952, -9.5, 1.5, 0.049999952, -9.25, 0.75, 0.29999995, -8.75, 1.25, 0.049999952, -8, 2.5, 0.049999952, -6.75, 0.75, 0.049999952, -11.5, 1, 0.049999952, -6.75, 8.5, 0.049999952, -8.75, 1.5, 0.049999952, -10.75, 8, 0.049999952, -8.25, 11, 0.049999952, -12.75, 2.75, 0.049999952, -6.25, 8, 0.049999952, -6.75, 11, 0.049999952, -9.75, 9.75, 0.049999952, -0.75, 10.75, 0.29999995, 0, 12.75, 0.049999952, -0.75, 10.75, 0.049999952, -5.25, 10.5, 0.049999952, -5.75, 11.75, 0.29999995, -0.375, 13.75, 0.049999952, 0, 13.75, 0.29999995, 1, 16.75, 0.049999952, 1, 14.75, 0.049999952, -5.5, 14.75, 0.049999952, -9.5, 16.75, 0.049999952, -12.75, -11.5, 1.025, -10.25, -11.25, 1.025, -9.5, -10.5, 1.025, -9.75, -10.75, 1.025, -10.5, -0.5, 1.025, -10.25, -0.25, 1.025, -9.5, 0.5, 1.025, -9.75, 0.25, 1.025, -10.5, 11.75, 0.049999952, -8.5, 11.75, 0.049999952, -6.5, 13.5, 0.049999952, -6.5, 13.5, 0.049999952, -8.5, -16.75, 0.049999952, 0.75, -13.75, 0.29999995, 0.75, -13.75, 0.049999952, 0, -14.75, 0.049999952, 0.75, -12.75, 0.049999952, -0.75, -11, 0.049999952, -6.25, -11, 0.049999952, 0, -11.875, 0.29999995, -0.375, 10.5, 0.049999952, -7, 9.75, 0.049999952, -6.25, -1, 0.049999952, -0.75, 0.25, 0.29999995, 0, 0.5, 0.049999952, -0.5, 8.5, 0.049999952, -6.25, 1.75, 0.049999952, -0.75, 2.5, 0.049999952, -5, -2.25, 0.049999952, -5, -2.25, 0.29999995, -0.5, -2.25, 0.049999952, -1.625, 2.75, 0.049999952, 0, 8.25, 0.049999952, 0, 9, 0.29999995, -0.375, 2.75, 0.29999995, 0.75, 8.25, 0.29999995, 0.75, 6.875, 0.049999952, 0.75, -2.75, 0.049999952, -5.25, -2.375, 0.049999952, -1.6875, -8.25, 0.049999952, 0, -8.25, 0.29999995, 1, -2.75, 0.29999995, 1, -3.4499998, 0.049999952, -0.39999962, -4.125, 0.049999952, 1, -9.25, 0.049999952, -0.75, -10.125, 0.29999995, -0.375, -12.75, 1.025, 0.5, -12.75, 1.025, 1.25, -12, 1.025, 1, -12, 1.025, 0.5, -10, 1.025, 1, -9.25, 1.025, 1.25, -9.25, 1.025, 0.5, -10, 1.025, 0.5, -1.75, 1.025, 0.5, -1.75, 1.025, 1.25, -1, 1.025, 1, -1, 1.025, 0.5, 1, 1.025, 1, 1.75, 1.025, 1.25, 1.75, 1.025, 0.5, 1, 1.025, 0.5, 9.25, 1.025, 0.5, 9.25, 1.025, 1.25, 10, 1.025, 1, 10, 1.025, 0.5, 12, 1.025, 1, 12.75, 1.025, 1.25, 12.75, 1.025, 0.5, 12, 1.025, 0.5, -13.25, 0.049999952, 2.75, -12.75, 0.29999995, 2.25, -13.75, 0.049999952, 1.75, -12.5, 0.049999952, 10.5, -13.25, 0.29999995, 9.75, -13.75, 0.29999995, 10.5, -13.75, 0.049999952, 7.75, -13.25, 0.29999995, 8.5, -12, 0.049999952, 8, -12, 0.049999952, 4.75, -13.25, 0.049999952, 4.25, -15, 0.049999952, 10.75, -16.75, 0.049999952, 12.75, -11, 0.049999952, 12.75, -15.75, 0.049999952, 8, -14.75, 0.29999995, 7.875, -15.019964, 0.049999952, 7.0079613, -11.25, 0.049999952, 10.25, -16, 0.049999952, 10, -15.875, 0.29999995, 9, 2.75, 0.049999952, 1.75, 1.75, 0.29999995, 2.25, 2.25, 0.049999952, 2.75, 9, 0.049999952, 2.75, 9.5, 0.29999995, 2.25, 8.25, 0.049999952, 1.75, 2.25, 0.049999952, 4.25, 9, 0.049999952, 4.25, 8.25, 0.049999952, 7.5, 9.75, 0.049999952, 4.75, 6.75, 0.049999952, 7.5, 1.75, 0.049999952, 4.75, 6.25, 0.049999952, 8.25, -2.25, 0.049999952, 2.75, -1.75, 0.29999995, 2.25, -2.75, 0.049999952, 1.75, -8.25, 0.049999952, 1.75, -9.25, 0.29999995, 2.25, -8.75, 0.049999952, 2.75, -8.75, 0.049999952, 4.25, -2.25, 0.049999952, 4.25, -9.25, 0.049999952, 4.75, -10.75, 0.049999952, 8.5, -10.75, 0.049999952, 9.75, -11.25, 0.049999952, 4.25, -1.5, 0.049999952, 4.75, -1.5, 0.049999952, 12.75, 13.25, 0.049999952, 2.25, 12.25, 0.29999995, 2.25, 13, 0.049999952, 3, 13, 0.049999952, 4, 8.75, 0.049999952, 8, 8.5, 0.049999952, 9.5, 9.75, 0.049999952, 9.75, 12.25, 0.049999952, 4.75, 9.25, 0.049999952, 11.75, 7.5, 0.049999952, 11.5, 7.5, 0.049999952, 12.75, 16.75, 0.049999952, 12.75, 9.75, 0.049999952, 11.25, -11.25, 0.049999952, 2.75, -10.25, 0.049999952, 2.25, -10.75, 0.29999995, 1.75, -11.75, 0.29999995, 2, -0.25, 0.049999952, 2.75, 0.75, 0.049999952, 2.25, 0.25, 0.29999995, 1.75, -0.75, 0.29999995, 2, 10.75, 0.049999952, 2.5, 11.75, 0.049999952, 2.25, 11.25, 0.29999995, 1.75, 10.25, 0.29999995, 2, 5.25, 0.049999952, 9.75, 6.5, 0.049999952, 9.5, 5.75, 0.049999952, 11.75, -0.25, 0.049999952, 4.25, -0.5, 0.049999952, 4.75, 5.25, 0.049999952, 11.25, -15, 1.025, 9, -15, 1.025, 9.5, -14.25, 1.025, 9.5, -14.25, 1.025, 8.75)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(4, 3, 5), PackedInt32Array(5, 3, 6), PackedInt32Array(0, 7, 2), PackedInt32Array(2, 7, 8), PackedInt32Array(5, 6, 7), PackedInt32Array(7, 6, 8), PackedInt32Array(10, 9, 11), PackedInt32Array(11, 9, 12), PackedInt32Array(14, 13, 15), PackedInt32Array(15, 13, 16), PackedInt32Array(19, 18, 17), PackedInt32Array(20, 1, 2), PackedInt32Array(13, 21, 16), PackedInt32Array(20, 2, 22), PackedInt32Array(22, 2, 23), PackedInt32Array(23, 2, 17), PackedInt32Array(17, 2, 19), PackedInt32Array(11, 12, 24), PackedInt32Array(16, 12, 15), PackedInt32Array(15, 12, 23), PackedInt32Array(23, 12, 9), PackedInt32Array(23, 9, 22), PackedInt32Array(27, 26, 25), PackedInt32Array(29, 28, 30), PackedInt32Array(30, 28, 31), PackedInt32Array(32, 18, 19), PackedInt32Array(31, 33, 30), PackedInt32Array(27, 25, 34), PackedInt32Array(32, 19, 35), PackedInt32Array(35, 19, 36), PackedInt32Array(36, 19, 34), PackedInt32Array(34, 19, 37), PackedInt32Array(31, 28, 38), PackedInt32Array(38, 28, 35), PackedInt32Array(38, 35, 36), PackedInt32Array(38, 36, 39), PackedInt32Array(27, 34, 40), PackedInt32Array(40, 34, 37), PackedInt32Array(42, 41, 46), PackedInt32Array(46, 41, 43), PackedInt32Array(43, 41, 44), PackedInt32Array(44, 41, 45), PackedInt32Array(49, 48, 47), PackedInt32Array(47, 43, 49), PackedInt32Array(49, 43, 50), PackedInt32Array(50, 43, 44), PackedInt32Array(40, 37, 51), PackedInt32Array(51, 37, 52), PackedInt32Array(51, 52, 50), PackedInt32Array(50, 52, 49), PackedInt32Array(56, 55, 53), PackedInt32Array(53, 55, 54), PackedInt32Array(60, 59, 57), PackedInt32Array(57, 59, 58), PackedInt32Array(64, 63, 61), PackedInt32Array(61, 63, 62), PackedInt32Array(66, 68, 67), PackedInt32Array(67, 68, 65), PackedInt32Array(67, 65, 69), PackedInt32Array(69, 65, 70), PackedInt32Array(70, 65, 3), PackedInt32Array(3, 65, 6), PackedInt32Array(69, 70, 72), PackedInt32Array(72, 70, 71), PackedInt32Array(45, 74, 73), PackedInt32Array(77, 76, 75), PackedInt32Array(74, 45, 78), PackedInt32Array(78, 45, 41), PackedInt32Array(77, 75, 79), PackedInt32Array(79, 75, 80), PackedInt32Array(80, 75, 81), PackedInt32Array(82, 83, 75), PackedInt32Array(75, 83, 81), PackedInt32Array(41, 86, 78), PackedInt32Array(78, 86, 85), PackedInt32Array(78, 85, 84), PackedInt32Array(78, 84, 80), PackedInt32Array(78, 80, 38), PackedInt32Array(78, 38, 39), PackedInt32Array(84, 79, 80), PackedInt32Array(88, 89, 85), PackedInt32Array(85, 89, 87), PackedInt32Array(85, 87, 84), PackedInt32Array(82, 91, 83), PackedInt32Array(83, 91, 81), PackedInt32Array(81, 91, 90), PackedInt32Array(82, 94, 95), PackedInt32Array(95, 94, 96), PackedInt32Array(95, 96, 92), PackedInt32Array(92, 96, 93), PackedInt32Array(97, 98, 70), PackedInt32Array(70, 98, 71), PackedInt32Array(24, 12, 90), PackedInt32Array(82, 95, 91), PackedInt32Array(91, 95, 90), PackedInt32Array(90, 95, 92), PackedInt32Array(90, 92, 97), PackedInt32Array(90, 97, 24), PackedInt32Array(24, 97, 70), PackedInt32Array(102, 101, 99), PackedInt32Array(99, 101, 100), PackedInt32Array(106, 105, 103), PackedInt32Array(103, 105, 104), PackedInt32Array(110, 109, 107), PackedInt32Array(107, 109, 108), PackedInt32Array(114, 113, 111), PackedInt32Array(111, 113, 112), PackedInt32Array(118, 117, 115), PackedInt32Array(115, 117, 116), PackedInt32Array(122, 121, 119), PackedInt32Array(119, 121, 120), PackedInt32Array(125, 124, 123), PackedInt32Array(128, 127, 126), PackedInt32Array(130, 129, 131), PackedInt32Array(131, 129, 132), PackedInt32Array(132, 129, 133), PackedInt32Array(128, 126, 134), PackedInt32Array(134, 126, 136), PackedInt32Array(134, 136, 135), PackedInt32Array(138, 139, 129), PackedInt32Array(129, 139, 133), PackedInt32Array(133, 65, 123), PackedInt32Array(123, 65, 125), PackedInt32Array(65, 139, 137), PackedInt32Array(137, 139, 138), PackedInt32Array(139, 65, 133), PackedInt32Array(126, 140, 136), PackedInt32Array(66, 125, 68), PackedInt32Array(68, 125, 65), PackedInt32Array(141, 135, 142), PackedInt32Array(142, 135, 137), PackedInt32Array(137, 135, 65), PackedInt32Array(141, 134, 135), PackedInt32Array(145, 144, 143), PackedInt32Array(148, 147, 146), PackedInt32Array(145, 143, 149), PackedInt32Array(148, 146, 150), PackedInt32Array(151, 150, 152), PackedInt32Array(151, 153, 150), PackedInt32Array(150, 153, 148), PackedInt32Array(148, 153, 149), PackedInt32Array(148, 149, 143), PackedInt32Array(88, 148, 89), PackedInt32Array(89, 148, 87), PackedInt32Array(87, 148, 143), PackedInt32Array(149, 153, 154), PackedInt32Array(154, 153, 155), PackedInt32Array(158, 157, 156), PackedInt32Array(161, 160, 159), PackedInt32Array(161, 159, 162), PackedInt32Array(162, 159, 158), PackedInt32Array(162, 158, 156), PackedInt32Array(162, 156, 163), PackedInt32Array(164, 162, 165), PackedInt32Array(165, 162, 166), PackedInt32Array(167, 164, 132), PackedInt32Array(132, 164, 131), PackedInt32Array(131, 164, 165), PackedInt32Array(136, 140, 166), PackedInt32Array(163, 168, 162), PackedInt32Array(162, 168, 166), PackedInt32Array(166, 168, 136), PackedInt32Array(136, 168, 169), PackedInt32Array(94, 158, 96), PackedInt32Array(96, 158, 93), PackedInt32Array(93, 158, 159), PackedInt32Array(172, 171, 170), PackedInt32Array(172, 170, 173), PackedInt32Array(173, 170, 48), PackedInt32Array(173, 48, 49), PackedInt32Array(175, 174, 176), PackedInt32Array(176, 174, 152), PackedInt32Array(176, 152, 177), PackedInt32Array(180, 179, 178), PackedInt32Array(181, 180, 178), PackedInt32Array(174, 151, 152), PackedInt32Array(173, 49, 177), PackedInt32Array(177, 49, 176), PackedInt32Array(176, 49, 182), PackedInt32Array(182, 49, 181), PackedInt32Array(181, 178, 182), PackedInt32Array(184, 183, 185), PackedInt32Array(185, 183, 186), PackedInt32Array(188, 187, 189), PackedInt32Array(189, 187, 190), PackedInt32Array(194, 193, 191), PackedInt32Array(191, 193, 192), PackedInt32Array(196, 195, 155), PackedInt32Array(155, 195, 154), PackedInt32Array(197, 179, 180), PackedInt32Array(198, 154, 199), PackedInt32Array(199, 154, 195), PackedInt32Array(199, 195, 200), PackedInt32Array(199, 200, 169), PackedInt32Array(169, 168, 199), PackedInt32Array(197, 180, 169), PackedInt32Array(200, 197, 169), PackedInt32Array(202, 201, 203), PackedInt32Array(203, 201, 204)]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 9
+cell_height = 0.025
+agent_height = 1.75
+agent_max_climb = 0.3
+agent_max_slope = 40.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jhom0"]
+size = Vector3(36, 1, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iygxa"]
+size = Vector3(36, 1, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xqwkq"]
+size = Vector3(36, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oy5iv"]
+size = Vector3(36, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3c3cs"]
+size = Vector3(0.6, 3, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0qj1g"]
+size = Vector3(0.6, 3, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8hf4a"]
+size = Vector3(2, 2, 1.5)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_5wyhu"]
+radius = 5.0
+
+[node name="InteractYard" type="Node3D" unique_id=105362084 node_paths=PackedStringArray("world_environment", "sun")]
+script = ExtResource("1_t18d3")
+world_environment = NodePath("WorldEnvironment")
+sun = NodePath("Sun")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=26191666]
+environment = ExtResource("2_8hf4a")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1319163752]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.5
+shadow_enabled = true
+shadow_blur = 1.25
+directional_shadow_max_distance = 70.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=768508311]
+navigation_mesh = SubResource("NavigationMesh_t18d3")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1120147609]
+script = ExtResource("3_cq1ax")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground" unique_id=367271725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_jhom0")
+
+[node name="Grass" type="MeshInstance3D" parent="NavigationRegion3D/Ground" unique_id=196947531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+material_override = ExtResource("4_7ou5u")
+mesh = SubResource("BoxMesh_iygxa")
+
+[node name="Edge" type="StaticBody3D" parent="NavigationRegion3D" unique_id=484689001]
+collision_layer = 8
+script = ExtResource("3_cq1ax")
+
+[node name="North" type="CollisionShape3D" parent="NavigationRegion3D/Edge" unique_id=556840938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -13.7)
+shape = SubResource("BoxShape3D_xqwkq")
+
+[node name="South" type="CollisionShape3D" parent="NavigationRegion3D/Edge" unique_id=1227239595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 13.7)
+shape = SubResource("BoxShape3D_oy5iv")
+
+[node name="West" type="CollisionShape3D" parent="NavigationRegion3D/Edge" unique_id=1530891240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 1.5, 0)
+shape = SubResource("BoxShape3D_3c3cs")
+
+[node name="East" type="CollisionShape3D" parent="NavigationRegion3D/Edge" unique_id=419784179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7, 1.5, 0)
+shape = SubResource("BoxShape3D_0qj1g")
+
+[node name="Curbs" type="Node3D" parent="NavigationRegion3D" unique_id=280116229]
+
+[node name="NorthCurb" parent="NavigationRegion3D/Curbs" unique_id=491477889 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, -13.7)
+dimensions = Vector3(36, 0.55, 0.6)
+surface_material = ExtResource("6_ce8bd")
+
+[node name="SouthCurb" parent="NavigationRegion3D/Curbs" unique_id=395343250 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 13.7)
+dimensions = Vector3(36, 0.55, 0.6)
+surface_material = ExtResource("6_ce8bd")
+
+[node name="WestCurb" parent="NavigationRegion3D/Curbs" unique_id=43416512 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 0.275, 0)
+dimensions = Vector3(0.6, 0.55, 26.8)
+surface_material = ExtResource("6_ce8bd")
+
+[node name="EastCurb" parent="NavigationRegion3D/Curbs" unique_id=1283766605 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7, 0.275, 0)
+dimensions = Vector3(0.6, 0.55, 26.8)
+surface_material = ExtResource("6_ce8bd")
+
+[node name="Obstacles" type="Node3D" parent="NavigationRegion3D" unique_id=1377976045]
+
+[node name="OcclusionWall" parent="NavigationRegion3D/Obstacles" unique_id=906032899 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -5.8)
+dimensions = Vector3(4.2, 2.4, 0.5)
+surface_material = ExtResource("7_hfcur")
+
+[node name="Pedestal" parent="NavigationRegion3D/Obstacles" unique_id=1465787471 instance=ExtResource("5_d8ymr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 1.3, -7.5)
+dimensions = Vector3(3.2, 2.6, 3.2)
+surface_material = ExtResource("7_hfcur")
+
+[node name="Stations" type="Node3D" parent="NavigationRegion3D" unique_id=1478105235]
+
+[node name="Station1Equal" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=1864442544]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1104759844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.85, 1.2)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Equal priority"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier1A" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1014619059 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0, 0.8)
+
+[node name="Brazier1B" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1179276614 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, 0.8)
+
+[node name="Lever1A" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1375424712 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0, 3.5)
+brazier = NodePath("../Brazier1A")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station1Equal/Lever1A" index="3" unique_id=1898565894]
+prompt_text = "Pull lever A"
+interaction_range = 2.2
+
+[node name="Lever1B" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1388169316 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 0, 3.5)
+brazier = NodePath("../Brazier1B")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station1Equal/Lever1B" index="3" unique_id=1898565894]
+prompt_text = "Pull lever B"
+interaction_range = 2.2
+
+[node name="Ring1A" type="Node3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1886517100 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0.028, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever1A/Interactable")
+
+[node name="Ring1B" type="Node3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=2091209076 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 0.046, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever1B/Interactable")
+zone_color = Color(1, 0.62, 0.22, 1)
+
+[node name="Badge1A" type="Label3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=445821318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.48, 3.5)
+billboard = 1
+modulate = Color(0.22, 0.86, 1, 1)
+text = "Priority 0"
+font_size = 46
+
+[node name="Badge1B" type="Label3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1450039859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 1.48, 3.5)
+billboard = 1
+modulate = Color(1, 0.62, 0.22, 1)
+text = "Priority 0"
+font_size = 46
+
+[node name="Station2Priority" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=696351630]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=732852431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 1.2)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Different priority"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier2A" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=159665823 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.8)
+
+[node name="Brazier2B" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=1316511339 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 0.8)
+
+[node name="Lever2A" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=161180492 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 3.5)
+brazier = NodePath("../Brazier2A")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station2Priority/Lever2A" index="3" unique_id=1898565894]
+prompt_text = "Pull lever A"
+interaction_range = 2.2
+
+[node name="Lever2B" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=1454548460 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 3.5)
+brazier = NodePath("../Brazier2B")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station2Priority/Lever2B" index="3" unique_id=1898565894]
+priority = 5
+prompt_text = "Pull lever B"
+interaction_range = 2.2
+
+[node name="Ring2A" type="Node3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=323251207 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.028, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever2A/Interactable")
+
+[node name="Ring2B" type="Node3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=1594313281 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.046, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever2B/Interactable")
+zone_color = Color(0.95, 0.42, 0.95, 1)
+
+[node name="Badge2A" type="Label3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=1989902378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.48, 3.5)
+billboard = 1
+modulate = Color(0.22, 0.86, 1, 1)
+text = "Priority 0"
+font_size = 46
+
+[node name="Badge2B" type="Label3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=975449002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.48, 3.5)
+billboard = 1
+modulate = Color(0.95, 0.42, 0.95, 1)
+text = "Priority 5"
+font_size = 46
+
+[node name="Station3Nested" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=393430483]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1560015978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.85, 1.2)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Nested zones"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier3A" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1938404363 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, 0.8)
+
+[node name="Brazier3B" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1686568332 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, 0.8)
+
+[node name="Lever3A" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1619266554 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 3.5)
+brazier = NodePath("../Brazier3A")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station3Nested/Lever3A" index="3" unique_id=1898565894]
+prompt_text = "Pull lever A"
+interaction_range = 3.2
+
+[node name="Lever3B" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1776085671 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 0, 3.5)
+brazier = NodePath("../Brazier3B")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station3Nested/Lever3B" index="3" unique_id=1898565894]
+prompt_text = "Pull lever B"
+interaction_range = 1.5
+
+[node name="Ring3A" type="Node3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1841671875 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0.028, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever3A/Interactable")
+
+[node name="Ring3B" type="Node3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1297477642 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 0.046, 3.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever3B/Interactable")
+zone_color = Color(1, 0.62, 0.22, 1)
+
+[node name="Badge3A" type="Label3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1896962876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 1.48, 3.5)
+billboard = 1
+modulate = Color(0.22, 0.86, 1, 1)
+text = "Outer"
+font_size = 46
+
+[node name="Badge3B" type="Label3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=998988435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 1.48, 3.5)
+billboard = 1
+modulate = Color(1, 0.62, 0.22, 1)
+text = "Inner"
+font_size = 46
+
+[node name="Station4Approach" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=1130277454]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=1653819192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.85, -9.6)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Custom approach point"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier4" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=1335430595 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -10)
+
+[node name="Lever4" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=2039886589 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -7.5)
+brazier = NodePath("../Brazier4")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station4Approach/Lever4" index="3" unique_id=1898565894 node_paths=PackedStringArray("approach_point")]
+interaction_range = 2.2
+approach_point = NodePath("../../ApproachPoint")
+
+[node name="Ring4" type="Node3D" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=1366559283 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.028, -7.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever4/Interactable")
+
+[node name="ApproachPoint" type="Marker3D" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=1105051469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -7.5)
+
+[node name="ApproachRing" type="Node3D" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=1573742221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.048, -7.5)
+script = ExtResource("10_oq28r")
+radius_override = 0.45
+zone_color = Color(1, 0.84, 0.22, 1)
+fill_alpha = 0.22
+track_highlight = false
+
+[node name="ApproachBadge" type="Label3D" parent="NavigationRegion3D/Stations/Station4Approach" unique_id=143509215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.9, -7.5)
+billboard = 1
+modulate = Color(1, 0.84, 0.22, 1)
+text = "Click approach"
+font_size = 44
+
+[node name="Station5Wall" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=363866673]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station5Wall" unique_id=2009156087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, -5.8)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Wall occlusion"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier5" parent="NavigationRegion3D/Stations/Station5Wall" unique_id=1853871459 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="Lever5" parent="NavigationRegion3D/Stations/Station5Wall" unique_id=1614636515 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.5)
+brazier = NodePath("../Brazier5")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station5Wall/Lever5" index="3" unique_id=1898565894]
+interaction_range = 1.65
+
+[node name="Ring5" type="Node3D" parent="NavigationRegion3D/Stations/Station5Wall" unique_id=2118908323 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, -7.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever5/Interactable")
+
+[node name="Station6Blocked" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=516770586]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=1720664226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 5.5, -7.5)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Disabled and unreachable"
+font_size = 64
+outline_size = 14
+
+[node name="Lever6Disabled" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=1686081211 instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, -7.5)
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station6Blocked/Lever6Disabled" index="3" unique_id=1898565894]
+enabled = false
+
+[node name="Ring6Disabled" type="Node3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=1077767010 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.028, -7.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever6Disabled/Interactable")
+
+[node name="Badge6Disabled" type="Label3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=2002262905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.48, -7.5)
+billboard = 1
+modulate = Color(0.72, 0.74, 0.78, 1)
+text = "Disabled"
+font_size = 46
+
+[node name="Lever6Unreachable" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=1971313119 instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 2.6, -7.5)
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station6Blocked/Lever6Unreachable" index="3" unique_id=1898565894]
+interaction_range = 1.6
+vertical_range = 1.2
+
+[node name="Ring6Unreachable" type="Node3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=481469095 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 2.63, -7.5)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever6Unreachable/Interactable")
+zone_color = Color(1, 0.36, 0.32, 1)
+
+[node name="Badge6Unreachable" type="Label3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=52903348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 4.15, -7.5)
+billboard = 1
+modulate = Color(1, 0.36, 0.32, 1)
+text = "Unreachable"
+font_size = 46
+
+[node name="Station7ThreeWay" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=306870947]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=323470573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.45, 9.2)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Three-way overlap"
+font_size = 64
+outline_size = 14
+
+[node name="Lever7A" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=3346565 instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 10.6)
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station7ThreeWay/Lever7A" index="3" unique_id=1898565894]
+prompt_text = "Pull lever A"
+interaction_range = 2.3
+
+[node name="Lever7B" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=205306033 instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 10.6)
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station7ThreeWay/Lever7B" index="3" unique_id=1898565894]
+prompt_text = "Pull lever B"
+interaction_range = 2.3
+
+[node name="Lever7C" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=654941588 instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 8.7)
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station7ThreeWay/Lever7C" index="3" unique_id=1898565894]
+priority = 2
+prompt_text = "Pull lever C"
+interaction_range = 2.3
+
+[node name="Ring7A" type="Node3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=2058944963 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.028, 10.6)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever7A/Interactable")
+
+[node name="Ring7B" type="Node3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=164293663 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.046, 10.6)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever7B/Interactable")
+zone_color = Color(1, 0.62, 0.22, 1)
+
+[node name="Ring7C" type="Node3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=127110437 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.064, 8.7)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever7C/Interactable")
+zone_color = Color(0.95, 0.42, 0.95, 1)
+
+[node name="Badge7A" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=1326554516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.48, 10.6)
+billboard = 1
+modulate = Color(0.22, 0.86, 1, 1)
+text = "Priority 0"
+font_size = 46
+
+[node name="Badge7B" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=2018275251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 1.48, 10.6)
+billboard = 1
+modulate = Color(1, 0.62, 0.22, 1)
+text = "Priority 0"
+font_size = 46
+
+[node name="Badge7C" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=997732648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.48, 8.7)
+billboard = 1
+modulate = Color(0.95, 0.42, 0.95, 1)
+text = "Priority 2"
+font_size = 46
+
+[node name="Station8Proximity" type="Node3D" parent="NavigationRegion3D/Stations" unique_id=1671964839]
+
+[node name="Title" type="Label3D" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=652879148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.45, 9.2)
+billboard = 1
+modulate = Color(1, 0.95, 0.84, 1)
+text = "Proximity area"
+font_size = 64
+outline_size = 14
+
+[node name="Brazier8" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=776632754 instance=ExtResource("8_voxi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, 9.2)
+
+[node name="Lever8" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=76641011 node_paths=PackedStringArray("brazier") instance=ExtResource("9_vp3s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 9.2)
+brazier = NodePath("../Brazier8")
+
+[node name="Interactable" parent="NavigationRegion3D/Stations/Station8Proximity/Lever8" index="3" unique_id=1898565894 node_paths=PackedStringArray("proximity_area")]
+proximity_area = NodePath("../../ActivationPad")
+
+[node name="ActivationPad" type="Area3D" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=443159807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 10.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Stations/Station8Proximity/ActivationPad" unique_id=1281604572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_8hf4a")
+
+[node name="Ring8" type="Node3D" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=893198684 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.03, 10.9)
+script = ExtResource("10_oq28r")
+interactable = NodePath("../Lever8/Interactable")
+zone_color = Color(0.22, 0.92, 0.52, 1)
+
+[node name="Badge8" type="Label3D" parent="NavigationRegion3D/Stations/Station8Proximity" unique_id=201702396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.9, 10.9)
+billboard = 1
+modulate = Color(0.22, 0.92, 0.52, 1)
+text = "Activation pad"
+font_size = 44
+
+[node name="Places" type="Node3D" parent="." unique_id=780694210]
+
+[node name="YardPlace" type="Area3D" parent="Places" unique_id=1060359571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("11_783h0")
+title = "Interaction Yard"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Places/YardPlace" unique_id=983705783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_5wyhu")
+
+[node name="Travel" type="Node3D" parent="." unique_id=1533960977]
+
+[node name="Arrival" type="Marker3D" parent="Travel" unique_id=1339917899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.5)
+script = ExtResource("12_6vhkm")
+
+[node name="HomePad" parent="Travel" unique_id=1714103142 instance=ExtResource("13_ljm3f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 10.5)
+target_level = "res://shared/world/levels/world/world.tscn"
+target_spawn = &"from_yard"
+title = "Green Vale"
+
+[editable path="NavigationRegion3D/Stations/Station1Equal/Lever1A"]
+[editable path="NavigationRegion3D/Stations/Station1Equal/Lever1B"]
+[editable path="NavigationRegion3D/Stations/Station2Priority/Lever2A"]
+[editable path="NavigationRegion3D/Stations/Station2Priority/Lever2B"]
+[editable path="NavigationRegion3D/Stations/Station3Nested/Lever3A"]
+[editable path="NavigationRegion3D/Stations/Station3Nested/Lever3B"]
+[editable path="NavigationRegion3D/Stations/Station4Approach/Lever4"]
+[editable path="NavigationRegion3D/Stations/Station5Wall/Lever5"]
+[editable path="NavigationRegion3D/Stations/Station6Blocked/Lever6Disabled"]
+[editable path="NavigationRegion3D/Stations/Station6Blocked/Lever6Unreachable"]
+[editable path="NavigationRegion3D/Stations/Station7ThreeWay/Lever7A"]
+[editable path="NavigationRegion3D/Stations/Station7ThreeWay/Lever7B"]
+[editable path="NavigationRegion3D/Stations/Station7ThreeWay/Lever7C"]
+[editable path="NavigationRegion3D/Stations/Station8Proximity/Lever8"]

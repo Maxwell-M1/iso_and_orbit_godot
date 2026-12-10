@@ -24,6 +24,15 @@ extends Node
 
 ## The panel with the character's state and events.
 @export var character_state: Control
+## The debug panel of the interactable objects; the setting that shows it also shows the hero's
+## [member PlayableHero.interactable_debug] view.
+@export var interactables_panel: Control
+## Nearby action prompt (toggled by [constant GameSettings.INTERACTION_MODE]).
+@export var action_prompt: ActionPrompt
+## Custom hardware cursor controller (scaled by [constant GameSettings.CURSOR_SCALE]).
+@export var cursor_controller: CursorController
+## Root game node supporting [method set_highlight_nearby] (optional).
+@export var game: Node
 
 ## Hint lines about looking around on the run, the keys with RMB, sprint and jump: they hide when these are turned off.
 @export var look_help: Control
@@ -45,6 +54,9 @@ var _player_appearance: CharacterAppearance
 var _player_hover: CharacterHover
 var _player_silhouette: OccludedSilhouette
 var _path_view: Node3D
+var _interactable_pointer: InteractablePointer
+var _click_to_interact: ClickToInteract
+var _interactable_debug: InteractableDebugView
 
 
 func _ready() -> void:
@@ -63,6 +75,9 @@ func _ready() -> void:
 		_player_hover = hero.hover
 		_player_silhouette = hero.silhouette
 		_path_view = hero.path_view
+		_interactable_pointer = hero.interactable_pointer
+		_click_to_interact = hero.click_to_interact
+		_interactable_debug = hero.interactable_debug
 	if not use_saved_settings:
 		return
 	Settings.set_scene_defaults(_capture_scene_defaults())
@@ -100,6 +115,22 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.BACKWARD_SLOWDOWN:
 			if _player_mover != null:
 				_player_mover.settings.backward_speed_multiplier = 1.0 - value / 100.0
+		GameSettings.INTERACTION_MODE:
+			var interaction_mode := int(value)
+			var mouse_enabled := interaction_mode != GameSettings.InteractionMode.KEY_ONLY
+			var key_enabled := interaction_mode != GameSettings.InteractionMode.MOUSE_ONLY
+			if _interactable_pointer != null:
+				_interactable_pointer.enabled = mouse_enabled
+			if _click_to_interact != null:
+				_click_to_interact.enabled = mouse_enabled
+			if action_prompt != null:
+				action_prompt.enabled = key_enabled
+		GameSettings.HIGHLIGHT_NEARBY:
+			if game != null and game.has_method(&"set_highlight_nearby"):
+				game.call(&"set_highlight_nearby", value)
+		GameSettings.CURSOR_SCALE:
+			if cursor_controller != null:
+				cursor_controller.cursor_scale = float(value) / 100.0
 		GameSettings.JUMP:
 			if _player != null:
 				_player.can_jump = value
@@ -208,6 +239,11 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.CHARACTER_STATE:
 			if character_state != null:
 				character_state.visible = value
+		GameSettings.INTERACTABLES_DEBUG:
+			if interactables_panel != null:
+				interactables_panel.visible = value
+			if _interactable_debug != null:
+				_interactable_debug.visible = value
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -276,9 +312,21 @@ func _capture_scene_defaults() -> Dictionary:
 			GameSettings.SOUND_JUMP: _character_sounds.jump_enabled,
 			GameSettings.SOUND_SPRINT: _character_sounds.sprint_enabled})
 	for pair: Array in [[GameSettings.PATH_LINE, _path_view], [GameSettings.HELP, help_panel],
-			[GameSettings.FPS_COUNTER, fps_counter], [GameSettings.CHARACTER_STATE, character_state]]:
+			[GameSettings.FPS_COUNTER, fps_counter], [GameSettings.CHARACTER_STATE, character_state],
+			[GameSettings.INTERACTABLES_DEBUG, interactables_panel]]:
 		if pair[1] != null:
 			values[pair[0]] = pair[1].visible
+	if _interactable_pointer != null and action_prompt != null:
+		if _interactable_pointer.enabled and action_prompt.enabled:
+			values[GameSettings.INTERACTION_MODE] = GameSettings.InteractionMode.BOTH
+		elif _interactable_pointer.enabled:
+			values[GameSettings.INTERACTION_MODE] = GameSettings.InteractionMode.MOUSE_ONLY
+		else:
+			values[GameSettings.INTERACTION_MODE] = GameSettings.InteractionMode.KEY_ONLY
+	if cursor_controller != null:
+		values[GameSettings.CURSOR_SCALE] = cursor_controller.cursor_scale * 100.0
+	if game != null and game.has_method(&"is_highlight_nearby_enabled"):
+		values[GameSettings.HIGHLIGHT_NEARBY] = bool(game.call(&"is_highlight_nearby_enabled"))
 	return values
 
 

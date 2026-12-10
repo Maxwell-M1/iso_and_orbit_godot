@@ -24,8 +24,19 @@ const CAMERA_KEYS_MODE := &"gameplay/camera_keys_mode"
 const CAMERA_STEER_KEYS_MODE := &"gameplay/camera_steer_keys_mode"
 ## RMB pressed during a run with LMB held only turns the camera (PointClickMoveInput.look_around_while_held).
 const LOOK_AROUND := &"gameplay/look_around"
+## How world objects are activated: both mouse click and key prompt (0), mouse click only (1), or key prompt only (2).
+enum InteractionMode {
+	BOTH = 0,
+	MOUSE_ONLY = 1,
+	KEY_ONLY = 2,
+}
+
 ## How much slower, in percent, the character walks backward.
 const BACKWARD_SLOWDOWN := &"gameplay/backward_slowdown"
+## World interaction input mode ([enum InteractionMode]).
+const INTERACTION_MODE := &"gameplay/interaction_mode"
+## Highlight the nearby object offered for key interaction when key interaction is active.
+const HIGHLIGHT_NEARBY := &"gameplay/highlight_nearby"
 const JUMP := &"character/jump"
 const JUMP_HEIGHT := &"character/jump_height"
 const SPRINT := &"character/sprint"
@@ -162,6 +173,9 @@ const IMAGE_RANGES := {
 
 ## The scale of the whole interface in percent: 100 is as designed in the scenes, 50 is half the size.
 const UI_SCALE := &"interface/ui_scale"
+## Size of custom cursors in percent (100 is the default 48 px base size at 1.0 DPI).
+const CURSOR_SCALE := &"interface/cursor_scale"
+const CURSOR_SCALE_RANGE := Vector2(50.0, 200.0)
 const FPS_COUNTER := &"interface/fps_counter"
 ## The size of the debug panels' text ([enum DebugPanelStyle.Size]): the FPS counter and the network panels. It is set
 ## on the shared style ([constant DebugPanelStyle.DEFAULT_PATH]), in pixels of the screen whatever the UI scale.
@@ -193,6 +207,10 @@ const PATH_LINE := &"interface/path_line"
 ## The debug panel with what the character is doing and its latest events ([method GroundCharacter.get_debug_facts],
 ## [method GroundCharacter.get_debug_log]).
 const CHARACTER_STATE := &"interface/character_state"
+## The debug panel of the interactable objects ([method InteractablePointer.get_debug_facts],
+## [method ClickToInteract.get_debug_facts]) and their click volumes, approach points and ranges in the world
+## ([InteractableDebugView]).
+const INTERACTABLES_DEBUG := &"interface/interactables_debug"
 ## Check GitHub and the Store at startup, and immediately when this option is enabled. Off until the player opts in.
 const AUTO_UPDATE_CHECK := &"updates/automatic_check"
 ## Encrypt network demo ENet traffic with DTLS. Off until the player enables it on first launch or in Network settings.
@@ -209,6 +227,8 @@ const DEFAULTS := {
 	CAMERA_STEER_KEYS_MODE: 2,  # PointClickMoveInput.KeysMode.TURN
 	LOOK_AROUND: true,
 	BACKWARD_SLOWDOWN: 30.0,  # LocomotionSettings.backward_speed_multiplier = 0.7
+	INTERACTION_MODE: InteractionMode.BOTH,
+	HIGHLIGHT_NEARBY: true,
 	JUMP: true,
 	JUMP_HEIGHT: 1.0,
 	SPRINT: true,
@@ -270,6 +290,7 @@ const DEFAULTS := {
 	IMAGE_FOG: true,
 	IMAGE_FOG_DENSITY: 0.004,
 	UI_SCALE: 75.0,
+	CURSOR_SCALE: 100.0,
 	FPS_COUNTER: true,
 	DEBUG_PANEL_SIZE: DebugPanelStyle.Size.MEDIUM,
 	LANGUAGE: "en",
@@ -281,6 +302,7 @@ const DEFAULTS := {
 	HELP: true,
 	PATH_LINE: false,
 	CHARACTER_STATE: false,
+	INTERACTABLES_DEBUG: false,
 	AUTO_UPDATE_CHECK: false,
 	NETWORK_DTLS: false,
 	NETWORK_DTLS_PROMPTED: false,
@@ -380,6 +402,13 @@ func set_value(key: StringName, value: Variant) -> void:
 
 func _bound_value(key: StringName, value: Variant) -> Variant:
 	var default: Variant = _scene_defaults.get(key, DEFAULTS[key])
+	if key == INTERACTION_MODE:
+		var valid_modes := [InteractionMode.BOTH, InteractionMode.MOUSE_ONLY, InteractionMode.KEY_ONLY]
+		return value if value in valid_modes else default
+	if key == CURSOR_SCALE:
+		var scale_percent := float(value)
+		return clampf(scale_percent, CURSOR_SCALE_RANGE.x, CURSOR_SCALE_RANGE.y) if is_finite(scale_percent) \
+				else default
 	if key == IMAGE_LIGHTING_PRESET:
 		return value if value in [0, 1] else default
 	if key == CAMERA_FRAMING:

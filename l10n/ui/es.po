@@ -396,6 +396,10 @@ msgid "Character state and events"
 msgstr "Estado del personaje y eventos"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Objects: click areas and reach"
+msgstr "Objetos: zonas de clic y alcance"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Sound"
 msgstr "Sonido"
 
@@ -1324,3 +1328,135 @@ msgstr "Elegir idioma"
 #: gdscript/ui/language_prompt.tscn
 msgid "You can change this later in Settings."
 msgstr "Puedes cambiarlo más adelante en Configuración."
+
+#: gdscript/npc/patrol_actor.tscn
+msgid "Talk"
+msgstr "Hablar"
+
+#: gdscript/npc/knight_patrol.tscn
+msgid "Stand aside, traveler."
+msgstr "Aparta, viajero."
+
+#: gdscript/npc/island_patrol.tscn
+msgid "Quiet waters around the isle today."
+msgstr "Aguas tranquilas hoy alrededor de la isla."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Interaction"
+msgstr "Interacción"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse and key"
+msgstr "Ratón y tecla"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse only"
+msgstr "Solo ratón"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Key only"
+msgstr "Solo tecla"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
+msgstr "Señala y haz clic en objetos con {move_to_cursor}, usa los cercanos con {interact}, o activa ambos."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Cursor scale"
+msgstr "Escala del cursor"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
+msgstr "Tamaño de los cursores personalizados. 100% es el tamaño predeterminado; 50%, la mitad; 200%, el doble."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlight nearby object for {interact}"
+msgstr "Resaltar objeto cercano para {interact}"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+msgstr "Resalta el objeto más cercano que puedes usar con {interact}, incluso sin apuntarlo con el ratón."
+
+#: shared/world/levels/world/world.tscn shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Interaction Yard"
+msgstr "Patio de interacción"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Equal priority"
+msgstr "Misma prioridad"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Different priority"
+msgstr "Distinta prioridad"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Nested zones"
+msgstr "Zonas anidadas"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Three-way overlap"
+msgstr "Solapamiento triple"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Custom approach point"
+msgstr "Punto de acercamiento propio"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Wall occlusion"
+msgstr "Oclusión por muro"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled and unreachable"
+msgstr "Desactivado e inalcanzable"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 0"
+msgstr "Prioridad 0"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 2"
+msgstr "Prioridad 2"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 5"
+msgstr "Prioridad 5"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Outer"
+msgstr "Exterior"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Inner"
+msgstr "Interior"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Click approach"
+msgstr "Acercamiento (Clic izq.)"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled"
+msgstr "Desactivado"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Unreachable"
+msgstr "Inalcanzable"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever A"
+msgstr "Accionar palanca A"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever B"
+msgstr "Accionar palanca B"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever C"
+msgstr "Accionar palanca C"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Proximity area"
+msgstr "Área de proximidad"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Activation pad"
+msgstr "Zona de activación"

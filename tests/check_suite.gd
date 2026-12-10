@@ -303,6 +303,48 @@ func _print_network() -> bool:
 
 ## Whether [param a] and [param b] hold the same values, one by one. Unlike [code]==[/code] between arrays, it does not
 ## take a NaN for the same as a NaN.
+## Moves each node of the running game whose script lies in one of [param folders] to a new parent beside its own and
+## back, as a game may move it, and returns a line for each node whose incoming signal connections differ afterwards.
+## A node that connects in [code]_ready[/code] (which runs once) and disconnects in [code]_exit_tree[/code] (which runs
+## on every exit) loses its connections on the way; one that connects in [code]_enter_tree[/code] keeps them.
+func _nodes_losing_connections(folders: Array[String]) -> PackedStringArray:
+	var nodes: Array[Node] = []
+	var pending: Array[Node] = [_tree.root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		pending.append_array(node.get_children())
+		var script := node.get_script() as Script
+		var inside := func(folder: String) -> bool: return script.resource_path.begins_with(folder)
+		if script != null and folders.any(inside):
+			nodes.append(node)
+	var lost := PackedStringArray()
+	for node in nodes:
+		var before := _incoming_connections(node)
+		var parent := node.get_parent()
+		var index := node.get_index()
+		var holder: Node = Node3D.new() if parent is Node3D else Node.new()
+		parent.add_child(holder)
+		node.reparent(holder)
+		node.reparent(parent)
+		parent.move_child(node, index)
+		holder.free()
+		var after := _incoming_connections(node)
+		if before != after:
+			lost.append("%s: %s, then %s" % [node.name, before, after])
+	return lost
+
+
+# The signal connections to the methods of [param node], one sorted line each.
+static func _incoming_connections(node: Node) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for connection: Dictionary in node.get_incoming_connections():
+		var source: Signal = connection.signal
+		lines.append("%d.%s → %s" % [source.get_object_id(), source.get_name(),
+				(connection.callable as Callable).get_method()])
+	lines.sort()
+	return lines
+
+
 static func _same_values(a: Array, b: Array) -> bool:
 	if a.size() != b.size():
 		return false

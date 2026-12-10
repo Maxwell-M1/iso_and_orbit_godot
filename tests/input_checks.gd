@@ -799,7 +799,8 @@ func _check_hold_hides_cursor() -> void:
 	await _teleport(Vector3.ZERO)
 	await _settle_camera()
 	var size := _tree.root.get_visible_rect().size
-	var screen := Vector2(size.x * 0.6, size.y * 0.45)
+	# Open meadow to the left of spawn, clear of the lever and brazier interactables.
+	var screen := Vector2(size.x * 0.4, size.y * 0.55)
 	_send_motion(screen, Vector2.ZERO)
 
 	_send_button(MOUSE_BUTTON_LEFT, true, screen)
@@ -975,7 +976,8 @@ func _check_hold_lifecycle_and_slope_marker() -> void:
 
 	await _teleport(Vector3.ZERO)
 	await _settle_camera()
-	var center := _tree.root.get_visible_rect().size * Vector2(0.6, 0.45)
+	# Open meadow to the left of spawn, clear of the lever and brazier interactables.
+	var center := _tree.root.get_visible_rect().size * Vector2(0.4, 0.55)
 	_send_motion(center, Vector2.ZERO)
 
 	# Normal hold and release.

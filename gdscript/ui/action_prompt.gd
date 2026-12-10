@@ -12,6 +12,20 @@ signal confirmed(source: Node)
 	set(value):
 		action = value
 		update_configuration_warnings()
+## Whether the prompt is shown and accepts [member action]. Turning it off hides the prompt without forgetting the
+## active offer, so turning it back on while still in range shows the offer immediately.
+@export var enabled := true:
+	set(value):
+		if enabled == value:
+			return
+		enabled = value
+		if Engine.is_editor_hint() or not is_node_ready():
+			return
+		if not enabled:
+			hide()
+		elif get_offer() != null:
+			refresh()
+			show()
 
 var _source: Node
 var _text := ""
@@ -40,7 +54,8 @@ func _shortcut_input(event: InputEvent) -> void:
 	# Not a shortcut of the button: that one wants exactly the modifiers of the action, and the key must work with Shift
 	# held too (the hero sprints onto the pad).
 	# A missing action is reported once at the start and then not read: the engine would report it at every event.
-	if is_visible_in_tree() and get_offer() != null and InputMap.has_action(action) and event.is_action_pressed(action):
+	if enabled and is_visible_in_tree() and get_offer() != null and InputMap.has_action(action) \
+			and event.is_action_pressed(action):
 		get_viewport().set_input_as_handled()
 		_on_pressed()
 
@@ -52,7 +67,10 @@ func show_for(source: Node, text: String, arguments: Array[String] = []) -> void
 	_text = text
 	_arguments = arguments.duplicate()
 	refresh()
-	show()
+	if enabled:
+		show()
+	else:
+		hide()
 
 
 ## Hide the offer if it belongs to [param source].
@@ -89,7 +107,7 @@ func refresh() -> void:
 
 
 func _on_pressed() -> void:
-	if get_offer() != null:
+	if enabled and get_offer() != null:
 		confirmed.emit(_source)
 
 

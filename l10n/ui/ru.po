@@ -396,6 +396,10 @@ msgid "Character state and events"
 msgstr "Состояние персонажа и события"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Objects: click areas and reach"
+msgstr "Объекты: зоны нажатия и досягаемость"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Sound"
 msgstr "Звук"
 
@@ -1324,3 +1328,135 @@ msgstr "Выберите язык"
 #: gdscript/ui/language_prompt.tscn
 msgid "You can change this later in Settings."
 msgstr "Вы сможете изменить это позже в Настройках."
+
+#: gdscript/npc/patrol_actor.tscn
+msgid "Talk"
+msgstr "Поговорить"
+
+#: gdscript/npc/knight_patrol.tscn
+msgid "Stand aside, traveler."
+msgstr "Поберегись, путник."
+
+#: gdscript/npc/island_patrol.tscn
+msgid "Quiet waters around the isle today."
+msgstr "Сегодня вокруг острова тихая вода."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Interaction"
+msgstr "Взаимодействие"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse and key"
+msgstr "Мышь и клавиша"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse only"
+msgstr "Только мышь"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Key only"
+msgstr "Только клавиша"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
+msgstr "Наводите и нажимайте на объекты кнопкой {move_to_cursor}, используйте ближние объекты клавишей {interact} или оставьте оба варианта."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Cursor scale"
+msgstr "Размер курсора"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
+msgstr "Размер пользовательских курсоров. 100% — стандартный, 50% — вдвое меньше, 200% — вдвое больше."
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlight nearby object for {interact}"
+msgstr "Подсвечивать ближайший объект для {interact}"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+msgstr "Подсвечивает ближайший объект, который можно использовать клавишей {interact}, даже без наведения курсора мыши."
+
+#: shared/world/levels/world/world.tscn shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Interaction Yard"
+msgstr "Двор взаимодействий"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Equal priority"
+msgstr "Равный приоритет"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Different priority"
+msgstr "Разный приоритет"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Nested zones"
+msgstr "Вложенные зоны"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Three-way overlap"
+msgstr "Тройное перекрытие"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Custom approach point"
+msgstr "Своя точка подхода"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Wall occlusion"
+msgstr "Перекрытие стеной"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled and unreachable"
+msgstr "Отключено и недостижимо"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 0"
+msgstr "Приоритет 0"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 2"
+msgstr "Приоритет 2"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Priority 5"
+msgstr "Приоритет 5"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Outer"
+msgstr "Внешняя"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Inner"
+msgstr "Внутренняя"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Click approach"
+msgstr "Подход по ЛКМ"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Disabled"
+msgstr "Отключено"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Unreachable"
+msgstr "Недостижимо"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever A"
+msgstr "Потянуть рычаг A"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever B"
+msgstr "Потянуть рычаг B"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Pull lever C"
+msgstr "Потянуть рычаг C"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Proximity area"
+msgstr "Зона близости"
+
+#: shared/world/levels/interact_yard/interact_yard.tscn
+msgid "Activation pad"
+msgstr "Площадка активации"

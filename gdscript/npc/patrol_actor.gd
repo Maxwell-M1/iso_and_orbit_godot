@@ -31,13 +31,15 @@ const _LOOK_TURN_SPEED := deg_to_rad(240.0)
 	set(value):
 		controller = value
 		update_configuration_warnings()
-## The label over the head: it shows [member speaker_name].
+## The label over the head: it shows [member speaker_name]. Its own text is not kept: the scene saves it empty.
 @export var title: Label3D:
 	set(value):
 		title = value
 		update_configuration_warnings()
 		if is_node_ready():
 			_show_name()
+## Optional interactable attached to the character so players can talk by clicking or pressing interact.
+@export var interactable: Interactable
 @export_group("Patrol Route")
 ## A [Path3D] of the level to walk: drag it here, and edit its points and handles in the 3D viewport. Without a route
 ## the character stands. A changed curve is read at the next [method PatrolController.restart]. To tune the walk of one
@@ -68,16 +70,16 @@ const _LOOK_TURN_SPEED := deg_to_rad(240.0)
 ## What the actor says when another character has stood in its way for [member PatrolController.blocked_delay]
 ## seconds. Empty: nothing.
 @export_multiline var blocked_line := ""
+## What the actor says when a player interacts with it directly. Empty: nothing.
+@export_multiline var greeting_line := ""
 
 ## Horizontal turn offset of the model toward a blocking character, rad (0 when walking normally).
 var look_offset := 0.0
 
 var _model: Node3D
-# In the editor: the route whose curve the warning reads, and the label that shows the name with its text as loaded,
-# put back for saving.
+# In the editor: the route whose curve the warning reads, and the label that shows the name, emptied for saving.
 var _watched_route: Path3D
 var _name_label: Label3D
-var _label_text := ""
 
 
 func _ready() -> void:
@@ -86,11 +88,15 @@ func _ready() -> void:
 	_show_name()
 	if Engine.is_editor_hint():
 		return
+	# A network copy has no controller: the server runs its patrol and its lines, so the copy neither patrols nor
+	# greets by itself.
 	if controller != null:
 		controller.route = route
 		add_to_group(GROUP)
 		controller.state_changed.connect(_on_patrol_state_changed)
 		controller.blocked_long_enough.connect(_on_blocked_long_enough)
+		if interactable != null:
+			interactable.interacted.connect(_on_interacted)
 
 
 func _physics_process(_delta: float) -> void:
@@ -110,20 +116,20 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if not Engine.is_editor_hint():
 		return
+	# The name in the label is derived from speaker_name, so the scene keeps the label empty. Emptied rather than
+	# set back to a text read earlier: a label read while its scene was being reloaded already held the name.
 	if what == NOTIFICATION_EDITOR_PRE_SAVE and is_instance_valid(_name_label):
-		_name_label.text = _label_text
+		_name_label.text = ""
 	elif what == NOTIFICATION_EDITOR_POST_SAVE:
 		_show_name()
 
 
 func _show_name() -> void:
 	if Engine.is_editor_hint() and title != _name_label:
-		# Another label: the previous one gets its own text back.
+		# Another label: the previous one is emptied, as its scene keeps it.
 		if is_instance_valid(_name_label):
-			_name_label.text = _label_text
+			_name_label.text = ""
 		_name_label = title
-		if title != null:
-			_label_text = title.text
 	if title != null:
 		title.text = speaker_name
 
@@ -207,3 +213,13 @@ func _update_blocker_look() -> void:
 func _on_blocked_long_enough(_blocker: CharacterBody3D) -> void:
 	if not blocked_line.is_empty():
 		speech_requested.emit(speaker_name, blocked_line)
+
+
+## Speak [member greeting_line] when interacted with.
+func greet() -> void:
+	if not greeting_line.is_empty():
+		speech_requested.emit(speaker_name, greeting_line)
+
+
+func _on_interacted(_actor: Node3D) -> void:
+	greet()

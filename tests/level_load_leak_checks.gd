@@ -10,6 +10,7 @@ extends "res://tests/check_suite.gd"
 
 const MEADOW := "res://shared/world/levels/world/world.tscn"
 const ISLAND := "res://shared/world/levels/island/island.tscn"
+const YARD := "res://shared/world/levels/interact_yard/interact_yard.tscn"
 const PROBE := "res://tests/level_load_probe.gd"
 const LOADED := "level load probe: loaded"
 # How long one process may take, by the clock: the start, the load and the exit take a few seconds.
@@ -19,7 +20,7 @@ const STATIC_VAR := "(?m)^\\s*static\\s+var\\s+(\\w+)"
 
 func _checks() -> Array[Callable]:
 	var checks: Array[Callable] = [_check_autoloads_keep_no_statics]
-	for level: String in [MEADOW, ISLAND]:
+	for level: String in [MEADOW, ISLAND, YARD]:
 		for way: String in ["set", "host"]:
 			checks.append(_check_load.bind(level, way))
 	return checks

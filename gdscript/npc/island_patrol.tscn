@@ -1,12 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwjy7eb2ck4qw"]
 
-[ext_resource type="PackedScene" path="res://gdscript/npc/patrol_actor.tscn" id="1_actor"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/ranger.tscn" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://b6j8owjjdaunt" path="res://gdscript/npc/patrol_actor.tscn" id="1_actor"]
+[ext_resource type="PackedScene" uid="uid://by6tfe3hwkqu7" path="res://shared/characters/models/ranger.tscn" id="2_model"]
 
-[node name="IslandPatrol" instance=ExtResource("1_actor")]
+[node name="IslandPatrol" unique_id=1955292049 instance=ExtResource("1_actor")]
 model_scene = ExtResource("2_model")
 speaker_name = "Ranger"
+greeting_line = "Quiet waters around the isle today."
 
-[node name="PatrolController" parent="Character"]
+[node name="PatrolController" parent="Character" parent_id_path=PackedInt32Array(1680591669) index="5" unique_id=1629011202]
 cycle_wait = 3.0
 waypoint_wait = 1.0

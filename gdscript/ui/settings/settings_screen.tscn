@@ -211,6 +211,48 @@ theme_type_variation = &"HintLabel"
 text = "{move_to_cursor}, then {camera_rotate}: look around while the character keeps its course; afterwards the mouse steers on from where you aimed. {camera_rotate} first, or both together: run where the camera looks. Off: {move_to_cursor} and {camera_rotate} run where the camera looks in any order."
 autowrap_mode = 3
 
+[node name="InteractionRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=180726067]
+layout_mode = 2
+
+[node name="InteractionLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionRow" unique_id=2055028903]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Interaction"
+
+[node name="InteractionMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionRow" unique_id=2138877969]
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Mouse and key"
+popup/item_0/id = 0
+popup/item_1/text = "Mouse only"
+popup/item_1/id = 1
+popup/item_2/text = "Key only"
+popup/item_2/id = 2
+script = ExtResource("3_option")
+key = &"gameplay/interaction_mode"
+
+[node name="InteractionHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=170439251]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
+autowrap_mode = 3
+
+[node name="HighlightNearby" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1569629677]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Highlight nearby object for {interact}"
+script = ExtResource("2_check")
+key = &"gameplay/highlight_nearby"
+
+[node name="HighlightNearbyHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=243307034]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+autowrap_mode = 3
+
 [node name="Character" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=609635309]
 visible = false
 layout_mode = 2
@@ -1697,6 +1739,40 @@ theme_type_variation = &"HintLabel"
 text = "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
 autowrap_mode = 3
 
+[node name="CursorScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1337286254]
+layout_mode = 2
+
+[node name="CursorScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=114979008]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cursor scale"
+
+[node name="CursorScale" type="HSlider" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=575619884 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 200.0
+step = 10.0
+value = 100.0
+script = ExtResource("4_slider")
+key = &"interface/cursor_scale"
+value_label = NodePath("../CursorScaleValue")
+value_format = "%d%%"
+
+[node name="CursorScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=829459164]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="CursorScaleHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=478384355]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
+autowrap_mode = 3
+
 [node name="FpsCounter" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1399738848]
 layout_mode = 2
 text = "FPS counter"
@@ -1750,6 +1826,12 @@ layout_mode = 2
 text = "Character state and events"
 script = ExtResource("2_check")
 key = &"interface/character_state"
+
+[node name="InteractablesDebug" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1464514561]
+layout_mode = 2
+text = "Objects: click areas and reach"
+script = ExtResource("2_check")
+key = &"interface/interactables_debug"
 
 [node name="Sound" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=2064756480]
 visible = false

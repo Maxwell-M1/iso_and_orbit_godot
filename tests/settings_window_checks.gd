@@ -478,6 +478,31 @@ func _check_settings_window() -> void:
 			"UI scale changes when the dragged slider is released, the label at once")
 	_expect(is_equal_approx(scale_at_once, 1.0), "UI scale changes at once from the keyboard")
 
+	var cursor_controller := _main.get_node("CursorController") as CursorController
+	var cursor_scale := screen.find_child("CursorScale") as HSlider
+	var cursor_scale_text := screen.find_child("CursorScaleValue") as Label
+	cursor_scale.value = 150.0
+	_expect(is_equal_approx(cursor_scale.min_value, 50.0) and is_equal_approx(cursor_scale.max_value, 200.0)
+			and is_equal_approx(cursor_scale.step, 10.0) and cursor_scale_text.text == "150%"
+			and is_equal_approx(cursor_controller.cursor_scale, 1.5),
+			"cursor scale slider (50-200%, step 10%) reaches CursorController")
+
+	var interaction_mode := screen.find_child("InteractionMode") as OptionButton
+	var highlight_nearby := screen.find_child("HighlightNearby") as CheckButton
+	var action_prompt := _main.get_node("Hud/ActionPrompt") as ActionPrompt
+	interaction_mode.select(interaction_mode.get_item_index(GameSettings.InteractionMode.MOUSE_ONLY))
+	interaction_mode.item_selected.emit(interaction_mode.selected)
+	var mouse_only_applied := (_hero.interactable_pointer.enabled and _hero.click_to_interact.enabled
+			and not action_prompt.enabled and highlight_nearby.disabled)
+	interaction_mode.select(interaction_mode.get_item_index(GameSettings.InteractionMode.KEY_ONLY))
+	interaction_mode.item_selected.emit(interaction_mode.selected)
+	highlight_nearby.button_pressed = false
+	var key_only_applied := (not _hero.interactable_pointer.enabled and not _hero.click_to_interact.enabled
+			and action_prompt.enabled and not highlight_nearby.disabled
+			and not bool(_main.call(&"is_highlight_nearby_enabled")))
+	_expect(interaction_mode.item_count == 3 and mouse_only_applied and key_only_applied,
+			"interaction mode and nearby highlight toggle switch mouse, key, and highlight state cleanly")
+
 	# The framing profiles: the camera's own settings first, then the profiles of the folder by file name.
 	var framing := screen.find_child("Framing") as OptionButton
 	var framing_items := PackedStringArray()
@@ -534,6 +559,11 @@ func _check_settings_window() -> void:
 			and not AudioServer.is_bus_mute(master) and is_zero_approx(AudioServer.get_bus_volume_db(master))
 			and is_equal_approx(_mover.settings.backward_speed_multiplier, 0.7)
 			and not hover.enabled and not footsteps.disabled
+			and interaction_mode.get_selected_id() == GameSettings.InteractionMode.BOTH
+			and not highlight_nearby.disabled and highlight_nearby.button_pressed
+			and bool(_main.call(&"is_highlight_nearby_enabled"))
+			and _hero.interactable_pointer.enabled and _hero.click_to_interact.enabled and action_prompt.enabled
+			and is_equal_approx(cursor_controller.cursor_scale, 1.0) and cursor_scale_text.text == "100%"
 			and backward.editable == (keys_default == PointClickMoveInput.KeysMode.SIDESTEP),
 			"reset brings back the defaults, controls follow")
 

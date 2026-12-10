@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="DebugPanelLayout" format=3 uid="uid://dfiub5sxsvh70"]
+
+[ext_resource type="Script" uid="uid://i20kmwfugb0w" path="res://addons/iso_orbit/debug_panels/debug_panel_layout.gd" id="1_h2tbm"]
+[ext_resource type="Script" uid="uid://c4ji04cky5ypo" path="res://addons/iso_orbit/debug_panels/debug_panel_widget.gd" id="2_hsg87"]
+[ext_resource type="Script" uid="uid://bkt2uix4hijfp" path="res://addons/iso_orbit/debug_panels/debug_panel_row.gd" id="3_f06rw"]
+[ext_resource type="Script" uid="uid://b0p860nisvl6g" path="res://addons/iso_orbit/debug_panels/debug_panel_cell.gd" id="4_h425f"]
+[ext_resource type="Script" uid="uid://dehuvcxh31kc1" path="res://addons/iso_orbit/debug_panels/debug_panel_value.gd" id="5_cqc4s"]
+[ext_resource type="Script" uid="uid://jpxhvuxbsp3i" path="res://addons/iso_orbit/debug_panels/debug_panel_section.gd" id="6_s54ri"]
+
+[sub_resource type="Resource" id="Resource_ccsvq"]
+script = ExtResource("5_cqc4s")
+sample = "WWWWWWWWWWWW"
+clip = true
+path = "hovered"
+
+[sub_resource type="Resource" id="Resource_shot4"]
+script = ExtResource("3_f06rw")
+label = "hovered"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_ccsvq")])
+
+[sub_resource type="Resource" id="Resource_lj7fw"]
+script = ExtResource("5_cqc4s")
+format = "%d"
+sample = "99"
+path = "priority"
+negative_unknown = true
+
+[sub_resource type="Resource" id="Resource_j3r0i"]
+script = ExtResource("3_f06rw")
+label = "priority"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_lj7fw")])
+
+[sub_resource type="Resource" id="Resource_w47kt"]
+script = ExtResource("5_cqc4s")
+format = "%.1f"
+unit = "m"
+sample = "99.9"
+path = "range_m"
+negative_unknown = true
+
+[sub_resource type="Resource" id="Resource_yvwrr"]
+script = ExtResource("3_f06rw")
+label = "range"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_w47kt")])
+
+[sub_resource type="Resource" id="Resource_g8sec"]
+script = ExtResource("5_cqc4s")
+format = "%d"
+sample = "999"
+path = "interactables"
+
+[sub_resource type="Resource" id="Resource_y6tay"]
+script = ExtResource("3_f06rw")
+label = "objects"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_g8sec")])
+
+[sub_resource type="Resource" id="Resource_mphqv"]
+script = ExtResource("5_cqc4s")
+format = "%d"
+sample = "9999999"
+path = "raycasts"
+
+[sub_resource type="Resource" id="Resource_044jk"]
+script = ExtResource("3_f06rw")
+label = "raycasts"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_mphqv")])
+
+[sub_resource type="Resource" id="Resource_syn2p"]
+script = ExtResource("5_cqc4s")
+sample = "false"
+colors = Dictionary[String, Color]({
+"true": Color(1, 0.78039217, 0.3019608, 1)
+})
+path = "suppressed"
+
+[sub_resource type="Resource" id="Resource_x1cun"]
+script = ExtResource("3_f06rw")
+label = "suppressed"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_syn2p")])
+
+[sub_resource type="Resource" id="Resource_f00dn"]
+script = ExtResource("6_s54ri")
+title = "Pointer"
+rows = Array[ExtResource("3_f06rw")]([SubResource("Resource_shot4"), SubResource("Resource_j3r0i"), SubResource("Resource_yvwrr"), SubResource("Resource_y6tay"), SubResource("Resource_044jk"), SubResource("Resource_x1cun")])
+path = "interactable_pointer/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_w83su"]
+script = ExtResource("5_cqc4s")
+sample = "WWWWWWWWWWWW"
+clip = true
+path = "approaching"
+
+[sub_resource type="Resource" id="Resource_eog2v"]
+script = ExtResource("3_f06rw")
+label = "approaching"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_w83su")])
+
+[sub_resource type="Resource" id="Resource_xwbd3"]
+script = ExtResource("5_cqc4s")
+sample = "false"
+colors = Dictionary[String, Color]({
+"false": Color(1, 0.78039217, 0.3019608, 1)
+})
+path = "enabled"
+
+[sub_resource type="Resource" id="Resource_g1cyx"]
+script = ExtResource("3_f06rw")
+label = "enabled"
+cells = Array[ExtResource("4_h425f")]([SubResource("Resource_xwbd3")])
+
+[sub_resource type="Resource" id="Resource_c6nvm"]
+script = ExtResource("6_s54ri")
+title = "Click"
+rows = Array[ExtResource("3_f06rw")]([SubResource("Resource_eog2v"), SubResource("Resource_g1cyx")])
+path = "click_to_interact/get_debug_facts()"
+
+[resource]
+script = ExtResource("1_h2tbm")
+widgets = Array[ExtResource("2_hsg87")]([SubResource("Resource_f00dn"), SubResource("Resource_c6nvm")])

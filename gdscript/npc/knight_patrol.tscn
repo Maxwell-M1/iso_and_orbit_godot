@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://nil7vm2d42qn"]
 
-[ext_resource type="PackedScene" path="res://gdscript/npc/patrol_actor.tscn" id="1_actor"]
-[ext_resource type="PackedScene" path="res://shared/characters/models/knight.tscn" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://b6j8owjjdaunt" path="res://gdscript/npc/patrol_actor.tscn" id="1_actor"]
+[ext_resource type="PackedScene" uid="uid://cm1g0whma2nbf" path="res://shared/characters/models/knight.tscn" id="2_model"]
 
 [node name="Knight" unique_id=366496623 instance=ExtResource("1_actor")]
 model_scene = ExtResource("2_model")
 speaker_name = "Knight"
 blocked_line = "Let me through. Do you know who my father is?"
+greeting_line = "Stand aside, traveler."
 
-[node name="PatrolController" parent="Character" index="4"]
+[node name="PatrolController" parent="Character" parent_id_path=PackedInt32Array(1680591669) index="5" unique_id=1629011202]
 blocked_delay = 2.5
