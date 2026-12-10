@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
+<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -169,6 +169,10 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | | `FpsCounter` (`Label`) | Canlı FPS göstergesi (`fps_counter.tscn`) |
 | | `InputNames` (`RefCounted`) | Canlı **Input Map** (Girdi Haritası) atamalarından `{action}` belirteçlerini biçimlendirir |
 | | `ActionTexts` (`Node`) | Başlangıçta ve dil değişikliklerinde arayüz kontrollerindeki tuş belirteçlerini doldurur ve yeniler |
+| `debug_panels` | `DebugPanel` (`Control`) | Her `refresh_seconds` aralığında bir düğümü, motoru veya `set_data()` verisini okur ve yerleşimini çizer; değerler değişirken boyutunu korur |
+| | `DebugPanelLayout` ve widget'ları (`Resource`) | Satırlardan oluşan bölümler, çipler, çubuklar, grafikler, tablolar ve günlükler; her hücrenin veri içindeki `path` yolu |
+| | `DebugPanelStyle` (`Resource`) | Ekran pikseli cinsinden metin boyutları, yazı tipi ve renkler; tüm panellerin paylaştığı `default_style.tres` |
+| | `DebugPanelDock` (`Container`) | Panelleri birbirini örtmeden kendi köşelerine yerleştirir |
 | `levels` | `LevelHost` (`Node3D`) | Navigasyon eşzamanlaması ve ısınmayla `LoadingScreen` arkasında iş parçacıklı seviye geçişleri |
 | | `LevelSet` (`Node`) | Her seviyeyi kendi `SubViewport` 3B dünyasında yalıtan çok seviyeli sunucu kapsayıcısı |
 | | `LevelPortal` (`Area3D`) | Onay istemlerini veya anında `auto_travel` geçişini destekleyen yolculuk tetikleyicisi |

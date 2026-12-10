@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
+<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
 # 架构
 
 [← 文档目录](index.md)
@@ -142,6 +142,10 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `FpsCounter`（`Label`） | 实时 FPS 显示（`fps_counter.tscn`） |
 | | `InputNames`（`RefCounted`） | 根据当前 **Input Map**（输入映射）绑定格式化 `{action}` 占位符 |
 | | `ActionTexts`（`Node`） | 在启动及语言切换时填充并刷新 UI 控件中的按键占位符 |
+| `debug_panels` | `DebugPanel`（`Control`） | 每隔 `refresh_seconds` 从节点、引擎或 `set_data()` 读取数据并绘制其布局，数值变化时保持尺寸不变 |
+| | `DebugPanelLayout` 及其部件（`Resource`） | 由行组成的分区、标签块、数值条、曲线图、表格和日志；每个单元格通过 `path` 指向数据中的值 |
+| | `DebugPanelStyle`（`Resource`） | 以屏幕像素计的文字大小、字体和颜色；所有面板共享 `default_style.tres` |
+| | `DebugPanelDock`（`Container`） | 将各面板放在各自的角落，互不遮挡 |
 | `levels` | `LevelHost`（`Node3D`） | 在 `LoadingScreen` 后方执行多线程关卡切换，包含导航同步与预热 |
 | | `LevelSet`（`Node`） | 多关卡服务器容器，将每个关卡隔离在各自的 `SubViewport` 3D 世界中 |
 | | `LevelPortal`（`Area3D`） | 支持确认提示或即时 `auto_travel` 的传送触发区域 |

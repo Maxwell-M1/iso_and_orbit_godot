@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
+<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
@@ -28,6 +28,7 @@
 | `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView` | 供可点击 `Interactable` 体积使用的专用物理层（默认为第 5 层）以及一个活动 `Camera3D` |
 | `cursors` | `CursorStyle`、`CursorBinding`、`CursorController` | 仅需引擎本身。在 `CursorController` 中将 `CursorStyle` 资源绑定到 `Input.CursorShape` 槽位 |
 | `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 内置 `ui_cancel`；若要按键打开窗口，还需 `toggle_settings`。按键格式化直接读取 **Input Map**（输入映射） |
+| `debug_panels` | `DebugPanel`、`DebugPanelLayout` 及其部件、`DebugPanelStyle`、`DebugPanelDock` | 仅需引擎本身。每个面板需要一个数据源：节点、引擎或 `set_data()`；编辑器插件仅用于在编辑器中预览 |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | 仅需引擎本身。旅行者身体位于 `player` 分组，且处于传送门检测的物理层上 |
 | `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetTransport`、`ENetTransport`、`LoopbackNetwork`、`NetWorld`、`NetSpace`、`NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource`、`NetPredictor`、`NetOperation`、`NetEvent`、`NetConnectionOverlay` | 仅需引擎本身。`NetSession` 必须位于场景树中（在物理刻（physics tick）内运行）；服务器与客户端必须共享相同的物理刻率、类型目录、模式与命令。客户端加载并描述（`describe_space()`）世界所宣告的关卡 |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`、`NavigationMoverDriveState` | `click_to_move` + `ground_character`：将 `NavigationMover` 连接到 `GroundCharacter` |

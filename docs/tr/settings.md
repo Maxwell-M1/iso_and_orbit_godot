@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d8c88077c957 -->
+<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -202,10 +202,12 @@ pencere açılıp kapansa da yaşamayı sürdürür.
 | **Karakter yol çizgisi** | `interface/path_line` | Kapalı | `Hero/PathView` görünürlüğü |
 | **Karakter durumu ve olaylar** | `interface/character_state` | Kapalı | `DebugPanels/Dock/CharacterState` görünürlüğü (`GroundCharacter.get_debug_facts()` ve `get_debug_log()` gösteren bir `DebugPanel`) |
 | **Nesneler: tıklama alanları ve erişim** | `interface/interactables_debug` | Kapalı | `DebugPanels/Dock/InteractablesState` (`InteractablePointer.get_debug_facts()` ve `ClickToInteract.get_debug_facts()` gösteren bir `DebugPanel`) ile kahramanın `InteractableDebugView` düğümünün görünürlüğü |
+| **Hata ayıklama panellerinin boyutu**: Çok küçük / Küçük / Normal / Büyük | `interface/debug_panel_size` | Normal | Paylaşılan `default_style.tres` stilinin `DebugPanelStyle.size` değeri: demonun tüm hata ayıklama panelleri (ekranda 14, 15, 19 veya 24 px) |
 
 **Arayüz ölçeği**, 3B görünüm alanına dokunmadan tüm 2B HUD katmanlarını, istemleri, yükleme ekranını ve pencereleri
-ölçekler (%100 tasarlanmış boyuttur). Kaydırıcıyı fareyle sürüklemek, kaydırıcının imleç altından kaymaması için fare
-bırakılınca uygulanır; klavye ve fare tekerleği ayarlamaları anında uygulanır.
+ölçekler (%100 tasarlanmış boyuttur); hata ayıklama panelleri kendi boyutlarını korur
+(**Hata ayıklama panellerinin boyutu**). Kaydırıcıyı fareyle sürüklemek, kaydırıcının imleç altından kaymaması için
+fare bırakılınca uygulanır; klavye ve fare tekerleği ayarlamaları anında uygulanır.
 
 Kaydedilen ikinci bir bayrak olan `interface/language_chosen`, ilk açılışta bir arayüz dilinin seçilip seçilmediğini
 (veya **Arayüz → Dil** altında elle değiştirilip değiştirilmediğini) kaydeder. **Tümünü sıfırla**, ilk açılış dil

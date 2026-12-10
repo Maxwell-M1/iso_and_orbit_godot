@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 570336fbb135 -->
+<!-- translation of README.md @ 8203c8d7eb8d -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -82,9 +82,10 @@
 **同时包含**
 
 - 游戏内**设置（F10）**窗口（操作、角色、相机、显示、图形、画面、界面、声音、更新，以及可选的网络），配置保存至 `user://settings.cfg`，支持实时切换界面语言。
-- 面向动画、视觉特效、音频和 UI 的角色可观测接口：状态信号、脚步／左右脚／步态查询、局部移动与加速度向量、转向速率、地面表面／法线／坡度查询（`GroundSurface`），以及实时 `CharacterMonitor` 浮层（**设置（F10）→ 界面 → 角色状态和事件**）。
+- 面向动画、视觉特效、音频和 UI 的角色可观测接口：状态信号、脚步／左右脚／步态查询、局部移动与加速度向量、转向速率、地面表面／法线／坡度查询（`GroundSurface`），以及供调试面板使用的 `get_debug_facts()`（**设置（F10）→ 界面 → 角色状态和事件**）。
+- 以 `.tres` 资源定义布局、可在 **Inspector**（检查器）中预览的调试面板：帧率、角色状态、可交互对象、操作提示和网络，分开放置在屏幕各角，尺寸以屏幕像素计（**设置（F10）→ 界面 → 调试面板大小**）。
 - 由 `LevelPortal` 连接的三个演示关卡（展示导航、台阶与斜坡、巡逻路线、兴趣点、点击交互与按近距离优先级排序的可交互对象、DPI 感知自定义光标、遮挡剪影和可选英雄外观），以及支持最多 8 名玩家的网络演示（`gdscript/network/net_launcher.tscn`）。
-- 无头测试套件，覆盖移动、输入、动作、状态观测、台阶／斜坡、相机与相机臂、外观、设置／本地化（l10n）、关卡、巡逻、可交互对象、自定义光标、道具、重放与网络，另附编辑器侧检查。
+- 无头测试套件，覆盖移动、输入、动作、状态观测、台阶／斜坡、相机与相机臂、外观、设置／本地化（l10n）、调试面板、关卡、巡逻、可交互对象、自定义光标、道具、重放与网络，另附编辑器侧检查。
 
 **不包含：** 手柄支持、游戏内按键重绑定菜单以及骨骼角色动画。输入绑定在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中编辑，UI 会动态读取当前绑定。角色模型为静态基本几何体组合。
 
@@ -125,6 +126,7 @@ Shift, Space ──► CharacterActionInput ────────────
 | `interactables` | `Interactable`、`InteractablePointer` 和 `InteractableDebugView`：悬停高亮、墙壁遮挡、统一的距离／近距离校验与优先级选择 |
 | `cursors` | `CursorStyle`、`CursorBinding` 和 `CursorController`：绑定到 `Input.CursorShape` 的 DPI 感知静态与动态硬件鼠标光标 |
 | `ui_screens` | 支持暂停的 `UiRoot` 窗口栈、`FpsCounter`、`InputNames` 和 `ActionTexts` |
+| `debug_panels` | `DebugPanel` 及其布局资源、`DebugPanelStyle` 和 `DebugPanelDock`：叠加在游戏画面上的调试面板，布局保存在 `.tres` 文件中，并可在 **Inspector**（检查器）中预览 |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint` 和 `LoadingScreen` |
 | `network` | 权威服务器-客户端网络框架（`ENetTransport`、`LoopbackNetwork`、预测、重连、世界／空间模式、连接浮层） |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`：将 `click_to_move` 接入 `ground_character` |

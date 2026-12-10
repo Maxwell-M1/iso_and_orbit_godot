@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # Documentação
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · **Português (Brasil)** · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -88,6 +88,7 @@ Escolha um tópico abaixo. Os guias de configuração de cada addon independente
 - [Silhueta sob oclusão](../../addons/iso_orbit/occluded_silhouette/README.pt_BR.md)
 - [Pontos de interesse](../../addons/iso_orbit/points_of_interest/README.pt_BR.md)
 - [Telas de interface](../../addons/iso_orbit/ui_screens/README.pt_BR.md)
+- [Painéis de depuração](../../addons/iso_orbit/debug_panels/README.pt_BR.md)
 - [Transições de nível](../../addons/iso_orbit/levels/README.pt_BR.md)
 
 ### Manutenção

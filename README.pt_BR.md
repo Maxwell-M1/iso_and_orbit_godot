@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 570336fbb135 -->
+<!-- translation of README.md @ 8203c8d7eb8d -->
 # Iso & Orbit - Template de câmera e controlador de personagem
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -121,15 +121,18 @@ Modos de entrada e combinações completos: [Controles](docs/pt_BR/controls.md).
   Atualizações e Rede opcional) salva em `user://settings.cfg`, com troca do idioma da interface em tempo real.
 - Observabilidade do personagem para animações, VFX, áudio e UI: sinais de estado, consultas de passo/pé/ciclo
   de marcha, vetores locais de movimento e aceleração, taxa de giro, consultas de superfície/normal/inclinação do chão
-  (`GroundSurface`) e o painel em tempo real `CharacterMonitor` (**Configurações (F10) → Interface → Estado do
+  (`GroundSurface`) e `get_debug_facts()` para um painel de depuração (**Configurações (F10) → Interface → Estado do
   personagem e eventos**).
+- Painéis de depuração descritos em recursos `.tres` e pré-visualizados no **Inspector** (Inspetor): a taxa de
+  quadros, o estado do personagem, os interagíveis, a dica de controles e a rede, separados nos cantos da tela e
+  dimensionados em pixels da tela (**Configurações (F10) → Interface → Tamanho dos painéis de depuração**).
 - Três níveis de demonstração conectados por transições `LevelPortal` (demonstrando navegação, degraus e encostas,
   rotas de patrulha, pontos de interesse, objetos interativos por clique e priorização por proximidade, cursores
   personalizados com DPI, silhuetas sob oclusão e aparências selecionáveis do herói), além de uma demo em rede para até
   8 jogadores (`gdscript/network/net_launcher.tscn`).
 - Suíte de testes headless cobrindo movimento, entrada, ações, observabilidade de estado, degraus/encostas, câmera e
-  braço, aparências, configurações/l10n, níveis, patrulhas, interagíveis, cursores personalizados, objetos sólidos,
-  replays e rede, além de verificações no editor.
+  braço, aparências, configurações/l10n, painéis de depuração, níveis, patrulhas, interagíveis, cursores
+  personalizados, objetos sólidos, replays e rede, além de verificações no editor.
 
 **Não incluído:** suporte a controle (gamepad), menu interno de remapeamento de teclas ou animações esqueléticas de
 personagens. Os atalhos são editados em **Project → Project Settings → Input Map** (Projeto → Configurações do Projeto →
@@ -180,6 +183,7 @@ addons nomeados em `adapter_<one>_to_<other>`):
 | `interactables` | `Interactable`, `InteractablePointer` e `InteractableDebugView`: destaques ao passar o cursor, oclusão por paredes, verificações unificadas de alcance/proximidade e seleção por prioridade |
 | `cursors` | `CursorStyle`, `CursorBinding` e `CursorController`: cursores de mouse por hardware estáticos e animados com DPI ligados a `Input.CursorShape` |
 | `ui_screens` | Pilha de janelas pausável `UiRoot`, `FpsCounter`, `InputNames` e `ActionTexts` |
+| `debug_panels` | `DebugPanel`, seus recursos de layout, `DebugPanelStyle` e `DebugPanelDock`: painéis de depuração sobre o jogo descritos em arquivos `.tres`, com pré-visualização no **Inspector** (Inspetor) |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` e `LoadingScreen` |
 | `network` | Rede cliente-servidor autoritativa (`ENetTransport`, `LoopbackNetwork`, predição, reconexão, esquemas de mundo/espaço, sobreposição de conexão) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: conecta `click_to_move` a `ground_character` |

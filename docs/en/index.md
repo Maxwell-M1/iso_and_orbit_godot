@@ -77,6 +77,7 @@ Choose a topic below. Standalone addon setup guides follow the system references
 - [Occluded silhouette](../../addons/iso_orbit/occluded_silhouette/README.md)
 - [Points of interest](../../addons/iso_orbit/points_of_interest/README.md)
 - [UI screens](../../addons/iso_orbit/ui_screens/README.md)
+- [Debug panels](../../addons/iso_orbit/debug_panels/README.md)
 - [Level transitions](../../addons/iso_orbit/levels/README.md)
 
 ### Maintenance

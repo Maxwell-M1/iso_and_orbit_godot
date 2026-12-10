@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # 文档
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · **简体中文**
@@ -61,6 +61,7 @@
 - [遮挡剪影](../../addons/iso_orbit/occluded_silhouette/README.zh_CN.md)
 - [兴趣点](../../addons/iso_orbit/points_of_interest/README.zh_CN.md)
 - [界面窗口](../../addons/iso_orbit/ui_screens/README.zh_CN.md)
+- [调试面板](../../addons/iso_orbit/debug_panels/README.zh_CN.md)
 - [关卡切换](../../addons/iso_orbit/levels/README.zh_CN.md)
 
 ### 维护

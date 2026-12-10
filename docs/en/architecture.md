@@ -160,6 +160,10 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | | `FpsCounter` (`Label`) | Live FPS display (`fps_counter.tscn`) |
 | | `InputNames` (`RefCounted`) | Formats `{action}` tokens from live **Input Map** bindings |
 | | `ActionTexts` (`Node`) | Populates and refreshes key tokens across UI controls on startup and locale changes |
+| `debug_panels` | `DebugPanel` (`Control`) | Reads a node, the engine or `set_data()` every `refresh_seconds` and draws its layout, keeping its size while values change |
+| | `DebugPanelLayout` and its widgets (`Resource`) | Sections of rows, chips, bars, graphs, tables and logs; each cell's `path` into the data |
+| | `DebugPanelStyle` (`Resource`) | Text sizes in pixels of the screen, font and colors; `default_style.tres` shared by all panels |
+| | `DebugPanelDock` (`Container`) | Stands the panels in their corners without covering one another |
 | `levels` | `LevelHost` (`Node3D`) | Threaded level transitions behind `LoadingScreen` with navigation sync and warm-up |
 | | `LevelSet` (`Node`) | Multi-level server container isolating each level in its own `SubViewport` 3D world |
 | | `LevelPortal` (`Area3D`) | Travel trigger supporting confirmation prompts or instant `auto_travel` |

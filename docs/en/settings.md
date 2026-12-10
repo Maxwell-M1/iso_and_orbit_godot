@@ -190,10 +190,11 @@ across window opens so in-flight checks finish in the background.
 | **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
 | **Character state and events** | `interface/character_state` | Off | `DebugPanels/Dock/CharacterState` visibility (a `DebugPanel` with `GroundCharacter.get_debug_facts()` and `get_debug_log()`) |
 | **Objects: click areas and reach** | `interface/interactables_debug` | Off | `DebugPanels/Dock/InteractablesState` (a `DebugPanel` with `InteractablePointer.get_debug_facts()` and `ClickToInteract.get_debug_facts()`) and the hero's `InteractableDebugView` visibility |
+| **Debug panel size**: Tiny / Small / Normal / Large | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` of the shared `default_style.tres`: every debug panel of the demo (14, 15, 19 or 24 px of the screen) |
 
 **Interface scale** scales all 2D HUD overlays, prompts, loading screen, and windows without touching the 3D viewport
-(100% is authored size). Dragging the slider applies on mouse release so the slider does not shift under the cursor;
-keyboard and mouse wheel adjustments apply immediately.
+(100% is authored size); the debug panels keep their own size (**Debug panel size**). Dragging the slider applies on
+mouse release so the slider does not shift under the cursor; keyboard and mouse wheel adjustments apply immediately.
 
 A second saved flag, `interface/language_chosen`, records whether an interface language has already been chosen on
 first launch (or changed manually under **Interface → Language**). **Reset all** resets `interface/language` to English

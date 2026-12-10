@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
+<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -142,6 +142,10 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `FpsCounter`（`Label`） | リアルタイムFPS表示（`fps_counter.tscn`） |
 | | `InputNames`（`RefCounted`） | 現在の**Input Map**（インプットマップ）割り当てから`{action}`トークンを整形 |
 | | `ActionTexts`（`Node`） | 起動時と言語変更時にUIコントロール内のキートークンを更新 |
+| `debug_panels` | `DebugPanel`（`Control`） | `refresh_seconds`ごとにノード、エンジン、または`set_data()`からデータを読み取ってレイアウトを描画し、値が変わってもサイズを保つ |
+| | `DebugPanelLayout`とそのウィジェット（`Resource`） | 行をまとめたセクション、チップ、バー、グラフ、テーブル、ログ。各セルの`path`でデータ内の値を指定 |
+| | `DebugPanelStyle`（`Resource`） | 画面のピクセル単位の文字サイズ、フォント、色。`default_style.tres`をすべてのパネルで共有 |
+| | `DebugPanelDock`（`Container`） | パネルを互いに重ならないよう、それぞれの隅に配置 |
 | `levels` | `LevelHost`（`Node3D`） | `LoadingScreen`の背後で行うスレッド読み込みのレベル遷移（ナビゲーション同期とウォームアップ付き） |
 | | `LevelSet`（`Node`） | 各レベルを独立した`SubViewport` 3Dワールドに隔離して保持するマルチレベルサーバー用コンテナ |
 | | `LevelPortal`（`Area3D`） | 確認プロンプトまたは即時の`auto_travel`に対応する移動トリガー |

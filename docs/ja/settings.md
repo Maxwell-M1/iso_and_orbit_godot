@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d8c88077c957 -->
+<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -152,8 +152,9 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 | **キャラクターの経路線** | `interface/path_line` | オフ | `Hero/PathView`の表示 |
 | **キャラクターの状態とイベント** | `interface/character_state` | オフ | `DebugPanels/Dock/CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`を表示する`DebugPanel`）の表示 |
 | **オブジェクト：クリック範囲と到達範囲** | `interface/interactables_debug` | オフ | `DebugPanels/Dock/InteractablesState`（`InteractablePointer.get_debug_facts()`と`ClickToInteract.get_debug_facts()`を表示する`DebugPanel`）とヒーローの`InteractableDebugView`の表示 |
+| **デバッグパネルのサイズ**：極小 / 小 / 標準 / 大 | `interface/debug_panel_size` | 標準 | 共有の`default_style.tres`の`DebugPanelStyle.size`：デモのすべてのデバッグパネル（画面上で14、15、19、24 px） |
 
-**UIスケール**は3Dビューポートを変えずに、すべての2D HUDオーバーレイ、プロンプト、ローディング画面、ウィンドウを拡大縮小します（100%が作成時のサイズです）。スライダーをマウスでドラッグしている最中に位置がずれないよう、変更はボタンを離したときに適用されます。キーボードやマウスホイールでの調整は即座に反映されます。
+**UIスケール**は3Dビューポートを変えずに、すべての2D HUDオーバーレイ、プロンプト、ローディング画面、ウィンドウを拡大縮小します（100%が作成時のサイズです）。デバッグパネルは独自のサイズを保ちます（**デバッグパネルのサイズ**）。スライダーをマウスでドラッグしている最中に位置がずれないよう、変更はボタンを離したときに適用されます。キーボードやマウスホイールでの調整は即座に反映されます。
 
 もう一つの保存フラグである`interface/language_chosen`は、初回起動時にUI言語が選択済みかどうか（または**インターフェース → 言語**で手動変更されたかどうか）を記録します。**すべてリセット**を実行すると`interface/language`は英語に戻りますが`interface/language_chosen`は保持されるため、初回の言語選択画面が再表示されることはありません。
 

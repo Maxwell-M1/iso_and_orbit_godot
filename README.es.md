@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 570336fbb135 -->
+<!-- translation of README.md @ 8203c8d7eb8d -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -123,15 +123,19 @@ Todos los modos de entrada y combinaciones: [Controles](docs/es/controls.md).
   interfaz al vuelo.
 - Observabilidad del personaje para animaciones, efectos visuales, audio e interfaz: señales de estado, consultas
   de paso/pie/marcha, vectores locales de movimiento y aceleración, velocidad de giro, consultas de
-  superficie/normal/pendiente del suelo (`GroundSurface`) y el panel en vivo `CharacterMonitor` (**Configuración (F10) →
-  Interfaz → Estado del personaje y eventos**).
+  superficie/normal/pendiente del suelo (`GroundSurface`) y `get_debug_facts()` para un panel de depuración
+  (**Configuración (F10) → Interfaz → Estado del personaje y eventos**).
+- Paneles de depuración descritos en recursos `.tres` y con vista previa en el **Inspector** (Inspector): la
+  frecuencia de fotogramas, el estado del personaje, los objetos interactuables, la ayuda de controles y la red,
+  separados en las esquinas de la pantalla y dimensionados en píxeles de la pantalla (**Configuración (F10) →
+  Interfaz → Tamaño de los paneles de depuración**).
 - Tres niveles de demo conectados mediante transiciones `LevelPortal` (demostrando navegación, escaleras y pendientes,
   rutas de patrulla, puntos de interés, objetos con interacción por clic y prioridad por proximidad, cursores
   personalizados adaptados al DPI, siluetas ocluidas y aspectos seleccionables del héroe), además de una demo en red de
   hasta 8 jugadores (`gdscript/network/net_launcher.tscn`).
 - Conjunto de pruebas headless que cubre movimiento, entrada, acciones, observabilidad de estado, escaleras/pendientes,
-  cámara y brazo, aspectos, configuración/l10n, niveles, patrullas, objetos interactuables, cursores personalizados,
-  objetos sólidos, repeticiones y red, además de comprobaciones del lado del editor.
+  cámara y brazo, aspectos, configuración/l10n, paneles de depuración, niveles, patrullas, objetos interactuables,
+  cursores personalizados, objetos sólidos, repeticiones y red, además de comprobaciones del lado del editor.
 
 **No incluido:** compatibilidad con mando (gamepad), menú de reasignación de teclas en partida ni animaciones
 esqueléticas de personajes. Las asignaciones de entrada se editan en **Project → Project Settings → Input Map**
@@ -182,6 +186,7 @@ addons nombrados como `adapter_<one>_to_<other>`):
 | `interactables` | `Interactable`, `InteractablePointer` e `InteractableDebugView`: resaltado al pasar el cursor, oclusión por muros, comprobaciones unificadas de alcance/proximidad y selección por prioridad |
 | `cursors` | `CursorStyle`, `CursorBinding` y `CursorController`: cursores de ratón por hardware, estáticos y animados, adaptados al DPI y vinculados a `Input.CursorShape` |
 | `ui_screens` | Pila de ventanas pausables `UiRoot`, `FpsCounter`, `InputNames` y `ActionTexts` |
+| `debug_panels` | `DebugPanel`, sus recursos de diseño, `DebugPanelStyle` y `DebugPanelDock`: paneles de depuración sobre el juego descritos en archivos `.tres`, con vista previa en el **Inspector** (Inspector) |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` y `LoadingScreen` |
 | `network` | Red cliente-servidor autoritativa (`ENetTransport`, `LoopbackNetwork`, predicción, reconexión, esquemas de mundo/espacio, superposición de conexión) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: conecta `click_to_move` con `ground_character` |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d8c88077c957 -->
+<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -208,10 +208,12 @@ para que las comprobaciones en curso terminen en segundo plano.
 | **Línea de ruta del personaje** | `interface/path_line` | Desactivado | Visibilidad de `Hero/PathView` |
 | **Estado del personaje y eventos** | `interface/character_state` | Desactivado | Visibilidad de `DebugPanels/Dock/CharacterState` (un `DebugPanel` con `GroundCharacter.get_debug_facts()` y `get_debug_log()`) |
 | **Objetos: zonas de clic y alcance** | `interface/interactables_debug` | Desactivado | Visibilidad de `DebugPanels/Dock/InteractablesState` (un `DebugPanel` con `InteractablePointer.get_debug_facts()` y `ClickToInteract.get_debug_facts()`) y del `InteractableDebugView` del héroe |
+| **Tamaño de los paneles de depuración**: Diminuto / Pequeño / Normal / Grande | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` del `default_style.tres` compartido: todos los paneles de depuración de la demo (14, 15, 19 o 24 px de la pantalla) |
 
 **Escala de la interfaz** escala todas las superposiciones 2D del HUD, los avisos, la pantalla de carga y las ventanas
-sin tocar el viewport 3D (100% es el tamaño editado). Arrastrar el control deslizante se aplica al soltar el ratón para
-que no se desplace bajo el cursor; los ajustes con teclado y rueda del ratón se aplican de inmediato.
+sin tocar el viewport 3D (100% es el tamaño editado); los paneles de depuración mantienen su propio tamaño (**Tamaño de
+los paneles de depuración**). Arrastrar el control deslizante se aplica al soltar el ratón para que no se desplace
+bajo el cursor; los ajustes con teclado y rueda del ratón se aplican de inmediato.
 
 Un segundo indicador guardado, `interface/language_chosen`, registra si ya se ha elegido un idioma de interfaz en el
 primer inicio (o se ha cambiado manualmente en **Interfaz → Idioma**). **Restablecer todo** restablece

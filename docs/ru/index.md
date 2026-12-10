@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # Документация
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · **Русский** · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -85,6 +85,7 @@
 - [Силуэт за препятствиями](../../addons/iso_orbit/occluded_silhouette/README.ru.md)
 - [Точки интереса](../../addons/iso_orbit/points_of_interest/README.ru.md)
 - [Экраны интерфейса](../../addons/iso_orbit/ui_screens/README.ru.md)
+- [Панели отладки](../../addons/iso_orbit/debug_panels/README.ru.md)
 - [Смена уровней](../../addons/iso_orbit/levels/README.ru.md)
 
 ### Сопровождение

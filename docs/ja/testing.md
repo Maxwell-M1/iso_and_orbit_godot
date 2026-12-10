@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 54d79c519ac2 -->
+<!-- translation of docs/en/testing.md @ dff9371ae6d0 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -55,6 +55,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `image_settings_checks.gd` | クラシック（1.3.0）と現在の設定プリセット、環境リソースの個別複製、一時停止中の手動調整、ロックされたコントロール、タブ／スクロール位置の記憶、リセット、永続化、不正値処理、レベル移動 |
 | `graphics_settings_checks.gd` | プロジェクト／ビューポート基準のデフォルト値、全ビューポート／RenderingServer／太陽コントロール、FSR／TAA／スーパーサンプリングのロック、影のカスケードブレンドとフェード開始、リセット、レベル移動 |
 | `localization_checks.gd` | 全`.po`ファイルの翻訳網羅率、`{action}`トークンの保持、リアルタイム言語切り替え、全12アクションのキー変更後フォーマット、開いているツールチップ／ウィンドウ／ローディングヒント、ネットワークUIカタログ |
+| `debug_panels_checks.gd` | データ内のパス、書式、単位、判定による色、どのインターフェース言語でもパネルのサイズを保つ固定幅の表示枠、表示中に限った読み取りと変化時に限った描画、どのUIスケールでも画面のピクセル単位で決まる文字サイズと全パネル共通の1つのサイズ設定、エンジンの値、共有のトグルアクション、レイアウトの警告、グラフ・テーブル・ログ末尾、レイアウトのプレビュー、ドック、パッケージのスクリプト間に循環がないこと |
 | `updates_checks.gd` | GitHubとGodot Asset Storeのモックに対するセマンティックバージョン比較、エラー処理、**更新**タブのバッジ、オプトイン起動チェック（オフライン実行、ネットワーク通信なし） |
 | `level_checks.gd` | `SpawnPoint`検索と複数ボディ向け`find_free_place()`予約、アクションプロンプト、`LoadingScreen`の進捗と一時停止所有権、スレッド切り替え、ヒーロー状態の保持、失敗時の復旧、保持・キャンセルされた遷移、`LevelSet`マルチワールド隔離、`let_input_through()` |
 | `level_load_leak_checks.gd` | 隔離されたGodot子プロセス（`tests/level_load_probe.gd`）を起動して`LevelSet`と`LevelHost`で各デモレベルを読み込み、終了エラー・警告・シェーダーincludeリークを検出（[既知の問題](known-issues.md#プロジェクトファイル)） |

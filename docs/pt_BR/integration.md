@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
+<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -32,6 +32,7 @@ mesma raiz no Godot. Mantenha os caminhos de pasta fornecidos durante sua primei
 | `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Camada de física dedicada (camada 5 por padrão) para volumes clicáveis de `Interactable` e uma `Camera3D` ativa |
 | `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Apenas a engine. Vincule assets `CursorStyle` aos espaços `Input.CursorShape` em `CursorController` |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Ação nativa `ui_cancel`; `toggle_settings` para abrir uma janela por tecla. A formatação de teclas lê o **Input Map** (Mapa de Entrada) |
+| `debug_panels` | `DebugPanel`, `DebugPanelLayout` e seus widgets, `DebugPanelStyle`, `DebugPanelDock` | Apenas a engine. Uma origem para cada painel: um nó, a engine ou `set_data()`; o plugin do editor só para as pré-visualizações no editor |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Apenas a engine. Corpo viajante no grupo `player` em uma camada de física vista pelos portais |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Apenas a engine. `NetSession` deve estar na árvore de cenas (executa em ticks de física); servidor e clientes devem compartilhar taxa de ticks de física, tipos, esquemas e comandos. Os clientes carregam e descrevem (`describe_space()`) os níveis anunciados pelo mundo |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: conecta `NavigationMover` a `GroundCharacter` |

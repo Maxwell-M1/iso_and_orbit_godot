@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 54d79c519ac2 -->
+<!-- translation of docs/en/testing.md @ dff9371ae6d0 -->
 # Testler
 
 [← Belge dizini](index.md)
@@ -78,6 +78,7 @@ hedefli filtreler, sistemler arası değişiklikleri birleştirmeden önce ise t
 | `image_settings_checks.gd` | Klasik (1.3.0) ve Güncel ön ayarları, özel ortam kopyalama, duraklatılmışken elle değişiklikler, kilitli kontroller, sekme/kaydırma belleği, sıfırlama, kalıcılık, bozuk değerler ve seviye yolculuğu |
 | `graphics_settings_checks.gd` | Proje/görünüm alanı taban varsayılanları, tüm görünüm alanı/RenderingServer/güneş kontrolleri, FSR/TAA/süper örnekleme kilitleri, gölge kademesi harmanlama ve solma başlangıcı, sıfırlama ve seviye yolculuğu |
 | `localization_checks.gd` | Tüm `.po` dosyalarında çeviri kapsamı, korunan `{action}` belirteçleri, canlı dil değiştirme, 12 eylemin tamamı için yeniden atanmış eylem biçimlendirmesi, açık ipuçları/pencereler/yükleme ipuçları ve ağ arayüz katalogları |
+| `debug_panels_checks.gd` | Veri içindeki yollar, biçimler, birimler ve değerlendirme renkleri; her arayüz dilinde panelin boyutunu koruyan sabit genişlikli yerler; yalnızca görünürken okuma ve yalnızca değişiklikte çizme; her arayüz ölçeğinde ekran pikseli cinsinden metin boyutları ve tüm paneller için tek bir boyut ayarı; motorun değerleri; paylaşılan bir aç/kapa eylemi; yerleşim uyarıları; grafikler, tablolar ve günlük sonları; yerleşim önizlemeleri; köşelere yerleştirme; paketin betikleri arasında döngü olmaması |
 | `updates_checks.gd` | GitHub ve Godot Asset Store taklitleri arasında semver karşılaştırması, hata yönetimi, **Güncellemeler** sekme rozeti ve isteğe bağlı başlangıç denetimi (çevrimdışı, ağ çağrısı yapılmaz) |
 | `level_checks.gd` | `SpawnPoint` araması ve çoklu gövde `find_free_place()` yer ayırmaları, eylem istemleri, `LoadingScreen` ilerleme ve duraklatma sahipliği, iş parçacıklı geçişler, korunan kahraman durumu, hata kurtarma, bekletilen ve iptal edilen geçişler, `LevelSet` çoklu dünya yalıtımı ve `let_input_through()` |
 | `level_load_leak_checks.gd` | Her demo seviyesini `LevelSet` ve `LevelHost` üzerinden yükleyen yalıtılmış Godot alt süreçleri (`tests/level_load_probe.gd`) başlatır; herhangi bir çıkış hatası, uyarısı veya sızdırılmış gölgelendirici içermesi durumunda başarısız olur ([Bilinen sorunlar](known-issues.md#proje-dosyaları)) |

@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 570336fbb135 -->
+<!-- translation of README.md @ 8203c8d7eb8d -->
 # Iso & Orbit - Camera and Character Controller Template
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -82,9 +82,10 @@
 **その他の同梱物**
 
 - ゲーム内の**設定（F10）**ウィンドウ（操作、キャラクター、カメラ、表示、グラフィックス、映像、インターフェース、サウンド、更新、および任意のネットワーク）を備え、`user://settings.cfg`へ保存し、インターフェース言語をリアルタイムに切り替えられます。
-- アニメーション、VFX、オーディオ、UI向けのキャラクター状態取得機能：状態シグナル、歩数・足・歩行周期のクエリ、ローカル移動ベクトルと加速度ベクトル、旋回速度、地面の表面・法線・傾斜クエリ（`GroundSurface`）、およびリアルタイムの`CharacterMonitor`オーバーレイ（**設定（F10）→ インターフェース → キャラクターの状態とイベント**）。
+- アニメーション、VFX、オーディオ、UI向けのキャラクター状態取得機能：状態シグナル、歩数・足・歩行周期のクエリ、ローカル移動ベクトルと加速度ベクトル、旋回速度、地面の表面・法線・傾斜クエリ（`GroundSurface`）、およびデバッグパネル向けの`get_debug_facts()`（**設定（F10）→ インターフェース → キャラクターの状態とイベント**）。
+- `.tres`リソースでレイアウトを定義し、**Inspector**（インスペクター）でプレビューできるデバッグパネル：フレームレート、キャラクターの状態、インタラクト可能オブジェクト、操作ヒント、ネットワークの各パネルを画面の隅に分けて配置し、サイズは画面のピクセル単位で決まります（**設定（F10）→ インターフェース → デバッグパネルのサイズ**）。
 - `LevelPortal`の遷移で結ばれた3つのデモレベル（ナビゲーション、階段と斜面、巡回ルート、注目ポイント、クリックでインタラクトできるオブジェクトや近接優先度付きオブジェクト、DPI対応カスタムカーソル、遮蔽シルエット、切り替え可能な主人公の外見を実装）に加え、最大8人対応のネットワークデモ（`gdscript/network/net_launcher.tscn`）を収録しています。
-- 移動、入力、アクション、状態観測、階段・斜面、カメラとアーム、外見、設定・ローカライズ（l10n）、レベル、巡回、インタラクト可能オブジェクト、カスタムカーソル、小道具、リプレイ、ネットワークを網羅するヘッドレステストスイートと、エディター側のチェックを備えています。
+- 移動、入力、アクション、状態観測、階段・斜面、カメラとアーム、外見、設定・ローカライズ（l10n）、デバッグパネル、レベル、巡回、インタラクト可能オブジェクト、カスタムカーソル、小道具、リプレイ、ネットワークを網羅するヘッドレステストスイートと、エディター側のチェックを備えています。
 
 **含まれないもの：**ゲームパッド対応、ゲーム内のキー割り当て変更メニュー、骨格アニメーションです。入力バインドは**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）で編集でき、UIは現在の割り当てを動的に読み込みます。キャラクターモデルは静的なプリミティブの組み合わせです。
 
@@ -125,6 +126,7 @@ Shift, Space ──► CharacterActionInput ────────────
 | `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView`：ホバー強調表示、壁の遮蔽、統一された射程／近接判定、優先度選択 |
 | `cursors` | `CursorStyle`、`CursorBinding`、`CursorController`：`Input.CursorShape`に紐づけるDPI対応の静的・アニメーションハードウェアマウスカーソル |
 | `ui_screens` | 一時停止可能なウィンドウスタック`UiRoot`、`FpsCounter`、`InputNames`、`ActionTexts` |
+| `debug_panels` | `DebugPanel`とそのレイアウトリソース、`DebugPanelStyle`、`DebugPanelDock`：`.tres`ファイルでレイアウトを定義し、**Inspector**（インスペクター）でプレビューできる、ゲーム画面上のデバッグパネル |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` |
 | `network` | 権威サーバー／クライアント型ネットワーク（`ENetTransport`、`LoopbackNetwork`、予測、再接続、ワールド／スペーススキーマ、接続オーバーレイ） |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`：`click_to_move`を`ground_character`へ接続 |

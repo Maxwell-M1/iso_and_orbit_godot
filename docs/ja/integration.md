@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
+<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -28,6 +28,7 @@
 | `interactables` | `Interactable`、`InteractablePointer`、`InteractableDebugView` | クリック可能な`Interactable`ボリューム用の専用物理レイヤー（既定はレイヤー5）とアクティブな`Camera3D` |
 | `cursors` | `CursorStyle`、`CursorBinding`、`CursorController` | エンジンのみ。`CursorController`で`CursorStyle`アセットを`Input.CursorShape`スロットへ割り当てる |
 | `ui_screens` | `UiRoot`、`UiScreen`、`FpsCounter`、`InputNames`、`ActionTexts` | 組み込みの`ui_cancel`。キーでウィンドウを開く場合は`toggle_settings`。キー表記整形は**Input Map**（インプットマップ）を参照 |
+| `debug_panels` | `DebugPanel`、`DebugPanelLayout`とそのウィジェット、`DebugPanelStyle`、`DebugPanelDock` | エンジンのみ。パネルごとにデータソース（ノード、エンジン、または`set_data()`）が必要。エディタープラグインはエディター内でのプレビューにのみ使用 |
 | `levels` | `LevelHost`、`LevelSet`、`LevelPortal`、`SpawnPoint`、`LoadingScreen` | エンジンのみ。ポータルが検出する物理レイヤー上で`player`グループに属する移動対象ボディ |
 | `network` | `NetSession`、`PlayerSlot`、`NetSessionSettings`、`NetReturnFile`、`NetTransport`、`ENetTransport`、`LoopbackNetwork`、`NetWorld`、`NetSpace`、`NetKinds`、`NetSchemaRegistry`、`NetSchema`、`NetProperty`、`NetStateCodec`、`NetInputSource`、`NetPredictor`、`NetOperation`、`NetEvent`、`NetConnectionOverlay` | エンジンのみ。`NetSession`はシーンツリー内に配置が必要（物理ティックで実行）。サーバーとクライアントで物理ティックレート、種別、スキーマ、コマンドを一致させる必要がある。クライアントはワールドから通知されたレベルを読み込み`describe_space()`で記述する |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`、`NavigationMoverDriveState` | `click_to_move` + `ground_character`：`NavigationMover`を`GroundCharacter`へ接続 |

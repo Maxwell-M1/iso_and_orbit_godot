@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # ドキュメント
 
 [English](../en/index.md) · [Español](../es/index.md) · **日本語** · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -61,6 +61,7 @@ Godot 4.7でアイソメトリックやトップダウンのRPGを作るため�
 - [遮蔽物越しのシルエット](../../addons/iso_orbit/occluded_silhouette/README.ja.md)
 - [注目ポイント](../../addons/iso_orbit/points_of_interest/README.ja.md)
 - [UI画面](../../addons/iso_orbit/ui_screens/README.ja.md)
+- [デバッグパネル](../../addons/iso_orbit/debug_panels/README.ja.md)
 - [レベル切り替え](../../addons/iso_orbit/levels/README.ja.md)
 
 ### 保守

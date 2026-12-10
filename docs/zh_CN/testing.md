@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 54d79c519ac2 -->
+<!-- translation of docs/en/testing.md @ dff9371ae6d0 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -55,6 +55,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `image_settings_checks.gd` | 经典（1.3.0）与当前预设、私有环境克隆、暂停期间手动微调、锁定控件、选项卡／滚动位置记忆、重置、持久化、异常值处理以及跨关卡切换 |
 | `graphics_settings_checks.gd` | 项目／视口基准默认值、全部视口／RenderingServer／太阳光控件、FSR／TAA／超采样互锁、阴影级联混合与淡出起点、重置以及跨关卡切换 |
 | `localization_checks.gd` | 所有 `.po` 文件的翻译覆盖率、`{action}` 占位符保留、实时切换语言、全部 12 个动作改键后的格式化、已打开的工具提示／窗口／加载提示，以及网络 UI 翻译目录 |
+| `debug_panels_checks.gd` | 数据路径、格式、单位与判定颜色；在任何界面语言下都能保持面板尺寸的固定宽度占位；仅在显示时读取、仅在变化时绘制；在任何界面缩放下都以屏幕像素计的文字大小，以及作用于所有面板的单一尺寸设置；引擎数值；共享的切换动作；布局警告；曲线图、表格与日志末尾；布局预览；停靠容器；包内各脚本之间没有循环引用 |
 | `updates_checks.gd` | 针对 GitHub 与 Godot Asset Store 模拟数据的语义化版本比较、错误处理、**更新**选项卡角标，以及可选开启的启动检查（完全离线，无真实网络调用） |
 | `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
 | `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |

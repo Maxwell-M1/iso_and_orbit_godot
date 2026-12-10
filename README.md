@@ -110,14 +110,17 @@ Full input modes and combinations: [Controls](docs/en/controls.md).
 - In-game **Settings (F10)** window (Controls, Character, Camera, Display, Graphics, Image, Interface, Sound, Updates,
   and optional Network) saved to `user://settings.cfg`, with live interface language switching.
 - Character observability for animations, VFX, audio, and UI: state signals, step/foot/gait queries, local
-  movement and acceleration vectors, turn rate, ground surface/normal/slope queries (`GroundSurface`), and the live
-  `CharacterMonitor` overlay (**Settings (F10) → Interface → Character state and events**).
+  movement and acceleration vectors, turn rate, ground surface/normal/slope queries (`GroundSurface`), and
+  `get_debug_facts()` for a debug panel (**Settings (F10) → Interface → Character state and events**).
+- Debug panels laid out in `.tres` resources and previewed in the **Inspector**: the frame rate, the character's
+  state, the interactables, the controls hint and the network, kept apart in the corners of the screen and sized in
+  pixels of the screen (**Settings (F10) → Interface → Debug panel size**).
 - Three demo levels connected by `LevelPortal` transitions (demonstrating navigation, stairs and slopes, patrol routes,
   points of interest, click-to-interact and proximity-prioritized objects, DPI-aware custom cursors, occluded
   silhouettes, and selectable hero looks), plus an up-to-8-player network demo (`gdscript/network/net_launcher.tscn`).
 - Headless test suite covering movement, input, actions, state observability, stairs/slopes, camera and arm, looks,
-  settings/l10n, levels, patrols, interactables, custom cursors, props, replays, and networking, plus editor-side
-  checks.
+  settings/l10n, debug panels, levels, patrols, interactables, custom cursors, props, replays, and networking, plus
+  editor-side checks.
 
 **Not included:** gamepad support, an in-game key-rebinding menu, or skeletal character animations. Input bindings are
 edited in **Project → Project Settings → Input Map**; the UI reads current bindings dynamically. Character models are
@@ -166,6 +169,7 @@ Reusable packages live in `addons/iso_orbit/`, one standalone folder per addon (
 | `interactables` | `Interactable`, `InteractablePointer`, and `InteractableDebugView`: hover highlights, wall occlusion, unified range/proximity checks, and priority selection |
 | `cursors` | `CursorStyle`, `CursorBinding`, and `CursorController`: DPI-aware static and animated hardware mouse cursors bound to `Input.CursorShape` |
 | `ui_screens` | `UiRoot` pauseable window stack, `FpsCounter`, `InputNames`, and `ActionTexts` |
+| `debug_panels` | `DebugPanel`, its layout resources, `DebugPanelStyle`, and `DebugPanelDock`: debug panels over the game laid out in `.tres` files, with a preview in the **Inspector** |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, and `LoadingScreen` |
 | `network` | Authoritative server-client networking (`ENetTransport`, `LoopbackNetwork`, prediction, reconnection, world/space schemas, connection overlay) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: connects `click_to_move` to `ground_character` |

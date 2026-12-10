@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # Documentación
 
 [English](../en/index.md) · **Español** · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -91,6 +91,7 @@ de sistemas.
 - [Silueta tras obstáculos](../../addons/iso_orbit/occluded_silhouette/README.es.md)
 - [Puntos de interés](../../addons/iso_orbit/points_of_interest/README.es.md)
 - [Pantallas de interfaz](../../addons/iso_orbit/ui_screens/README.es.md)
+- [Paneles de depuración](../../addons/iso_orbit/debug_panels/README.es.md)
 - [Transiciones entre niveles](../../addons/iso_orbit/levels/README.es.md)
 
 ### Mantenimiento

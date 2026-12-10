@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
+<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
 # Использование в своём проекте
 
 [← Оглавление документации](index.md)
@@ -31,6 +31,7 @@
 | `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Отдельный слой физики (по умолчанию слой 5) для объёмов `Interactable` и активная `Camera3D` |
 | `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Только движок. Привяжите ресурсы `CursorStyle` к слотам `Input.CursorShape` в `CursorController` |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Встроенное `ui_cancel`; `toggle_settings`, если окно открывается клавишей. Форматирование клавиш читает **Input Map** (Список действий) |
+| `debug_panels` | `DebugPanel`, `DebugPanelLayout` и его виджеты, `DebugPanelStyle`, `DebugPanelDock` | Только движок. Источник для каждой панели: узел, движок или `set_data()`; плагин редактора нужен только для предпросмотра в редакторе |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Только движок. Тело путешественника в группе `player` на слое физики, который видят порталы |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Только движок. `NetSession` должен быть в дереве сцены (работает в физических тиках); сервер и клиенты должны разделять частоту тиков, виды, схемы и команды. Клиенты загружают и описывают (`describe_space()`) уровни, объявленные миром |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: связывает `NavigationMover` с `GroundCharacter` |

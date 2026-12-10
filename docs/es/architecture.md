@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
+<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -170,6 +170,10 @@ snake_case de su `class_name` (por ejemplo, `OrbitCameraRig` → `addons/iso_orb
 | | `FpsCounter` (`Label`) | Indicador de FPS en vivo (`fps_counter.tscn`) |
 | | `InputNames` (`RefCounted`) | Formatea tokens `{action}` a partir de las asignaciones activas de **Input Map** (Mapa de Entrada) |
 | | `ActionTexts` (`Node`) | Rellena y actualiza tokens de teclas en controles de interfaz al iniciar y al cambiar de idioma |
+| `debug_panels` | `DebugPanel` (`Control`) | Lee un nodo, el motor o `set_data()` cada `refresh_seconds` y dibuja su diseño, manteniendo su tamaño mientras cambian los valores |
+| | `DebugPanelLayout` y sus widgets (`Resource`) | Secciones de filas, recuadros de color, barras, gráficas, tablas y registros; la ruta `path` de cada celda en los datos |
+| | `DebugPanelStyle` (`Resource`) | Tamaños de texto en píxeles de la pantalla, fuente y colores; `default_style.tres`, compartido por todos los paneles |
+| | `DebugPanelDock` (`Container`) | Coloca los paneles en sus esquinas sin que se tapen unos a otros |
 | `levels` | `LevelHost` (`Node3D`) | Transiciones de nivel en hilo tras `LoadingScreen` con sincronización de navegación y calentamiento |
 | | `LevelSet` (`Node`) | Contenedor de servidor multinivel que aísla cada nivel en su propio mundo 3D en `SubViewport` |
 | | `LevelPortal` (`Area3D`) | Activador de viaje que admite avisos de confirmación o `auto_travel` instantáneo |

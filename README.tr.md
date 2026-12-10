@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 570336fbb135 -->
+<!-- translation of README.md @ 8203c8d7eb8d -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -122,14 +122,19 @@ Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
   ve isteğe bağlı Ağ).
 - Animasyonlar, görsel efektler, ses ve arayüz için karakter gözlemlenebilirliği: durum sinyalleri,
   adım/ayak/yürüyüş sorguları, yerel hareket ve ivme vektörleri, dönüş hızı, zemin yüzeyi/normali/eğimi sorguları
-  (`GroundSurface`) ve canlı `CharacterMonitor` katmanı (**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar**).
+  (`GroundSurface`) ve bir hata ayıklama paneli için `get_debug_facts()`
+  (**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar**).
+- Yerleşimi `.tres` kaynaklarında tanımlanan ve **Inspector** (Denetleyici) panelinde önizlenen hata ayıklama
+  panelleri: kare hızı, karakterin durumu, etkileşimli nesneler, kontrol ipucu ve ağ; ekranın köşelerinde birbirinden
+  ayrı durur ve boyutları ekran pikseli cinsinden belirlenir
+  (**Ayarlar (F10) → Arayüz → Hata ayıklama panellerinin boyutu**).
 - `LevelPortal` geçişleriyle birbirine bağlı üç demo seviyesi (navigasyon, merdivenler ve eğimler, devriye rotaları,
   ilgi noktaları, tıklayarak etkileşim ve yakınlık öncelikli nesneler, DPI duyarlı özel imleçler, engel arkası
   siluetler ve seçilebilir kahraman görünümleri sunar) ile 8 oyuncuya kadar ağ demosu
   (`gdscript/network/net_launcher.tscn`).
 - Hareket, girdi, eylemler, durum gözlemlenebilirliği, basamaklar/eğimler, kamera ve kolu, görünümler,
-  ayarlar/yerelleştirme (l10n), seviyeler, devriyeler, etkileşimli nesneler, özel imleçler, dekor nesneleri, yeniden
-  oynatmalar ve ağ için penceresiz test paketi ile editör içi denetimler.
+  ayarlar/yerelleştirme (l10n), hata ayıklama panelleri, seviyeler, devriyeler, etkileşimli nesneler, özel imleçler,
+  dekor nesneleri, yeniden oynatmalar ve ağ için penceresiz test paketi ile editör içi denetimler.
 
 **Dahil olmayanlar:** oyun kumandası desteği, oyun içi tuş yeniden atama menüsü veya iskelet karakter animasyonları.
 Girdi atamaları **Project → Project Settings → Input Map** (Proje → Proje Ayarları → Girdi Haritası) bölümünden
@@ -179,6 +184,7 @@ iki eklentiyi `adapter_<one>_to_<other>` adıyla birleştirir):
 | `interactables` | `Interactable`, `InteractablePointer` ve `InteractableDebugView`: üzerine gelme vurguları, duvar engellemesi, birleşik menzil/yakınlık denetimleri ve öncelik seçimi |
 | `cursors` | `CursorStyle`, `CursorBinding` ve `CursorController`: `Input.CursorShape` yuvalarına bağlı DPI duyarlı durağan ve animasyonlu donanım fare imleçleri |
 | `ui_screens` | Duraklatılabilir `UiRoot` pencere yığını, `FpsCounter`, `InputNames` ve `ActionTexts` |
+| `debug_panels` | `DebugPanel`, onun yerleşim kaynakları, `DebugPanelStyle` ve `DebugPanelDock`: yerleşimi `.tres` dosyalarında tanımlanan ve **Inspector** (Denetleyici) panelinde önizlenen, oyunun üzerindeki hata ayıklama panelleri |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint` ve `LoadingScreen` |
 | `network` | Yetkili sunucu-istemci ağı (`ENetTransport`, `LoopbackNetwork`, öngörü, yeniden bağlanma, dünya/uzay şemaları, bağlantı katmanı) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`: `click_to_move` eklentisini `ground_character` eklentisine bağlar |

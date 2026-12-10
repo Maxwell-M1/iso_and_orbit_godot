@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 54d79c519ac2 -->
+<!-- translation of docs/en/testing.md @ dff9371ae6d0 -->
 # Testes
 
 > Esta é uma tradução do [original em inglês](../en/testing.md).
@@ -79,6 +79,7 @@ específicos durante a iteração e rode a suíte completa antes de integrar alt
 | `image_settings_checks.gd` | Predefinições Clássico (1.3.0) e Atual, clonagem privada de ambiente, ajustes manuais durante pausa, controles bloqueados, memória de aba e rolagem, redefinição, persistência, valores inválidos e troca de nível |
 | `graphics_settings_checks.gd` | Padrões base de projeto/viewport, todos os controles de viewport/RenderingServer/sol, bloqueios de FSR/TAA/superamostragem, mesclagem de cascatas de sombras e início do esmaecimento, redefinição e troca de nível |
 | `localization_checks.gd` | Cobertura de tradução em todos os arquivos `.po`, preservação de marcadores `{action}`, troca de idioma ao vivo, formatação de ações remapeadas para todas as 12 ações, dicas/janelas abertas/dicas de carregamento e catálogos de UI de rede |
+| `debug_panels_checks.gd` | Caminhos nos dados, formatos, unidades e cores de avaliação; espaços de largura fixa que mantêm o tamanho do painel em qualquer idioma da interface; leitura só enquanto visível e redesenho só quando algo muda; tamanhos de texto em pixels da tela em qualquer escala da interface e uma única configuração de tamanho para todos os painéis; os valores da engine; uma ação de alternância compartilhada; avisos de layout; gráficos, tabelas e finais de registro; pré-visualizações de layouts; o dock; nenhum ciclo entre os scripts do pacote |
 | `updates_checks.gd` | Comparação semver em simulações do GitHub e da Godot Asset Store, tratamento de erros, marcador da aba **Atualizações** e checagem opcional na inicialização (offline, sem chamadas de rede) |
 | `level_checks.gd` | Busca de `SpawnPoint` e reservas para vários corpos via `find_free_place()`, avisos de ação, progresso e posse de pausa de `LoadingScreen`, trocas em thread, preservação do estado do herói, recuperação de falhas, transições retidas e canceladas, isolamento multimundo de `LevelSet` e `let_input_through()` |
 | `level_load_leak_checks.gd` | Inicia processos filhos isolados do Godot (`tests/level_load_probe.gd`) carregando cada nível da demo via `LevelSet` e `LevelHost`, falhando em qualquer erro de saída, aviso ou include de shader vazado ([Problemas conhecidos](known-issues.md#arquivos-do-projeto)) |

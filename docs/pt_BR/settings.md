@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d8c88077c957 -->
+<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -204,10 +204,12 @@ segundo plano.
 | **Linha do caminho do personagem** | `interface/path_line` | Desligado | Visibilidade de `Hero/PathView` |
 | **Estado do personagem e eventos** | `interface/character_state` | Desligado | Visibilidade de `DebugPanels/Dock/CharacterState` (um `DebugPanel` com `GroundCharacter.get_debug_facts()` e `get_debug_log()`) |
 | **Objetos: áreas de clique e alcance** | `interface/interactables_debug` | Desligado | Visibilidade de `DebugPanels/Dock/InteractablesState` (um `DebugPanel` com `InteractablePointer.get_debug_facts()` e `ClickToInteract.get_debug_facts()`) e do `InteractableDebugView` do herói |
+| **Tamanho dos painéis de depuração**: Minúsculo / Pequeno / Normal / Grande | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` do `default_style.tres` compartilhado: todos os painéis de depuração da demo (14, 15, 19 ou 24 px da tela) |
 
 **Escala da interface** redimensiona todos os elementos 2D do HUD, avisos, tela de carregamento e janelas sem tocar na
-viewport 3D (100% é o tamanho original). Arrastar o controle deslizante aplica ao soltar o mouse para não deslocar o
-controle sob o cursor; ajustes por teclado e roda do mouse aplicam-se imediatamente.
+viewport 3D (100% é o tamanho original); os painéis de depuração mantêm o próprio tamanho (**Tamanho dos painéis de
+depuração**). Arrastar o controle deslizante aplica ao soltar o mouse para não deslocar o controle sob o cursor;
+ajustes por teclado e roda do mouse aplicam-se imediatamente.
 
 Uma segunda flag salva, `interface/language_chosen`, registra se um idioma da interface já foi escolhido na primeira
 execução (ou alterado manualmente em **Interface → Idioma**). **Redefinir tudo** redefine `interface/language` para

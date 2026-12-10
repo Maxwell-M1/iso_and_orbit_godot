@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d8c88077c957 -->
+<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -152,8 +152,9 @@
 | **角色路径线** | `interface/path_line` | 关 | `Hero/PathView` 可见性 |
 | **角色状态和事件** | `interface/character_state` | 关 | `DebugPanels/Dock/CharacterState` 可见性（显示 `GroundCharacter.get_debug_facts()` 和 `get_debug_log()` 的 `DebugPanel`） |
 | **物体：点击区域与交互范围** | `interface/interactables_debug` | 关 | `DebugPanels/Dock/InteractablesState`（显示 `InteractablePointer.get_debug_facts()` 和 `ClickToInteract.get_debug_facts()` 的 `DebugPanel`）以及英雄的 `InteractableDebugView` 的可见性 |
+| **调试面板大小**：极小 / 小 / 标准 / 大 | `interface/debug_panel_size` | 标准 | 共享的 `default_style.tres` 的 `DebugPanelStyle.size`：演示项目的所有调试面板（屏幕上的 14、15、19 或 24 px） |
 
-**界面缩放**会统一缩放所有 2D HUD 浮层、操作提示、加载画面和窗口，而不影响 3D 视口（100% 为场景原始制作尺寸）。用鼠标拖动滑块会在松开鼠标时应用，避免滑块在光标下方移位；键盘与鼠标滚轮调整则会立即生效。
+**界面缩放**会统一缩放所有 2D HUD 浮层、操作提示、加载画面和窗口，而不影响 3D 视口（100% 为场景原始制作尺寸）；调试面板保持各自的大小（**调试面板大小**）。用鼠标拖动滑块会在松开鼠标时应用，避免滑块在光标下方移位；键盘与鼠标滚轮调整则会立即生效。
 
 另一项保存的标志 `interface/language_chosen` 用于记录首次启动时是否已选择界面语言（或已在**界面 → 语言**中手动更改）。点击**全部重置**会将 `interface/language` 重置为英文，同时保留 `interface/language_chosen`，确保首次启动的语言选择窗口不会再次出现。
 

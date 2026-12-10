@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ 082ec3e39e50 -->
+<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
 # Belgeler
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · **Türkçe** · [简体中文](../zh_CN/index.md)
@@ -86,6 +86,7 @@ Aşağıdan bir konu seçin. Bağımsız eklenti kurulum kılavuzları sistem ba
 - [Engellerin arkasında siluet](../../addons/iso_orbit/occluded_silhouette/README.tr.md)
 - [İlgi noktaları](../../addons/iso_orbit/points_of_interest/README.tr.md)
 - [Arayüz pencereleri](../../addons/iso_orbit/ui_screens/README.tr.md)
+- [Hata ayıklama panelleri](../../addons/iso_orbit/debug_panels/README.tr.md)
 - [Seviye geçişleri](../../addons/iso_orbit/levels/README.tr.md)
 
 ### Bakım

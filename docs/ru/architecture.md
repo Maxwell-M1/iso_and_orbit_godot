@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
+<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -167,6 +167,10 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `FpsCounter` (`Label`) | Живой счётчик FPS (`fps_counter.tscn`) |
 | | `InputNames` (`RefCounted`) | Форматирует токены `{action}` из текущих привязок **Input Map** (Список действий) |
 | | `ActionTexts` (`Node`) | Заполняет и обновляет токены клавиш в элементах UI на старте и при смене языка |
+| `debug_panels` | `DebugPanel` (`Control`) | Каждые `refresh_seconds` читает узел, движок или `set_data()` и рисует свой макет, сохраняя размер при смене значений |
+| | `DebugPanelLayout` и его виджеты (`Resource`) | Разделы из строк, плашки, шкалы, графики, таблицы и журналы; у каждой ячейки свой путь `path` в данных |
+| | `DebugPanelStyle` (`Resource`) | Размеры текста в пикселях экрана, шрифт и цвета; `default_style.tres` — общий стиль всех панелей |
+| | `DebugPanelDock` (`Container`) | Расставляет панели по их углам так, чтобы они не перекрывали друг друга |
 | `levels` | `LevelHost` (`Node3D`) | Фоновые переходы уровней за `LoadingScreen` с синхронизацией навигации и прогревом |
 | | `LevelSet` (`Node`) | Серверный контейнер нескольких уровней, изолирующий каждый уровень в собственном 3D-мире `SubViewport` |
 | | `LevelPortal` (`Area3D`) | Триггер перехода с подтверждением или мгновенным `auto_travel` |

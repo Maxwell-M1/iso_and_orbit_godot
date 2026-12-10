@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 966f777e4c2d -->
+<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -32,6 +32,7 @@ Aşağıdaki dosya yolları proje köküne (`project.godot` yanına) göredir; G
 | `interactables` | `Interactable`, `InteractablePointer`, `InteractableDebugView` | Tıklanabilir `Interactable` hacimleri için ayrılmış bir fizik katmanı (varsayılan katman 5) ve etkin bir `Camera3D` |
 | `cursors` | `CursorStyle`, `CursorBinding`, `CursorController` | Yalnızca motor. `CursorController` içinde `CursorStyle` varlıklarını `Input.CursorShape` yuvalarına bağlayın |
 | `ui_screens` | `UiRoot`, `UiScreen`, `FpsCounter`, `InputNames`, `ActionTexts` | Yerleşik `ui_cancel`; pencereyi tuşla açmak için `toggle_settings`. Tuş biçimlendirme **Input Map** (Girdi Haritası) verisini okur |
+| `debug_panels` | `DebugPanel`, `DebugPanelLayout` ve widget'ları, `DebugPanelStyle`, `DebugPanelDock` | Yalnızca motor. Her panel için bir veri kaynağı: bir düğüm, motor veya `set_data()`; editör eklentisi yalnızca editördeki önizlemeler için |
 | `levels` | `LevelHost`, `LevelSet`, `LevelPortal`, `SpawnPoint`, `LoadingScreen` | Yalnızca motor. Portalların gördüğü bir fizik katmanında ve `player` grubunda yer alan yolcu gövdesi |
 | `network` | `NetSession`, `PlayerSlot`, `NetSessionSettings`, `NetReturnFile`, `NetTransport`, `ENetTransport`, `LoopbackNetwork`, `NetWorld`, `NetSpace`, `NetKinds`, `NetSchemaRegistry`, `NetSchema`, `NetProperty`, `NetStateCodec`, `NetInputSource`, `NetPredictor`, `NetOperation`, `NetEvent`, `NetConnectionOverlay` | Yalnızca motor. `NetSession` sahne ağacında yer almalıdır (fizik adımlarında çalışır); sunucu ve istemciler aynı fizik adım (physics tick) hızını, türleri, şemaları ve komutları paylaşmalıdır. İstemciler dünyanın duyurduğu seviyeleri yükler ve tanımlar (`describe_space()`) |
 | `adapter_click_to_move_to_ground_character` | `NavigationMoverDrive`, `NavigationMoverDriveState` | `click_to_move` + `ground_character`: `NavigationMover` ile `GroundCharacter` düğümlerini bağlar |
