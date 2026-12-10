@@ -1,9 +1,9 @@
 extends SceneTree
 ## Windowless checks of the demo: running and navigation, the world and the characters in it, the hero look, sprint and
 ## jump, what the character reports, stairs and slopes, mouse and keys, the camera and its arm, the settings window,
-## interface languages, levels and the teleport. The check suites are [code]tests/*_checks.gd[/code] (the base is
-## [code]tests/check_suite.gd[/code]); they run in the order of [constant SUITES] on the same main scene, followed by
-## the available [constant OPTIONAL_SUITES].
+## interface languages, debug panels, levels and the teleport. The check suites are [code]tests/*_checks.gd[/code]
+## (the base is [code]tests/check_suite.gd[/code]); they run in the order of [constant SUITES] on the same main scene,
+## followed by the available [constant OPTIONAL_SUITES].
 ##
 ## Run from the project folder (never saves the player's settings, exit code 1 on failure):
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
@@ -30,6 +30,7 @@ const SUITES := [
 	preload("res://tests/image_settings_checks.gd"),
 	preload("res://tests/graphics_settings_checks.gd"),
 	preload("res://tests/localization_checks.gd"),
+	preload("res://tests/debug_panels_checks.gd"),
 	preload("res://tests/updates_checks.gd"),
 	preload("res://tests/level_checks.gd"),
 	preload("res://tests/level_load_leak_checks.gd"),

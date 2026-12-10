@@ -1,0 +1,336 @@
+@tool
+class_name DebugPanel
+extends Control
+## A debug panel over the game: the values of its data laid out by a [DebugPanelLayout] (sections, rows, chips,
+## bars) and drawn in a [DebugPanelStyle]. The data comes from a node ([member source_node], with or without
+## [member source_method]), from the engine (frame rate, frame time, draw calls, memory) or from code
+## ([method set_data]); each cell of the layout names where its value is in it.
+## [br][br]
+## The panel reads its data [member refresh_seconds] apart and draws again only when a text or a color has changed:
+## in between it costs the game nothing. Every value has a place of a fixed width, so the panel keeps its size while
+## its values change; a value wider than its place widens the panel until it is hidden. A hidden panel reads nothing.
+## Its size is the size of its contents, in pixels of the screen set by the style: anchor it to a corner, with its
+## grow direction away from the corner. It lets the mouse through and keeps working while the game is paused.
+
+const Look := preload("views/look.gd")
+const CellView := preload("views/cell_view.gd")
+const WidgetView := preload("views/widget_view.gd")
+const SectionView := preload("views/section_view.gd")
+const ChipsView := preload("views/chips_view.gd")
+
+## Where the data of the panel comes from.
+enum Source {
+	## [member source_node]: what [member source_method] returns, or the node itself without a method.
+	NODE,
+	## The engine: [code]fps[/code] and [code]frame_ms[/code] over the time since the last refresh,
+	## [code]process_ms[/code] and [code]physics_ms[/code] of the last frame, [code]draw_calls[/code],
+	## [code]primitives[/code] and [code]objects_drawn[/code] of the last frame, [code]objects[/code],
+	## [code]nodes[/code], [code]orphan_nodes[/code], [code]memory_mib[/code] and [code]video_mib[/code].
+	ENGINE,
+	## What the game gives to [method set_data].
+	CODE,
+}
+
+## What the panel shows.
+@export var layout: DebugPanelLayout:
+	set(value):
+		layout = value
+		update_configuration_warnings()
+		_relayout()
+## How the panel looks; empty: the style of [constant DebugPanelStyle.DEFAULT_PATH], shared by all panels without
+## a style of their own.
+@export var style: DebugPanelStyle:
+	set(value):
+		style = value
+		if is_node_ready() and not Engine.is_editor_hint():
+			_watch_style()
+			_relayout()
+## Where the panel's data comes from.
+@export var source := Source.NODE:
+	set(value):
+		source = value
+		notify_property_list_changed()
+		update_configuration_warnings()
+## The node whose data the panel shows, for [constant NODE].
+@export var source_node: Node:
+	set(value):
+		source_node = value
+		update_configuration_warnings()
+## The method of [member source_node] that returns the data, called without arguments at each refresh; empty: the
+## data is the node itself, and the cells read its properties.
+@export var source_method := &"":
+	set(value):
+		source_method = value
+		update_configuration_warnings()
+## How long apart the panel reads its data, in real time.
+@export_range(0.05, 5.0, 0.05, "or_greater", "suffix:s") var refresh_seconds := 0.25
+## The input action that shows and hides the panel; empty for none. Several panels may share one: the press goes on to
+## the others.
+@export_custom(PROPERTY_HINT_INPUT_NAME, "") var toggle_action := &"":
+	set(value):
+		toggle_action = value
+		update_configuration_warnings()
+		set_process_unhandled_input(toggle_action != &"" and not Engine.is_editor_hint())
+
+var _look: Look
+var _views: Array[WidgetView] = []
+# The size of the contents in pixels of the screen.
+var _content := Vector2.ZERO
+# The screen pixels of one pixel of the canvas when the panel was laid out.
+var _scale := 1.0
+# Where the panel's corner was on the screen when it was drawn, less whole pixels: it is drawn on whole pixels.
+var _drawn_fraction := Vector2.ZERO
+var _next_refresh_usec := 0
+var _watched_style: DebugPanelStyle
+# The style of DEFAULT_PATH, held while the panel lives: every panel gets the same one from the resource cache.
+var _shared_style: DebugPanelStyle
+var _data: Variant
+var _frames_at := 0
+var _usec_at := 0
+var _missing_method_reported := false
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	process_mode = PROCESS_MODE_ALWAYS
+
+
+func _ready() -> void:
+	set_process_unhandled_input(toggle_action != &"" and not Engine.is_editor_hint())
+	set_process(false)
+	if Engine.is_editor_hint():
+		return
+	_watch_style()
+	_show()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and not Engine.is_editor_hint():
+		if is_visible_in_tree():
+			_show()
+		else:
+			set_process(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if InputMap.has_action(toggle_action) and event.is_action_pressed(toggle_action):
+		visible = not visible
+
+
+func _process(_delta: float) -> void:
+	if Time.get_ticks_usec() >= _next_refresh_usec:
+		refresh()
+
+
+func _draw() -> void:
+	if _look == null:
+		return
+	# Draws in pixels of the screen from a whole pixel: the text stays sharp at any scale of the canvas.
+	var origin := _get_screen_transform().origin
+	_drawn_fraction = origin - origin.floor()
+	draw_set_transform((origin.round() - origin) / _scale, 0.0, Vector2.ONE / _scale)
+	if _look.background != null:
+		draw_style_box(_look.background, Rect2(Vector2.ZERO, (size * _scale).round()))
+	var top := _look.padding
+	for view in _views:
+		view.draw(self, Vector2(_look.padding, top), _look)
+		top += view.size.y + _look.gap
+
+
+func _get_minimum_size() -> Vector2:
+	return _content / _scale
+
+
+## Reads the data now and draws what has changed; the next refresh comes [member refresh_seconds] later. A panel lays
+## itself out again here when the scale of the screen has changed.
+func refresh() -> void:
+	_next_refresh_usec = Time.get_ticks_usec() + roundi(refresh_seconds * 1_000_000.0)
+	if _look == null or not is_equal_approx(absf(_get_screen_transform().get_scale().y), _scale):
+		_rebuild()
+	var data: Variant = _read_data()
+	var found := CellView.SAME
+	for view in _views:
+		found |= view.update(data, _look)
+	if found & CellView.WIDER:
+		_measure_content()
+	var origin := _get_screen_transform().origin
+	if found != CellView.SAME or not (origin - origin.floor()).is_equal_approx(_drawn_fraction):
+		queue_redraw()
+
+
+## Gives the panel its data, for [constant CODE]: any value the cells' paths read, usually a dictionary. It shows at
+## the next refresh, or at once after [method refresh].
+func set_data(data: Variant) -> void:
+	_data = data
+
+
+## What the panel reads from the engine for [constant ENGINE]; the frame rate and time are over the frames since the
+## last call of this panel.
+func get_engine_facts() -> Dictionary:
+	var frames := Engine.get_process_frames()
+	var usec := Time.get_ticks_usec()
+	var frame_ms := -1.0
+	if frames > _frames_at and _usec_at > 0:
+		frame_ms = (usec - _usec_at) / 1000.0 / (frames - _frames_at)
+	elif Engine.get_frames_per_second() > 0.0:
+		# No frame since the last call: the engine's count of the last second.
+		frame_ms = 1000.0 / Engine.get_frames_per_second()
+	_frames_at = frames
+	_usec_at = usec
+	return {
+		"fps": 1000.0 / frame_ms if frame_ms > 0.0 else -1.0,
+		"frame_ms": frame_ms,
+		"process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		"physics_ms": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"primitives": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+		"objects_drawn": int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"orphan_nodes": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		"memory_mib": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		"video_mib": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+	}
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings := PackedStringArray()
+	if layout == null:
+		warnings.append("Assign a Layout: what the panel shows.")
+	else:
+		warnings.append_array(_get_layout_problems())
+	if source == Source.NODE:
+		if source_node == null:
+			warnings.append("Assign a Source Node, or choose another Source.")
+		elif source_method != &"" and not source_node.has_method(source_method):
+			warnings.append("The Source Node has no method %s." % source_method)
+	if toggle_action != &"" and not ProjectSettings.has_setting("input/" + toggle_action):
+		warnings.append("The Toggle Action %s is not in the Input Map." % toggle_action)
+	return warnings
+
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name in [&"source_node", &"source_method"] and source != Source.NODE:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
+# Formats of the layout's values that the % operator cannot use.
+func _get_layout_problems() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for widget in layout.widgets:
+		var values: Array[DebugPanelValue] = []
+		if widget is DebugPanelChips:
+			values.assign((widget as DebugPanelChips).chips)
+		elif widget is DebugPanelSection:
+			for row in (widget as DebugPanelSection).rows:
+				if row != null:
+					for cell in row.cells:
+						if cell is DebugPanelValue:
+							values.append(cell)
+		for value in values:
+			if value != null and DebugPanelValue.get_format_kind(value.format).is_empty():
+				problems.append("The value of \"%s\" has a format the %% operator cannot use: \"%s\"."
+						% [value.path, value.format])
+	return problems
+
+
+# Shown again: laid out anew from the samples, so that it no longer keeps what it widened for, and filled at once.
+func _show() -> void:
+	_frames_at = Engine.get_process_frames()
+	_usec_at = Time.get_ticks_usec()
+	_look = null
+	if is_visible_in_tree():
+		set_process(true)
+		refresh()
+
+
+# Lays the panel out anew: at once if it is shown, else when it is shown again.
+func _relayout() -> void:
+	if not is_node_ready() or Engine.is_editor_hint():
+		return
+	_look = null
+	if is_visible_in_tree():
+		refresh()
+
+
+func _watch_style() -> void:
+	var watched := _get_style()
+	if watched == _watched_style:
+		return
+	if _watched_style != null:
+		_watched_style.changed.disconnect(_relayout)
+	_watched_style = watched
+	_watched_style.changed.connect(_relayout)
+
+
+func _get_style() -> DebugPanelStyle:
+	if style != null:
+		return style
+	if _shared_style == null:
+		if ResourceLoader.exists(DebugPanelStyle.DEFAULT_PATH):
+			_shared_style = load(DebugPanelStyle.DEFAULT_PATH) as DebugPanelStyle
+		if _shared_style == null:
+			push_warning("DebugPanel %s: no style at %s; the panel uses one of its own." % [name,
+					DebugPanelStyle.DEFAULT_PATH])
+			_shared_style = DebugPanelStyle.new()
+	return _shared_style
+
+
+# Makes the views of the layout and lays them out for the style and the scale of the screen now.
+func _rebuild() -> void:
+	_scale = maxf(absf(_get_screen_transform().get_scale().y), 0.001)
+	_look = Look.new(_get_style())
+	_views.clear()
+	if layout != null:
+		for widget in layout.widgets:
+			if widget != null:
+				_views.append(_make_view(widget))
+	for view in _views:
+		view.measure(_look)
+	if source == Source.NODE and source_node != null and source_method != &"" \
+			and not source_node.has_method(source_method) and not _missing_method_reported:
+		_missing_method_reported = true
+		push_warning("DebugPanel %s: the source node %s has no method %s." % [name, source_node.name, source_method])
+	_measure_content()
+	queue_redraw()
+
+
+# What shows [param widget] on this panel.
+func _make_view(widget: DebugPanelWidget) -> WidgetView:
+	if widget is DebugPanelSection:
+		return SectionView.new(widget)
+	if widget is DebugPanelChips:
+		return ChipsView.new(widget)
+	return WidgetView.new()
+
+
+func _measure_content() -> void:
+	var content := Vector2.ZERO
+	for view in _views:
+		content.x = maxf(content.x, view.size.x)
+		content.y += view.size.y
+	if not _views.is_empty():
+		content.y += _look.gap * (_views.size() - 1)
+		content += Vector2.ONE * 2.0 * _look.padding
+	_content = content.ceil()
+	update_minimum_size()
+
+
+func _read_data() -> Variant:
+	match source:
+		Source.ENGINE:
+			return get_engine_facts()
+		Source.CODE:
+			return _data
+	if not is_instance_valid(source_node):
+		return null
+	if source_method == &"":
+		return source_node
+	return source_node.call(source_method) if source_node.has_method(source_method) else null
+
+
+# From the panel's canvas to pixels of the screen; the identity outside the tree.
+func _get_screen_transform() -> Transform2D:
+	if not is_inside_tree():
+		return Transform2D.IDENTITY
+	return get_viewport().get_final_transform() * get_global_transform_with_canvas()

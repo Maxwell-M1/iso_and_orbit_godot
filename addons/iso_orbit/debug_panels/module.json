@@ -1,0 +1,8 @@
+{
+  "id": "debug_panels",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Debug panels over the game, laid out in resources: values of any node, the engine or code, in sections, rows, chips and bars that keep their places.",
+  "godot": "4.7",
+  "dependencies": []
+}

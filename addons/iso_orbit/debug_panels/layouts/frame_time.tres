@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="DebugPanelLayout" format=3 uid="uid://bnqinoo6a4mx3"]
+
+[ext_resource type="Script" uid="uid://i20kmwfugb0w" path="res://addons/iso_orbit/debug_panels/debug_panel_layout.gd" id="1_oolut"]
+[ext_resource type="Script" uid="uid://c4ji04cky5ypo" path="res://addons/iso_orbit/debug_panels/debug_panel_widget.gd" id="2_mxhvc"]
+[ext_resource type="Script" uid="uid://bkt2uix4hijfp" path="res://addons/iso_orbit/debug_panels/debug_panel_row.gd" id="3_mmx7b"]
+[ext_resource type="Script" uid="uid://b0p860nisvl6g" path="res://addons/iso_orbit/debug_panels/debug_panel_cell.gd" id="4_bp02y"]
+[ext_resource type="Script" uid="uid://dehuvcxh31kc1" path="res://addons/iso_orbit/debug_panels/debug_panel_value.gd" id="5_d17f5"]
+[ext_resource type="Script" uid="uid://jpxhvuxbsp3i" path="res://addons/iso_orbit/debug_panels/debug_panel_section.gd" id="6_jmc1v"]
+
+[sub_resource type="Resource" id="Resource_oolut"]
+script = ExtResource("5_d17f5")
+format = "%.2f"
+unit = "FPS"
+sample = "9999.99"
+path = "fps"
+negative_unknown = true
+judge = 2
+warn_at = 50.0
+bad_at = 30.0
+
+[sub_resource type="Resource" id="Resource_mxhvc"]
+script = ExtResource("3_mmx7b")
+cells = Array[ExtResource("4_bp02y")]([SubResource("Resource_oolut")])
+
+[sub_resource type="Resource" id="Resource_mmx7b"]
+script = ExtResource("5_d17f5")
+format = "%.2f"
+unit = "ms"
+sample = "999.99"
+path = "frame_ms"
+negative_unknown = true
+judge = 1
+warn_at = 20.0
+bad_at = 33.4
+
+[sub_resource type="Resource" id="Resource_bp02y"]
+script = ExtResource("3_mmx7b")
+cells = Array[ExtResource("4_bp02y")]([SubResource("Resource_mmx7b")])
+
+[sub_resource type="Resource" id="Resource_d17f5"]
+script = ExtResource("6_jmc1v")
+rows = Array[ExtResource("3_mmx7b")]([SubResource("Resource_mxhvc"), SubResource("Resource_bp02y")])
+
+[resource]
+script = ExtResource("1_oolut")
+widgets = Array[ExtResource("2_mxhvc")]([SubResource("Resource_d17f5")])

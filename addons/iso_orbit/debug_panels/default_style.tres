@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DebugPanelStyle" format=3 uid="uid://c5nv00fmkcfb"]
+
+[ext_resource type="Script" uid="uid://b1qofbi7b7mjp" path="res://addons/iso_orbit/debug_panels/debug_panel_style.gd" id="1_0v675"]
+
+[resource]
+script = ExtResource("1_0v675")
