@@ -29,6 +29,8 @@ func _checks() -> Array[Callable]:
 		_check_click_filter_kept,
 		_check_no_script_cycles,
 		_check_shared_highlight_meshes,
+		_check_debug_view_lines_over_ground,
+		_check_debug_view_approach_spots,
 		_check_debug_setting,
 		_check_nodes_survive_reparent,
 	]
@@ -1397,6 +1399,131 @@ func _check_no_script_cycles() -> void:
 			"res://addons/iso_orbit/adapter_click_to_move_to_interactables/"]:
 		var cycle: PackedStringArray = finder.find_cycle(finder.script_references(folder))
 		_expect(cycle.is_empty(), "no cycle among the scripts of %s: %s" % [folder, " → ".join(cycle)])
+
+
+## The debug view draws every line a little toward the camera: the bottom ring of a click volume that stands on the
+## ground lies above the ground plane in the drawing, so the ground neither hides it nor makes it flicker. It draws
+## them before a sign ([Label3D]) and other see-through things, so a line that crosses a sign does not cover its text.
+func _check_debug_view_lines_over_ground() -> void:
+	print("\n== interactables: the debug view's lines on the ground")
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	view.size = Vector2i(320, 240)
+	_tree.root.add_child(view)
+	var cam := Camera3D.new()
+	cam.position = Vector3(0.0, 6.0, 6.0)
+	view.add_child(cam)
+	cam.look_at(Vector3.ZERO)
+	var item := Interactable.new()
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.height = 1.4
+	cylinder.radius = 0.6
+	shape.shape = cylinder
+	shape.position.y = 0.7
+	item.add_child(shape)
+	item.interaction_range = 0.0
+	view.add_child(item)
+	var debug_view := InteractableDebugView.new()
+	view.add_child(debug_view)
+	await _frames(2)
+	var lowest := INF
+	var mesh := debug_view.get(&"_mesh") as ImmediateMesh
+	for surface in mesh.get_surface_count():
+		for vertex: Vector3 in mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			lowest = minf(lowest, vertex.y)
+	debug_view.set(&"lift_toward_camera", 0.0)
+	await _frames(1)
+	var lowest_unlifted := INF
+	for surface in mesh.get_surface_count():
+		for vertex: Vector3 in mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			lowest_unlifted = minf(lowest_unlifted, vertex.y)
+	var sign := Label3D.new()
+	var lines_priority := (debug_view.get(&"_material") as Material).render_priority
+	var sign_priority := sign.render_priority
+	sign.free()
+	view.free()
+	await _frames(1)
+	print("  lowest point of the drawing: %.3f m, with no lift %.3f m" % [lowest, lowest_unlifted])
+	_expect(lowest > 0.03 and lowest != INF, "no line of the drawing lies in the ground plane of the volume's bottom")
+	_expect(is_zero_approx(lowest_unlifted), "with no lift the bottom ring lies on the ground, where it was")
+	_expect(lines_priority < sign_priority, "the lines are drawn before a sign (render priority %d, the sign's %d)"
+			% [lines_priority, sign_priority])
+
+
+## The debug view marks the spot an actor walks onto before using an object only where there is one: the object's
+## approach_point or its proximity area. A plain object is used as soon as the actor is in range, from its own side,
+## so the view marks no spot for it, only the range.
+func _check_debug_view_approach_spots() -> void:
+	print("
+== interactables: the debug view marks only the spots an actor walks onto")
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	view.size = Vector2i(320, 240)
+	_tree.root.add_child(view)
+	var cam := Camera3D.new()
+	cam.position = Vector3(0.0, 8.0, 8.0)
+	view.add_child(cam)
+	cam.look_at(Vector3.ZERO)
+	var item := Interactable.new()
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 0.4
+	shape.shape = cylinder
+	shape.position.y = 0.5
+	item.add_child(shape)
+	item.interaction_range = 3.0
+	view.add_child(item)
+	var debug_view := InteractableDebugView.new()
+	view.add_child(debug_view)
+	await _frames(2)
+	var plain := _spot_points(debug_view)
+	var marker := Marker3D.new()
+	marker.position = Vector3(2.0, 0.0, 0.0)
+	view.add_child(marker)
+	item.approach_point = marker
+	await _frames(1)
+	var at_marker := _spot_points(debug_view)
+	item.approach_point = null
+	var pad := Area3D.new()
+	pad.position = Vector3(-2.0, 0.0, 1.0)
+	view.add_child(pad)
+	item.proximity_area = pad
+	await _frames(1)
+	var on_pad := _spot_points(debug_view)
+	# Where an actor walks to for the area: its position, put on the navigation mesh where there is one.
+	var pad_spot := item.get_approach_position()
+	var marker_spot := marker.global_position
+	view.free()
+	await _frames(1)
+	var near := func(points: PackedVector3Array, spot: Vector3) -> bool:
+		return not points.is_empty() and Array(points).any(func(point: Vector3) -> bool:
+			return Vector2(point.x - spot.x, point.z - spot.z).length() < 0.5)
+	print("  spot points: plain %d, with an approach point %d, with a proximity area %d" % [
+		plain.size(), at_marker.size(), on_pad.size()])
+	_expect(plain.is_empty(), "a plain object, used from wherever the actor enters its range, has no spot drawn")
+	_expect(near.call(at_marker, marker_spot), "an approach point is drawn where the marker is")
+	_expect(near.call(on_pad, pad_spot), "a proximity area's spot is drawn where an actor walks to for it")
+
+
+# The drawn points in the debug view's approach color: the spot ring and the beam to an approach point.
+func _spot_points(debug_view: InteractableDebugView) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var mesh := debug_view.get(&"_mesh") as ImmediateMesh
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for index in vertices.size():
+			if _same_color(colors[index], debug_view.approach_color):
+				points.append(vertices[index])
+	return points
+
+
+# Whether two colors are the same within one step of 8 bits a channel: the mesh keeps colors so.
+static func _same_color(first: Color, second: Color) -> bool:
+	return absf(first.r - second.r) < 0.01 and absf(first.g - second.g) < 0.01 and absf(first.b - second.b) < 0.01 \
+			and absf(first.a - second.a) < 0.01
 
 
 ## Two interactables that share their highlight meshes, each with its own material: the mesh shows the newest one's

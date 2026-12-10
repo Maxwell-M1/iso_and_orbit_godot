@@ -2,10 +2,17 @@ class_name InteractableDebugView
 extends Node3D
 ## Optional debug overlay drawing the click volumes, approach points and ranges of [Interactable] nodes in the world.
 ##
+## A small ring marks the spot an actor walks onto before using an object: its [member Interactable.approach_point]
+## (with a line to the object) or the place of its [member Interactable.proximity_area]. An object without either has
+## no such spot: an actor uses it as soon as it is within the range ring, from its own side, so only that ring is drawn.
+##
 ## Keep [member Node3D.visible] set to [code]false[/code] during normal play: when hidden, the node performs no
 ## per-frame work. When visible, it draws thick 3D wireframes (>= 8 cm beams) that stay legible in downscaled captures,
-## with the object under [member pointer] in [member hovered_color]. The text of what the pointer sees comes from
-## [method InteractablePointer.get_debug_facts], for a debug panel.
+## with the object under [member pointer] in [member hovered_color]. Every line is drawn a little toward the camera
+## ([member lift_toward_camera]), so that a line lying on the ground, such as the bottom of a click volume that stands
+## on it, neither sinks into the ground nor flickers as the view moves. The lines are drawn under every other
+## see-through thing, such as a [Label3D] sign: a line that crosses a sign does not cover its text. The text of what the
+## pointer sees comes from [method InteractablePointer.get_debug_facts], for a debug panel.
 
 ## Optional pointer whose hovered object is drawn in [member hovered_color].
 @export var pointer: InteractablePointer
@@ -17,11 +24,18 @@ extends Node3D
 @export var approach_color := Color(0.3, 1.0, 0.45, 0.95)
 ## Half-width of 3D debug beams, m (full width is twice this value; default 0.08 m total width).
 @export_range(0.02, 0.2, 0.005, "suffix:m") var beam_half_width := 0.04
+## How far each line is drawn toward the camera along the line of sight. A line within this distance behind a surface
+## shows through it; 0 draws the lines where they are, and those on a surface flicker in it.
+@export_range(0.0, 0.5, 0.01, "suffix:m") var lift_toward_camera := 0.1
 
 var _mesh_instance: MeshInstance3D
 var _mesh: ImmediateMesh
 var _material: StandardMaterial3D
 var _surface_open := false
+# Toward the camera, for the frame being drawn: the camera's position and, for an orthogonal camera, its back.
+var _eye := Vector3.ZERO
+var _orthogonal_back := Vector3.ZERO
+var _lift := 0.0
 
 
 func _ready() -> void:
@@ -50,6 +64,8 @@ func _build_visuals() -> void:
 	_material.vertex_color_use_as_albedo = true
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Under every other see-through thing: a sign or a name over an object stays readable where a line crosses it.
+	_material.render_priority = Material.RENDER_PRIORITY_MIN
 	_mesh_instance = MeshInstance3D.new()
 	_mesh_instance.top_level = true
 	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -73,6 +89,11 @@ func _redraw() -> void:
 	var nodes := get_tree().get_nodes_in_group(Interactable.GROUP)
 	var camera := get_viewport().get_camera_3d()
 	var view_forward := -camera.global_basis.z if camera != null else Vector3.FORWARD
+	_lift = lift_toward_camera if camera != null else 0.0
+	if camera != null:
+		_eye = camera.global_position
+		var orthogonal := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+		_orthogonal_back = camera.global_basis.z.normalized() if orthogonal else Vector3.ZERO
 	_surface_open = false
 	for node in nodes:
 		var item := node as Interactable
@@ -80,13 +101,16 @@ func _redraw() -> void:
 			continue
 		var color := hovered_color if item == hovered else idle_color
 		_draw_area_shapes(item, color, view_forward)
-		var approach := item.get_approach_position()
-		_draw_ring(approach + Vector3.UP * 0.08, 0.28, 12, approach_color)
-		if item.approach_point != null and item.approach_point.is_inside_tree():
-			_draw_beam(item.global_position + Vector3.UP * 0.12, approach + Vector3.UP * 0.12,
-					approach_color, view_forward)
+		var has_marker := item.approach_point != null and item.approach_point.is_inside_tree()
+		var has_area := item.proximity_area != null and item.proximity_area.is_inside_tree()
+		if has_marker or has_area:
+			var approach := item.get_approach_position()
+			_draw_ring(approach + Vector3.UP * 0.08, 0.28, 12, approach_color)
+			if has_marker:
+				_draw_beam(item.global_position + Vector3.UP * 0.12, approach + Vector3.UP * 0.12,
+						approach_color, view_forward)
 		var range_color := Color(approach_color.r, approach_color.g, approach_color.b, 0.55)
-		if item.proximity_area != null and item.proximity_area.is_inside_tree():
+		if has_area:
 			_draw_area_shapes(item.proximity_area, range_color, view_forward)
 		else:
 			_draw_ring(item.get_range_anchor() + Vector3.UP * 0.05, item.interaction_range, 24, range_color)
@@ -177,9 +201,22 @@ func _emit_quad(corner_a: Vector3, corner_b: Vector3, corner_c: Vector3, corner_
 		_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 		_surface_open = true
 	_mesh.surface_set_color(color)
-	_mesh.surface_add_vertex(corner_a)
-	_mesh.surface_add_vertex(corner_b)
-	_mesh.surface_add_vertex(corner_c)
-	_mesh.surface_add_vertex(corner_a)
-	_mesh.surface_add_vertex(corner_c)
-	_mesh.surface_add_vertex(corner_d)
+	var lifted_a := _toward_camera(corner_a)
+	var lifted_c := _toward_camera(corner_c)
+	_mesh.surface_add_vertex(lifted_a)
+	_mesh.surface_add_vertex(_toward_camera(corner_b))
+	_mesh.surface_add_vertex(lifted_c)
+	_mesh.surface_add_vertex(lifted_a)
+	_mesh.surface_add_vertex(lifted_c)
+	_mesh.surface_add_vertex(_toward_camera(corner_d))
+
+
+# [param point] moved [member lift_toward_camera] along the line of sight toward the camera.
+func _toward_camera(point: Vector3) -> Vector3:
+	if _lift <= 0.0:
+		return point
+	if _orthogonal_back != Vector3.ZERO:
+		return point + _orthogonal_back * _lift
+	var to_eye := _eye - point
+	var distance := to_eye.length()
+	return point + to_eye * (minf(_lift, distance * 0.5) / distance) if distance > 0.0001 else point
