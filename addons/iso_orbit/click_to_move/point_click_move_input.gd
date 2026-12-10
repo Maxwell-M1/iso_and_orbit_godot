@@ -235,6 +235,11 @@ const _AIM_AHEAD := 4.0
 		move_right_action = value
 		update_configuration_warnings()
 
+## Optional press filter called on [member move_action] presses when [member camera_steer_action] is not held:
+## [code]Callable(screen_position: Vector2) -> bool[/code]. Returning [code]true[/code] consumes the press so neither
+## click-to-move nor hold steering starts.
+var click_filter: Callable
+
 var _cursor := Vector2.ZERO
 var _click_position := Vector2.ZERO
 var _click_pending := false
@@ -307,6 +312,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the character would run after the cursor forever.
 	if not _has_action(move_action) or not event.is_action_pressed(move_action):
 		return
+	if not _is_camera_steer_pressed() and click_filter.is_valid():
+		var press_event := event as InputEventMouse
+		var press_position := press_event.position if press_event != null and not _is_cursor_captured() else _cursor
+		if bool(click_filter.call(press_position)):
+			get_viewport().set_input_as_handled()
+			return
 	_held = true
 	# A release and this press may both have come between two ticks: the polled release was never seen.
 	_end_hold()

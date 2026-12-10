@@ -15,3 +15,6 @@
   Inspector shows only its own settings, and a set-up path view no longer gets a warning in the editor. A path view
   saved with 1.3.0 asks for the new type: use **Change Type...** in the Scene dock and pick `Node3D`.
 - `NavigationMover` finds the end of a straight run of its path once per waypoint instead of every tick.
+- Added `PointClickMoveInput.click_filter`: optional `Callable(screen_position: Vector2) -> bool` checked on
+  `move_action` presses (when `camera_steer_action` is not held) so an adapter can consume presses over interactables
+  without starting click-to-move or hold steering.
