@@ -1,0 +1,12 @@
+# Cursors Changelog
+
+## 2.0.0
+
+- Added `CursorStyle` (`Resource`): reusable static (1 frame) or animated (multi-frame) hardware cursor definition
+  with `frames`, `fps`, `hotspot`, `base_size`, `loop`, `AtlasTexture` region cropping, and clamped `16..256 px`
+  baking from the pixels of the imported texture (import cursor images lossless, without mipmaps).
+- Added `CursorBinding` (`Resource`): typed `Input.CursorShape` to `CursorStyle` mapping for Inspector authoring.
+- Added `CursorController` (`Node`): cursor registration scaled by the display scale of the window's screen
+  (Windows: its DPI, checked twice a second; macOS: logical points), live `cursor_scale` and display scale updates,
+  a warning for VRAM-compressed frames, zero-allocation cached frame swapping, active-shape-only animation ticking
+  with clean headless testing support, and cursors registered again when the controller enters the tree again.
