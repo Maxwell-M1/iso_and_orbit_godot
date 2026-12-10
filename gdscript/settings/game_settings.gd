@@ -190,7 +190,8 @@ const SOUND_JUMP := &"sound/jump"
 const SOUND_SPRINT := &"sound/sprint"
 const HELP := &"interface/help"
 const PATH_LINE := &"interface/path_line"
-## The panel with what the character is doing and its latest events ([CharacterMonitor]).
+## The debug panel with what the character is doing and its latest events ([method GroundCharacter.get_debug_facts],
+## [method GroundCharacter.get_debug_log]).
 const CHARACTER_STATE := &"interface/character_state"
 ## Check GitHub and the Store at startup, and immediately when this option is enabled. Off until the player opts in.
 const AUTO_UPDATE_CHECK := &"updates/automatic_check"

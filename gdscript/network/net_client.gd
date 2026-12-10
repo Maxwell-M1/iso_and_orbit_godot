@@ -78,7 +78,7 @@ var pause_session: NetSession
 var _game: Node3D
 var _levels: LevelHost
 var _hero: PlayableHero
-var _monitor: CharacterMonitor
+var _character_panel: DebugPanel
 var _ui: UiRoot
 var _subtitles: SubtitleDisplay
 var _address := ""
@@ -110,7 +110,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint() or _game == null:
 		return
 	_hero = _game.get(&"hero") as PlayableHero
-	_monitor = _game.get_node_or_null(^"Hud/TopRight/CharacterState/Monitor") as CharacterMonitor
+	_character_panel = _game.get_node_or_null(^"Hud/TopRight/CharacterState") as DebugPanel
 	_subtitles = _game.get(&"subtitles") as SubtitleDisplay
 	_ui = _game.get_node(^"UiRoot") as UiRoot
 	if badges != null and _hero.camera_arm != null:
@@ -310,8 +310,8 @@ func _watch(body: GroundCharacter) -> void:
 	_hero.camera_rig.target = visual
 	if _hero.camera_arm != null:
 		_hero.camera_arm.fade_target = visual
-	if _monitor != null:
-		_monitor.character = followed
+	if _character_panel != null:
+		_character_panel.source_node = followed
 	_hero.camera_rig.snap()
 	_update_controls()
 

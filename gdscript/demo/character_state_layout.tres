@@ -1,0 +1,216 @@
+[gd_resource type="Resource" script_class="DebugPanelLayout" format=3 uid="uid://cncn2lfnrk7tm"]
+
+[ext_resource type="Script" uid="uid://i20kmwfugb0w" path="res://addons/iso_orbit/debug_panels/debug_panel_layout.gd" id="1_vxbf1"]
+[ext_resource type="Script" uid="uid://c4ji04cky5ypo" path="res://addons/iso_orbit/debug_panels/debug_panel_widget.gd" id="2_cbuly"]
+[ext_resource type="Script" uid="uid://dehuvcxh31kc1" path="res://addons/iso_orbit/debug_panels/debug_panel_value.gd" id="3_iwdp8"]
+[ext_resource type="Script" uid="uid://ctq2e8gh2chtf" path="res://addons/iso_orbit/debug_panels/debug_panel_chips.gd" id="4_vyuw0"]
+[ext_resource type="Script" uid="uid://bkt2uix4hijfp" path="res://addons/iso_orbit/debug_panels/debug_panel_row.gd" id="5_r1qix"]
+[ext_resource type="Script" uid="uid://b0p860nisvl6g" path="res://addons/iso_orbit/debug_panels/debug_panel_cell.gd" id="6_4k56d"]
+[ext_resource type="Script" uid="uid://05532uld0jkj" path="res://addons/iso_orbit/debug_panels/debug_panel_bar.gd" id="7_rnxy1"]
+[ext_resource type="Script" uid="uid://jpxhvuxbsp3i" path="res://addons/iso_orbit/debug_panels/debug_panel_section.gd" id="8_kawmh"]
+[ext_resource type="Script" uid="uid://b4oxiryeqt5j0" path="res://addons/iso_orbit/debug_panels/debug_panel_log.gd" id="9_apebo"]
+
+[sub_resource type="Resource" id="Resource_voipu"]
+script = ExtResource("3_iwdp8")
+sample = "SPRINTING"
+path = "state"
+
+[sub_resource type="Resource" id="Resource_d4si6"]
+script = ExtResource("3_iwdp8")
+sample = "GROUND"
+colors = Dictionary[String, Color]({
+"AIR": Color(1, 0.78039217, 0.3019608, 1)
+})
+path = "support"
+
+[sub_resource type="Resource" id="Resource_xs8bo"]
+script = ExtResource("4_vyuw0")
+chips = Array[ExtResource("3_iwdp8")]([SubResource("Resource_voipu"), SubResource("Resource_d4si6")])
+path = "get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_j773m"]
+script = ExtResource("3_iwdp8")
+format = "%.1f"
+unit = "m/s"
+sample = "99.9"
+path = "speed"
+
+[sub_resource type="Resource" id="Resource_beqmm"]
+script = ExtResource("5_r1qix")
+label = "speed"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_j773m")])
+
+[sub_resource type="Resource" id="Resource_r7n6b"]
+script = ExtResource("3_iwdp8")
+format = "%.2f"
+sample = "9.99"
+path = "blend"
+
+[sub_resource type="Resource" id="Resource_63yhb"]
+script = ExtResource("5_r1qix")
+label = "blend"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_r7n6b")])
+
+[sub_resource type="Resource" id="Resource_ticr8"]
+script = ExtResource("3_iwdp8")
+format = "%+.2f"
+sample = "+9.99"
+path = "forward"
+
+[sub_resource type="Resource" id="Resource_32kt1"]
+script = ExtResource("3_iwdp8")
+format = "%+.2f"
+sample = "+9.99"
+path = "right"
+
+[sub_resource type="Resource" id="Resource_mhh3r"]
+script = ExtResource("5_r1qix")
+label = "forward, right"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_ticr8"), SubResource("Resource_32kt1")])
+
+[sub_resource type="Resource" id="Resource_aihr6"]
+script = ExtResource("3_iwdp8")
+format = "%+.0f"
+unit = "°/s"
+sample = "+9999"
+path = "turn_deg_s"
+
+[sub_resource type="Resource" id="Resource_wbf1p"]
+script = ExtResource("5_r1qix")
+label = "turning"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_aihr6")])
+
+[sub_resource type="Resource" id="Resource_oddfa"]
+script = ExtResource("3_iwdp8")
+format = "%.0f"
+unit = "°"
+sample = "99"
+path = "slope_deg"
+
+[sub_resource type="Resource" id="Resource_77akc"]
+script = ExtResource("5_r1qix")
+label = "slope"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_oddfa")])
+
+[sub_resource type="Resource" id="Resource_4uyky"]
+script = ExtResource("3_iwdp8")
+format = "%.2f"
+unit = "s"
+sample = "99.99"
+path = "air_time_s"
+
+[sub_resource type="Resource" id="Resource_fgfje"]
+script = ExtResource("5_r1qix")
+label = "in the air"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_4uyky")])
+
+[sub_resource type="Resource" id="Resource_814el"]
+script = ExtResource("3_iwdp8")
+format = "%+.1f"
+unit = "m/s"
+sample = "+99.9"
+path = "vertical_speed"
+
+[sub_resource type="Resource" id="Resource_7iep0"]
+script = ExtResource("5_r1qix")
+label = "vertical"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_814el")])
+
+[sub_resource type="Resource" id="Resource_spslm"]
+script = ExtResource("3_iwdp8")
+sample = "false"
+colors = Dictionary[String, Color]({
+"false": Color(1, 0.78039217, 0.3019608, 1)
+})
+path = "counting_steps"
+
+[sub_resource type="Resource" id="Resource_itysy"]
+script = ExtResource("5_r1qix")
+label = "steps counted"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_spslm")])
+
+[sub_resource type="Resource" id="Resource_u80uv"]
+script = ExtResource("3_iwdp8")
+format = "%d"
+sample = "99999"
+path = "step"
+
+[sub_resource type="Resource" id="Resource_piifk"]
+script = ExtResource("3_iwdp8")
+sample = "RIGHT"
+path = "foot"
+
+[sub_resource type="Resource" id="Resource_jey71"]
+script = ExtResource("3_iwdp8")
+format = "cycle %.2f"
+sample = "cycle 9.99"
+path = "gait_cycle"
+
+[sub_resource type="Resource" id="Resource_f4fg7"]
+script = ExtResource("5_r1qix")
+label = "step"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_u80uv"), SubResource("Resource_piifk"), SubResource("Resource_jey71")])
+
+[sub_resource type="Resource" id="Resource_0rsjy"]
+script = ExtResource("3_iwdp8")
+sample = "false"
+path = "sprinting"
+
+[sub_resource type="Resource" id="Resource_3g5h8"]
+script = ExtResource("5_r1qix")
+label = "sprinting"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_0rsjy")])
+
+[sub_resource type="Resource" id="Resource_5uk0d"]
+script = ExtResource("3_iwdp8")
+format = "%.0f"
+unit = "%"
+sample = "100"
+path = "stamina_pct"
+negative_unknown = true
+judge = 2
+warn_at = 30.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_g2qox"]
+script = ExtResource("7_rnxy1")
+length = 5.0
+path = "stamina_pct"
+negative_unknown = true
+judge = 2
+warn_at = 30.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_ln4rh"]
+script = ExtResource("5_r1qix")
+label = "stamina"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_5uk0d"), SubResource("Resource_g2qox")])
+
+[sub_resource type="Resource" id="Resource_72yvc"]
+script = ExtResource("3_iwdp8")
+sample = "false"
+colors = Dictionary[String, Color]({
+"true": Color(1, 0.41960785, 0.38039216, 1)
+})
+path = "exhausted"
+
+[sub_resource type="Resource" id="Resource_66uhb"]
+script = ExtResource("5_r1qix")
+label = "exhausted"
+cells = Array[ExtResource("6_4k56d")]([SubResource("Resource_72yvc")])
+
+[sub_resource type="Resource" id="Resource_sdlbn"]
+script = ExtResource("8_kawmh")
+rows = Array[ExtResource("5_r1qix")]([SubResource("Resource_beqmm"), SubResource("Resource_63yhb"), SubResource("Resource_mhh3r"), SubResource("Resource_wbf1p"), SubResource("Resource_77akc"), SubResource("Resource_fgfje"), SubResource("Resource_7iep0"), SubResource("Resource_itysy"), SubResource("Resource_f4fg7"), SubResource("Resource_3g5h8"), SubResource("Resource_ln4rh"), SubResource("Resource_66uhb")])
+path = "get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_j1hvx"]
+script = ExtResource("9_apebo")
+title = "Events"
+lines = 6
+length = 22.0
+path = "get_debug_log()"
+
+[resource]
+script = ExtResource("1_vxbf1")
+widgets = Array[ExtResource("2_cbuly")]([SubResource("Resource_xs8bo"), SubResource("Resource_sdlbn"), SubResource("Resource_j1hvx")])

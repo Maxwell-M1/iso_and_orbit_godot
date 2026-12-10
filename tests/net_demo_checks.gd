@@ -408,11 +408,12 @@ func _check_overlay(as_host: bool) -> void:
 	var lost_badge := badges.get_badge(lost_copy)
 	_expect(lost_badge != null and badges.camera_arm == _hero_of(first).camera_arm,
 			"the first game shows a badge over the lost player's hero with the camera arm linked")
-	# Watching the lost player switches fade_target and CharacterMonitor, and the badge fades with CameraArm.get_fade().
+	# Watching the lost player switches fade_target and the character's panel, and the badge fades with
+	# CameraArm.get_fade().
 	first._watch(lost_copy)
 	var first_hero := _hero_of(first)
-	var first_monitor := first.get_game().get_node(^"Hud/TopRight/CharacterState/Monitor") as CharacterMonitor
-	var watched_links := first_hero.camera_arm.fade_target == lost_copy.visual and first_monitor.character == lost_copy
+	var first_panel := first.get_game().get_node(^"Hud/TopRight/CharacterState") as DebugPanel
+	var watched_links := first_hero.camera_arm.fade_target == lost_copy.visual and first_panel.source_node == lost_copy
 	var arm := first_hero.camera_arm
 	var blocker := StaticBody3D.new()
 	var blocker_shape := CollisionShape3D.new()
@@ -432,7 +433,7 @@ func _check_overlay(as_host: bool) -> void:
 	await _ticks(2)
 	await _frames(3)
 	print("watched badge fade: arm %.2f, badge %.2f" % [arm_fade, badge_fade])
-	_expect(watched_links, "watching another player switches CameraArm.fade_target and CharacterMonitor.character")
+	_expect(watched_links, "watching another player switches CameraArm.fade_target and the character's panel")
 	_expect(arm_fade > 0.5 and absf(badge_fade - arm_fade) < 0.01,
 			"the disconnect badge over the watched player fades in sync with CameraArm.get_fade")
 	_network.restore(address)
@@ -881,7 +882,7 @@ func _check_debug_panel() -> void:
 			and panel.server_panel.is_visible_in_tree() and panel.server_session == host.server.session,
 			"the host's game shows its own connection and its server's players")
 	await _tree.create_timer(1.0).timeout
-	var missing := _missing_paths(panel.player_panel) + _missing_paths(panel.server_panel)
+	var missing := panel.player_panel.get_missing_paths() + panel.server_panel.get_missing_paths()
 	_expect(missing.is_empty(), "every value of the layouts is in the running sessions' facts; missing: %s" % missing)
 	await _press(host.client, KEY_F3)
 	_expect(not panel.visible, "F3 again hides them")
@@ -889,33 +890,6 @@ func _check_debug_panel() -> void:
 	_expect(own.visible and own.player_panel.is_visible_in_tree() and not own.server_panel.is_visible_in_tree(),
 			"the guest's game, started with --net-debug, shows its own connection from the start, and no server")
 	await _end()
-
-
-# The paths of the values of [param panel]'s layout that find nothing in its source now: a layout that names a fact the
-# session does not report shows "?" there. A table's columns are read in its first row.
-static func _missing_paths(panel: DebugPanel) -> PackedStringArray:
-	var missing := PackedStringArray()
-	for widget in panel.layout.widgets:
-		var data: Variant = DebugPanelCell.read(panel.source_node, widget.path.split("/", false))
-		var cells: Array[DebugPanelCell] = []
-		if widget is DebugPanelSection:
-			for row in (widget as DebugPanelSection).rows:
-				cells.append_array(row.cells)
-		elif widget is DebugPanelChips:
-			cells.append_array((widget as DebugPanelChips).chips)
-		elif widget is DebugPanelGraph:
-			cells.append((widget as DebugPanelGraph).value)
-		elif widget is DebugPanelTable:
-			data = data[0] if data is Array and not data.is_empty() else null
-			for column in (widget as DebugPanelTable).columns:
-				cells.append(column.cell)
-		if data == null:
-			missing.append(widget.path)
-			continue
-		for cell in cells:
-			if DebugPanelCell.read(data, cell.path.split("/", false)) == null:
-				missing.append("%s %s" % [widget.path, cell.path])
-	return missing
 
 
 func _check_host_over_enet() -> void:

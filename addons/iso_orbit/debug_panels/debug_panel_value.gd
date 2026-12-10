@@ -8,7 +8,8 @@ extends DebugPanelCell
 
 ## How a number is written, as with the [code]%[/code] operator: [code]%d[/code], [code]%.1f[/code],
 ## [code]%5.2f[/code]. A format of [code]%s[/code] takes any value; a format for numbers shows other values as they
-## are. Exactly one placeholder; the unit goes into [member unit].
+## are. Exactly one placeholder; the unit goes into [member unit]. A negative number that the format rounds to zero
+## is written as zero.
 @export var format := "%s"
 ## What a number is multiplied by before it is formatted, for example 0.001 from bytes to kilobytes.
 @export var scale := 1.0
@@ -40,7 +41,12 @@ func format_of_kind(value: Variant, kind: String) -> String:
 		if negative_unknown and value < 0:
 			return UNKNOWN_TEXT
 		var number: Variant = value if scale == 1.0 else value * scale
-		return format % number if not kind.is_empty() else str(number)
+		if kind.is_empty():
+			return str(number)
+		# A negative number that the format rounds to zero is written as zero: "-0.0" would flicker beside "0.0".
+		if number is float and number < 0.0 and format % -number == format % 0.0:
+			return format % 0.0
+		return format % number
 	if kind == "s":
 		return format % str(value)
 	return str(value)

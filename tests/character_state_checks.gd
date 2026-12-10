@@ -31,7 +31,8 @@ func _checks() -> Array[Callable]:
 		_check_hover_toggle,
 		_check_hover_teleport,
 		_check_time_stopped,
-		_check_monitor,
+		_check_state_panel,
+		_check_debug_facts_and_log,
 		_check_ground_surface_and_ledge_signal,
 	]
 
@@ -1083,42 +1084,78 @@ func _get_frozen_state(hover: CharacterHover, hand: Node3D) -> Array:
 		hand.transform, hover.transform]
 
 
-## The monitor panel: hidden by default, the setting shows it; it names the state and lists the latest events.
-func _check_monitor() -> void:
-	print("\n== the character monitor")
-	var panel: Control = _main.get_node("Hud/TopRight/CharacterState")
-	var monitor: CharacterMonitor = panel.get_node("Monitor")
+## The character's panel: hidden by default, the setting shows it; it reads the hero's character, and its layout finds
+## every value it names on the ground and in a jump.
+func _check_state_panel() -> void:
+	print("\n== the character's panel")
+	var panel := _main.get_node("Hud/TopRight/CharacterState") as DebugPanel
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
-	# Room for the events of one jump and the state changes around it.
-	var history_size := monitor.history_size
-	monitor.history_size = 10
 	var hidden := not panel.visible
 	settings.set_value(GameSettings.CHARACTER_STATE, true)
 	var shown := panel.visible
 	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _ticks(5)
+	var on_ground := panel.get_missing_paths()
 	_player.jump()
 	await _ticks(roundi((1.0 / 6.0) / DT))
-	await _frames(1)
-	var in_air := monitor.text
-	await _ticks(60)
-	await _frames(1)
-	var events := monitor.get_event_lines()
-	_player.steps_enabled = false
-	var no_steps := "\n".join(monitor.get_state_lines()).contains("No steps")
-	_player.steps_enabled = true
+	var in_air := panel.get_missing_paths()
 	settings.set_value(GameSettings.CHARACTER_STATE, false)
-	monitor.history_size = history_size
-	print("hidden by default %s, shown by the setting %s; in the air:\n%s\nevents:\n%s" % [hidden, shown, in_air,
-		"\n".join(events)])
 	_expect(hidden and shown and not panel.visible, "the panel is off by default and the setting shows it")
-	_expect(in_air.begins_with("Jumping") and in_air.contains("In the air"), "in a jump the panel says so")
-	var listed := "\n".join(events)
-	_expect(listed.contains("jump") and listed.contains("left the ground") and listed.contains("Jumping → Falling")
-			and listed.contains("touched the ground at") and listed.contains("landing at"),
-			"the events of the jump are in the list")
-	_expect(events.size() <= 10 and not monitor.log_events,
-			"the list keeps only the latest events; the log to the output is off by default")
-	_expect(no_steps, "without steps the panel says so")
+	_expect(panel.source_node == _player, "it reads the hero's character")
+	_expect(on_ground.is_empty() and in_air.is_empty(),
+			"every value of its layout is in the character's facts; missing: %s %s" % [on_ground, in_air])
+
+
+## The character's debug facts tell what it does now, and its debug log keeps its latest events as its signals tell
+## them: a jump, its states and its landing; no more than its size; steps and stairs only with their switch; nothing
+## of the signals held back during a replay; nothing at all with a size of 0, when the character does not hear itself.
+func _check_debug_facts_and_log() -> void:
+	print("\n== the character's debug facts and log")
+	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _ticks(5)
+	var standing := _player.get_debug_facts()
+	_player.jump()
+	await _ticks(roundi((1.0 / 6.0) / DT))
+	var flying := _player.get_debug_facts()
+	await _ticks(60)
+	var lines := "\n".join(_player.get_debug_log())
+	print("standing %s\nin the air %s\nlog:\n%s" % [standing, flying, lines])
+	var keys := ["state", "speed", "blend", "forward", "right", "turn_deg_s", "support", "slope_deg", "air_time_s",
+			"vertical_speed", "sprinting", "counting_steps", "step", "foot", "gait_cycle", "stamina_pct", "exhausted"]
+	_expect(standing.keys() == keys, "the facts named in the description, in its order")
+	_expect(standing.state == "IDLE" and standing.support == "GROUND" and is_zero_approx(standing.air_time_s)
+			and standing.stamina_pct >= 0.0, "standing: idle on the ground, with stamina")
+	_expect(flying.state == "JUMPING" and flying.support == "AIR" and flying.air_time_s > 0.0
+			and flying.vertical_speed > 0.0, "in a jump: jumping in the air, going up")
+	_expect(lines.contains("jump") and lines.contains("left the ground") and lines.contains("jumping → falling")
+			and lines.contains("touched the ground at") and lines.contains("landing at"),
+			"the events of the jump are in the log")
+	var size := _player.debug_log_size
+	_player.debug_log_size = 2
+	var trimmed := _player.get_debug_log().size()
+	_player.debug_log_size = 8
+	_player.debug_log_steps = false
+	_player.stepped.emit(false)
+	_player.stair_taken.emit(0.2)
+	var without_steps := "\n".join(_player.get_debug_log())
+	_player.debug_log_steps = true
+	_player.stepped.emit(false)
+	var with_step: String = _player.get_debug_log()[-1]
+	_player.set_replaying(true)
+	_player.jumped.emit()
+	_player.set_replaying(false)
+	var after_replay: String = _player.get_debug_log()[-1]
+	_player.debug_log_size = 0
+	_player.jumped.emit()
+	var off := _player.get_debug_log()
+	var hears_itself := _player.jumped.get_connections().any(
+			func(connection: Dictionary) -> bool: return connection.callable.get_object() == _player)
+	_player.debug_log_size = size
+	_expect(trimmed == 2, "a smaller size drops the oldest events: %d" % trimmed)
+	_expect(not without_steps.contains("step, ") and not without_steps.contains("stair ")
+			and with_step.contains("step, "), "steps and stairs only with their switch")
+	_expect(after_replay == with_step, "a signal held back during a replay is not in the log")
+	_expect(off.is_empty() and not hears_itself, "a size of 0: no events, and the character does not hear itself")
 
 
 ## Ground surface queries (position, height, normal, collider, slope) and ledge guard runtime signals + HUD hint.

@@ -218,6 +218,44 @@ func set_data(data: Variant) -> void:
 	_data = data
 
 
+## The paths of the layout's values that find nothing in the data now, each after the path of its widget: such a value
+## shows [constant DebugPanelCell.UNKNOWN_TEXT]. The columns of a table are read in its first row; a table without
+## rows is not checked. The data is read as a refresh reads it. For checks of a layout against its data.
+func get_missing_paths() -> PackedStringArray:
+	var missing := PackedStringArray()
+	if layout == null:
+		return missing
+	var data: Variant = _read_data()
+	var calls := {}
+	for widget in layout.widgets:
+		if widget == null:
+			continue
+		var part: Variant = DebugPanelCell.read(data, widget.path.split("/", false), calls)
+		if part == null:
+			missing.append(widget.path)
+			continue
+		var cells: Array[DebugPanelCell] = []
+		if widget is DebugPanelSection:
+			for row in (widget as DebugPanelSection).rows:
+				if row != null:
+					cells.append_array(row.cells)
+		elif widget is DebugPanelChips:
+			cells.append_array((widget as DebugPanelChips).chips)
+		elif widget is DebugPanelGraph:
+			cells.append((widget as DebugPanelGraph).value)
+		elif widget is DebugPanelTable:
+			if typeof(part) < TYPE_ARRAY or part.size() == 0:
+				continue
+			part = part[0]
+			for column in (widget as DebugPanelTable).columns:
+				if column != null:
+					cells.append(column.cell)
+		for cell in cells:
+			if cell != null and DebugPanelCell.read(part, cell.path.split("/", false), calls) == null:
+				missing.append(cell.path if widget.path.is_empty() else "%s %s" % [widget.path, cell.path])
+	return missing
+
+
 ## What the panel reads from the engine for [constant ENGINE]; the frame rate and time are over the frames since the
 ## last call of this panel.
 func get_engine_facts() -> Dictionary:

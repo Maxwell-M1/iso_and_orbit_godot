@@ -27,7 +27,8 @@ func _checks() -> Array[Callable]:
 	return [_check_paths, _check_formats, _check_tones, _check_stable_width, _check_languages, _check_growth,
 			_check_hidden_reads_nothing, _check_draws_on_change, _check_screen_pixels, _check_size_setting,
 			_check_engine_values, _check_toggle, _check_warnings, _check_widget_paths, _check_graph, _check_table,
-			_check_log, _check_preview, _check_content_corner, _check_columns_line_up, _check_no_script_cycles]
+			_check_log, _check_preview, _check_content_corner, _check_columns_line_up, _check_missing_paths,
+			_check_no_script_cycles]
 
 
 func _check_paths() -> void:
@@ -66,6 +67,11 @@ func _check_formats() -> void:
 	_expect(value.format_value(3.7) == "#3", "a format with text around the number")
 	value.format = "%q"
 	_expect(value.format_value(5) == "5", "an unusable format: the value as it is")
+	var signed := _value("", "%+.2f")
+	var tenths := _value("", "%.1f")
+	_expect(signed.format_value(-0.001) == "+0.00" and tenths.format_value(-0.04) == "0.0"
+			and tenths.format_value(-0.06) == "-0.1" and _value("", "%d").format_value(-3) == "-3",
+			"a negative number rounded to zero is written as zero")
 
 
 func _check_tones() -> void:
@@ -536,6 +542,31 @@ func _check_columns_line_up() -> void:
 	_expect(fps.get_place() == frame.get_place() and fps.get_unit_room() == frame.get_unit_room(),
 			"frames a second and the frame time: places %.0f and %.0f, unit rooms %.0f and %.0f" % [fps.get_place(),
 			frame.get_place(), fps.get_unit_room(), frame.get_unit_room()])
+	panel.free()
+
+
+## A panel names the paths of its layout that find nothing in its data, a table's columns in its first row.
+func _check_missing_paths() -> void:
+	print("Debug panels: paths that find nothing")
+	var layout := _network_layout()
+	var wrong := _row("typo", [_value("no_such_fact", "%d")])
+	(layout.widgets[1] as DebugPanelSection).rows.append(wrong)
+	var round_trip := DebugPanelColumn.new()
+	round_trip.cell = _value("rtt", "%d")
+	var typo := DebugPanelColumn.new()
+	typo.cell = _value("rtt_typo", "%d")
+	var table := DebugPanelTable.new()
+	table.path = "slots"
+	table.columns.assign([round_trip, typo])
+	var absent := DebugPanelLog.new()
+	absent.path = "no_such_log"
+	layout.widgets.append_array([table, absent])
+	var panel := _add_panel(layout)
+	panel.set_data({"state": "CONNECTED", "name": "Host", "rtt": 33, "loss": 0.5, "kb": 1200,
+			"slots": [{"rtt": 33}]})
+	var missing := panel.get_missing_paths()
+	_expect(missing == PackedStringArray(["no_such_fact", "slots rtt_typo", "no_such_log"]),
+			"a value, a column and a widget that find nothing: %s" % missing)
 	panel.free()
 
 

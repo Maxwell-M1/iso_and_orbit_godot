@@ -19,7 +19,8 @@ extends CharacterBody3D
 ##   [method get_step_phase], [method get_gait_cycle], [method get_step_foot], [method get_ground_normal],
 ##   [method get_ground_angle];
 ## - the ground around the character: [method get_ground_height], [method get_ground_surface].
-## [CharacterMonitor] shows all of this as text.
+## [CharacterMonitor] shows all of this as text; [method get_debug_facts] gives it as data, and [method get_debug_log]
+## the latest events, for a debug panel.
 ##
 ## Ground: the body walks up slopes up to [member CharacterBody3D.floor_max_angle] (the body's Floor → Max Angle) and
 ## steps up and down stairs up to [member max_step_height]. Up is +Y: [member CharacterBody3D.up_direction] must stay
@@ -124,6 +125,9 @@ const _STAIR_LOOK_AHEAD := 0.05
 const _STAIR_SEARCH_STEP := 0.02
 # Minimum reach of the query for the supporting ground, m; a stair may leave the feet up to max_step_height above it.
 const _SUPPORT_PROBE := 0.05
+# The character's own signals that get_debug_log() hears.
+const _DEBUG_LOG_SIGNALS: Array[StringName] = [&"state_changed", &"stepped", &"sprint_changed", &"jumped",
+		&"left_floor", &"touched_floor", &"landed", &"stair_taken", &"teleported"]
 # What a scene saved before 2.0 is told: its "mover" became the drive.
 const _LEGACY_MOVER := ("The property mover was replaced by drive in Iso & Orbit 2.0: add a NavigationMoverDrive "
 		+ "(addons/iso_orbit/adapter_click_to_move_to_ground_character/) under the character, give it the "
@@ -246,6 +250,17 @@ const _LEGACY_MOVER := ("The property mover was replaced by drive in Iso & Orbit
 ## How far to travel from a standstill to the first step: the step is heard as soon as the character starts moving.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var first_step_distance := 0.3
 
+@export_group("Debug")
+## How many of the latest events [method get_debug_log] keeps. 0 keeps none, and the character then does not hear
+## its own signals.
+@export_range(0, 64) var debug_log_size := 8:
+	set(value):
+		debug_log_size = value
+		_update_debug_log()
+## Whether [method get_debug_log] keeps steps and stairs too: there are several a second, and they push the other
+## events out.
+@export var debug_log_steps := true
+
 ## A sprint is requested (the player holds the key). The character sprints only if it can ([member can_sprint]),
 ## while it is being led and has stamina.
 var sprint_requested := false
@@ -305,6 +320,8 @@ var _replica_on_ground := true
 var _sprinting := false
 # Ticks are being replayed (set_replaying()).
 var _replaying := false
+# The latest events for get_debug_log(), oldest first: [time in seconds, kind, value].
+var _debug_events: Array[Array] = []
 # The components of the tick (add_tick_component()), in the order they came, and the script of each one's state.
 var _tick_components: Array[CharacterTickComponent] = []
 var _component_states: Array[Script] = []
@@ -337,6 +354,7 @@ func _ready() -> void:
 	_model_yaw = _get_model_yaw()
 	drive.command_given.connect(command_given.emit)
 	_update_stamina_recovery()
+	_update_debug_log()
 
 
 func _physics_process(delta: float) -> void:
@@ -705,6 +723,138 @@ func _intersect_ground(point: Vector3, above: float, below: float) -> Dictionary
 	if hit.is_empty() or hit.normal == Vector3.ZERO or not _is_floor(hit.normal):
 		return {}
 	return hit
+
+#endregion
+
+
+#region Debug facts and log
+
+
+## What the character is doing now, as data for a debug panel or a test: [code]state[/code] (the name of its
+## [enum State]), [code]speed[/code] (m/s) and [code]blend[/code] ([method get_move_speed],
+## [method get_locomotion_blend]), [code]forward[/code] and [code]right[/code] ([method get_local_movement]),
+## [code]turn_deg_s[/code] ([method get_turn_rate] in degrees a second), [code]support[/code]
+## ([code]GROUND[/code] or [code]AIR[/code], [method is_on_ground]), [code]slope_deg[/code]
+## ([method get_ground_angle] in degrees), [code]air_time_s[/code], [code]vertical_speed[/code] (m/s, up is positive),
+## [code]sprinting[/code], [code]counting_steps[/code], [code]step[/code] (whole steps of [method get_step_phase]),
+## [code]foot[/code] ([code]LEFT[/code] or [code]RIGHT[/code]), [code]gait_cycle[/code], [code]stamina_pct[/code]
+## (−1 without a [member stamina]) and [code]exhausted[/code]. A new dictionary at each call; nothing is computed
+## between calls.
+func get_debug_facts() -> Dictionary:
+	var local := get_local_movement()
+	return {
+		"state": State.keys()[_state],
+		"speed": get_move_speed(),
+		"blend": get_locomotion_blend(),
+		"forward": local.y,
+		"right": local.x,
+		"turn_deg_s": rad_to_deg(get_turn_rate()),
+		"support": "GROUND" if is_on_ground() else "AIR",
+		"slope_deg": rad_to_deg(get_ground_angle()),
+		"air_time_s": get_air_time(),
+		"vertical_speed": velocity.y,
+		"sprinting": is_sprinting(),
+		"counting_steps": is_counting_steps(),
+		"step": floori(get_step_phase()),
+		"foot": Foot.keys()[get_step_foot()],
+		"gait_cycle": get_gait_cycle(),
+		"stamina_pct": stamina.get_ratio() * 100.0 if stamina != null else -1.0,
+		"exhausted": is_exhausted(),
+	}
+
+
+## The latest [member debug_log_size] events of the character, oldest first, in English, each after the time it came,
+## in seconds since the start of the game: changes of state, jumps, leaving and touching the ground, landings, sprints
+## starting and ending, teleports and, with [member debug_log_steps], steps and stairs. The log hears the character's
+## own signals, so it holds what an observer of the signals heard: nothing of ticks replayed while
+## [method set_replaying] holds the signals back, and what [method notify_replayed] reports after them.
+func get_debug_log() -> PackedStringArray:
+	var lines := PackedStringArray()
+	for event in _debug_events:
+		lines.append("%.2f s  %s" % [event[0], _describe_debug_event(event[1], event[2])])
+	return lines
+
+
+# Listens to the character's own signals while the log keeps events, and drops the events past its size.
+func _update_debug_log() -> void:
+	if not is_node_ready() or Engine.is_editor_hint():
+		return
+	for signal_name in _DEBUG_LOG_SIGNALS:
+		var handler := Callable(self, "_log_" + signal_name)
+		if debug_log_size > 0 and not is_connected(signal_name, handler):
+			connect(signal_name, handler)
+		elif debug_log_size <= 0 and is_connected(signal_name, handler):
+			disconnect(signal_name, handler)
+	while _debug_events.size() > maxi(debug_log_size, 0):
+		_debug_events.pop_front()
+
+
+func _log_state_changed(state: State, previous: State) -> void:
+	_note_debug_event(&"state", [previous, state])
+
+
+func _log_stepped(_sprinting_now: bool) -> void:
+	if debug_log_steps:
+		_note_debug_event(&"step", get_step_foot())
+
+
+func _log_sprint_changed(sprinting: bool) -> void:
+	_note_debug_event(&"sprint", sprinting)
+
+
+func _log_jumped() -> void:
+	_note_debug_event(&"jump", null)
+
+
+func _log_left_floor() -> void:
+	_note_debug_event(&"left", null)
+
+
+func _log_touched_floor(fall_speed: float) -> void:
+	_note_debug_event(&"touched", fall_speed)
+
+
+func _log_landed(impact_speed: float) -> void:
+	_note_debug_event(&"landed", impact_speed)
+
+
+func _log_stair_taken(height: float) -> void:
+	if debug_log_steps:
+		_note_debug_event(&"stair", height)
+
+
+func _log_teleported() -> void:
+	_note_debug_event(&"teleported", null)
+
+
+# Keeps an event for get_debug_log(): its time, its kind and its value. The text is made only when it is asked for.
+func _note_debug_event(kind: StringName, value: Variant) -> void:
+	_debug_events.append([Time.get_ticks_msec() / 1000.0, kind, value])
+	while _debug_events.size() > debug_log_size:
+		_debug_events.pop_front()
+
+
+static func _describe_debug_event(kind: StringName, value: Variant) -> String:
+	match kind:
+		&"state":
+			return "%s → %s" % [String(State.keys()[value[0]]).to_lower(), String(State.keys()[value[1]]).to_lower()]
+		&"step":
+			return "step, %s foot" % ("left" if value == Foot.LEFT else "right")
+		&"sprint":
+			return "sprint started" if value else "sprint ended"
+		&"jump":
+			return "jump"
+		&"left":
+			return "left the ground"
+		&"touched":
+			return "touched the ground at %.1f m/s" % value
+		&"landed":
+			return "landing at %.1f m/s" % value
+		&"stair":
+			return "stair %+.2f m" % value
+		&"teleported":
+			return "teleported"
+	return String(kind)
 
 #endregion
 

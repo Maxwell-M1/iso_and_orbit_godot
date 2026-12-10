@@ -7,12 +7,12 @@
 [ext_resource type="Script" uid="uid://d3qyo2sfu132u" path="res://addons/iso_orbit/debug_panels/debug_panel.gd" id="7_82vdo"]
 [ext_resource type="Script" uid="uid://bkx1pl1u185h3" path="res://gdscript/demo/hud.gd" id="7_hud"]
 [ext_resource type="Resource" uid="uid://bnqinoo6a4mx3" path="res://addons/iso_orbit/debug_panels/layouts/frame_time.tres" id="8_52xk8"]
+[ext_resource type="Resource" uid="uid://cncn2lfnrk7tm" path="res://gdscript/demo/character_state_layout.tres" id="9_82vdo"]
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
 [ext_resource type="PackedScene" uid="uid://e4su21ibhgny" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
 [ext_resource type="PackedScene" uid="uid://5opq6tu7ypa1" path="res://gdscript/ui/action_prompt.tscn" id="11_chbht"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/ground_character/stamina_bar.tscn" id="12_stamina_bar"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/points_of_interest/discovery_toast.tscn" id="13_toast"]
-[ext_resource type="Script" uid="uid://c87pp147hwgur" path="res://addons/iso_orbit/ground_character/character_monitor.gd" id="15_monitor"]
 [ext_resource type="Script" uid="uid://bq47hmsbveofc" path="res://gdscript/demo/image_settings_applier.gd" id="16_chbht"]
 [ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="17_2lfxh"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
@@ -122,17 +122,13 @@ script = ExtResource("7_82vdo")
 layout = ExtResource("8_52xk8")
 source = 1
 
-[node name="CharacterState" type="PanelContainer" parent="Hud/TopRight" unique_id=379679227]
+[node name="CharacterState" type="Control" parent="Hud/TopRight" unique_id=286247171 node_paths=PackedStringArray("source_node")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 8
-mouse_filter = 2
-
-[node name="Monitor" type="Label" parent="Hud/TopRight/CharacterState" unique_id=1413839158 node_paths=PackedStringArray("character")]
-custom_minimum_size = Vector2(380, 0)
-layout_mode = 2
-script = ExtResource("15_monitor")
-character = NodePath("../../../../Hero/Character")
+script = ExtResource("7_82vdo")
+layout = ExtResource("9_82vdo")
+source_node = NodePath("../../../Hero/Character")
 
 [node name="DiscoveryToast" parent="Hud" unique_id=1319316861 instance=ExtResource("13_toast")]
 
