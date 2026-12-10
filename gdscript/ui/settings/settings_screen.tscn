@@ -1694,7 +1694,7 @@ horizontal_alignment = 2
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
-text = "Hints, the FPS counter, the stamina bar and this window. 50% is the smallest, 100% the largest."
+text = "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
 autowrap_mode = 3
 
 [node name="FpsCounter" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1399738848]
@@ -1702,6 +1702,36 @@ layout_mode = 2
 text = "FPS counter"
 script = ExtResource("2_check")
 key = &"interface/fps_counter"
+
+[node name="DebugPanelSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=81614494]
+layout_mode = 2
+
+[node name="DebugPanelSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/DebugPanelSizeRow" unique_id=713903595]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Debug panel size"
+
+[node name="DebugPanelSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/DebugPanelSizeRow" unique_id=2100916088]
+layout_mode = 2
+selected = 2
+item_count = 4
+popup/item_0/text = "Tiny"
+popup/item_0/id = 0
+popup/item_1/text = "Small"
+popup/item_1/id = 1
+popup/item_2/text = "Normal"
+popup/item_2/id = 2
+popup/item_3/text = "Large"
+popup/item_3/id = 3
+script = ExtResource("3_option")
+key = &"interface/debug_panel_size"
+
+[node name="DebugPanelSizeHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1862725852]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "The FPS counter and the network panels. The size stays the same at any interface scale."
+autowrap_mode = 3
 
 [node name="Help" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=2082464497]
 layout_mode = 2

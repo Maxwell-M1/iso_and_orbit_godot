@@ -110,7 +110,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint() or _game == null:
 		return
 	_hero = _game.get(&"hero") as PlayableHero
-	_monitor = _game.get_node_or_null(^"Hud/CharacterState/Monitor") as CharacterMonitor
+	_monitor = _game.get_node_or_null(^"Hud/TopRight/CharacterState/Monitor") as CharacterMonitor
 	_subtitles = _game.get(&"subtitles") as SubtitleDisplay
 	_ui = _game.get_node(^"UiRoot") as UiRoot
 	if badges != null and _hero.camera_arm != null:

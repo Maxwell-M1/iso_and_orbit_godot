@@ -163,6 +163,9 @@ const IMAGE_RANGES := {
 ## The scale of the whole interface in percent: 100 is as designed in the scenes, 50 is half the size.
 const UI_SCALE := &"interface/ui_scale"
 const FPS_COUNTER := &"interface/fps_counter"
+## The size of the debug panels' text ([enum DebugPanelStyle.Size]): the FPS counter and the network panels. It is set
+## on the shared style ([constant DebugPanelStyle.DEFAULT_PATH]), in pixels of the screen whatever the UI scale.
+const DEBUG_PANEL_SIZE := &"interface/debug_panel_size"
 ## Interface language: the language code ([code]en[/code], [code]ru[/code]) for [method TranslationServer.set_locale].
 ## English is the language of the scenes and scripts themselves; the others are translations from [code]l10n/ui/[/code].
 const LANGUAGE := &"interface/language"
@@ -267,6 +270,7 @@ const DEFAULTS := {
 	IMAGE_FOG_DENSITY: 0.004,
 	UI_SCALE: 75.0,
 	FPS_COUNTER: true,
+	DEBUG_PANEL_SIZE: DebugPanelStyle.Size.MEDIUM,
 	LANGUAGE: "en",
 	LANGUAGE_CHOSEN: false,
 	SOUND_VOLUME: 100.0,
@@ -299,6 +303,8 @@ var _dirty := false
 var _loaded_path := ""
 # The values the scene was set up with, by key (set_scene_defaults).
 var _scene_defaults := {}
+# The shared style of the debug panels, held so that its size stays set while no panel is shown.
+var _debug_panel_style: DebugPanelStyle
 
 
 # The file is read at its first use, not in _init: a path set in the scene arrives after _init.
@@ -378,6 +384,8 @@ func _bound_value(key: StringName, value: Variant) -> Variant:
 	if key == CAMERA_FRAMING:
 		# A profile removed from the folder since it was chosen gives way to the default.
 		return value if value == "" or value in get_camera_framings() else default
+	if key == DEBUG_PANEL_SIZE:
+		return value if value in DebugPanelStyle.Size.values() else default
 	if GRAPHICS_CHOICES.has(key):
 		return value if value in GRAPHICS_CHOICES[key] else default
 	if not IMAGE_RANGES.has(key) and not GRAPHICS_RANGES.has(key):
@@ -438,6 +446,11 @@ func _apply_to_engine(key: StringName, value: Variant) -> void:
 			_apply_volume(value)
 		LANGUAGE:
 			TranslationServer.set_locale(value)
+		DEBUG_PANEL_SIZE:
+			if _debug_panel_style == null:
+				_debug_panel_style = load(DebugPanelStyle.DEFAULT_PATH) as DebugPanelStyle
+			if _debug_panel_style != null:
+				_debug_panel_style.size = value
 
 
 func _capture_render_defaults() -> void:

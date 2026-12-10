@@ -1086,7 +1086,7 @@ func _get_frozen_state(hover: CharacterHover, hand: Node3D) -> Array:
 ## The monitor panel: hidden by default, the setting shows it; it names the state and lists the latest events.
 func _check_monitor() -> void:
 	print("\n== the character monitor")
-	var panel: Control = _main.get_node("Hud/CharacterState")
+	var panel: Control = _main.get_node("Hud/TopRight/CharacterState")
 	var monitor: CharacterMonitor = panel.get_node("Monitor")
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
 	# Room for the events of one jump and the state changes around it.

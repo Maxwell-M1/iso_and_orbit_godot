@@ -1,0 +1,352 @@
+[gd_resource type="Resource" script_class="DebugPanelLayout" format=3 uid="uid://d0e1i1fujljrl"]
+
+[ext_resource type="Script" uid="uid://i20kmwfugb0w" path="res://addons/iso_orbit/debug_panels/debug_panel_layout.gd" id="1_s6hbb"]
+[ext_resource type="Script" uid="uid://c4ji04cky5ypo" path="res://addons/iso_orbit/debug_panels/debug_panel_widget.gd" id="2_t6gv3"]
+[ext_resource type="Script" uid="uid://dehuvcxh31kc1" path="res://addons/iso_orbit/debug_panels/debug_panel_value.gd" id="3_u2y2d"]
+[ext_resource type="Script" uid="uid://ctq2e8gh2chtf" path="res://addons/iso_orbit/debug_panels/debug_panel_chips.gd" id="4_4kv68"]
+[ext_resource type="Script" uid="uid://bkt2uix4hijfp" path="res://addons/iso_orbit/debug_panels/debug_panel_row.gd" id="5_qggmb"]
+[ext_resource type="Script" uid="uid://b0p860nisvl6g" path="res://addons/iso_orbit/debug_panels/debug_panel_cell.gd" id="6_imya7"]
+[ext_resource type="Script" uid="uid://05532uld0jkj" path="res://addons/iso_orbit/debug_panels/debug_panel_bar.gd" id="7_a4by0"]
+[ext_resource type="Script" uid="uid://jpxhvuxbsp3i" path="res://addons/iso_orbit/debug_panels/debug_panel_section.gd" id="8_m502d"]
+[ext_resource type="Script" uid="uid://dgiayehdk8u2v" path="res://addons/iso_orbit/debug_panels/debug_panel_graph.gd" id="9_7olgm"]
+[ext_resource type="Script" uid="uid://b4oxiryeqt5j0" path="res://addons/iso_orbit/debug_panels/debug_panel_log.gd" id="10_n1rxk"]
+
+[sub_resource type="Resource" id="Resource_s6hbb"]
+script = ExtResource("3_u2y2d")
+sample = "RECONNECTING"
+colors = Dictionary[String, Color]({
+"CLOSED": Color(1, 0.41960785, 0.38039216, 1),
+"CONNECTED": Color(0.4509804, 0.8509804, 0.5019608, 1),
+"CONNECTING": Color(1, 0.78039217, 0.3019608, 1),
+"IDLE": Color(1, 0.41960785, 0.38039216, 1),
+"LOST": Color(1, 0.41960785, 0.38039216, 1),
+"RECONNECTING": Color(1, 0.78039217, 0.3019608, 1)
+})
+path = "state"
+
+[sub_resource type="Resource" id="Resource_t6gv3"]
+script = ExtResource("3_u2y2d")
+format = "#%d"
+sample = "#99"
+path = "slot"
+
+[sub_resource type="Resource" id="Resource_u2y2d"]
+script = ExtResource("3_u2y2d")
+sample = "WWWWWWWW"
+clip = true
+path = "name"
+
+[sub_resource type="Resource" id="Resource_4kv68"]
+script = ExtResource("3_u2y2d")
+format = "tick %d"
+sample = "tick 9999999"
+path = "tick"
+
+[sub_resource type="Resource" id="Resource_qggmb"]
+script = ExtResource("4_4kv68")
+chips = Array[ExtResource("3_u2y2d")]([SubResource("Resource_s6hbb"), SubResource("Resource_t6gv3"), SubResource("Resource_u2y2d"), SubResource("Resource_4kv68")])
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_imya7"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+unit = "ms"
+sample = "9999"
+path = "round_trip_ms"
+negative_unknown = true
+judge = 1
+warn_at = 100.0
+bad_at = 250.0
+
+[sub_resource type="Resource" id="Resource_a4by0"]
+script = ExtResource("9_7olgm")
+title = "round trip"
+value = SubResource("Resource_imya7")
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_m502d"]
+script = ExtResource("3_u2y2d")
+format = "%.1f"
+unit = "%"
+sample = "100.0"
+path = "loss_in_pct"
+negative_unknown = true
+judge = 1
+warn_at = 2.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_7olgm"]
+script = ExtResource("7_a4by0")
+length = 5.0
+path = "loss_in_pct"
+negative_unknown = true
+judge = 1
+warn_at = 2.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_n1rxk"]
+script = ExtResource("5_qggmb")
+label = "loss in"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_m502d"), SubResource("Resource_7olgm")])
+
+[sub_resource type="Resource" id="Resource_q7cng"]
+script = ExtResource("3_u2y2d")
+format = "%.1f"
+unit = "%"
+sample = "100.0"
+path = "loss_out_pct"
+negative_unknown = true
+judge = 1
+warn_at = 2.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_hqie0"]
+script = ExtResource("7_a4by0")
+length = 5.0
+path = "loss_out_pct"
+negative_unknown = true
+judge = 1
+warn_at = 2.0
+bad_at = 10.0
+
+[sub_resource type="Resource" id="Resource_whwpu"]
+script = ExtResource("5_qggmb")
+label = "loss out"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_q7cng"), SubResource("Resource_hqie0")])
+
+[sub_resource type="Resource" id="Resource_wn7eu"]
+script = ExtResource("3_u2y2d")
+format = "%.1f"
+unit = "%"
+sample = "100.0"
+path = "late_in_pct"
+negative_unknown = true
+judge = 1
+warn_at = 5.0
+bad_at = 20.0
+
+[sub_resource type="Resource" id="Resource_dd42k"]
+script = ExtResource("7_a4by0")
+length = 5.0
+path = "late_in_pct"
+negative_unknown = true
+judge = 1
+warn_at = 5.0
+bad_at = 20.0
+
+[sub_resource type="Resource" id="Resource_f7kdv"]
+script = ExtResource("5_qggmb")
+label = "late"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_wn7eu"), SubResource("Resource_dd42k")])
+
+[sub_resource type="Resource" id="Resource_7cq48"]
+script = ExtResource("8_m502d")
+title = "Link"
+rows = Array[ExtResource("5_qggmb")]([SubResource("Resource_n1rxk"), SubResource("Resource_whwpu"), SubResource("Resource_f7kdv")])
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_qqpf6"]
+script = ExtResource("3_u2y2d")
+format = "PRED %d"
+sample = "PRED 999"
+path = "predicted"
+
+[sub_resource type="Resource" id="Resource_pjv3j"]
+script = ExtResource("3_u2y2d")
+format = "CTRL %d"
+sample = "CTRL 999"
+path = "controlled"
+
+[sub_resource type="Resource" id="Resource_51b5j"]
+script = ExtResource("3_u2y2d")
+format = "OBS %d"
+sample = "OBS 999"
+path = "observer"
+
+[sub_resource type="Resource" id="Resource_rn6jw"]
+script = ExtResource("4_4kv68")
+chips = Array[ExtResource("3_u2y2d")]([SubResource("Resource_qqpf6"), SubResource("Resource_pjv3j"), SubResource("Resource_51b5j")])
+path = "session/get_debug_facts()/copies"
+
+[sub_resource type="Resource" id="Resource_qrahr"]
+script = ExtResource("3_u2y2d")
+format = "buffer %.1f"
+sample = "buffer -99.9"
+path = "buffer_ticks"
+
+[sub_resource type="Resource" id="Resource_31wa7"]
+script = ExtResource("3_u2y2d")
+format = "delay %.1f"
+unit = "ticks"
+sample = "delay 99.9"
+path = "display_delay_ticks"
+
+[sub_resource type="Resource" id="Resource_ph2vr"]
+script = ExtResource("3_u2y2d")
+format = "levels %d"
+sample = "levels 99"
+path = "followed"
+
+[sub_resource type="Resource" id="Resource_2droi"]
+script = ExtResource("4_4kv68")
+chips = Array[ExtResource("3_u2y2d")]([SubResource("Resource_qrahr"), SubResource("Resource_31wa7"), SubResource("Resource_ph2vr")])
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_tr3nv"]
+script = ExtResource("3_u2y2d")
+format = "%.1f"
+scale = 0.001
+unit = "kB/s"
+sample = "9999.9"
+path = "bytes_in_s"
+
+[sub_resource type="Resource" id="Resource_bt30t"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+unit = "pk/s"
+sample = "999"
+path = "packets_in_s"
+
+[sub_resource type="Resource" id="Resource_btr11"]
+script = ExtResource("5_qggmb")
+label = "in"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_tr3nv"), SubResource("Resource_bt30t")])
+
+[sub_resource type="Resource" id="Resource_khox6"]
+script = ExtResource("3_u2y2d")
+format = "%.1f"
+scale = 0.001
+unit = "kB/s"
+sample = "9999.9"
+path = "bytes_out_s"
+
+[sub_resource type="Resource" id="Resource_o0crl"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+unit = "pk/s"
+sample = "999"
+path = "packets_out_s"
+
+[sub_resource type="Resource" id="Resource_na8wq"]
+script = ExtResource("5_qggmb")
+label = "out"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_khox6"), SubResource("Resource_o0crl")])
+
+[sub_resource type="Resource" id="Resource_hobtj"]
+script = ExtResource("8_m502d")
+title = "Traffic"
+rows = Array[ExtResource("5_qggmb")]([SubResource("Resource_btr11"), SubResource("Resource_na8wq")])
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_5jmnd"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+sample = "99999"
+path = "corrections"
+
+[sub_resource type="Resource" id="Resource_aj0dp"]
+script = ExtResource("5_qggmb")
+label = "corrected"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_5jmnd")])
+
+[sub_resource type="Resource" id="Resource_u8n3h"]
+script = ExtResource("3_u2y2d")
+format = "%.3f"
+unit = "m"
+sample = "99.999"
+path = "last_correction_m"
+
+[sub_resource type="Resource" id="Resource_gaj0t"]
+script = ExtResource("3_u2y2d")
+sample = "WWWWWWWWWW"
+clip = true
+path = "last_correction_reason"
+
+[sub_resource type="Resource" id="Resource_vv2ik"]
+script = ExtResource("5_qggmb")
+label = "last correction"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_u8n3h"), SubResource("Resource_gaj0t")])
+
+[sub_resource type="Resource" id="Resource_hthl0"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+sample = "99999"
+path = "set_back"
+
+[sub_resource type="Resource" id="Resource_nkbgf"]
+script = ExtResource("5_qggmb")
+label = "set back"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_hthl0")])
+
+[sub_resource type="Resource" id="Resource_l7c1f"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+sample = "99999"
+path = "resent_differ"
+
+[sub_resource type="Resource" id="Resource_lgxp6"]
+script = ExtResource("5_qggmb")
+label = "sent again, differs"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_l7c1f")])
+
+[sub_resource type="Resource" id="Resource_p0doj"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+sample = "999"
+path = "commands_waiting"
+
+[sub_resource type="Resource" id="Resource_8yc52"]
+script = ExtResource("5_qggmb")
+label = "commands waiting"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_p0doj")])
+
+[sub_resource type="Resource" id="Resource_ksn4w"]
+script = ExtResource("3_u2y2d")
+format = "%d"
+sample = "999"
+path = "frames_waiting"
+
+[sub_resource type="Resource" id="Resource_2ty8q"]
+script = ExtResource("5_qggmb")
+label = "frames waiting"
+cells = Array[ExtResource("6_imya7")]([SubResource("Resource_ksn4w")])
+
+[sub_resource type="Resource" id="Resource_3ej3e"]
+script = ExtResource("8_m502d")
+title = "Prediction"
+rows = Array[ExtResource("5_qggmb")]([SubResource("Resource_aj0dp"), SubResource("Resource_vv2ik"), SubResource("Resource_nkbgf"), SubResource("Resource_lgxp6"), SubResource("Resource_8yc52"), SubResource("Resource_2ty8q")])
+path = "session/get_debug_facts()"
+
+[sub_resource type="Resource" id="Resource_r84rk"]
+script = ExtResource("3_u2y2d")
+format = "net %d µs"
+sample = "net 99999 µs"
+path = "mean"
+
+[sub_resource type="Resource" id="Resource_63oln"]
+script = ExtResource("3_u2y2d")
+format = "p99 %d"
+sample = "p99 99999"
+path = "p99"
+
+[sub_resource type="Resource" id="Resource_74u4b"]
+script = ExtResource("3_u2y2d")
+format = "max %d"
+sample = "max 99999"
+path = "max"
+
+[sub_resource type="Resource" id="Resource_cjirq"]
+script = ExtResource("4_4kv68")
+chips = Array[ExtResource("3_u2y2d")]([SubResource("Resource_r84rk"), SubResource("Resource_63oln"), SubResource("Resource_74u4b")])
+path = "session/get_debug_facts()/net_time_usec"
+
+[sub_resource type="Resource" id="Resource_8gsa2"]
+script = ExtResource("10_n1rxk")
+title = "Log"
+lines = 4
+length = 22.0
+path = "session/get_debug_log()"
+
+[resource]
+script = ExtResource("1_s6hbb")
+widgets = Array[ExtResource("2_t6gv3")]([SubResource("Resource_qggmb"), SubResource("Resource_a4by0"), SubResource("Resource_7cq48"), SubResource("Resource_rn6jw"), SubResource("Resource_2droi"), SubResource("Resource_hobtj"), SubResource("Resource_3ej3e"), SubResource("Resource_cjirq"), SubResource("Resource_8gsa2")])

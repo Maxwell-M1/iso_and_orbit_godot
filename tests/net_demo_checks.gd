@@ -411,7 +411,7 @@ func _check_overlay(as_host: bool) -> void:
 	# Watching the lost player switches fade_target and CharacterMonitor, and the badge fades with CameraArm.get_fade().
 	first._watch(lost_copy)
 	var first_hero := _hero_of(first)
-	var first_monitor := first.get_game().get_node(^"Hud/CharacterState/Monitor") as CharacterMonitor
+	var first_monitor := first.get_game().get_node(^"Hud/TopRight/CharacterState/Monitor") as CharacterMonitor
 	var watched_links := first_hero.camera_arm.fade_target == lost_copy.visual and first_monitor.character == lost_copy
 	var arm := first_hero.camera_arm
 	var blocker := StaticBody3D.new()
@@ -867,8 +867,8 @@ func _check_host_with_guest() -> void:
 
 
 func _check_debug_panel() -> void:
-	var host := await _begin_host("the debug panel: F3 shows and hides it, --net-debug shows it from the start, a host"
-			+ " shows its game and its server", false)
+	var host := await _begin_host("the debug panels: F3 shows and hides them, --net-debug shows them from the start, a"
+			+ " host shows its game and its server", false)
 	var guest := await _join("Guest", {DemoNetDebugPanel.SWITCH: true}) if host != null else null
 	if guest == null:
 		await _end()
@@ -876,20 +876,46 @@ func _check_debug_panel() -> void:
 	var panel := host.client.debug_panel
 	var hidden := not panel.visible and not host.server.debug_panel.enabled and not host.server.debug_panel.visible
 	await _press(host.client, KEY_F3)
-	await _tree.create_timer(0.5).timeout
-	var first := panel.label.text
+	_expect(hidden and panel.visible, "the host's panels are hidden at first, F3 shows them; its server's own stay off")
+	_expect(panel.player_panel.is_visible_in_tree() and panel.session == host.client.session
+			and panel.server_panel.is_visible_in_tree() and panel.server_session == host.server.session,
+			"the host's game shows its own connection and its server's players")
 	await _tree.create_timer(1.0).timeout
-	var later := panel.label.text
-	print(later)
-	_expect(hidden and panel.visible, "the host's panel is hidden at first, F3 shows it; its server's own stays off")
-	_expect(later.begins_with("PLAYER  Host #") and later.contains("\nSERVER  tick ") and later.contains(" Guest ")
-			and later != first, "it shows the game's connection and the server's players, and goes on: %s" % later)
+	var missing := _missing_paths(panel.player_panel) + _missing_paths(panel.server_panel)
+	_expect(missing.is_empty(), "every value of the layouts is in the running sessions' facts; missing: %s" % missing)
 	await _press(host.client, KEY_F3)
-	_expect(not panel.visible, "F3 again hides it")
-	var own := guest.debug_panel.label.text
-	_expect(guest.debug_panel.visible and own.begins_with("PLAYER  Guest #") and not own.contains("SERVER"),
-			"the guest's game, started with --net-debug, shows its own panel from the start: %s" % own)
+	_expect(not panel.visible, "F3 again hides them")
+	var own := guest.debug_panel
+	_expect(own.visible and own.player_panel.is_visible_in_tree() and not own.server_panel.is_visible_in_tree(),
+			"the guest's game, started with --net-debug, shows its own connection from the start, and no server")
 	await _end()
+
+
+# The paths of the values of [param panel]'s layout that find nothing in its source now: a layout that names a fact the
+# session does not report shows "?" there. A table's columns are read in its first row.
+static func _missing_paths(panel: DebugPanel) -> PackedStringArray:
+	var missing := PackedStringArray()
+	for widget in panel.layout.widgets:
+		var data: Variant = DebugPanelCell.read(panel.source_node, widget.path.split("/", false))
+		var cells: Array[DebugPanelCell] = []
+		if widget is DebugPanelSection:
+			for row in (widget as DebugPanelSection).rows:
+				cells.append_array(row.cells)
+		elif widget is DebugPanelChips:
+			cells.append_array((widget as DebugPanelChips).chips)
+		elif widget is DebugPanelGraph:
+			cells.append((widget as DebugPanelGraph).value)
+		elif widget is DebugPanelTable:
+			data = data[0] if data is Array and not data.is_empty() else null
+			for column in (widget as DebugPanelTable).columns:
+				cells.append(column.cell)
+		if data == null:
+			missing.append(widget.path)
+			continue
+		for cell in cells:
+			if DebugPanelCell.read(data, cell.path.split("/", false)) == null:
+				missing.append("%s %s" % [widget.path, cell.path])
+	return missing
 
 
 func _check_host_over_enet() -> void:

@@ -352,12 +352,36 @@ msgid "Interface scale"
 msgstr "Escala de la interfaz"
 
 #: gdscript/ui/settings/settings_screen.tscn
-msgid "Hints, the FPS counter, the stamina bar and this window. 50% is the smallest, 100% the largest."
-msgstr "La ayuda, el contador de FPS, la barra de resistencia y esta ventana. 50% es lo más pequeño; 100%, lo más grande."
+msgid "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
+msgstr "La ayuda, la barra de resistencia y esta ventana. 50% es lo más pequeño; 100%, lo más grande."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FPS counter"
 msgstr "Contador de FPS"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Debug panel size"
+msgstr "Tamaño de los paneles de depuración"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Tiny"
+msgstr "Diminuto"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Small"
+msgstr "Pequeño"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Normal"
+msgstr "Normal"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Large"
+msgstr "Grande"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "The FPS counter and the network panels. The size stays the same at any interface scale."
+msgstr "El contador de FPS y los paneles de red. El tamaño no cambia con la escala de la interfaz."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Controls hint and speed"

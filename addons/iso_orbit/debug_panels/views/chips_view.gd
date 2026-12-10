@@ -10,7 +10,7 @@ var _views: Array[ValueView] = []
 func _init(widget: DebugPanelChips) -> void:
 	for chip in widget.chips:
 		if chip != null:
-			_views.append(ValueView.new(chip))
+			_views.append(ValueView.new(chip, false))
 
 
 func measure(look: Look) -> void:

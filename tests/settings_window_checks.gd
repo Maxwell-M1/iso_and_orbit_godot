@@ -238,6 +238,11 @@ func _check_settings_window() -> void:
 	var interpolation_default: bool = GameSettings.DEFAULTS[GameSettings.PHYSICS_INTERPOLATION]
 	(screen.find_child("PhysicsInterpolation") as CheckButton).button_pressed = not interpolation_default
 	(screen.find_child("FpsCounter") as CheckButton).button_pressed = false
+	var panel_size := screen.find_child("DebugPanelSize") as OptionButton
+	var tiny := panel_size.get_item_index(DebugPanelStyle.Size.TINY)
+	panel_size.select(tiny)
+	panel_size.item_selected.emit(tiny)
+	var panel_style := load(DebugPanelStyle.DEFAULT_PATH) as DebugPanelStyle
 	(screen.find_child("HideCursor") as CheckButton).button_pressed = false
 	(screen.find_child("LookAround") as CheckButton).button_pressed = false
 	var input := _input
@@ -269,7 +274,7 @@ func _check_settings_window() -> void:
 	var angle_locked_by_switch := not toward_angle.editable
 	toward.button_pressed = true
 	var toward_back := rad_to_deg(_rig.follow_toward_camera_angle)
-	var fps_counter: Control = _main.get_node("Hud/FpsCounter")
+	var fps_counter: Control = _main.get_node("Hud/TopRight/FpsCounter")
 	print(("after the clicks: ledge guard %s, max_fps %d, interpolation %s, FPS counter %s, follow %s in %.1f s " +
 			"(\"%s\"), slider locked while off %s") % [
 		_player.ledge_guard.enabled, Engine.max_fps, _tree.physics_interpolation, fps_counter.visible,
@@ -280,6 +285,7 @@ func _check_settings_window() -> void:
 	_expect(Engine.max_fps == 30, "the FPS limit is applied")
 	_expect(_tree.physics_interpolation != interpolation_default, "the physics interpolation switch reaches the engine")
 	_expect(not fps_counter.visible, "the FPS counter hides")
+	_expect(panel_style.size == DebugPanelStyle.Size.TINY, "the debug panel size reaches the panels' shared style")
 	_expect(not input.hide_cursor_while_held, "the hide-cursor switch reaches the input")
 	_expect(not input.look_around_while_held and not look_help.visible,
 			"the look-around switch reaches the input, and its hint line hides")
@@ -500,7 +506,7 @@ func _check_settings_window() -> void:
 	var steer_keys_default: int = GameSettings.DEFAULTS[GameSettings.CAMERA_STEER_KEYS_MODE]
 	_expect(_player.ledge_guard.enabled and not settings.get_value(GameSettings.FULLSCREEN) and Engine.max_fps == 0
 			and _tree.physics_interpolation == interpolation_default
-			and fps_counter.visible
+			and fps_counter.visible and panel_style.size == DebugPanelStyle.Size.MEDIUM
 			and not _rig.follow_movement and not _rig.follow_pitch and input.hide_cursor_while_held
 			and input.look_around_while_held == GameSettings.DEFAULTS[GameSettings.LOOK_AROUND]
 			and look_help.visible == GameSettings.DEFAULTS[GameSettings.LOOK_AROUND]

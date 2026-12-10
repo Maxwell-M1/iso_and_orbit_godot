@@ -14,15 +14,20 @@ var _place := 0.0
 var _unit_width := 0.0
 var _unit_gap := 0.0
 var _right := false
+# Whether a number may stand at the right end of its place: in columns, not in chips.
+var _right_numbers := true
 # Whether a wider text is cut to the place: only a place of a sample can cut.
 var _clipped := false
 
 
-func _init(value: DebugPanelValue) -> void:
+## A view of [param value]; [param right_numbers] false puts its numbers at the left of their place, after the words
+## of the format, as in a chip.
+func _init(value: DebugPanelValue, right_numbers := true) -> void:
 	super(value)
 	_value = value
+	_right_numbers = right_numbers
 	_kind = DebugPanelValue.get_format_kind(value.format)
-	_right = _kind == "n"
+	_right = right_numbers and _kind == "n"
 	_clipped = value.clip and not value.sample.is_empty()
 	_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
@@ -76,7 +81,7 @@ func update(data: Variant, look: Look) -> int:
 	color = new_color
 	if text != _text:
 		_text = text
-		_right = _kind == "n" or DebugPanelCell.is_number(value)
+		_right = _right_numbers and (_kind == "n" or DebugPanelCell.is_number(value))
 		look.shape(_line, text)
 		if _clipped:
 			_line.alignment = HORIZONTAL_ALIGNMENT_RIGHT if _right else HORIZONTAL_ALIGNMENT_LEFT
@@ -90,7 +95,7 @@ func update(data: Variant, look: Look) -> int:
 func preview(look: Look) -> void:
 	var text := _value.sample if not _value.sample.is_empty() else DebugPanelCell.UNKNOWN_TEXT
 	color = look.style.text_color
-	_right = _kind == "n"
+	_right = _right_numbers and _kind == "n"
 	_text = text
 	look.shape(_line, text)
 	if _clipped:

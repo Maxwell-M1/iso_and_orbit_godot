@@ -382,10 +382,14 @@ func _check_graph() -> void:
 	view.measure(look)
 	for number: float in [3.0, 50.0, -1.0, 7.0]:
 		view.update({"v": number}, look)
-	_expect(view.get(&"_top") == 50.0, "the top is the largest value shown")
+	_expect(view.get(&"_top") == 100.0, "the top is a round number above the largest value shown: %.1f"
+			% view.get(&"_top"))
 	view.update({"v": 4.0}, look)
 	view.update({"v": 5.0}, look)
-	_expect(view.get(&"_top") == 7.0, "and follows it when it leaves: %.1f" % view.get(&"_top"))
+	_expect(view.get(&"_top") == 10.0, "and follows it when it leaves: %.1f" % view.get(&"_top"))
+	var rounds := [DebugPanel.GraphView.get_round_above(0.0), DebugPanel.GraphView.get_round_above(33.0 * 1.1),
+			DebugPanel.GraphView.get_round_above(922.0 * 1.1), DebugPanel.GraphView.get_round_above(250.0)]
+	_expect(rounds == [1.0, 50.0, 2000.0, 250.0], "round tops: %s" % [rounds])
 	var shown: PackedFloat32Array = view.get(&"_values")
 	_expect(shown.size() == 4 and Array(shown).any(func(number: float) -> bool: return is_nan(number)),
 			"four values, an unknown one among them")

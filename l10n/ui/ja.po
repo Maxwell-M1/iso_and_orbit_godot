@@ -352,12 +352,36 @@ msgid "Interface scale"
 msgstr "UIスケール"
 
 #: gdscript/ui/settings/settings_screen.tscn
-msgid "Hints, the FPS counter, the stamina bar and this window. 50% is the smallest, 100% the largest."
-msgstr "ヒント、FPSカウンター、スタミナバー、このウィンドウの大きさ。50%が最小、100%が最大です。"
+msgid "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
+msgstr "ヒント、スタミナバー、このウィンドウの大きさ。50%が最小、100%が最大です。"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FPS counter"
 msgstr "FPSカウンター"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Debug panel size"
+msgstr "デバッグパネルのサイズ"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Tiny"
+msgstr "極小"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Small"
+msgstr "小"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Normal"
+msgstr "標準"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Large"
+msgstr "大"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "The FPS counter and the network panels. The size stays the same at any interface scale."
+msgstr "FPSカウンターとネットワークパネル。UIスケールに関係なく、この大きさのままです。"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Controls hint and speed"

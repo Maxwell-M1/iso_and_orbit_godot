@@ -3,6 +3,9 @@ extends "widget_view.gd"
 ## at its top, the limits of a judged value across it and the line through the last values.
 
 const ValueView := preload("value_view.gd")
+## How far above the largest value shown the top of a graph without a [member DebugPanelGraph.max_value] is at
+## least, as a share of the range: a steady line stays clear of the top edge.
+const HEADROOM := 1.1
 
 var _graph: DebugPanelGraph
 var _title_line := TextLine.new()
@@ -113,13 +116,25 @@ func _get_y(value: float, plot: Rect2) -> float:
 
 # The number at the top: the graph's own, or the largest value it shows.
 func _get_top() -> float:
-	if _graph.max_value > _graph.min_value:
+	var low := _graph.min_value
+	if _graph.max_value > low:
 		return _graph.max_value
-	var top := _graph.min_value
+	var top := low
 	for value in _values:
 		if not is_nan(value):
 			top = maxf(top, value)
-	return top if top > _graph.min_value else _graph.min_value + 1.0
+	return low + get_round_above((top - low) * HEADROOM)
+
+
+## The smallest of 1, 2, 2.5 and 5 times a power of ten that is [param span] or more; 1 for a span of zero or less.
+static func get_round_above(span: float) -> float:
+	if span <= 0.0:
+		return 1.0
+	var power := pow(10.0, floorf(log(span) / log(10.0)))
+	for step: float in [1.0, 2.0, 2.5, 5.0]:
+		if step * power >= span:
+			return step * power
+	return 10.0 * power
 
 
 static func _draw_points(canvas: CanvasItem, points: PackedVector2Array, color: Color, thickness: float) -> void:

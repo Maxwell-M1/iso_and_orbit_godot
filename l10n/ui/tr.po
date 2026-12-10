@@ -352,12 +352,36 @@ msgid "Interface scale"
 msgstr "Arayüz ölçeği"
 
 #: gdscript/ui/settings/settings_screen.tscn
-msgid "Hints, the FPS counter, the stamina bar and this window. 50% is the smallest, 100% the largest."
-msgstr "İpuçları, FPS sayacı, dayanıklılık çubuğu ve bu pencere. %50 en küçük, %100 en büyük boyuttur."
+msgid "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
+msgstr "İpuçları, dayanıklılık çubuğu ve bu pencere. %50 en küçük, %100 en büyük boyuttur."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "FPS counter"
 msgstr "FPS sayacı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Debug panel size"
+msgstr "Hata ayıklama panellerinin boyutu"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Tiny"
+msgstr "Çok küçük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Small"
+msgstr "Küçük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Normal"
+msgstr "Normal"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Large"
+msgstr "Büyük"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "The FPS counter and the network panels. The size stays the same at any interface scale."
+msgstr "FPS sayacı ve ağ panelleri. Boyut, arayüz ölçeğinden bağımsızdır."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Controls hint and speed"

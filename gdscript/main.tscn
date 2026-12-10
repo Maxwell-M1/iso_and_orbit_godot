@@ -4,8 +4,9 @@
 [ext_resource type="Script" uid="uid://dd8g5rpcrqdcr" path="res://addons/iso_orbit/levels/level_host.gd" id="2_levels"]
 [ext_resource type="PackedScene" uid="uid://cg6tw5ia2xed4" path="res://shared/world/levels/world/world.tscn" id="3_world"]
 [ext_resource type="PackedScene" uid="uid://cc2hfsdjvfl8q" path="res://gdscript/player/playable_hero.tscn" id="4_hero"]
+[ext_resource type="Script" uid="uid://d3qyo2sfu132u" path="res://addons/iso_orbit/debug_panels/debug_panel.gd" id="7_82vdo"]
 [ext_resource type="Script" uid="uid://bkx1pl1u185h3" path="res://gdscript/demo/hud.gd" id="7_hud"]
-[ext_resource type="PackedScene" path="res://addons/iso_orbit/ui_screens/fps_counter.tscn" id="8_fps"]
+[ext_resource type="Resource" uid="uid://bnqinoo6a4mx3" path="res://addons/iso_orbit/debug_panels/layouts/frame_time.tres" id="8_52xk8"]
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
 [ext_resource type="PackedScene" uid="uid://e4su21ibhgny" path="res://gdscript/ui/ui_root.tscn" id="10_ui_root"]
 [ext_resource type="PackedScene" uid="uid://5opq6tu7ypa1" path="res://gdscript/ui/action_prompt.tscn" id="11_chbht"]
@@ -102,25 +103,36 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Speed: 0.0 m/s"
 
-[node name="FpsCounter" parent="Hud" unique_id=889670422 instance=ExtResource("8_fps")]
-
-[node name="CharacterState" type="PanelContainer" parent="Hud" unique_id=379679227]
-visible = false
+[node name="TopRight" type="VBoxContainer" parent="Hud" unique_id=708641470]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -396.0
-offset_top = 44.0
+offset_left = -16.0
+offset_top = 10.0
 offset_right = -16.0
-offset_bottom = 44.0
+offset_bottom = 10.0
 grow_horizontal = 0
 mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="Monitor" type="Label" parent="Hud/CharacterState" unique_id=1413839158 node_paths=PackedStringArray("character")]
+[node name="FpsCounter" type="Control" parent="Hud/TopRight" unique_id=999702611]
+layout_mode = 2
+size_flags_horizontal = 8
+script = ExtResource("7_82vdo")
+layout = ExtResource("8_52xk8")
+source = 1
+
+[node name="CharacterState" type="PanelContainer" parent="Hud/TopRight" unique_id=379679227]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+
+[node name="Monitor" type="Label" parent="Hud/TopRight/CharacterState" unique_id=1413839158 node_paths=PackedStringArray("character")]
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 script = ExtResource("15_monitor")
-character = NodePath("../../../Hero/Character")
+character = NodePath("../../../../Hero/Character")
 
 [node name="DiscoveryToast" parent="Hud" unique_id=1319316861 instance=ExtResource("13_toast")]
 
@@ -136,8 +148,8 @@ script = ExtResource("18_action_texts")
 script = ExtResource("9_applier")
 hero = NodePath("../Hero")
 help_panel = NodePath("../Hud/Panel")
-fps_counter = NodePath("../Hud/FpsCounter")
-character_state = NodePath("../Hud/CharacterState")
+fps_counter = NodePath("../Hud/TopRight/FpsCounter")
+character_state = NodePath("../Hud/TopRight/CharacterState")
 look_help = NodePath("../Hud/Panel/Lines/LookHelp")
 keys_help = NodePath("../Hud/Panel/Lines/KeysHelp")
 strafe_help = NodePath("../Hud/Panel/Lines/StrafeHelp")
