@@ -1,0 +1,8 @@
+{
+  "id": "adapter_click_to_move_to_interactables",
+  "kind": "adapter",
+  "version": "2.0.0",
+  "description": "Walks a NavigationMover toward a clicked Interactable and triggers interaction upon arrival.",
+  "godot": "4.7",
+  "dependencies": ["click_to_move", "interactables"]
+}
