@@ -9,7 +9,7 @@ msgstr ""
 
 #: gdscript/main.tscn
 msgid "{move_to_cursor} on the ground — run there"
-msgstr "{move_to_cursor}点击地面 — 跑向该点"
+msgstr "在地面上按{move_to_cursor} — 跑向该点"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} — run after the cursor"
@@ -77,11 +77,11 @@ msgstr "关闭"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Sidestep: face forward, {move_back} backs up"
-msgstr "侧移：面朝前方，{move_back} 后退"
+msgstr "侧移：面朝前方，{move_back}后退"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Turn: face the way you go, {move_back} toward the camera"
-msgstr "转向：面朝前进方向，{move_back} 走向相机"
+msgstr "转向：面朝前进方向，{move_back}走向相机"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Sidestep: face forward"
@@ -97,7 +97,7 @@ msgstr "后退（{move_back}）减速"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "With {camera_rotate}, {move_forward} leads where the camera looks. Sidestepping, the character faces the way the camera does: {move_left} and {move_right} step aside, {move_back} backs up. Turning, the character faces the way they go: {move_left} and {move_right} go left and right, {move_back} toward the camera. With {move_to_cursor} + {camera_rotate}, {move_left} and {move_right} veer the run diagonally forward."
-msgstr "按住{camera_rotate}时，{move_forward} 朝相机所看方向前进。侧移模式下，角色与相机朝向一致：{move_left} 和 {move_right} 向两侧移动，{move_back} 后退。转向模式下，角色面朝前进方向：{move_left} 和 {move_right} 向左、向右走，{move_back} 走向相机。同时按住{move_to_cursor}和{camera_rotate}时，{move_left} 和 {move_right} 让奔跑方向斜向前偏。"
+msgstr "按住{camera_rotate}时，{move_forward}朝相机所看方向前进。侧移模式下，角色与相机朝向一致：{move_left}和{move_right}向两侧移动，{move_back}后退。转向模式下，角色面朝前进方向：{move_left}和{move_right}向左、向右走，{move_back}走向相机。同时按住{move_to_cursor}和{camera_rotate}时，{move_left}和{move_right}让奔跑方向斜向前偏。"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Hide the cursor while running with {move_to_cursor} held"
@@ -625,11 +625,11 @@ msgstr "英雄追着光标奔跑时，按住{camera_rotate}即可环顾四周：
 
 #: gdscript/main.tscn
 msgid "{sprint} makes the hero run faster for as long as stamina lasts."
-msgstr "按住 {sprint}，英雄会在体力耗尽前跑得更快。"
+msgstr "按住{sprint}，英雄会在体力耗尽前跑得更快。"
 
 #: gdscript/main.tscn
 msgid "{toggle_settings} opens the settings: controls, camera, display, sound and more."
-msgstr "按 {toggle_settings} 打开设置：操作、相机、显示、声音等。"
+msgstr "按{toggle_settings}打开设置：操作、相机、显示、声音等。"
 
 #: gdscript/main.gd
 msgid "Teleport to %s"
@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "隐士营地"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "左键"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "右键"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "中键"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "滚轮上"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "滚轮下"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "滚轮左"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "滚轮右"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
 msgstr "后退键"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
 msgstr "前进键"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "滚轮"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "空格"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "未绑定"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "左%s"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "右%s"
 
@@ -1141,7 +1155,7 @@ msgstr "返回游戏"
 
 #: gdscript/network/net_launcher.gd
 msgid "Starts a server without a window and a second player's game on the right; this window becomes the first player's game. Play in one window and watch in the other: {watch_player} hands the camera to the next player."
-msgstr "启动一个无窗口的服务器，并在右侧打开第二位玩家的游戏；此窗口成为第一位玩家的游戏。在一个窗口中游玩，在另一个窗口中观看：{watch_player} 将镜头切换到下一位玩家。"
+msgstr "启动一个无窗口的服务器，并在右侧打开第二位玩家的游戏；此窗口成为第一位玩家的游戏。在一个窗口中游玩，在另一个窗口中观看：{watch_player}将镜头切换到下一位玩家。"
 
 #: gdscript/network/net_launcher.gd gdscript/network/net_client.gd
 msgid "Wanderer"

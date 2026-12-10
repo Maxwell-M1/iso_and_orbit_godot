@@ -42,7 +42,8 @@ enum _State {
 # open leaves the picture in the next frame drawn.
 const _CAPTURE_FRAMES := 2
 
-## Tips shown one after another, in a random order; each is translated, then passed through [member tip_format].
+## Tips shown one after another, in a random order; each is translated as the screen translates its texts (with its
+## translation disabled, as written), then passed through [member tip_format].
 @export var tips: PackedStringArray
 
 ## How long each tip stays.
@@ -401,7 +402,7 @@ func _show_tip(animated: bool) -> void:
 
 
 func _get_tip_text(tip: String) -> String:
-	var text := tr(tip)
+	var text := atr(tip)
 	return tip_format.call(text) if tip_format.is_valid() else text
 
 

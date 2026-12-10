@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "Campamento del Ermitaño"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "Clic izq."
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "Clic der."
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "Clic central"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "Rueda arriba"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "Rueda abajo"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "Rueda izquierda"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "Rueda derecha"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
 msgstr "Botón atrás"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
 msgstr "Botón adelante"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "Rueda"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "Espacio"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "Sin asignar"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "%s izquierdo"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "%s derecho"
 

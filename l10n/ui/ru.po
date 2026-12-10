@@ -13,7 +13,7 @@ msgstr "{move_to_cursor} по земле — бежать в точку"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} — run after the cursor"
-msgstr "Зажатая {move_to_cursor} — бежать за курсором"
+msgstr "Удерживать {move_to_cursor} — бежать за курсором"
 
 #: gdscript/main.tscn
 msgid "{camera_rotate} + mouse — orbit the camera"
@@ -25,11 +25,11 @@ msgstr "{camera_zoom_in/camera_zoom_out} — опустить или подня�
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr "Зажатая {camera_rotate}, затем {move_to_cursor} — бежать, куда смотрит камера"
+msgstr "Удерживать {camera_rotate}, затем {move_to_cursor} — бежать, куда смотрит камера"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
-msgstr "Зажатая {move_to_cursor}, затем {camera_rotate} — осмотреться на бегу"
+msgstr "Удерживать {move_to_cursor}, затем {camera_rotate} — осмотреться на бегу"
 
 #: gdscript/main.tscn
 msgid "{camera_rotate} + {move_forward+move_left+move_back+move_right} — move relative to the camera"
@@ -61,7 +61,7 @@ msgstr "Управление"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Held {move_to_cursor}"
-msgstr "Зажатая {move_to_cursor}"
+msgstr "Если удерживать {move_to_cursor}"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Straight to the cursor"
@@ -97,11 +97,11 @@ msgstr "Задом ({move_back}) медленнее на"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "With {camera_rotate}, {move_forward} leads where the camera looks. Sidestepping, the character faces the way the camera does: {move_left} and {move_right} step aside, {move_back} backs up. Turning, the character faces the way they go: {move_left} and {move_right} go left and right, {move_back} toward the camera. With {move_to_cursor} + {camera_rotate}, {move_left} and {move_right} veer the run diagonally forward."
-msgstr "С {camera_rotate} {move_forward} ведёт туда, куда смотрит камера. Боком персонаж смотрит туда же, куда камера: {move_left} и {move_right} — вбок, {move_back} — спиной вперёд. С поворотом — лицом по ходу: {move_left} и {move_right} — влево и вправо, {move_back} — к камере. С {move_to_cursor} + {camera_rotate} {move_left} и {move_right} уводят бег наискосок вперёд."
+msgstr "Если удерживать {camera_rotate}, {move_forward} ведёт туда, куда смотрит камера. Боком персонаж смотрит туда же, куда камера: {move_left} и {move_right} — вбок, {move_back} — спиной вперёд. С поворотом — лицом по ходу: {move_left} и {move_right} — влево и вправо, {move_back} — к камере. Если удерживать {move_to_cursor} + {camera_rotate}, {move_left} и {move_right} уводят бег наискосок вперёд."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Hide the cursor while running with {move_to_cursor} held"
-msgstr "Прятать курсор, пока бежишь с зажатой {move_to_cursor}"
+msgstr "Прятать курсор на бегу, пока удерживается {move_to_cursor}"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "The cursor hides as soon as a press becomes a hold and comes back on release, where you aimed."
@@ -109,11 +109,11 @@ msgstr "Курсор пропадает, как только нажатие ст
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "{camera_rotate} while running with {move_to_cursor} only turns the camera"
-msgstr "{camera_rotate} на бегу с {move_to_cursor} только поворачивает камеру"
+msgstr "{camera_rotate} на бегу (пока удерживается {move_to_cursor}) только поворачивает камеру"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "{move_to_cursor}, then {camera_rotate}: look around while the character keeps its course; afterwards the mouse steers on from where you aimed. {camera_rotate} first, or both together: run where the camera looks. Off: {move_to_cursor} and {camera_rotate} run where the camera looks in any order."
-msgstr "{move_to_cursor}, потом {camera_rotate} — осмотреться, пока персонаж держит курс; после этого мышь ведёт его дальше оттуда, куда вы целились. Сначала {camera_rotate} или обе сразу — бег туда, куда смотрит камера. Выключено: {move_to_cursor} и {camera_rotate} в любом порядке — бег туда, куда смотрит камера."
+msgstr "{move_to_cursor}, потом {camera_rotate} — осмотреться, пока персонаж держит курс; после этого мышь ведёт его дальше оттуда, куда вы целились. Сначала {camera_rotate} или обе кнопки сразу — бег туда, куда смотрит камера. Выключено: {move_to_cursor} и {camera_rotate} в любом порядке — бег туда, куда смотрит камера."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Character"
@@ -237,7 +237,7 @@ msgstr "Выравнивать наклон за"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "While the character runs, the camera eases to this tilt. {camera_zoom_in/camera_zoom_out} (and {camera_rotate}, if it tilts the camera) changes the tilt as usual, and on the run it eases back."
-msgstr "Пока персонаж бежит, камера плавно приходит к этому наклону. {camera_zoom_in/camera_zoom_out} (и {camera_rotate}, если она наклоняет камеру) меняет наклон как обычно, а на бегу он снова выравнивается."
+msgstr "Пока персонаж бежит, камера плавно приходит к этому наклону. {camera_zoom_in/camera_zoom_out} меняет наклон как обычно (так же действует {camera_rotate}, если в настройках включён наклон), а на бегу он снова выравнивается."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Turn in"
@@ -277,7 +277,7 @@ msgstr "Пока персонаж бежит, камера плавно прих
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "After you turn the camera with {camera_rotate}, it neither turns, tilts nor changes height on its own until the character stops or you start a new run with {move_to_cursor}."
-msgstr "После поворота камеры {camera_rotate} она сама не поворачивается, не наклоняется и не меняет высоту, пока персонаж не остановится или вы не начнёте новый бег {move_to_cursor}."
+msgstr "После того как вы повернули камеру ({camera_rotate}), она сама не поворачивается, не наклоняется и не меняет высоту, пока персонаж не остановится или вы не начнёте новый бег ({move_to_cursor})."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "The cursor keeps its aim while the camera turns"
@@ -285,7 +285,7 @@ msgstr "Курсор держит цель, пока камера поворач
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "While {move_to_cursor} is held, the cursor moves with the world and the character runs where you aimed. Without this the cursor stays put on the screen and the character veers toward it, like a steered car."
-msgstr "Пока {move_to_cursor} зажата, курсор едет вместе с миром, и персонаж бежит туда, куда целились. Без этого курсор стоит на месте экрана, и персонаж забирает в его сторону, как машина за рулём."
+msgstr "Пока удерживается {move_to_cursor}, курсор едет вместе с миром, и персонаж бежит туда, куда целились. Без этого курсор стоит на месте экрана, и персонаж забирает в его сторону, как машина за рулём."
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "The camera stops at obstacles behind it"
@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "Лагерь отшельника"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "ЛКМ"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "ПКМ"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "СКМ"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "Колесо вверх"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "Колесо вниз"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "Колесо влево"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "Колесо вправо"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
-msgstr "Кнопка «назад»"
+msgstr "Мышь «назад»"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
-msgstr "Кнопка «вперёд»"
+msgstr "Мышь «вперёд»"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "Колесо"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "Пробел"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "Не назначено"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "Левый %s"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "Правый %s"
 

@@ -609,19 +609,19 @@ msgstr "Dil"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} and the hero runs after the cursor; let go, and it stops."
-msgstr "{move_to_cursor} basılı tutun, kahraman imleci takip ederek koşar; bırakın, durur."
+msgstr "{move_to_cursor} basılıyken kahraman imlecin peşinden koşar; bırakınca durur."
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate} and move the mouse to turn the camera; {camera_zoom_in/camera_zoom_out} lowers and raises it."
-msgstr "Kamerayı döndürmek için {camera_rotate} basılı tutup fareyi hareket ettirin; {camera_zoom_in/camera_zoom_out} onu alçaltır ve yükseltir."
+msgstr "{camera_rotate} basılıyken fareyi hareket ettirerek kamerayı döndürün; {camera_zoom_in/camera_zoom_out} onu alçaltır ve yükseltir."
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate}, then {move_to_cursor}: the hero runs where the camera looks."
-msgstr "Önce {camera_rotate}, sonra {move_to_cursor} basılı tutun: kahraman kameranın baktığı yöne koşar."
+msgstr "Önce {camera_rotate}, ardından {move_to_cursor} basılıyken kahraman kameranın baktığı yöne koşar."
 
 #: gdscript/main.tscn
 msgid "While the hero runs after the cursor, hold {camera_rotate} to look around: the run keeps its course."
-msgstr "Kahraman imleci takip ederek koşarken etrafa bakmak için {camera_rotate} basılı tutun: koşu yönünü korur."
+msgstr "Kahraman imlecin peşinden koşarken {camera_rotate} ile etrafa bakın: koşu yönünü korur."
 
 #: gdscript/main.tscn
 msgid "{sprint} makes the hero run faster for as long as stamina lasts."
@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "Münzevinin Kampı"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "Sol tuş"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "Sağ tuş"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "Orta tuş"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "Tekerlek yukarı"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "Tekerlek aşağı"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "Tekerlek sola"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "Tekerlek sağa"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
 msgstr "Geri tuşu"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
 msgstr "İleri tuşu"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "Tekerlek"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "Boşluk"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "Atanmamış"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "Sol %s"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "Sağ %s"
 

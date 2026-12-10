@@ -25,12 +25,6 @@ const SCRIPT_STRINGS: Array[String] = [
 	"Stamina %d%%", "exhausted", "Standing", "Running", "Sprinting", "Jumping", "Falling", "step, %s",
 	"touched the ground at %.1f m/s", "landing at %.1f m/s", "sprint started", "sprint ended", "%.2f s", "left foot",
 	"right foot", "No steps", "stair %+.2f m",
-	# InputNames: the engine's name of a key that the translations name in their language (the mouse names come from
-	# InputNames.get_mouse_names()).
-	"Space",
-	InputNames.UNBOUND,
-	InputNames.LEFT_KEY,
-	InputNames.RIGHT_KEY,
 	# The network demo: the launcher's help and default name, the status lines of a player's game and of the server, and
 	# the line a game shows when it cannot follow its player's level.
 	"Starts a server without a window and a second player's game on the right; this window becomes the first player's "
@@ -53,6 +47,10 @@ const SCRIPT_STRINGS: Array[String] = [
 	"certificate verification failed", "certificate file is missing or unreadable",
 	"cannot load trusted certificate: %s",
 ]
+
+## Key names that the translations name in their language, in the context InputNames.CONTEXT: the engine's name of a
+## key and the names of InputNames (the mouse names come from InputNames.get_mouse_names()).
+const KEY_NAMES: Array[String] = ["Space", InputNames.UNBOUND, InputNames.LEFT_KEY, InputNames.RIGHT_KEY]
 
 ## Optional scenes, each with its catalog entries: the texts of its nodes and those its script shows from its exported
 ## settings. Without the scene's package the entries still count: shared translation files keep them, so removing a
@@ -92,6 +90,7 @@ func _checks() -> Array[Callable]:
 		_check_rebound_interface,
 		_check_translation_scope,
 		_check_action_placeholders,
+		_check_action_texts_rules,
 		_check_language_prompt,
 	]
 
@@ -144,8 +143,8 @@ func _check_every_string_translated() -> void:
 		# Listed on purpose, also a text without letters: the way a name and a line are joined.
 		if not strings.has(text):
 			strings[text] = _where(null)
-	for text in InputNames.get_mouse_names():
-		_add(strings, text, null)
+	for text in KEY_NAMES + Array(InputNames.get_mouse_names()):
+		_add(strings, _in_context(text), null)
 	await _close_settings()
 	print("%d strings with letters in the main scene, %d more levels, the settings window and the scripts" % [
 		strings.size(), levels])
@@ -155,7 +154,7 @@ func _check_every_string_translated() -> void:
 		var translation := TranslationServer.get_translation_object(locale)
 		var missing := PackedStringArray()
 		for text: String in strings:
-			if translation.get_message(text).is_empty():
+			if _get_message(translation, text).is_empty():
 				missing.append("\"%s\" (%s)" % [text.c_escape(), strings[text]])
 		var unused := PackedStringArray()
 		for text: String in translation.get_message_list():
@@ -164,7 +163,7 @@ func _check_every_string_translated() -> void:
 		# A token lost or changed in a translation would show as text, or name another key.
 		var tokens_lost := PackedStringArray()
 		for text: String in strings:
-			var translated := translation.get_message(text)
+			var translated := _get_message(translation, text)
 			if not translated.is_empty() and _get_tokens(translated) != _get_tokens(text):
 				tokens_lost.append("\"%s\"" % translated.c_escape())
 		print("%s: missing %d%s; unused %d%s; tokens not kept %d%s" % [
@@ -237,16 +236,18 @@ func _collect(node: Node, strings: Dictionary) -> void:
 		_add(strings, (node as PatrolActor).speaker_name, node)
 		_add(strings, (node as PatrolActor).blocked_line, node)
 	# A control that names keys (ActionTexts) shows its texts with the names in: the source texts are its templates.
-	for template: Variant in ActionTexts.get_templates(node).values():
+	var templates := ActionTexts.get_templates(node)
+	for template: Variant in templates.values():
 		for text: String in (template if template is PackedStringArray else PackedStringArray([template])):
 			_add(strings, text, node)
 	if node.can_auto_translate() and node.can_translate_messages():
+		# The text of an option button is its chosen item.
 		if node is OptionButton:
-			for index in (node as OptionButton).item_count:
+			for index in (node as OptionButton).item_count if not templates.has(&"items") else 0:
 				_add(strings, (node as OptionButton).get_item_text(index), node)
-		elif node is Label or node is Button or node is Label3D:
+		elif (node is Label or node is Button or node is Label3D) and not templates.has(&"text"):
 			_add(strings, node.get(&"text"), node)
-		if node is Control:
+		if node is Control and not templates.has(&"tooltip_text"):
 			_add(strings, (node as Control).tooltip_text, node)
 		if node is TabContainer:
 			for index in (node as TabContainer).get_tab_count():
@@ -288,6 +289,18 @@ func _collect_levels(strings: Dictionary) -> int:
 func _add(strings: Dictionary, text: String, where: Node) -> void:
 	if _letters.search(_tokens.sub(_placeholders.sub(text, "", true), "", true)) != null and not strings.has(text):
 		strings[text] = _where(where)
+
+
+## A key name as the catalogs list it: in the context of InputNames, which a translation's message list writes before
+## the text, with the character 4 between them.
+static func _in_context(text: String) -> String:
+	return InputNames.CONTEXT + String.chr(4) + text
+
+
+## The translation of [param text] in [param translation], with its context if it has one ([method _in_context]).
+static func _get_message(translation: Translation, text: String) -> String:
+	var parts := text.split(String.chr(4))
+	return translation.get_message(parts[-1], parts[0] if parts.size() > 1 else &"")
 
 
 ## The key tokens of [param text], sorted, each as often as it occurs.
@@ -401,6 +414,36 @@ func _check_event_names() -> void:
 	_expect(InputNames.format("{camera_zoom_in/camera_zoom_out}") == "Ctrl+Wheel up/Wheel down",
 			"wheel directions with different modifiers are named separately")
 	_replace_events(&"camera_zoom_in", zoom_events)
+	_expect(InputNames.format("{move_left/move_right+jump}") == "{move_left/move_right+jump}",
+			"a token with both separators stays as it is")
+
+	var signs := [InputNames.of_event(_key_event(KEY_BRACKETLEFT)), InputNames.of_event(_key_event(KEY_SEMICOLON)),
+			InputNames.of_event(_key_event(KEY_KP_ADD)), InputNames.of_event(_key_event(KEY_KP_5)),
+			InputNames.of_event(_key_event(KEY_KP_ENTER))]
+	_expect(signs == ["[", ";", "Num +", "Num 5", "Num Enter"],
+			"a key that types a sign is named by the sign, a keypad key by Num and its sign or name: %s" % [signs])
+	var pad_button := InputEventJoypadButton.new()
+	pad_button.button_index = JOY_BUTTON_A
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_Y
+	stick.axis_value = -1.0
+	var pad_action := &"__input_names_pad"
+	InputMap.add_action(pad_action)
+	InputMap.action_add_event(pad_action, stick)
+	var pad_names := [InputNames.of_event(pad_button), InputNames.of_action(pad_action)]
+	InputMap.erase_action(pad_action)
+	_expect(pad_names == ["Bottom action", "Left stick up"] and InputNames.get_gamepad_names().has("Left trigger"),
+			"a gamepad button and a direction of a stick have short names by their place: %s" % [pad_names])
+
+	# A key named like an interface text: the interface translation does not rename the key.
+	var fixture := Translation.new()
+	fixture.locale = TranslationServer.get_locale()
+	fixture.add_message("Home", "Main menu")
+	fixture.add_message("Home", "Pos1", InputNames.CONTEXT)
+	TranslationServer.add_translation(fixture)
+	var home := InputNames.of_event(_key_event(KEY_HOME))
+	TranslationServer.remove_translation(fixture)
+	_expect(home == "Pos1", "a key name is translated in its own context, apart from an interface text spelled the same")
 
 
 func _check_rebound_interface() -> void:
@@ -621,6 +664,72 @@ func _check_action_placeholders() -> void:
 			"placeholder refresh and language changes preserve user input containing a literal action token")
 	TranslationServer.set_locale(original_locale)
 	TranslationServer.remove_translation(translation)
+	panel.queue_free()
+	await _frames(2)
+
+
+## The rules of ActionTexts: a control left out keeps the text a script writes, a control taken over keeps its own
+## translation, a token that only a translation has is filled, a text that is itself a message is reported, and a
+## switch of the keyboard layout refreshes the group.
+func _check_action_texts_rules() -> void:
+	print("\n== ActionTexts: controls left out, own translation, tokens of a translation, layout switch")
+	var settings: GameSettings = _tree.root.get_node(^"Settings")
+	var panel := Control.new()
+	var ignored := Control.new()
+	ignored.add_to_group(ActionTexts.IGNORE_GROUP)
+	var written := Label.new()
+	written.text = "{jump} — jump"
+	ignored.add_child(written)
+	panel.add_child(ignored)
+	var managed := Label.new()
+	managed.text = "{jump} — jump"
+	panel.add_child(managed)
+	var tip := Label.new()
+	tip.text = "Fixture tip"
+	panel.add_child(tip)
+	var texts := ActionTexts.new()
+	panel.add_child(texts)
+	_tree.root.add_child(panel)
+	await _frames(1)
+	_expect(written.text == "{jump} — jump" and ActionTexts.get_templates(written).is_empty()
+			and managed.text == "Space — jump" and ActionTexts.get_templates(tip).is_empty(),
+			"a control in the group left out keeps its text; one with a token is taken over, one without stays")
+
+	settings.set_value(GameSettings.LANGUAGE, "ru")
+	await _frames(2)
+	_expect(managed.text == "Пробел — прыжок" and managed.tr("Settings") == "Настройки"
+			and managed.can_translate_messages(), "a control taken over still translates with its own tr()")
+
+	var translation := Translation.new()
+	translation.locale = "fr"
+	translation.add_message("Fixture tip", "Astuce : {jump}")
+	translation.add_message("{jump} — jump", "{jump} — sauter")
+	TranslationServer.add_translation(translation)
+	TranslationServer.set_locale("fr")
+	await _frames(2)
+	_expect(tip.text == "Astuce : Space" and managed.text == "Space — sauter",
+			"a token that only the translation has is filled in too")
+	translation.add_message("Space — sauter", "Collision")
+	_tree.call(&"expect_error", "is itself a message of the translation")
+	texts.refresh()
+	_expect(_tree.call(&"take_expected_errors").is_empty(),
+			"a text that, with the names in, is itself a message of the translation is reported")
+	translation.erase_message("Space — sauter")
+
+	# The engine does not report a switch of the keyboard layout: the node notices it on its own.
+	var jump_events := InputMap.action_get_events(&"jump")
+	_replace_events(&"jump", [_key_event(KEY_J)])
+	texts.set(&"_layout", 99)
+	texts.set(&"_layout_check_at", 0)
+	texts.call(&"_process", 0.0)
+	var after_switch := managed.text
+	_replace_events(&"jump", jump_events)
+	_tree.call_group(ActionTexts.GROUP, &"refresh")
+	_expect(after_switch == "J — sauter", "a switch of the keyboard layout names the keys again: \"%s\"" % after_switch)
+
+	settings.set_value(GameSettings.LANGUAGE, "en")
+	TranslationServer.remove_translation(translation)
+	await _frames(2)
 	panel.queue_free()
 	await _frames(2)
 

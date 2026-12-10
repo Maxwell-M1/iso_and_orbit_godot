@@ -9,7 +9,7 @@ msgstr ""
 
 #: gdscript/main.tscn
 msgid "{move_to_cursor} on the ground — run there"
-msgstr "{move_to_cursor}で地面をクリック：そこへ走る"
+msgstr "地面で{move_to_cursor}：そこへ走る"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} — run after the cursor"
@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "隠者の野営地"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "左ボタン"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "右ボタン"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "中ボタン"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "ホイール上"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "ホイール下"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "ホイール左"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "ホイール右"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
 msgstr "戻るボタン"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
 msgstr "進むボタン"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "ホイール"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "スペース"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "未割り当て"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "左%s"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "右%s"
 

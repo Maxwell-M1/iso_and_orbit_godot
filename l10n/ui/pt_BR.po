@@ -13,7 +13,7 @@ msgstr "{move_to_cursor} no chão — correr até lá"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} — run after the cursor"
-msgstr "Segurar {move_to_cursor} — correr atrás do cursor"
+msgstr "Segurar o {move_to_cursor} — correr atrás do cursor"
 
 #: gdscript/main.tscn
 msgid "{camera_rotate} + mouse — orbit the camera"
@@ -25,11 +25,11 @@ msgstr "{camera_zoom_in/camera_zoom_out} — abaixar ou erguer a câmera"
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate}, then {move_to_cursor} — run where the camera looks"
-msgstr "Segurar {camera_rotate} e depois {move_to_cursor} — correr para onde a câmera olha"
+msgstr "Segurar o {camera_rotate} e depois o {move_to_cursor} — correr para onde a câmera olha"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor}, then {camera_rotate} — look around on the run"
-msgstr "Segurar {move_to_cursor} e depois {camera_rotate} — olhar em volta correndo"
+msgstr "Segurar o {move_to_cursor} e depois o {camera_rotate} — olhar em volta correndo"
 
 #: gdscript/main.tscn
 msgid "{camera_rotate} + {move_forward+move_left+move_back+move_right} — move relative to the camera"
@@ -101,7 +101,7 @@ msgstr "Com {camera_rotate}, {move_forward} leva para onde a câmera olha. No mo
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "Hide the cursor while running with {move_to_cursor} held"
-msgstr "Ocultar o cursor ao correr segurando {move_to_cursor}"
+msgstr "Ocultar o cursor ao correr segurando o {move_to_cursor}"
 
 #: gdscript/ui/settings/settings_screen.tscn
 msgid "The cursor hides as soon as a press becomes a hold and comes back on release, where you aimed."
@@ -609,19 +609,19 @@ msgstr "Idioma"
 
 #: gdscript/main.tscn
 msgid "Hold {move_to_cursor} and the hero runs after the cursor; let go, and it stops."
-msgstr "Segure {move_to_cursor} e o herói corre atrás do cursor; solte, e ele para."
+msgstr "Segure o {move_to_cursor} e o herói corre atrás do cursor; solte, e ele para."
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate} and move the mouse to turn the camera; {camera_zoom_in/camera_zoom_out} lowers and raises it."
-msgstr "Segure {camera_rotate} e mova o mouse para girar a câmera; {camera_zoom_in/camera_zoom_out} a abaixa e a levanta."
+msgstr "Segure o {camera_rotate} e mova o mouse para girar a câmera; {camera_zoom_in/camera_zoom_out} a abaixa e a levanta."
 
 #: gdscript/main.tscn
 msgid "Hold {camera_rotate}, then {move_to_cursor}: the hero runs where the camera looks."
-msgstr "Segure {camera_rotate} e depois {move_to_cursor}: o herói corre para onde a câmera olha."
+msgstr "Segure o {camera_rotate} e depois o {move_to_cursor}: o herói corre para onde a câmera olha."
 
 #: gdscript/main.tscn
 msgid "While the hero runs after the cursor, hold {camera_rotate} to look around: the run keeps its course."
-msgstr "Enquanto o herói corre atrás do cursor, segure {camera_rotate} para olhar ao redor: a corrida mantém o rumo."
+msgstr "Enquanto o herói corre atrás do cursor, segure o {camera_rotate} para olhar ao redor: a corrida mantém o rumo."
 
 #: gdscript/main.tscn
 msgid "{sprint} makes the hero run faster for as long as stamina lasts."
@@ -648,58 +648,72 @@ msgid "Hermit's Camp"
 msgstr "Acampamento do Eremita"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "LMB"
 msgstr "BEM"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "RMB"
 msgstr "BDM"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "MMB"
 msgstr "BMM"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel up"
 msgstr "Roda para cima"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel down"
 msgstr "Roda para baixo"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel left"
 msgstr "Roda para a esquerda"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel right"
 msgstr "Roda para a direita"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse back"
 msgstr "Botão voltar"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Mouse forward"
 msgstr "Botão avançar"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Wheel"
 msgstr "Roda"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Space"
 msgstr "Espaço"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Unbound"
 msgstr "Não atribuído"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Left %s"
 msgstr "%s esquerdo"
 
 #: addons/iso_orbit/ui_screens/input_names.gd
+msgctxt "input"
 msgid "Right %s"
 msgstr "%s direito"
 
