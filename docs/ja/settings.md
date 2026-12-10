@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
+<!-- translation of docs/en/settings.md @ d8c88077c957 -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -16,11 +16,11 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | 設定項目 | キー | デフォルト | 適用先 |
 |---|---|---|---|
 | **左ボタン長押し**：カーソルへ直進 / 経路に沿って地点へ | `gameplay/hold_mode` | カーソルへ直進 | `PointClickMoveInput.hold_mode` |
-| **右ボタン + WASD**：オフ / 横移動 / 旋回 | `gameplay/camera_keys_mode` | 旋回 | `PointClickMoveInput.keys_with_camera`（スクリプトデフォルト：`SIDESTEP`）。オフ時はHUDヒント行も非表示 |
-| **左ボタン + 右ボタン + A/D**：オフ / 横移動 / 斜め | `gameplay/camera_steer_keys_mode` | 斜め | `PointClickMoveInput.keys_with_camera_steer`（スクリプトデフォルト：`SIDESTEP`）。オフ時はHUDヒント行も非表示 |
+| **右ボタン + WASD**：オフ / 横移動 / 旋回 | `gameplay/camera_keys_mode` | 旋回 | `PointClickMoveInput.keys_with_camera`（スクリプトデフォルト：`SIDESTEP`）。オフ時は操作ヒントの該当行も非表示 |
+| **左ボタン + 右ボタン + A/D**：オフ / 横移動 / 斜め | `gameplay/camera_steer_keys_mode` | 斜め | `PointClickMoveInput.keys_with_camera_steer`（スクリプトデフォルト：`SIDESTEP`）。オフ時は操作ヒントの該当行も非表示 |
 | **後退（S）の減速** 0…80%（横移動のみ） | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **左ボタン長押しで走る間はカーソルを隠す** | `gameplay/hide_cursor_on_hold` | オン | `PointClickMoveInput.hide_cursor_while_held` |
-| **左ボタンで走行中の右ボタンはカメラを回すだけ** | `gameplay/look_around` | オン | `PointClickMoveInput.look_around_while_held`。オフ時はHUDヒント行も非表示 |
+| **左ボタンで走行中の右ボタンはカメラを回すだけ** | `gameplay/look_around` | オン | `PointClickMoveInput.look_around_while_held`。オフ時は操作ヒントの該当行も非表示 |
 | **インタラクション**：マウスとキー / マウスのみ / キーのみ | `gameplay/interaction_mode` | マウスとキー | `InteractablePointer.enabled`、`ClickToInteract.enabled`、`ActionPrompt.enabled` |
 | **Eで使える近くのオブジェクトを強調表示** | `gameplay/highlight_nearby` | オン | `Main.set_highlight_nearby()`（**インタラクション**が**マウスのみ**のときはロック） |
 
@@ -31,9 +31,9 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | **主人公の外見**：1–10 | `character/look` | 8 · 死霊術師 | `CharacterAppearance.set_look()` |
 | **地面の上に浮く** | `character/hover` | オフ | `Hero/Character/Visual/Hover`上の`CharacterHover.enabled`（スクリプトデフォルト：`true`、`player.tscn`で無効化）。浮遊中は足音を抑え`player_floating_fall.tres`を適用 |
 | **崖から落ちない** | `gameplay/ledge_guard` | オン | `LedgeGuard.enabled` |
-| **ジャンプ（Space（スペース））** | `character/jump` | オン | `GroundCharacter.can_jump`。オフ時はHUDヒント行も非表示 |
+| **ジャンプ（Space（スペース））** | `character/jump` | オン | `GroundCharacter.can_jump`。オフ時は操作ヒントの該当行も非表示 |
 | **ジャンプの高さ** 0.5…1.5 m | `character/jump_height` | 1.0 m | `GroundCharacter.jump_height` |
-| **ダッシュ（Shift）** | `character/sprint` | オン | `GroundCharacter.can_sprint`。オフ時はHUDヒント行も非表示 |
+| **ダッシュ（Shift）** | `character/sprint` | オン | `GroundCharacter.can_sprint`。オフ時は操作ヒントの該当行も非表示 |
 | **Shift**：長押し / 押すとオン、もう一度でオフ | `character/sprint_mode` | 長押し | `CharacterActionInput.sprint_mode` |
 | **速度ボーナス** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **ダッシュの疲労** | `character/fatigue` | オン | `GroundCharacter.sprint_tires` |
@@ -147,10 +147,11 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 | **言語**（導入済みのUI翻訳） | `interface/language` | English | `TranslationServer.set_locale()` |
 | **UIスケール** 50…100% | `interface/ui_scale` | 75% | ルートウィンドウの`content_scale_factor` |
 | **カーソルスケール** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100%は各`CursorStyle.base_size`、既定で48 pxを使用） |
-| **FPSカウンター** | `interface/fps_counter` | オン | `Hud/FpsCounter`の表示 |
-| **操作ヒントと速度** | `interface/help` | オン | `Hud/Panel`の表示 |
+| **FPSカウンター** | `interface/fps_counter` | オン | `DebugPanels/Dock/FpsCounter`の表示 |
+| **操作ヒントと速度** | `interface/help` | オン | `DebugPanels/Dock/Controls`（`DemoControlsHint.get_hint()`を表示する`DebugPanel`）の表示 |
 | **キャラクターの経路線** | `interface/path_line` | オフ | `Hero/PathView`の表示 |
-| **キャラクターの状態とイベント** | `interface/character_state` | オフ | `Hud/CharacterState`（`CharacterMonitor`）の表示 |
+| **キャラクターの状態とイベント** | `interface/character_state` | オフ | `DebugPanels/Dock/CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`を表示する`DebugPanel`）の表示 |
+| **オブジェクト：クリック範囲と到達範囲** | `interface/interactables_debug` | オフ | `DebugPanels/Dock/InteractablesState`（`InteractablePointer.get_debug_facts()`と`ClickToInteract.get_debug_facts()`を表示する`DebugPanel`）とヒーローの`InteractableDebugView`の表示 |
 
 **UIスケール**は3Dビューポートを変えずに、すべての2D HUDオーバーレイ、プロンプト、ローディング画面、ウィンドウを拡大縮小します（100%が作成時のサイズです）。スライダーをマウスでドラッグしている最中に位置がずれないよう、変更はボタンを離したときに適用されます。キーボードやマウスホイールでの調整は即座に反映されます。
 

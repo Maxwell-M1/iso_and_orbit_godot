@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ 49f6769bf5fa -->
+<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
 # ロコモーション
 
 [← ドキュメント目次](../index.md)
@@ -277,7 +277,7 @@ func _on_state_changed(state: GroundCharacter.State, _previous: GroundCharacter.
 
 ### CharacterMonitor：状態を文字で表示
 
-アニメーション調整やデバッグ向けに、`GroundCharacter`のライブクエリと直近シグナルを表示する`Label`です。デモでは`Hud/CharacterState/Monitor`に配置され、**設定（F10）→ インターフェース → キャラクターの状態とイベント**で表示を切り替えられます。上記の公開シグナルとクエリのみを読み取るため（ネットワークレプリカでも傾斜表示が機能するよう`get_ground_angle()`を使用）、このスクリプト自体が実用的な統合サンプルにもなっています。実行中に`character`を差し替えると、前のキャラクターからの接続解除、イベントログのクリア、新しいキャラクターへの接続を行います（ネットワークデモでTabによる観戦プレイヤー切り替えに使用しています）。
+アニメーション調整やデバッグ向けに、`GroundCharacter`のライブクエリと直近シグナルを表示する`Label`です。上記の公開シグナルとクエリのみを読み取るため（ネットワークレプリカでも傾斜表示が機能するよう`get_ground_angle()`を使用）、このスクリプト自体が実用的な統合サンプルにもなっています。実行中に`character`を差し替えると、前のキャラクターからの接続解除、イベントログのクリア、新しいキャラクターへの接続を行います。デモでは同じ状態を代わりにデバッグパネル（`get_debug_facts()`と`get_debug_log()`からデータを受け取る`DebugPanels/Dock/CharacterState`）で表示し、**設定（F10）→ インターフェース → キャラクターの状態とイベント**で表示を切り替えられます。ネットワークデモでは、Tabで観戦プレイヤーを切り替えると、パネルの対象も観戦中のプレイヤーに切り替わります。
 
 ```
 走行

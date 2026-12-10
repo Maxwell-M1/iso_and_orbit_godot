@@ -60,7 +60,8 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
 ## Formats, Sizes, and Import Settings
 
 - **Textures:** every image in `shared/` is a `.webp` file with its `.import` file, imported with VRAM compression
-  (`compress/mode=2`) and mipmaps (`mipmaps/generate=true`).
+  (`compress/mode=2`) and mipmaps (`mipmaps/generate=true`). Cursor images in `ui/cursors/` are the exception:
+  lossless (`compress/mode=0`) without mipmaps, because a hardware cursor takes the texture's pixels as they are.
 - **Dimensions:** width and height are powers of two: at most 1024 px under `shared/world/props/`, at most 2048 px
   elsewhere in `shared/`.
 - **Normal maps:** for a texture whose name ends in `_normal`, an RGB map uses `compress/normal_map=1`. A packed RGBA

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
+<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -34,8 +34,11 @@ Main (Node3D, main.gd)          レベル、ヒーロー、UIをつなぐゲー�
 │   │       └── Camera3D
 │   ├── ClickMarker             クリック地点に表示される傾斜追従の地面リング
 │   └── PathView                NavigationPathView：任意のデバッグ経路線（デフォルト非表示）
-├── Hud                         操作ヒント、速度／距離表示、FpsCounter、CharacterState、DiscoveryToast、
-│                               StaminaBar、ActionPrompt、Subtitles
+├── Hud                         DiscoveryToast、StaminaBar、ActionPrompt、Subtitles
+├── DebugPanels                 DebugPanelDock：Controls（操作ヒントと速度）、FpsCounter、CharacterState、
+│                               InteractablesState、ネットワークゲームのパネル。レベルの
+│                               切り替え中も画面に残る
+├── ControlsHint                DemoControlsHint：操作ヒントの各行と速度の行
 ├── SettingsApplier             Settings自動読み込み → ヒーロー／カメラ／HUDのプロパティ（デモ専用）
 ├── UiRoot                      DemoUiRoot（UiRootの一種）：一時停止付きのウィンドウスタック。F10で設定ウィンドウ
 │   └── UpdateChecker           オプトイン式の更新チェッカー（デモ専用）
@@ -130,8 +133,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `points_of_interest` | `PointOfInterest`（`Area3D`） | プレイヤーの初回進入時に`discovered(title)`を発行する発見ゾーン |
 | | `DiscoveryToast`（`Label`） | 一定時間表示される「発見：…」バナー（`discovery_toast.tscn`） |
 | `interactables` | `Interactable`（`Area3D`） | 専用レイヤー上のクリック可能なホバーボリューム、統一された`can_interact()`／`get_refusal_reason()`、`pick_nearby()`、`approach_point`、任意の`track_proximity`、非破壊の`material_overlay`ハイライト |
-| | `InteractablePointer`（`Node`） | フレーム単位のカメラレイキャスト、`priority`順の解決、壁遮蔽（`occluder_mask`）、UI／カーソルによる抑制、カーソル形状の復元 |
-| | `InteractableDebugView`（`Node3D`） | `visible`が`true`のときに表示する任意の3Dワイヤーフレーム、接近地点、ホバー情報のオーバーレイ |
+| | `InteractablePointer`（`Node`） | フレーム単位のカメラレイキャスト、`priority`順の解決、壁遮蔽（`occluder_mask`）、UI／カーソルによる抑制、カーソル形状の復元、`get_debug_facts()` |
+| | `InteractableDebugView`（`Node3D`） | `visible`が`true`のときにクリック判定ボリューム、接近地点、射程を3Dで重ねる任意のオーバーレイ |
 | `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 再利用可能な静的／アニメーションハードウェアカーソル定義（`frames`、`fps`、`hotspot`、`base_size`、`loop`）と型付きの形状バインディング |
 | | `CursorController`（`Node`） | DPI対応ハードウェアカーソルのベイク（16–256 px）、`cursor_scale`の即時更新、アクティブ形状のアニメーション更新 |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | Esc／F10、一時停止の所有権、カーソル表示、フォーカスを管理するウィンドウスタック |
@@ -177,7 +180,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`、`.gd` | `DemoNetServer`：レベル、ポリシー、イベントとして送られる巡回NPCのセリフを備えた専用サーバー。`--headless`ではウィンドウなしで動作する |
 | `network/net_client.tscn`、`.gd` | `DemoNetClient`：クライアント。組み込みレベルを除いた`main.tscn`に、セッション、ポリシー、接続オーバーレイ、バッジ、光の柱、ステータス行、Tab観戦（`CameraArm.fade_target`と`CharacterMonitor.character`を同期）を加えたもの。ホスト内では自分のサーバーに一時停止を依頼する（`pause_session`） |
 | `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：プレイヤーが現れる、または消える場所に立つ光の柱 |
-| `demo/hud.gd` | 操作ヒントと、速度＋残り経路距離の表示 |
+| `demo/hud.gd` | HUD下部のインジケーターより上に字幕を保つ |
+| `demo/controls_hint.gd`、`hint_line.gd` | `DemoControlsHint`：操作ヒントと、速度＋残り経路距離をデバッグパネル向けのデータとして提供。`DemoHintLine`：その1行 |
 | `demo/settings_applier.gd`、`image_settings_applier.gd` | `Settings`キーをノードプロパティ（`SettingsApplier`）とレベルライティング（`DemoImageSettings`）へ反映するデモ用ブリッジ |
 | `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings`自動読み込み、`DemoUiRoot`（設定ウィンドウ、オプトイン式の更新チェック）、自己バインド型コントロール |
 

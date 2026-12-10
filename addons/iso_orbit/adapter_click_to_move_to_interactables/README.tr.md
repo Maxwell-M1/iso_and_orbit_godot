@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ e6286910ae16 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
 # Tıklayarak Hareket → Etkileşimli Nesneler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -40,6 +40,12 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 4. Tek oyunculu oyunlarda varışta doğrudan `Interactable.interact(actor)` çağrılması için `interact_action` alanını boş
    bırakın. Ağ oyunlarında ağ kopyalarını yerel olarak değiştirmek yerine etkinleştirmeleri sunucu komut ilkenize
    iletmek için `interact_action` atayın.
+5. `move_input` üzerinde oyunun kendi `click_filter` filtresi zaten varsa `ClickToInteract` onu korur ve uyarı verir:
+   bu durumda etkileşimli nesnelere tıklamak, zemine tıklamak gibi karakteri yalnızca oraya yürütür.
+
+Adaptör, ağaca her girdiğinde kullandığı düğümlere bağlanır ve ağaçtan çıkınca bu bağlantıları bırakır; böylece oyun
+onu başka bir üst düğüme taşıyabilir. `get_debug_facts()`, aktörün hangi nesneye yürüdüğünü bir hata ayıklama paneli
+için bildirir.
 
 ## Denetimler ve kapsam
 

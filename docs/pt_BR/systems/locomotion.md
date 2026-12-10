@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ 49f6769bf5fa -->
+<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
 # Locomoção
 
 [← Índice da documentação](../index.md)
@@ -422,12 +422,12 @@ para `get_gait_cycle()` multiplicado pela duração do clipe (via um nó `TimeSe
 ### CharacterMonitor: o estado em texto
 
 Um `Label` que exibe consultas ao vivo e sinais recentes de um `GroundCharacter` para ajuste de animação ou depuração.
-Na demo ele fica em `Hud/CharacterState/Monitor` e é alternado em
-**Configurações (F10) → Interface → Estado do personagem e eventos**. Como lê apenas os sinais públicos e consultas
-acima (inclusive `get_ground_angle()` para que as leituras de inclinação funcionem em réplicas de rede), seu script
-também serve como exemplo funcional de integração. Reatribuir `character` em tempo de execução desconecta o
-personagem anterior, limpa o histórico de eventos e conecta-se ao novo (usado pela demo em rede ao alternar jogadores
-observados com Tab).
+Como lê apenas os sinais públicos e consultas acima (inclusive `get_ground_angle()` para que as leituras de inclinação
+funcionem em réplicas de rede), seu script também serve como exemplo funcional de integração. Reatribuir `character` em
+tempo de execução desconecta o personagem anterior, limpa o histórico de eventos e conecta-se ao novo. Em vez dele, a
+demo mostra o mesmo estado em um painel de depuração (`DebugPanels/Dock/CharacterState`, alimentado por
+`get_debug_facts()` e `get_debug_log()`), alternado em **Configurações (F10) → Interface → Estado do personagem e
+eventos**; a demo em rede o aponta para o jogador observado quando Tab alterna entre eles.
 
 ```
 Correndo

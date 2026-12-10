@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ b238456b98df -->
+<!-- translation of shared/README.md @ fc80aff63955 -->
 # 共享资源布局（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -44,7 +44,7 @@
 
 ## 格式、尺寸与导入设置
 
-- **纹理：** `shared/` 中的每张图像都是附带 `.import` 文件的 `.webp` 文件，导入时启用 VRAM 压缩（`compress/mode=2`）和 Mipmap（`mipmaps/generate=true`）。
+- **纹理：** `shared/` 中的每张图像都是附带 `.import` 文件的 `.webp` 文件，导入时启用 VRAM 压缩（`compress/mode=2`）和 Mipmap（`mipmaps/generate=true`）。`ui/cursors/` 中的光标图像是例外：以无损方式（`compress/mode=0`）导入且不生成 Mipmap，因为硬件光标会原样使用纹理的像素。
 - **尺寸：** 宽度和高度都是 2 的幂：`shared/world/props/` 下最大 1024 像素，`shared/` 中其他位置最大 2048 像素。
 - **法线贴图：** 名称以 `_normal` 结尾的纹理中，RGB 贴图使用 `compress/normal_map=1`。打包的 RGBA 贴图在 B 和 A 通道中携带额外的着色器数据（如裂纹或地衣），绝不使用 `compress/normal_map=1`，因为这种压缩会丢弃 B 和 A 通道。
 - **UID：** 移动资源时连同它的 `.uid` 和 `.import` 文件一起移动，并保留 `ext_resource` 条目上的 `uid=`。

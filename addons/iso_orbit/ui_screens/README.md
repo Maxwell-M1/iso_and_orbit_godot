@@ -37,9 +37,11 @@ Standalone—requires no other addon.
 6. Optional: write input hints in UI labels and tooltips using `{action}` tokens (for example, `{jump} — jump`) and add
    an `ActionTexts` node under the container that holds those controls. After the player rebinds controls, call
    `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Custom controls that compose their own formatted strings can
-   implement `refresh()` and join `ActionTexts.GROUP`. To localize mouse button names, `"Space"`, and unbound actions,
-   provide translation entries for `InputNames.get_mouse_names()`, `"Space"`, `InputNames.UNBOUND`,
-   `InputNames.LEFT_KEY`, and `InputNames.RIGHT_KEY` (the last two keep `%s` for the key name).
+   implement `refresh()` and join `ActionTexts.GROUP`; controls whose text a script writes go into
+   `ActionTexts.IGNORE_GROUP`. To localize key names, provide translation entries in the message context
+   `InputNames.CONTEXT` (`msgctxt "input"`) for `InputNames.get_mouse_names()`, `InputNames.get_gamepad_names()`,
+   engine key names such as `"Space"`, `InputNames.UNBOUND`, `InputNames.LEFT_KEY`, `InputNames.RIGHT_KEY`, and
+   `InputNames.KEYPAD_KEY` (the last three keep `%s` for the key name).
 
 ### Pause ownership and lifecycle
 

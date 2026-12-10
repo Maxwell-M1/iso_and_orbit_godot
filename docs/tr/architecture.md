@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
+<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -42,8 +42,11 @@ Main (Node3D, main.gd)          seviyeleri, kahramanı ve arayüzü bağlayan oy
 │   │       └── Camera3D
 │   ├── ClickMarker             tıklanan hedefte eğime hizalanan zemin halkası
 │   └── PathView                NavigationPathView: isteğe bağlı hata ayıklama yol çizgisi (varsayılan gizli)
-├── Hud                         kontrol ipucu, hız/mesafe göstergesi, FpsCounter, CharacterState, DiscoveryToast,
-│                               StaminaBar, ActionPrompt, Subtitles
+├── Hud                         DiscoveryToast, StaminaBar, ActionPrompt, Subtitles
+├── DebugPanels                 DebugPanelDock: Controls (kontrol ipucu ve hız), FpsCounter, CharacterState,
+│                               InteractablesState, ağ oyununun panelleri; seviye değişirken ekranda
+│                               kalır
+├── ControlsHint                DemoControlsHint: kontrol ipucunun satırları ve hız satırı
 ├── SettingsApplier             Settings otomatik yüklemesi → kahraman/kamera/HUD özellikleri (yalnızca demo)
 ├── UiRoot                      DemoUiRoot (bir UiRoot): duraklatmalı pencere yığını; F10 ile Ayarlar penceresi
 │   └── UpdateChecker           isteğe bağlı sürüm denetleyici (yalnızca demo)
@@ -157,8 +160,8 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | İlk oyuncu girişinde `discovered(title)` yayan keşif bölgesi |
 | | `DiscoveryToast` (`Label`) | Süreli "Keşfedildi: …" şeridi (`discovery_toast.tscn`) |
 | `interactables` | `Interactable` (`Area3D`) | Kendi katmanında tıklanabilir hacim, birleşik `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, isteğe bağlı `track_proximity` ve tahribatsız `material_overlay` vurguları |
-| | `InteractablePointer` (`Node`) | Kare hızıyla sınırlı kamera ışınları, `priority` sıralaması, duvar engellemesi (`occluder_mask`), arayüz/imleç bastırması ve imleç şekli geri yükleme |
-| | `InteractableDebugView` (`Node3D`) | `visible` değeri `true` iken isteğe bağlı 3B tel kafes, yaklaşma noktası ve üzerine gelme göstergesi |
+| | `InteractablePointer` (`Node`) | Kare hızıyla sınırlı kamera ışınları, `priority` sıralaması, duvar engellemesi (`occluder_mask`), arayüz/imleç bastırması, imleç şekli geri yükleme ve `get_debug_facts()` |
+| | `InteractableDebugView` (`Node3D`) | `visible` değeri `true` iken tıklama hacimlerini, yaklaşma noktalarını ve menzilleri gösteren isteğe bağlı 3B katman |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Yeniden kullanılabilir durağan/animasyonlu donanım imleci tanımları (`frames`, `fps`, `hotspot`, `base_size`, `loop`) ve türlendirilmiş şekil bağları |
 | | `CursorController` (`Node`) | DPI duyarlı donanım imleci hazırlama (16–256 px), canlı `cursor_scale` güncellemeleri ve etkin şekil animasyonu ilerletme |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Esc/F10, duraklatma sahipliği, imleç görünürlüğü ve odağı yöneten pencere yığını |
@@ -205,7 +208,8 @@ eklentiye bağımlıdır. Eklenti başına gereksinimler için bkz. [Kendi proje
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: seviyeler, politikalar ve olay olarak gönderilen devriye konuşmalarıyla adanmış sunucu; `--headless` ile penceresiz çalışır |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: bir istemci: yerleşik seviyesi olmadan `main.tscn`, ayrıca oturum, politikalar, bağlantı katmanı, rozetler, ışık sütunları, durum satırı ve Tab ile izleme (`CameraArm.fade_target` ve `CharacterMonitor.character` eşzamanlanır); bir ev sahibinin içinde duraklatmayı sunucusundan ister (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: bir oyuncunun belirdiği veya kaybolduğu yerdeki ışık sütunu |
-| `demo/hud.gd` | Kontrol ipucu ve hız + kalan yol mesafesi göstergesi |
+| `demo/hud.gd` | Altyazıları HUD'un altındaki göstergelerin üstünde tutar |
+| `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: kontrol ipucu ile hız + kalan yol mesafesini bir hata ayıklama paneli için veri olarak sunar; `DemoHintLine`: bunun bir satırı |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | `Settings` anahtarlarını düğüm özelliklerine (`SettingsApplier`) ve seviye aydınlatmasına (`DemoImageSettings`) eşleyen demo tutkalı |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | `Settings` otomatik yüklemesi, `DemoUiRoot` (ayarlar penceresi, isteğe bağlı güncelleme denetimi) ve kendinden bağlı kontroller |
 

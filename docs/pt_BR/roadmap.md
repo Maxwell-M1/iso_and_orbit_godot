@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 30a940cbc553 -->
+<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
 # Roteiro
 
 > Esta é uma tradução do [original em inglês](../en/roadmap.md).
@@ -11,7 +11,7 @@ Trabalhos planejados, sem ordem específica. Nada listado abaixo está implement
 - **Conteúdo de `shared/` livre de scripts.** As cenas de nível atualmente anexam componentes GDScript
   (`point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd`), personagens em patrulha da demo em `gdscript/npc/` e
   objetos interativos em `gdscript/things/`; `WorldLighting` (`shared/world/lighting/world_lighting.gd`),
-  `shader_includes.gd` (`shared/world/shaders/`) e três scripts de objetos (`shared/world/props/`) também vivem em
+  `shader_includes.gd` (`shared/world/shaders/`) e quatro scripts de objetos (`shared/world/props/`) também vivem em
   `shared/world/`. Isso precisa de uma forma que uma demo em C# também possa usar (veja
   [Problemas conhecidos](known-issues.md#arquivos-do-projeto)).
 - **Exemplo em C#** em `csharp/`, oferecendo os mesmos componentes e a mesma estrutura de jogo sobre os níveis em

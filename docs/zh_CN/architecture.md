@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
+<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
 # 架构
 
 [← 文档目录](index.md)
@@ -34,8 +34,11 @@ Main (Node3D, main.gd)          连接关卡、英雄与 UI 的游戏框架
 │   │       └── Camera3D
 │   ├── ClickMarker             点击目的地处贴合坡度的地面圆环
 │   └── PathView                NavigationPathView：可选调试路径线（默认隐藏）
-├── Hud                         操作提示、速度／距离读数、FpsCounter、CharacterState、DiscoveryToast、
-│                               StaminaBar、ActionPrompt、Subtitles
+├── Hud                         DiscoveryToast、StaminaBar、ActionPrompt、Subtitles
+├── DebugPanels                 DebugPanelDock：Controls（操作提示和速度）、FpsCounter、CharacterState、
+│                               InteractablesState、联机游戏的面板；切换关卡时
+│                               仍保留在屏幕上
+├── ControlsHint                DemoControlsHint：操作提示的各行与速度行
 ├── SettingsApplier             Settings 自动加载 → 英雄／相机／HUD 属性（仅演示）
 ├── UiRoot                      DemoUiRoot（一种 UiRoot）：带暂停的窗口栈；F10 打开设置窗口
 │   └── UpdateChecker           可选开启的版本更新检查器（仅演示）
@@ -130,8 +133,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `points_of_interest` | `PointOfInterest`（`Area3D`） | 玩家首次进入时发出 `discovered(title)` 的发现区域 |
 | | `DiscoveryToast`（`Label`） | 限时显示的“发现地点：……”横幅（`discovery_toast.tscn`） |
 | `interactables` | `Interactable`（`Area3D`） | 位于独立物理层的可点击悬停体积、统一的 `can_interact()` / `get_refusal_reason()`、`pick_nearby()`、`approach_point`、可选的 `track_proximity` 以及非破坏性 `material_overlay` 高亮 |
-| | `InteractablePointer`（`Node`） | 按帧节流的相机射线检测、`priority` 排序、墙壁遮挡（`occluder_mask`）、UI／光标抑制及光标形状恢复 |
-| | `InteractableDebugView`（`Node3D`） | 当 `visible` 为 `true` 时显示的可选 3D 线框、接近点与悬停读数叠层 |
+| | `InteractablePointer`（`Node`） | 按帧节流的相机射线检测、`priority` 排序、墙壁遮挡（`occluder_mask`）、UI／光标抑制、光标形状恢复以及 `get_debug_facts()` |
+| | `InteractableDebugView`（`Node3D`） | 当 `visible` 为 `true` 时以 3D 方式显示点击体积、接近点和交互范围的可选叠层 |
 | `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 可复用的静态／动态硬件光标定义（`frames`、`fps`、`hotspot`、`base_size`、`loop`）与强类型形状绑定 |
 | | `CursorController`（`Node`） | DPI 感知硬件光标烘焙（16–256 px）、实时 `cursor_scale` 更新与活动形状动画推进 |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | 管理 Esc/F10、暂停归属、光标可见性与焦点的窗口栈 |
@@ -177,7 +180,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`、`.gd` | `DemoNetServer`：专用服务器，包含关卡、各项规则，并以事件形式发送巡逻台词；使用 `--headless` 时无窗口运行 |
 | `network/net_client.tscn`、`.gd` | `DemoNetClient`：客户端：不含内置关卡的 `main.tscn`，加上会话、各项规则、连接浮层、标记、光柱、状态行以及按 Tab 观战（同步 `CameraArm.fade_target` 和 `CharacterMonitor.character`）；在主机内部时向自己的服务器请求暂停（`pause_session`） |
 | `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：玩家出现或消失处的光柱 |
-| `demo/hud.gd` | 操作提示，以及速度与剩余路径距离读数 |
+| `demo/hud.gd` | 让字幕始终位于 HUD 底部各指示器的上方 |
+| `demo/controls_hint.gd`、`hint_line.gd` | `DemoControlsHint`：以数据形式向调试面板提供操作提示以及速度与剩余路径距离；`DemoHintLine`：其中的一行 |
 | `demo/settings_applier.gd`、`image_settings_applier.gd` | 演示胶水层，将 `Settings` 键映射到节点属性（`SettingsApplier`）与关卡光照（`DemoImageSettings`） |
 | `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings` 自动加载、`DemoUiRoot`（设置窗口、可选开启的更新检查）和自绑定设置控件 |
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
+<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
 # Entrada
 
 [← Índice de documentación](../index.md)
@@ -228,6 +228,7 @@ independiente de `playable_hero.tscn` sin `SettingsApplier` usa los valores defi
 | `is_holding()` | Consulta | Devuelve `true` mientras hay una pulsación mantenida de Clic izq. activa (entre `hold_started` y `hold_ended`) |
 | `get_hold_steer()` | Consulta | Qué guía ahora la carrera mantenida (`HoldSteer`): `NONE` (sin pulsación mantenida, también mientras la pulsación espera `hold_delay`), `CURSOR` (la carrera sigue al cursor), `CAMERA` (Clic der. mantenido primero o pulsado antes de que la pulsación pase a mantenida, o durante ella con `look_around_while_held` desactivado; tras soltar Clic der., hasta que el ratón toma el rumbo de la cámara), `LOOK_AROUND` (Clic der. pulsado durante una carrera tras el cursor solo gira la cámara). La propia carrera se guía por la misma respuesta |
 | `is_cursor_hidden()` | Consulta | Devuelve `true` mientras este componente oculta actualmente el cursor del sistema |
+| `click_filter` | Propiedad | `Callable(screen_position: Vector2) -> bool` opcional al que se llama al pulsar Clic izq. antes que a nada más; si devuelve `true`, se queda con la pulsación (sin marcador en el suelo ni pulsación mantenida). `ClickToInteract` lo asigna para seleccionar objetos interactuables |
 
 Llamar a `cancel()` restablece cualquier pulsación o mantenimiento activo gestionado por `PointClickMoveInput`:
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ 49f6769bf5fa -->
+<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
 # 移动
 
 [← 文档目录](../index.md)
@@ -277,7 +277,7 @@ func _on_state_changed(state: GroundCharacter.State, _previous: GroundCharacter.
 
 ### CharacterMonitor：文本形式的状态面板
 
-一个用于显示 `GroundCharacter` 实时查询值与近期信号的 `Label`，适合动画调参和调试。在演示项目中它位于 `Hud/CharacterState/Monitor`，可通过 **设置 (F10) → 界面 → 角色状态和事件** 开关。因为它只读取上述公开信号和查询（包括 `get_ground_angle()`，因此网络副本上也能显示坡度），其脚本本身也是一个可直接参考的集成示例。运行时重新赋值 `character` 会断开上一个角色、清空事件日志并连接到新角色（网络演示中按 Tab 切换观战玩家时即如此使用）。
+一个用于显示 `GroundCharacter` 实时查询值与近期信号的 `Label`，适合动画调参和调试。因为它只读取上述公开信号和查询（包括 `get_ground_angle()`，因此网络副本上也能显示坡度），其脚本本身也是一个可直接参考的集成示例。运行时重新赋值 `character` 会断开上一个角色、清空事件日志并连接到新角色。演示项目改用调试面板显示同样的状态（`DebugPanels/Dock/CharacterState`，数据来自 `get_debug_facts()` 和 `get_debug_log()`），可通过 **设置 (F10) → 界面 → 角色状态和事件** 开关；网络演示中按 Tab 切换观战玩家时，面板会随之指向当前观战的玩家。
 
 ```
 奔跑

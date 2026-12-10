@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 1add808f6e8c -->
+<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
 # Glosario
 
 [← Índice de documentación](index.md)
@@ -19,7 +19,7 @@ en la interfaz del juego: **Clic izq.** (botón izquierdo del ratón) y **Clic d
 | **Altura de escalón** | Altura máxima de escalón que se sube y se baja sin saltar ni despegar del suelo: 0,3 m (`GroundCharacter.max_step_height`) |
 | **Aspecto** | Consulta **Aspecto del héroe** |
 | **Aspecto del héroe** | Uno de los diez modelos seleccionables del personaje del jugador, conmutados por índice basado en 1 mediante `CharacterAppearance` |
-| **Aviso de acción** | `ActionPrompt`: la indicación de tecla y etiqueta traducida en la parte inferior de la pantalla para la última área utilizable en la que se entró (como "Teletransporte: …" en una plataforma o "Accionar la palanca" junto a una palanca). Pulsar E (`interact`) o hacer Clic izq. en el aviso confirma solo esa acción; salir restaura el aviso anterior superpuesto |
+| **Aviso de acción** | `ActionPrompt`: la indicación de tecla y etiqueta traducida en la parte inferior de la pantalla para el área u objeto utilizable junto al que está el héroe (como "Teletransporte: …" en una plataforma o "Accionar la palanca" junto a una palanca); cuando varios se superponen, el de mayor prioridad y, entre iguales, el más cercano. Pulsar E (`interact`) o hacer Clic izq. en el aviso confirma solo esa acción; salir de él muestra el siguiente |
 | **Brazo** | `CameraArm`: nodo hijo de `OrbitCameraRig` que posiciona `Camera3D` a lo largo de +Z local, se acorta para evitar geometría cercana y opcionalmente desvanece al objetivo de cerca |
 | **Búfer de salto** | Ventana de margen antes de aterrizar durante la cual una pulsación de `jump()` queda en cola y se dispara al tocar el suelo (0,12 s por defecto) |
 | **Calentamiento** | Fotogramas adicionales renderizados detrás de `LoadingScreen` tras cargar un nivel para que se compilen los shaders y se estabilice la física (`LevelHost.warmup_frames`, 3 por defecto) |

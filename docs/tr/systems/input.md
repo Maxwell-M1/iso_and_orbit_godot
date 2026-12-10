@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
+<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
 # Girdi
 
 [← Belge dizini](../index.md)
@@ -219,6 +219,7 @@ kullanılan bir `playable_hero.tscn` kopyası sahnede tanımlanan değerlerini k
 | `is_holding()` | Sorgu | Etkin bir Sol tuşu basılı tutma sürerken (`hold_started` ile `hold_ended` arasında) `true` döndürür |
 | `get_hold_steer()` | Sorgu | Basılı tutarak koşuyu şu anda neyin yönlendirdiği (`HoldSteer`): `NONE` (basılı tutma yok; basış `hold_delay` süresini beklerken de), `CURSOR` (koşu imleci izler), `CAMERA` (Sağ tuş önce basılı tutuldu, basış basılı tutmaya dönmeden önce basıldı ya da `look_around_while_held` kapalıyken basılı tutma sırasında basıldı; Sağ tuş bırakıldıktan sonra fare kameranın rotasını devralana kadar), `LOOK_AROUND` (imlecin peşinden koşarken basılan Sağ tuş yalnızca kamerayı döndürür). Koşunun kendisi de aynı yanıta göre yönlendirilir |
 | `is_cursor_hidden()` | Sorgu | Bu bileşen şu anda sistem imlecini gizliyorsa `true` döndürür |
+| `click_filter` | Özellik | Bir Sol tuş basışında her şeyden önce çağrılan isteğe bağlı `Callable(screen_position: Vector2) -> bool`; `true` döndürmesi basışı alır (zemin işaretçisi yok, basılı tutma yok). `ClickToInteract` etkileşimli nesneleri seçmek için bunu ayarlar |
 
 `cancel()` çağrısı, `PointClickMoveInput` tarafından yönetilen etkin basış veya basılı tutmaları sıfırlar:
 

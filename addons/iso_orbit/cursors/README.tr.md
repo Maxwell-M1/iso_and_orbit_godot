@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ e48178ae07dc -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
 # İmleçler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -18,9 +18,9 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 
 | Dosya | Sınıf | Sorumluluk |
 |---|---|---|
-| `cursor_style.gd` | `CursorStyle` (`Resource`) | `frames`, `fps`, `hotspot`, `base_size`, `loop`, `AtlasTexture` bölge kırpma, kayıpsız WebP çözme ve 16–256 piksel aralığına sabitlenmiş hazırlama ile durağan (1 kare) veya animasyonlu (çok kareli) imleç tanımı |
+| `cursor_style.gd` | `CursorStyle` (`Resource`) | `frames`, `fps`, `hotspot`, `base_size`, `loop`, `AtlasTexture` bölge kırpma ve içe aktarılan dokunun piksellerinden 16–256 piksel aralığına sabitlenmiş hazırlama ile durağan (1 kare) veya animasyonlu (çok kareli) imleç tanımı |
 | `cursor_binding.gd` | `CursorBinding` (`Resource`) | **Inspector** (Denetleyici) düzenlemesi için türlendirilmiş `Input.CursorShape`–`CursorStyle` eşleme girdisi |
-| `cursor_controller.gd` | `CursorController` (`Node`) | Hazırlanan imleçleri `Input.CursorShape` yuvalarına kaydeder, ekran DPI değerine göre uyarlar (Windows/Linux fiziksel ölçek, macOS mantıksal noktalar), `cursor_scale` ve `NOTIFICATION_WM_DPI_CHANGE` değişikliklerine tepki verir ve animasyonlu şekilleri yalnızca etkinken ilerletir |
+| `cursor_controller.gd` | `CursorController` (`Node`) | Hazırlanan imleçleri `Input.CursorShape` yuvalarına kaydeder, pencerenin bulunduğu ekranın görüntü ölçeğini izler (macOS: mantıksal noktalar), `cursor_scale` ve görüntü ölçeği değişikliklerine tepki verir, VRAM ile sıkıştırılmış kareler için uyarır ve animasyonlu şekilleri yalnızca etkinken ilerletir |
 
 Bağımsızdır — başka eklenti gerektirmez. Standart `Input.CursorShape` yuvaları sayesinde
 `addons/iso_orbit/interactables/` ve tüm arayüz denetimlerinden ayrı çalışır (adaptör gerekmez).
@@ -33,6 +33,10 @@ Bağımsızdır — başka eklenti gerektirmez. Standart `Input.CursorShape` yuv
      `AtlasTexture` dilimleri) ekleyin.
    - İlk kaynak karenin pikselleri cinsinden `hotspot`, `base_size` (varsayılan %100 ölçek ve 1,0 DPI'da 48 px) ve
      animasyonlar için `fps` / `loop` değerlerini ayarlayın.
+   - İmleç görüntülerini mipmap olmadan **Lossless** olarak içe aktarın (**Import** (İçe Aktar) paneli:
+     **Compress → Mode** Lossless, **Mipmaps → Generate** kapalı). Donanım imleci dokunun piksellerini olduğu gibi
+     kullanır; bu yüzden VRAM ile sıkıştırılmış bir kare keskin kenarlarını kaybeder ve `CursorController` böyle bir
+     kare için uyarı verir.
 3. Ana sahnenize bir `CursorController` düğümü ekleyin, `bindings` altına `CursorBinding` girdileri yerleştirin ve her
    `Input.CursorShape` yuvasını kendi `CursorStyle` kaynağıyla eşleyin.
 4. İsteğe bağlı olarak bir kullanıcı ölçek kaydırıcısını `CursorController.cursor_scale` (0,5–2,5) özelliğine bağlayın.
@@ -42,14 +46,20 @@ Bağımsızdır — başka eklenti gerektirmez. Standart `Input.CursorShape` yuv
 
 - Kareler, `CursorController` başlatıldığında veya `cursor_scale`, DPI ya da bağlı bir `CursorStyle` değiştiğinde tek
   seferde `ImageTexture` örneklerine ölçeklenir — `_process` içinde kare başına hiç bellek ayrılmaz.
-- Bağlı tüm stiller tek kareli olduğunda `_process` otomatik olarak kapatılır.
+- Bağlı tüm stiller tek kareli olduğunda `_process` kapatılır; yalnızca Windows'ta açık kalır ve orada görüntü ölçeğini
+  her `DPI_CHECK_INTERVAL` (0,5 sn) aralığında denetler.
+- Kontrolcü, ağaca her girdiğinde imleçlerini kaydeder ve ağaçtan çıkınca onları temizler; böylece oyun onu başka bir
+  üst düğüme taşıyabilir.
 - Animasyonlu stiller yalnızca bağlı `Input.CursorShape` yuvası etkinken ilerler (`Input.get_current_cursor_shape()`) ve
   `Input.set_custom_mouse_cursor()` yöntemini sadece kare dizini değiştiğinde çağırır; şekil değiştiğinde animasyon
   zamanlayıcısı sıfırlanır.
-- Windows ve Linux'ta donanım imleç görüntüleri fiziksel piksel kullanır, bu yüzden `CursorController` boyutu
-  `DisplayServer.screen_get_scale()` ile çarpar. macOS'ta donanım imleçleri mantıksal noktalarla boyutlandırılır ve
-  Retina ekranlarda işletim sistemi tarafından ölçeklenir; bu nedenle ek DPI çarpanı uygulanmaz. Son imleç kenarları
-  her zaman 16–256 px aralığında sınırlandırılır.
+- Donanım imleç görüntüleri fiziksel piksel kullanır, bu yüzden `CursorController` boyutlarını görüntü ölçeğiyle
+  çarpar (`resolve_dpi_scale()`). Windows'ta bu değer, pencerenin bulunduğu ekranın DPI değerinin 96'ya bölümüdür
+  (%150 için 1,5). Windows bu değerin değiştiğini bildirmez; bu yüzden kontrolcü değeri saniyede iki kez denetler ve
+  pencere başka ölçekli bir ekrana geçtiğinde imleçleri yeniden hazırlar. Wayland, Android ve web bir ekran ölçeği
+  bildirir; X11 bildirmez, bu yüzden orada imleçler boyutlarını korur. macOS'ta donanım imleçleri mantıksal noktalarla
+  boyutlandırılır ve Retina ekranlarda işletim sistemi tarafından ölçeklenir; bu nedenle ek çarpan uygulanmaz. Son
+  imleç kenarları her zaman 16–256 px aralığında sınırlandırılır.
 
 ## Denetimler ve kapsam
 

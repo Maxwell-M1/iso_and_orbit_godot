@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 30a940cbc553 -->
+<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
 # Hoja de ruta
 
 [← Índice de documentación](index.md)
@@ -11,8 +11,8 @@ Trabajo planificado, sin ningún orden en particular. Nada de lo listado a conti
 - **Contenido de `shared/` sin scripts.** Las escenas de nivel actualmente adjuntan componentes GDScript
   (`point_of_interest.gd`, `spawn_point.gd`, `level_portal.gd`), personajes en patrulla de la demo desde `gdscript/npc/`
   y objetos interactivos desde `gdscript/things/`; `WorldLighting` (`shared/world/lighting/world_lighting.gd`),
-  `shader_includes.gd` (`shared/world/shaders/`) y tres scripts de objetos sólidos (`shared/world/props/`) también viven
-  dentro de `shared/world/`. Esto necesita una forma que una demo en C# también pueda usar (consulta
+  `shader_includes.gd` (`shared/world/shaders/`) y cuatro scripts de objetos sólidos (`shared/world/props/`) también
+  viven dentro de `shared/world/`. Esto necesita una forma que una demo en C# también pueda usar (consulta
   [Problemas conocidos](known-issues.md#archivos-del-proyecto)).
 - **Ejemplo en C#** en `csharp/`, con los mismos componentes y contenedor del juego sobre los niveles de
   `shared/world/levels/`. Los nombres de clase globales en C# deben diferir de los nombres de GDScript porque

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
 # クリック移動
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -19,7 +19,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 | `ground_motion.gd` | `GroundMotion`（`RefCounted`） | ノード非依存の運動計算：目標方向と残り距離 → 水平速度 |
 | `navigation_mover.gd` | `NavigationMover`（`Node`） | `move_to()`、`steer()`、`stop()`、`halt()`、`face()`、`get_distance_left()`。ボディを動かさずに速度を返す。リプレイやネットワーク向けに`command_given`を発火し、`apply_command()`、`capture_state()`、`restore_state()`をサポート |
 | `mover_state.gd` | `MoverState`（`RefCounted`） | 経路を含む、ティックごとに変化する移動コントローラーのスナップショット。経路の有無を選べるバイナリシリアライズに対応 |
-| `point_click_move_input.gd` | `PointClickMoveInput`（`Node`） | 左ボタン、右ボタン、右ボタン＋WASD → 移動コントローラーへのコマンド。`hold_started`、`hold_ended`（すべての`hold_started`に対応する`hold_ended`が届く）、`hold_steer_changed`、`destination_picked`、`run_requested`を発火し、`is_holding()`、`get_hold_steer()`（長押しを何が導いているか：カーソル、カメラ、または見回し）、`cancel()`を公開 |
+| `point_click_move_input.gd` | `PointClickMoveInput`（`Node`） | 左ボタン、右ボタン、右ボタン＋WASD → 移動コントローラーへのコマンド。`hold_started`、`hold_ended`（すべての`hold_started`に対応する`hold_ended`が届く）、`hold_steer_changed`、`destination_picked`、`run_requested`を発火し、`is_holding()`、`get_hold_steer()`（長押しを何が導いているか：カーソル、カメラ、または見回し）、`cancel()`を公開。`click_filter`を使うと、左ボタンの押下を別のノードに先に処理させられる |
 | `click_marker.gd`、`click_marker.tscn` | `ClickMarker`（`Node3D`） | 地面の目的地リング（`show_at(point, normal = Vector3.UP)`で斜面への整列に対応） |
 | `navigation_path_view.gd` | `NavigationPathView`（`Node3D`） | 残りのナビゲーション経路を可視化する任意のデバッグ線 |
 | `patrol_controller.gd` | `PatrolController`（`Node`） | `waypoint_wait`、`cycle_wait`、前方妨害者検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）付きでレベルの`Path3D`に沿ってキャラクターを歩かせる |

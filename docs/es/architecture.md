@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
+<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -43,8 +43,11 @@ Main (Node3D, main.gd)          contenedor del juego que conecta niveles, héroe
 │   │       └── Camera3D
 │   ├── ClickMarker             anillo en el suelo alineado a la pendiente en el destino marcado con clic
 │   └── PathView                NavigationPathView: línea de ruta de depuración opcional (oculta por defecto)
-├── Hud                         ayuda de controles, lectura de velocidad/distancia, FpsCounter, CharacterState, DiscoveryToast,
-│                               StaminaBar, ActionPrompt, Subtitles
+├── Hud                         DiscoveryToast, StaminaBar, ActionPrompt, Subtitles
+├── DebugPanels                 DebugPanelDock: Controls (la ayuda de controles y la velocidad), FpsCounter, CharacterState,
+│                               InteractablesState, los paneles de un juego en red; sigue en pantalla mientras
+│                               cambia el nivel
+├── ControlsHint                DemoControlsHint: las líneas de la ayuda de controles y la línea de velocidad
 ├── SettingsApplier             autoload Settings → propiedades de héroe/cámara/HUD (solo demo)
 ├── UiRoot                      DemoUiRoot (un UiRoot): pila de ventanas con pausa; ventana Configuración en F10
 │   └── UpdateChecker           comprobador opcional de versiones (solo demo)
@@ -158,8 +161,8 @@ snake_case de su `class_name` (por ejemplo, `OrbitCameraRig` → `addons/iso_orb
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Zona de descubrimiento que emite `discovered(title)` la primera vez que entra el jugador |
 | | `DiscoveryToast` (`Label`) | Aviso temporizado "Lugar descubierto: …" (`discovery_toast.tscn`) |
 | `interactables` | `Interactable` (`Area3D`) | Volumen clicable al pasar el cursor en su propia capa, `can_interact()` / `get_refusal_reason()` unificados, `pick_nearby()`, `approach_point`, `track_proximity` opcional y resaltado no destructivo con `material_overlay` |
-| | `InteractablePointer` (`Node`) | Raycasts de cámara limitados por fotogramas, orden por `priority`, oclusión por muros (`occluder_mask`), supresión por interfaz/cursor y restauración de forma de cursor |
-| | `InteractableDebugView` (`Node3D`) | Malla 3D de alambre opcional, punto de acercamiento y lectura al pasar el cursor cuando `visible` es `true` |
+| | `InteractablePointer` (`Node`) | Raycasts de cámara limitados por fotogramas, orden por `priority`, oclusión por muros (`occluder_mask`), supresión por interfaz/cursor, restauración de forma de cursor y `get_debug_facts()` |
+| | `InteractableDebugView` (`Node3D`) | Superposición 3D opcional de volúmenes de clic, puntos de acercamiento y alcances cuando `visible` es `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Definiciones reutilizables de cursores por hardware estáticos/animados (`frames`, `fps`, `hotspot`, `base_size`, `loop`) y enlaces tipados de formas |
 | | `CursorController` (`Node`) | Horneado de cursores por hardware adaptado al DPI (16–256 px), actualización en vivo de `cursor_scale` y avance de animación de la forma activa |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Pila de ventanas que gestiona Esc/F10, propiedad de pausa, visibilidad del cursor y foco |
@@ -207,7 +210,8 @@ La demo bajo `gdscript/` ensambla estos paquetes:
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: servidor dedicado con los niveles, las políticas y las frases de las patrullas enviadas como eventos; se ejecuta sin ventana con `--headless` |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: un cliente: `main.tscn` sin su nivel integrado, más sesión, políticas, superposición de conexión, insignias, pilares de luz, línea de estado y observación por Tab (que sincroniza `CameraArm.fade_target` y `CharacterMonitor.character`); dentro de un anfitrión pide la pausa a su servidor (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: el pilar de luz donde aparece o desaparece un jugador |
-| `demo/hud.gd` | Ayuda de controles y lectura de velocidad + distancia restante de ruta |
+| `demo/hud.gd` | Mantiene los subtítulos por encima de los indicadores de la parte inferior del HUD |
+| `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: la ayuda de controles y la velocidad + distancia restante de ruta como datos para un panel de depuración; `DemoHintLine`: una de sus líneas |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Código puente de la demo que asigna claves de `Settings` a propiedades de nodos (`SettingsApplier`) y a la iluminación del nivel (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | Autoload `Settings`, `DemoUiRoot` (ventana de configuración, comprobación opcional de actualizaciones) y controles autoenlazados |
 

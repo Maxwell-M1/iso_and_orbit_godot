@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
+<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
 # 界面
 
 [← 文档目录](../index.md)
@@ -66,15 +66,16 @@
 
 | `gdscript/main.tscn` 中的节点 | 脚本 | 显示内容 |
 |---|---|---|
-| `Hud`、`Hud/Panel` | 挂在 `Hud` 上的 `gdscript/demo/hud.gd` | 左上角带实时按键名的操作提示（`Hud/ActionTexts`；见[文本中的按键名称](#文本中的按键名称)）以及实际速度（`GroundCharacter.get_move_speed()`，点击移动期间还会附加来自 `NavigationMover.get_distance_left()` 的剩余路径距离）。`settings_applier.gd` 控制可见性并隐藏已禁用功能的提示行 |
-| `Hud/FpsCounter` | `FpsCounter`（`Label`） | 右上角帧率计数器；暂停时仍持续更新 |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor`（`Label`） | 位于 FPS 计数器下方：实时显示角色状态、速度/混合值、局部移动、转向率、坡度（`get_ground_angle()`）、脚步/步态、体力与近期事件。默认隐藏；见 [CharacterMonitor](locomotion.md#charactermonitor文本形式的状态面板) |
+| `Hud` | `gdscript/demo/hud.gd` | 覆盖在游戏画面上的界面：让 `Hud/Subtitles` 始终位于底部显示的各指示器上方 |
+| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 演示项目的调试面板，分开放置在屏幕各角：`Controls`（操作提示，左上角）、`FpsCounter`（每秒帧数与帧时间，右上角，暂停时仍持续更新）、`CharacterState`（`GroundCharacter.get_debug_facts()` 和 `get_debug_log()`）及其下方的 `InteractablesState`，后两者默认隐藏；联机游戏会在右下角添加自己的面板。它位于独立的图层上，因此关卡切换期间 `Hud` 隐藏时这些面板仍留在屏幕上 |
 | `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | 首次进入 `PointOfInterest` 时在 `show_time`（3.5 秒）内显示“发现地点：…”。通过 `points_of_interest` 分组自动发现地点（当 `watch_added_places` 为 `true` 时覆盖动态加载的关卡），并限定在自身 3D 世界内（`own_world_only = true` 使同进程托管的服务端关卡保持静音）；需要时也可手动调用 `show_discovery(title)` |
 | `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | 体力低于满槽时出现，力竭时切换为 `StaminaBarExhausted` 主题变体，回满后在 0.6 秒内淡出 |
 | `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`，`gdscript/ui/subtitle_display.gd`） | 底部居中的定时语音字幕（`display_time = 5 s`），带已翻译的说话人名称（`%s: %s`），并自动定位在所有可见底部 HUD 指示器之上。`main.gd` 将关卡角色的 `speech_requested` 信号连接到 `show_line()`，切换关卡时自动清空 |
 | `Hud/ActionPrompt` | `ActionPrompt`（`Control`，`gdscript/ui/action_prompt.gd`） | 体力条上方的单一活动操作提示，展示 `interact` 按键徽章与已翻译标签（例如“传送至<地点>”或“拉动拉杆”）。按下 E（即使同时按住修饰键）或左键点击仅确认该来源（`confirmed(source)`）。绝不抢占键盘焦点，以免影响 Space（空格）跳跃 |
 
 `LoadingScreen`（位于 `gdscript/main.tscn`，来自 `addons/iso_orbit/levels/`）独立于 `Hud`，在关卡切换期间覆盖整个视口（见[加载画面](levels.md#加载画面)）。`LoadingScreen` 截取背景帧时 `Hud` 会短暂隐藏，随后在其背后恢复显示。
+
+`Controls` 显示 `ControlsHint`（`DemoControlsHint`，`gdscript/demo/controls_hint.gd`）提供的数据：为其 `lines`（`DemoHintLine` 资源）中的每项操作显示一行已翻译的文字，并填入当前绑定的按键（见[文本中的按键名称](#文本中的按键名称)）；下方显示实际速度（`GroundCharacter.get_move_speed()`），点击移动期间还会附上来自 `NavigationMover.get_distance_left()` 的剩余路径距离。`settings_applier.gd` 会关闭已禁用功能对应的行（`set_line_shown()`）；被关闭的行会留出空位，因此面板尺寸保持不变。
 
 可在 **设置 (F10) → 界面** 中开关操作提示、FPS 计数器、路径线和角色状态监视器。
 
@@ -89,7 +90,7 @@
 文本翻译机制：
 
 - **场景内编写的文本：** 由 Godot 自动翻译（`Label`、`Button`、`CheckButton`、`OptionButton` 选项、提示气泡、选项卡标题、NPC/传送门 `Label3D` 标牌，以及通过 `auto_translate_mode` 翻译的 `LoadingScreen` 标题）。
-- **脚本拼接的文本：** 使用 `tr()`（发现横幅、如 `"Teleport to %s"` 的操作提示、格式化滑块单位、垂直同步提示以及 HUD 速度/距离读数），在收到 `NOTIFICATION_TRANSLATION_CHANGED` 时重建，并设置 `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` 以免 Godot 对拼接结果重复翻译。
+- **脚本拼接的文本：** 使用 `tr()`（发现横幅、如 `"Teleport to %s"` 的操作提示、格式化滑块单位、垂直同步提示以及操作提示的各行），在收到 `NOTIFICATION_TRANSLATION_CHANGED` 时重建，并设置 `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` 以免 Godot 对拼接结果重复翻译。
 - **语言名称：** 通过 `GameSettings.LOCALE_NAMES`（别名 `SettingLanguageButton.NATIVE_NAMES`）保留各语言自身的母语书写形式（`"English"`、`"Русский"` 等）。
 
 `LanguagePrompt`（`CanvasLayer`，`gdscript/ui/language_prompt.tscn`，`gdscript/ui/language_prompt.gd`）是一个可复用的首次启动语言选择器，可实例化添加到任意场景中。当开启 `enabled` 与 `auto_show` 时（默认值，与 `gdscript/main.tscn` 一致），若 `interface/language_chosen` 为 `false`，它会在 `_ready()` 中自动打开，通过 `LanguagePrompt.detect_system_locale()` 将焦点预先定位到操作系统语言，在 `pause_tree` 为 `true` 时暂停场景树，并在 `remember_choice` 为 `true` 时保存选择。自行编排启动流程的场景（`gdscript/boot.tscn`、`gdscript/network/net_launcher.tscn`）会关闭 `auto_show` 与 `pause_tree`，改为调用 `prompt_if_needed()` 并等待 `completed(locale)` 信号后再继续执行（从而让启动器以已翻译好的界面打开首次 DTLS 提示）。
@@ -107,17 +108,17 @@
 
 文案模板从不硬编码物理按键，而是在花括号中嵌入 **Input Map**（输入映射）动作名，使改键后显示依然准确。例如 `{sprint} — run faster` 会渲染为“Shift — 加速奔跑”，如果将 `sprint` 改绑到 Ctrl，则会显示为“Ctrl — 加速奔跑”。`InputNames`（`addons/iso_orbit/ui_screens/`）支持三种占位符格式：
 
-- `{action}`：绑定到 `action` 的首个按键或鼠标按钮，按玩家当前键盘布局显示（QWERTY/俄语布局显示 W，AZERTY 显示 Z），附带修饰键（`Ctrl+S`），或短鼠标键名（“左键”、“右键”、“中键”、“滚轮上”）。限定左右侧修饰键的物理绑定会标出左右（Ctrl+右 Shift），逻辑绑定则不区分左右。
-- `{a/b}`：用 `/` 连接多个动作（`{move_left/move_right}` → `"A/D"`）。成对的滚轮上与滚轮下动作会折叠为“滚轮”。
+- `{action}`：绑定到 `action` 的首个按键或鼠标按钮，按玩家当前键盘布局显示（QWERTY/俄语布局显示 W，AZERTY 显示 Z），附带修饰键（`Ctrl+S`），或短鼠标键名（“左键”、“右键”、“中键”、“滚轮上”）。限定左右侧修饰键的物理绑定会标出左右（Ctrl+右 Shift），逻辑绑定则不区分左右。输入符号的按键显示该符号（“[”、“;”），数字小键盘上的按键显示为“Num”加上其符号或名称（“Num +”、“Num Enter”）。仅绑定到游戏手柄的动作按控件所在位置命名（“Bottom action”、“Left stick up”）。
+- `{a/b}`：用 `/` 连接多个动作（`{move_left/move_right}` → `"A/D"`）。不带修饰键且成对的滚轮上与滚轮下动作会折叠为“滚轮”。
 - `{a+b+c+d}`：将单字母键名直接拼合（`{move_forward+move_left+move_back+move_right}` → `"WASD"`）；否则用 `/` 连接。
-- 未绑定任何事件的动作显示为“未绑定”。未知动作会原样保留为 `{token}`，以便一眼发现拼写错误。
+- 未绑定任何事件的动作显示为“未绑定”。未知动作会原样保留为 `{token}`，以便一眼发现拼写错误；混用 `/` 与 `+` 的占位符同样如此。
 
-鼠标键名（`InputNames.get_mouse_names()`）、`"Space"`、`"Unbound"`、`"Left %s"` 与 `"Right %s"` 通过 `l10n/ui/*.po` 本地化（例如俄语中的 `"ЛКМ"`、`"Пробел"`、`"Правый Shift"`）；常规按键标签在各语言间保持一致。每份翻译都必须完整保留所有 `{action}` 占位符（由 `tests/localization_checks.gd` 强制检查）。
+鼠标键名（`InputNames.get_mouse_names()`）、游戏手柄名称（`InputNames.get_gamepad_names()`）、`"Space"` 等引擎按键名、`"Unbound"`、`"Left %s"`、`"Right %s"` 与 `"Num %s"` 通过 `l10n/ui/*.po` 在消息上下文 `input` 中本地化（`InputNames.CONTEXT`，即 `msgid` 之前的一行 `msgctxt "input"`），因此与界面文本同名的按键（Home、Back）绝不会被当作该界面文本翻译。演示项目会翻译它所显示的名称（例如俄语中的 `"ЛКМ"`、`"Пробел"`、`"Правый Shift"`）；常规按键标签在各语言间保持一致。每份翻译都必须完整保留所有 `{action}` 占位符（由 `tests/localization_checks.gd` 强制检查）。
 
 占位符的解析位置：
 
-- **`ActionTexts` 节点：** 扫描父节点（或 `root`）下的所有后代，缓存含占位符控件的模板、禁用这些控件的自动翻译，并在启动与语言切换时重新格式化（用于 `Hud` 和 `settings_screen.tscn`）。不含占位符的控件保持原样；可编辑的 `LineEdit` 和 `TextEdit` 内容仍归用户所有，仅更新其提示气泡和占位文本。由脚本动态写入文本的标签应排除在外。运行时修改 `InputMap` 后，调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")`（暂停状态下同样有效）。
-- **代码直调：** 完整文本调用 `InputNames.format(tr(text))`，单个按键徽章调用 `InputNames.of_action(&"interact")`（`ActionPrompt` 已加入 `ActionTexts.GROUP`，刷新时会同步更新徽章）。
+- **`ActionTexts` 节点：** 扫描父节点（或 `root`）下的所有后代，对文本、提示气泡或选项条目中含有占位符（无论在原文还是其译文中）的控件缓存模板，并按控件自身的翻译方式（`atr()`）翻译这些文本、填入按键名后再设置回去。它会在启动、切换语言以及玩家切换键盘布局时重新格式化（用于 `settings_screen.tscn`）。控件保留自己的翻译，因此其脚本中的 `tr()` 仍然有效；如果生成的文本恰好与译文中的另一条消息相同，会发出点名该控件的警告。不含占位符的控件保持原样；可编辑的 `LineEdit` 和 `TextEdit` 内容仍归用户所有，仅更新其提示气泡和占位文本。由脚本写入文本的控件应放入 `ActionTexts.IGNORE_GROUP` 分组（`action_texts_ignore`，包括其后代），并在该脚本中自行格式化。运行时修改 `InputMap` 后，调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")`（暂停状态下同样有效）。
+- **代码直调：** 完整文本调用 `InputNames.format(tr(text))`，单个按键徽章调用 `InputNames.of_action(&"interact")`（`ActionPrompt` 已加入 `ActionTexts.GROUP`，刷新时会同步更新徽章）。`DemoControlsHint` 在其面板每次读取时都以这种方式格式化各行，因此改键会在下一次读取时显示出来。
 - **`LoadingScreen` 提示：** `gdscript/main.gd` 将 `LoadingScreen.tip_format = InputNames.format` 并把 `LoadingScreen` 注册进 `ActionTexts.GROUP`（`LoadingScreen.refresh()` 会刷新当前提示而不重置计时器）。由于 `levels` 不依赖 `ui_screens`，未设置 `tip_format` 时会原样显示翻译后的提示。
 
 启动前在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中所做的修改会自动生效；运行时通过 `InputMap` 所做的修改会在调用 `ActionTexts.GROUP` 刷新后立即更新。

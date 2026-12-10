@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
+<!-- translation of docs/en/settings.md @ d8c88077c957 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -16,11 +16,11 @@
 | 设置项 | 键名 | 默认值 | 作用目标 |
 |---|---|---|---|
 | **按住左键**：直奔光标 / 沿路径前往该点 | `gameplay/hold_mode` | 直奔光标 | `PointClickMoveInput.hold_mode` |
-| **右键 + WASD**：关闭 / 侧移 / 转向 | `gameplay/camera_keys_mode` | 转向 | `PointClickMoveInput.keys_with_camera`（脚本默认值：`SIDESTEP`）；选关闭时同时隐藏对应 HUD 提示行 |
-| **左键 + 右键 + A/D**：关闭 / 侧移 / 斜向 | `gameplay/camera_steer_keys_mode` | 斜向 | `PointClickMoveInput.keys_with_camera_steer`（脚本默认值：`SIDESTEP`）；选关闭时同时隐藏对应 HUD 提示行 |
+| **右键 + WASD**：关闭 / 侧移 / 转向 | `gameplay/camera_keys_mode` | 转向 | `PointClickMoveInput.keys_with_camera`（脚本默认值：`SIDESTEP`）；选关闭时同时隐藏操作提示中的对应行 |
+| **左键 + 右键 + A/D**：关闭 / 侧移 / 斜向 | `gameplay/camera_steer_keys_mode` | 斜向 | `PointClickMoveInput.keys_with_camera_steer`（脚本默认值：`SIDESTEP`）；选关闭时同时隐藏操作提示中的对应行 |
 | **后退（S）减速** 0…80%（仅限侧移） | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **按住左键奔跑时隐藏光标** | `gameplay/hide_cursor_on_hold` | 开 | `PointClickMoveInput.hide_cursor_while_held` |
-| **按住左键奔跑时，右键只旋转相机** | `gameplay/look_around` | 开 | `PointClickMoveInput.look_around_while_held`；关闭时同时隐藏对应 HUD 提示行 |
+| **按住左键奔跑时，右键只旋转相机** | `gameplay/look_around` | 开 | `PointClickMoveInput.look_around_while_held`；关闭时同时隐藏操作提示中的对应行 |
 | **交互方式**：鼠标和按键 / 仅鼠标 / 仅按键 | `gameplay/interaction_mode` | 鼠标和按键 | `InteractablePointer.enabled`、`ClickToInteract.enabled` 和 `ActionPrompt.enabled` |
 | **高亮附近可用 E 交互的物体** | `gameplay/highlight_nearby` | 开 | `Main.set_highlight_nearby()`（**交互方式**设为**仅鼠标**时锁定） |
 
@@ -31,9 +31,9 @@
 | **英雄外观**：1–10 | `character/look` | 8 · 死灵法师 | `CharacterAppearance.set_look()` |
 | **悬浮在地面上方** | `character/hover` | 关 | `Hero/Character/Visual/Hover` 上的 `CharacterHover.enabled`（脚本默认值：`true`；在 `player.tscn` 中禁用）；悬浮会抑制脚步声并应用 `player_floating_fall.tres` |
 | **防止从边缘跌落** | `gameplay/ledge_guard` | 开 | `LedgeGuard.enabled` |
-| **跳跃**（Space（空格）） | `character/jump` | 开 | `GroundCharacter.can_jump`；关闭时同时隐藏对应 HUD 提示行 |
+| **跳跃**（Space（空格）） | `character/jump` | 开 | `GroundCharacter.can_jump`；关闭时同时隐藏操作提示中的对应行 |
 | **跳跃高度** 0.5…1.5 米 | `character/jump_height` | 1.0 米 | `GroundCharacter.jump_height` |
-| **冲刺（Shift）** | `character/sprint` | 开 | `GroundCharacter.can_sprint`；关闭时同时隐藏对应 HUD 提示行 |
+| **冲刺（Shift）** | `character/sprint` | 开 | `GroundCharacter.can_sprint`；关闭时同时隐藏操作提示中的对应行 |
 | **Shift**：按住 / 按下开启，再按关闭 | `character/sprint_mode` | 按住 | `CharacterActionInput.sprint_mode` |
 | **速度加成** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **冲刺疲劳** | `character/fatigue` | 开 | `GroundCharacter.sprint_tires` |
@@ -147,10 +147,11 @@
 | **语言**（已安装的界面翻译） | `interface/language` | English | `TranslationServer.set_locale()` |
 | **界面缩放** 50…100% | `interface/ui_scale` | 75% | 根窗口 `content_scale_factor` |
 | **光标缩放** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100% 使用各 `CursorStyle.base_size`，默认为 48 像素） |
-| **FPS 计数器** | `interface/fps_counter` | 开 | `Hud/FpsCounter` 可见性 |
-| **操作提示和速度** | `interface/help` | 开 | `Hud/Panel` 可见性 |
+| **FPS 计数器** | `interface/fps_counter` | 开 | `DebugPanels/Dock/FpsCounter` 可见性 |
+| **操作提示和速度** | `interface/help` | 开 | `DebugPanels/Dock/Controls` 可见性（显示 `DemoControlsHint.get_hint()` 的 `DebugPanel`） |
 | **角色路径线** | `interface/path_line` | 关 | `Hero/PathView` 可见性 |
-| **角色状态和事件** | `interface/character_state` | 关 | `Hud/CharacterState` 可见性（`CharacterMonitor`） |
+| **角色状态和事件** | `interface/character_state` | 关 | `DebugPanels/Dock/CharacterState` 可见性（显示 `GroundCharacter.get_debug_facts()` 和 `get_debug_log()` 的 `DebugPanel`） |
+| **物体：点击区域与交互范围** | `interface/interactables_debug` | 关 | `DebugPanels/Dock/InteractablesState`（显示 `InteractablePointer.get_debug_facts()` 和 `ClickToInteract.get_debug_facts()` 的 `DebugPanel`）以及英雄的 `InteractableDebugView` 的可见性 |
 
 **界面缩放**会统一缩放所有 2D HUD 浮层、操作提示、加载画面和窗口，而不影响 3D 视口（100% 为场景原始制作尺寸）。用鼠标拖动滑块会在松开鼠标时应用，避免滑块在光标下方移位；键盘与鼠标滚轮调整则会立即生效。
 

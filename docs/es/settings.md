@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
+<!-- translation of docs/en/settings.md @ d8c88077c957 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -30,11 +30,11 @@ en ejecución sustituye las teclas en vivo desde **Input Map** (Mapa de Entrada)
 | Ajuste | Clave | Predeterminado | Se aplica a |
 |---|---|---|---|
 | **Clic izq. mantenido**: Directo al cursor / Al punto por una ruta | `gameplay/hold_mode` | Directo al cursor | `PointClickMoveInput.hold_mode` |
-| **Clic der. + WASD**: Desactivado / Lateral / Giro | `gameplay/camera_keys_mode` | Giro | `PointClickMoveInput.keys_with_camera` (en script: `SIDESTEP`); Desactivado también oculta su línea de ayuda del HUD |
-| **Clic izq. + Clic der. + A/D**: Desactivado / Lateral / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (en script: `SIDESTEP`); Desactivado también oculta su línea de ayuda del HUD |
+| **Clic der. + WASD**: Desactivado / Lateral / Giro | `gameplay/camera_keys_mode` | Giro | `PointClickMoveInput.keys_with_camera` (en script: `SIDESTEP`); Desactivado también oculta su línea en la ayuda de controles |
+| **Clic izq. + Clic der. + A/D**: Desactivado / Lateral / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (en script: `SIDESTEP`); Desactivado también oculta su línea en la ayuda de controles |
 | **Retroceso (S) más lento en** 0…80% (solo Lateral) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Ocultar cursor al correr con Clic izq. mantenido** | `gameplay/hide_cursor_on_hold` | Activado | `PointClickMoveInput.hide_cursor_while_held` |
-| **Clic der. al correr con Clic izq. solo gira la cámara** | `gameplay/look_around` | Activado | `PointClickMoveInput.look_around_while_held`; Desactivado también oculta su línea de ayuda del HUD |
+| **Clic der. al correr con Clic izq. solo gira la cámara** | `gameplay/look_around` | Activado | `PointClickMoveInput.look_around_while_held`; Desactivado también oculta su línea en la ayuda de controles |
 | **Interacción**: Ratón y tecla / Solo ratón / Solo tecla | `gameplay/interaction_mode` | Ratón y tecla | `InteractablePointer.enabled`, `ClickToInteract.enabled` y `ActionPrompt.enabled` |
 | **Resaltar objeto cercano para E** | `gameplay/highlight_nearby` | Activado | `Main.set_highlight_nearby()` (bloqueado mientras **Interacción** está en **Solo ratón**) |
 
@@ -45,9 +45,9 @@ en ejecución sustituye las teclas en vivo desde **Input Map** (Mapa de Entrada)
 | **Aspecto del héroe**: 1–10 | `character/look` | 8 · Nigromante | `CharacterAppearance.set_look()` |
 | **Flotar sobre el suelo** | `character/hover` | Desactivado | `CharacterHover.enabled` en `Hero/Character/Visual/Hover` (en script: `true`; desactivado en `player.tscn`); flotar suprime los pasos y aplica `player_floating_fall.tres` |
 | **No caer por los bordes** | `gameplay/ledge_guard` | Activado | `LedgeGuard.enabled` |
-| **Salto (Space (Espacio))** | `character/jump` | Activado | `GroundCharacter.can_jump`; Desactivado también oculta su línea de ayuda del HUD |
+| **Salto (Space (Espacio))** | `character/jump` | Activado | `GroundCharacter.can_jump`; Desactivado también oculta su línea en la ayuda de controles |
 | **Altura del salto** 0,5…1,5 m | `character/jump_height` | 1,0 m | `GroundCharacter.jump_height` |
-| **Sprint (Shift)** | `character/sprint` | Activado | `GroundCharacter.can_sprint`; Desactivado también oculta su línea de ayuda del HUD |
+| **Sprint (Shift)** | `character/sprint` | Activado | `GroundCharacter.can_sprint`; Desactivado también oculta su línea en la ayuda de controles |
 | **Shift**: Mantener / Presionar para alternar | `character/sprint_mode` | Mantener | `CharacterActionInput.sprint_mode` |
 | **Velocidad extra** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **Fatiga del sprint** | `character/fatigue` | Activado | `GroundCharacter.sprint_tires` |
@@ -203,10 +203,11 @@ para que las comprobaciones en curso terminen en segundo plano.
 | **Idioma** (traducciones de interfaz instaladas) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Escala de la interfaz** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` de la ventana raíz |
 | **Escala del cursor** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% usa el `CursorStyle.base_size` de cada estilo, 48 px por defecto) |
-| **Contador de FPS** | `interface/fps_counter` | Activado | Visibilidad de `Hud/FpsCounter` |
-| **Ayuda de controles y velocidad** | `interface/help` | Activado | Visibilidad de `Hud/Panel` |
+| **Contador de FPS** | `interface/fps_counter` | Activado | Visibilidad de `DebugPanels/Dock/FpsCounter` |
+| **Ayuda de controles y velocidad** | `interface/help` | Activado | Visibilidad de `DebugPanels/Dock/Controls` (un `DebugPanel` con `DemoControlsHint.get_hint()`) |
 | **Línea de ruta del personaje** | `interface/path_line` | Desactivado | Visibilidad de `Hero/PathView` |
-| **Estado del personaje y eventos** | `interface/character_state` | Desactivado | Visibilidad de `Hud/CharacterState` (`CharacterMonitor`) |
+| **Estado del personaje y eventos** | `interface/character_state` | Desactivado | Visibilidad de `DebugPanels/Dock/CharacterState` (un `DebugPanel` con `GroundCharacter.get_debug_facts()` y `get_debug_log()`) |
+| **Objetos: zonas de clic y alcance** | `interface/interactables_debug` | Desactivado | Visibilidad de `DebugPanels/Dock/InteractablesState` (un `DebugPanel` con `InteractablePointer.get_debug_facts()` y `ClickToInteract.get_debug_facts()`) y del `InteractableDebugView` del héroe |
 
 **Escala de la interfaz** escala todas las superposiciones 2D del HUD, los avisos, la pantalla de carga y las ventanas
 sin tocar el viewport 3D (100% es el tamaño editado). Arrastrar el control deslizante se aplica al soltar el ratón para

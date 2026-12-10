@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
+<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
 # Interface (UI)
 
 [← Índice da documentação](../index.md)
@@ -121,9 +121,8 @@ aplicam-se imediatamente.
 
 | Nó em `gdscript/main.tscn` | Script | O que mostra |
 |---|---|---|
-| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` em `Hud` | Dica de controles no canto superior esquerdo com nomes de teclas ao vivo (`Hud/ActionTexts`; veja [Nomes de teclas nos textos](#nomes-de-teclas-nos-textos)) mais a velocidade real (`GroundCharacter.get_move_speed()`, acrescentando a distância restante do caminho via `NavigationMover.get_distance_left()` em corridas de clicar para mover). `settings_applier.gd` alterna a visibilidade e oculta linhas de recursos desativados |
-| `Hud/FpsCounter` | `FpsCounter` (`Label`) | Contador de taxa de quadros no canto superior direito; atualiza mesmo pausado |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor` (`Label`) | Abaixo do contador de FPS: estado ao vivo do personagem, velocidade/mistura, movimento local, taxa de giro, inclinação (`get_ground_angle()`), passos/marcha, fôlego e eventos recentes. Oculto por padrão; veja [CharacterMonitor](locomotion.md#charactermonitor-o-estado-em-texto) |
+| `Hud` | `gdscript/demo/hud.gd` | A interface sobre o jogo: mantém `Hud/Subtitles` acima dos indicadores exibidos na parte inferior |
+| `DebugPanels/Dock` | `DebugPanelDock` (`Container`) | Os painéis de depuração da demo, separados nos cantos da tela: `Controls` (a dica de controles, no canto superior esquerdo), `FpsCounter` (quadros por segundo e tempo de quadro, no canto superior direito, atualiza mesmo pausado), `CharacterState` (`GroundCharacter.get_debug_facts()` e `get_debug_log()`) e `InteractablesState` abaixo dele, ambos ocultos por padrão; um jogo em rede adiciona seus painéis no canto inferior direito. Fica em uma camada própria, para que os painéis permaneçam na tela enquanto `Hud` se oculta durante uma troca de nível |
 | `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Exibe "Descoberto: …" por `show_time` (3,5 s) ao entrar pela primeira vez em um `PointOfInterest`. Descobre lugares pelo grupo `points_of_interest` (incluindo níveis carregados dinamicamente quando `watch_added_places` é `true`), limitado ao próprio mundo 3D (`own_world_only = true` mantém silenciosos níveis co-hospedados no servidor); chame `show_discovery(title)` manualmente se necessário |
 | `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Aparece quando o fôlego cai abaixo do máximo, alterna para a variação de tema `StaminaBarExhausted` enquanto exausto e esmaece em 0,6 s após encher novamente |
 | `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Linha de fala cronometrada na parte inferior central (`display_time = 5 s`) com nome traduzido de quem fala (`%s: %s`), posicionada dinamicamente acima de qualquer indicador inferior visível do HUD. `main.gd` conecta sinais `speech_requested` dos personagens do nível a `show_line()` e limpa nas trocas de nível |
@@ -132,6 +131,13 @@ aplicam-se imediatamente.
 `LoadingScreen` (`gdscript/main.tscn`, de `addons/iso_orbit/levels/`) é separada de `Hud` e cobre toda a viewport
 durante transições de nível (veja [A tela de carregamento](levels.md#a-tela-de-carregamento)). `Hud` oculta-se
 brevemente enquanto `LoadingScreen` captura o quadro de fundo e retorna atrás dela.
+
+`Controls` exibe os dados de `ControlsHint` (`DemoControlsHint`, `gdscript/demo/controls_hint.gd`): uma linha traduzida
+para cada controle em suas `lines` (recursos `DemoHintLine`), com as teclas vinculadas no momento (veja
+[Nomes de teclas nos textos](#nomes-de-teclas-nos-textos)), e abaixo delas a velocidade real
+(`GroundCharacter.get_move_speed()`), com a distância restante do caminho via `NavigationMover.get_distance_left()` em
+corridas de clicar para mover. `settings_applier.gd` desliga as linhas de recursos desativados (`set_line_shown()`); uma
+linha desligada deixa um espaço vazio, de modo que o painel mantém seu tamanho.
 
 Alterne a dica de controles, o contador de FPS, a linha do caminho e o monitor de estado do personagem em
 **Configurações (F10) → Interface**.
@@ -158,7 +164,7 @@ Como as strings são traduzidas:
   `OptionButton`, dicas de ferramenta, títulos de abas, placas `Label3D` de NPCs/portais e títulos de `LoadingScreen`
   via `auto_translate_mode`).
 - **Textos montados por script:** usam `tr()` (avisos de descoberta, avisos de ação como `"Teleport to %s"`, unidades
-  formatadas de controles deslizantes, dicas de V-Sync e leituras de velocidade/distância no HUD) e reconstroem em
+  formatadas de controles deslizantes, dicas de V-Sync e as linhas da dica de controles) e reconstroem em
   `NOTIFICATION_TRANSLATION_CHANGED` com `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` para que o Godot não
   traduza duas vezes strings compostas.
 - **Nomes de idiomas:** mantidos em sua escrita nativa (`"English"`, `"Русский"` etc.) via `GameSettings.LOCALE_NAMES`
@@ -195,31 +201,43 @@ correr mais rápido", ou "Ctrl — correr mais rápido" se `sprint` estiver vinc
 (`addons/iso_orbit/ui_screens/`) formata três formas de token:
 
 - `{action}`: primeira tecla ou botão do mouse vinculado a `action`, exibido usando o layout de teclado ativo do jogador
-  (W em QWERTY/russo, Z em AZERTY) com modificadores (`Ctrl+S`), ou nomes curtos de mouse ("BEM", "BDM", "BMM", "Roda
-  para cima"). Vínculos físicos restritos a um modificador esquerdo/direito incluem o lado (Ctrl+Right Shift); vínculos
-  lógicos não.
+  (W em QWERTY/russo, Z em AZERTY) com modificadores (`Ctrl+S`), ou nomes curtos de mouse ("BEM", "BDM", "BMM",
+  "Roda para cima"). Vínculos físicos restritos a um modificador esquerdo/direito incluem o lado (Ctrl+Right Shift);
+  vínculos lógicos não. Uma tecla que digita um sinal exibe o sinal ("[", ";"), e uma tecla do teclado numérico exibe
+  "Num" com seu sinal ou nome ("Num +", "Num Enter"). Uma ação vinculada apenas a um gamepad nomeia o comando pela sua
+  posição ("Bottom action", "Left stick up").
 - `{a/b}`: une várias ações com `/` (`{move_left/move_right}` → `"A/D"`). Ações pareadas de roda para cima e roda para
-  baixo se condensam em "Roda".
+  baixo sem modificadores se condensam em "Roda".
 - `{a+b+c+d}`: concatena nomes de uma letra (`{move_forward+move_left+move_back+move_right}` → `"WASD"`); caso
   contrário, une com `/`.
 - Uma ação sem eventos é exibida como "Não atribuído". Uma ação desconhecida permanece como o `{token}` bruto para que
-  erros de digitação fiquem visíveis.
+  erros de digitação fiquem visíveis, e o mesmo vale para um token que mistura `/` e `+`.
 
-Nomes de mouse (`InputNames.get_mouse_names()`), `"Space"`, `"Unbound"`, `"Left %s"` e `"Right %s"` são localizados via
-`l10n/ui/*.po` (por exemplo `"ЛКМ"`, `"Пробел"`, `"Правый Shift"` em russo); rótulos padrão de teclas permanecem
-consistentes entre idiomas. Toda tradução deve preservar todos os tokens `{action}` intactos
-(`tests/localization_checks.gd` impõe essa regra).
+Nomes de mouse (`InputNames.get_mouse_names()`), nomes de gamepad (`InputNames.get_gamepad_names()`), nomes de teclas do
+motor como `"Space"`, `"Unbound"`, `"Left %s"`, `"Right %s"` e `"Num %s"` são localizados via `l10n/ui/*.po` no contexto
+de mensagens `input` (`InputNames.CONTEXT`, uma linha `msgctxt "input"` antes do `msgid`), de modo que uma tecla com o
+mesmo nome de um texto da interface (Home, Back) nunca é traduzida como esse texto. A demo traduz os nomes que exibe
+(por exemplo `"ЛКМ"`, `"Пробел"`, `"Правый Shift"` em russo); rótulos padrão de teclas permanecem consistentes entre
+idiomas. Toda tradução deve preservar todos os tokens `{action}` intactos (`tests/localization_checks.gd` impõe essa
+regra).
 
 Onde os tokens são resolvidos:
 
-- **Nó `ActionTexts`:** percorre descendentes de seu pai (ou `root`), armazena modelos em cache nos controles que contêm
-  tokens, desativa a tradução automática nesses controles e os reformata na inicialização e nas mudanças de idioma
-  (usado em `Hud` e `settings_screen.tscn`). Controles sem tokens permanecem intocados; conteúdos editáveis de
-  `LineEdit` e `TextEdit` continuam sob controle do usuário enquanto suas dicas de ferramenta e textos de espaço
-  reservado atualizam. Exclua rótulos cujo texto é escrito dinamicamente por scripts. Após editar `InputMap` em tempo de
-  execução, chame `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (funciona também pausado).
+- **Nó `ActionTexts`:** percorre descendentes de seu pai (ou `root`), armazena modelos em cache nos controles cujo
+  texto, dica de ferramenta ou itens de opção contêm tokens (no texto de origem ou em sua tradução) e define esses
+  textos traduzidos do jeito que o próprio controle os traduz (`atr()`), com os nomes das teclas preenchidos. Ele os
+  reformata na inicialização, nas mudanças de idioma e quando o jogador troca o layout do teclado (usado em
+  `settings_screen.tscn`). O controle mantém a própria tradução, então `tr()` em seu script continua funcionando; se um
+  texto pronto coincidir por acaso com outra mensagem da tradução, um aviso nomeia o controle. Controles sem tokens
+  permanecem intocados; conteúdos editáveis de `LineEdit` e `TextEdit` continuam sob controle do usuário enquanto suas
+  dicas de ferramenta e textos de espaço reservado atualizam. Coloque os controles cujo texto é escrito por um script no
+  grupo `ActionTexts.IGNORE_GROUP` (`action_texts_ignore`, incluindo descendentes) e formate-os nesse script. Após
+  editar `InputMap` em tempo de execução, chame `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (funciona também
+  pausado).
 - **Código direto:** chame `InputNames.format(tr(text))` para strings completas ou `InputNames.of_action(&"interact")`
   para um emblema único (`ActionPrompt` entra em `ActionTexts.GROUP` para que atualizações renovem seu emblema).
+  `DemoControlsHint` formata suas linhas dessa forma toda vez que seu painel as lê, então uma nova vinculação aparece na
+  próxima leitura.
 - **Dicas de `LoadingScreen`:** `gdscript/main.gd` define `LoadingScreen.tip_format = InputNames.format` e registra
   `LoadingScreen` em `ActionTexts.GROUP` (`LoadingScreen.refresh()` atualiza a dica ativa sem zerar seu temporizador).
   Como `levels` não depende de `ui_screens`, um `tip_format` vazio exibe as dicas traduzidas literalmente.

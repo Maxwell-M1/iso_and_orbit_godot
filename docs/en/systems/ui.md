@@ -110,9 +110,8 @@ never shifts under the pointer; keyboard and mouse wheel changes apply immediate
 
 | Node in `gdscript/main.tscn` | Script | What it shows |
 |---|---|---|
-| `Hud`, `Hud/Panel` | `gdscript/demo/hud.gd` on `Hud` | Top-left controls hint with live key names (`Hud/ActionTexts`; see [Key names in texts](#key-names-in-texts)) plus actual speed (`GroundCharacter.get_move_speed()`, appending remaining path distance from `NavigationMover.get_distance_left()` during click-to-move runs). `settings_applier.gd` toggles visibility and hides lines for disabled features |
-| `Hud/FpsCounter` | `FpsCounter` (`Label`) | Top-right frame rate counter; updates even while paused |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor` (`Label`) | Below the FPS counter: live character state, speed/blend, local movement, turn rate, slope (`get_ground_angle()`), steps/gait, stamina, and recent events. Hidden by default; see [CharacterMonitor](locomotion.md#charactermonitor-the-state-as-text) |
+| `Hud` | `gdscript/demo/hud.gd` | The interface over the game: keeps `Hud/Subtitles` above the indicators shown at the bottom |
+| `DebugPanels/Dock` | `DebugPanelDock` (`Container`) | The demo's debug panels, kept apart in the corners of the screen: `Controls` (the controls hint, top left), `FpsCounter` (frames a second and frame time, top right, updates even while paused), `CharacterState` (`GroundCharacter.get_debug_facts()` and `get_debug_log()`) and `InteractablesState` below it, both hidden by default; a network game adds its panels at the bottom right. On a layer of its own, so the panels stay on screen while `Hud` hides during a level change |
 | `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Displays "Discovered: …" for `show_time` (3.5 s) when entering a `PointOfInterest` for the first time. Discovers places via group `points_of_interest` (including dynamically loaded levels when `watch_added_places` is `true`), scoped to its own 3D world (`own_world_only = true` keeps co-hosted server levels silent); call `show_discovery(title)` manually if needed |
 | `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Appears when stamina drops below full, switches to theme variation `StaminaBarExhausted` while exhausted, and fades out over 0.6 s after refilling |
 | `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Timed bottom-center speech line (`display_time = 5 s`) with translated speaker name (`%s: %s`), positioned dynamically above any visible bottom HUD indicators. `main.gd` connects level characters' `speech_requested` signals to `show_line()` and clears on level change |
@@ -121,6 +120,13 @@ never shifts under the pointer; keyboard and mouse wheel changes apply immediate
 `LoadingScreen` (`gdscript/main.tscn`, from `addons/iso_orbit/levels/`) is separate from `Hud` and covers the full
 viewport during level transitions (see [The loading screen](levels.md#the-loading-screen)). `Hud` hides briefly while
 `LoadingScreen` captures its backdrop frame, then returns behind it.
+
+`Controls` shows the data of `ControlsHint` (`DemoControlsHint`, `gdscript/demo/controls_hint.gd`): a translated line
+for each control in its `lines` (`DemoHintLine` resources), with the keys bound now (see
+[Key names in texts](#key-names-in-texts)), and below them the actual speed (`GroundCharacter.get_move_speed()`),
+with the remaining path distance from `NavigationMover.get_distance_left()` during click-to-move runs.
+`settings_applier.gd` switches off the lines of disabled features (`set_line_shown()`); a switched-off line leaves
+an empty place, so the panel keeps its size.
 
 Toggle the controls hint, FPS counter, path line, and character state monitor under **Settings (F10) → Interface**.
 
@@ -143,7 +149,7 @@ How strings translate:
 - **Scene-authored texts:** Translated automatically by Godot (`Label`, `Button`, `CheckButton`, `OptionButton` items,
   tooltips, tab titles, NPC/portal `Label3D` signs, and `LoadingScreen` titles via `auto_translate_mode`).
 - **Script-composed texts:** Use `tr()` (discovery banners, action prompts like `"Teleport to %s"`, formatted slider
-  units, V-Sync hints, and HUD speed/distance readouts) and rebuild on `NOTIFICATION_TRANSLATION_CHANGED` with
+  units, V-Sync hints, and the lines of the controls hint) and rebuild on `NOTIFICATION_TRANSLATION_CHANGED` with
   `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` so Godot does not double-translate composed strings.
 - **Language names:** Kept in their native script (`"English"`, `"Русский"`, etc.) via `GameSettings.LOCALE_NAMES`
   (aliased as `SettingLanguageButton.NATIVE_NAMES`).
@@ -177,27 +183,37 @@ is bound to Ctrl. `InputNames` (`addons/iso_orbit/ui_screens/`) formats three to
 - `{action}`: First key or mouse button bound to `action`, displayed using the player's active keyboard layout (W on
   QWERTY/Russian, Z on AZERTY) with modifiers (`Ctrl+S`), or short mouse names ("LMB", "RMB", "MMB", "Wheel up").
   Physical bindings restricted to a left/right modifier include side (Ctrl+Right Shift); logical bindings do not.
+  A key that types a sign shows the sign ("[", ";"), a numeric keypad key shows "Num" with its sign or name ("Num +",
+  "Num Enter"). An action bound only to a gamepad names the control by its place ("Bottom action", "Left stick up").
 - `{a/b}`: Joins multiple actions with `/` (`{move_left/move_right}` → `"A/D"`). Paired wheel-up and wheel-down actions
-  collapse to "Wheel".
+  without modifiers collapse to "Wheel".
 - `{a+b+c+d}`: Concatenates single-letter names (`{move_forward+move_left+move_back+move_right}` → `"WASD"`); otherwise
   joins with `/`.
-- An action with no events renders as "Unbound". An unknown action stays as a raw `{token}` so typos are visible.
+- An action with no events renders as "Unbound". An unknown action stays as a raw `{token}` so typos are visible, and
+  so does a token that mixes `/` and `+`.
 
-Mouse names (`InputNames.get_mouse_names()`), `"Space"`, `"Unbound"`, `"Left %s"`, and `"Right %s"` are localized via
-`l10n/ui/*.po` (for example `"ЛКМ"`, `"Пробел"`, `"Правый Shift"` in Russian); standard key labels stay consistent
-across locales. Every translation must preserve all `{action}` tokens intact (`tests/localization_checks.gd` enforces
-this).
+Mouse names (`InputNames.get_mouse_names()`), gamepad names (`InputNames.get_gamepad_names()`), engine key names
+such as `"Space"`, `"Unbound"`, `"Left %s"`, `"Right %s"`, and `"Num %s"` are localized via `l10n/ui/*.po` in the
+message context `input` (`InputNames.CONTEXT`, a `msgctxt "input"` line before the `msgid`), so a key named like an
+interface text (Home, Back) is never translated as that text. The demo translates the names it shows (for example
+`"ЛКМ"`, `"Пробел"`, `"Правый Shift"` in Russian); standard key labels stay consistent across locales. Every
+translation must preserve all `{action}` tokens intact (`tests/localization_checks.gd` enforces this).
 
 Where tokens are resolved:
 
-- **`ActionTexts` node:** Scans descendants of its parent (or `root`), caches templates on controls containing tokens,
-  disables auto-translation on those controls, and re-formats them on startup and language changes (used on `Hud` and
-  `settings_screen.tscn`). Controls without tokens stay untouched; editable `LineEdit` and `TextEdit` contents remain
-  user-owned while their tooltips and placeholders update. Exclude labels whose text is written dynamically by scripts.
-  After editing `InputMap` at runtime, call `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (works while paused
-  too).
+- **`ActionTexts` node:** Scans descendants of its parent (or `root`), caches templates on controls whose text, tooltip,
+  or option items contain tokens (in the source text or in its translation), and sets those texts translated the way
+  the control translates them (`atr()`) with the key names filled in. It re-formats them on startup, on language
+  changes, and when the player switches the keyboard layout (used on `settings_screen.tscn`). The control
+  keeps its own translation, so `tr()` in its script still works; if a finished text happens to match another message
+  of the translation, a warning names the control. Controls without tokens stay untouched; editable `LineEdit` and
+  `TextEdit` contents remain user-owned while their tooltips and placeholders update. Put controls whose text a script
+  writes into the `ActionTexts.IGNORE_GROUP` group (`action_texts_ignore`, descendants included) and format them in
+  that script. After editing `InputMap` at runtime, call `get_tree().call_group(ActionTexts.GROUP, &"refresh")` (works
+  while paused too).
 - **Direct code:** Call `InputNames.format(tr(text))` for full strings or `InputNames.of_action(&"interact")` for a
-  single badge (`ActionPrompt` joins `ActionTexts.GROUP` so refreshes update its badge).
+  single badge (`ActionPrompt` joins `ActionTexts.GROUP` so refreshes update its badge). `DemoControlsHint` formats
+  its lines this way each time its panel reads them, so a rebinding shows at the next read.
 - **`LoadingScreen` tips:** `gdscript/main.gd` sets `LoadingScreen.tip_format = InputNames.format` and registers
   `LoadingScreen` in `ActionTexts.GROUP` (`LoadingScreen.refresh()` updates the active tip without resetting its timer).
   Because `levels` does not depend on `ui_screens`, an unset `tip_format` displays translated tips verbatim.

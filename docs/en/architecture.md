@@ -38,8 +38,11 @@ Main (Node3D, main.gd)          game shell connecting levels, hero, and UI
 │   │       └── Camera3D
 │   ├── ClickMarker             slope-aligned ground ring at clicked destination
 │   └── PathView                NavigationPathView: optional debug path line (hidden by default)
-├── Hud                         controls hint, speed/distance readout, FpsCounter, CharacterState, DiscoveryToast,
-│                               StaminaBar, ActionPrompt, Subtitles
+├── Hud                         DiscoveryToast, StaminaBar, ActionPrompt, Subtitles
+├── DebugPanels                 DebugPanelDock: Controls (the controls hint and speed), FpsCounter, CharacterState,
+│                               InteractablesState, a network game's panels; stays on screen while the level
+│                               changes
+├── ControlsHint                DemoControlsHint: the lines of the controls hint and the speed line
 ├── SettingsApplier             Settings autoload → hero/camera/HUD properties (demo only)
 ├── UiRoot                      DemoUiRoot (a UiRoot): window stack with pause; Settings window on F10
 │   └── UpdateChecker           opt-in release checker (demo only)
@@ -148,8 +151,8 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Discovery zone emitting `discovered(title)` on first player entry |
 | | `DiscoveryToast` (`Label`) | Timed "Discovered: …" banner (`discovery_toast.tscn`) |
 | `interactables` | `Interactable` (`Area3D`) | Clickable hover volume on its own layer, unified `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, optional `track_proximity`, and non-destructive `material_overlay` highlights |
-| | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts, `priority` ordering, wall occlusion (`occluder_mask`), UI/cursor suppression, and cursor-shape restoration |
-| | `InteractableDebugView` (`Node3D`) | Optional 3D wireframe, approach-point, and hover readout overlay when `visible` is `true` |
+| | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts, `priority` ordering, wall occlusion (`occluder_mask`), UI/cursor suppression, cursor-shape restoration, and `get_debug_facts()` |
+| | `InteractableDebugView` (`Node3D`) | Optional 3D overlay of click volumes, approach points, and ranges when `visible` is `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Reusable static/animated hardware cursor definitions (`frames`, `fps`, `hotspot`, `base_size`, `loop`) and typed shape bindings |
 | | `CursorController` (`Node`) | DPI-aware hardware cursor baking (16–256 px), live `cursor_scale` updates, and active-shape animation ticking |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Window stack managing Esc/F10, pause ownership, cursor visibility, and focus |
@@ -196,7 +199,8 @@ The demo under `gdscript/` assembles these packages:
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: dedicated server with the levels, the policies, and patrol speech sent as events; runs without a window with `--headless` |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: a client: `main.tscn` without its built-in level, plus session, policies, connection overlay, badges, light pillars, status line, and Tab spectating (syncing `CameraArm.fade_target` and `CharacterMonitor.character`); inside a host it asks its server for the pause (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: the light pillar where a player appears or vanishes |
-| `demo/hud.gd` | Controls hint and speed + remaining path distance readout |
+| `demo/hud.gd` | Keeps the subtitles above the indicators at the bottom of the HUD |
+| `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: the controls hint and the speed + remaining path distance as data for a debug panel; `DemoHintLine`: one line of it |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Demo glue mapping `Settings` keys to node properties (`SettingsApplier`) and level lighting (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | `Settings` autoload, `DemoUiRoot` (settings window, opt-in update check), and self-binding controls |
 

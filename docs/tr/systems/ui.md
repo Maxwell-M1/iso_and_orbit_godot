@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
+<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
 # Arayüz
 
 [← Belge dizini](../index.md)
@@ -121,9 +121,8 @@ değişiklikleri anında uygulanır.
 
 | `gdscript/main.tscn` içindeki düğüm | Betik | Gösterdikleri |
 |---|---|---|
-| `Hud`, `Hud/Panel` | `Hud` üzerinde `gdscript/demo/hud.gd` | Canlı tuş adlarıyla sol üst kontrol ipucu (`Hud/ActionTexts`; bkz. [Metinlerdeki tuş adları](#metinlerdeki-tuş-adları)) ve gerçek hız (`GroundCharacter.get_move_speed()`; tıklayarak hareket koşularında `NavigationMover.get_distance_left()` kalan yol mesafesini ekler). `settings_applier.gd` görünürlüğü değiştirir ve devre dışı özelliklerin satırlarını gizler |
-| `Hud/FpsCounter` | `FpsCounter` (`Label`) | Sağ üst kare hızı sayacı; duraklatıldığında bile güncellenir |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor` (`Label`) | FPS sayacının altında: canlı karakter durumu, hız/karışım, yerel hareket, dönüş hızı, eğim (`get_ground_angle()`), adımlar/yürüyüş döngüsü, dayanıklılık ve son olaylar. Varsayılan olarak gizlidir; bkz. [CharacterMonitor](locomotion.md#charactermonitor-metin-olarak-durum) |
+| `Hud` | `gdscript/demo/hud.gd` | Oyunun üzerindeki arayüz: `Hud/Subtitles` öğesini altta gösterilen göstergelerin üstünde tutar |
+| `DebugPanels/Dock` | `DebugPanelDock` (`Container`) | Demonun ekranın köşelerine ayrı ayrı yerleştirilen hata ayıklama panelleri: `Controls` (kontrol ipucu, sol üst), `FpsCounter` (saniyedeki kare sayısı ve kare süresi, sağ üst, duraklatıldığında bile güncellenir), `CharacterState` (`GroundCharacter.get_debug_facts()` ve `get_debug_log()`) ve onun altında `InteractablesState`; bu ikisi varsayılan olarak gizlidir; bir ağ oyunu kendi panellerini sağ alta ekler. Kendine ait bir katmanda durur; böylece seviye değişirken `Hud` gizlendiğinde paneller ekranda kalır |
 | `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Bir `PointOfInterest` alanına ilk kez girildiğinde `show_time` (3,5 sn) boyunca "Keşfedildi: …" gösterir. Yerleri `points_of_interest` grubu üzerinden (`watch_added_places` değeri `true` iken dinamik yüklenen seviyeler dâhil) kendi 3B dünyasıyla sınırlı biçimde bulur (`own_world_only = true` aynı süreçteki sunucu seviyelerini sessiz tutar); gerekirse `show_discovery(title)` elle çağrılabilir |
 | `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Dayanıklılık tam seviyenin altına düştüğünde görünür, tükendiğinde `StaminaBarExhausted` tema çeşidine geçer ve dolduktan sonra 0,6 sn içinde soluklaşarak kaybolur |
 | `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Çevrilmiş konuşmacı adıyla (`%s: %s`) alt ortada zamanlı konuşma satırı (`display_time = 5 s`), görünür alt HUD göstergelerinin üzerinde dinamik konumlanır. `main.gd`, seviye karakterlerinin `speech_requested` sinyallerini `show_line()` yöntemine bağlar ve seviye geçişinde temizler |
@@ -132,6 +131,14 @@ değişiklikleri anında uygulanır.
 `LoadingScreen` (`gdscript/main.tscn`, `addons/iso_orbit/levels/` paketinden), `Hud` düğümünden ayrıdır ve seviye
 geçişleri sırasında tüm çerçeveyi kaplar (bkz. [Yükleme ekranı](levels.md#yükleme-ekranı)). `LoadingScreen` arka plan
 karesini yakalarken `Hud` kısaca gizlenir, ardından arkasında geri döner.
+
+`Controls`, `ControlsHint` (`DemoControlsHint`, `gdscript/demo/controls_hint.gd`) verilerini gösterir: `lines`
+listesindeki (`DemoHintLine` kaynakları) her kontrol için o an atanmış tuşlarla çevrilmiş bir satır (bkz.
+[Metinlerdeki tuş adları](#metinlerdeki-tuş-adları)) ve bunların altında gerçek hız
+(`GroundCharacter.get_move_speed()`); tıklayarak hareket koşularında buna `NavigationMover.get_distance_left()` kalan
+yol mesafesi eklenir.
+`settings_applier.gd`, devre dışı özelliklerin satırlarını kapatır (`set_line_shown()`); kapatılan bir satır boş bir
+yer bırakır, böylece panel boyutunu korur.
 
 Kontrol ipucunu, FPS sayacını, yol çizgisini ve karakter durumu izleyicisini **Ayarlar (F10) → Arayüz** altından açıp
 kapatın.
@@ -158,7 +165,7 @@ Metinlerin çevrilme biçimi:
   öğeleri, ipuçları, sekme başlıkları, NPC/portal `Label3D` tabelaları ve `auto_translate_mode` üzerinden
   `LoadingScreen` başlıkları).
 - **Betikle oluşturulan metinler:** `tr()` kullanır (keşif başlıkları, `"Teleport to %s"` gibi eylem istemleri,
-  biçimlendirilmiş kaydırıcı birimleri, V-Sync ipuçları ve HUD hız/mesafe göstergeleri) ve Godot'nun birleştirilmiş
+  biçimlendirilmiş kaydırıcı birimleri, V-Sync ipuçları ve kontrol ipucunun satırları) ve Godot'nun birleştirilmiş
   dizeleri iki kez çevirmemesi için `auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED` ile
   `NOTIFICATION_TRANSLATION_CHANGED` üzerine yeniden kurulur.
 - **Dil adları:** `GameSettings.LOCALE_NAMES` (`SettingLanguageButton.NATIVE_NAMES` takma adıyla) üzerinden kendi özgün
@@ -197,30 +204,40 @@ Türkçede "Shift — daha hızlı koş" ya da `sprint` eylemi Ctrl'ye atanmış
 - `{action}`: `action` eylemine bağlı ilk tuş veya fare tuşu; oyuncunun etkin klavye düzeniyle (QWERTY/Rusçada W,
   AZERTY'de Z), değiştiricilerle (`Ctrl+S`) veya kısa fare adlarıyla ("Sol tuş", "Sağ tuş", "Orta tuş", "Tekerlek
   yukarı") gösterilir. Sol/sağ değiştiriciyle sınırlı fiziksel atamalar tarafı içerir (Ctrl+Sağ Shift); mantıksal
-  atamalar içermez.
-- `{a/b}`: Birden fazla eylemi `/` ile birleştirir (`{move_left/move_right}` → `"A/D"`). Eşleşmiş tekerlek yukarı ve
-  tekerlek aşağı eylemleri "Tekerlek" olarak tekilleştirilir.
+  atamalar içermez. İşaret yazan bir tuş o işareti ("[", ";"), sayısal tuş takımındaki bir tuş işareti veya adıyla
+  birlikte "Num" gösterir ("Num +", "Num Enter"). Yalnızca bir oyun kumandasına atanmış bir eylem, denetimi
+  konumuyla adlandırır ("Bottom action", "Left stick up").
+- `{a/b}`: Birden fazla eylemi `/` ile birleştirir (`{move_left/move_right}` → `"A/D"`). Değiştiricisiz eşleşmiş
+  tekerlek yukarı ve tekerlek aşağı eylemleri "Tekerlek" olarak tekilleştirilir.
 - `{a+b+c+d}`: Tek harfli adları bitişik yazar (`{move_forward+move_left+move_back+move_right}` → `"WASD"`); diğer
   durumlarda `/` ile birleştirir.
 - Olayı olmayan bir eylem "Atanmamış" olarak gösterilir. Bilinmeyen bir eylem, yazım hataları görünsün diye ham
-  `{token}` hâlinde kalır.
+  `{token}` hâlinde kalır; `/` ile `+` işaretlerini karıştıran bir belirteç de öyle kalır.
 
-Fare adları (`InputNames.get_mouse_names()`), `"Space"`, `"Unbound"`, `"Left %s"` ve `"Right %s"` metinleri
-`l10n/ui/*.po` üzerinden yerelleştirilir (örneğin Rusçada `"ЛКМ"`, `"Пробел"`, `"Правый Shift"`; Türkçede "Sol tuş",
-"Boşluk", "Sağ Shift"); standart tuş etiketleri diller arasında tutarlı kalır. Her çeviri tüm `{action}` belirteçlerini
+Fare adları (`InputNames.get_mouse_names()`), oyun kumandası adları (`InputNames.get_gamepad_names()`), `"Space"` gibi
+motor tuş adları, `"Unbound"`, `"Left %s"`, `"Right %s"` ve `"Num %s"` metinleri `l10n/ui/*.po` üzerinden `input` ileti
+bağlamında (`InputNames.CONTEXT`, `msgid` satırından önce gelen bir `msgctxt "input"` satırı) yerelleştirilir; böylece
+bir arayüz metniyle aynı adı taşıyan bir tuş (Home, Back) hiçbir zaman o metin olarak çevrilmez. Demo, gösterdiği
+adları çevirir (örneğin Rusçada `"ЛКМ"`, `"Пробел"`, `"Правый Shift"`; Türkçede "Sol tuş", "Boşluk", "Sağ Shift");
+standart tuş etiketleri diller arasında tutarlı kalır. Her çeviri tüm `{action}` belirteçlerini
 bozmadan korumalıdır (`tests/localization_checks.gd` bunu denetler).
 
 Belirteçlerin çözümlendiği yerler:
 
-- **`ActionTexts` düğümü:** Üst düğümünün (veya `root` düğümünün) alt ögelerini tarar, belirteç içeren denetimlerdeki
-  şablonları önbelleğe alır, bu denetimlerde otomatik çeviriyi kapatır ve başlangıçta ile dil değişimlerinde yeniden
-  biçimlendirir (`Hud` ve `settings_screen.tscn` üzerinde kullanılır). Belirteç içermeyen denetimlere dokunulmaz;
-  düzenlenebilir `LineEdit` ve `TextEdit` içerikleri kullanıcıda kalırken ipuçları ve yer tutucuları güncellenir. Metni
-  betikler tarafından dinamik yazılan etiketleri dışarıda bırakın. Çalışma zamanında `InputMap` düzenlendikten sonra
-  `get_tree().call_group(ActionTexts.GROUP, &"refresh")` çağırın (duraklatılmışken de çalışır).
+- **`ActionTexts` düğümü:** Üst düğümünün (veya `root` düğümünün) alt ögelerini tarar, metni, ipucu veya seçenek
+  öğeleri belirteç içeren (kaynak metinde ya da çevirisinde) denetimlerdeki şablonları önbelleğe alır ve bu metinleri
+  denetimin kendi çevirdiği biçimde (`atr()`) çevirip tuş adlarını doldurarak yerleştirir. Bunları başlangıçta, dil
+  değişimlerinde ve oyuncu klavye düzenini değiştirdiğinde yeniden biçimlendirir (`settings_screen.tscn` üzerinde
+  kullanılır). Denetim kendi çevirisini korur, bu yüzden betiğindeki `tr()` çalışmaya devam eder; bitmiş bir metin
+  rastlantıyla çevirideki başka bir iletiyle aynı olursa bir uyarı o denetimi adıyla bildirir. Belirteç içermeyen
+  denetimlere dokunulmaz; düzenlenebilir `LineEdit` ve `TextEdit` içerikleri kullanıcıda kalırken ipuçları ve yer
+  tutucuları güncellenir. Metnini bir betiğin yazdığı denetimleri `ActionTexts.IGNORE_GROUP` grubuna
+  (`action_texts_ignore`, alt ögeler dâhil) koyun ve o betikte biçimlendirin. Çalışma zamanında `InputMap`
+  düzenlendikten sonra `get_tree().call_group(ActionTexts.GROUP, &"refresh")` çağırın (duraklatılmışken de çalışır).
 - **Doğrudan kod:** Tam metinler için `InputNames.format(tr(text))`, tek bir rozet için
   `InputNames.of_action(&"interact")` çağırın (`ActionPrompt`, yenilemelerin rozetini güncellemesi için
-  `ActionTexts.GROUP` grubuna katılır).
+  `ActionTexts.GROUP` grubuna katılır). `DemoControlsHint`, kendi paneli satırları her okuduğunda bunları
+  bu yolla biçimlendirir; böylece yeniden atanan bir tuş bir sonraki okumada görünür.
 - **`LoadingScreen` ipuçları:** `gdscript/main.gd`, `LoadingScreen.tip_format = InputNames.format` atamasını yapar ve
   `LoadingScreen` düğümünü `ActionTexts.GROUP` grubuna kaydeder (`LoadingScreen.refresh()`, zamanlayıcısını sıfırlamadan
   etkin ipucunu günceller). `levels`, `ui_screens` eklentisine bağımlı olmadığından atanmamış bir `tip_format` çevrilmiş

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
 # Tıklayarak Hareket
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -22,7 +22,7 @@ Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
 | `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Düğümsüz kinematik: istenen yön ve kalan mesafe → yatay hız |
 | `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; gövdeyi hareket ettirmeden hız döndürür. Yeniden oynatmalar veya ağ oyunu için `command_given` yayar ve `apply_command()`, `capture_state()` ile `restore_state()` destekler |
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Adımla değişen hareket yönlendiricisi anlık görüntüsü (yol dâhil); yollu veya yolsuz ikili serileştirme |
-| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | Sol tuş, Sağ tuş ve Sağ tuş + WASD → hareket yönlendiricisi komutları; `hold_started`, `hold_ended` (her `hold_started` kendi `hold_ended` sinyalini alır), `hold_steer_changed`, `destination_picked`, `run_requested` yayar; `is_holding()`, `get_hold_steer()` (basılı tutmayı neyin yönlendirdiği: imleç, kamera veya etrafa bakma) ve `cancel()` sunar |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | Sol tuş, Sağ tuş ve Sağ tuş + WASD → hareket yönlendiricisi komutları; `hold_started`, `hold_ended` (her `hold_started` kendi `hold_ended` sinyalini alır), `hold_steer_changed`, `destination_picked`, `run_requested` yayar; `is_holding()`, `get_hold_steer()` (basılı tutmayı neyin yönlendirdiği: imleç, kamera veya etrafa bakma) ve `cancel()` sunar; `click_filter`, bir Sol tuş basışını önce başka bir düğümün almasını sağlar |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Zemin hedef halkası (`show_at(point, normal = Vector3.UP)` eğim hizalamasını destekler) |
 | `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Kalan navigasyon yolunu görselleştiren isteğe bağlı hata ayıklama çizgisi |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Bir karakteri seviyedeki `Path3D` boyunca `waypoint_wait`, `cycle_wait` ve ileri engel algılamasıyla (`state_changed`, `get_blocker()`, `blocked_long_enough`) yürütür |

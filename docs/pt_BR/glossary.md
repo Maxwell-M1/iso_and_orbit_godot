@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 1add808f6e8c -->
+<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
 # Glossário
 
 > Esta é uma tradução do [original em inglês](../en/glossary.md).
@@ -18,7 +18,7 @@ Termos conforme usados nesta documentação e na base de código. Os botões do 
 | **Aparência do herói** | Um dos dez modelos selecionáveis do personagem do jogador, alternados por índice iniciado em 1 via `CharacterAppearance` |
 | **Aproximação sob oclusão** | Modo opcional do `CameraArm` (`pull_in_on_occlusion`) que aproxima a câmera para a frente de obstáculos que encobrem o alvo |
 | **Aquecimento** | Quadros extras renderizados atrás da `LoadingScreen` após carregar um nível para compilar shaders e estabilizar a física (`LevelHost.warmup_frames`, 3 por padrão) |
-| **Aviso de ação** | `ActionPrompt`: a dica de tecla e o rótulo traduzido na parte inferior da tela para a área utilizável em que se entrou mais recentemente (como "Teletransporte: …" em uma plataforma ou "Puxar a alavanca" junto a uma alavanca). Pressionar E (`interact`) ou clicar no aviso confirma apenas essa ação; sair da área restaura o aviso anterior sobreposto |
+| **Aviso de ação** | `ActionPrompt`: a dica de tecla e o rótulo traduzido na parte inferior da tela para a área ou o objeto utilizável junto ao qual o herói está (como "Teletransporte: …" em uma plataforma ou "Puxar a alavanca" junto a uma alavanca); quando vários se sobrepõem, o de maior prioridade e, entre iguais, o mais próximo. Pressionar E (`interact`) ou clicar no aviso confirma apenas essa ação; sair dele exibe o próximo |
 | **Aviso de configuração** | Ícone de aviso exibido ao lado de um nó no painel **Scene** (Cena) quando a configuração está incompleta ou inválida (como referência de nó ausente, nó-pai incorreto ou ação ausente no **Input Map** (Mapa de Entrada)). Os componentes reavaliam automaticamente e limpam o aviso assim que corrigido |
 | **BDM** | Botão direito do mouse |
 | **BEM** | Botão esquerdo do mouse |

@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ b238456b98df -->
+<!-- translation of shared/README.md @ fc80aff63955 -->
 # Paylaşılan Kaynak Düzeni (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -68,7 +68,9 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
 ## Biçimler, Boyutlar ve İçe Aktarma Ayarları
 
 - **Dokular:** `shared/` içindeki her görüntü, `.import` dosyasıyla birlikte bir `.webp` dosyasıdır ve VRAM
-  sıkıştırmasıyla (`compress/mode=2`) ve mip haritalarıyla (`mipmaps/generate=true`) içe aktarılır.
+  sıkıştırmasıyla (`compress/mode=2`) ve mip haritalarıyla (`mipmaps/generate=true`) içe aktarılır. `ui/cursors/`
+  içindeki imleç görüntüleri istisnadır: donanım imleci dokunun piksellerini olduğu gibi kullandığından bunlar mip
+  haritası olmadan kayıpsız (`compress/mode=0`) içe aktarılır.
 - **Boyutlar:** genişlik ve yükseklik ikinin kuvvetleridir: `shared/world/props/` altında en fazla 1024 px, `shared/`
   içinde başka yerlerde en fazla 2048 px.
 - **Normal haritaları:** adı `_normal` ile biten bir dokuda RGB harita `compress/normal_map=1` kullanır. B ve A

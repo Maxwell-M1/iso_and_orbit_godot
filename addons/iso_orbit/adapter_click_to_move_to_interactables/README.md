@@ -35,6 +35,11 @@ Requires `addons/iso_orbit/click_to_move/` and `addons/iso_orbit/interactables/`
 4. In single-player games, leave `interact_action` empty to call `Interactable.interact(actor)` directly upon arrival.
    In networked games, assign `interact_action` so activations forward to your server command policy instead of mutating
    network replicas locally.
+5. If `move_input` already has a `click_filter` of the game, `ClickToInteract` keeps it and warns: clicks on
+   interactables then walk there as clicks on the ground do.
+
+The adapter connects to its nodes whenever it enters the tree and lets go of them when it leaves it, so a game may
+move it to another parent. `get_debug_facts()` tells which object the actor is walking to, for a debug panel.
 
 ## Checks and scope
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
+<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
 # 入力
 
 [← ドキュメント目次](../index.md)
@@ -130,6 +130,7 @@
 | `is_holding()` | クエリ | 左ボタン長押しがアクティブな間（`hold_started`から`hold_ended`まで）`true`を返す |
 | `get_hold_steer()` | クエリ | 長押し中の走りを今何が導いているか（`HoldSteer`）：`NONE`（長押しなし。押下が`hold_delay`を待っている間も含む）、`CURSOR`（走りがカーソルを追う）、`CAMERA`（右ボタンを先に押していた、押下が長押しになる前に押した、または`look_around_while_held`がオフで長押し中に押した。右ボタンを離した後はマウスがカメラの進路を引き継ぐまで）、`LOOK_AROUND`（カーソルを追う走りの最中に押した右ボタンはカメラを回すだけ）。走り自体も同じ答えに従って導かれる |
 | `is_cursor_hidden()` | クエリ | このコンポーネントが現在システムカーソルを非表示にしている間`true`を返す |
+| `click_filter` | プロパティ | 左ボタンの押下時に他のどの処理よりも先に呼ばれる任意の`Callable(screen_position: Vector2) -> bool`。`true`を返すとその押下を横取りする（地面マーカーも長押しもなし）。`ClickToInteract`はインタラクト可能オブジェクトを選ぶためにこれを設定する |
 
 `cancel()`を呼ぶと、`PointClickMoveInput`が扱っている押下・長押し状態がすべてリセットされます。
 

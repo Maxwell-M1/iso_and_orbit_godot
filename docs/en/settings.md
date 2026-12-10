@@ -22,11 +22,11 @@ directly. Labels below show default bindings; the running menu substitutes live 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
 | **Held LMB**: Straight to the cursor / To the point along a path | `gameplay/hold_mode` | Straight to the cursor | `PointClickMoveInput.hold_mode` |
-| **RMB + WASD**: Off / Sidestep / Turn | `gameplay/camera_keys_mode` | Turn | `PointClickMoveInput.keys_with_camera` (script default: `SIDESTEP`); Off also hides its HUD hint line |
-| **LMB + RMB + A/D**: Off / Sidestep / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (script default: `SIDESTEP`); Off also hides its HUD hint line |
+| **RMB + WASD**: Off / Sidestep / Turn | `gameplay/camera_keys_mode` | Turn | `PointClickMoveInput.keys_with_camera` (script default: `SIDESTEP`); Off also hides its line of the controls hint |
+| **LMB + RMB + A/D**: Off / Sidestep / Diagonal | `gameplay/camera_steer_keys_mode` | Diagonal | `PointClickMoveInput.keys_with_camera_steer` (script default: `SIDESTEP`); Off also hides its line of the controls hint |
 | **Backing up (S) slower by** 0…80% (Sidestep only) | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Hide the cursor while running with LMB held** | `gameplay/hide_cursor_on_hold` | On | `PointClickMoveInput.hide_cursor_while_held` |
-| **RMB while running with LMB only turns the camera** | `gameplay/look_around` | On | `PointClickMoveInput.look_around_while_held`; Off also hides its HUD hint line |
+| **RMB while running with LMB only turns the camera** | `gameplay/look_around` | On | `PointClickMoveInput.look_around_while_held`; Off also hides its line of the controls hint |
 | **Interaction**: Mouse and key / Mouse only / Key only | `gameplay/interaction_mode` | Mouse and key | `InteractablePointer.enabled`, `ClickToInteract.enabled`, and `ActionPrompt.enabled` |
 | **Highlight nearby object for E** | `gameplay/highlight_nearby` | On | `Main.set_highlight_nearby()` (locked while **Interaction** is set to **Mouse only**) |
 
@@ -37,9 +37,9 @@ directly. Labels below show default bindings; the running menu substitutes live 
 | **Hero look**: 1–10 | `character/look` | 8 · Necromancer | `CharacterAppearance.set_look()` |
 | **Float above the ground** | `character/hover` | Off | `CharacterHover.enabled` on `Hero/Character/Visual/Hover` (script default: `true`; disabled in `player.tscn`); floating suppresses footsteps and applies `player_floating_fall.tres` |
 | **Don't fall off ledges** | `gameplay/ledge_guard` | On | `LedgeGuard.enabled` |
-| **Jump (Space)** | `character/jump` | On | `GroundCharacter.can_jump`; Off also hides its HUD hint line |
+| **Jump (Space)** | `character/jump` | On | `GroundCharacter.can_jump`; Off also hides its line of the controls hint |
 | **Jump height** 0.5…1.5 m | `character/jump_height` | 1.0 m | `GroundCharacter.jump_height` |
-| **Sprint (Shift)** | `character/sprint` | On | `GroundCharacter.can_sprint`; Off also hides its HUD hint line |
+| **Sprint (Shift)** | `character/sprint` | On | `GroundCharacter.can_sprint`; Off also hides its line of the controls hint |
 | **Shift**: Hold / Press: on, again: off | `character/sprint_mode` | Hold | `CharacterActionInput.sprint_mode` |
 | **Speed bonus** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **Sprint fatigue** | `character/fatigue` | On | `GroundCharacter.sprint_tires` |
@@ -185,10 +185,11 @@ across window opens so in-flight checks finish in the background.
 | **Language** (installed UI translations) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Interface scale** 50…100% | `interface/ui_scale` | 75% | Root window `content_scale_factor` |
 | **Cursor scale** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% uses each `CursorStyle.base_size`, 48 px by default) |
-| **FPS counter** | `interface/fps_counter` | On | `Hud/FpsCounter` visibility |
-| **Controls hint and speed** | `interface/help` | On | `Hud/Panel` visibility |
+| **FPS counter** | `interface/fps_counter` | On | `DebugPanels/Dock/FpsCounter` visibility |
+| **Controls hint and speed** | `interface/help` | On | `DebugPanels/Dock/Controls` visibility (a `DebugPanel` with `DemoControlsHint.get_hint()`) |
 | **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
-| **Character state and events** | `interface/character_state` | Off | `Hud/CharacterState` visibility (`CharacterMonitor`) |
+| **Character state and events** | `interface/character_state` | Off | `DebugPanels/Dock/CharacterState` visibility (a `DebugPanel` with `GroundCharacter.get_debug_facts()` and `get_debug_log()`) |
+| **Objects: click areas and reach** | `interface/interactables_debug` | Off | `DebugPanels/Dock/InteractablesState` (a `DebugPanel` with `InteractablePointer.get_debug_facts()` and `ClickToInteract.get_debug_facts()`) and the hero's `InteractableDebugView` visibility |
 
 **Interface scale** scales all 2D HUD overlays, prompts, loading screen, and windows without touching the 3D viewport
 (100% is authored size). Dragging the slider applies on mouse release so the slider does not shift under the cursor;

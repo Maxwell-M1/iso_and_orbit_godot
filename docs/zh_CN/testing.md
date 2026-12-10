@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ ab310b03f9aa -->
+<!-- translation of docs/en/testing.md @ 54d79c519ac2 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -59,13 +59,13 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
 | `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |
 | `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船 |
-| `cursors_checks.gd` | `CursorStyle` 烘焙（16–256 px 钳制、`AtlasTexture` 裁剪、WebP 解码、热点缩放）、DPI 倍率（Windows/Linux 对比 macOS 逻辑点）、`CursorController` 静态／动态帧推进、`fps`/`loop`、切换形状重置、重复形状处理以及配置警告 |
-| `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、`Interaction Yard` 全部 8 个展示站台、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |
+| `cursors_checks.gd` | `CursorStyle` 烘焙（16–256 px 钳制、`AtlasTexture` 裁剪、无损光标图像的像素原样保留、热点缩放）、显示缩放（Windows 上为屏幕的 DPI，macOS 为逻辑点）及其变化、被移到其他父节点下的控制器、`CursorController` 静态／动态帧推进、`fps`/`loop`、切换形状重置、重复形状处理以及配置警告 |
+| `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、经传送台前往交互演练场并返回、其全部 8 个展示站台、被移到其他父节点下的节点、调试面板设置、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |
 | `patrol_checks.gd` | 骑士与游侠巡逻、曲线 **Bake Interval** 采样、路点／循环等待、前方阻挡检测（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor` 转向注视阻挡者、脚本提供的路线，以及缺失引用警告 |
 | `editor_authoring_checks.gd` | 共享／替换 `LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、配置警告、`StaticProp` 整道具缩放／材质／动画锚点、相机跟随角度开关，以及取景编辑器（视图几何、拖动、添加与删除点、撤销数据、预览滑块） |
 | `resource_checks.gd` | `shared/` 与 [shared/README.zh_CN.md](../../shared/README.zh_CN.md) 的一致性：没有除测试外无人使用的资源，没有被覆盖遮蔽的网格材质，`.glb` 模型中没有嵌入图像，引用只沿 `levels/` → `props/` → `materials/` → `textures/` 和 `shaders/` 方向，`shared/` 中除[已知问题](known-issues.md#项目文件)列出的之外没有对 `gdscript/` 的引用，`.webp` 纹理边长为 2 的幂且在尺寸上限内、启用 VRAM 压缩和 Mipmap 并正确导入法线贴图，以及 `shared/world/materials/` 中最多 30 个 `.tres` 文件；在整个项目中，场景和资源只含已知的元数据键 |
 
-这些套件中的回归测试还覆盖了独立于 `StaticProp` `dimensions` 的预制体交互区域、宿主退出时立即断开的导航回调、切换中途取消与保留宿主复用、在加载中途被释放的关卡宿主或关卡集从加载器收回该加载、传送门宿主转移、地图变更后分离状态 `NavigationMover` 的重建、旋转／偏移出生点占位（也包括显式给出的未来基矩阵）、跨重放与序列化的同优先级下落覆盖排序、在添加的同一帧内被移除的使用区域，以及离树 `UiRoot` 的暂停／焦点清理。
+这些套件中的回归测试还覆盖了独立于 `StaticProp` `dimensions` 的预制体交互区域、宿主退出时立即断开的导航回调、切换中途取消与保留宿主复用、在加载中途被释放的关卡宿主或关卡集从加载器收回该加载、传送门宿主转移、地图变更后分离状态 `NavigationMover` 的重建、旋转／偏移出生点占位（也包括显式给出的未来基矩阵）、跨重放与序列化的同优先级下落覆盖排序、在添加的同一帧内被移除的可交互对象，以及离树 `UiRoot` 的暂停／焦点清理。
 
 测试输入／相机配置时，建议先运行 `-- movement character_actions input camera settings_window`（`camera` 会同时匹配 `camera_checks` 和 `camera_arm_checks`）。本仓库测试通过并不代表你目标项目中的迁移无误——请务必也在目标项目中执行[迁移验证步骤](integration.md#将演示中的英雄迁移到你的项目)。
 

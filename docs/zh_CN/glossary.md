@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 1add808f6e8c -->
+<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
 # 术语表
 
 [← 文档目录](index.md)
@@ -9,7 +9,7 @@
 
 | 术语 | 含义 |
 |---|---|
-| **操作提示（Action prompt）** | `ActionPrompt`：屏幕底部为最近进入的可交互区域显示的按键提示与本地化标签（例如传送台上的“传送至……”或拉杆旁的“拉动拉杆”）。按 E（`interact`）或左键点击提示只会确认该动作；离开后恢复此前重叠的提示 |
+| **操作提示（Action prompt）** | `ActionPrompt`：屏幕底部为英雄身旁的可交互区域或物体显示的按键提示与本地化标签（例如传送台上的“传送至……”或拉杆旁的“拉动拉杆”）；多个重叠时，显示优先级最高的那个，优先级相同时显示距离最近的那个。按 E（`interact`）或左键点击提示只会确认该动作；离开后显示下一个 |
 | **适配器（Adapter）** | 命名为 `adapter_<one>_to_<other>` 的插件，通过将一个独立插件的输出转为另一个插件的输入来衔接两者，使二者互不依赖。例如，`adapter_click_to_move_to_ground_character` 让 `NavigationMover` 驱动 `GroundCharacter` |
 | **代理半径（Agent radius）** | 烘焙后的导航网格在障碍物周围保留的水平间距：0.5 米（大于角色 0.35 米的碰撞胶囊体半径），使路径与拐角保持安全余量 |
 | **相机臂（Arm）** | `CameraArm`：`OrbitCameraRig` 的子节点，沿局部 +Z 轴放置 `Camera3D`，遇附近几何体时缩短，并可在近距离淡化目标 |

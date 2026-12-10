@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 30a940cbc553 -->
+<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
 # Yol haritası
 
 [← Belge dizini](index.md)
@@ -10,7 +10,7 @@ Belirli bir sırası olmayan planlı çalışmalar. Aşağıda listelenenlerin h
 - **Betiksiz `shared/` içeriği.** Seviye sahneleri şu anda GDScript bileşenleri (`point_of_interest.gd`,
   `spawn_point.gd`, `level_portal.gd`), `gdscript/npc/` içinden demo devriye karakterleri ve `gdscript/things/` içinden
   etkileşimli nesneler bağlamaktadır; `WorldLighting` (`shared/world/lighting/world_lighting.gd`), `shader_includes.gd`
-  (`shared/world/shaders/`) ve üç dekor nesnesi betiği (`shared/world/props/`) de `shared/world/` içinde yer alır.
+  (`shared/world/shaders/`) ve dört dekor nesnesi betiği (`shared/world/props/`) de `shared/world/` içinde yer alır.
   Bunların bir C# demosunun da kullanabileceği bir biçime kavuşması gerekir (bkz.
   [Bilinen sorunlar](known-issues.md#proje-dosyaları)).
 - `csharp/` içinde, `shared/world/levels/` altındaki seviyeler üzerinde aynı bileşenleri ve oyun kabuğunu sunan **C#

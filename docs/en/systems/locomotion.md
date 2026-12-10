@@ -402,12 +402,13 @@ updated with `seek()`). Author the loop so the left foot plants at time `0`.
 
 ### CharacterMonitor: the state as text
 
-A `Label` that displays a `GroundCharacter`'s live queries and recent signals for animation tuning or debugging. In the
-demo it lives at `Hud/CharacterState/Monitor` and toggles via **Settings (F10) → Interface → Character state and
-events**. Because it reads only the public signals and queries above (including `get_ground_angle()` so slope readouts
-work on network replicas), its script also serves as a working integration example. Reassigning `character` at runtime
-disconnects the previous character, clears the event log, and connects to the new one (used by the network demo
-when cycling spectated players with Tab).
+A `Label` that displays a `GroundCharacter`'s live queries and recent signals for animation tuning or debugging.
+Because it reads only the public signals and queries above (including `get_ground_angle()` so slope readouts work on
+network replicas), its script also serves as a working integration example. Reassigning `character` at runtime
+disconnects the previous character, clears the event log, and connects to the new one. The demo shows the same state
+with a debug panel instead (`DebugPanels/Dock/CharacterState`, fed by `get_debug_facts()` and `get_debug_log()`),
+toggled via **Settings (F10) → Interface → Character state and events**; the network demo points it at the watched
+player when Tab cycles them.
 
 ```
 Running

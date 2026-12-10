@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
 # UI Screens (Janelas de interface)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -42,10 +42,12 @@ Independente — não requer nenhum outro addon.
 6. Opcional: escreva dicas de entrada em rótulos e dicas de ferramenta de UI usando tokens `{action}` (por exemplo,
    `{jump} — jump`) e adicione um nó `ActionTexts` sob o contêiner que guarda esses controles. Após o jogador remapear
    controles, chame `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Controles personalizados que montam suas
-   próprias strings formatadas podem implementar `refresh()` e entrar em `ActionTexts.GROUP`. Para localizar nomes de
-   botões do mouse, `"Space"` e ações não atribuídas, forneça entradas de tradução para `InputNames.get_mouse_names()`,
-   `"Space"`, `InputNames.UNBOUND`, `InputNames.LEFT_KEY` e `InputNames.RIGHT_KEY` (os dois últimos mantêm `%s` para o
-   nome da tecla).
+   próprias strings formatadas podem implementar `refresh()` e entrar em `ActionTexts.GROUP`; controles cujo texto é
+   escrito por um script vão para `ActionTexts.IGNORE_GROUP`. Para localizar nomes de teclas, forneça entradas de
+   tradução no contexto de mensagens `InputNames.CONTEXT` (`msgctxt "input"`) para `InputNames.get_mouse_names()`,
+   `InputNames.get_gamepad_names()`, nomes de teclas do motor como `"Space"`, `InputNames.UNBOUND`,
+   `InputNames.LEFT_KEY`, `InputNames.RIGHT_KEY` e `InputNames.KEYPAD_KEY` (os três últimos mantêm `%s` para o nome
+   da tecla).
 
 ### Propriedade de pausa e ciclo de vida
 

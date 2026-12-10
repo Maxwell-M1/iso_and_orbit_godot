@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
+<!-- translation of docs/en/settings.md @ d8c88077c957 -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -28,14 +28,14 @@
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
 |---|---|---|---|
-| **Зажатая ЛКМ**: Напрямую к курсору / К точке по пути | `gameplay/hold_mode` | Напрямую к курсору | `PointClickMoveInput.hold_mode` |
-| **ПКМ + WASD**: Выключено / Боком / С поворотом | `gameplay/camera_keys_mode` | С поворотом | `PointClickMoveInput.keys_with_camera` (в скрипте: `SIDESTEP`); «Выключено» также скрывает строку подсказки HUD |
-| **ЛКМ + ПКМ + A/D**: Выключено / Боком / Наискосок | `gameplay/camera_steer_keys_mode` | Наискосок | `PointClickMoveInput.keys_with_camera_steer` (в скрипте: `SIDESTEP`); «Выключено» также скрывает строку подсказки HUD |
+| **Если удерживать ЛКМ**: Напрямую к курсору / К точке по пути | `gameplay/hold_mode` | Напрямую к курсору | `PointClickMoveInput.hold_mode` |
+| **ПКМ + WASD**: Выключено / Боком / С поворотом | `gameplay/camera_keys_mode` | С поворотом | `PointClickMoveInput.keys_with_camera` (в скрипте: `SIDESTEP`); «Выключено» также скрывает её строку в подсказке по управлению |
+| **ЛКМ + ПКМ + A/D**: Выключено / Боком / Наискосок | `gameplay/camera_steer_keys_mode` | Наискосок | `PointClickMoveInput.keys_with_camera_steer` (в скрипте: `SIDESTEP`); «Выключено» также скрывает её строку в подсказке по управлению |
 | **Задом (S) медленнее на** 0…80% (только «Боком») | `gameplay/backward_slowdown` | 30% | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
-| **Прятать курсор, пока бежишь с зажатой ЛКМ** | `gameplay/hide_cursor_on_hold` | Вкл. | `PointClickMoveInput.hide_cursor_while_held` |
-| **ПКМ на бегу с ЛКМ только поворачивает камеру** | `gameplay/look_around` | Вкл. | `PointClickMoveInput.look_around_while_held`; «Выкл.» также скрывает строку подсказки HUD |
-| **Взаимодействие**: Курсор и клавиша / Только курсор мыши / Только горячая клавиша | `gameplay/interaction_mode` | Курсор и клавиша | `InteractablePointer.enabled`, `ClickToInteract.enabled` и `ActionPrompt.enabled` |
-| **Подсвечивать ближайший объект для E** | `gameplay/highlight_nearby` | Вкл. | `Main.set_highlight_nearby()` (блокируется, пока **Взаимодействие** установлено в **Только курсор мыши**) |
+| **Прятать курсор на бегу, пока удерживается ЛКМ** | `gameplay/hide_cursor_on_hold` | Вкл. | `PointClickMoveInput.hide_cursor_while_held` |
+| **ПКМ на бегу (пока удерживается ЛКМ) только поворачивает камеру** | `gameplay/look_around` | Вкл. | `PointClickMoveInput.look_around_while_held`; «Выкл.» также скрывает её строку в подсказке по управлению |
+| **Взаимодействие**: Мышь и клавиша / Только мышь / Только клавиша | `gameplay/interaction_mode` | Мышь и клавиша | `InteractablePointer.enabled`, `ClickToInteract.enabled` и `ActionPrompt.enabled` |
+| **Подсвечивать ближайший объект для E** | `gameplay/highlight_nearby` | Вкл. | `Main.set_highlight_nearby()` (блокируется, пока **Взаимодействие** установлено в **Только мышь**) |
 
 ## Персонаж
 
@@ -44,9 +44,9 @@
 | **Облик героя**: 1–10 | `character/look` | 8 · Некромант | `CharacterAppearance.set_look()` |
 | **Парить над землёй** | `character/hover` | Выкл. | `CharacterHover.enabled` на `Hero/Character/Visual/Hover` (в скрипте: `true`; выключено в `player.tscn`); парение подавляет шаги и применяет `player_floating_fall.tres` |
 | **Не падать с обрывов** | `gameplay/ledge_guard` | Вкл. | `LedgeGuard.enabled` |
-| **Прыжок (Space)** | `character/jump` | Вкл. | `GroundCharacter.can_jump`; «Выкл.» также скрывает строку подсказки HUD |
+| **Прыжок (Space)** | `character/jump` | Вкл. | `GroundCharacter.can_jump`; «Выкл.» также скрывает её строку в подсказке по управлению |
 | **Высота прыжка** 0,5…1,5 м | `character/jump_height` | 1,0 м | `GroundCharacter.jump_height` |
-| **Ускоренный бег (Shift)** | `character/sprint` | Вкл. | `GroundCharacter.can_sprint`; «Выкл.» также скрывает строку подсказки HUD |
+| **Ускоренный бег (Shift)** | `character/sprint` | Вкл. | `GroundCharacter.can_sprint`; «Выкл.» также скрывает её строку в подсказке по управлению |
 | **Shift**: Держать / Нажать: вкл, ещё раз: выкл | `character/sprint_mode` | Держать | `CharacterActionInput.sprint_mode` |
 | **Прибавка к скорости** +10…+100% | `character/sprint_bonus` | +50% | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **Усталость от ускоренного бега** | `character/fatigue` | Вкл. | `GroundCharacter.sprint_tires` |
@@ -199,10 +199,11 @@ Godot Asset Store. Если найден более новый стабильн�
 | **Язык** (подключённые переводы интерфейса) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Масштаб интерфейса** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` корневого окна |
 | **Размер курсора** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% использует `CursorStyle.base_size`, по умолчанию 48 пикс.) |
-| **Счётчик FPS** | `interface/fps_counter` | Вкл. | Видимость `Hud/FpsCounter` |
-| **Подсказка по управлению и скорость** | `interface/help` | Вкл. | Видимость `Hud/Panel` |
+| **Счётчик FPS** | `interface/fps_counter` | Вкл. | Видимость `DebugPanels/Dock/FpsCounter` |
+| **Подсказка по управлению и скорость** | `interface/help` | Вкл. | Видимость `DebugPanels/Dock/Controls` (`DebugPanel` с `DemoControlsHint.get_hint()`) |
 | **Линия пути персонажа** | `interface/path_line` | Выкл. | Видимость `Hero/PathView` |
-| **Состояние персонажа и события** | `interface/character_state` | Выкл. | Видимость `Hud/CharacterState` (`CharacterMonitor`) |
+| **Состояние персонажа и события** | `interface/character_state` | Выкл. | Видимость `DebugPanels/Dock/CharacterState` (`DebugPanel` с `GroundCharacter.get_debug_facts()` и `get_debug_log()`) |
+| **Объекты: зоны нажатия и досягаемость** | `interface/interactables_debug` | Выкл. | Видимость `DebugPanels/Dock/InteractablesState` (`DebugPanel` с `InteractablePointer.get_debug_facts()` и `ClickToInteract.get_debug_facts()`) и `InteractableDebugView` героя |
 
 **Масштаб интерфейса** масштабирует все 2D-элементы HUD, подсказки, экран загрузки и окна без изменения 3D-рендера (100%
 — исходный размер). Перетаскивание ползунка применяется после отпускания кнопки мыши, чтобы ползунок не смещался под
@@ -241,7 +242,7 @@ Godot Asset Store. Если найден более новый стабильн�
 ## Зависимые настройки
 
 Параметры, не имеющие смысла при выключенном родительском переключателе, приглушаются и блокируются автоматически:
-замедление назад без режима **Боком**, **Подсвечивать ближайший объект для E** при **Только курсор мыши**, высота
+замедление назад без режима **Боком**, **Подсвечивать ближайший объект для E** при **Только мышь**, высота
 прыжка без **Прыжок**, поднастройки ускоренного бега (спринта) без **Ускоренный бег**, длительность сил без
 **Усталость от ускоренного бега**, времена и цели следования камеры без их переключателей, а также звук шагов во время
 парения.

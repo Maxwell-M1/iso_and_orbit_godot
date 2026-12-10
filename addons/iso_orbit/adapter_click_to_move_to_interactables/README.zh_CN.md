@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ e6286910ae16 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
 # 点击移动 → 可交互对象
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -32,6 +32,9 @@
 
 3. 可选地将 `approach_started` 连接到 `OrbitCameraRig.end_follow_wait()` 和 `ClickMarker.fade_out()`。
 4. 单人游戏中可将 `interact_action` 留空，以便到达时直接调用 `Interactable.interact(actor)`。多人联机游戏中请指定 `interact_action`，将激活请求转发给服务器命令策略，而不是在本地修改网络副本。
+5. 如果 `move_input` 上已经设置了游戏自己的 `click_filter`，`ClickToInteract` 会保留它并发出警告：此时点击可交互对象只会像点击地面一样走到那里。
+
+适配器每次进入场景树时都会连接它所使用的节点，离开场景树时则断开这些连接，因此游戏可以将它移到其他父节点下。`get_debug_facts()` 会告知角色正在走向哪个对象，供调试面板显示。
 
 ## 检查与适用范围
 

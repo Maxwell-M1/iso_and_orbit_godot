@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ e6286910ae16 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
 # クリック移動 → インタラクト可能オブジェクト
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -32,6 +32,9 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 
 3. 必要に応じて`approach_started`を`OrbitCameraRig.end_follow_wait()`および`ClickMarker.fade_out()`に接続します。
 4. シングルプレイでは`interact_action`を空のままにすると、到着時に直接`Interactable.interact(actor)`が呼ばれます。ネットワーク対戦では`interact_action`を設定し、ネットワークレプリカをローカルで書き換えずにサーバーのコマンドポリシーへ転送してください。
+5. `move_input`にゲーム独自の`click_filter`がすでに設定されている場合、`ClickToInteract`はそれを残したまま警告を出します。このときインタラクト可能オブジェクトをクリックしても、地面をクリックしたときと同じくその場所へ歩くだけになります。
+
+アダプターはツリーに入るたびに使用するノードへ接続し、ツリーから出るときにそれらとの接続を解除するため、ゲーム側で別の親ノードの下へ移動できます。`get_debug_facts()`は、アクターがどのオブジェクトへ向かって歩いているかをデバッグパネル向けに返します。
 
 ## テストと範囲
 

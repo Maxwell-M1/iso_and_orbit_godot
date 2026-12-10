@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
 # 点击移动
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -19,7 +19,7 @@
 | `ground_motion.gd` | `GroundMotion`（`RefCounted`） | 无节点纯运动学计算：期望方向与剩余距离 → 水平速度 |
 | `navigation_mover.gd` | `NavigationMover`（`Node`） | `move_to()`、`steer()`、`stop()`、`halt()`、`face()`、`get_distance_left()`；返回速度但不直接移动刚体。发出 `command_given` 并支持 `apply_command()`、`capture_state()` 与 `restore_state()` 以用于重放或联机 |
 | `mover_state.gd` | `MoverState`（`RefCounted`） | 按物理刻（physics tick）变化的移动控制器状态快照，包含路径；可带路径或不带路径进行二进制序列化 |
-| `point_click_move_input.gd` | `PointClickMoveInput`（`Node`） | 左键、右键及右键 + WASD → 移动控制器命令；发出 `hold_started`、`hold_ended`（每个 `hold_started` 都有对应的 `hold_ended`）、`hold_steer_changed`、`destination_picked`、`run_requested`；提供 `is_holding()`、`get_hold_steer()`（按住由什么引导：光标、相机或环顾）与 `cancel()` |
+| `point_click_move_input.gd` | `PointClickMoveInput`（`Node`） | 左键、右键及右键 + WASD → 移动控制器命令；发出 `hold_started`、`hold_ended`（每个 `hold_started` 都有对应的 `hold_ended`）、`hold_steer_changed`、`destination_picked`、`run_requested`；提供 `is_holding()`、`get_hold_steer()`（按住由什么引导：光标、相机或环顾）与 `cancel()`；`click_filter` 允许其他节点优先处理左键按下 |
 | `click_marker.gd`、`click_marker.tscn` | `ClickMarker`（`Node3D`） | 地面目的地光环（`show_at(point, normal = Vector3.UP)` 支持贴合坡度） |
 | `navigation_path_view.gd` | `NavigationPathView`（`Node3D`） | 可选的调试折线，用于可视化剩余导航路径 |
 | `patrol_controller.gd` | `PatrolController`（`Node`） | 沿关卡 `Path3D` 曲线驱动角色巡逻，支持 `waypoint_wait`、`cycle_wait` 与前方挡路检测（`state_changed`、`get_blocker()`、`blocked_long_enough`） |

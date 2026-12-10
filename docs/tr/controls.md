@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ a49ac20009eb -->
+<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -10,7 +10,7 @@ Yalnızca fare ve klavye desteklenir; oyun kumandası girdisi desteklenmez. Fare
 (bkz. [Ayarlar](settings.md)); iç uygulama ayrıntıları [Girdi](systems/input.md) sayfasındadır.
 
 Bu sayfadaki ve belgeler genelindeki tüm tuş ve fare atamaları **Project → Project Settings → Input Map** (Proje → Proje
-Ayarları → Girdi Haritası) içindeki demo varsayılanlarını ifade eder. Oyun içi HUD ipuçları, ayar etiketleri ve yükleme
+Ayarları → Girdi Haritası) içindeki demo varsayılanlarını ifade eder. Oyun içi ipuçları, ayar etiketleri ve yükleme
 ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomatik güncellenir (bkz.
 [Metinlerdeki tuş adları](systems/ui.md#metinlerdeki-tuş-adları)).
 
@@ -122,7 +122,7 @@ için geri yavaşlama yalnızca **Yana adım** modunda uygulanır.
 Durduktan sonra kahraman, bir sonraki Sol tuşla tıklama veya basılı tutma onu yeni koşu yönüne çevirene kadar bakış
 yönünü korur.
 
-Tuş modlarından birini **Kapalı** yapmak, HUD kontrol ipuçlarındaki ilgili satırı da gizler. Fare tuşları ve klavye
+Tuş modlarından birini **Kapalı** yapmak, kontrol ipuçlarındaki ilgili satırı da gizler. Fare tuşları ve klavye
 geçişleri için bkz. [Her iki tuş: ne zaman ne olur](#her-iki-tuş-ne-zaman-ne-olur).
 
 WASD, ABD QWERTY düzenindeki fiziksel tuş konumlarına atanmıştır; HUD etiketleri ise etkin klavye düzeninizi gösterir
@@ -148,9 +148,9 @@ Ayrıntılar: [Kamera](systems/camera.md).
 ## Eylem istemleri ve ışınlanma platformları
 
 Işınlanma platformları ve kullanılabilir nesneler ekranın altındaki tek bir eylem istemini paylaşır. Tetikleme alanları
-örtüştüğünde en son girilen alan gösterilir; oradan çıkmak önceki istemi geri getirir. E tuşuna basmak veya isteme Sol
-tuşla tıklamak yalnızca görüntülenen eylemi onaylar. Çayırdaki doğuş noktasının yakınında kol "Kolu çek" istemini
-gösterir: mangalı yakmak için bir kez, söndürmek için tekrar kullanın.
+örtüştüğünde önce en yüksek öncelikli, sonra en yakın alan gösterilir; oradan çıkınca sıradaki gösterilir. E tuşuna
+basmak veya isteme Sol tuşla tıklamak yalnızca görüntülenen eylemi onaylar. Çayırdaki doğuş noktasının yakınında kol
+"Kolu çek" istemini gösterir: mangalı yakmak için bir kez, söndürmek için tekrar kullanın.
 
 Kadim Çember yanındaki parlayan ışınlanma platformu Issız Ada'ya götürür; adadaki eşleşen platform ise Yeşil Vadi'ye
 döner. Bir platformun üzerine çıkmak "E Işınlan: …" istemini gösterir; inmek istemi gizler. E tuşuna basın (platforma

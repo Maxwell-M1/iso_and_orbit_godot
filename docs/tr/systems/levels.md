@@ -337,7 +337,7 @@ sahne de `shared/world/levels/world/brazier/` içindedir). Her üç seviye de ö
 ve sallanmasını tamamen metre cinsinden sarmalanmış rota mesafesinden hesaplar. Teknenin çarpışması yoktur; `Sailing`
 alt düğümünü devre dışı bırakmak haricî kodun (bir ağ şeması gibi) ilerlemesini doğrudan sürmesine izin verir.
 
-**Interaction Yard** (`shared/world/levels/interact_yard/interact_yard.tscn`), Yeşil Vadi'deki `YardPad` üzerinden
+**Etkileşim Alanı** (`shared/world/levels/interact_yard/interact_yard.tscn`), Yeşil Vadi'deki `YardPad` üzerinden
 ulaşılan ve `HomePad` ile `from_yard` noktasına dönen, 8 istasyonla `Interactable` yapılandırmalarını sergileyen bir
 kalibrasyon avlusudur: eşit öncelikli çakışma, öncelik baskınlığı, iç içe menziller, özel tıklama `approach_point`
 noktası, duvar engellemesi, devre dışı ve ulaşılamaz durumlar, üçlü çakışma ve tek taraflı `proximity_area`.

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
 # UI 窗口
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -30,7 +30,7 @@
 3. 将每个模态窗口做成根节点继承 `UiScreen` 的场景。窗口绝不直接释放自身——应调用 `request_close()`，交由 `UiRoot` 关闭它。
 4. 通过 `UiRoot.open(scene)` 打开窗口。若要绑定切换快捷键（如 F10），在 **Inspector**（检查器）中指定 `settings_screen`，并在 **Project → Project Settings → Input Map**（项目 → 项目设置 → 输入映射）中定义 `toggle_settings` 动作（或将 `settings_action` 设为已有动作）。若该动作缺失，`UiRoot` 会在启动时记录一次警告且切换快捷键不起作用。关闭顶层窗口使用 Godot 内置的 `ui_cancel` 动作（Esc）。
 5. 可选：在 HUD 下实例化 `fps_counter.tscn`。
-6. 可选：在界面标签与提示气泡中使用 `{action}` 占位符编写操作提示（例如 `{jump} — jump`），并在容纳这些控件的容器下添加一个 `ActionTexts` 节点。玩家改键后调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")` 即可刷新。自行拼接格式化文案的自定义控件可以实现 `refresh()` 并加入 `ActionTexts.GROUP`。若要本地化鼠标按钮名、`"Space"` 与未绑定动作，请为 `InputNames.get_mouse_names()`、`"Space"`、`InputNames.UNBOUND`、`InputNames.LEFT_KEY` 和 `InputNames.RIGHT_KEY` 提供翻译条目（后两项保留 `%s` 表示键名）。
+6. 可选：在界面标签与提示气泡中使用 `{action}` 占位符编写操作提示（例如 `{jump} — jump`），并在容纳这些控件的容器下添加一个 `ActionTexts` 节点。玩家改键后调用 `get_tree().call_group(ActionTexts.GROUP, &"refresh")` 即可刷新。自行拼接格式化文案的自定义控件可以实现 `refresh()` 并加入 `ActionTexts.GROUP`；由脚本写入文本的控件应放入 `ActionTexts.IGNORE_GROUP`。若要本地化按键名称，请在消息上下文 `InputNames.CONTEXT`（`msgctxt "input"`）中为 `InputNames.get_mouse_names()`、`InputNames.get_gamepad_names()`、`"Space"` 等引擎按键名、`InputNames.UNBOUND`、`InputNames.LEFT_KEY`、`InputNames.RIGHT_KEY` 和 `InputNames.KEYPAD_KEY` 提供翻译条目（后三项保留 `%s` 表示键名）。
 
 ### 暂停所有权与生命周期
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ d6ebd63c3a77 -->
+<!-- translation of docs/en/settings.md @ d8c88077c957 -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -28,11 +28,11 @@ Demo menüsü olmadan tek başına bir kahraman için **Inspector** (Denetleyici
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
 |---|---|---|---|
 | **Basılı Sol tuş**: Doğrudan imlece / Yol boyunca noktaya | `gameplay/hold_mode` | Doğrudan imlece | `PointClickMoveInput.hold_mode` |
-| **Sağ tuş + WASD**: Kapalı / Yana adım / Dönüş | `gameplay/camera_keys_mode` | Dönüş | `PointClickMoveInput.keys_with_camera` (betik varsayılanı: `SIDESTEP`); Kapalı, HUD ipucu satırını da gizler |
-| **Sol tuş + Sağ tuş + A/D**: Kapalı / Yana adım / Çapraz | `gameplay/camera_steer_keys_mode` | Çapraz | `PointClickMoveInput.keys_with_camera_steer` (betik varsayılanı: `SIDESTEP`); Kapalı, HUD ipucu satırını da gizler |
+| **Sağ tuş + WASD**: Kapalı / Yana adım / Dönüş | `gameplay/camera_keys_mode` | Dönüş | `PointClickMoveInput.keys_with_camera` (betik varsayılanı: `SIDESTEP`); Kapalı, kontrol ipuçlarındaki satırını da gizler |
+| **Sol tuş + Sağ tuş + A/D**: Kapalı / Yana adım / Çapraz | `gameplay/camera_steer_keys_mode` | Çapraz | `PointClickMoveInput.keys_with_camera_steer` (betik varsayılanı: `SIDESTEP`); Kapalı, kontrol ipuçlarındaki satırını da gizler |
 | **Geri yürürken (S) yavaşlama** %0…80 (yalnızca Yana adım) | `gameplay/backward_slowdown` | %30 | `LocomotionSettings.backward_speed_multiplier = 1 − value / 100` |
 | **Basılı Sol tuş ile koşarken imleci gizle** | `gameplay/hide_cursor_on_hold` | Açık | `PointClickMoveInput.hide_cursor_while_held` |
-| **Sol tuş ile koşarken Sağ tuş yalnızca kamerayı döndürür** | `gameplay/look_around` | Açık | `PointClickMoveInput.look_around_while_held`; Kapalı, HUD ipucu satırını da gizler |
+| **Sol tuş ile koşarken Sağ tuş yalnızca kamerayı döndürür** | `gameplay/look_around` | Açık | `PointClickMoveInput.look_around_while_held`; Kapalı, kontrol ipuçlarındaki satırını da gizler |
 | **Etkileşim**: Fare ve tuş / Yalnızca fare / Yalnızca tuş | `gameplay/interaction_mode` | Fare ve tuş | `InteractablePointer.enabled`, `ClickToInteract.enabled` ve `ActionPrompt.enabled` |
 | **E için yakındaki nesneyi vurgula** | `gameplay/highlight_nearby` | Açık | `Main.set_highlight_nearby()` (**Etkileşim** **Yalnızca fare** iken kilitlidir) |
 
@@ -43,9 +43,9 @@ Demo menüsü olmadan tek başına bir kahraman için **Inspector** (Denetleyici
 | **Kahraman görünümü**: 1–10 | `character/look` | 8 · Ölü Çağıran | `CharacterAppearance.set_look()` |
 | **Yerden yüksekte süzül** | `character/hover` | Kapalı | `Hero/Character/Visual/Hover` üzerindeki `CharacterHover.enabled` (betik varsayılanı: `true`; `player.tscn` içinde kapalı); süzülme ayak seslerini bastırır ve `player_floating_fall.tres` dosyasını uygular |
 | **Kenarlardan düşmeyi önle** | `gameplay/ledge_guard` | Açık | `LedgeGuard.enabled` |
-| **Zıplama (Space (Boşluk))** | `character/jump` | Açık | `GroundCharacter.can_jump`; Kapalı, HUD ipucu satırını da gizler |
+| **Zıplama (Space (Boşluk))** | `character/jump` | Açık | `GroundCharacter.can_jump`; Kapalı, kontrol ipuçlarındaki satırını da gizler |
 | **Zıplama yüksekliği** 0,5…1,5 m | `character/jump_height` | 1,0 m | `GroundCharacter.jump_height` |
-| **Depar (Shift)** | `character/sprint` | Açık | `GroundCharacter.can_sprint`; Kapalı, HUD ipucu satırını da gizler |
+| **Depar (Shift)** | `character/sprint` | Açık | `GroundCharacter.can_sprint`; Kapalı, kontrol ipuçlarındaki satırını da gizler |
 | **Shift**: Basılı tut / Bas: açık, tekrar: kapalı | `character/sprint_mode` | Basılı tut | `CharacterActionInput.sprint_mode` |
 | **Hız artışı** +%10…+%100 | `character/sprint_bonus` | +%50 | `LocomotionSettings.sprint_speed_multiplier = 1 + value / 100` |
 | **Depar yorgunluğu** | `character/fatigue` | Açık | `GroundCharacter.sprint_tires` |
@@ -197,10 +197,11 @@ pencere açılıp kapansa da yaşamayı sürdürür.
 | **Dil** (kurulu arayüz çevirileri) | `interface/language` | English | `TranslationServer.set_locale()` |
 | **Arayüz ölçeği** %50…100 | `interface/ui_scale` | %75 | Kök pencere `content_scale_factor` |
 | **İmleç ölçeği** %50…200 | `interface/cursor_scale` | %100 | `CursorController.cursor_scale = value / 100` (%100 her stilin `CursorStyle.base_size` değerini kullanır, varsayılan 48 px) |
-| **FPS sayacı** | `interface/fps_counter` | Açık | `Hud/FpsCounter` görünürlüğü |
-| **Kontrol ipuçları ve hız** | `interface/help` | Açık | `Hud/Panel` görünürlüğü |
+| **FPS sayacı** | `interface/fps_counter` | Açık | `DebugPanels/Dock/FpsCounter` görünürlüğü |
+| **Kontrol ipuçları ve hız** | `interface/help` | Açık | `DebugPanels/Dock/Controls` görünürlüğü (`DemoControlsHint.get_hint()` gösteren bir `DebugPanel`) |
 | **Karakter yol çizgisi** | `interface/path_line` | Kapalı | `Hero/PathView` görünürlüğü |
-| **Karakter durumu ve olaylar** | `interface/character_state` | Kapalı | `Hud/CharacterState` görünürlüğü (`CharacterMonitor`) |
+| **Karakter durumu ve olaylar** | `interface/character_state` | Kapalı | `DebugPanels/Dock/CharacterState` görünürlüğü (`GroundCharacter.get_debug_facts()` ve `get_debug_log()` gösteren bir `DebugPanel`) |
+| **Nesneler: tıklama alanları ve erişim** | `interface/interactables_debug` | Kapalı | `DebugPanels/Dock/InteractablesState` (`InteractablePointer.get_debug_facts()` ve `ClickToInteract.get_debug_facts()` gösteren bir `DebugPanel`) ile kahramanın `InteractableDebugView` düğümünün görünürlüğü |
 
 **Arayüz ölçeği**, 3B görünüm alanına dokunmadan tüm 2B HUD katmanlarını, istemleri, yükleme ekranını ve pencereleri
 ölçekler (%100 tasarlanmış boyuttur). Kaydırıcıyı fareyle sürüklemek, kaydırıcının imleç altından kaymaması için fare

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 1add808f6e8c -->
+<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
 # Sözlük
 
 [← Belge dizini](index.md)
@@ -28,7 +28,7 @@ Bu belgeler ve kod tabanı boyunca kullanılan terimler. Fare tuşları metin bo
 | **Dönüş modu** | Sağ tuş + WASD tuş modu (`KeysMode.TURN`): karakter hareket ettiği yöne doğru döner |
 | **Düşüş ayarları** | `FallSettings`: bir zıplamanın tepe noktasından sonra veya bir kenardan inerken uygulanan aşağı yönlü yerçekimi ölçeği, en yüksek düşüş hızı ve frenleme süresi. Zıplama yükselmesini etkilemez |
 | **Editör önizlemesi** | Çalışma zamanı kurulumunun doğrudan Godot editöründe görselleştirilmesi: kamera başlangıç görünümü, devriye modeli ve adı, portal tabelası başlığı ve `StaticProp` boyutu. Önizlemeler hiçbir zaman `.tscn` dosyalarına kaydedilmez |
-| **Eylem istemi** | `ActionPrompt`: en son girilen kullanılabilir alan için (örneğin bir platformda "Işınlan: …" veya kolun yanında "Kolu çek") ekranın altında görünen tuş ipucu ve çevrilmiş etiket. E (`interact`) tuşuna basmak veya isteme tıklamak yalnızca o eylemi onaylar; alandan çıkmak önceki örtüşen istemi geri getirir |
+| **Eylem istemi** | `ActionPrompt`: kahramanın yanında durduğu kullanılabilir alan veya nesne için (örneğin bir platformda "Işınlan: …" veya kolun yanında "Kolu çek") ekranın altında görünen tuş ipucu ve çevrilmiş etiket; birkaçı örtüştüğünde önce en yüksek öncelikli, sonra en yakın olanı. E (`interact`) tuşuna basmak veya isteme tıklamak yalnızca o eylemi onaylar; oradan çıkınca sıradaki gösterilir |
 | **Fizik adımı (physics tick)** | Bir fizik hesaplama adımı (`_physics_process`); varsayılan olarak saniyede 60 adım (`physics/common/physics_ticks_per_second`) |
 | **Fizik enterpolasyonu** | Fizik gövdelerinin ekran kare hızında fizik adımları arasında akıcı biçimde işlenmesi (`physics/common/physics_interpolation`) |
 | **Gidiş yönü** | Yatay ilerleme yönü (`NavigationMover.get_heading()`) |

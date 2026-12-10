@@ -209,6 +209,7 @@ The table lists script defaults, noting the demo's `TURN` overrides. In the demo
 | `is_holding()` | Query | Returns `true` while an LMB hold is active (between `hold_started` and `hold_ended`) |
 | `get_hold_steer()` | Query | What steers the held run now (`HoldSteer`): `NONE` (no hold, also while the press waits on `hold_delay`), `CURSOR` (the run follows the cursor), `CAMERA` (RMB held first or pressed before the hold, or during it with `look_around_while_held` off; after an RMB release, until the mouse takes over the camera's course), `LOOK_AROUND` (RMB pressed during a run after the cursor only turns the camera). The run itself is steered by the same answer |
 | `is_cursor_hidden()` | Query | Returns `true` while this component currently hides the system cursor |
+| `click_filter` | Property | Optional `Callable(screen_position: Vector2) -> bool` called on an LMB press before anything else; returning `true` takes the press (no ground marker, no hold). `ClickToInteract` sets it to pick interactables |
 
 Calling `cancel()` resets any active press or hold handled by `PointClickMoveInput`:
 

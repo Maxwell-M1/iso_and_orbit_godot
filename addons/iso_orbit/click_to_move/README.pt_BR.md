@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
 # Click to Move (Clicar para mover)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -22,7 +22,7 @@ Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
 | `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Cinemática sem nós: direção desejada e distância restante → velocidade horizontal |
 | `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; retorna velocidade sem mover o corpo. Emite `command_given` e suporta `apply_command()`, `capture_state()` e `restore_state()` para replays ou rede |
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Instantâneo do controlador de deslocamento mutável por tick, caminho incluído; serialização binária com ou sem o caminho |
-| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | BEM, BDM e BDM + WASD → comandos para o controlador de deslocamento; emite `hold_started`, `hold_ended` (todo `hold_started` recebe seu `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; expõe `is_holding()`, `get_hold_steer()` (o que conduz um segurar: o cursor, a câmera ou olhar em volta) e `cancel()` |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | BEM, BDM e BDM + WASD → comandos para o controlador de deslocamento; emite `hold_started`, `hold_ended` (todo `hold_started` recebe seu `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; expõe `is_holding()`, `get_hold_steer()` (o que conduz um segurar: o cursor, a câmera ou olhar em volta) e `cancel()`; `click_filter` permite que outro nó fique primeiro com um pressionamento de BEM |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Anel de destino no chão (`show_at(point, normal = Vector3.UP)` suporta alinhamento à inclinação) |
 | `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Linha de depuração opcional que visualiza o caminho de navegação restante |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Conduz um personagem ao longo de um `Path3D` do nível com `waypoint_wait`, `cycle_wait`, detecção frontal de bloqueadores (`state_changed`, `get_blocker()`, `blocked_long_enough`) |

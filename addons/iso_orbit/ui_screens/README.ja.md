@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
 # UIスクリーン
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -30,7 +30,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 3. 各モーダルウィンドウはルートが`UiScreen`を継承するシーンとして作成します。画面自身が直接解放せず、`request_close()`を呼んで`UiRoot`に閉じさせてください。
 4. 画面は`UiRoot.open(scene)`で開きます。トグルキー（F10など）を割り当てるには、**Inspector**（インスペクター）で`settings_screen`を指定し、**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）に`toggle_settings`アクションを定義します（または既存のアクションを`settings_action`に指定します）。アクションが欠けている場合、`UiRoot`は起動時に一度警告を出力し、トグルショートカットは何もしません。最上位ウィンドウを閉じる操作にはGodot組み込みの`ui_cancel`アクション（Esc）を使います。
 5. 任意：HUD配下に`fps_counter.tscn`をインスタンス化します。
-6. 任意：UIラベルやツールチップに`{action}`トークンを使って入力ヒントを記述し（例：`{jump} — jump`）、それらのコントロールを収めるコンテナ配下に`ActionTexts`ノードを置きます。プレイヤーがキー割り当てを変更したら`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます。独自に整形文字列を組み立てるカスタムコントロールは`refresh()`を実装して`ActionTexts.GROUP`へ参加できます。マウスボタン名、`"Space"`、未割り当てアクションをローカライズするには、`InputNames.get_mouse_names()`、`"Space"`、`InputNames.UNBOUND`、`InputNames.LEFT_KEY`、`InputNames.RIGHT_KEY`（後ろ2つはキー名用の`%s`を維持）の翻訳項目を用意します。
+6. 任意：UIラベルやツールチップに`{action}`トークンを使って入力ヒントを記述し（例：`{jump} — jump`）、それらのコントロールを収めるコンテナ配下に`ActionTexts`ノードを置きます。プレイヤーがキー割り当てを変更したら`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます。独自に整形文字列を組み立てるカスタムコントロールは`refresh()`を実装して`ActionTexts.GROUP`へ参加できます。スクリプトがテキストを書き込むコントロールは`ActionTexts.IGNORE_GROUP`に入れます。キー名をローカライズするには、メッセージコンテキスト`InputNames.CONTEXT`（`msgctxt "input"`）で、`InputNames.get_mouse_names()`、`InputNames.get_gamepad_names()`、`"Space"`などのエンジンのキー名、`InputNames.UNBOUND`、`InputNames.LEFT_KEY`、`InputNames.RIGHT_KEY`、`InputNames.KEYPAD_KEY`（後ろ3つはキー名用の`%s`を維持）の翻訳項目を用意します。
 
 ### 一時停止の所有とライフサイクル
 

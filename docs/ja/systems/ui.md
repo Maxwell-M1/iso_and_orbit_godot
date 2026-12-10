@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 4103397d0f05 -->
+<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
 # UI
 
 [← ドキュメント目次](../index.md)
@@ -66,15 +66,16 @@
 
 | `gdscript/main.tscn`のノード | スクリプト | 表示内容 |
 |---|---|---|
-| `Hud`、`Hud/Panel` | `Hud`上の`gdscript/demo/hud.gd` | 現在のキー名を用いた左上の操作ヒント（`Hud/ActionTexts`。[文章内のキー名](#文章内のキー名)を参照）と実際の速度（`GroundCharacter.get_move_speed()`。クリック移動中は`NavigationMover.get_distance_left()`による残り経路距離も併記）。`settings_applier.gd`が表示切り替えと無効機能行の非表示を制御 |
-| `Hud/FpsCounter` | `FpsCounter`（`Label`） | 右上のフレームレート表示。一時停止中も更新される |
-| `Hud/CharacterState/Monitor` | `CharacterMonitor`（`Label`） | FPSカウンターの下：リアルタイムのキャラクター状態、速度/ブレンド、ローカル移動、旋回速度、傾斜（`get_ground_angle()`）、歩数/歩行周期、スタミナ、直近イベント。デフォルトでは非表示（[CharacterMonitor](locomotion.md#charactermonitor状態を文字で表示)を参照） |
+| `Hud` | `gdscript/demo/hud.gd` | ゲーム画面に重なるインターフェース。下部に表示されるインジケーターより上に`Hud/Subtitles`を保つ |
+| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 画面の隅に分けて配置されるデモのデバッグパネル：`Controls`（操作ヒント、左上）、`FpsCounter`（毎秒のフレーム数とフレーム時間、右上、一時停止中も更新）、`CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`）とその下の`InteractablesState`（どちらもデフォルトでは非表示）。ネットワークゲームでは右下にそのパネルが加わる。専用のレイヤー上にあるため、レベル切り替え中に`Hud`が隠れてもパネルは画面に残る |
 | `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | `PointOfInterest`に初めて入ったとき`show_time`（3.5秒）の間「発見：…」を表示。`points_of_interest`グループ経由で場所を自動検出し（`watch_added_places`が`true`のときは動的読み込みレベルにも対応）、自身の3Dワールド内へ限定する（`own_world_only = true`で同居するサーバー側レベルを黙らせる）。必要なら`show_discovery(title)`を手動呼び出し可能 |
 | `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | スタミナが満タンを下回ると表示され、疲労中はテーマバリエーション`StaminaBarExhausted`へ切り替わり、満タン復帰後に0.6秒かけてフェードアウト |
 | `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`、`gdscript/ui/subtitle_display.gd`） | 画面下部中央の時間付きセリフ行（`display_time = 5 s`）。翻訳済みの話者名（`%s: %s`）付きで、表示中の下部HUDインジケーターの上に動的配置される。`main.gd`がレベル内キャラクターの`speech_requested`シグナルを`show_line()`へ接続し、レベル切り替え時にクリアする |
 | `Hud/ActionPrompt` | `ActionPrompt`（`Control`、`gdscript/ui/action_prompt.gd`） | スタミナバーの上に表示される単一のアクティブなアクションプロンプト。`interact`キーバッジと翻訳済みラベル（「<場所>へテレポート」や「レバーを引く」など）を表示する。Eの押下（修飾キー併用時も可）または左ボタンクリックでそのソースだけを確定する（`confirmed(source)`）。Space（スペース）で引き続きジャンプできるようキーボードフォーカスは奪わない |
 
 `LoadingScreen`（`gdscript/main.tscn`、`addons/iso_orbit/levels/`由来）は`Hud`とは別ノードであり、レベル遷移中はビューポート全体を覆います（[ローディング画面](levels.md#ローディング画面)を参照）。`LoadingScreen`が背景フレームをキャプチャする間だけ`Hud`が一時的に隠れ、その背後で復帰します。
+
+`Controls`は`ControlsHint`（`DemoControlsHint`、`gdscript/demo/controls_hint.gd`）のデータを表示します。`lines`に含まれる各操作（`DemoHintLine`リソース）ごとに、現在割り当てられているキーを埋め込んだ翻訳済みの行を表示し（[文章内のキー名](#文章内のキー名)を参照）、その下に実際の速度（`GroundCharacter.get_move_speed()`）を、クリック移動中は`NavigationMover.get_distance_left()`による残り経路距離とともに表示します。`settings_applier.gd`は無効な機能の行をオフにします（`set_line_shown()`）。オフにした行は空白として残るため、パネルのサイズは変わりません。
 
 操作ヒント、FPSカウンター、経路線、キャラクター状態モニターの表示は**設定（F10）→ インターフェース**で切り替えられます。
 
@@ -89,7 +90,7 @@
 文字列が翻訳される仕組み：
 
 - **シーンに記述したテキスト：** Godotが自動翻訳します（`Label`、`Button`、`CheckButton`、`OptionButton`の項目、ツールチップ、タブ名、NPC・ポータルの`Label3D`看板、`auto_translate_mode`経由の`LoadingScreen`タイトル）。
-- **スクリプトで組み立てるテキスト：** `tr()`を使い（発見バナー、`"Teleport to %s"`のようなアクションプロンプト、書式付きスライダー単位、V-Syncヒント、HUDの速度・距離表示）、組み立て済み文字列をGodotが二重翻訳しないよう`auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED`にしたうえで`NOTIFICATION_TRANSLATION_CHANGED`時に再構築します。
+- **スクリプトで組み立てるテキスト：** `tr()`を使い（発見バナー、`"Teleport to %s"`のようなアクションプロンプト、書式付きスライダー単位、V-Syncヒント、操作ヒントの各行）、組み立て済み文字列をGodotが二重翻訳しないよう`auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED`にしたうえで`NOTIFICATION_TRANSLATION_CHANGED`時に再構築します。
 - **言語名：** `GameSettings.LOCALE_NAMES`（エイリアス`SettingLanguageButton.NATIVE_NAMES`）により各言語の現地表記（`"English"`、`"Русский"`など）のまま表示します。
 
 `LanguagePrompt`（`CanvasLayer`、`gdscript/ui/language_prompt.tscn`、`gdscript/ui/language_prompt.gd`）は、任意のシーンへ配置できる再利用可能な初回起動用の言語セレクターです。`enabled`と`auto_show`がオンのとき（`gdscript/main.tscn`と同様のデフォルト設定）、`interface/language_chosen`が`false`であれば`_ready()`で開き、`LanguagePrompt.detect_system_locale()`でOSのロケールに初期フォーカスを当て、`pause_tree`が`true`の間はシーンツリーを一時停止し、`remember_choice`が`true`なら選択を保存します。独自の起動フローを制御するシーン（`gdscript/boot.tscn`、`gdscript/network/net_launcher.tscn`）では`auto_show`と`pause_tree`をオフにし、`prompt_if_needed()`を呼んで`completed(locale)`を待ってから続行します（そのためランチャーは初回DTLS確認ダイアログを翻訳済みの状態で開けます）。
@@ -107,17 +108,17 @@
 
 テンプレート文字列に物理キーを直接書き込まず、**Input Map**（インプットマップ）のアクション名を波括弧で埋め込むことで、キー割り当てを変更してもラベルが常に正確に保たれます。たとえば`{sprint} — run faster`は「Shift：速く走る」と表示され、`sprint`をCtrlに割り当てると「Ctrl：速く走る」になります。`InputNames`（`addons/iso_orbit/ui_screens/`）は次の3種類のトークン形式を整形します。
 
-- `{action}`：`action`に割り当てられた最初のキーまたはマウスボタンを、プレイヤーの現在のキーボード配列（QWERTYやロシア語配列ではW、AZERTYではZ）と修飾キー（`Ctrl+S`）、または短いマウス名（「左ボタン」「右ボタン」「中ボタン」「ホイール上」）で表示します。左右いずれかの修飾キーに限定した物理バインドでは左右を明記し（Ctrl+右Shift）、論理バインドでは区別しません。
-- `{a/b}`：複数のアクションを`/`で連結します（`{move_left/move_right}` → `"A/D"`）。対になったホイール上とホイール下のアクションは「ホイール」にまとめられます。
+- `{action}`：`action`に割り当てられた最初のキーまたはマウスボタンを、プレイヤーの現在のキーボード配列（QWERTYやロシア語配列ではW、AZERTYではZ）と修飾キー（`Ctrl+S`）、または短いマウス名（「左ボタン」「右ボタン」「中ボタン」「ホイール上」）で表示します。左右いずれかの修飾キーに限定した物理バインドでは左右を明記し（Ctrl+右Shift）、論理バインドでは区別しません。記号を入力するキーはその記号（「[」「;」）で、テンキーのキーは「Num」に記号または名前を添えて（「Num +」「Num Enter」）表示します。ゲームパッドにのみ割り当てられたアクションは、操作部をその位置で示します（「Bottom action」「Left stick up」）。
+- `{a/b}`：複数のアクションを`/`で連結します（`{move_left/move_right}` → `"A/D"`）。修飾キーなしで対になったホイール上とホイール下のアクションは「ホイール」にまとめられます。
 - `{a+b+c+d}`：1文字のキー名を連結します（`{move_forward+move_left+move_back+move_right}` → `"WASD"`）。それ以外は`/`で繋ぎます。
-- イベントが1つもないアクションは「未割り当て」と表示されます。未知のアクション名は誤記に気付きやすいよう生の`{token}`のまま残ります。
+- イベントが1つもないアクションは「未割り当て」と表示されます。未知のアクション名は誤記に気付きやすいよう生の`{token}`のまま残り、`/`と`+`を混在させたトークンも同様です。
 
-マウス名（`InputNames.get_mouse_names()`）、`"Space"`、`"Unbound"`、`"Left %s"`、`"Right %s"`は`l10n/ui/*.po`を通じてローカライズされます（たとえばロシア語では`"ЛКМ"`、`"Пробел"`、`"Правый Shift"`、日本語では「左ボタン」「スペース」「右Shift」）。一般的なキーラベルはロケールを問わず一貫して表示されます。すべての翻訳で`{action}`トークンをそのまま残す必要があります（`tests/localization_checks.gd`が検証します）。
+マウス名（`InputNames.get_mouse_names()`）、ゲームパッド名（`InputNames.get_gamepad_names()`）、`"Space"`などのエンジンのキー名、`"Unbound"`、`"Left %s"`、`"Right %s"`、`"Num %s"`は、メッセージコンテキスト`input`（`InputNames.CONTEXT`。`msgid`の前に置く`msgctxt "input"`行）で`l10n/ui/*.po`を通じてローカライズされます。そのため、インターフェースの文言と同じ名前のキー（Home、Back）がその文言として翻訳されることはありません。デモは表示する名前を翻訳しています（たとえばロシア語では`"ЛКМ"`、`"Пробел"`、`"Правый Shift"`、日本語では「左ボタン」「スペース」「右Shift」）。一般的なキーラベルはロケールを問わず一貫して表示されます。すべての翻訳で`{action}`トークンをそのまま残す必要があります（`tests/localization_checks.gd`が検証します）。
 
 トークンが展開される場所：
 
-- **`ActionTexts`ノード：** 親ノード（または`root`）配下の子孫を走査し、トークンを含むコントロールのテンプレートをキャッシュして自動翻訳を無効化し、起動時と言語変更時に再整形します（`Hud`と`settings_screen.tscn`で使用）。トークンを含まないコントロールには触れず、編集可能な`LineEdit`と`TextEdit`の本文はユーザー入力を保ったままツールチップとプレースホルダーだけを更新します。スクリプトが動的にテキストを書き換えるラベルは対象から外してください。実行中に`InputMap`を編集した後は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます（一時停止中でも動作します）。
-- **直接コード呼び出し：** 完全な文字列には`InputNames.format(tr(text))`、単一バッジには`InputNames.of_action(&"interact")`を呼びます（`ActionPrompt`はリフレッシュ時にバッジが更新されるよう`ActionTexts.GROUP`へ参加しています）。
+- **`ActionTexts`ノード：** 親ノード（または`root`）配下の子孫を走査し、テキスト、ツールチップ、選択肢の項目にトークンを含む（原文またはその翻訳に含む）コントロールのテンプレートをキャッシュし、それらのテキストをコントロール自身と同じ方法（`atr()`）で翻訳したうえでキー名を埋め込んで設定します。起動時、言語変更時、プレイヤーがキーボード配列を切り替えたときに再整形します（`settings_screen.tscn`で使用）。コントロールは自身の翻訳を保つため、そのスクリプト内の`tr()`も引き続き機能します。完成したテキストが偶然翻訳内の別のメッセージと一致した場合は、そのコントロールを名指しする警告が出ます。トークンを含まないコントロールには触れず、編集可能な`LineEdit`と`TextEdit`の本文はユーザー入力を保ったままツールチップとプレースホルダーだけを更新します。スクリプトがテキストを書き込むコントロールは`ActionTexts.IGNORE_GROUP`グループ（`action_texts_ignore`。子孫も対象）に入れ、そのスクリプト内で整形してください。実行中に`InputMap`を編集した後は`get_tree().call_group(ActionTexts.GROUP, &"refresh")`を呼びます（一時停止中でも動作します）。
+- **直接コード呼び出し：** 完全な文字列には`InputNames.format(tr(text))`、単一バッジには`InputNames.of_action(&"interact")`を呼びます（`ActionPrompt`はリフレッシュ時にバッジが更新されるよう`ActionTexts.GROUP`へ参加しています）。`DemoControlsHint`はパネルが読み取るたびにこの方法で各行を整形するため、キー割り当ての変更は次の読み取り時に反映されます。
 - **`LoadingScreen`のヒント：** `gdscript/main.gd`が`LoadingScreen.tip_format = InputNames.format`を設定し、`LoadingScreen`を`ActionTexts.GROUP`へ登録しています（`LoadingScreen.refresh()`がタイマーをリセットせず表示中のヒントを更新）。`levels`は`ui_screens`に依存しないため、`tip_format`が未設定の場合は翻訳済みヒントをそのまま表示します。
 
 起動前に**Project → Project Settings → Input Map**（プロジェクト → プロジェクト設定 → インプットマップ）で行った変更は自動で反映され、実行中に`InputMap`へ行った変更は`ActionTexts.GROUP`のrefreshを呼んだ直後に反映されます。

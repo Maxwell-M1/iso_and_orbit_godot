@@ -7,7 +7,7 @@ Mouse and keyboard only; gamepad input is not supported. Mouse buttons are writt
 internal implementation details are in [Input](systems/input.md).
 
 All key and mouse bindings on this page and throughout this documentation refer to the demo defaults in **Project →
-Project Settings → Input Map**. In-game HUD hints, settings labels, and loading tips read the current bindings live
+Project Settings → Input Map**. In-game hints, settings labels, and loading tips read the current bindings live
 and update automatically if you change them (see [Key names in texts](systems/ui.md#key-names-in-texts)).
 
 | Input | Action |
@@ -113,7 +113,7 @@ direction of travel, the backward slowdown applies only in **Sidestep** mode.
 
 After stopping, the hero keeps its facing until an LMB click or hold turns it along the next run.
 
-Setting either key mode to **Off** also hides its line from the HUD controls hint. For button-and-key transitions, see
+Setting either key mode to **Off** also hides its line from the controls hint. For button-and-key transitions, see
 [Both buttons: what happens when](#both-buttons-what-happens-when).
 
 WASD are bound to physical key positions on a US QWERTY layout, while HUD labels show your active keyboard layout (for
@@ -139,9 +139,9 @@ Details: [Camera](systems/camera.md).
 ## Action prompts and teleport pads
 
 Teleport pads and usable objects share one action prompt at the bottom of the screen. When trigger areas overlap, the
-most recently entered area is shown; leaving it restores the previous prompt. Pressing E or clicking the prompt with
-LMB confirms only the displayed action. Near the meadow spawn, the lever prompts "Pull the lever": use it once to light
-the brazier and again to extinguish it.
+one with the highest priority is shown, then the closest; leaving it shows the next one. Pressing E or clicking the
+prompt with LMB confirms only the displayed action. Near the meadow spawn, the lever prompts "Pull the lever": use it
+once to light the brazier and again to extinguish it.
 
 A glowing teleport pad beside the Ancient Circle travels to Lonely Isle, and a matching pad on the island returns to
 Green Vale. Stepping onto a pad displays "E Teleport to …"; stepping off hides it. Press E (works even with Shift held

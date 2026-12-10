@@ -7,7 +7,7 @@ Button) and **RMB** (Right Mouse Button).
 
 | Term | Meaning |
 |---|---|
-| **Action prompt** | `ActionPrompt`: the key hint and translated label at the bottom of the screen for the most recently entered usable area (such as "Teleport to …" on a pad or "Pull the lever" by a lever). Pressing E (`interact`) or clicking the prompt confirms only that action; leaving restores the previous overlapping prompt |
+| **Action prompt** | `ActionPrompt`: the key hint and translated label at the bottom of the screen for the usable area or object the hero stands by (such as "Teleport to …" on a pad or "Pull the lever" by a lever); when several overlap, the one with the highest priority, then the closest. Pressing E (`interact`) or clicking the prompt confirms only that action; leaving it shows the next one |
 | **Adapter** | An addon named `adapter_<one>_to_<other>` that connects two standalone addons by turning one addon's output into the other's input, so neither depends on the other. For example, `adapter_click_to_move_to_ground_character` lets a `NavigationMover` drive a `GroundCharacter` |
 | **Agent radius** | Horizontal margin kept by the baked navigation mesh around obstacles: 0.5 m (wider than the character's 0.35 m collision capsule) so paths stay clear of corners |
 | **Arm** | `CameraArm`: child node of `OrbitCameraRig` that positions `Camera3D` along local +Z, shortens to avoid nearby geometry, and optionally fades the target up close |

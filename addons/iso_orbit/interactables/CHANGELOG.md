@@ -13,6 +13,9 @@
   UI/cursor-mode suppression, cursor shape restoration, frame-throttled updates on mouse, camera, or target motion,
   a fresh pick after a pause or a return to the tree, `hovered_changed(null)` for a freed hovered object, and
   `get_debug_facts()` for a debug panel.
-- Added `InteractableDebugView`: optional 3D overlay of click volumes, approach points, and ranges.
+- Added `InteractableDebugView`: optional 3D overlay of click volumes, approach points, and ranges, drawn a little
+  toward the camera (`lift_toward_camera`) so that lines on the ground do not flicker as the view moves, and under
+  other see-through things so that they never cover the text of a sign. It marks an approach spot only for an
+  object that has one (`approach_point` or `proximity_area`).
 - `Interactable`, `InteractablePointer`, and `InteractableDebugView` keep working when a game moves them to another
   parent.

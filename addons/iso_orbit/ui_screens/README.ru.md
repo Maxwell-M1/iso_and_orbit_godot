@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
 # Экраны интерфейса
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -41,9 +41,11 @@
 6. Необязательно: пишите подсказки в надписях и всплывающих подсказках с токенами `{action}` (например,
    `{jump} — jump`) и добавьте узел `ActionTexts` в контейнер с этими элементами. После переназначения клавиш игроком
    вызовите `get_tree().call_group(ActionTexts.GROUP, &"refresh")`. Собственные элементы, собирающие текст кодом, могут
-   реализовать `refresh()` и войти в `ActionTexts.GROUP`. Для перевода названий кнопок мыши, `"Space"` и неназначенных
-   действий добавьте записи перевода для `InputNames.get_mouse_names()`, `"Space"`, `InputNames.UNBOUND`,
-   `InputNames.LEFT_KEY` и `InputNames.RIGHT_KEY` (в последних двух сохраните `%s` для названия клавиши).
+   реализовать `refresh()` и войти в `ActionTexts.GROUP`; элементы, текст которых пишет скрипт, помещайте в
+   `ActionTexts.IGNORE_GROUP`. Для перевода названий клавиш добавьте записи перевода в контексте сообщений
+   `InputNames.CONTEXT` (`msgctxt "input"`) для `InputNames.get_mouse_names()`, `InputNames.get_gamepad_names()`,
+   названий клавиш движка, например `"Space"`, а также для `InputNames.UNBOUND`, `InputNames.LEFT_KEY`,
+   `InputNames.RIGHT_KEY` и `InputNames.KEYPAD_KEY` (в последних трёх сохраните `%s` для названия клавиши).
 
 ### Владение паузой и жизненный цикл
 

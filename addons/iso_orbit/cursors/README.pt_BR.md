@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ e48178ae07dc -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
 # Cursores
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -18,9 +18,9 @@ Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
 
 | Arquivo | Classe | Responsabilidade |
 |---|---|---|
-| `cursor_style.gd` | `CursorStyle` (`Resource`) | Definição de cursor estático (1 quadro) ou animado (vários quadros) com `frames`, `fps`, `hotspot`, `base_size`, `loop`, recorte de regiões `AtlasTexture`, decodificação WebP sem perdas e preparação limitada entre 16 e 256 px |
+| `cursor_style.gd` | `CursorStyle` (`Resource`) | Definição de cursor estático (1 quadro) ou animado (vários quadros) com `frames`, `fps`, `hotspot`, `base_size`, `loop`, recorte de regiões `AtlasTexture` e preparação limitada entre 16 e 256 px a partir dos pixels da textura importada |
 | `cursor_binding.gd` | `CursorBinding` (`Resource`) | Entrada tipada ligando `Input.CursorShape` a `CursorStyle` para edição no **Inspector** (Inspetor) |
-| `cursor_controller.gd` | `CursorController` (`Node`) | Registra cursores preparados nos espaços `Input.CursorShape`, ajusta para o DPI da tela (escala física em Windows/Linux, pontos lógicos no macOS), reage a `cursor_scale` e `NOTIFICATION_WM_DPI_CHANGE`, e atualiza formas animadas somente enquanto ativas |
+| `cursor_controller.gd` | `CursorController` (`Node`) | Registra cursores preparados nos espaços `Input.CursorShape`, acompanha a escala da tela em que a janela está (macOS: pontos lógicos), reage a `cursor_scale` e a mudanças de escala da tela, avisa sobre quadros com compressão VRAM e atualiza formas animadas somente enquanto ativas |
 
 Independente — não requer nenhum outro addon. Desacoplado de `addons/iso_orbit/interactables/` e de todos os controles
 de interface pelos espaços padrão `Input.CursorShape` (sem precisar de adaptador).
@@ -33,6 +33,9 @@ de interface pelos espaços padrão `Input.CursorShape` (sem precisar de adaptad
      para um cursor animado.
    - Defina `hotspot` em pixels do primeiro quadro de origem, `base_size` (padrão 48 px em escala 100% e DPI 1,0) e
      `fps` / `loop` para animações.
+   - Importe as imagens do cursor como **Lossless** sem mipmaps (painel **Import** (Importar): **Compress → Mode**
+     Lossless, **Mipmaps → Generate** desativado). Um cursor por hardware usa os pixels da textura como estão, então
+     um quadro com compressão VRAM perde as bordas nítidas; `CursorController` avisa sobre isso.
 3. Adicione um nó `CursorController` à sua cena principal, adicione entradas `CursorBinding` em `bindings` e emparelhe
    cada espaço `Input.CursorShape` com seu `CursorStyle`.
 4. Opcionalmente, conecte um controle deslizante de escala do usuário a `CursorController.cursor_scale` (0,5–2,5).
@@ -42,14 +45,20 @@ de interface pelos espaços padrão `Input.CursorShape` (sem precisar de adaptad
 
 - Os quadros são pré-escalados uma única vez em instâncias de `ImageTexture` na inicialização de `CursorController` ou
   quando `cursor_scale`, o DPI ou um `CursorStyle` vinculado muda — não há nenhuma alocação por quadro em `_process`.
-- Quando todos os estilos vinculados têm um único quadro, `_process` é desativado automaticamente.
+- Quando todos os estilos vinculados têm um único quadro, `_process` é desativado, exceto no Windows, onde ele
+  verifica a escala da tela a cada `DPI_CHECK_INTERVAL` (0,5 s).
+- Um controlador registra seus cursores sempre que entra na árvore e os limpa quando sai, de modo que um jogo pode
+  movê-lo para outro pai.
 - Estilos animados avançam somente enquanto seu `Input.CursorShape` vinculado está ativo
   (`Input.get_current_cursor_shape()`) e chamam `Input.set_custom_mouse_cursor()` apenas quando o índice do quadro muda;
   trocar de forma reinicia o temporizador da animação.
-- No Windows e no Linux, as imagens de cursor por hardware usam pixels físicos, então `CursorController` multiplica por
-  `DisplayServer.screen_get_scale()`. No macOS, os cursores por hardware são dimensionados em pontos lógicos e
-  escalados pelo sistema operacional em telas Retina, sem aplicar multiplicador extra de DPI. Os lados finais do cursor
-  são sempre limitados a 16–256 px.
+- As imagens de cursor por hardware usam pixels físicos, então `CursorController` multiplica o tamanho delas pela
+  escala da tela (`resolve_dpi_scale()`). No Windows, essa escala é o DPI da tela da janela dividido por 96 (150% dá
+  1,5); o Windows não informa quando ela muda, então o controlador a verifica duas vezes por segundo e prepara os
+  cursores de novo quando uma janela passa para uma tela com outra escala. Wayland, Android e a web informam uma escala
+  de tela; o X11 não informa nenhuma, então ali os cursores mantêm o tamanho. No macOS, os cursores por hardware são
+  dimensionados em pontos lógicos e escalados pelo sistema operacional em telas Retina, sem aplicar multiplicador
+  extra. Os lados finais do cursor são sempre limitados a 16–256 px.
 
 ## Verificações e escopo
 

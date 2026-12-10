@@ -14,9 +14,9 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 
 | File | Class | Responsibility |
 |---|---|---|
-| `cursor_style.gd` | `CursorStyle` (`Resource`) | Static (1 frame) or animated (multi-frame) cursor definition with `frames`, `fps`, `hotspot`, `base_size`, `loop`, `AtlasTexture` region cropping, lossless WebP decoding, and clamped 16–256 px baking |
+| `cursor_style.gd` | `CursorStyle` (`Resource`) | Static (1 frame) or animated (multi-frame) cursor definition with `frames`, `fps`, `hotspot`, `base_size`, `loop`, `AtlasTexture` region cropping, and clamped 16–256 px baking from the pixels of the imported texture |
 | `cursor_binding.gd` | `CursorBinding` (`Resource`) | Typed `Input.CursorShape` to `CursorStyle` entry for Inspector authoring |
-| `cursor_controller.gd` | `CursorController` (`Node`) | Registers baked cursors onto `Input.CursorShape` slots, adjusts for display DPI (Windows/Linux physical scale, macOS logical points), reacts to `cursor_scale` and `NOTIFICATION_WM_DPI_CHANGE`, and ticks animated shapes only while active |
+| `cursor_controller.gd` | `CursorController` (`Node`) | Registers baked cursors onto `Input.CursorShape` slots, follows the display scale of the window's screen (macOS: logical points), reacts to `cursor_scale` and display scale changes, warns about VRAM-compressed frames, and ticks animated shapes only while active |
 
 Standalone—requires no other addon. Decoupled from `addons/iso_orbit/interactables/` and all UI controls through
 standard `Input.CursorShape` slots (no adapter needed).
@@ -29,6 +29,9 @@ standard `Input.CursorShape` slots (no adapter needed).
      cursor.
    - Set `hotspot` in pixels of the first source frame, `base_size` (default 48 px at 100% scale and 1.0 DPI), and
      `fps` / `loop` for animations.
+   - Import the cursor images as **Lossless** without mipmaps (**Import** dock: **Compress → Mode** Lossless,
+     **Mipmaps → Generate** off). A hardware cursor takes the texture's pixels as they are, so a VRAM-compressed
+     frame loses its crisp edges; `CursorController` warns about one.
 3. Add a `CursorController` node to your main scene, add `CursorBinding` entries under `bindings`, and pair each
    `Input.CursorShape` slot with its `CursorStyle`.
 4. Optionally connect a user scale slider to `CursorController.cursor_scale` (0.5–2.5). Any change rebuilds the baked
@@ -38,12 +41,18 @@ standard `Input.CursorShape` slots (no adapter needed).
 
 - Frames are pre-scaled once into `ImageTexture` instances when `CursorController` initializes or when `cursor_scale`,
   DPI, or a bound `CursorStyle` changes—there are zero per-frame allocations in `_process`.
-- When all bound styles have a single frame, `_process` is turned off automatically.
+- When all bound styles have a single frame, `_process` is turned off, except on Windows, where it checks the
+  display scale every `DPI_CHECK_INTERVAL` (0.5 s).
+- A controller registers its cursors whenever it enters the tree and clears them when it leaves, so a game may
+  move it to another parent.
 - Animated styles advance only while their bound `Input.CursorShape` is active (`Input.get_current_cursor_shape()`) and
   call `Input.set_custom_mouse_cursor()` only when the frame index changes; switching shapes resets the animation timer.
-- On Windows and Linux, hardware cursor images use physical pixels, so `CursorController` multiplies by
-  `DisplayServer.screen_get_scale()`. On macOS, hardware cursors are sized in logical points and scaled by the OS on
-  Retina displays, so no extra DPI multiplier is applied. Final cursor sides are always clamped to 16–256 px.
+- Hardware cursor images use physical pixels, so `CursorController` multiplies their size by the display scale
+  (`resolve_dpi_scale()`). On Windows that is the DPI of the window's screen over 96 (150% gives 1.5); Windows
+  does not report a change of it, so the controller checks it twice a second and rebakes the cursors when a window
+  moves to a screen with another scale. Wayland, Android, and the web report a screen scale; X11 reports none,
+  so cursors keep their size there. On macOS, hardware cursors are sized in logical points and scaled by the OS on
+  Retina displays, so no extra multiplier is applied. Final cursor sides are always clamped to 16–256 px.
 
 ## Checks and scope
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
+<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
 # Entrada
 
 [← Índice da documentação](../index.md)
@@ -223,6 +223,7 @@ teclas, `look_around_while_held` e `keep_aim_on_camera_turn`. Uma cópia indepen
 | `is_holding()` | Consulta | Retorna `true` enquanto segurar BEM está ativo (entre `hold_started` e `hold_ended`) |
 | `get_hold_steer()` | Consulta | O que conduz agora a corrida ao segurar (`HoldSteer`): `NONE` (nenhum segurar, também enquanto o pressionamento espera `hold_delay`), `CURSOR` (a corrida segue o cursor), `CAMERA` (BDM segurado primeiro ou pressionado antes de o pressionamento virar segurar, ou durante ele com `look_around_while_held` desligado; depois de soltar BDM, até o mouse assumir o rumo da câmera), `LOOK_AROUND` (BDM pressionado durante uma corrida atrás do cursor só gira a câmera). A própria corrida é conduzida pela mesma resposta |
 | `is_cursor_hidden()` | Consulta | Retorna `true` enquanto este componente está ocultando o cursor do sistema |
+| `click_filter` | Propriedade | `Callable(screen_position: Vector2) -> bool` opcional chamado em um pressionamento de BEM antes de qualquer outra coisa; se retornar `true`, ele fica com o pressionamento (sem marcador no chão nem segurar). `ClickToInteract` o define para escolher interagíveis |
 
 Chamar `cancel()` redefine qualquer pressionamento ou segurar ativo tratado por `PointClickMoveInput`:
 

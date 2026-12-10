@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ e6286910ae16 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
 # Movimiento por clic → Objetos interactuables
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -40,6 +40,11 @@ Requiere `addons/iso_orbit/click_to_move/` y `addons/iso_orbit/interactables/`.
 4. En juegos para un jugador, deja vacío `interact_action` para llamar directamente a `Interactable.interact(actor)` al
    llegar. En juegos en red, asigna `interact_action` para que las activaciones se reenvíen a tu política de órdenes
    del servidor en lugar de mutar localmente las réplicas de red.
+5. Si `move_input` ya tiene un `click_filter` propio del juego, `ClickToInteract` lo conserva y emite una advertencia:
+   entonces los clics sobre objetos interactuables solo llevan al personaje hasta ellos, como los clics en el suelo.
+
+El adaptador se conecta a sus nodos cada vez que entra en el árbol y los suelta al salir de él, así que un juego puede
+moverlo a otro padre. `get_debug_facts()` indica hacia qué objeto camina el personaje, para un panel de depuración.
 
 ## Pruebas y alcance
 

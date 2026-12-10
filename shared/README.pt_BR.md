@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ b238456b98df -->
+<!-- translation of shared/README.md @ fc80aff63955 -->
 # Organização dos recursos compartilhados (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -66,7 +66,8 @@ imagens em modelos `.glb`, os formatos e tamanhos das texturas e o número de ar
 ## Formatos, tamanhos e configurações de importação
 
 - **Texturas:** toda imagem em `shared/` é um arquivo `.webp` com seu arquivo `.import`, importado com compressão VRAM
-  (`compress/mode=2`) e mipmaps (`mipmaps/generate=true`).
+  (`compress/mode=2`) e mipmaps (`mipmaps/generate=true`). As imagens de cursor em `ui/cursors/` são a exceção: sem
+  perdas (`compress/mode=0`) e sem mipmaps, porque um cursor por hardware usa os pixels da textura como estão.
 - **Dimensões:** largura e altura são potências de dois: no máximo 1024 px em `shared/world/props/`, no máximo 2048 px
   no restante de `shared/`.
 - **Mapas normais:** para uma textura cujo nome termina em `_normal`, um mapa RGB usa `compress/normal_map=1`. Um mapa

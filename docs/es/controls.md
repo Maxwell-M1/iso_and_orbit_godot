@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ a49ac20009eb -->
+<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
 # Controles
 
 [← Índice de documentación](index.md)
@@ -13,7 +13,7 @@ detalles internos de implementación están en [Entrada](systems/input.md).
 
 Todas las asignaciones de teclado y ratón en esta página y en el resto de la documentación se refieren a los valores
 predeterminados de la demo en **Project → Project Settings → Input Map** (Proyecto → Configuración del Proyecto → Mapa
-de Entrada). Las ayudas del HUD en partida, las etiquetas de configuración y los consejos de carga leen las asignaciones
+de Entrada). Las ayudas en partida, las etiquetas de configuración y los consejos de carga leen las asignaciones
 actuales en vivo y se actualizan automáticamente si las cambias (consulta
 [Nombres de teclas en los textos](systems/ui.md#nombres-de-teclas-en-textos)).
 
@@ -130,8 +130,8 @@ ralentización al retroceder solo se aplica en modo **Lateral**.
 Tras detenerse, el héroe conserva su orientación hasta que un Clic izq. o mantener Clic izq. lo gire en la siguiente
 carrera.
 
-Establecer cualquiera de los dos modos de teclas en **Desactivado** también oculta su línea de la ayuda de controles del
-HUD. Para las transiciones entre botones y teclas, consulta
+Establecer cualquiera de los dos modos de teclas en **Desactivado** también oculta su línea de la ayuda de controles.
+Para las transiciones entre botones y teclas, consulta
 [Ambos botones: qué ocurre en cada caso](#ambos-botones-qué-ocurre-en-cada-caso).
 
 WASD están asignadas a posiciones físicas de tecla de un teclado QWERTY de EE. UU., mientras que las etiquetas del HUD
@@ -160,8 +160,8 @@ Detalles: [Cámara](systems/camera.md).
 ## Avisos de acción y plataformas de teletransporte
 
 Las plataformas de teletransporte y los objetos utilizables comparten un único aviso de acción en la parte inferior de
-la pantalla. Cuando varias áreas de activación se superponen, se muestra el área en la que se entró más recientemente;
-salir de ella restaura el aviso anterior. Pulsar E o hacer Clic izq. en el aviso confirma únicamente la acción
+la pantalla. Cuando varias áreas de activación se superponen, se muestra la de mayor prioridad y, entre iguales, la más
+cercana; salir de ella muestra la siguiente. Pulsar E o hacer Clic izq. en el aviso confirma únicamente la acción
 mostrada. Cerca del punto de aparición del prado, la palanca muestra "Accionar la palanca": úsala una vez para encender
 el brasero y otra vez para apagarlo.
 

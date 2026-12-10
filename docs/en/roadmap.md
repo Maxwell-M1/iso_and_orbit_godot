@@ -7,7 +7,7 @@ Planned work, in no particular order. Nothing listed below is implemented yet.
 - **Script-free `shared/` content.** Level scenes currently attach GDScript components (`point_of_interest.gd`,
   `spawn_point.gd`, `level_portal.gd`), demo patrolling characters from `gdscript/npc/`, and interactive objects from
   `gdscript/things/`; `WorldLighting` (`shared/world/lighting/world_lighting.gd`), `shader_includes.gd`
-  (`shared/world/shaders/`), and three prop scripts (`shared/world/props/`) also live inside `shared/world/`. These
+  (`shared/world/shaders/`), and four prop scripts (`shared/world/props/`) also live inside `shared/world/`. These
   need a form that a C# demo can use too (see [Known issues](known-issues.md#project-files)).
 - **C# example** in `csharp/`, providing the same components and game shell over the levels in `shared/world/levels/`.
   Global class names in C# must differ from the GDScript names because GDScript `class_name` and C# `[GlobalClass]`

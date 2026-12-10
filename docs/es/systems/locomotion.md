@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ 49f6769bf5fa -->
+<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
 # Locomoción
 
 [← Índice de documentación](../index.md)
@@ -432,11 +432,12 @@ apoye en el tiempo `0`.
 ### CharacterMonitor: el estado en texto
 
 Un `Label` que muestra en vivo las consultas y señales recientes de un `GroundCharacter` para ajustar animaciones o
-depurar. En la demo vive en `Hud/CharacterState/Monitor` y se activa en **Configuración (F10) → Interfaz → Estado del
-personaje y eventos**. Como solo lee las señales y consultas públicas anteriores (incluido `get_ground_angle()` para
-que las lecturas de pendiente funcionen en réplicas de red), su script también sirve como ejemplo real de integración.
-Reasignar `character` en ejecución desconecta el personaje anterior, limpia el registro de eventos y se
-conecta al nuevo (usado en la demo en red al rotar jugadores observados con Tab).
+depurar. Como solo lee las señales y consultas públicas anteriores (incluido `get_ground_angle()` para que las lecturas
+de pendiente funcionen en réplicas de red), su script también sirve como ejemplo real de integración. Reasignar
+`character` en ejecución desconecta el personaje anterior, limpia el registro de eventos y se conecta al nuevo. La demo
+muestra en su lugar el mismo estado con un panel de depuración (`DebugPanels/Dock/CharacterState`, alimentado por
+`get_debug_facts()` y `get_debug_log()`), que se activa en **Configuración (F10) → Interfaz → Estado del personaje y
+eventos**; la demo en red lo dirige al jugador observado cuando Tab los recorre.
 
 ```
 Corriendo

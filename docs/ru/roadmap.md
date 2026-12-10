@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 30a940cbc553 -->
+<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
 # Планы
 
 [← Оглавление документации](index.md)
@@ -10,7 +10,7 @@
 - **Содержимое `shared/` без скриптов.** Сейчас сцены уровней подключают GDScript-компоненты (`point_of_interest.gd`,
   `spawn_point.gd`, `level_portal.gd`), патрульных персонажей демо из `gdscript/npc/` и интерактивные объекты из
   `gdscript/things/`; кроме того, внутри `shared/world/` находятся `WorldLighting`
-  (`shared/world/lighting/world_lighting.gd`), `shader_includes.gd` (`shared/world/shaders/`) и три скрипта декораций
+  (`shared/world/lighting/world_lighting.gd`), `shader_includes.gd` (`shared/world/shaders/`) и четыре скрипта декораций
   (`shared/world/props/`). Нужна такая форма, которую сможет использовать и пример на C# (см.
   [Известные проблемы](known-issues.md#файлы-проекта)).
 - **Пример на C#** в `csharp/` с теми же компонентами и игровой оболочкой для уровней в `shared/world/levels/`.

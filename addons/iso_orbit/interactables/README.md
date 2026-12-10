@@ -15,8 +15,8 @@ Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
 | File | Class | Responsibility |
 |---|---|---|
 | `interactable.gd` | `Interactable` (`Area3D`) | Click/hover hitbox on its own physics layer, unified `can_interact()` and `get_refusal_reason()`, `pick_nearby()` priority/distance selector, `approach_point` / nearest-navmesh fallback, optional `track_proximity` signals (`actor_entered_range`, `actor_exited_range`), and non-destructive `material_overlay` highlights |
-| `interactable_pointer.gd` | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts on mouse/camera/target movement, `priority` tie-breaking, optional solid-wall occlusion (`occluder_mask`), UI and cursor-mode suppression, and automatic cursor-shape restoration |
-| `interactable_debug_view.gd` | `InteractableDebugView` (`Node3D`) | Optional 3D wireframe and approach-point overlay with a status readout when `visible` is `true` |
+| `interactable_pointer.gd` | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts on mouse/camera/target movement, `priority` tie-breaking, optional solid-wall occlusion (`occluder_mask`), UI and cursor-mode suppression, automatic cursor-shape restoration, and `get_debug_facts()` (what it sees, as data for a debug panel) |
+| `interactable_debug_view.gd` | `InteractableDebugView` (`Node3D`) | Optional 3D overlay of click volumes, approach points, and ranges when `visible` is `true` |
 
 Standalone—requires no other addon. To automatically walk a `NavigationMover` to a clicked `Interactable` from afar,
 add `addons/iso_orbit/click_to_move/` and `addons/iso_orbit/adapter_click_to_move_to_interactables/`
@@ -42,13 +42,18 @@ add `addons/iso_orbit/click_to_move/` and `addons/iso_orbit/adapter_click_to_mov
    object itself) or `proximity_area` (a custom `Area3D` trigger such as a portal pad or one-sided floor mat),
    optional `approach_point` (`Marker3D` inside the range where mouse clicks walk the actor), and `highlight_target` /
    `highlight_material` in the **Inspector**. Enable `track_proximity` when nearby actors should also receive a
-   keyboard action prompt (`actor_entered_range` / `actor_exited_range`).
+   keyboard action prompt (`actor_entered_range` / `actor_exited_range`). The **Inspector** reverts **Collision →
+   Layer**, **Mask**, and **Monitoring** of an `Interactable` to the click layer, no mask, and no monitoring.
 4. Add an `InteractablePointer` node in your gameplay scene (for example under the player root), assign `camera` and
    `default_highlight_material` in the **Inspector**, and set `suppress_check` if your game should pause hover while
    rotating the camera, holding a movement drag, or changing levels.
 5. Connect `Interactable.interacted(actor)` to your object's behavior. In authoritative multiplayer, do not call
    `interact()` locally on network replicas: send the interactable's level-relative path to the server and let the
    server call `interactable.interact(server_character)` using the same `can_interact()` check.
+6. To choose which nearby target a key acts on, pass where the targets are and their priorities to
+   `Interactable.pick_nearby()`: it returns the index of the one with the highest priority, then the closest, with
+   hysteresis and a facing tie-break. The targets may be interactables (their `get_range_anchor()`) or anything
+   else the game offers, such as portals.
 
 ## Highlights and custom cursors
 
@@ -61,6 +66,20 @@ add `addons/iso_orbit/click_to_move/` and `addons/iso_orbit/adapter_click_to_mov
 - `InteractablePointer` changes the cursor via `Input.set_default_cursor_shape()` and never touches `Input.mouse_mode`.
   Games using custom cursor textures can register DPI-scaled textures onto `Input.CursorShape` slots at startup with
   `Input.set_custom_mouse_cursor()`.
+
+## Lifetime and debugging
+
+- `Interactable` and `InteractablePointer` connect to the nodes they use whenever they enter the tree and let go
+  of them when they leave it, so a game may move them to another parent. After a pause or a return to the tree
+  the pointer picks again without waiting for the mouse to move; a hovered object that is freed is reported
+  through `hovered_changed` with `null`.
+- `InteractableDebugView` draws in the world only, each line a little toward the camera (`lift_toward_camera`), so
+  that a line on the ground does not flicker in it, and under every other see-through thing, so that a line never
+  covers the text of a `Label3D` sign. A small ring marks the spot an actor walks onto before using
+  an object: its `approach_point` (with a line to the object) or the place of its `proximity_area`. An object
+  without either has no such spot, since the actor uses it as soon as it enters the range ring. For text, feed a
+  debug panel with `InteractablePointer.get_debug_facts()`: the hovered object, its priority and range, how many
+  interactables there are, the raycast count, and whether hover is suppressed.
 
 ## Checks and scope
 

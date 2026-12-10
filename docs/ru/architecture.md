@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ a4af07442b2a -->
+<!-- translation of docs/en/architecture.md @ d830a2f48821 -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -42,8 +42,11 @@ Main (Node3D, main.gd)          оболочка игры, связывающа�
 │   │       └── Camera3D
 │   ├── ClickMarker             кольцо на земле с выравниванием по уклону в точке щелчка
 │   └── PathView                NavigationPathView: необязательная линия пути (скрыта по умолчанию)
-├── Hud                         подсказка управления, скорость/дистанция, FpsCounter, CharacterState, DiscoveryToast,
-│                               StaminaBar, ActionPrompt, Subtitles
+├── Hud                         DiscoveryToast, StaminaBar, ActionPrompt, Subtitles
+├── DebugPanels                 DebugPanelDock: Controls (подсказка управления и скорость), FpsCounter, CharacterState,
+│                               InteractablesState, панели сетевой игры; остаётся на экране во время
+│                               смены уровня
+├── ControlsHint                DemoControlsHint: строки подсказки управления и строка скорости
 ├── SettingsApplier             автозагрузка Settings → свойства героя/камеры/HUD (только демо)
 ├── UiRoot                      DemoUiRoot (это UiRoot): стек окон с паузой; окно настроек по F10
 │   └── UpdateChecker           необязательная проверка обновлений (только демо)
@@ -155,8 +158,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `points_of_interest` | `PointOfInterest` (`Area3D`) | Зона открытия, испускающая `discovered(title)` при первом входе игрока |
 | | `DiscoveryToast` (`Label`) | Временный баннер «Открыто место: …» (`discovery_toast.tscn`) |
 | `interactables` | `Interactable` (`Area3D`) | Область наведения и щелчка на отдельном слое, единые `can_interact()` / `get_refusal_reason()`, `pick_nearby()`, `approach_point`, необязательный `track_proximity` и неразрушающая подсветка через `material_overlay` |
-| | `InteractablePointer` (`Node`) | Прореженные по кадрам лучи камеры, сортировка по `priority`, перекрытие стенами (`occluder_mask`), подавление при UI/скрытом курсоре и возврат формы курсора |
-| | `InteractableDebugView` (`Node3D`) | Необязательная 3D-сетка, точка подхода и сводка наведения, когда `visible` равно `true` |
+| | `InteractablePointer` (`Node`) | Прореженные по кадрам лучи камеры, сортировка по `priority`, перекрытие стенами (`occluder_mask`), подавление при UI/скрытом курсоре, возврат формы курсора и `get_debug_facts()` |
+| | `InteractableDebugView` (`Node3D`) | Необязательное 3D-наложение объёмов щелчка, точек подхода и зон досягаемости, когда `visible` равно `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Переиспользуемые описания статичных/анимированных аппаратных курсоров (`frames`, `fps`, `hotspot`, `base_size`, `loop`) и типизированные привязки форм |
 | | `CursorController` (`Node`) | Запекание аппаратных курсоров с учётом DPI (16–256 пикс.), живое обновление `cursor_scale` и пошаговая анимация активной формы |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Стек окон: Esc/F10, владение паузой, видимость курсора и фокус |
@@ -203,7 +206,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: выделенный сервер с уровнями, правилами и репликами патрулей, отправляемыми как события; с `--headless` работает без окна |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: клиент — `main.tscn` без встроенного уровня, а также сессия, правила, панель связи, значки, столбы света, строка состояния и наблюдение по Tab (синхронизирует `CameraArm.fade_target` и `CharacterMonitor.character`); внутри хоста он просит паузу у своего сервера (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: столб света там, где игрок появляется или исчезает |
-| `demo/hud.gd` | Подсказка управления и вывод скорости и оставшейся дистанции пути |
+| `demo/hud.gd` | Держит субтитры над индикаторами внизу HUD |
+| `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: подсказка управления, скорость и оставшаяся дистанция пути в виде данных для панели отладки; `DemoHintLine`: одна строка подсказки |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Связка демо, передающая ключи `Settings` в свойства узлов (`SettingsApplier`) и освещение уровня (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | Автозагрузка `Settings`, `DemoUiRoot` (окно настроек, необязательная проверка обновлений) и самопривязывающиеся элементы |
 

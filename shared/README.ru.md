@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ b238456b98df -->
+<!-- translation of shared/README.md @ fc80aff63955 -->
 # Структура общих ресурсов (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · **Русский** · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -65,7 +65,9 @@
 ## Форматы, размеры и настройки импорта
 
 - **Текстуры:** каждое изображение в `shared/` — файл `.webp` со своим файлом `.import`, импортированный со сжатием VRAM
-  (`compress/mode=2`) и мипмапами (`mipmaps/generate=true`).
+  (`compress/mode=2`) и мипмапами (`mipmaps/generate=true`). Исключение — изображения курсоров в `ui/cursors/`: они
+  импортируются без потерь (`compress/mode=0`) и без мипмапов, потому что аппаратный курсор берёт пиксели текстуры как
+  есть.
 - **Размеры:** ширина и высота — степени двойки: не больше 1024 пикс. в `shared/world/props/` и не больше 2048 пикс. в
   остальной части `shared/`.
 - **Карты нормалей:** для текстуры, имя которой оканчивается на `_normal`, RGB-карта использует `compress/normal_map=1`.

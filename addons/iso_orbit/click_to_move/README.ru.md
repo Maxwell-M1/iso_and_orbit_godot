@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ fc237f86b0c4 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
 # Перемещение по щелчку
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -22,7 +22,7 @@
 | `ground_motion.gd` | `GroundMotion` (`RefCounted`) | Кинематика без узлов: желаемое направление и оставшееся расстояние → горизонтальная скорость |
 | `navigation_mover.gd` | `NavigationMover` (`Node`) | `move_to()`, `steer()`, `stop()`, `halt()`, `face()`, `get_distance_left()`; возвращает скорость, не перемещая тело. Испускает `command_given` и поддерживает `apply_command()`, `capture_state()` и `restore_state()` для перепрогонов и сети |
 | `mover_state.gd` | `MoverState` (`RefCounted`) | Изменяемый за тик снимок контроллера перемещения вместе с путём; двоичная сериализация с путём или без него |
-| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | ЛКМ, ПКМ и ПКМ + WASD → команды контроллеру; испускает `hold_started`, `hold_ended` (за каждым `hold_started` следует свой `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; предоставляет `is_holding()`, `get_hold_steer()` (что ведёт удержание: курсор, камера или осмотр) и `cancel()` |
+| `point_click_move_input.gd` | `PointClickMoveInput` (`Node`) | ЛКМ, ПКМ и ПКМ + WASD → команды контроллеру; испускает `hold_started`, `hold_ended` (за каждым `hold_started` следует свой `hold_ended`), `hold_steer_changed`, `destination_picked`, `run_requested`; предоставляет `is_holding()`, `get_hold_steer()` (что ведёт удержание: курсор, камера или осмотр) и `cancel()`; `click_filter` позволяет другому узлу первым забрать нажатие ЛКМ |
 | `click_marker.gd`, `click_marker.tscn` | `ClickMarker` (`Node3D`) | Кольцо на земле в точке назначения (`show_at(point, normal = Vector3.UP)` поддерживает выравнивание по уклону) |
 | `navigation_path_view.gd` | `NavigationPathView` (`Node3D`) | Необязательная отладочная линия оставшегося навигационного пути |
 | `patrol_controller.gd` | `PatrolController` (`Node`) | Водит персонажа по маршруту `Path3D` уровня с `waypoint_wait`, `cycle_wait` и обнаружением помехи впереди (`state_changed`, `get_blocker()`, `blocked_long_enough`) |

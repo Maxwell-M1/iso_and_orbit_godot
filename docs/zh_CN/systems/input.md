@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 627a183123c2 -->
+<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
 # 输入
 
 [← 文档目录](../index.md)
@@ -130,6 +130,7 @@
 | `is_holding()` | 查询 | 左键按住处于生效状态（`hold_started` 与 `hold_ended` 之间）时返回 `true` |
 | `get_hold_steer()` | 查询 | 当前引导按住奔跑的来源（`HoldSteer`）：`NONE`（没有按住，包括按下仍在等待 `hold_delay` 时）、`CURSOR`（奔跑跟随光标）、`CAMERA`（先按住右键，或在按下变为按住之前按下右键，或在 `look_around_while_held` 关闭时于按住期间按下；松开右键后，直到鼠标接管相机的方向为止）、`LOOK_AROUND`（在跟随光标奔跑时按下的右键只转动相机）。奔跑本身也按同一答案引导 |
 | `is_cursor_hidden()` | 查询 | 当前组件正在隐藏系统光标时返回 `true` |
+| `click_filter` | 属性 | 可选的 `Callable(screen_position: Vector2) -> bool`，在左键按下时先于其他任何处理被调用；返回 `true` 即接管此次按下（不放置地面标记，也不进入按住）。`ClickToInteract` 设置它来拾取可交互对象 |
 
 调用 `cancel()` 会重置 `PointClickMoveInput` 当前处理的任何按下或按住状态：
 

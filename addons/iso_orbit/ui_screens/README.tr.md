@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c047b2478be0 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
 # Arayüz Ekranları
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -41,10 +41,12 @@ Bağımsızdır — başka eklenti gerektirmez.
 6. İsteğe bağlı: arayüz etiketlerinde ve ipuçlarında `{action}` belirteçleriyle girdi ipuçları yazın (örneğin
    `{jump} — jump`) ve bu denetimleri tutan kapsayıcının altına bir `ActionTexts` düğümü ekleyin. Oyuncu kontrolleri
    yeniden atadıktan sonra `get_tree().call_group(ActionTexts.GROUP, &"refresh")` çağırın. Kendi biçimlendirilmiş
-   dizelerini oluşturan özel denetimler `refresh()` uygulayabilir ve `ActionTexts.GROUP` grubuna katılabilir. Fare
-   düğmesi adlarını, `"Space"` ve atanmamış eylemleri yerelleştirmek için `InputNames.get_mouse_names()`, `"Space"`,
-   `InputNames.UNBOUND`, `InputNames.LEFT_KEY` ve `InputNames.RIGHT_KEY` çeviri girdilerini sağlayın (son ikisi tuş adı
-   için `%s` yer tutucusunu korur).
+   dizelerini oluşturan özel denetimler `refresh()` uygulayabilir ve `ActionTexts.GROUP` grubuna katılabilir; metnini
+   bir betiğin yazdığı denetimler `ActionTexts.IGNORE_GROUP` grubuna girer. Tuş adlarını yerelleştirmek için
+   `InputNames.CONTEXT` ileti bağlamında (`msgctxt "input"`) `InputNames.get_mouse_names()`,
+   `InputNames.get_gamepad_names()`, `"Space"` gibi motor tuş adları, `InputNames.UNBOUND`, `InputNames.LEFT_KEY`,
+   `InputNames.RIGHT_KEY` ve `InputNames.KEYPAD_KEY` için çeviri girdileri sağlayın (son üçü tuş adı için `%s` yer
+   tutucusunu korur).
 
 ### Duraklatma sahipliği ve yaşam döngüsü
 

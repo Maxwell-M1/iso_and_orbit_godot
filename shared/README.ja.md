@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ b238456b98df -->
+<!-- translation of shared/README.md @ fc80aff63955 -->
 # 共有リソースの構成（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -44,7 +44,7 @@
 
 ## 形式、サイズ、インポート設定
 
-- **テクスチャ：**`shared/`内のすべての画像は`.import`ファイルを伴う`.webp`ファイルで、VRAM圧縮（`compress/mode=2`）とミップマップ（`mipmaps/generate=true`）付きでインポートされます。
+- **テクスチャ：**`shared/`内のすべての画像は`.import`ファイルを伴う`.webp`ファイルで、VRAM圧縮（`compress/mode=2`）とミップマップ（`mipmaps/generate=true`）付きでインポートされます。例外は`ui/cursors/`内のカーソル画像で、ミップマップなしの可逆圧縮（`compress/mode=0`）でインポートされます。ハードウェアカーソルはテクスチャのピクセルをそのまま使うためです。
 - **寸法：**幅と高さは2のべき乗です。`shared/world/props/`配下では最大1024 px、`shared/`内のそれ以外の場所では最大2048 pxです。
 - **法線マップ：**名前が`_normal`で終わるテクスチャのうち、RGBマップは`compress/normal_map=1`を使います。BとAにひび割れや地衣類などの追加シェーダーデータを持つパック済みRGBAマップは、`compress/normal_map=1`を使いません。この圧縮はBとAを捨ててしまうためです。
 - **UID：**`.uid`と`.import`ファイルはアセットと一緒に移動し、`ext_resource`エントリの`uid=`を保持します。

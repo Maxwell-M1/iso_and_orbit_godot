@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ 49f6769bf5fa -->
+<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
 # Hareket
 
 [← Belge dizini](../index.md)
@@ -419,12 +419,13 @@ duraklatılmış bir `AnimationPlayer` yoluyla). Döngüyü sol ayak `0` anında
 ### CharacterMonitor: metin olarak durum
 
 Animasyon ayarı veya hata ayıklama için bir `GroundCharacter` düğümünün canlı sorgularını ve son sinyallerini gösteren
-bir `Label`. Demoda `Hud/CharacterState/Monitor` konumunda bulunur ve
-**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar** üzerinden açılıp kapatılır. Yalnızca yukarıdaki genel sinyalleri
-ve sorguları okuduğundan (eğim değerlerinin ağ kopyalarında da çalışması için `get_ground_angle()` dâhil), betiği aynı
-zamanda çalışan bir entegrasyon örneği işlevi görür. Çalışma zamanında `character` özelliğini yeniden atamak önceki
-karakterin bağlantısını keser, olay günlüğünü temizler ve yenisine bağlanır (ağ demosu Tab ile izlenen oyuncuları
-değiştirirken bunu kullanır).
+bir `Label`. Yalnızca yukarıdaki genel sinyalleri ve sorguları okuduğundan (eğim değerlerinin ağ kopyalarında da
+çalışması için `get_ground_angle()` dâhil), betiği aynı zamanda çalışan bir entegrasyon örneği işlevi görür. Çalışma
+zamanında `character` özelliğini yeniden atamak önceki karakterin bağlantısını keser, olay günlüğünü temizler ve
+yenisine bağlanır. Demo aynı durumu bunun yerine bir hata ayıklama paneliyle gösterir (`get_debug_facts()` ve
+`get_debug_log()` ile beslenen `DebugPanels/Dock/CharacterState`); panel
+**Ayarlar (F10) → Arayüz → Karakter durumu ve olaylar** üzerinden açılıp kapatılır. Ağ demosu, Tab izlenen oyuncular
+arasında geçiş yaptığında paneli izlenen oyuncuya yöneltir.
 
 ```
 Koşuyor

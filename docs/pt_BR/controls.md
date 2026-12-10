@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ a49ac20009eb -->
+<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -12,7 +12,7 @@ esquerdo do mouse) e **BDM** (botão direito do mouse). A maioria dos comportame
 [Entrada](systems/input.md).
 
 Todos os atalhos de teclado e mouse desta página e de toda a documentação referem-se aos padrões da demo em **Project →
-Project Settings → Input Map** (Projeto → Configurações do Projeto → Mapa de Entrada). As dicas do HUD, os rótulos das
+Project Settings → Input Map** (Projeto → Configurações do Projeto → Mapa de Entrada). As dicas no jogo, os rótulos das
 configurações e as dicas de carregamento leem os atalhos ativos em tempo real e atualizam automaticamente se você os
 alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-textos)).
 
@@ -93,7 +93,7 @@ Todas as opções abaixo ficam em **Configurações (F10)** na aba indicada entr
 - **BEM segurado → Ao ponto por um caminho** (**Controles**): Ao olhar em volta — e depois até o mouse se mover — o alvo
   permanece fixo em relação ao herói em vez de refazer o raycast sob o cursor a partir do novo ângulo (o que poderia
   acertar uma rampa ou plataforma). Soltar BEM permite ao herói concluir a corrida até o último ponto de destino.
-- **Ocultar o cursor ao correr segurando BEM** (**Controles**), desativado: Depois de olhar em volta, o cursor visível
+- **Ocultar o cursor ao correr segurando o BEM** (**Controles**), desativado: Depois de olhar em volta, o cursor visível
   salta para a posição de tela correspondente ao seu ponto de mira no mundo após a rotação da câmera.
 - **Virar a câmera para seguir a corrida**, alinhar a inclinação vertical da câmera (pitch) na corrida (**Alinhar a
   inclinação da câmera na corrida** na interface) e **Alinhar a altura da câmera na corrida** (**Câmera**): A câmera se
@@ -125,8 +125,8 @@ encara a direção do deslocamento, a redução no recuo só se aplica ao modo *
 
 Depois de parar, o herói mantém sua orientação até que um clique com BEM ou segurar BEM o gire na próxima corrida.
 
-Definir qualquer um dos modos de tecla como **Desligado** também oculta a linha correspondente na dica de controles do
-HUD. Para transições entre botões e teclas, veja
+Definir qualquer um dos modos de tecla como **Desligado** também oculta a linha correspondente na dica de controles.
+Para transições entre botões e teclas, veja
 [Os dois botões: o que acontece em cada caso](#os-dois-botões-o-que-acontece-em-cada-caso).
 
 WASD está vinculado às posições físicas das teclas em um layout QWERTY dos EUA, enquanto os rótulos do HUD mostram seu
@@ -154,8 +154,8 @@ Detalhes: [Câmera](systems/camera.md).
 ## Avisos de ação e plataformas de teletransporte
 
 Plataformas de teletransporte e objetos utilizáveis compartilham um único aviso de ação na parte inferior da tela.
-Quando áreas de gatilho se sobrepõem, é exibida a área em que o jogador entrou mais recentemente; sair dela restaura o
-aviso anterior. Pressionar E ou clicar no aviso com BEM confirma apenas a ação exibida. Perto do ponto de partida na
+Quando áreas de gatilho se sobrepõem, é exibida a de maior prioridade e, entre iguais, a mais próxima; sair dela exibe
+a próxima. Pressionar E ou clicar no aviso com BEM confirma apenas a ação exibida. Perto do ponto de partida na
 clareira, a alavanca exibe "Puxar a alavanca": use-a uma vez para acender o braseiro e outra vez para apagá-lo.
 
 Uma plataforma de teletransporte brilhante ao lado do Círculo Antigo leva à Ilha Solitária, e uma plataforma equivalente
