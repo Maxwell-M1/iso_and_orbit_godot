@@ -23,7 +23,7 @@ func update(data: Variant, look: Look) -> int:
 	var found := CellView.SAME
 	for view in _views:
 		found |= view.update(data, look)
-	if found & CellView.WIDER:
+	if found & CellView.GREW:
 		_arrange(look)
 	return found
 

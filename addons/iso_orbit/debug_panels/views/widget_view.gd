@@ -14,8 +14,9 @@ func measure(_look: Look) -> void:
 	pass
 
 
-## Takes the widget's values from [param data]: [constant CellView.SAME], or [constant CellView.REDRAW] and
-## [constant CellView.WIDER] combined. A widget that has grown has already set its new [member size].
+## Takes the widget's values from [param data], its own part of the panel's data: [constant CellView.SAME], or
+## [constant CellView.REDRAW] and [constant CellView.GREW] combined. A widget that has grown, wider or taller, has
+## already set its new [member size]; it never gets smaller until it is laid out again.
 func update(_data: Variant, _look: Look) -> int:
 	return CellView.SAME
 

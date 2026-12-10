@@ -16,12 +16,17 @@ const COUNTING_SOURCE := "extends Node\nvar calls := 0\nvar facts := {}\n" \
 		+ "func get_facts() -> Dictionary:\n\tcalls += 1\n\treturn facts\n"
 # A panel that counts how often it is drawn.
 const COUNTING_PANEL := "extends DebugPanel\nvar draws := 0\nfunc _draw() -> void:\n\tdraws += 1\n\tsuper()\n"
+# A source of data with two methods that count their calls.
+const TWO_METHOD_SOURCE := "extends Node\nvar facts := {}\nvar lines := PackedStringArray()\nvar fact_calls := 0\n" \
+		+ "var line_calls := 0\nfunc get_facts() -> Dictionary:\n\tfact_calls += 1\n\treturn facts\n" \
+		+ "func get_lines() -> PackedStringArray:\n\tline_calls += 1\n\treturn lines\n"
 
 
 func _checks() -> Array[Callable]:
 	return [_check_paths, _check_formats, _check_tones, _check_stable_width, _check_languages, _check_growth,
 			_check_hidden_reads_nothing, _check_draws_on_change, _check_screen_pixels, _check_size_setting,
-			_check_engine_values, _check_toggle, _check_warnings, _check_no_script_cycles]
+			_check_engine_values, _check_toggle, _check_warnings, _check_widget_paths, _check_graph, _check_table,
+			_check_log, _check_no_script_cycles]
 
 
 func _check_paths() -> void:
@@ -282,6 +287,12 @@ func _check_engine_values() -> void:
 			"the frame time layout loads and needs nothing more")
 	panel.visible = true
 	_expect(panel.get_combined_minimum_size().y > 0.0, "it shows")
+	# Shown, it times its frames: the longest is at least as long as their mean.
+	panel.get_engine_facts()
+	await _frames(10)
+	facts = panel.get_engine_facts()
+	_expect(facts.frame_ms_max >= facts.frame_ms * 0.9,
+			"the longest frame, %.2f ms, is no shorter than the mean, %.2f ms" % [facts.frame_ms_max, facts.frame_ms])
 	panel.free()
 
 
@@ -304,6 +315,156 @@ func _check_toggle() -> void:
 	first.free()
 	second.free()
 	InputMap.erase_action(TOGGLE)
+
+
+## A widget's path is its own part of the data: a panel showing a node reads a method of it once a refresh, however
+## many widgets read that method.
+func _check_widget_paths() -> void:
+	print("Debug panels: the data of a widget")
+	var source := _make_script(TWO_METHOD_SOURCE).new() as Node
+	_tree.root.add_child(source)
+	source.set(&"facts", {"link": {"rtt": 12, "loss": 0.5}})
+	source.set(&"lines", PackedStringArray(["0 started", "3 joined", "9 left"]))
+	var first := _section("", [_row("round trip", [_value("link/rtt", "%d")])])
+	first.path = "get_facts()"
+	var second := _section("", [_row("loss", [_value("link/loss", "%.1f")])])
+	second.path = "get_facts()"
+	var tail := DebugPanelLog.new()
+	tail.path = "get_lines()"
+	tail.lines = 2
+	var layout := DebugPanelLayout.new()
+	layout.widgets.assign([first, second, tail])
+	var panel := DebugPanel.new()
+	panel.layout = layout
+	panel.source_node = source
+	panel.refresh_seconds = 60.0
+	_tree.root.add_child(panel)
+	_expect(source.get(&"fact_calls") == 1 and source.get(&"line_calls") == 1,
+			"each method is called once a refresh: facts %d, lines %d" % [source.get(&"fact_calls"),
+			source.get(&"line_calls")])
+	panel.refresh()
+	_expect(source.get(&"fact_calls") == 2, "and once again at the next refresh")
+	panel.free()
+	source.free()
+
+
+## A graph keeps its size while its values change, takes one value a refresh and scales itself to the largest value
+## it shows, unknown values breaking its line.
+func _check_graph() -> void:
+	print("Debug panels: a graph")
+	var value := _value("v", "%.1f")
+	value.unit = "ms"
+	value.sample = "999.9"
+	value.negative_unknown = true
+	var graph := DebugPanelGraph.new()
+	graph.title = "frame"
+	graph.value = value
+	graph.samples = 4
+	var layout := DebugPanelLayout.new()
+	layout.widgets.assign([graph])
+	var panel := _make_script(COUNTING_PANEL).new() as DebugPanel
+	panel.layout = layout
+	panel.source = DebugPanel.Source.CODE
+	panel.refresh_seconds = 60.0
+	_tree.root.add_child(panel)
+	await _frames(2)
+	var size := panel.get_combined_minimum_size()
+	var draws: int = panel.get(&"draws")
+	for number: float in [3.0, 50.0, -1.0, 7.0, 4.0, 5.0, 6.0]:
+		panel.set_data({"v": number})
+		panel.refresh()
+		await _frames(1)
+	_expect(panel.get_combined_minimum_size() == size, "the size stays")
+	_expect(panel.get(&"draws") == draws + 7, "drawn again at each refresh: %d" % (panel.get(&"draws") - draws))
+	var view := DebugPanel.GraphView.new(graph)
+	var look := DebugPanel.Look.new(load(DebugPanelStyle.DEFAULT_PATH))
+	view.measure(look)
+	for number: float in [3.0, 50.0, -1.0, 7.0]:
+		view.update({"v": number}, look)
+	_expect(view.get(&"_top") == 50.0, "the top is the largest value shown")
+	view.update({"v": 4.0}, look)
+	view.update({"v": 5.0}, look)
+	_expect(view.get(&"_top") == 7.0, "and follows it when it leaves: %.1f" % view.get(&"_top"))
+	var shown: PackedFloat32Array = view.get(&"_values")
+	_expect(shown.size() == 4 and Array(shown).any(func(number: float) -> bool: return is_nan(number)),
+			"four values, an unknown one among them")
+	panel.free()
+
+
+## A table has a row for each element of its array, as tall as the most rows it has shown, the elements past its
+## limit counted in a line of their own, and a text of its own when empty.
+func _check_table() -> void:
+	print("Debug panels: a table")
+	var name := DebugPanelColumn.new()
+	name.title = "player"
+	name.cell = _value("name", "%s")
+	(name.cell as DebugPanelValue).sample = "WWWWWWWW"
+	(name.cell as DebugPanelValue).clip = true
+	var round_trip := DebugPanelColumn.new()
+	round_trip.title = "rtt"
+	round_trip.cell = _value("rtt", "%d")
+	(round_trip.cell as DebugPanelValue).sample = "9999"
+	var table := DebugPanelTable.new()
+	table.title = "Players"
+	table.path = "slots"
+	table.columns.assign([name, round_trip])
+	table.max_rows = 3
+	var panel := _add_panel(DebugPanelLayout.new())
+	panel.layout.widgets.assign([table])
+	panel.visible = false
+	panel.visible = true
+	var heights := []
+	for count: int in [0, 2, 3, 1, 5]:
+		var slots := []
+		for index in count:
+			slots.append({"name": "Player %d" % index, "rtt": 10 * index})
+		panel.set_data({"slots": slots})
+		panel.refresh()
+		heights.append(panel.get_combined_minimum_size().y)
+	print("  heights for 0, 2, 3, 1 and 5 rows: ", heights)
+	_expect(heights[1] > heights[0] and heights[2] > heights[1], "rows make it taller")
+	_expect(heights[3] == heights[2], "fewer rows leave it as tall")
+	_expect(heights[4] > heights[2], "rows past the limit take one line more")
+	panel.visible = false
+	panel.visible = true
+	_expect(panel.get_combined_minimum_size().y == heights[4], "shown again with the same rows, as tall")
+	var width := panel.get_combined_minimum_size().x
+	panel.set_data({"slots": [{"name": "A name much longer than its sample", "rtt": 1}]})
+	panel.refresh()
+	_expect(panel.get_combined_minimum_size().x == width, "a clipped name keeps the width")
+	(round_trip.cell as DebugPanelValue).format = "%d/%d"
+	var graph := DebugPanelGraph.new()
+	graph.value = _value("v", "%q")
+	panel.layout.widgets.append(graph)
+	var warnings := panel._get_configuration_warnings()
+	_expect(warnings.size() == 2 and "\"%d/%d\"" in warnings[0] and "\"%q\"" in warnings[1],
+			"formats the panel cannot use, in a column and in a graph: %s" % warnings)
+	panel.free()
+
+
+## A log shows the last lines of a list or of a text, in a block of a fixed size.
+func _check_log() -> void:
+	print("Debug panels: the last lines of a log")
+	var tail := DebugPanelLog.new()
+	tail.title = "Log"
+	tail.lines = 3
+	tail.path = "log"
+	var panel := _add_panel(DebugPanelLayout.new())
+	panel.layout.widgets.assign([tail])
+	panel.visible = false
+	panel.visible = true
+	var size := panel.get_combined_minimum_size()
+	panel.set_data({"log": ["1 a", "2 b", "3 c", "4 d", "5 " + "very long ".repeat(40)]})
+	panel.refresh()
+	_expect(panel.get_combined_minimum_size() == size, "a long line keeps the size")
+	var view := DebugPanel.LogView.new(tail)
+	var look := DebugPanel.Look.new(load(DebugPanelStyle.DEFAULT_PATH))
+	view.measure(look)
+	view.update(["1 a", "2 b", "3 c", "4 d"], look)
+	_expect(Array(view.get(&"_texts")) == ["2 b", "3 c", "4 d"], "the last lines of a list")
+	view.update("x\ny", look)
+	_expect(Array(view.get(&"_texts")) == ["", "x", "y"], "the lines of a text, newest at the bottom")
+	panel.free()
 
 
 func _check_warnings() -> void:
@@ -378,6 +539,13 @@ func _value(path: String, format: String) -> DebugPanelValue:
 	value.path = path
 	value.format = format
 	return value
+
+
+func _section(title: String, rows: Array) -> DebugPanelSection:
+	var section := DebugPanelSection.new()
+	section.title = title
+	section.rows.assign(rows)
+	return section
 
 
 func _row(label: String, cells: Array) -> DebugPanelRow:

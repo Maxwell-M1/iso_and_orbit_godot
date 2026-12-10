@@ -1,10 +1,11 @@
 @tool
 class_name DebugPanel
 extends Control
-## A debug panel over the game: the values of its data laid out by a [DebugPanelLayout] (sections, rows, chips,
-## bars) and drawn in a [DebugPanelStyle]. The data comes from a node ([member source_node], with or without
-## [member source_method]), from the engine (frame rate, frame time, draw calls, memory) or from code
-## ([method set_data]); each cell of the layout names where its value is in it.
+## A debug panel over the game: the values of its data laid out by a [DebugPanelLayout] (sections of rows, chips,
+## bars, graphs, tables, the last lines of a log) and drawn in a [DebugPanelStyle]. The data comes from a node
+## ([member source_node], with or without [member source_method]), from the engine (frame rate, frame time, draw
+## calls, memory) or from code ([method set_data]); each cell of the layout names where its value is in it, and each
+## widget may name its own part of the data ([member DebugPanelWidget.path]).
 ## [br][br]
 ## The panel reads its data [member refresh_seconds] apart and draws again only when a text or a color has changed:
 ## in between it costs the game nothing. Every value has a place of a fixed width, so the panel keeps its size while
@@ -17,12 +18,16 @@ const CellView := preload("views/cell_view.gd")
 const WidgetView := preload("views/widget_view.gd")
 const SectionView := preload("views/section_view.gd")
 const ChipsView := preload("views/chips_view.gd")
+const GraphView := preload("views/graph_view.gd")
+const TableView := preload("views/table_view.gd")
+const LogView := preload("views/log_view.gd")
 
 ## Where the data of the panel comes from.
 enum Source {
 	## [member source_node]: what [member source_method] returns, or the node itself without a method.
 	NODE,
 	## The engine: [code]fps[/code] and [code]frame_ms[/code] over the time since the last refresh,
+	## [code]frame_ms_max[/code], the longest frame among them while the panel is shown,
 	## [code]process_ms[/code] and [code]physics_ms[/code] of the last frame, [code]draw_calls[/code],
 	## [code]primitives[/code] and [code]objects_drawn[/code] of the last frame, [code]objects[/code],
 	## [code]nodes[/code], [code]orphan_nodes[/code], [code]memory_mib[/code] and [code]video_mib[/code].
@@ -74,6 +79,8 @@ enum Source {
 
 var _look: Look
 var _views: Array[WidgetView] = []
+# The parts of the path of each view's widget.
+var _view_parts: Array[PackedStringArray] = []
 # The size of the contents in pixels of the screen.
 var _content := Vector2.ZERO
 # The screen pixels of one pixel of the canvas when the panel was laid out.
@@ -87,6 +94,9 @@ var _shared_style: DebugPanelStyle
 var _data: Variant
 var _frames_at := 0
 var _usec_at := 0
+# When the last frame began, and the longest frame since the engine's values were read, for ENGINE.
+var _frame_usec_at := 0
+var _longest_frame_usec := 0
 var _missing_method_reported := false
 
 
@@ -118,7 +128,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_ticks_usec() >= _next_refresh_usec:
+	var now := Time.get_ticks_usec()
+	if source == Source.ENGINE:
+		if _frame_usec_at > 0:
+			_longest_frame_usec = maxi(_longest_frame_usec, now - _frame_usec_at)
+		_frame_usec_at = now
+	if now >= _next_refresh_usec:
 		refresh()
 
 
@@ -148,10 +163,12 @@ func refresh() -> void:
 	if _look == null or not is_equal_approx(absf(_get_screen_transform().get_scale().y), _scale):
 		_rebuild()
 	var data: Variant = _read_data()
+	# The results of the methods that the widgets' paths call, once each in this refresh.
+	var calls := {}
 	var found := CellView.SAME
-	for view in _views:
-		found |= view.update(data, _look)
-	if found & CellView.WIDER:
+	for index in _views.size():
+		found |= _views[index].update(DebugPanelCell.read(data, _view_parts[index], calls), _look)
+	if found & CellView.GREW:
 		_measure_content()
 	var origin := _get_screen_transform().origin
 	if found != CellView.SAME or not (origin - origin.floor()).is_equal_approx(_drawn_fraction):
@@ -177,9 +194,12 @@ func get_engine_facts() -> Dictionary:
 		frame_ms = 1000.0 / Engine.get_frames_per_second()
 	_frames_at = frames
 	_usec_at = usec
+	var longest := _longest_frame_usec / 1000.0 if _longest_frame_usec > 0 else frame_ms
+	_longest_frame_usec = 0
 	return {
 		"fps": 1000.0 / frame_ms if frame_ms > 0.0 else -1.0,
 		"frame_ms": frame_ms,
+		"frame_ms_max": longest,
 		"process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		"physics_ms": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
@@ -221,6 +241,12 @@ func _get_layout_problems() -> PackedStringArray:
 		var values: Array[DebugPanelValue] = []
 		if widget is DebugPanelChips:
 			values.assign((widget as DebugPanelChips).chips)
+		elif widget is DebugPanelGraph:
+			values.append((widget as DebugPanelGraph).value)
+		elif widget is DebugPanelTable:
+			for column in (widget as DebugPanelTable).columns:
+				if column != null and column.cell is DebugPanelValue:
+					values.append(column.cell)
 		elif widget is DebugPanelSection:
 			for row in (widget as DebugPanelSection).rows:
 				if row != null:
@@ -238,6 +264,8 @@ func _get_layout_problems() -> PackedStringArray:
 func _show() -> void:
 	_frames_at = Engine.get_process_frames()
 	_usec_at = Time.get_ticks_usec()
+	_frame_usec_at = 0
+	_longest_frame_usec = 0
 	_look = null
 	if is_visible_in_tree():
 		set_process(true)
@@ -281,10 +309,12 @@ func _rebuild() -> void:
 	_scale = maxf(absf(_get_screen_transform().get_scale().y), 0.001)
 	_look = Look.new(_get_style())
 	_views.clear()
+	_view_parts.clear()
 	if layout != null:
 		for widget in layout.widgets:
 			if widget != null:
 				_views.append(_make_view(widget))
+				_view_parts.append(widget.path.split("/", false))
 	for view in _views:
 		view.measure(_look)
 	if source == Source.NODE and source_node != null and source_method != &"" \
@@ -301,6 +331,12 @@ func _make_view(widget: DebugPanelWidget) -> WidgetView:
 		return SectionView.new(widget)
 	if widget is DebugPanelChips:
 		return ChipsView.new(widget)
+	if widget is DebugPanelGraph:
+		return GraphView.new(widget)
+	if widget is DebugPanelTable:
+		return TableView.new(widget)
+	if widget is DebugPanelLog:
+		return LogView.new(widget)
 	return WidgetView.new()
 
 

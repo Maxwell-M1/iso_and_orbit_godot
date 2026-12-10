@@ -76,8 +76,10 @@ static func is_number(value: Variant) -> bool:
 	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
 
 
-## The value at [param parts], the parts of a [member path], in [param data]; null if there is none.
-static func read(data: Variant, parts: PackedStringArray) -> Variant:
+## The value at [param parts], the parts of a [member path], in [param data]; null if there is none. The results of
+## methods go into [param calls], and a method found there is not called again: a panel gives each of its refreshes
+## a dictionary of its own.
+static func read(data: Variant, parts: PackedStringArray, calls := {}) -> Variant:
 	var value: Variant = data
 	for part in parts:
 		var type := typeof(value)
@@ -98,7 +100,10 @@ static func read(data: Variant, parts: PackedStringArray) -> Variant:
 			var object: Object = value
 			if part.ends_with("()"):
 				var method := part.left(-2)
-				value = object.call(method) if object.has_method(method) else null
+				var call := "%d %s" % [object.get_instance_id(), method]
+				if not calls.has(call):
+					calls[call] = object.call(method) if object.has_method(method) else null
+				value = calls[call]
 			else:
 				value = object.get(part)
 		else:

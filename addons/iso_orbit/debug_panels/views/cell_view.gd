@@ -9,8 +9,8 @@ const Look := preload("look.gd")
 const SAME := 0
 ## What [method update] found: the cell draws something else.
 const REDRAW := 1
-## What [method update] found: the cell has grown wider.
-const WIDER := 2
+## What [method update] found: the cell has grown, and what holds it is laid out again.
+const GREW := 2
 
 ## The parts of the cell's [member DebugPanelCell.path].
 var parts: PackedStringArray
@@ -27,7 +27,7 @@ func measure(_look: Look) -> void:
 	pass
 
 
-## Takes the cell's value from [param data]: [constant SAME], or [constant REDRAW] and [constant WIDER] combined.
+## Takes the cell's value from [param data]: [constant SAME], or [constant REDRAW] and [constant GREW] combined.
 func update(_data: Variant, _look: Look) -> int:
 	return SAME
 

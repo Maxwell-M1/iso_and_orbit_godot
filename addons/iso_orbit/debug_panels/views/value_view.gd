@@ -60,7 +60,7 @@ func update(data: Variant, look: Look) -> int:
 		elif _line.get_line_width() > _place:
 			_place = _line.get_line_width()
 			width = _place + _unit_width
-			found |= WIDER
+			found |= GREW
 	return found
 
 

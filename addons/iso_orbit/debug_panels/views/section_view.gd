@@ -2,8 +2,7 @@ extends "widget_view.gd"
 ## What shows a [DebugPanelSection] on one panel: its title, its labels in a column and its cells in columns as wide
 ## as their widest cell.
 
-const ValueView := preload("value_view.gd")
-const BarView := preload("bar_view.gd")
+const CellViews := preload("cell_views.gd")
 
 var _title := ""
 var _title_line := TextLine.new()
@@ -26,10 +25,9 @@ func _init(section: DebugPanelSection) -> void:
 		_labels.append(TextLine.new() if not row.label.is_empty() else null)
 		var views := []
 		for cell in row.cells:
-			if cell is DebugPanelBar:
-				views.append(BarView.new(cell))
-			elif cell is DebugPanelValue:
-				views.append(ValueView.new(cell))
+			var view := CellViews.make(cell)
+			if view != null:
+				views.append(view)
 		_cells.append(views)
 
 
@@ -52,7 +50,7 @@ func update(data: Variant, look: Look) -> int:
 	for views in _cells:
 		for view: CellView in views:
 			found |= view.update(data, look)
-	if found & CellView.WIDER:
+	if found & CellView.GREW:
 		_arrange(look)
 	return found
 
