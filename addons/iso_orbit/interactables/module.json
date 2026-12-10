@@ -1,0 +1,8 @@
+{
+  "id": "interactables",
+  "kind": "standalone",
+  "version": "2.0.0",
+  "description": "Hoverable and interactable 3D world objects with cursor feedback, non-destructive highlight overlays, and unified range checks.",
+  "godot": "4.7",
+  "dependencies": []
+}
