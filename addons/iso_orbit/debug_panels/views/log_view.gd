@@ -44,6 +44,13 @@ func update(data: Variant, look: Look) -> int:
 	return found
 
 
+# Numbered lines.
+func preview(look: Look) -> void:
+	for index in _lines.size():
+		_texts[index] = "log line %d" % (index + 1)
+		look.shape(_lines[index], _texts[index])
+
+
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:
 	var top := position.y
 	if not _log.title.is_empty():

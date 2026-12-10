@@ -4,7 +4,8 @@ extends "res://tests/check_suite.gd"
 ## while shown; a hidden panel reads nothing, a shown one reads its data at its rate and draws only when something has
 ## changed; text sizes in pixels of the screen whatever the scale of the interface, one size setting for every panel of
 ## the shared style, thin text at the smallest size; the engine's values; the toggle action shared by several panels;
-## warnings about a layout the panel cannot show; the scripts of the package form no cycle of references.
+## warnings about a layout the panel cannot show; graphs, tables and the last lines of a log; previews of a layout;
+## the scripts of the package form no cycle of references.
 
 const TOGGLE := &"debug_panels_check_toggle"
 ## The folder of the package whose scripts [method _check_no_script_cycles] looks at.
@@ -26,7 +27,7 @@ func _checks() -> Array[Callable]:
 	return [_check_paths, _check_formats, _check_tones, _check_stable_width, _check_languages, _check_growth,
 			_check_hidden_reads_nothing, _check_draws_on_change, _check_screen_pixels, _check_size_setting,
 			_check_engine_values, _check_toggle, _check_warnings, _check_widget_paths, _check_graph, _check_table,
-			_check_log, _check_no_script_cycles]
+			_check_log, _check_preview, _check_content_corner, _check_columns_line_up, _check_no_script_cycles]
 
 
 func _check_paths() -> void:
@@ -464,6 +465,73 @@ func _check_log() -> void:
 	_expect(Array(view.get(&"_texts")) == ["2 b", "3 c", "4 d"], "the last lines of a list")
 	view.update("x\ny", look)
 	_expect(Array(view.get(&"_texts")) == ["", "x", "y"], "the lines of a text, newest at the bottom")
+	panel.free()
+
+
+## A preview shows the samples of the layout: the panel is as large as with values as wide as their samples, three rows
+## in a table and a full log; the next refresh shows the data again.
+func _check_preview() -> void:
+	print("Debug panels: a preview of the layout")
+	var layout := _network_layout()
+	var round_trip := DebugPanelColumn.new()
+	round_trip.title = "rtt"
+	round_trip.cell = _value("rtt", "%d")
+	(round_trip.cell as DebugPanelValue).sample = "9999"
+	var table := DebugPanelTable.new()
+	table.path = "slots"
+	table.columns.assign([round_trip])
+	var tail := DebugPanelLog.new()
+	tail.path = "log"
+	tail.lines = 2
+	layout.widgets.append_array([table, tail])
+	var shown := _add_panel(layout)
+	var slots := [{"rtt": 9999}, {"rtt": 9999}, {"rtt": 9999}]
+	shown.set_data({"state": "CONNECTING", "name": "WWWWWWWW", "rtt": 9999, "loss": 99.9, "kb": 999900,
+			"slots": slots, "log": ["log line 1", "log line 2"]})
+	shown.refresh()
+	var previewed := _add_panel(layout)
+	previewed.preview()
+	_expect(previewed.get_combined_minimum_size() == shown.get_combined_minimum_size(),
+			"as large as the panel with values as wide as their samples: %s" % previewed.get_combined_minimum_size())
+	var round_trip_view: Object = previewed.get(&"_views")[1].get(&"_cells")[0][0]
+	_expect(round_trip_view.get(&"_text") == "9999", "a value shows its sample")
+	previewed.refresh()
+	_expect(round_trip_view.get(&"_text") == DebugPanelCell.UNKNOWN_TEXT, "the next refresh shows the data again")
+	shown.free()
+	previewed.free()
+
+
+## A rectangle larger than the contents, as a scene may keep one, holds them on the side the panel grows from.
+func _check_content_corner() -> void:
+	print("Debug panels: the corner of the contents")
+	var panel := _add_panel(_network_layout())
+	panel.refresh()
+	var content := panel.get_content_rect()
+	panel.size = content.size + Vector2(100.0, 40.0)
+	var pixel := 1.0 / (_tree.root.get_final_transform() * panel.get_global_transform_with_canvas()).get_scale().y
+	for case: Array in [[Control.GROW_DIRECTION_BEGIN, 100.0, "to the left: at the right edge"],
+			[Control.GROW_DIRECTION_END, 0.0, "to the right: at the left edge"],
+			[Control.GROW_DIRECTION_BOTH, 50.0, "both ways: in the middle"]]:
+		panel.grow_horizontal = case[0]
+		panel.grow_vertical = case[0]
+		var rect := panel.get_content_rect()
+		_expect(absf(rect.position.x - case[1]) <= pixel and absf(rect.position.y - case[1] * 0.4) <= pixel,
+				"growing %s (%s)" % [case[2], rect.position])
+	panel.free()
+
+
+## The values of a column of a section share the place of their numbers and the room of their units, so that the
+## numbers end and the units start at one place, whatever their samples and units.
+func _check_columns_line_up() -> void:
+	print("Debug panels: values in a column line up")
+	var panel := _add_panel(load(FRAME_TIME) as DebugPanelLayout)
+	panel.refresh()
+	var cells: Array = panel.get(&"_views")[0].get(&"_cells")
+	var fps: Object = cells[0][0]
+	var frame: Object = cells[1][0]
+	_expect(fps.get_place() == frame.get_place() and fps.get_unit_room() == frame.get_unit_room(),
+			"frames a second and the frame time: places %.0f and %.0f, unit rooms %.0f and %.0f" % [fps.get_place(),
+			frame.get_place(), fps.get_unit_room(), frame.get_unit_room()])
 	panel.free()
 
 

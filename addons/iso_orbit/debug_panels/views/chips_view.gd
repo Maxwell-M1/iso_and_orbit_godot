@@ -28,6 +28,12 @@ func update(data: Variant, look: Look) -> int:
 	return found
 
 
+func preview(look: Look) -> void:
+	for view in _views:
+		view.preview(look)
+	_arrange(look)
+
+
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:
 	var inner := _get_inner(look)
 	var left := position.x

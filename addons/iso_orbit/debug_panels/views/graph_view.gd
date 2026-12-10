@@ -55,6 +55,22 @@ func update(data: Variant, look: Look) -> int:
 	return found
 
 
+# The value's sample, and a wave across the middle of the graph's range.
+func preview(look: Look) -> void:
+	if _value != null:
+		_value.preview(look)
+	var low := _graph.min_value
+	var high := _graph.max_value if _graph.max_value > low else low + 1.0
+	for index in _values.size():
+		_values[index] = low + (high - low) * (0.45 + 0.25 * sin(index * 0.3))
+	_next = 0
+	_count = _values.size()
+	_top = high
+	_top_text = ""
+	look.shape(_top_line, "")
+	_arrange(look)
+
+
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:
 	var left := position.x
 	if not _graph.title.is_empty():

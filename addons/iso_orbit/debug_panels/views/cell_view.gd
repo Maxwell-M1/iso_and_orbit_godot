@@ -32,6 +32,11 @@ func update(_data: Variant, _look: Look) -> int:
 	return SAME
 
 
+## Shows the cell's samples in place of values, for a preview of the layout ([method DebugPanel.preview]).
+func preview(_look: Look) -> void:
+	pass
+
+
 ## Draws the cell with the top left corner of its line at [param position].
 func draw(_canvas: CanvasItem, _position: Vector2, _look: Look) -> void:
 	pass

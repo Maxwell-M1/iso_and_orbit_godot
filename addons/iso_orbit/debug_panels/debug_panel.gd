@@ -11,7 +11,11 @@ extends Control
 ## in between it costs the game nothing. Every value has a place of a fixed width, so the panel keeps its size while
 ## its values change; a value wider than its place widens the panel until it is hidden. A hidden panel reads nothing.
 ## Its size is the size of its contents, in pixels of the screen set by the style: anchor it to a corner, with its
-## grow direction away from the corner. It lets the mouse through and keeps working while the game is paused.
+## grow direction away from the corner; a larger rectangle holds the contents on the side it grows from. It lets
+## the mouse through and keeps working while the game is paused.
+## [br][br]
+## In the editor the panel shows its layout with the samples of its values ([method preview]), at the scale of the
+## project's base window, and reads no data.
 
 const Look := preload("views/look.gd")
 const CellView := preload("views/cell_view.gd")
@@ -21,6 +25,9 @@ const ChipsView := preload("views/chips_view.gd")
 const GraphView := preload("views/graph_view.gd")
 const TableView := preload("views/table_view.gd")
 const LogView := preload("views/log_view.gd")
+## The group of the panels that show a preview in the editor: the editor plugin of the package previews them again
+## after every edit, undo and redo.
+const PREVIEW_GROUP := &"debug_panel_previews"
 
 ## Where the data of the panel comes from.
 enum Source {
@@ -47,7 +54,7 @@ enum Source {
 @export var style: DebugPanelStyle:
 	set(value):
 		style = value
-		if is_node_ready() and not Engine.is_editor_hint():
+		if is_node_ready():
 			_watch_style()
 			_relayout()
 ## Where the panel's data comes from.
@@ -100,7 +107,12 @@ var _longest_frame_usec := 0
 var _missing_method_reported := false
 
 
+# In the editor the game's values are not set: the editor would save them into every scene with a panel. The panel
+# joins the group of previews here, not in _ready: a script attached to a node that is ready already gets no _ready.
 func _init() -> void:
+	if Engine.is_editor_hint():
+		add_to_group(PREVIEW_GROUP)
+		return
 	mouse_filter = MOUSE_FILTER_IGNORE
 	process_mode = PROCESS_MODE_ALWAYS
 
@@ -108,9 +120,10 @@ func _init() -> void:
 func _ready() -> void:
 	set_process_unhandled_input(toggle_action != &"" and not Engine.is_editor_hint())
 	set_process(false)
-	if Engine.is_editor_hint():
-		return
 	_watch_style()
+	if Engine.is_editor_hint():
+		preview()
+		return
 	_show()
 
 
@@ -140,15 +153,20 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if _look == null:
 		return
-	# Draws in pixels of the screen from a whole pixel: the text stays sharp at any scale of the canvas.
-	var origin := _get_screen_transform().origin
-	_drawn_fraction = origin - origin.floor()
-	draw_set_transform((origin.round() - origin) / _scale, 0.0, Vector2.ONE / _scale)
+	# Draws in pixels of the screen from a whole pixel: the text stays sharp at any scale of the canvas. The editor's
+	# view may be zoomed, and its pixels are not the game's.
+	var snap := Vector2.ZERO
+	if not Engine.is_editor_hint():
+		var origin := _get_screen_transform().origin
+		_drawn_fraction = origin - origin.floor()
+		snap = (origin.round() - origin) / _scale
+	draw_set_transform(snap, 0.0, Vector2.ONE / _scale)
+	var corner := _get_content_corner()
 	if _look.background != null:
-		draw_style_box(_look.background, Rect2(Vector2.ZERO, (size * _scale).round()))
-	var top := _look.padding
+		draw_style_box(_look.background, Rect2(corner, _content))
+	var top := corner.y + _look.padding
 	for view in _views:
-		view.draw(self, Vector2(_look.padding, top), _look)
+		view.draw(self, Vector2(corner.x + _look.padding, top), _look)
 		top += view.size.y + _look.gap
 
 
@@ -156,11 +174,30 @@ func _get_minimum_size() -> Vector2:
 	return _content / _scale
 
 
+## Shows the layout with the samples of its values in place of data, as the editor shows it: each value as wide as
+## its sample, bars half full, a wave in graphs, rows of samples in tables, numbered lines in logs. The next refresh
+## shows the data again.
+func preview() -> void:
+	_rebuild()
+	for view in _views:
+		view.preview(_look)
+	_measure_content()
+	queue_redraw()
+
+
+## Where the contents are drawn in the panel's rectangle, in its own units: on the side the panel grows from, in a
+## rectangle larger than the contents.
+func get_content_rect() -> Rect2:
+	return Rect2(_get_content_corner() / _scale, _content / _scale)
+
+
 ## Reads the data now and draws what has changed; the next refresh comes [member refresh_seconds] later. A panel lays
-## itself out again here when the scale of the screen has changed.
+## itself out again here when the scale of the screen has changed. In the editor it reads nothing.
 func refresh() -> void:
+	if Engine.is_editor_hint():
+		return
 	_next_refresh_usec = Time.get_ticks_usec() + roundi(refresh_seconds * 1_000_000.0)
-	if _look == null or not is_equal_approx(absf(_get_screen_transform().get_scale().y), _scale):
+	if _look == null or not is_equal_approx(_get_scale(), _scale):
 		_rebuild()
 	var data: Variant = _read_data()
 	# The results of the methods that the widgets' paths call, once each in this refresh.
@@ -272,9 +309,12 @@ func _show() -> void:
 		refresh()
 
 
-# Lays the panel out anew: at once if it is shown, else when it is shown again.
+# Lays the panel out anew: at once if it is shown, else when it is shown again; in the editor, its preview.
 func _relayout() -> void:
-	if not is_node_ready() or Engine.is_editor_hint():
+	if not is_node_ready():
+		return
+	if Engine.is_editor_hint():
+		preview()
 		return
 	_look = null
 	if is_visible_in_tree():
@@ -306,8 +346,10 @@ func _get_style() -> DebugPanelStyle:
 
 # Makes the views of the layout and lays them out for the style and the scale of the screen now.
 func _rebuild() -> void:
-	_scale = maxf(absf(_get_screen_transform().get_scale().y), 0.001)
+	_scale = _get_scale()
 	_look = Look.new(_get_style())
+	if Engine.is_editor_hint():
+		_look.oversampling = 0.0
 	_views.clear()
 	_view_parts.clear()
 	if layout != null:
@@ -363,6 +405,30 @@ func _read_data() -> Variant:
 	if source_method == &"":
 		return source_node
 	return source_node.call(source_method) if source_node.has_method(source_method) else null
+
+
+# The screen pixels of one pixel of the panel's canvas; in the editor, those of the project's base window.
+func _get_scale() -> float:
+	if Engine.is_editor_hint():
+		return maxf(float(ProjectSettings.get_setting("display/window/stretch/scale", 1.0)), 0.001)
+	return maxf(absf(_get_screen_transform().get_scale().y), 0.001)
+
+
+# Where the contents start in the panel's rectangle, in pixels of the screen: a rectangle larger than the contents,
+# as a scene may keep one, holds them on the side the panel grows from.
+func _get_content_corner() -> Vector2:
+	var room := (size * _scale - _content).max(Vector2.ZERO)
+	return Vector2(_get_grow_share(grow_horizontal) * room.x, _get_grow_share(grow_vertical) * room.y).round()
+
+
+# How much of the spare room lies before the contents for [param direction].
+static func _get_grow_share(direction: GrowDirection) -> float:
+	match direction:
+		GROW_DIRECTION_BEGIN:
+			return 1.0
+		GROW_DIRECTION_BOTH:
+			return 0.5
+	return 0.0
 
 
 # From the panel's canvas to pixels of the screen; the identity outside the tree.

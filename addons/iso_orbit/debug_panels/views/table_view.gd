@@ -4,6 +4,8 @@ extends "widget_view.gd"
 ## It keeps the height of the most rows it has shown: rows that go leave their lines empty.
 
 const CellViews := preload("cell_views.gd")
+## How many rows of samples a preview of the table shows.
+const PREVIEW_ROWS := 3
 
 var _table: DebugPanelTable
 var _title_line := TextLine.new()
@@ -70,6 +72,27 @@ func update(data: Variant, look: Look) -> int:
 	if found & CellView.GREW:
 		_arrange(look)
 	return found
+
+
+# Rows of samples, as many as PREVIEW_ROWS within the table's limit.
+func preview(look: Look) -> void:
+	var rows := mini(PREVIEW_ROWS, _table.max_rows)
+	update([], look)
+	while _rows.size() < rows:
+		var views := []
+		for column in _table.columns:
+			var view: CellView = CellViews.make(column.cell) if column != null else null
+			if view != null:
+				view.measure(look)
+			views.append(view)
+		_rows.append(views)
+	for row in rows:
+		for view: CellView in _rows[row]:
+			if view != null:
+				view.preview(look)
+	_shown = rows
+	_most = maxi(_most, rows)
+	_arrange(look)
 
 
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:

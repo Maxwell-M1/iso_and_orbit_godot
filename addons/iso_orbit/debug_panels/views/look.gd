@@ -23,6 +23,9 @@ var background: StyleBoxFlat
 var shadow_offset := Vector2.ZERO
 ## A box to draw chips with: its color is set before each.
 var chip_box := StyleBoxFlat.new()
+## The oversampling of the glyphs: 1 where one pixel of the panel's drawing is one of the screen, 0 for the
+## viewport's own (in the editor, whose view may be zoomed).
+var oversampling := 1.0
 
 
 ## The look of [param from] at its size now.
@@ -50,12 +53,12 @@ func shape(line: TextLine, text: String) -> void:
 
 
 ## Draws [param line] with its top left corner at [param position], on a whole pixel, with the shadow where the look
-## has one. The glyphs are drawn at the font's own size: one pixel of the panel's drawing is one of the screen.
+## has one. The glyphs are drawn at the font's own size ([member oversampling]).
 func draw_line(canvas: CanvasItem, line: TextLine, position: Vector2, color: Color) -> void:
 	var at := position.round()
 	if shadow_offset != Vector2.ZERO:
-		line.draw(canvas.get_canvas_item(), at + shadow_offset, style.shadow_color, 1.0)
-	line.draw(canvas.get_canvas_item(), at, color, 1.0)
+		line.draw(canvas.get_canvas_item(), at + shadow_offset, style.shadow_color, oversampling)
+	line.draw(canvas.get_canvas_item(), at, color, oversampling)
 
 
 ## The color of a value of [param tone] ([enum DebugPanelCell.Tone]).

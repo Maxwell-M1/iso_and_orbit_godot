@@ -30,6 +30,12 @@ func update(data: Variant, look: Look) -> int:
 	return REDRAW
 
 
+# Half full, in the color of titles.
+func preview(look: Look) -> void:
+	_filled = roundf(0.5 * width)
+	_color = look.style.title_color
+
+
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:
 	var height := roundf(0.45 * look.em)
 	var track := Rect2(position + Vector2(0.0, roundf((look.line_height - height) * 0.5)), Vector2(width, height))

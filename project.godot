@@ -32,7 +32,7 @@ project/assembly_name="IsoOrbitCameraTemplate"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/iso_orbit/orbit_camera/plugin.cfg")
+enabled=PackedStringArray("res://addons/iso_orbit/debug_panels/plugin.cfg", "res://addons/iso_orbit/orbit_camera/plugin.cfg")
 
 [gui]
 

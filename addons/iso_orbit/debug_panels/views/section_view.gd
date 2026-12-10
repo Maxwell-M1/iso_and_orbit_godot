@@ -3,6 +3,7 @@ extends "widget_view.gd"
 ## as their widest cell.
 
 const CellViews := preload("cell_views.gd")
+const ValueView := preload("value_view.gd")
 
 var _title := ""
 var _title_line := TextLine.new()
@@ -55,6 +56,13 @@ func update(data: Variant, look: Look) -> int:
 	return found
 
 
+func preview(look: Look) -> void:
+	for views in _cells:
+		for view: CellView in views:
+			view.preview(look)
+	_arrange(look)
+
+
 func draw(canvas: CanvasItem, position: Vector2, look: Look) -> void:
 	var top := position.y
 	if not _title.is_empty():
@@ -78,8 +86,21 @@ func _get_cells_offset(look: Look) -> float:
 	return _label_width + look.gap if _label_width > 0.0 else 0.0
 
 
-# Sets the widths of the columns and the size of the section from the measured cells.
+# Sets the widths of the columns and the size of the section from the measured cells. The values of a column first
+# take the widest place and unit room among them, so that their numbers and units line up.
 func _arrange(look: Look) -> void:
+	var rooms := {}
+	for views in _cells:
+		for column in views.size():
+			var value := views[column] as ValueView
+			if value != null:
+				var room: Vector2 = rooms.get(column, Vector2.ZERO)
+				rooms[column] = room.max(Vector2(value.get_place(), value.get_unit_room()))
+	for views in _cells:
+		for column in views.size():
+			var value := views[column] as ValueView
+			if value != null:
+				value.align(rooms[column].x, rooms[column].y)
 	_columns.clear()
 	for views in _cells:
 		for column in views.size():
