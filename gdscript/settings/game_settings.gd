@@ -551,7 +551,8 @@ static func _apply_fullscreen(on: bool) -> void:
 	var mode := DisplayServer.window_get_mode()
 	var fullscreen := mode in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 	if on != fullscreen:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_mode(
+				DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## With V-Sync, an FPS limit at the monitor's refresh rate or above only conflicts with V-Sync (240 on a 240 Hz monitor

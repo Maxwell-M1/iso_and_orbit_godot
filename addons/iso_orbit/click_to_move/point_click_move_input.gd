@@ -258,9 +258,9 @@ var _mouse_seen := Vector2.ZERO
 var _cursor_hidden := false
 # The mouse mode that hides the cursor. Not just hidden but confined to the window: otherwise the invisible cursor goes
 # past the window edge and appears there. On macOS the engine confines the cursor itself: it detaches the cursor from
-# the mouse and moves it by the mouse event deltas, and a shift by warp_mouse() gets into the next delta once more. Every
-# aim correction in _keep_aim() would then count twice, as mouse movement, and with the camera following the run the
-# aim would drift further in the direction of the turn until the cursor got stuck at the window edge. So there the
+# the mouse and moves it by the mouse event deltas, and a shift by warp_mouse() gets into the next delta once more.
+# Every aim correction in _keep_aim() would then count twice, as mouse movement, and with the camera following the run
+# the aim would drift further in the direction of the turn until the cursor got stuck at the window edge. So there the
 # cursor is only hidden, and the component keeps it in the window (see _is_cursor_roaming()).
 var _hidden_mouse_mode := Input.MOUSE_MODE_HIDDEN if OS.has_feature("macos") else Input.MOUSE_MODE_CONFINED_HIDDEN
 # After _recenter_system_cursor(): where the system cursor was before the move (and has gone since, by late positions),

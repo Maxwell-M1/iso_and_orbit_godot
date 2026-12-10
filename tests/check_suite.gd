@@ -301,8 +301,6 @@ func _print_network() -> bool:
 	return printed
 
 
-## Whether [param a] and [param b] hold the same values, one by one. Unlike [code]==[/code] between arrays, it does not
-## take a NaN for the same as a NaN.
 ## Moves each node of the running game whose script lies in one of [param folders] to a new parent beside its own and
 ## back, as a game may move it, and returns a line for each node whose incoming signal connections differ afterwards.
 ## A node that connects in [code]_ready[/code] (which runs once) and disconnects in [code]_exit_tree[/code] (which runs
@@ -345,6 +343,8 @@ static func _incoming_connections(node: Node) -> PackedStringArray:
 	return lines
 
 
+## Whether [param a] and [param b] hold the same values, one by one. Unlike [code]==[/code] between arrays, it does not
+## take a NaN for the same as a NaN.
 static func _same_values(a: Array, b: Array) -> bool:
 	if a.size() != b.size():
 		return false
