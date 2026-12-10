@@ -179,14 +179,14 @@ interactable = NodePath("../Lever1B/Interactable")
 zone_color = Color(1, 0.62, 0.22, 1)
 
 [node name="Badge1A" type="Label3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=445821318]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 2, 3.5)
 billboard = 1
 modulate = Color(0.22, 0.86, 1, 1)
 text = "Priority 0"
 font_size = 46
 
 [node name="Badge1B" type="Label3D" parent="NavigationRegion3D/Stations/Station1Equal" unique_id=1450039859]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 2, 3.5)
 billboard = 1
 modulate = Color(1, 0.62, 0.22, 1)
 text = "Priority 0"
@@ -237,14 +237,14 @@ interactable = NodePath("../Lever2B/Interactable")
 zone_color = Color(0.95, 0.42, 0.95, 1)
 
 [node name="Badge2A" type="Label3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=1989902378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2, 3.5)
 billboard = 1
 modulate = Color(0.22, 0.86, 1, 1)
 text = "Priority 0"
 font_size = 46
 
 [node name="Badge2B" type="Label3D" parent="NavigationRegion3D/Stations/Station2Priority" unique_id=975449002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2, 3.5)
 billboard = 1
 modulate = Color(0.95, 0.42, 0.95, 1)
 text = "Priority 5"
@@ -294,14 +294,14 @@ interactable = NodePath("../Lever3B/Interactable")
 zone_color = Color(1, 0.62, 0.22, 1)
 
 [node name="Badge3A" type="Label3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=1896962876]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 2, 3.5)
 billboard = 1
 modulate = Color(0.22, 0.86, 1, 1)
 text = "Outer"
 font_size = 46
 
 [node name="Badge3B" type="Label3D" parent="NavigationRegion3D/Stations/Station3Nested" unique_id=998988435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 1.48, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 2, 3.5)
 billboard = 1
 modulate = Color(1, 0.62, 0.22, 1)
 text = "Inner"
@@ -398,7 +398,7 @@ script = ExtResource("10_oq28r")
 interactable = NodePath("../Lever6Disabled/Interactable")
 
 [node name="Badge6Disabled" type="Label3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=2002262905]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.48, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2, -7.5)
 billboard = 1
 modulate = Color(0.72, 0.74, 0.78, 1)
 text = "Disabled"
@@ -418,7 +418,7 @@ interactable = NodePath("../Lever6Unreachable/Interactable")
 zone_color = Color(1, 0.36, 0.32, 1)
 
 [node name="Badge6Unreachable" type="Label3D" parent="NavigationRegion3D/Stations/Station6Blocked" unique_id=52903348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 4.15, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 4.6, -7.5)
 billboard = 1
 modulate = Color(1, 0.36, 0.32, 1)
 text = "Unreachable"
@@ -474,21 +474,21 @@ interactable = NodePath("../Lever7C/Interactable")
 zone_color = Color(0.95, 0.42, 0.95, 1)
 
 [node name="Badge7A" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=1326554516]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.48, 10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 2, 10.6)
 billboard = 1
 modulate = Color(0.22, 0.86, 1, 1)
 text = "Priority 0"
 font_size = 46
 
 [node name="Badge7B" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=2018275251]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 1.48, 10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 2, 10.6)
 billboard = 1
 modulate = Color(1, 0.62, 0.22, 1)
 text = "Priority 0"
 font_size = 46
 
 [node name="Badge7C" type="Label3D" parent="NavigationRegion3D/Stations/Station7ThreeWay" unique_id=997732648]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.48, 8.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2, 8.7)
 billboard = 1
 modulate = Color(0.95, 0.42, 0.95, 1)
 text = "Priority 2"
