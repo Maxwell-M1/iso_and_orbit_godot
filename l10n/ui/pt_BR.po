@@ -511,11 +511,11 @@ msgstr "Sítio do Poço"
 msgid "Ancient Circle"
 msgstr "Círculo Antigo"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "Velocidade: %.1f m/s"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "Velocidade: %.1f m/s · %.1f m"
 

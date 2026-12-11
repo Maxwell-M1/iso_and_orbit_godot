@@ -10,8 +10,8 @@ const ISLAND := "res://shared/world/levels/island/island.tscn"
 
 
 func _checks() -> Array[Callable]:
-	return [_check_knight_cycle, _check_blocking, _check_blocking_area, _check_island_patrol, _check_external_routes,
-		_check_closed_curve, _check_drawn_line, _check_missing_links, _check_detached_start,
+	return [_check_knight_cycle, _check_blocking, _check_subtitle_row, _check_blocking_area, _check_island_patrol,
+		_check_external_routes, _check_closed_curve, _check_drawn_line, _check_missing_links, _check_detached_start,
 		_check_state_signal_and_blocker_look]
 
 
@@ -176,6 +176,53 @@ func _check_blocking() -> void:
 	actor.speech_requested.disconnect(on_speech)
 	actor.controller.stop()
 	actor.character.teleport(actor.global_position)
+	subtitles.clear()
+	await _teleport(Vector3.ZERO)
+
+
+## The knight's words keep their row while the action prompt to talk to him comes and goes; a long line grows up from
+## the same lower edge, and neither an indicator nor a debug panel covers the words.
+func _check_subtitle_row() -> void:
+	print("\n== the subtitles keep their row: the prompt to talk coming and going does not move them")
+	var actor := _knight()
+	var subtitles: SubtitleDisplay = _main.get_node("Hud/Subtitles")
+	var prompt: ActionPrompt = _main.get_node("Hud/ActionPrompt")
+	var stamina_bar: StaminaBar = _main.get_node("Hud/StaminaBar")
+	var dock: DebugPanelDock = _main.get_node("DebugPanels/Dock")
+	actor.controller.stop()
+	actor.character.teleport(actor.global_position)
+	subtitles.clear()
+	var near := actor.global_position + Vector3(1.2, 0, 0)
+	var far := actor.global_position + Vector3(8.0, 0, 0)
+	await _teleport(near)
+	await _wait_until(func() -> bool: return prompt.visible and prompt.get_offer() == actor.interactable, 60)
+	actor.greet()
+	await _frames(2)
+	var row := subtitles.get_global_rect()
+	var prompt_row := prompt.get_global_rect()
+	_expect(prompt.get_offer() == actor.interactable and subtitles.visible and row.end.y < prompt_row.position.y
+			and prompt_row.end.y < stamina_bar.get_global_rect().position.y,
+			"from the bottom up: the stamina bar, the prompt to talk and the subtitles, apart from each other")
+	await _teleport(far)
+	await _wait_until(func() -> bool: return not prompt.visible, 60)
+	await _frames(2)
+	_expect(not prompt.visible and subtitles.visible and subtitles.get_global_rect().is_equal_approx(row),
+			"the subtitles stay where they are when the prompt goes")
+	await _teleport(near)
+	await _wait_until(func() -> bool: return prompt.visible, 60)
+	await _frames(2)
+	_expect(prompt.visible and subtitles.get_global_rect().is_equal_approx(row), "and when it comes back")
+	subtitles.show_line(actor.speaker_name, "Let me through. ".repeat(20).strip_edges())
+	await _frames(2)
+	var tall := subtitles.get_global_rect()
+	_expect(tall.size.y > row.size.y * 1.5 and is_equal_approx(tall.end.y, row.end.y),
+			"a long line grows up from the same lower edge")
+	actor.greet()
+	await _frames(2)
+	_expect(subtitles.get_global_rect().is_equal_approx(row), "and the next short line takes the row as before")
+	_expect(dock.get_global_rect().end.y - dock.margin < row.position.y
+			and (_main.get_node("Hud") as CanvasLayer).layer > (_main.get_node("DebugPanels") as CanvasLayer).layer,
+			"the debug panels end above the subtitles, and a longer line is drawn over them")
 	subtitles.clear()
 	await _teleport(Vector3.ZERO)
 

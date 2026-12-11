@@ -511,11 +511,11 @@ msgstr "井边农庄"
 msgid "Ancient Circle"
 msgstr "远古石环"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "速度：%.1f 米/秒"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "速度：%.1f 米/秒 · %.1f 米"
 

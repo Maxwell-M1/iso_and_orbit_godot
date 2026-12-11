@@ -511,11 +511,11 @@ msgstr "Хутор у колодца"
 msgid "Ancient Circle"
 msgstr "Древний круг"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "Скорость: %.1f м/с"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "Скорость: %.1f м/с · %.1f м"
 

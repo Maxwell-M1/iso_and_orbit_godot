@@ -511,11 +511,11 @@ msgstr "Granja del Pozo"
 msgid "Ancient Circle"
 msgstr "Círculo Antiguo"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "Velocidad: %.1f m/s"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "Velocidad: %.1f m/s · %.1f m"
 

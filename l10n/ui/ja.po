@@ -511,11 +511,11 @@ msgstr "井戸のそばの農家"
 msgid "Ancient Circle"
 msgstr "古代の円環"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "速度：%.1f m/s"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "速度：%.1f m/s · %.1f m"
 

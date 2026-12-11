@@ -16,7 +16,7 @@ server_panel = NodePath("Dock/Server")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -108.0
+offset_bottom = -172.0
 script = ExtResource("2_7moda")
 
 [node name="Player" type="Control" parent="Dock" unique_id=344359562 node_paths=PackedStringArray("source_node")]

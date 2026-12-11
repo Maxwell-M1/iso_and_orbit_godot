@@ -511,11 +511,11 @@ msgstr "Kuyu Başındaki Çiftlik"
 msgid "Ancient Circle"
 msgstr "Kadim Çember"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s"
 msgstr "Hız: %.1f m/sn"
 
-#: gdscript/demo/hud.gd
+#: gdscript/demo/controls_hint.gd
 msgid "Speed: %.1f m/s · %.1f m"
 msgstr "Hız: %.1f m/sn · %.1f m"
 

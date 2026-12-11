@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://cg6tw5ia2xed4" path="res://shared/world/levels/world/world.tscn" id="3_world"]
 [ext_resource type="PackedScene" uid="uid://cc2hfsdjvfl8q" path="res://gdscript/player/playable_hero.tscn" id="4_hero"]
 [ext_resource type="Script" uid="uid://d3qyo2sfu132u" path="res://addons/iso_orbit/debug_panels/debug_panel.gd" id="7_82vdo"]
-[ext_resource type="Script" uid="uid://bkx1pl1u185h3" path="res://gdscript/demo/hud.gd" id="7_hud"]
 [ext_resource type="Resource" uid="uid://bnqinoo6a4mx3" path="res://addons/iso_orbit/debug_panels/layouts/frame_time.tres" id="8_52xk8"]
 [ext_resource type="Resource" uid="uid://cncn2lfnrk7tm" path="res://gdscript/demo/character_state_layout.tres" id="9_82vdo"]
 [ext_resource type="Script" uid="uid://er6yhyof6pcs" path="res://gdscript/demo/settings_applier.gd" id="9_applier"]
@@ -20,7 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://ds7di6shf46ei" path="res://gdscript/ui/language_prompt.tscn" id="17_2lfxh"]
 [ext_resource type="PackedScene" path="res://addons/iso_orbit/levels/loading_screen.tscn" id="17_loading"]
 [ext_resource type="Script" uid="uid://bhr3h7lvelvvm" path="res://addons/iso_orbit/cursors/cursor_controller.gd" id="19_rjf1f"]
-[ext_resource type="PackedScene" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
+[ext_resource type="PackedScene" uid="uid://1q7v3h2ad2gd" path="res://gdscript/ui/subtitle_display.tscn" id="19_subtitles"]
 [ext_resource type="Script" uid="uid://ctqgqtrxnsfg3" path="res://addons/iso_orbit/cursors/cursor_binding.gd" id="20_4qdjk"]
 [ext_resource type="Resource" uid="uid://dq4c2cwom65hn" path="res://shared/ui/cursors/cursor_arrow.tres" id="21_2thcx"]
 [ext_resource type="Resource" uid="uid://fiey743dk0y8" path="res://shared/ui/cursors/cursor_hand.tres" id="22_a0ojd"]
@@ -130,7 +129,6 @@ loading_screen = NodePath("../LoadingScreen")
 [node name="Hero" parent="." unique_id=170348475 instance=ExtResource("4_hero")]
 
 [node name="Hud" type="CanvasLayer" parent="." unique_id=1610239526]
-script = ExtResource("7_hud")
 
 [node name="Subtitles" parent="Hud" unique_id=539597410 instance=ExtResource("19_subtitles")]
 
@@ -142,12 +140,13 @@ stamina = NodePath("../../Hero/Character/Stamina")
 [node name="ActionPrompt" parent="Hud" unique_id=413280102 instance=ExtResource("11_chbht")]
 
 [node name="DebugPanels" type="CanvasLayer" parent="." unique_id=1397874732]
+layer = 0
 
 [node name="Dock" type="Container" parent="DebugPanels" unique_id=294756786]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -108.0
+offset_bottom = -172.0
 script = ExtResource("11_2thcx")
 
 [node name="Controls" type="Control" parent="DebugPanels/Dock" unique_id=1466083261 node_paths=PackedStringArray("source_node")]
