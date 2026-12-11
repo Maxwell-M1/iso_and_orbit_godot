@@ -38,11 +38,19 @@ signal hero_leaving_changed(leaving: bool)
 @export var debug_panels: DebugPanelDock
 ## Dissolves the hero who takes a portal; the portal travels once the hero is gone. Empty: the portal travels at once.
 @export var hero_dissolve: DemoHeroDissolve
+## How long the hero, gone by a portal, waits for the change of the level before it comes back where it stood. A host
+## that leaves the portals to the game ([member LevelHost.portals_change_level] off) may never answer: over the network
+## the server's word can be lost with the connection. Long enough for a server that loads the level first.
+@export_range(1.0, 120.0, 0.5, "suffix:s") var travel_answer_wait := 20.0
 
 ## What activating an interactable the player confirmed does: the one place where interaction becomes an action.
 ## Empty: the hero activates the interactable directly ([method Interactable.interact]). A game over the network sets
 ## its own, which asks the server ([DemoUsePolicy]).
 var use_action := Callable()
+## What else the controls need, beside a level that stays and a hero who does not leave ([method update_controls]):
+## returns whether the player may drive the hero now. A game over the network takes them away while a window is open or
+## the camera follows another player. Empty: nothing else.
+var controls_rule := Callable()
 ## Whether the game puts the hero at the spawn point of each new level. Off when something else places it: over the
 ## network the server does.
 var places_hero := true
@@ -58,6 +66,8 @@ var _nearby_highlighted: Interactable
 var _leaving_portal: LevelPortal
 # The hero has dissolved and its portal has asked to travel: the hero waits, hidden, for the level to change.
 var _hero_gone := false
+# Runs while the hero waits for the change of the level ([member travel_answer_wait]).
+var _answer_wait: Timer
 
 const _PROMPT_HIGHLIGHT_SOURCE := &"prompt"
 
@@ -76,10 +86,15 @@ func _ready() -> void:
 	levels.level_change_started.connect(_on_level_change_started)
 	levels.level_loaded.connect(_on_level_loaded)
 	levels.level_change_finished.connect(_on_level_change_finished)
-	levels.level_change_failed.connect(_on_level_change_failed)
-	levels.level_change_cancelled.connect(_end_leaving.unbind(1))
+	levels.level_change_failed.connect(_on_level_stayed.unbind(2))
+	levels.level_change_cancelled.connect(_on_level_stayed.unbind(1))
 	if hero_dissolve != null:
 		hero_dissolve.dissolved.connect(_on_hero_dissolved)
+	_answer_wait = Timer.new()
+	_answer_wait.name = &"TravelAnswerWait"
+	_answer_wait.one_shot = true
+	_answer_wait.timeout.connect(_on_answer_overdue)
+	add_child(_answer_wait, false, INTERNAL_MODE_BACK)
 	action_prompt.confirmed.connect(_on_action_confirmed)
 	action_prompt.visibility_changed.connect(_sync_nearby_highlight)
 	get_tree().node_added.connect(_on_node_added)
@@ -157,8 +172,16 @@ func cancel_hero_leaving() -> void:
 	if not is_hero_leaving():
 		return
 	_end_leaving()
-	hero.controls_enabled = not levels.is_changing()
+	update_controls()
 	_offer_here()
+
+
+## Gives the hero the controls when nothing takes them away: the level does not change, the hero does not leave by a
+## portal, and [member controls_rule] allows them. The only place that sets them: every change of these calls it, and
+## a game with a rule of its own calls it when its part changes.
+func update_controls() -> void:
+	hero.controls_enabled = not levels.is_changing() and not is_hero_leaving() \
+			and (not controls_rule.is_valid() or controls_rule.call() == true)
 
 
 ## The hero takes [param portal], a portal of the level it stands in and may use (the action prompt and a click check
@@ -171,7 +194,7 @@ func take_portal(portal: LevelPortal) -> void:
 	if is_hero_leaving():
 		return
 	_leaving_portal = portal
-	hero.controls_enabled = false
+	update_controls()
 	hero.mover.stop()
 	action_prompt.dismiss()
 	_sync_nearby_highlight()
@@ -194,8 +217,18 @@ func _on_hero_dissolved() -> void:
 		return
 	portal.travel()
 	# A host that changes the level itself has started the change now, or has refused it; one that leaves the portals
-	# to the game (over the network the server decides) waits for the change or a refusal.
-	if levels.portals_change_level and not levels.is_changing():
+	# to the game (over the network the server decides) waits for the change or a refusal, but not for ever.
+	if levels.is_changing():
+		return
+	if levels.portals_change_level:
+		cancel_hero_leaving()
+	else:
+		_answer_wait.start(travel_answer_wait)
+
+
+# No change of the level has come for the hero gone by a portal: it comes back where it stood.
+func _on_answer_overdue() -> void:
+	if _hero_gone and not levels.is_changing():
 		cancel_hero_leaving()
 
 
@@ -204,6 +237,8 @@ func _end_leaving() -> void:
 	var was_leaving := is_hero_leaving()
 	_leaving_portal = null
 	_hero_gone = false
+	if _answer_wait != null:
+		_answer_wait.stop()
 	if hero_dissolve != null:
 		hero_dissolve.restore()
 	if was_leaving:
@@ -215,7 +250,7 @@ func _on_level_change_started(_path: String) -> void:
 	action_prompt.dismiss()
 	subtitles.clear()
 	hud.visible = false
-	hero.controls_enabled = false
+	update_controls()
 
 
 func _on_level_loaded(level: Node3D, spawn: Node3D) -> void:
@@ -233,15 +268,16 @@ func _on_level_loaded(level: Node3D, spawn: Node3D) -> void:
 
 
 func _on_level_change_finished(_level: Node3D) -> void:
-	hero.controls_enabled = true
+	update_controls()
 	_offer_here()
 
 
-func _on_level_change_failed(_path: String, _error: Error) -> void:
+# The change has failed or has been called off: the hero is whole where it stood, or where the new level put it, with
+# the interface, the controls and the offer back.
+func _on_level_stayed() -> void:
 	_end_leaving()
 	hud.visible = true
-	hero.controls_enabled = true
-	# The hero still stands at the portal: the offer comes back.
+	update_controls()
 	_offer_here()
 
 

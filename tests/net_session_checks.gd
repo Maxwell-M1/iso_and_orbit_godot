@@ -17,9 +17,11 @@ func _checks() -> Array[Callable]:
 	return [_check_packets, _check_clean_names, _check_join, _check_full, _check_version, _check_leave, _check_stop,
 			_check_short_loss, _check_one_way, _check_transports, _check_strangers, _check_stop_from_signal,
 			_check_exit_tree, _check_new_connection, _check_old_link_first, _check_expiry, _check_attempt_races,
-			_check_slot_busy, _check_restart, _check_dropped_attempt, _check_lost_welcomes, _check_late_welcome,
-			_check_given_up, _check_lost_first_packets, _check_back_to_full_server, _check_server_table, _check_pause,
-			_check_pause_with_remote, _check_stream_losses, _check_debug_facts]
+			_check_slot_busy, _check_superseded_world, _check_restart, _check_failed_return,
+			_check_dropped_attempt, _check_lost_welcomes, _check_late_welcome, _check_given_up,
+			_check_lost_first_packets, _check_back_to_full_server, _check_one_way_expiry, _check_protocol_error,
+			_check_exit_tree_in_phase, _check_server_table, _check_pause, _check_pause_with_remote,
+			_check_stream_losses, _check_debug_facts]
 
 
 func _begin(title: String) -> void:
@@ -591,6 +593,71 @@ func _check_slot_busy() -> void:
 	await _end()
 
 
+## A game stalls; the player starts it anew, and the new game comes back by the return file and gets the slot. Then the
+## old game wakes and comes back with the world it held: that world is no longer the slot's, so the server refuses it as
+## busy, and the new game keeps playing.
+func _check_superseded_world() -> void:
+	_begin("an old game that wakes after a new one took its slot")
+	var network := LoopbackNetwork.new()
+	var server := _server(network)
+	var server_log := _record(server)
+	var old := _client(network, "10.0.0.2")
+	await _wait_state([old], NetSession.State.CONNECTED, 60)
+	network.outage("10.0.0.2", 3000.0)
+	await _wait_until(func() -> bool: return server.find_slot(1).state == PlayerSlot.State.LOST, 60)
+	var file := NetReturnFile.new()
+	file.address = SERVER
+	file.port = PORT
+	file.token = server.find_slot(1).token
+	file.attempt = 1
+	file.name = "Wanderer"
+	var restarted := _session()
+	restarted.start_return(network.create_transport("10.0.0.3"), file)
+	await _wait_state([restarted], NetSession.State.CONNECTED, 60)
+	await _wait_until(func() -> bool: return old.get_state() == NetSession.State.CLOSED, 8 * 60)
+	await _ticks(30)
+	print("old game %s (%s); new game %s in slot %d; server %s" % [NetSession.State.keys()[old.get_state()],
+			NetSession.CloseReason.keys()[old.get_close_reason()], NetSession.State.keys()[restarted.get_state()],
+			restarted.get_slot_id(), server_log])
+	_expect(old.get_close_reason() == NetSession.CloseReason.SLOT_BUSY,
+			"the old game is refused as busy: the world it holds is no longer the slot's")
+	_expect(restarted.get_state() == NetSession.State.CONNECTED and restarted.get_slot_id() == 1
+			and server_log == ["joined:1", "lost:1", "returned:1"], "the new game keeps the slot")
+	await _end()
+
+
+## A game comes back by its return file while the server cannot be reached: it gives up, but keeps the file, since the
+## slot may still wait for it; it may try again while the time to come back lasts.
+func _check_failed_return() -> void:
+	_begin("a return that never reaches the server")
+	var path := fixture_path("net-session-failed-return.cfg")
+	var settings := _fast_settings()
+	settings.return_file = path
+	var network := LoopbackNetwork.new()
+	var server := _server(network)
+	var player := _client(network, "10.0.0.2")
+	await _wait_state([player], NetSession.State.CONNECTED, 60)
+	var file := NetReturnFile.new()
+	file.path = path
+	file.address = SERVER
+	file.port = PORT
+	file.token = server.find_slot(1).token
+	file.attempt = 1
+	file.name = "Wanderer"
+	file.heard = NetReturnFile.now()
+	file.window = settings.return_window
+	_write_stale(file)
+	network.outage("10.0.0.9", INF)
+	var returning := _session(settings)
+	returning.start_return(network.create_transport("10.0.0.9"), NetReturnFile.read(path))
+	await _wait_state([returning], NetSession.State.CLOSED, 4 * 60)
+	var kept := NetReturnFile.read(path)
+	_expect(returning.get_close_reason() == NetSession.CloseReason.CONNECT_FAILED and kept != null
+			and kept.token == file.token, "the game gives up and keeps its return file")
+	DirAccess.remove_absolute(path)
+	await _end()
+
+
 func _check_restart() -> void:
 	_begin("coming back after a crash, by the return file")
 	var path := fixture_path("net-session-return.cfg")
@@ -803,6 +870,73 @@ func _check_back_to_full_server() -> void:
 	_expect(log == ["state:CONNECTED", "state:LOST", "state:RECONNECTING", "state:CONNECTED"]
 			and server_log == ["joined:1", "joined:2", "lost:1", "returned:1"] and server.find_slot(1).peer != old_peer
 			and server.get_slots().size() == 2, "the lost player comes back over a new connection and keeps its slot")
+	await _end()
+
+
+## The game's packets stop reaching the server for good while the server's still come: the time to come back counts
+## down all the same, and the game gives up when the server lets the slot go, not a return window later.
+func _check_one_way_expiry() -> void:
+	_begin("a link that stays one way")
+	var network := LoopbackNetwork.new()
+	var server := _server(network)
+	var ends := {}
+	server.slot_left.connect(func(_slot: PlayerSlot) -> void: ends["server"] = Engine.get_physics_frames())
+	var client := _client(network, "10.0.0.2")
+	client.closed.connect(func(_reason: NetSession.CloseReason) -> void: ends["client"] = Engine.get_physics_frames())
+	await _wait_state([client], NetSession.State.CONNECTED, 60)
+	network.outage("10.0.0.2", INF, LoopbackNetwork.Direction.OUT)
+	await _ticks(60)
+	var early := client.get_return_time_left()
+	await _ticks(120)
+	var later := client.get_return_time_left()
+	await _wait_until(func() -> bool: return client.get_state() == NetSession.State.CLOSED, 16 * 60)
+	var late := float(ends.get("client", 0) - ends.get("server", 0)) / Engine.physics_ticks_per_second
+	print("time to come back %.2f s, two seconds later %.2f s; the client closes %.2f s after the server lets the slot"
+			% [early, later, late] + " go (%s)" % NetSession.CloseReason.keys()[client.get_close_reason()])
+	_expect(later <= early - 1.5, "the time to come back counts down although the server's packets still come")
+	# The server's word that the slot is gone may come first: then the token has expired.
+	_expect(client.get_close_reason() in [NetSession.CloseReason.TIMEOUT, NetSession.CloseReason.TOKEN_EXPIRED]
+			and ends.has("server") and late < 1.0, "the game gives up when the server lets the slot go")
+	await _end()
+
+
+## A game closes on a packet it cannot read: it lets its return file go and never comes back, so the server ends the
+## slot at once instead of keeping it lost for the time to come back.
+func _check_protocol_error() -> void:
+	_begin("a game that closes on a packet it cannot read")
+	var network := LoopbackNetwork.new()
+	var server := _server(network)
+	var server_log := _record(server)
+	var client := _client(network, "10.0.0.2")
+	await _wait_state([client], NetSession.State.CONNECTED, 60)
+	client._end(NetSession.CloseReason.PROTOCOL_ERROR)
+	await _ticks(20)
+	_expect(server_log == ["joined:1", "left:1:PROTOCOL_ERROR"] and server.get_slots().is_empty(),
+			"the server ends the slot at once: %s" % [server_log])
+	await _end()
+
+
+## A handler of a signal that comes in the middle of a tick takes the server out of the tree (a game that changes the
+## scene when a player comes): the server stops without signals, as out of the tree at any time, and the rest of the
+## tick does nothing more with it. Its own player and the newcomer learn of the stop.
+func _check_exit_tree_in_phase() -> void:
+	_begin("a session taken out of the tree by a signal of its tick")
+	var network := LoopbackNetwork.new()
+	var pair := await _local_pair(network, [network.create_transport(SERVER, PORT + 1)])
+	var server: NetSession = pair[0]
+	var own: NetSession = pair[1]
+	var server_log := _record(server)
+	server.slot_joined.connect(func(slot: PlayerSlot) -> void:
+		if slot.name == "Guest":
+			_box.remove_child(server))
+	var guest := _session()
+	guest.start_client(network.create_transport("10.0.0.5"), SERVER, PORT + 1, "Guest")
+	await _wait_state([guest, own], NetSession.State.CLOSED, 60)
+	_expect(server.get_state() == NetSession.State.CLOSED and server_log == ["joined:2"],
+			"the server stops without signals after the one that took it out: %s" % [server_log])
+	_expect(guest.get_close_reason() == NetSession.CloseReason.SERVER_STOPPED
+			and own.get_close_reason() == NetSession.CloseReason.SERVER_STOPPED, "its players learn of the stop")
+	server.free()
 	await _end()
 
 

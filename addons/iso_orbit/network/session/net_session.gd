@@ -331,8 +331,20 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	get_tree().physics_frame.disconnect(_on_physics_frame)
-	if _is_running():
-		_close(CloseReason.LEFT if _state != State.SERVING else CloseReason.STOPPED, false)
+	if not _is_running():
+		return
+	var reason := CloseReason.LEFT if _state != State.SERVING else CloseReason.STOPPED
+	if not _in_phase:
+		_close(reason, false)
+		return
+	# Out of the tree from a signal of a phase (its handler changes the scene): the rest of the phase stops, as after a
+	# stop from a signal, and the session closes without signals once the phase is over. The pause it holds goes now,
+	# while the tree is still at hand.
+	if _requested == CloseReason.NONE:
+		_requested = reason
+	if _owns_pause:
+		_owns_pause = false
+		_set_paused(false)
 
 
 ## Starts a server that listens on each of [param transports]. Returns an error if the session runs, is closing or is
@@ -511,7 +523,7 @@ func get_player_name() -> String:
 func get_return_time_left() -> float:
 	var left := _return_window
 	if _state == State.LOST or _state == State.RECONNECTING:
-		left = maxi(_return_window - (_tick - _last_heard) - maxi(_clock.get_rtt(), 0), 0)
+		left = maxi(_return_window - (_tick - _last_contact()) - maxi(_clock.get_rtt(), 0), 0)
 	return float(left) / Engine.physics_ticks_per_second
 
 
@@ -871,8 +883,9 @@ func _close(reason: CloseReason, notify := true) -> void:
 			_drop_host(_link, _link_peer, code)
 		if _attempt_host != null:
 			_drop_host(_attempt_host, _attempt_peer if _attempt_connected else 0, code)
-		# The player's part is over, whatever the reason: nothing to come back to.
-		if _file != null:
+		# The player's part is over: nothing to come back to. A game that came back by its file and has not reached the
+		# server keeps it: the slot may still wait, and the player may try again while the file allows it.
+		if _file != null and reason != CloseReason.CONNECT_FAILED:
 			_file.remove()
 	_clear()
 	_close_reason = reason
@@ -911,7 +924,14 @@ func _on_physics_frame() -> void:
 		if _requested == CloseReason.NONE:
 			_world._apply(false)
 	_count(_Cost.APPLY, time)
+	_end_phase()
+
+
+# A phase is over. A session taken out of the tree during it closes now, without signals.
+func _end_phase() -> void:
 	_in_phase = false
+	if not is_inside_tree() and _is_running():
+		_close(_requested if _requested != CloseReason.NONE else CloseReason.LEFT, false)
 
 
 # The client's copies are set to the display tick before the game's nodes run their tick.
@@ -920,7 +940,7 @@ func _show_copies() -> void:
 		var time := Time.get_ticks_usec()
 		_in_phase = true
 		_world._show()
-		_in_phase = false
+		_end_phase()
 		_count(_Cost.SHOW, time)
 
 
@@ -931,7 +951,7 @@ func _run_input() -> void:
 		var time := Time.get_ticks_usec()
 		_in_phase = true
 		_world._run_input()
-		_in_phase = false
+		_end_phase()
 		_count(_Cost.INPUT, time)
 
 
@@ -942,7 +962,7 @@ func _end_tick() -> void:
 	if _requested == CloseReason.NONE and not get_tree().paused:
 		_in_phase = true
 		_world._apply(true)
-		_in_phase = false
+		_end_phase()
 		time = _count(_Cost.APPLY, time)
 	if _requested == CloseReason.NONE:
 		if _state == State.SERVING:
@@ -1092,6 +1112,9 @@ func _on_disconnected(key: Vector2i, code: int) -> void:
 	_unbind(slot)
 	if code == NetPackets.Code.LEAVE:
 		_slot_gone(slot, PlayerSlot.LeftReason.LEFT)
+	elif code == NetPackets.Code.PROTOCOL_ERROR:
+		# The game has closed on a packet it could not read and has let its return file go: it does not come back.
+		_slot_gone(slot, PlayerSlot.LeftReason.PROTOCOL_ERROR)
 	elif slot.state == PlayerSlot.State.ACTIVE and not _joining.has(slot):
 		slot.state = PlayerSlot.State.LOST
 		_slot_changed(slot_lost, slot)
@@ -1151,6 +1174,11 @@ func _on_hello(key: Vector2i, hello: NetPackets.Hello) -> void:
 		if slot == null:
 			_reject(key, hello.attempt, NetPackets.Code.REJECT_TOKEN)
 			return
+	# A game that holds the world of a slot found by the token played it in an earlier run: the slot has gone to a game
+	# started anew since, and the server's view of it is that game's, not this world.
+	if slot != null and hello.run != slot.run and hello.holds_world:
+		_reject(key, hello.attempt, NetPackets.Code.REJECT_SLOT_BUSY)
+		return
 	if slot == null:
 		if _slots.size() + _joining.size() >= _max_players:
 			_reject(key, hello.attempt, NetPackets.Code.REJECT_FULL)
@@ -1602,7 +1630,7 @@ func _write_file() -> void:
 	_file.name = _slot_name if not _slot_name.is_empty() else _asked_name
 	# Before the first welcome of this game the server's time is not known: what the file had stays.
 	if _return_window > 0:
-		_file.heard = NetReturnFile.now() - float(_tick - _last_heard) / Engine.physics_ticks_per_second
+		_file.heard = NetReturnFile.now() - float(_tick - _last_contact()) / Engine.physics_ticks_per_second
 		_file.window = float(_return_window) / Engine.physics_ticks_per_second
 	if _file.write() != OK:
 		push_warning("NetSession: cannot write the return file %s." % _file.path)
@@ -1682,7 +1710,7 @@ func _check_client() -> void:
 			if _tick - _last_heard > _client_lost_ticks or _tick - _last_ack_growth > _client_lost_ticks:
 				_lose()
 		State.LOST, State.RECONNECTING:
-			if _tick - _last_heard > _return_window:
+			if _tick - _last_contact() > _return_window:
 				_end(CloseReason.TIMEOUT)
 			elif _state == State.LOST:
 				if _tick - _lost_at >= _reconnect_ticks:
@@ -1701,6 +1729,13 @@ func _keep_attempt() -> void:
 		_start_attempt()
 	elif _attempt_connected and _tick >= _next_hello:
 		_send_hello()
+
+
+# Client: the last tick both ways worked, as far as this game knows: the server's packets come and acknowledge this
+# game's. The server counts the time to come back from the last packet it heard; packets that only come from it while
+# this game's are lost on the way give no more time.
+func _last_contact() -> int:
+	return mini(_last_heard, _last_ack_growth)
 
 
 func _lose() -> void:

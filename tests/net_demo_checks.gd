@@ -54,7 +54,8 @@ var _enet_port := 0
 
 
 func _checks() -> Array[Callable]:
-	return [_check_join_over_enet, _check_two_players.bind(false), _check_overlay.bind(false), _check_launcher,
+	return [_check_join_over_enet, _check_two_players.bind(false), _check_watched_into_loading_level,
+			_check_overlay.bind(false), _check_launcher,
 			_check_dtls_demo, _check_single_game, _check_isolation, _check_host_with_guest, _check_debug_panel,
 			_check_host_over_enet,
 			_check_two_players.bind(true), _check_overlay.bind(true), _check_boot,
@@ -339,6 +340,24 @@ func _check_two_players(as_host: bool) -> void:
 			and status.contains("watching Second"), "Tab hands the first game's camera to the second player")
 	await _press(first, KEY_TAB)
 	_expect(first.get_watched() == null and _hero_of(first).controls_enabled, "Tab again hands it back to the hero")
+	# The first takes a pad the server refuses, and hands the camera to the second while its hero is gone: the hero
+	# comes back whole, but the controls wait for the camera to come back too.
+	var refusing := _server_level(MEADOW).get_node(PAD) as LevelPortal
+	var travellers := refusing.traveller_group
+	refusing.traveller_group = &"nobody"
+	await _put(first, refusing.global_position)
+	_tree.call(&"expect_error", "lets only the bodies")
+	first.get_game().call(&"take_portal", _levels_of(first).get_current_level().get_node(PAD) as LevelPortal)
+	await _press(first, KEY_TAB)
+	await _wait_for(func() -> bool: return not first.get_game().call(&"is_hero_leaving"), 10.0)
+	var missed: Array = _tree.call(&"take_expected_errors")
+	refusing.traveller_group = travellers
+	var back_while_watching: bool = first.get_watched() != null and not first.get_game().call(&"is_hero_leaving") \
+			and not _hero_of(first).controls_enabled
+	await _press(first, KEY_TAB)
+	_expect(missed.is_empty() and back_while_watching and first.get_watched() == null
+			and _hero_of(first).controls_enabled,
+			"a refused pad brings the hero back while the camera follows another: the controls wait for the camera")
 	# The lever, through the game's own offer.
 	var lever := _server_level(MEADOW).get_node(LEVER) as DemoLever
 	await _put(first, lever.global_position + Vector3(-1.0, 0.0, 0.0))
@@ -374,6 +393,67 @@ func _check_two_players(as_host: bool) -> void:
 	_expect(not _subtitles_shown(second), "and not the game on the island")
 	await _end()
 	_expect(not FileAccess.file_exists(second_return_file), "the game that left removes its own return file")
+
+
+## Each player travels alone. The first takes the pad, and while its game loads the island, Tab hands its camera to the
+## second, still on the meadow. Then the second takes the pad too: its copy leaves the first game's meadow before the
+## first has the island in play, whether the server takes it out of the view or moves it to the level being loaded,
+## where it would wait out of the tree. The camera comes back to the hero at once and never follows a model out of the
+## tree; on the island both are there, and Tab finds the second again.
+func _check_watched_into_loading_level() -> void:
+	await _begin("the camera follows a player who goes to the level this game is loading")
+	var first := await _join("First")
+	(_server.get_node(^"Travels") as DemoTravelPolicy).travel_together = false
+	var second := await _join("Second") if first != null else null
+	if second == null:
+		await _end()
+		return
+	var pad := _server_level(MEADOW).get_node(PAD) as LevelPortal
+	await _put(first, pad.global_position)
+	# A slow screen keeps the island out of play in the first game long enough for the second to follow.
+	var screen := _levels_of(first).loading_screen
+	var fade_time := screen.fade_time
+	screen.fade_time = 3.0
+	(_levels_of(first).get_current_level().get_node(PAD) as LevelPortal).travel()
+	await _wait_until(func() -> bool: return _levels_of(first).is_changing(), 120)
+	await _press(first, KEY_TAB)
+	var watched_while_loading := first.get_watched() != null
+	var copy_id := first.get_watched().get_instance_id() if watched_while_loading else 0
+	var start := Engine.get_physics_frames()
+	var happened: Array[String] = []
+	first.session.world.space_changed.connect(func(node: Node, _previous: NetSpace) -> void:
+		if node.get_instance_id() == copy_id:
+			happened.append("%d space changed, in the tree %s" % [Engine.get_physics_frames() - start,
+					node.is_inside_tree()]))
+	first.session.world.object_despawning.connect(func(node: Node, reason: StringName) -> void:
+		if node.get_instance_id() == copy_id:
+			happened.append("%d despawning %s" % [Engine.get_physics_frames() - start, reason]))
+	_levels_of(first).level_loaded.connect(func(_level: Node3D, _spawn: Node3D) -> void:
+		happened.append("%d first game swaps the levels" % [Engine.get_physics_frames() - start]))
+	await _put(second, pad.global_position)
+	happened.append("%d second takes the pad" % [Engine.get_physics_frames() - start])
+	(_levels_of(second).get_current_level().get_node(PAD) as LevelPortal).travel()
+	var camera := _hero_of(first).camera_rig
+	var outside := 0
+	var deadline := Time.get_ticks_msec() + roundi(LOAD_SECONDS * 1000.0)
+	while Time.get_ticks_msec() < deadline and not (_settled(first) and _settled(second)
+			and _levels_of(first).get_current_level().scene_file_path == Levels.ISLAND
+			and _levels_of(second).get_current_level().scene_file_path == Levels.ISLAND):
+		if camera.target != null and not camera.target.is_inside_tree():
+			outside += 1
+		await _tree.physics_frame
+	screen.fade_time = fade_time
+	await _ticks(Engine.physics_ticks_per_second)
+	print("watched while loading: %s; ticks the camera followed a model out of the tree: %d; watched now %s; %s" % [
+			watched_while_loading, outside, first.get_watched(), happened])
+	_expect(watched_while_loading != null, "Tab hands the camera to the second player while the first game loads")
+	_expect(outside == 0 and first.get_watched() == null and camera.target == _hero_of(first).character.visual,
+			"when the second's copy waits out of the tree, the camera is back on the hero")
+	await _press(first, KEY_TAB)
+	_expect(first.get_watched() != null and first.get_others().size() == 1,
+			"on the island Tab finds the second player again")
+	await _press(first, KEY_TAB)
+	await _end()
 
 
 func _caption(client: DemoNetClient) -> Label:

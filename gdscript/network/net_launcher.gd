@@ -190,6 +190,10 @@ func _on_server_pressed() -> void:
 
 
 func _on_return_pressed() -> void:
+	# The time to come back may have run out since the button showed: then it goes, and the launcher stays.
+	_show_return()
+	if not return_button.visible:
+		return
 	DemoNetGame.options = {"return": true}
 	get_tree().change_scene_to_file(CLIENT_SCENE)
 

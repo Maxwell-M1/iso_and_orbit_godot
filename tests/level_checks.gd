@@ -207,6 +207,8 @@ func _checks() -> Array[Callable]:
 		_check_portals_side_by_side,
 		_check_failed_change,
 		_check_pad_to_nowhere,
+		_check_called_off_change,
+		_check_unanswered_pad,
 		_check_auto_travel,
 		_check_slow_motion,
 		_check_controls_given_back,
@@ -1760,6 +1762,56 @@ func _check_pad_to_nowhere() -> void:
 	_expect(missed.is_empty() and back and not _levels.is_changing() and _prompt.get_offer() == pad,
 			"a pad that leads nowhere: an error, and the hero comes back whole, with the controls and the offer")
 	pad.target_level = target
+	await _teleport(pad.global_position + Vector3(0, 0, 3.5))
+
+
+## A change called off before the new level takes the old one's place: the level stays, and the interface, the controls
+## and the offer of the pad the hero stands on come back, as after a change that fails.
+func _check_called_off_change() -> void:
+	print("\n== a change called off: the interface, the controls and the offer come back")
+	var pad := _get_portal()
+	await _teleport(pad.global_position)
+	await _ticks(2)
+	var level := _levels.get_current_level()
+	var result := _levels.change_level(ISLAND)
+	var started := await _wait_for_start()
+	var cancelled := _levels.cancel_change()
+	await _ticks(5)
+	var hud: CanvasLayer = _main.get_node("Hud")
+	print("%s, started %s, called off %s; the level kept %s, interface %s, controls %s, the offer %s" % [
+			error_string(result), started, error_string(cancelled), _levels.get_current_level() == level, hud.visible,
+			_hero.controls_enabled, _prompt.get_offer() == pad])
+	_expect(result == OK and started and cancelled == OK and _levels.get_current_level() == level
+			and not _levels.is_changing(), "the change starts and is called off; the level stays")
+	_expect(hud.visible and _hero.controls_enabled and _prompt.visible and _prompt.get_offer() == pad,
+			"the interface, the controls and the pad's offer come back")
+	await _teleport(pad.global_position + Vector3(0, 0, 3.5))
+
+
+## A host that leaves its portals to the game, as over the network, where the server's word can be lost: the hero who
+## takes a pad dissolves and waits for a change that never comes, and once the wait is over it comes back whole where
+## it stood, with the controls and the offer.
+func _check_unanswered_pad() -> void:
+	print("\n== a pad nobody answers: the hero comes back after the wait")
+	var pad := _get_portal()
+	await _teleport(pad.global_position)
+	await _ticks(2)
+	var wait: Variant = _main.get(&"travel_answer_wait")
+	_main.set(&"travel_answer_wait", 1.0)
+	_levels.portals_change_level = false
+	var dissolve := _main.get(&"hero_dissolve") as DemoHeroDissolve
+	_send_key(KEY_E)
+	await _frames(ceili(dissolve.duration * 60.0) + 10)
+	var waiting: bool = _main.call(&"is_hero_leaving") and not _hero.controls_enabled and not _levels.is_changing()
+	await _ticks(90)
+	var back: bool = not _main.call(&"is_hero_leaving") and _player.visual.visible and _dissolved_part() == 0.0 \
+			and _hero.controls_enabled
+	_levels.portals_change_level = true
+	_main.set(&"travel_answer_wait", wait)
+	print("the hero waits gone %s; back whole after the wait %s; the offer %s" % [waiting, back,
+			_prompt.get_offer() == pad])
+	_expect(waiting and back and not _levels.is_changing() and _prompt.get_offer() == pad,
+			"the hero waits gone for the change, then comes back whole, with the controls and the offer")
 	await _teleport(pad.global_position + Vector3(0, 0, 3.5))
 
 

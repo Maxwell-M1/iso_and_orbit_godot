@@ -122,18 +122,17 @@ func _ready() -> void:
 	_ui.pause_game = false
 	_game.set(&"places_hero", false)
 	_game.set(&"use_action", uses.use)
+	_game.set(&"controls_rule", _may_control)
 	DemoNetGame.setup(session)
 	overlay.session = session
 	overlay.finished.connect(_on_finished)
 	net_levels.register_overlay(overlay.panel)
 	net_levels.following_failed.connect(_on_following_failed)
-	_levels.level_change_finished.connect(_update_controls.unbind(1))
-	_levels.level_change_failed.connect(_update_controls.unbind(2))
-	_game.connect(&"hero_leaving_changed", _update_controls.unbind(1))
 	_ui.screen_opened.connect(_on_screen_changed)
 	_ui.screen_closed.connect(_on_screen_changed)
 	session.world.object_spawned.connect(_on_object_spawned)
 	session.world.object_despawning.connect(_on_object_despawning)
+	session.world.space_changed.connect(_on_space_changed)
 	session.world.object_event.connect(_on_object_event)
 	if status != null:
 		# The line is made of a translation and numbers: it cannot be translated as a whole.
@@ -148,7 +147,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(WATCH_ACTION) and not _ui.has_open_screens():
 		var order: Array[GroundCharacter] = [null]
-		order.append_array(_others)
+		order.append_array(_others_here())
 		_watch(order[(order.find(_watched) + 1) % order.size()])
 		get_viewport().set_input_as_handled()
 
@@ -174,7 +173,7 @@ func get_watched() -> GroundCharacter:
 
 ## The copies of the other players' heroes on this level, in the order they came.
 func get_others() -> Array[GroundCharacter]:
-	return _others.duplicate()
+	return _others_here()
 
 
 # The demo game without its start level, under this node and first among its children, so that it is ready before the
@@ -221,16 +220,22 @@ func _start() -> void:
 				get_tree().change_scene_to_file.call_deferred(launcher_scene)
 			return
 		over = made.transport as NetTransport
-	if DemoNetGame.has_switch("return"):
+	# The command line's --return is for the game it starts; a game the launcher starts does what its button says.
+	var returning: bool = DemoNetGame.options.get("return", false) if not DemoNetGame.options.is_empty() \
+			else OS.get_cmdline_user_args().has("--return")
+	if returning:
 		var file := NetReturnFile.read(_return_path())
 		if file != null and file.can_return():
 			_address = file.address
 			_port = file.port
 			error = session.start_return(over, file)
+		else:
+			push_warning("DemoNetClient: the return file %s no longer lets the game come back." % _return_path())
 	else:
 		error = session.start_client(over, _address, _port, DemoNetGame.get_option("name", DEFAULT_NAME))
-	if error != OK:
+	if error != OK and not (returning and error == ERR_UNAVAILABLE):
 		push_error("DemoNetClient: the game cannot join %s:%d (%s)." % [_address, _port, error_string(error)])
+	if error != OK:
 		if not launcher_scene.is_empty():
 			get_tree().change_scene_to_file.call_deferred(launcher_scene)
 		return
@@ -276,6 +281,13 @@ func _on_object_despawning(node: Node, reason: StringName) -> void:
 		_add_effect().play_at(body.global_position)
 
 
+# A copy of another player goes to another level without leaving the play: to one this game is still loading, it waits
+# there out of the tree. The camera that follows it comes back to the hero.
+func _on_space_changed(node: Node, _previous: NetSpace) -> void:
+	if node == _watched:
+		_watch(null)
+
+
 func _on_object_event(node: Node, event_name: StringName, args: Array) -> void:
 	# The server refuses the hero's travel by a portal: the hero, dissolved meanwhile, comes back.
 	if event_name == DemoTravelPolicy.STAYS_ON_LEVEL and node == _hero.character:
@@ -304,17 +316,30 @@ func _on_screen_changed(_screen: UiScreen) -> void:
 	_update_controls()
 
 
-## The player drives the hero unless a window is open, the level changes, the hero leaves by a portal or the camera
-## follows another player.
+# The game's rule for the controls ([member controls_rule] of the demo game, which adds the change of the level and the
+# hero leaving by a portal): the player drives the hero unless a window is open or the camera follows another player.
+func _may_control() -> bool:
+	return not _ui.has_open_screens() and _watched == null
+
+
 func _update_controls() -> void:
-	_hero.controls_enabled = not _ui.has_open_screens() and not _levels.is_changing() \
-			and not _game.call(&"is_hero_leaving") and _watched == null
+	_game.call(&"update_controls")
 
 
-# The camera follows [param body], a copy of another player, or the hero for null; it follows a model, which glides over
-# the corrections of the hero.
+# The copies of the other players that stand on this level now. A copy may wait out of the tree, with no despawn, for a
+# level this game is still loading.
+func _others_here() -> Array[GroundCharacter]:
+	var here: Array[GroundCharacter] = []
+	for body in _others:
+		if body.is_inside_tree():
+			here.append(body)
+	return here
+
+
+# The camera follows [param body], a copy of another player on this level, or the hero for null; it follows a model,
+# which glides over the corrections of the hero.
 func _watch(body: GroundCharacter) -> void:
-	_watched = body if body != null and _others.has(body) else null
+	_watched = body if body != null and _others_here().has(body) else null
 	var followed: GroundCharacter = _watched if _watched != null else _hero.character
 	var visual: Node3D = followed.visual if followed.visual != null else followed
 	_hero.camera_rig.target = visual
@@ -335,7 +360,7 @@ func _show_status() -> void:
 		return
 	var round_trip := session.get_round_trip()
 	var line := tr("%s on %s · players: %d on the level, %d in all · round trip ≈ %s ms") % [session.get_player_name(),
-			server, _others.size() + 1, session.get_slots().size(),
+			server, _others_here().size() + 1, session.get_slots().size(),
 			str(roundi(round_trip * 1000.0 / Engine.physics_ticks_per_second)) if round_trip >= 0 else "?"]
 	if _watched != null:
 		line = InputNames.format(tr("%s · watching %s ({watch_player})")) % [line, _player_of(_watched)]

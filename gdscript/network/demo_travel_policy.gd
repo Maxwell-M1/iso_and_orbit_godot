@@ -27,6 +27,9 @@ const TRAVEL_COMMAND := &"travel"
 ## it, the travel cannot start or is called off, or it leads to a place on the same level. The game brings its hero
 ## back, as it dissolves while it waits for the travel.
 const STAYS_ON_LEVEL := &"stays_on_level"
+## How long [constant STAYS_ON_LEVEL] may take to reach the game, s: the word outlives a short loss of the connection.
+## A game that never hears it brings its hero back by itself after a while.
+const STAYS_LIFETIME := 10.0
 # How often the server looks for levels without players, in physics ticks.
 const _LOOK_TICKS := 15
 
@@ -274,7 +277,7 @@ func _on_travel_command(slot: PlayerSlot, node: Node, portal_path: String) -> vo
 # Server: tells the game of the player of [param node] that it stays on its level ([constant STAYS_ON_LEVEL]).
 func _tell_stays(node: Node) -> void:
 	if _world != null and is_instance_valid(node) and _world.get_space(node) != null:
-		_world.emit_event(node, STAYS_ON_LEVEL, [], NetEvent.Audience.OWNER)
+		_world.emit_event(node, STAYS_ON_LEVEL, [], NetEvent.Audience.OWNER, STAYS_LIFETIME)
 
 
 # Server: a newcomer gets its character on the arrival level, once that level is in play.
