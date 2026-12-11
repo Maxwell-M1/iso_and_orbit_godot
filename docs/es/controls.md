@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
+<!-- translation of docs/en/controls.md @ ae040af55746 -->
 # Controles
 
 [← Índice de documentación](index.md)
@@ -167,10 +167,11 @@ el brasero y otra vez para apagarlo.
 
 Una plataforma de teletransporte brillante junto al Círculo Antiguo viaja a Isla Solitaria, y una plataforma equivalente
 en la isla regresa a Valle Verde. Al pisar una plataforma aparece "E Teletransporte: …"; al salir se oculta. Pulsa E
-(funciona incluso con Shift mantenido tras llegar esprintando a la plataforma) o haz Clic izq. en el aviso: la pantalla
-de carga cubre la transición y el héroe llega junto a la plataforma de destino con la cámara detrás y los controles
-restaurados. Mantener Clic izq. a través de la transición se ignora hasta volver a pulsar; mantener Clic der. + WASD o
-Shift se reanuda de inmediato. Detalles: [Niveles](systems/levels.md).
+(funciona incluso con Shift mantenido tras llegar esprintando a la plataforma) o haz Clic izq. en el aviso: el héroe
+se disuelve en luz empezando por los pies, después la pantalla de carga cubre la transición y el héroe llega entero
+junto a la plataforma de destino con la cámara detrás y los controles restaurados. Mantener Clic izq. a través de la
+transición se ignora hasta volver a pulsar; mantener Clic der. + WASD o Shift se reanuda de inmediato. Detalles:
+[Niveles](systems/levels.md).
 
 ## Esprint y salto
 

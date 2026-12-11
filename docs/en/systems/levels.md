@@ -156,7 +156,10 @@ Common configurations:
 
 - **Confirmation pad (demo default):** `auto_travel = false`. Emits `traveller_entered`/`traveller_exited` (forwarded
   as `LevelHost.portal_entered`/`portal_exited`); the shell displays "E Teleport to <place>" (works even while holding
-  Shift) and calls `portal.travel()` on confirmation.
+  Shift); on confirmation it dissolves the hero (`DemoHeroDissolve`, about a second, with the controls off) and then
+  calls `portal.travel()`. A travel that does not take the hero to another level brings it back whole: the host
+  refuses the change, or over the network the server sends `DemoTravelPolicy.STAYS_ON_LEVEL` (the travel is
+  refused or called off, or it leads to a place on the same level).
 - **Instant doorway / map edge:** `auto_travel = true`. Calls `travel()` immediately on entry without an action prompt.
 - **No loading screen:** Leave `LevelHost.loading_screen` empty to swap levels directly after background loading.
 - **Scripted transition:** Call `LevelHost.change_level(path, spawn_name, title)` directly from cutscenes or menus.

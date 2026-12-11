@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
+<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -198,10 +198,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `player/player.tscn`, `player_locomotion.tres` | Переиспользуемая сборка тела персонажа и стандартный `LocomotionSettings` |
 | `player/playable_hero.tscn`, `.gd` | `PlayableHero`: персонаж, ввод, камера, выровненная по уклону метка щелчка, линия пути и `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
 | `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: общая подсказка для порталов и объектов `Interactable` |
+| `demo/hero_dissolve.tscn`, `.gd` | `DemoHeroDissolve`: герой, уходящий через портал, растворяется в свете, начиная с ног, а вверх взлетают искры; эффект задают параметры экземпляра шейдера персонажа |
 | `things/` | Скрипты рычага и жаровни (их префабы лежат в `shared/world/levels/world/brazier/`), сцена парусной лодки и `DemoBoatSailing`, который продвигает лодку в физических тиках |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: субтитры реплик персонажей внизу экрана |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: патрульный NPC с предпросмотром модели/имени и поворотом к помехе (`state_changed` + `get_blocker()`) |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: правила переходов демо поверх `NetLevels`: команда портала, одиночный или групповой переход (`travel_together`), место появления новичков и момент выгрузки уровня без игроков |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: правила переходов демо поверх `NetLevels`: команда портала и сообщение только игре этого игрока, когда переход оставляет его персонажа на прежнем уровне (`STAYS_ON_LEVEL`: переход отклонён, отменён или ведёт в пределах уровня), одиночный или групповой переход (`travel_together`), место появления новичков и момент выгрузки уровня без игроков |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`: клиент просит сервер активировать `Interactable` (через `use_action` в `main.gd`), а сервер проверяет и активирует его персонажем этого игрока; игра игрока никогда не активирует свои интерактивные объекты на сетевых копиях |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: на каждом клиенте значок над каждым объектом игрока, с которым сервер потерял связь, по данным таблицы игроков; вблизи значок затухает вместе с `CameraArm.get_fade()` |
 | `network/demo_net_game.gd` | `DemoNetGame`: общее для сервера и клиентов: вид героя с выбором игрока, схемы рычага/жаровни/лодки/патрулей (включая `look_offset` патрулей), версия и опции запуска |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
+<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -200,10 +200,11 @@ eklentiye bağımlıdır. Eklenti başına gereksinimler için bkz. [Kendi proje
 | `player/player.tscn`, `player_locomotion.tres` | Yeniden kullanılabilir karakter gövdesi birleşimi ve varsayılan `LocomotionSettings` |
 | `player/playable_hero.tscn`, `.gd` | `PlayableHero`: karakter + girdi + kamera + eğime hizalanan tıklama işaretçisi + yol önizlemesi + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
 | `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: portallar ve `Interactable` nesneleri için paylaşılan eylem istemi |
+| `demo/hero_dissolve.tscn`, `.gd` | `DemoHeroDissolve`: portala giren kahraman, yükselen kıvılcımlarla birlikte ayaklarından yukarı doğru ışığa karışarak çözülür; bunu karakter gölgelendiricisinin örnek (instance) parametreleri sağlar |
 | `things/` | Kol ve mangal betikleri (prefabrik sahneleri `shared/world/levels/world/brazier/` içindedir), yelkenli sahnesi ve tekneyi fizik adımlarıyla ilerleten `DemoBoatSailing` |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: ekran altı karakter konuşma altyazıları |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: model/ad önizlemeli ve engelleyene dönen baş/gövde dönüşlü devriye NPC'si (`state_changed` + `get_blocker()`) |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: demonun `NetLevels` üzerindeki yolculuk kuralları: portal komutu, tekil veya grup yolculuğu (`travel_together`), yeni gelenlerin nerede belireceği ve oyuncusu kalmayan bir seviyenin ne zaman boşaltılacağı |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: demonun `NetLevels` üzerindeki yolculuk kuralları: portal komutu ve bir yolculuk karakteri kendi seviyesinde bıraktığında yalnızca o oyuncunun oyununa gönderilen bildirim (`STAYS_ON_LEVEL`: reddedildi, iptal edildi veya seviye içinde kaldı), tekil veya grup yolculuğu (`travel_together`), yeni gelenlerin nerede belireceği ve oyuncusu kalmayan bir seviyenin ne zaman boşaltılacağı |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`: istemci sunucudan bir `Interactable` etkinleştirmesini ister (`main.gd` içindeki `use_action` üzerinden), sunucu da onu o oyuncunun karakteriyle doğrulayıp etkinleştirir; bir oyuncunun oyunu ağ kopyaları üzerindeki kendi etkileşimli nesnelerini asla yerel olarak etkinleştirmez |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: her istemcide, sunucunun bağlantısını kaybettiği bir oyuncunun her nesnesinin üzerinde oyuncu tablosundan okunan bir rozet; yakın mesafede `CameraArm.get_fade()` ile solar |
 | `network/demo_net_game.gd` | `DemoNetGame`: sunucu ile istemcilerin paylaştıkları: oyuncunun seçimleriyle kahraman türü, kol/mangal/tekne/devriye şemaları (devriye `look_offset` dahil), sürüm ve başlatıcı seçenekleri |

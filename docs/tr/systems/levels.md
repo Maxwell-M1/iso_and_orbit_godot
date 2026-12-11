@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
+<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
 # Seviyeler
 
 [← Belge dizini](../index.md)
@@ -167,7 +167,11 @@ Yaygın yapılandırmalar:
 
 - **Onay platformu (demo varsayılanı):** `auto_travel = false`. `traveller_entered`/`traveller_exited` yayar
   (`LevelHost.portal_entered`/`portal_exited` olarak iletilir); kabuk "E Işınlan: <yer>" gösterir (Shift basılıyken
-  bile çalışır) ve onayda `portal.travel()` çağırır.
+  bile çalışır); onayda kahramanın çözülme efektini oynatır (`DemoHeroDissolve`, yaklaşık bir saniye, bu sırada
+  kontroller kapalıdır) ve ardından `portal.travel()` çağırır. Kahramanı başka bir seviyeye götürmeyen bir yolculukta
+  kahraman yeniden eksiksiz görünür: konak değişikliği reddeder ya da ağ üzerinden sunucu
+  `DemoTravelPolicy.STAYS_ON_LEVEL` gönderir (yolculuk reddedilir veya iptal edilir ya da aynı seviyedeki bir yere
+  götürür).
 - **Anlık kapı / harita sınırı:** `auto_travel = true`. Eylem istemi olmadan girişte hemen `travel()` çağırır.
 - **Yükleme ekranı olmadan:** Arka plan yüklemesi bitince seviyeleri doğrudan değiştirmek için
   `LevelHost.loading_screen` alanını boş bırakın.

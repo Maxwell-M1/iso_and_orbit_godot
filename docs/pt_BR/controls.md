@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
+<!-- translation of docs/en/controls.md @ ae040af55746 -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -160,10 +160,11 @@ clareira, a alavanca exibe "Puxar a alavanca": use-a uma vez para acender o bras
 
 Uma plataforma de teletransporte brilhante ao lado do Círculo Antigo leva à Ilha Solitária, e uma plataforma equivalente
 na ilha retorna ao Vale Verde. Pisar em uma plataforma exibe "E Teletransporte: …"; sair dela oculta o aviso. Pressione
-E (funciona mesmo segurando Shift depois de correr até a plataforma) ou dê um clique com BEM no aviso: a tela de
-carregamento cobre a transição, e o herói chega ao lado da plataforma de destino com a câmera atrás dele e os controles
-restaurados. Um BEM mantido segurado durante a transição é ignorado até ser pressionado de novo; teclas BDM + WASD ou
-Shift segurados retomam imediatamente. Detalhes: [Níveis](systems/levels.md).
+E (funciona mesmo segurando Shift depois de correr até a plataforma) ou dê um clique com BEM no aviso: o herói se
+dissolve em luz a partir dos pés, depois a tela de carregamento cobre a transição, e o herói chega inteiro ao lado da
+plataforma de destino com a câmera atrás dele e os controles restaurados. Um BEM mantido segurado durante a transição
+é ignorado até ser pressionado de novo; teclas BDM + WASD ou Shift segurados retomam imediatamente. Detalhes:
+[Níveis](systems/levels.md).
 
 ## Corrida rápida e pulo
 

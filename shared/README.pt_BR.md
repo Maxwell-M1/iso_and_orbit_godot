@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ fc80aff63955 -->
+<!-- translation of shared/README.md @ dd53be43532c -->
 # Organização dos recursos compartilhados (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -58,8 +58,9 @@ imagens em modelos `.glb`, os formatos e tamanhos das texturas e o número de ar
 - `shared/characters/`
   - `models/`: modelos de personagens e variantes do herói (`mage_options/`).
   - `equipment/`: armas, cajados e itens segurados.
-  - `materials/`: materiais compartilhados de personagens e `character_lighting*.tres`; os materiais de uma única
-    aparência ficam em `materials/looks/`.
+  - `materials/`: materiais compartilhados de personagens e `character_lighting*.tres` (com uma dissolução controlada
+    por malha pelos parâmetros de instância `dissolve_amount` e `dissolve_span`); os materiais de uma única aparência
+    ficam em `materials/looks/`.
 - `shared/audio/`: efeitos sonoros agrupados por área (`character/`, `lever/`).
 - `shared/ui/`: o tema da UI e os assets da interface.
 
@@ -68,6 +69,10 @@ imagens em modelos `.glb`, os formatos e tamanhos das texturas e o número de ar
 - **Texturas:** toda imagem em `shared/` é um arquivo `.webp` com seu arquivo `.import`, importado com compressão VRAM
   (`compress/mode=2`) e mipmaps (`mipmaps/generate=true`). As imagens de cursor em `ui/cursors/` são a exceção: sem
   perdas (`compress/mode=0`) e sem mipmaps, porque um cursor por hardware usa os pixels da textura como estão.
+- **Arquivos de origem:** um arquivo `.webp` cujos canais guardam dados (mapas normais e de rugosidade, máscaras, dados
+  de shader empacotados, alfa) é sem perdas; uma textura só de cor, como as lajotas de pedra, é WebP com perdas na
+  qualidade 90, com um quarto do tamanho, porque o WebP com perdas mistura os canais e reduz pela metade a resolução da
+  cor.
 - **Dimensões:** largura e altura são potências de dois: no máximo 1024 px em `shared/world/props/`, no máximo 2048 px
   no restante de `shared/`.
 - **Mapas normais:** para uma textura cujo nome termina em `_normal`, um mapa RGB usa `compress/normal_map=1`. Um mapa

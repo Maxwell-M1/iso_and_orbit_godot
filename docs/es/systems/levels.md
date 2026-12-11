@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
+<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
 # Niveles
 
 [← Índice de documentación](../index.md)
@@ -171,8 +171,11 @@ Configuraciones habituales:
 
 - **Plataforma con confirmación (por defecto en la demo):** `auto_travel = false`. Emite
   `traveller_entered`/`traveller_exited` (reenviadas como `LevelHost.portal_entered`/`portal_exited`); la escena
-  principal muestra "E Teletransporte: <lugar>" (funciona incluso manteniendo Shift) y llama a `portal.travel()` al
-  confirmar.
+  principal muestra "E Teletransporte: <lugar>" (funciona incluso manteniendo Shift); al confirmar, disuelve al héroe
+  (`DemoHeroDissolve`, alrededor de un segundo, con los controles desactivados) y después llama a `portal.travel()`.
+  Un viaje que no lleva al héroe a otro nivel lo devuelve entero: el anfitrión rechaza el cambio o, en red, el
+  servidor envía `DemoTravelPolicy.STAYS_ON_LEVEL` (el viaje se rechaza o se anula, o lleva a un lugar del mismo
+  nivel).
 - **Puerta instantánea / borde de mapa:** `auto_travel = true`. Llama a `travel()` de inmediato al entrar sin aviso de
   acción.
 - **Sin pantalla de carga:** Deja vacío `LevelHost.loading_screen` para cambiar de nivel directamente tras la carga en

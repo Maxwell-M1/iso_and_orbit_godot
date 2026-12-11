@@ -191,10 +191,11 @@ The demo under `gdscript/` assembles these packages:
 | `player/player.tscn`, `player_locomotion.tres` | Reusable character body assembly and default `LocomotionSettings` |
 | `player/playable_hero.tscn`, `.gd` | `PlayableHero`: character + input + camera + slope-aligned click marker + path preview + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
 | `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: shared prompt for portals and `Interactable` objects |
+| `demo/hero_dissolve.tscn`, `.gd` | `DemoHeroDissolve`: the hero who takes a portal dissolves into light from the feet up, with rising sparks, through instance parameters of the character shader |
 | `things/` | The lever and brazier scripts (their prefabs are in `shared/world/levels/world/brazier/`), the sailboat scene, and `DemoBoatSailing`, which advances the boat in physics ticks |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: bottom-screen character speech captions |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: patrolling NPC with model/name preview and look-at-blocker head/body turn (`state_changed` + `get_blocker()`) |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: the demo's travel rules on `NetLevels`: the portal command, solo or group travel (`travel_together`), where newcomers appear, and when a level without players is unloaded |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: the demo's travel rules on `NetLevels`: the portal command and the word to the player's game alone when a travel leaves its character on its level (`STAYS_ON_LEVEL`: refused, called off, or within the level), solo or group travel (`travel_together`), where newcomers appear, and when a level without players is unloaded |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`: a client asks the server to activate an `Interactable` (through `main.gd`'s `use_action`), and the server validates and activates it with that player's character; a player's game never activates its own interactables on network replicas |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: on each client, a badge over every object of a player whose connection the server has lost, read from the player table; it fades with `CameraArm.get_fade()` up close |
 | `network/demo_net_game.gd` | `DemoNetGame`: what server and clients share: hero kind with the player's choices, lever/brazier/boat/patrol schemas (including patrol `look_offset`), version, and launcher options |

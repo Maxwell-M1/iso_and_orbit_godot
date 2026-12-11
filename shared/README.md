@@ -52,7 +52,8 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
 - `shared/characters/`
   - `models/`: character models and hero variants (`mage_options/`).
   - `equipment/`: weapons, staves, and held items.
-  - `materials/`: shared character materials and `character_lighting*.tres`; materials of a single look live in
+  - `materials/`: shared character materials and `character_lighting*.tres` (with a dissolve driven per mesh by the
+    instance parameters `dissolve_amount` and `dissolve_span`); materials of a single look live in
     `materials/looks/`.
 - `shared/audio/`: sound effects grouped by domain (`character/`, `lever/`).
 - `shared/ui/`: the UI theme and interface assets.
@@ -62,6 +63,9 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
 - **Textures:** every image in `shared/` is a `.webp` file with its `.import` file, imported with VRAM compression
   (`compress/mode=2`) and mipmaps (`mipmaps/generate=true`). Cursor images in `ui/cursors/` are the exception:
   lossless (`compress/mode=0`) without mipmaps, because a hardware cursor takes the texture's pixels as they are.
+- **Source files:** a `.webp` file whose channels hold data (normal and roughness maps, masks, packed shader data,
+  alpha) is lossless; a texture of plain color, such as the stone tiles, is lossy WebP at quality 90, a quarter of
+  the size, because lossy WebP mixes the channels and halves the resolution of color.
 - **Dimensions:** width and height are powers of two: at most 1024 px under `shared/world/props/`, at most 2048 px
   elsewhere in `shared/`.
 - **Normal maps:** for a texture whose name ends in `_normal`, an RGB map uses `compress/normal_map=1`. A packed RGBA

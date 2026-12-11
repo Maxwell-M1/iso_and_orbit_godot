@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ fc80aff63955 -->
+<!-- translation of shared/README.md @ dd53be43532c -->
 # 共有リソースの構成（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -38,13 +38,14 @@
 - `shared/characters/`
   - `models/`：キャラクターモデルと主人公のバリエーション（`mage_options/`）。
   - `equipment/`：武器、杖、手に持つアイテム。
-  - `materials/`：共有のキャラクターマテリアルと`character_lighting*.tres`。1つの外見だけのマテリアルは`materials/looks/`に置きます。
+  - `materials/`：共有のキャラクターマテリアルと`character_lighting*.tres`（メッシュごとにインスタンスパラメータ`dissolve_amount`と`dissolve_span`で制御するディゾルブ付き）。1つの外見だけのマテリアルは`materials/looks/`に置きます。
 - `shared/audio/`：領域ごとにまとめた効果音（`character/`、`lever/`）。
 - `shared/ui/`：UIテーマとインターフェース用のアセット。
 
 ## 形式、サイズ、インポート設定
 
 - **テクスチャ：**`shared/`内のすべての画像は`.import`ファイルを伴う`.webp`ファイルで、VRAM圧縮（`compress/mode=2`）とミップマップ（`mipmaps/generate=true`）付きでインポートされます。例外は`ui/cursors/`内のカーソル画像で、ミップマップなしの可逆圧縮（`compress/mode=0`）でインポートされます。ハードウェアカーソルはテクスチャのピクセルをそのまま使うためです。
+- **ソースファイル：**チャンネルにデータを持つ`.webp`ファイル（法線マップやラフネスマップ、マスク、パック済みシェーダーデータ、アルファ）は可逆圧縮です。石のタイルのように色だけを持つテクスチャは品質90の非可逆WebPで、サイズは4分の1になります。非可逆WebPはチャンネルを混ぜ合わせ、色の解像度を半分にするためです。
 - **寸法：**幅と高さは2のべき乗です。`shared/world/props/`配下では最大1024 px、`shared/`内のそれ以外の場所では最大2048 pxです。
 - **法線マップ：**名前が`_normal`で終わるテクスチャのうち、RGBマップは`compress/normal_map=1`を使います。BとAにひび割れや地衣類などの追加シェーダーデータを持つパック済みRGBAマップは、`compress/normal_map=1`を使いません。この圧縮はBとAを捨ててしまうためです。
 - **UID：**`.uid`と`.import`ファイルはアセットと一緒に移動し、`ext_resource`エントリの`uid=`を保持します。

@@ -145,8 +145,9 @@ once to light the brazier and again to extinguish it.
 
 A glowing teleport pad beside the Ancient Circle travels to Lonely Isle, and a matching pad on the island returns to
 Green Vale. Stepping onto a pad displays "E Teleport to …"; stepping off hides it. Press E (works even with Shift held
-after sprinting onto the pad) or LMB click the prompt: the loading screen covers the transition, and the hero arrives
-beside the destination pad with the camera behind it and controls restored. An LMB held across the transition is ignored
+after sprinting onto the pad) or LMB click the prompt: the hero dissolves into light from the feet up, then the loading
+screen covers the transition, and the hero arrives whole beside the destination pad with the camera behind it and
+controls restored. An LMB held across the transition is ignored
 until pressed again; held RMB + WASD keys or Shift resume immediately. Details: [Levels](systems/levels.md).
 
 ## Sprint and jump

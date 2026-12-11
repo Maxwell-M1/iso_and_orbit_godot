@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ a4a659ddc920 -->
+<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
 # レベル
 
 [← ドキュメント目次](../index.md)
@@ -110,7 +110,7 @@
 
 主な構成パターン：
 
-- **確認パッド（デモのデフォルト）：** `auto_travel = false`。`traveller_entered` / `traveller_exited`（`LevelHost.portal_entered` / `portal_exited`として転送）を発火し、シェルが「E <場所>へテレポート」を表示し（Shiftを押したままでも動作）、確定時に`portal.travel()`を呼びます。
+- **確認パッド（デモのデフォルト）：** `auto_travel = false`。`traveller_entered` / `traveller_exited`（`LevelHost.portal_entered` / `portal_exited`として転送）を発火し、シェルが「E <場所>へテレポート」を表示し（Shiftを押したままでも動作）、確定時にヒーローを光に溶かして消す演出（`DemoHeroDissolve`、約1秒、その間は操作不可）を再生してから`portal.travel()`を呼びます。移動してもヒーローが別のレベルへ行かない場合は、ヒーローが元の姿に戻ります。ホストがレベルの切り替えを拒否した場合か、ネットワーク越しにサーバーが`DemoTravelPolicy.STAYS_ON_LEVEL`を送った場合（移動が拒否または取り消された場合、あるいは移動先が同じレベル内の場所である場合）です。
 - **即時通過の出入口 / マップ端：** `auto_travel = true`。アクションプロンプトなしで進入と同時に`travel()`を呼びます。
 - **ローディング画面なし：** `LevelHost.loading_screen`を空にしておくと、バックグラウンド読み込み後に直接レベルが切り替わります。
 - **スクリプトからの遷移：** カットシーンやメニューから`LevelHost.change_level(path, spawn_name, title)`を直接呼びます。

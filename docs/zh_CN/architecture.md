@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
+<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
 # 架构
 
 [← 文档目录](index.md)
@@ -172,10 +172,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `player/player.tscn`、`player_locomotion.tres` | 可复用角色身体组件装配与默认 `LocomotionSettings` |
 | `player/playable_hero.tscn`、`.gd` | `PlayableHero`：角色 + 输入 + 相机 + 贴合坡度的点击标记 + 路径预览 + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
 | `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：传送门与 `Interactable` 对象共用的操作提示 |
+| `demo/hero_dissolve.tscn`、`.gd` | `DemoHeroDissolve`：使用传送门的英雄会从脚下开始化作光芒消散，并有火花向上飘起；通过角色着色器的实例参数实现 |
 | `things/` | 拉杆与火盆的脚本（其预制体位于 `shared/world/levels/world/brazier/`）、帆船场景，以及按物理刻推进帆船的 `DemoBoatSailing` |
 | `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：屏幕底部的角色台词字幕 |
 | `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：带模型／名称预览及受阻时转头／转身注视阻挡者的巡逻 NPC（`state_changed` + `get_blocker()`） |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：演示在 `NetLevels` 上的传送规则：传送门命令、单独或集体传送（`travel_together`）、新加入者出现的位置，以及何时卸载没有玩家的关卡 |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：演示在 `NetLevels` 上的传送规则：传送门命令，以及当传送让角色留在原关卡时只发给该玩家游戏的通知（`STAYS_ON_LEVEL`：被拒绝、被取消或在同一关卡内传送）、单独或集体传送（`travel_together`）、新加入者出现的位置，以及何时卸载没有玩家的关卡 |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`：客户端请求服务器激活某个 `Interactable`（通过 `main.gd` 的 `use_action`），服务器用该玩家的角色进行校验并激活；玩家的游戏从不在网络副本上自行激活其可交互对象 |
 | `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：在每个客户端上，为服务器已失去连接的玩家的每个对象显示头顶标记（从玩家表读取）；近距离时随 `CameraArm.get_fade()` 淡出 |
 | `network/demo_net_game.gd` | `DemoNetGame`：服务器与客户端共享的内容：英雄类型及玩家的选择、拉杆／火盆／小船／巡逻模式（含巡逻 `look_offset`）、版本与启动器选项 |

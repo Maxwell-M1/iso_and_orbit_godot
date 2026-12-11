@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
+<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -172,10 +172,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `player/player.tscn`、`player_locomotion.tres` | 再利用可能なキャラクターボディ構成とデフォルトの`LocomotionSettings` |
 | `player/playable_hero.tscn`、`.gd` | `PlayableHero`：キャラクター + 入力 + カメラ + 傾斜追従クリックマーカー + 経路プレビュー + `InteractablePointer`／`ClickToInteract`／`InteractableDebugView` |
 | `ui/action_prompt.tscn`、`.gd` | `ActionPrompt`：ポータルと`Interactable`オブジェクト共通のプロンプト |
+| `demo/hero_dissolve.tscn`、`.gd` | `DemoHeroDissolve`：ポータルを使うヒーローが、立ち上る火花とともに足元から光に溶けるように消える。キャラクターシェーダーのインスタンスパラメータで制御する |
 | `things/` | レバーとかがり火のスクリプト（プレハブは`shared/world/levels/world/brazier/`にある）、帆船シーン、そして物理ティック単位で船を進める`DemoBoatSailing` |
 | `ui/subtitle_display.tscn`、`.gd` | `SubtitleDisplay`：画面下部のキャラクターセリフ字幕 |
 | `npc/patrol_actor.tscn`、`.gd`、`knight_patrol.tscn`、`island_patrol.tscn` | `PatrolActor`：モデル／名前プレビューとブロック相手を見る頭・体の回転（`state_changed` + `get_blocker()`）を備えた巡回NPC |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：`NetLevels`上のデモの移動ルール。ポータルコマンド、単独またはグループでの移動（`travel_together`）、新しく参加したプレイヤーが現れる場所、プレイヤーのいないレベルをアンロードするタイミング |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`：`NetLevels`上のデモの移動ルール。ポータルコマンドと、移動の結果キャラクターが元のレベルに残るときにそのプレイヤーのゲームだけへ送る通知（`STAYS_ON_LEVEL`：拒否、取り消し、または同じレベル内での移動）、単独またはグループでの移動（`travel_together`）、新しく参加したプレイヤーが現れる場所、プレイヤーのいないレベルをアンロードするタイミング |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`：クライアントは（`main.gd`の`use_action`を通じて）`Interactable`の起動をサーバーに依頼し、サーバーがそのプレイヤーのキャラクターで検証・起動する。プレイヤー側のゲームがネットワークレプリカ上の自身のインタラクト可能オブジェクトを起動することはない |
 | `network/demo_lost_badges.gd`、`lost_badge.tscn` | `DemoLostBadges`：各クライアントで、サーバーとの接続が失われたプレイヤーのすべてのオブジェクトの上にバッジを表示する（プレイヤー一覧から読み取る）。近距離では`CameraArm.get_fade()`に合わせてフェードする |
 | `network/demo_net_game.gd` | `DemoNetGame`：サーバーとクライアントが共有するもの。プレイヤーの選択を含むヒーロー種別、レバー／かがり火／ボート／巡回のスキーマ（巡回の`look_offset`を含む）、バージョン、ランチャー設定 |

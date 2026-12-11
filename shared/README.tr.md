@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ fc80aff63955 -->
+<!-- translation of shared/README.md @ dd53be43532c -->
 # Paylaşılan Kaynak Düzeni (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -60,7 +60,8 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
 - `shared/characters/`
   - `models/`: karakter modelleri ve kahraman çeşitleri (`mage_options/`).
   - `equipment/`: silahlar, asalar ve elde tutulan eşyalar.
-  - `materials/`: paylaşılan karakter materyalleri ve `character_lighting*.tres`; tek bir görünüme ait materyaller
+  - `materials/`: paylaşılan karakter materyalleri ve `character_lighting*.tres` (her mesh için `dissolve_amount` ve
+    `dissolve_span` örnek parametreleriyle yönetilen bir çözülme efektiyle); tek bir görünüme ait materyaller
     `materials/looks/` içinde yer alır.
 - `shared/audio/`: alana göre gruplanmış ses efektleri (`character/`, `lever/`).
 - `shared/ui/`: arayüz teması ve arayüz varlıkları.
@@ -71,6 +72,10 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
   sıkıştırmasıyla (`compress/mode=2`) ve mip haritalarıyla (`mipmaps/generate=true`) içe aktarılır. `ui/cursors/`
   içindeki imleç görüntüleri istisnadır: donanım imleci dokunun piksellerini olduğu gibi kullandığından bunlar mip
   haritası olmadan kayıpsız (`compress/mode=0`) içe aktarılır.
+- **Kaynak dosyalar:** kanalları veri taşıyan bir `.webp` dosyası (normal ve pürüzlülük haritaları, maskeler,
+  paketlenmiş gölgelendirici verileri, alfa) kayıpsızdır; taş karolar gibi yalnızca renk taşıyan bir doku, 90
+  kalitesinde kayıplı WebP'dir ve boyutu dörtte birine iner, çünkü kayıplı WebP kanalları karıştırır ve renk
+  çözünürlüğünü yarıya düşürür.
 - **Boyutlar:** genişlik ve yükseklik ikinin kuvvetleridir: `shared/world/props/` altında en fazla 1024 px, `shared/`
   içinde başka yerlerde en fazla 2048 px.
 - **Normal haritaları:** adı `_normal` ile biten bir dokuda RGB harita `compress/normal_map=1` kullanır. B ve A

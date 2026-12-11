@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 15879c00c4a8 -->
+<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -202,10 +202,11 @@ La demo bajo `gdscript/` ensambla estos paquetes:
 | `player/player.tscn`, `player_locomotion.tres` | Ensamblaje reutilizable del cuerpo de personaje y `LocomotionSettings` predeterminado |
 | `player/playable_hero.tscn`, `.gd` | `PlayableHero`: personaje + entrada + cámara + marcador de clic alineado a pendiente + vista previa de ruta + `InteractablePointer` / `ClickToInteract` / `InteractableDebugView` |
 | `ui/action_prompt.tscn`, `.gd` | `ActionPrompt`: aviso compartido para portales y objetos `Interactable` |
+| `demo/hero_dissolve.tscn`, `.gd` | `DemoHeroDissolve`: el héroe que toma un portal se disuelve en luz empezando por los pies, entre chispas que ascienden, mediante parámetros de instancia del shader del personaje |
 | `things/` | Los scripts de la palanca y el brasero (sus prefabs están en `shared/world/levels/world/brazier/`), la escena del velero y `DemoBoatSailing`, que hace avanzar el barco en ticks de física |
 | `ui/subtitle_display.tscn`, `.gd` | `SubtitleDisplay`: subtítulos de diálogo de personajes en la parte inferior de la pantalla |
 | `npc/patrol_actor.tscn`, `.gd`, `knight_patrol.tscn`, `island_patrol.tscn` | `PatrolActor`: PNJ en patrulla con vista previa de modelo/nombre y giro de cabeza/cuerpo hacia quien lo bloquea (`state_changed` + `get_blocker()`) |
-| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: las reglas de viaje de la demo sobre `NetLevels`: la orden del portal, el viaje en solitario o en grupo (`travel_together`), dónde aparecen los recién llegados y cuándo se descarga un nivel sin jugadores |
+| `network/demo_travel_policy.gd` | `DemoTravelPolicy`: las reglas de viaje de la demo sobre `NetLevels`: la orden del portal y el aviso solo al juego del jugador cuando un viaje deja a su personaje en su nivel (`STAYS_ON_LEVEL`: rechazado, anulado o dentro del mismo nivel), el viaje en solitario o en grupo (`travel_together`), dónde aparecen los recién llegados y cuándo se descarga un nivel sin jugadores |
 | `network/demo_use_policy.gd` | `DemoUsePolicy`: un cliente pide al servidor activar un `Interactable` (a través de `use_action` de `main.gd`), y el servidor lo valida y activa con el personaje de ese jugador; el juego de un jugador nunca activa sus propios interactuables en réplicas de red |
 | `network/demo_lost_badges.gd`, `lost_badge.tscn` | `DemoLostBadges`: en cada cliente, una insignia sobre cada objeto de un jugador cuya conexión ha perdido el servidor, leída de la tabla de jugadores; de cerca se desvanece con `CameraArm.get_fade()` |
 | `network/demo_net_game.gd` | `DemoNetGame`: lo que comparten servidor y clientes: tipo de héroe con las elecciones del jugador, esquemas de palanca/brasero/bote/patrulla (incluido `look_offset` de patrulla), versión y opciones del lanzador |

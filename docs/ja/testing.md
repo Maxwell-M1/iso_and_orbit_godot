@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ dff9371ae6d0 -->
+<!-- translation of docs/en/testing.md @ e75d76615045 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -57,7 +57,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `localization_checks.gd` | 全`.po`ファイルの翻訳網羅率、`{action}`トークンの保持、リアルタイム言語切り替え、全12アクションのキー変更後フォーマット、開いているツールチップ／ウィンドウ／ローディングヒント、ネットワークUIカタログ |
 | `debug_panels_checks.gd` | データ内のパス、書式、単位、判定による色、どのインターフェース言語でもパネルのサイズを保つ固定幅の表示枠、表示中に限った読み取りと変化時に限った描画、どのUIスケールでも画面のピクセル単位で決まる文字サイズと全パネル共通の1つのサイズ設定、エンジンの値、共有のトグルアクション、レイアウトの警告、グラフ・テーブル・ログ末尾、レイアウトのプレビュー、ドック、パッケージのスクリプト間に循環がないこと |
 | `updates_checks.gd` | GitHubとGodot Asset Storeのモックに対するセマンティックバージョン比較、エラー処理、**更新**タブのバッジ、オプトイン起動チェック（オフライン実行、ネットワーク通信なし） |
-| `level_checks.gd` | `SpawnPoint`検索と複数ボディ向け`find_free_place()`予約、アクションプロンプト、`LoadingScreen`の進捗と一時停止所有権、スレッド切り替え、ヒーロー状態の保持、失敗時の復旧、保持・キャンセルされた遷移、`LevelSet`マルチワールド隔離、`let_input_through()` |
+| `level_checks.gd` | `SpawnPoint`検索と複数ボディ向け`find_free_place()`予約、アクションプロンプト、パッドでの移動前にヒーローが消える演出と移動失敗時に元の姿へ戻ること、`LoadingScreen`の進捗と一時停止所有権、スレッド切り替え、ヒーロー状態の保持、失敗時の復旧、保持・キャンセルされた遷移、`LevelSet`マルチワールド隔離、`let_input_through()` |
 | `level_load_leak_checks.gd` | 隔離されたGodot子プロセス（`tests/level_load_probe.gd`）を起動して`LevelSet`と`LevelHost`で各デモレベルを読み込み、終了エラー・警告・シェーダーincludeリークを検出（[既知の問題](known-issues.md#プロジェクトファイル)） |
 | `things_checks.gd` | レバーとかがり火（E、修飾キー、左ボタンクリック、操作距離、`user_group`、レプリカ直接状態）、その固体ボディ（インスタンスごとに移動・サイズ変更でき、手動移動をふさぐ）、8方向からレバーに近づいたときに振動せず台座の外側で止まること、カプセルが通れる余裕を残すナビゲーション経路、かがり火の周りと、レバーの周りを東から西へ、およびもう一方の対角線に沿って回る作成済みルート、レバー＋ポータルの優先度付きアクションプロンプト、孤島を周回する帆船 |
 | `cursors_checks.gd` | `CursorStyle`のベイク（16–256 pxへのクランプ、`AtlasTexture`切り出し、可逆圧縮のカーソル画像のピクセルがそのまま保たれること、ホットスポット拡縮）、表示倍率（Windowsでは画面のDPI、macOSでは論理ポイント）とその変化、別の親ノードへ移動したコントローラー、`CursorController`の静的／アニメーション更新、`fps`／`loop`、形状切り替えリセット、重複形状の扱い、構成警告 |
@@ -101,11 +101,11 @@ common/physics_ticks_per_second=25
 | `net_prediction_checks.gd` | 同一プロセス内のループバックネットワーク（in-process loopback）および実ENet上でのクライアント側ヒーロー予測：ジッター／損失下での補正ゼロ走行、サーバー専用障害物の視覚補間付き補正、補正途中の操舵／ジャンプ／浮遊上昇リプレイ、動くリフト、パケット途絶、無音テレポート、静止ヒーロー引き継ぎ |
 | `net_choice_checks.gd` | 同期されるプレイヤー設定（`jump_height`、外見、浮遊など）：サーバー検証、ロールバックリプレイを伴うポリシー拒否、補正途中の切り替え、所有者専用フィールド、引き継ぎヒーローのデフォルト、共有リソースの隔離 |
 | `net_levels_checks.gd` | `adapter_levels_to_network`：`LevelSet`スペース、共有読み込み、空き位置配置を伴う複数人ポータル移動、一時停止なしのクライアント`LevelHost`保留遷移、タイムアウト／不一致切断、`NetConnectionOverlay`の入力透過 |
-| `net_travel_checks.gd` | `DemoTravelPolicy`の単独・グループポータル移動、不正ポータル拒否、`uid://`パス、空レベルの片付け、ENet往復移動、`DemoLostBadges`の切断バッジ |
+| `net_travel_checks.gd` | `DemoTravelPolicy`の単独・グループポータル移動、不正ポータル拒否、そのプレイヤーのゲームだけに送られる`STAYS_ON_LEVEL`（拒否、同じレベル内の移動、読み込めないレベル）、`uid://`パス、空レベルの片付け、ENet往復移動、`DemoLostBadges`の切断バッジ |
 | `net_travel_random_checks.gd` | 30シードの悪回線移動ファズシナリオで、ツリーと登録簿の一致、移動をまたぐ所有者専用アイテム保持、最終的なレベル・レプリカ収束を検証 |
 | `net_overlay_checks.gd` | `NetConnectionOverlay`の状態（接続中、接続済み、RTT予備を含む切断カウントダウン、終了理由）、一時停止中の**退出**ボタンクリック（Space（スペース）／Enterは無視）、**OK**による再開 |
 | `net_demo_objects_checks.gd` | `DemoNetGame`と`DemoUsePolicy`：バージョン検証、サーバー検証済みレバー／かがり火同期（近接およびクライアントの遠距離クリックインタラクト）、巡回レプリカのブロッカー注視（`look_offset`）同期、周回する帆船レプリカ、主人公の外見・選択同期 |
-| `net_demo_checks.gd` | ENetとメモリトランスポート上の`DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls`、`DemoBoot`エンドツーエンド検証：2人参加／光の柱、Tab観戦（`CameraArm.fade_target`、`CharacterMonitor.character`、`DemoLostBadges`フェードの同期）、レバー／ポータル移動、切断・再接続オーバーレイ、任意のDTLS初回プロンプト／エラー回復／暗号化参加、シングルプレイヤーホストの一時停止、F3のネットワークデバッグパネル、非ネットワーク起動フォールバック |
+| `net_demo_checks.gd` | ENetとメモリトランスポート上の`DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls`、`DemoBoot`エンドツーエンド検証：2人参加／光の柱、Tab観戦（`CameraArm.fade_target`、`CharacterMonitor.character`、`DemoLostBadges`フェードの同期）、レバー／ポータル移動（先にヒーローが消え、サーバーが拒否した移動では元に戻る）、切断・再接続オーバーレイ、任意のDTLS初回プロンプト／エラー回復／暗号化参加、シングルプレイヤーホストの一時停止、F3のネットワークデバッグパネル、非ネットワーク起動フォールバック |
 
 ## テストの振る舞い
 

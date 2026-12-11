@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ b6d9b4587270 -->
+<!-- translation of docs/en/controls.md @ ae040af55746 -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -154,10 +154,11 @@ basmak veya isteme Sol tuşla tıklamak yalnızca görüntülenen eylemi onaylar
 
 Kadim Çember yanındaki parlayan ışınlanma platformu Issız Ada'ya götürür; adadaki eşleşen platform ise Yeşil Vadi'ye
 döner. Bir platformun üzerine çıkmak "E Işınlan: …" istemini gösterir; inmek istemi gizler. E tuşuna basın (platforma
-hızlı koşuyla çıktıktan sonra Shift basılıyken de çalışır) veya isteme Sol tuşla tıklayın: yükleme ekranı geçişi örter
-ve kahraman, kamera arkasında ve kontroller yeniden açık hâlde hedef platformun yanında belirir. Geçiş boyunca basılı
-tutulan Sol tuş tekrar basılana kadar yok sayılır; basılı Sağ tuş + WASD tuşları veya Shift hemen devam eder.
-Ayrıntılar: [Seviyeler](systems/levels.md).
+hızlı koşuyla çıktıktan sonra Shift basılıyken de çalışır) veya isteme Sol tuşla tıklayın: kahraman ayaklarından
+yukarı doğru ışığa karışarak çözülür, ardından yükleme ekranı geçişi örter ve kahraman eksiksiz olarak, kamera
+arkasında ve kontroller yeniden açık hâlde hedef platformun yanında belirir. Geçiş boyunca basılı tutulan Sol tuş
+tekrar basılana kadar yok sayılır; basılı Sağ tuş + WASD tuşları veya Shift hemen devam eder. Ayrıntılar:
+[Seviyeler](systems/levels.md).
 
 ## Hızlı koşu ve zıplama
 
