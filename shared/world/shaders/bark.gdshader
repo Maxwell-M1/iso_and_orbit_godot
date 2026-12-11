@@ -3,7 +3,8 @@
 // rings on the end faces. A smooth pole has no furrows (furrows = 0), only the fibers remain. Campfire logs are charred
 // toward the middle (charred) and smolder in the furrows. The pattern is baked into seamless textures (the bark
 // texture) and lies on two planes along the trunk in mesh axes, offset by the node position: logs can lie at any angle,
-// and neighboring trees look different.
+// and neighboring trees look different. A moving object turns the offset off (vary_by_position), or its pattern would
+// slide over it.
 shader_type spatial;
 
 uniform sampler2D bark_detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -22,6 +23,9 @@ uniform float moss_amount : hint_range(0.0, 1.0) = 0.4;
 // Charring toward the middle of the log (campfire): 0 is none.
 uniform float charred : hint_range(0.0, 1.0) = 0.0;
 uniform float roughness : hint_range(0.0, 1.0) = 0.92;
+// Offsets the pattern by the node position, so that neighboring trees and logs differ. Off for a moving object (a
+// boat): there the offset would change every frame and the pattern would slide over the surface.
+uniform bool vary_by_position = true;
 
 // Relief depth at furrows = 1, m.
 const float RELIEF_DEPTH = 0.012;
@@ -40,7 +44,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 lp = local_position + NODE_POSITION_WORLD * 1.37;
+	vec3 lp = local_position + (vary_by_position ? NODE_POSITION_WORLD * 1.37 : vec3(0.0));
 	vec3 world_normal = normalize((MODEL_MATRIX * vec4(local_normal, 0.0)).xyz);
 	bool cap = abs(normalize(local_normal).y) > 0.7;
 	float pixel = length(fwidth(world_position));

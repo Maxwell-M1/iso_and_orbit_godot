@@ -436,7 +436,8 @@ func _check_offer_order() -> void:
 	await _teleport(Vector3.ZERO)
 
 
-## The boat runs on its real island route, at the configured speed, with a continuous wrap and repeatable bobbing.
+## The boat runs on its real island route, at the configured speed, with a continuous wrap and repeatable bobbing, and
+## the patterns of its materials move with it.
 func _check_boat() -> void:
 	print("\n== the boat sails around the island")
 	_levels.change_level(ISLAND)
@@ -465,6 +466,16 @@ func _check_boat() -> void:
 	boat.progress = 3.25
 	_expect(boat.visual.transform.is_equal_approx(pose) and boat.global_transform.is_equal_approx(place),
 			"the same progress gives the same place and bobbing regardless of local time")
+	# A pattern offset by the node's world position would slide over the moving boat.
+	var sliding := PackedStringArray()
+	for mesh: MeshInstance3D in boat.find_children("", "MeshInstance3D", true, false):
+		var material := mesh.material_override as ShaderMaterial
+		if material != null and material.shader.code.contains("NODE_POSITION_WORLD") \
+				and material.get_shader_parameter(&"vary_by_position") != false:
+			sliding.append(mesh.name)
+	if not sliding.is_empty():
+		print("  patterns tied to the world: ", ", ".join(sliding))
+	_expect(sliding.is_empty(), "the patterns of the boat's materials move with the boat")
 	boat.sailing.set_physics_process(true)
 	_levels.change_level(MEADOW)
 	await _finish_change()
