@@ -129,6 +129,7 @@ func _ready() -> void:
 	net_levels.following_failed.connect(_on_following_failed)
 	_levels.level_change_finished.connect(_update_controls.unbind(1))
 	_levels.level_change_failed.connect(_update_controls.unbind(2))
+	_game.connect(&"hero_leaving_changed", _update_controls.unbind(1))
 	_ui.screen_opened.connect(_on_screen_changed)
 	_ui.screen_closed.connect(_on_screen_changed)
 	session.world.object_spawned.connect(_on_object_spawned)
@@ -275,7 +276,11 @@ func _on_object_despawning(node: Node, reason: StringName) -> void:
 		_add_effect().play_at(body.global_position)
 
 
-func _on_object_event(_node: Node, event_name: StringName, args: Array) -> void:
+func _on_object_event(node: Node, event_name: StringName, args: Array) -> void:
+	# The server refuses the hero's travel by a portal: the hero, dissolved meanwhile, comes back.
+	if event_name == DemoTravelPolicy.STAYS_ON_LEVEL and node == _hero.character:
+		_game.call(&"cancel_hero_leaving")
+		return
 	if event_name == DemoNetGame.SPEECH and args.size() == 2 and _subtitles != null:
 		_subtitles.show_line(str(args[0]), str(args[1]))
 
@@ -299,9 +304,11 @@ func _on_screen_changed(_screen: UiScreen) -> void:
 	_update_controls()
 
 
-## The player drives the hero unless a window is open, the level changes or the camera follows another player.
+## The player drives the hero unless a window is open, the level changes, the hero leaves by a portal or the camera
+## follows another player.
 func _update_controls() -> void:
-	_hero.controls_enabled = not _ui.has_open_screens() and not _levels.is_changing() and _watched == null
+	_hero.controls_enabled = not _ui.has_open_screens() and not _levels.is_changing() \
+			and not _game.call(&"is_hero_leaving") and _watched == null
 
 
 # The camera follows [param body], a copy of another player, or the hero for null; it follows a model, which glides over

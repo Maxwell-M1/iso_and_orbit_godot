@@ -324,8 +324,8 @@ func _check_alone() -> void:
 	await _begin("each player travels alone: a player's game takes a portal, its character travels and the game"
 			+ " follows, the other player stays; a command for no portal or for a character not in the portal's group is"
 			+ " refused with a warning, one for a character outside the portal quietly (its game may still see it"
-			+ " inside); a travel by a uid:// path ends on its level; the meadow goes once no player is left on it",
-			false, 0.5)
+			+ " inside); a travel by a uid:// path ends on its level; the meadow goes once no player is left on it;"
+			+ " the player's game alone hears each travel that leaves its character on its level", false, 0.5)
 	var first := await _join("First")
 	var second := await _join("Second")
 	if first == null or second == null:
@@ -335,6 +335,13 @@ func _check_alone() -> void:
 	var walker := _character(first)
 	var other := _character(second)
 	var second_changes := second.changes
+	# How often each game hears that its character stays on its level.
+	var stays := {first = 0, second = 0}
+	for key: String in stays.keys():
+		var game: Game = first if key == "first" else second
+		game.session.world.object_event.connect(func(_node: Node, event_name: StringName, _args: Array) -> void:
+			if event_name == DemoTravelPolicy.STAYS_ON_LEVEL:
+				stays[key] += 1)
 	_tree.call(&"expect_error", "which is no portal")
 	first.session.send_command(DemoTravelPolicy.TRAVEL_COMMAND, ["Travel"], _copy(first, walker))
 	first.session.send_command(DemoTravelPolicy.TRAVEL_COMMAND, [str(HOME_PAD)], _copy(first, walker))
@@ -347,6 +354,8 @@ func _check_alone() -> void:
 	_take_pad(first)
 	await _ticks(20)
 	var not_in_group := _on(walker) == "island" and not _world.is_in_transit(walker)
+	await _wait_for(func() -> bool: return stays.first >= 3, 5.0)
+	var refused_stays: int = stays.first
 	var missed: Array = _tree.call(&"take_expected_errors")
 	walker.add_to_group(&"player")
 	_take_pad(first)
@@ -361,15 +370,28 @@ func _check_alone() -> void:
 	await _wait_for(func() -> bool:
 		return _on(walker) == "island" and not _world.is_in_transit(walker) and _settled(first))
 	var back := _on(walker) == "island" and _shows(first) == "island"
+	var away_stays: int = stays.first
+	# A travel within the level, then one whose level cannot come: the character stays on the island both times.
+	_policy.travel(walker, ISLAND)
+	await _wait_for(func() -> bool: return stays.first > away_stays and not _world.is_in_transit(walker), 5.0)
+	var within: bool = _on(walker) == "island" and _shows(first) == "island" and stays.first == away_stays + 1
+	_policy.travel(walker, MISSING)
+	await _wait_for(func() -> bool: return stays.first > away_stays + 1 and not _world.is_in_transit(walker), 5.0)
+	var not_coming: bool = _on(walker) == "island" and _shows(first) == "island" and stays.first == away_stays + 2
 	await _wait_for(func() -> bool: return _level_set.get_level(MEADOW) == null, 5.0)
 	var gone := _level_set.get_level(MEADOW) == null and _level_set.get_level(ISLAND) != null
 	print(("refused outside the pad %s, not in its group %s, the warnings that did not come %s; travelled %s, its game"
-			+ " shows %s, the other stays %s; back by %s %s; the meadow gone %s; errors %d") % [outside, not_in_group,
-			missed, travelled, first.shown, stayed, uid, back, gone, _error_count() - errors])
+			+ " shows %s, the other stays %s; back by %s %s; the meadow gone %s; staying heard after the refusals %d,"
+			+ " after the travels away %d, within %s, to a level that cannot come %s, by the other game %d; errors %d")
+			% [outside, not_in_group, missed, travelled, first.shown, stayed, uid, back, gone, refused_stays,
+			away_stays, within, not_coming, stays.second, _error_count() - errors])
 	_expect(outside and not_in_group and missed.is_empty(),
 			"a command for no portal, outside the portal or not in its group is refused, and the server warns")
 	_expect(travelled and stayed, "a player who takes a portal travels and its game follows; the other player stays")
 	_expect(back, "a travel by a uid:// path ends on its level")
+	_expect(refused_stays == 3 and away_stays == 3 and within and not_coming and stays.second == 0,
+			"the player's game alone hears each travel that leaves its character on its level: the refused ones, one"
+			+ " within the level and one whose level cannot come; not the ones that take it away")
 	_expect(gone, "a level players have been on goes once no player is left; the arrival level stays")
 	_expect(_error_count() == errors and first.failed.is_empty(), "nothing else warns")
 	await _end()

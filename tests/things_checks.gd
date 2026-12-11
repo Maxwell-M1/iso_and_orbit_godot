@@ -365,8 +365,9 @@ func _check_lever() -> void:
 	_expect(not allowed and not lever.on, "a body outside the interactable's user group cannot use it")
 
 
-## Overlapping areas share one offer: the closer or higher-priority area wins, and leaving or freeing it restores
-## the previous one.
+## A pad's travel asked for, not made (as a server may refuse it), leaves the dissolved hero waiting; called off, it
+## brings the hero back. Overlapping areas share one offer: the closer or higher-priority area wins, and leaving or
+## freeing it restores the previous one.
 func _check_offer_order() -> void:
 	print("\n== a lever beside a portal shares one action")
 	var level := _levels.get_current_level()
@@ -393,9 +394,15 @@ func _check_offer_order() -> void:
 	await _teleport(portal.global_position)
 	var portal_offered := prompt.get_offer() == portal
 	_send_key(KEY_E)
+	await _wait_until(func() -> bool: return travels[0] > 0, ceili(2.0 * Engine.physics_ticks_per_second))
 	await _ticks(2)
-	_expect(portal_offered and travels[0] == 1 and not lever.on,
-			"one press confirms only the closer portal inside the lever's area")
+	var waits: bool = _main.call(&"is_hero_leaving") and not _player.visual.visible and not _hero.controls_enabled
+	_main.call(&"cancel_hero_leaving")
+	await _ticks(2)
+	_expect(portal_offered and travels[0] == 1 and not lever.on and waits,
+			"one press confirms only the closer portal inside the lever's area: the hero dissolves and waits for it")
+	_expect(not _main.call(&"is_hero_leaving") and _player.visual.visible and _hero.controls_enabled,
+			"a travel that does not happen brings the hero back with the controls")
 	await _teleport(lever.global_position + Vector3(-1.5, 0, 0))
 	_send_key(KEY_E)
 	await _ticks(2)

@@ -206,6 +206,7 @@ func _checks() -> Array[Callable]:
 		_check_travel_back_by_click,
 		_check_portals_side_by_side,
 		_check_failed_change,
+		_check_pad_to_nowhere,
 		_check_auto_travel,
 		_check_slow_motion,
 		_check_controls_given_back,
@@ -1320,24 +1321,34 @@ func _check_prompt() -> void:
 	_expect(hidden_after, "walking away hides the offer")
 
 
-## E on the pad, with Shift held (the hero sprints onto the pad): the loading screen with the name of the island and a
-## bar that only grows to the end, at least the shortest time; meanwhile the game is paused, the hero takes no input,
-## the settings key does not open the settings and a second request is refused; the meadow is freed. On the island the
-## hero stands at its spawn point, faces its way, the camera behind it, and nothing is left from the meadow: no
-## destination, no marker, no waiting follow.
+## E on the pad, with Shift held (the hero sprints onto the pad): first the hero dissolves, with the controls off and
+## no offer; once it is gone, the loading screen with the name of the island and a bar that only grows to the end, at
+## least the shortest time; meanwhile the game is paused, the hero takes no input, the settings key does not open the
+## settings and a second request is refused; the meadow is freed. On the island the hero stands whole at its spawn
+## point, faces its way, the camera behind it, and nothing is left from the meadow: no destination, no marker, no
+## waiting follow.
 func _check_travel_by_key() -> void:
 	print("\n== the key on the pad, with Shift held: the island behind the loading screen")
 	var pad := _get_portal()
 	_player.stamina.refill()
 	_player.stamina.spend(_player.stamina.max_value * 0.5)
-	var stamina_before := _player.stamina.get_ratio()
 	await _teleport(pad.global_position)
 	await _ticks(2)
 	var offered := _prompt.visible
 	var meadow: WeakRef = weakref(_levels.get_current_level())
 	var orphans_before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	_send_key(KEY_E, true)
-	var started := await _wait_for_start()
+	await _frames(2)
+	var dissolve := _main.get(&"hero_dissolve") as DemoHeroDissolve
+	var leaving: bool = _main.call(&"is_hero_leaving") and not _hero.controls_enabled and not _prompt.visible \
+			and dissolve != null and dissolve.is_playing()
+	await _frames(20)
+	var amount := _dissolved_part()
+	var screen_waits := not _loading.is_open() and amount > 0.0 and amount < 1.0
+	var started := await _wait_for_start(ceili(dissolve.duration * 60.0) + 30 if dissolve != null else 10)
+	# The hero rests while it dissolves: the stamina is compared from the start of the change.
+	var stamina_before := _player.stamina.get_ratio()
+	var gone := not _player.visual.visible
 	var busy := _levels.change_level(ISLAND)
 	var title := (_loading.get_node("%Title") as Label).text
 	var hidden := not (_main.get_node("Hud") as CanvasLayer).visible and not _prompt.visible
@@ -1369,8 +1380,12 @@ func _check_travel_by_key() -> void:
 		model_angle, camera_angle, _mover.has_destination(), _marker.visible, _rig.is_follow_waiting(), _tree.paused,
 		_hero.controls_enabled, _loading.is_open(), meadow.get_ref() == null, orphans_before, orphans_after,
 		stamina_before, stamina_after])
-	_expect(offered and started and busy == ERR_BUSY,
-			"the key on the pad, with Shift held, starts the change; a second request is refused")
+	print("leaving at once %s; after 20 frames %.2f of the model dissolved, the screen waits %s; gone when it came %s"
+			% [leaving, amount, screen_waits, gone])
+	_expect(offered and leaving and screen_waits,
+			"the key on the pad, with Shift held, dissolves the hero first: the controls off, no offer, no screen yet")
+	_expect(started and gone and busy == ERR_BUSY,
+			"once the hero has dissolved, the change starts with the hero gone; a second request is refused")
 	_expect(title == "Lonely Isle" and hidden and controls_off,
 			"the loading screen names the island; the interface is hidden and the controls are off")
 	_expect(change.paused and change.grew and change.bar[-1] == 1.0 and change.frames * DT >= _levels.min_loading_time,
@@ -1384,6 +1399,8 @@ func _check_travel_by_key() -> void:
 			"the click and the settings key during the change are lost; no destination, no marker, no waiting follow")
 	_expect(not _tree.paused and _hero.controls_enabled and not _loading.is_open(),
 			"after the change the game runs, the controls are back, the screen is gone")
+	_expect(_player.visual.visible and _dissolved_part() == 0.0 and not _main.call(&"is_hero_leaving"),
+			"the hero arrives whole")
 	_expect(absf(stamina_after - stamina_before) < 0.1, "the stamina is kept")
 	_player.stamina.refill()
 
@@ -1485,7 +1502,7 @@ func _check_travel_back_by_click() -> void:
 	_send_button(MOUSE_BUTTON_LEFT, true, center)
 	await _frames(1)
 	_send_button(MOUSE_BUTTON_LEFT, false, center)
-	var started := await _wait_for_start()
+	var started := await _wait_for_start(120)
 	var destination := _mover.has_destination()
 	await _wait_for_change()
 	await _ticks(2)
@@ -1720,6 +1737,39 @@ func _check_wrong_level() -> void:
 			"a missing file and a file that is not a scene are refused")
 	_expect(not _levels.is_changing() and not _loading.is_open() and _levels.get_current_level() == level,
 			"the level stays, and no loading screen comes")
+
+
+## A pad that leads to no level: the hero dissolves, the host refuses the change with an error, and the hero comes
+## back whole, with the controls and the pad's offer.
+func _check_pad_to_nowhere() -> void:
+	print("\n== a pad that leads nowhere: the hero dissolves and comes back")
+	var pad := _get_portal()
+	var target := pad.target_level
+	pad.target_level = "res://no_such_level.tscn"
+	await _teleport(pad.global_position)
+	await _ticks(2)
+	var dissolve := _main.get(&"hero_dissolve") as DemoHeroDissolve
+	_tree.call(&"expect_error", "leads to")
+	_send_key(KEY_E)
+	await _frames(ceili(dissolve.duration * 60.0) + 10)
+	var missed: Array = _tree.call(&"take_expected_errors")
+	var back: bool = not _main.call(&"is_hero_leaving") and _player.visual.visible and _dissolved_part() == 0.0 \
+			and _hero.controls_enabled
+	print("the error reported %s; the hero back whole %s, a change %s, the offer %s" % [missed.is_empty(), back,
+			_levels.is_changing(), _prompt.get_offer() == pad])
+	_expect(missed.is_empty() and back and not _levels.is_changing() and _prompt.get_offer() == pad,
+			"a pad that leads nowhere: an error, and the hero comes back whole, with the controls and the offer")
+	pad.target_level = target
+	await _teleport(pad.global_position + Vector3(0, 0, 3.5))
+
+
+## How far the hero's model has dissolved: the value of its first mesh, 0 when none is set.
+func _dissolved_part() -> float:
+	var meshes := _player.visual.find_children("*", "MeshInstance3D", true, false)
+	if meshes.is_empty():
+		return 0.0
+	var value: Variant = (meshes[0] as MeshInstance3D).get_instance_shader_parameter(DemoHeroDissolve.AMOUNT)
+	return float(value) if value != null else 0.0
 
 
 ## Waits until the loading screen opens after the accepted request, no longer than [param max_frames]. Returns

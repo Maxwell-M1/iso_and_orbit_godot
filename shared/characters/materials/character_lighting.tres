@@ -15,7 +15,39 @@ uniform float specular : hint_range(0.0, 1.0, 0.01) = 0.5;
 group_uniforms Emission;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy : hint_range(0.0, 8.0, 0.01) = 0.0;
+group_uniforms Dissolve;
+// The game dissolves a model by these values of each of its meshes (GeometryInstance3D.set_instance_shader_parameter):
+// how far, from 0 (whole) to 1 (gone), and the world height of the model's lowest point with the model's height.
+instance uniform float dissolve_amount : hint_range(0.0, 1.0) = 0.0;
+instance uniform vec2 dissolve_span = vec2(0.0, 2.0);
+// The glowing edge where the model burns away.
+uniform vec4 dissolve_glow : source_color = vec4(0.45, 0.85, 1.0, 1.0);
+uniform float dissolve_glow_energy : hint_range(0.0, 16.0, 0.1) = 6.0;
 group_uniforms;
+
+varying vec3 world_position;
+
+// A pseudo-random value of a lattice point, 0 to 1.
+float dissolve_hash(vec3 point) {
+	point = fract(point * 0.3183099 + vec3(0.1, 0.2, 0.3)) * 17.0;
+	return fract(point.x * point.y * point.z * (point.x + point.y + point.z));
+}
+
+// Smooth value noise, 0 to 1: the grain that breaks the dissolving edge into flakes.
+float dissolve_noise(vec3 point) {
+	vec3 cell = floor(point);
+	vec3 part = fract(point);
+	part = part * part * (3.0 - 2.0 * part);
+	float near_bottom = mix(dissolve_hash(cell), dissolve_hash(cell + vec3(1.0, 0.0, 0.0)), part.x);
+	float near_top = mix(dissolve_hash(cell + vec3(0.0, 1.0, 0.0)), dissolve_hash(cell + vec3(1.0, 1.0, 0.0)), part.x);
+	float far_bottom = mix(dissolve_hash(cell + vec3(0.0, 0.0, 1.0)), dissolve_hash(cell + vec3(1.0, 0.0, 1.0)), part.x);
+	float far_top = mix(dissolve_hash(cell + vec3(0.0, 1.0, 1.0)), dissolve_hash(cell + vec3(1.0, 1.0, 1.0)), part.x);
+	return mix(mix(near_bottom, near_top, part.y), mix(far_bottom, far_top, part.y), part.z);
+}
+
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	float influence = clamp(lighting_influence, 0.0, 1.0);
@@ -24,5 +56,18 @@ void fragment() {
 	SPECULAR = specular * influence;
 	ROUGHNESS = roughness;
 	EMISSION = emission_color.rgb * emission_energy + albedo_color.rgb * (1.0 - influence);
+	if (dissolve_amount > 0.0) {
+		float height = (world_position.y - dissolve_span.x) / max(dissolve_span.y, 0.01);
+		float grain = dissolve_noise(world_position * 7.0) * 0.65 + dissolve_noise(world_position * 19.0) * 0.35;
+		// The edge climbs from below the feet to above the head; the grain breaks it into flakes.
+		float front = mix(-0.25, 1.25, dissolve_amount);
+		float depth = height + (grain - 0.5) * 0.4 - front;
+		if (depth < 0.0) {
+			discard;
+		}
+		float edge = 1.0 - smoothstep(0.0, 0.06, depth);
+		ALBEDO = mix(ALBEDO, dissolve_glow.rgb, edge * 0.5);
+		EMISSION += dissolve_glow.rgb * dissolve_glow_energy * edge;
+	}
 }
 "

@@ -718,6 +718,8 @@ func _check_world_brazier_and_portal() -> void:
 	await _wait_until(func() -> bool: return requested[0] > 0, 360)
 	await _ticks(10)
 	_expect(requested[0] == 1, "clicking the portal from afar walks onto the pad and requests travel once")
+	# The hero dissolved before the request and waits for a change that does not come here: it is brought back.
+	_main.call(&"cancel_hero_leaving")
 	_levels.portal_travel_requested.disconnect(on_travel)
 	_levels.portals_change_level = previous_change
 	_mover.stop()
@@ -801,6 +803,7 @@ func _check_interaction_modes() -> void:
 	await _ticks(2)
 	_send_button(MOUSE_BUTTON_LEFT, false, portal_screen)
 	await _wait_until(func() -> bool: return portal_requests[0] > 0, 360)
+	_main.call(&"cancel_hero_leaving")
 	_levels.portal_travel_requested.disconnect(on_travel)
 	_levels.portals_change_level = previous_change
 	_mover.stop()
@@ -1612,13 +1615,18 @@ func _check_nodes_survive_reparent() -> void:
 
 
 # Stands the hero on [param pad] and uses it as the player does (the interact key, unless the pad travels by itself),
-# then waits until the level change that this starts has finished.
+# then waits until the level change that this starts has finished. The key makes the hero dissolve first: the change
+# starts once it is gone.
 func _use_pad(pad: LevelPortal) -> void:
 	await _teleport(pad.global_position)
 	await _ticks(4)
+	var wait := 30
 	if not pad.auto_travel:
 		_send_key(KEY_E)
-	await _wait_until(func() -> bool: return _levels.is_changing(), 30)
+		var dissolve := _main.get(&"hero_dissolve") as DemoHeroDissolve
+		if dissolve != null:
+			wait += ceili(dissolve.duration * Engine.physics_ticks_per_second)
+	await _wait_until(func() -> bool: return _levels.is_changing(), wait)
 	if _levels.is_changing():
 		await _levels.level_change_finished
 	await _ticks(6)

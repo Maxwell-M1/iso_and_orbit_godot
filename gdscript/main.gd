@@ -1,9 +1,14 @@
 @tool
 extends Node3D
 ## The demo game: puts the levels ([LevelHost]), the hero ([PlayableHero]) and the interface together. The hero starts
-## at the spawn point of the start level; nearby actions share one offer ([ActionPrompt]), and the
-## loading screen covers the change of the level. The places found are remembered for the session: a level loaded again
-## does not announce them anew.
+## at the spawn point of the start level; nearby actions share one offer ([ActionPrompt]), and the loading screen covers
+## the change of the level. A hero who takes a portal dissolves into light first ([member hero_dissolve]), and the level
+## changes once it is gone. The places found are remembered for the session: a level loaded again does not announce them
+## anew.
+
+## The hero starts to leave by a portal ([param leaving] true), or it stays after all or has arrived (false): see
+## [method is_hero_leaving].
+signal hero_leaving_changed(leaving: bool)
 
 @export var levels: LevelHost:
 	set(value):
@@ -31,6 +36,8 @@ extends Node3D
 ## Where the debug panels of the game stand, apart from one another; a game over the network puts its own panels
 ## there too. It stays on screen while the level changes.
 @export var debug_panels: DebugPanelDock
+## Dissolves the hero who takes a portal; the portal travels once the hero is gone. Empty: the portal travels at once.
+@export var hero_dissolve: DemoHeroDissolve
 
 ## What activating an interactable the player confirmed does: the one place where interaction becomes an action.
 ## Empty: the hero activates the interactable directly ([method Interactable.interact]). A game over the network sets
@@ -47,6 +54,10 @@ var _offers_here: Array[Node] = []
 var _ui_root: UiRoot
 var _highlight_nearby := true
 var _nearby_highlighted: Interactable
+# The portal the hero leaves by while it dissolves; null otherwise.
+var _leaving_portal: LevelPortal
+# The hero has dissolved and its portal has asked to travel: the hero waits, hidden, for the level to change.
+var _hero_gone := false
 
 const _PROMPT_HIGHLIGHT_SOURCE := &"prompt"
 
@@ -66,6 +77,9 @@ func _ready() -> void:
 	levels.level_loaded.connect(_on_level_loaded)
 	levels.level_change_finished.connect(_on_level_change_finished)
 	levels.level_change_failed.connect(_on_level_change_failed)
+	levels.level_change_cancelled.connect(_end_leaving.unbind(1))
+	if hero_dissolve != null:
+		hero_dissolve.dissolved.connect(_on_hero_dissolved)
 	action_prompt.confirmed.connect(_on_action_confirmed)
 	action_prompt.visibility_changed.connect(_sync_nearby_highlight)
 	get_tree().node_added.connect(_on_node_added)
@@ -99,7 +113,7 @@ func _on_action_confirmed(source: Node) -> void:
 	if not action_prompt.enabled or not hero.controls_enabled or levels.is_changing() or not _can_use(source):
 		return
 	if source is LevelPortal:
-		(source as LevelPortal).travel()
+		take_portal(source as LevelPortal)
 	elif source is Interactable:
 		_activate_interactable(source as Interactable, hero.character)
 
@@ -110,11 +124,11 @@ func _on_interact_requested(target: Interactable, actor: Node3D) -> void:
 	if target.proximity_area is LevelPortal:
 		var portal := target.proximity_area as LevelPortal
 		if _can_use(portal):
-			portal.travel()
+			take_portal(portal)
 	elif target.get_parent() is LevelPortal:
 		var parent_portal := target.get_parent() as LevelPortal
 		if _can_use(parent_portal):
-			parent_portal.travel()
+			take_portal(parent_portal)
 	else:
 		_activate_interactable(target, actor)
 
@@ -127,7 +141,73 @@ func _activate_interactable(target: Interactable, actor: Node3D) -> void:
 
 
 func _is_interaction_suppressed() -> bool:
-	return levels.is_changing() or (_ui_root != null and _ui_root.has_open_screens())
+	return levels.is_changing() or is_hero_leaving() or (_ui_root != null and _ui_root.has_open_screens())
+
+
+## Whether the hero leaves by a portal: it dissolves, or it has dissolved and waits, hidden, for the level to change.
+## The controls are off and nothing is offered meanwhile.
+func is_hero_leaving() -> bool:
+	return _leaving_portal != null or _hero_gone
+
+
+## Brings the hero back, whole and in control, when its travel does not take it to another level: a game over the
+## network calls it when the server says the hero stays on its level ([constant DemoTravelPolicy.STAYS_ON_LEVEL]).
+## Nothing happens while the hero is not leaving.
+func cancel_hero_leaving() -> void:
+	if not is_hero_leaving():
+		return
+	_end_leaving()
+	hero.controls_enabled = not levels.is_changing()
+	_offer_here()
+
+
+## The hero takes [param portal], a portal of the level it stands in and may use (the action prompt and a click check
+## so before they call this): it dissolves ([member hero_dissolve]) with the controls off, and then the portal travels
+## if the hero still stands in it. A second request meanwhile does nothing.
+func take_portal(portal: LevelPortal) -> void:
+	if hero_dissolve == null:
+		portal.travel()
+		return
+	if is_hero_leaving():
+		return
+	_leaving_portal = portal
+	hero.controls_enabled = false
+	hero.mover.stop()
+	action_prompt.dismiss()
+	_sync_nearby_highlight()
+	hero_dissolve.play(hero.character.visual)
+	hero_leaving_changed.emit(true)
+
+
+func _on_hero_dissolved() -> void:
+	if _leaving_portal == null:
+		return
+	var portal: LevelPortal = _leaving_portal if is_instance_valid(_leaving_portal) else null
+	_leaving_portal = null
+	_hero_gone = true
+	# A change that has started meanwhile (over the network the others' travel takes everyone along) brings the hero
+	# back on the new level.
+	if levels.is_changing():
+		return
+	if portal == null or not _can_use(portal):
+		cancel_hero_leaving()
+		return
+	portal.travel()
+	# A host that changes the level itself has started the change now, or has refused it; one that leaves the portals
+	# to the game (over the network the server decides) waits for the change or a refusal.
+	if levels.portals_change_level and not levels.is_changing():
+		cancel_hero_leaving()
+
+
+# The hero is whole and visible again, and no longer leaves.
+func _end_leaving() -> void:
+	var was_leaving := is_hero_leaving()
+	_leaving_portal = null
+	_hero_gone = false
+	if hero_dissolve != null:
+		hero_dissolve.restore()
+	if was_leaving:
+		hero_leaving_changed.emit(false)
 
 
 func _on_level_change_started(_path: String) -> void:
@@ -145,6 +225,8 @@ func _on_level_loaded(level: Node3D, spawn: Node3D) -> void:
 	_watch_places(level)
 	_watch_patrols(level)
 	_watch_interactables(level)
+	# A hero who left by a portal arrives whole, behind the loading screen.
+	_end_leaving()
 	if places_hero:
 		hero.place_at(spawn)
 	hud.visible = true
@@ -156,6 +238,7 @@ func _on_level_change_finished(_level: Node3D) -> void:
 
 
 func _on_level_change_failed(_path: String, _error: Error) -> void:
+	_end_leaving()
 	hud.visible = true
 	hero.controls_enabled = true
 	# The hero still stands at the portal: the offer comes back.
@@ -171,8 +254,9 @@ func _physics_process(_delta: float) -> void:
 
 ## Offer the best usable area: higher priority first, then closest to the hero (with hysteresis and facing tie-break).
 func _offer_here() -> void:
-	# Without the hero in the world (the game closing, the scene changing) there is nothing to offer.
-	if levels.is_changing() or not hero.character.is_inside_tree():
+	# Without the hero in the world (the game closing, the scene changing) there is nothing to offer; nor while it
+	# leaves by a portal.
+	if levels.is_changing() or is_hero_leaving() or not _hero_in_world():
 		return
 	for index in range(_offers_here.size() - 1, -1, -1):
 		var candidate: Variant = _offers_here[index]
@@ -203,6 +287,14 @@ func _pick_best_offer() -> Node:
 	var chosen := Interactable.pick_nearby(anchors, priorities, hero.character.global_position, _hero_forward(),
 			_offers_here.find(action_prompt.get_offer()))
 	return _offers_here[chosen] if chosen >= 0 else null
+
+
+# Whether the hero stands in the world: its character and the model the offers read are in the tree. A character that
+# leaves the tree takes its children out first, and only then do the areas it stands in hear it go.
+func _hero_in_world() -> bool:
+	var character := hero.character if hero != null else null
+	return character != null and character.is_inside_tree() \
+			and (character.visual == null or character.visual.is_inside_tree())
 
 
 func _hero_forward() -> Vector3:

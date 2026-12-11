@@ -37,6 +37,8 @@ const ENET_SERVER := "127.0.0.1"
 const LEVER := ^"Things/Lever"
 const KNIGHT := ^"NavigationRegion3D/Characters/Knight"
 const PAD := ^"Travel/IslandPad"
+## The island's pad back to the meadow.
+const HOME_PAD := ^"Travel/HomePad"
 # How long a level may take to come, in real time, s.
 const LOAD_SECONDS := 60.0
 
@@ -651,8 +653,8 @@ func _check_dtls_demo() -> void:
 
 
 func _check_single_game() -> void:
-	var host := await _begin_host("the single game: a host that lets nobody in, stops for a window and changes the"
-			+ " level", true)
+	var host := await _begin_host("the single game: a host that lets nobody in, stops for a window, changes the"
+			+ " level after the hero dissolves, and brings the hero back when its server refuses a travel", true)
 	if host == null:
 		await _end()
 		return
@@ -680,18 +682,41 @@ func _check_single_game() -> void:
 			"the settings window pauses the game through its server, and its close goes on")
 	var pad := _server_level(MEADOW).get_node(PAD) as LevelPortal
 	await _put(client, pad.global_position)
-	(_levels_of(client).get_current_level().get_node(PAD) as LevelPortal).travel()
+	var game := client.get_game()
+	var hero := _hero_of(client)
+	game.call(&"take_portal", _levels_of(client).get_current_level().get_node(PAD) as LevelPortal)
+	await _ticks(2)
+	var dissolving: bool = game.call(&"is_hero_leaving") and not hero.controls_enabled
 	await _wait_for(func() -> bool:
 		return _settled(client) and _levels_of(client).get_current_level().scene_file_path == Levels.ISLAND, 30.0)
-	_expect(_in_play(client) and _levels_of(client).get_current_level().scene_file_path == Levels.ISLAND,
-			"a pad takes the hero to the island")
+	var whole: bool = hero.character.visual.visible and not game.call(&"is_hero_leaving") and hero.controls_enabled
+	_expect(_in_play(client) and _levels_of(client).get_current_level().scene_file_path == Levels.ISLAND
+			and dissolving and whole, "a pad takes the hero to the island: it dissolves there and arrives whole")
+	# The server refuses a travel: its island pad lets no body of the players travel now.
+	var home_pad := _server_level(Levels.ISLAND).get_node(HOME_PAD) as LevelPortal
+	var travellers := home_pad.traveller_group
+	home_pad.traveller_group = &"nobody"
+	await _put(client, home_pad.global_position)
+	_tree.call(&"expect_error", "lets only the bodies")
+	game.call(&"take_portal", _levels_of(client).get_current_level().get_node(HOME_PAD) as LevelPortal)
+	await _ticks(2)
+	var refused_leaving: bool = game.call(&"is_hero_leaving")
+	await _wait_for(func() -> bool: return not game.call(&"is_hero_leaving"), 10.0)
+	var missed: Array = _tree.call(&"take_expected_errors")
+	home_pad.traveller_group = travellers
+	_expect(refused_leaving and missed.is_empty() and not game.call(&"is_hero_leaving")
+			and hero.character.visual.visible and hero.controls_enabled
+			and _levels_of(client).get_current_level().scene_file_path == Levels.ISLAND,
+			"a travel the server refuses brings the dissolved hero back on its level, with the controls")
 	_expect(_error_count() == errors, "nothing warns")
-	# The window is open when the game ends: the pause goes with the server.
+	# The window is open when the game ends, the hero on the pad: the pause goes with the server, and the pad's offer
+	# goes quietly with the hero.
 	ui.open(ui.settings_screen)
 	await _ticks(2)
 	var paused_at_end := _tree.paused
 	await _end()
 	_expect(paused_at_end and not _tree.paused, "a game that ends paused leaves the tree running")
+	_expect(_error_count() == errors, "a game that ends with its hero on a pad goes quietly")
 
 
 func _check_isolation() -> void:

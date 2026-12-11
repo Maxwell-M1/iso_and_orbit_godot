@@ -22,6 +22,11 @@ extends Node
 
 ## The command a player's game sends to travel by a portal: the portal's path from its level.
 const TRAVEL_COMMAND := &"travel"
+## The event of a player's character the server sends to that player's game alone when a travel the character asked
+## for or made ends with it on the level it set off from: the portal does not let it travel, the character is not in
+## it, the travel cannot start or is called off, or it leads to a place on the same level. The game brings its hero
+## back, as it dissolves while it waits for the travel.
+const STAYS_ON_LEVEL := &"stays_on_level"
 # How often the server looks for levels without players, in physics ticks.
 const _LOOK_TICKS := 15
 
@@ -187,12 +192,39 @@ func _physics_process(_delta: float) -> void:
 				known.erase(id)
 
 
-# The travel of [param node] alone, remembered until it ends: its level does not go meanwhile.
+# The travel of [param node] alone, remembered until it ends: its level does not go meanwhile. If it ends with
+# [param node] on the level it sets off from, its player's game hears so ([constant STAYS_ON_LEVEL]). The world moves
+# the object and ends its transit only in its next apply phase, so the travel's own facts decide, not the world.
 func _start_trip(node: Node, path: String, spawn_name: StringName) -> NetOperation:
+	var level := net_levels.get_level(_world.get_space(node))
 	var operation := net_levels.travel(node, path, spawn_name)
 	if operation != null:
-		_trips[operation] = LevelSet.file_of(path)
+		var file := LevelSet.file_of(path)
+		_trips[operation] = file
+		var node_id := node.get_instance_id()
+		operation.finished.connect(_on_trip_finished.bind(node_id, level != null and level.scene_file_path == file))
+		operation.cancelled.connect(_on_trip_cancelled.bind(operation, node_id))
 	return operation
+
+
+# Server: the travel of the object [param node_id] has arrived; one [param within] the level it set off from tells its
+# player's game.
+func _on_trip_finished(node_id: int, within: bool) -> void:
+	if within:
+		_tell_stays(instance_from_id(node_id) as Node)
+
+
+# Server: [param operation], the travel of the object [param node_id], is called off: by a call (its level cannot come,
+# a newer travel takes its place) or by its deadline, the object stays where it was, and its player's game hears so;
+# a newer travel of the same object tells in its turn. Called off as the object leaves, changes its owner or level, or
+# as the session ends, it tells nothing.
+func _on_trip_cancelled(reason: StringName, operation: NetOperation, node_id: int) -> void:
+	if reason != NetOperation.CANCELLED_BY_CALL and reason != NetOperation.TIMEOUT:
+		return
+	for other: NetOperation in _trips.keys():
+		if other != operation and other.is_running() and other.object_id == operation.object_id:
+			return
+	_tell_stays(instance_from_id(node_id) as Node)
 
 
 # The level of [param group] is in play and its starter goes there now: so does everyone on the old level, and newcomers
@@ -222,16 +254,27 @@ func _on_travel_command(slot: PlayerSlot, node: Node, portal_path: String) -> vo
 	if portal == null or body == null or not level.is_ancestor_of(portal):
 		push_warning("DemoTravelPolicy: the player %s asked to travel by \"%s\", which is no portal of the level of %s."
 				% [slot.name, portal_path, node.name])
+		_tell_stays(node)
 		return
 	if not portal.is_traveller(body):
 		push_warning("DemoTravelPolicy: the portal %s lets only the bodies of the group \"%s\" travel; %s is not in it."
 				% [portal.name, portal.traveller_group, node.name])
+		_tell_stays(node)
 		return
 	# Not a mistake of the game: at the portal's edge the player's game may still see its predicted character inside
 	# while the server's stands just out. The character stays, with no warning, and the game takes it back out.
 	if not portal.has_body(body):
+		_tell_stays(node)
 		return
-	travel(body, portal.target_level, portal.target_spawn)
+	# Once started, the travel tells the game itself if it ends on this level.
+	if travel(body, portal.target_level, portal.target_spawn) == null:
+		_tell_stays(node)
+
+
+# Server: tells the game of the player of [param node] that it stays on its level ([constant STAYS_ON_LEVEL]).
+func _tell_stays(node: Node) -> void:
+	if _world != null and is_instance_valid(node) and _world.get_space(node) != null:
+		_world.emit_event(node, STAYS_ON_LEVEL, [], NetEvent.Audience.OWNER)
 
 
 # Server: a newcomer gets its character on the arrival level, once that level is in play.

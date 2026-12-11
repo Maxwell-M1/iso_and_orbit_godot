@@ -28,6 +28,7 @@
 [ext_resource type="Resource" uid="uid://cocfykudxb5dq" path="res://shared/ui/cursors/cursor_portal.tres" id="24_fqmum"]
 [ext_resource type="Resource" uid="uid://c6gihtjawrn5u" path="res://shared/ui/cursors/cursor_talk.tres" id="25_e0gea"]
 [ext_resource type="Script" uid="uid://dfmdegxfdk7t2" path="res://gdscript/demo/controls_hint.gd" id="29_fqmum"]
+[ext_resource type="PackedScene" uid="uid://y5ybhkvjl2wc" path="res://gdscript/demo/hero_dissolve.tscn" id="30_e0gea"]
 [ext_resource type="Script" uid="uid://y03p3w0thnjd" path="res://gdscript/demo/hint_line.gd" id="30_fqmum"]
 
 [sub_resource type="Resource" id="Resource_kegqw"]
@@ -109,7 +110,7 @@ script = ExtResource("30_fqmum")
 id = &"menu"
 text = "{toggle_settings} — settings"
 
-[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles", "debug_panels")]
+[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles", "debug_panels", "hero_dissolve")]
 script = ExtResource("1_main")
 levels = NodePath("Levels")
 hero = NodePath("Hero")
@@ -117,6 +118,7 @@ hud = NodePath("Hud")
 action_prompt = NodePath("Hud/ActionPrompt")
 subtitles = NodePath("Hud/Subtitles")
 debug_panels = NodePath("DebugPanels/Dock")
+hero_dissolve = NodePath("HeroDissolve")
 
 [node name="Levels" type="Node3D" parent="." unique_id=412706328 node_paths=PackedStringArray("initial_level", "loading_screen")]
 script = ExtResource("2_levels")
@@ -207,3 +209,5 @@ bindings = Array[ExtResource("20_4qdjk")]([SubResource("Resource_kegqw"), SubRes
 script = ExtResource("29_fqmum")
 lines = Array[ExtResource("30_fqmum")]([SubResource("Resource_e0gea"), SubResource("Resource_s5cja"), SubResource("Resource_l30tm"), SubResource("Resource_ayli2"), SubResource("Resource_vjccx"), SubResource("Resource_1t06v"), SubResource("Resource_oaswf"), SubResource("Resource_08yw7"), SubResource("Resource_thry5"), SubResource("Resource_igaur"), SubResource("Resource_j78ab")])
 hero = NodePath("../Hero")
+
+[node name="HeroDissolve" parent="." unique_id=374170372 instance=ExtResource("30_e0gea")]
