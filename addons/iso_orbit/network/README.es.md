@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
+<!-- translation of addons/iso_orbit/network/README.md @ 23176020fda7 -->
 # Juego en red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -123,8 +123,9 @@ Con los ajustes por defecto:
 | Sin paquetes del cliente durante 3 s | — | La ranura pasa a `LOST` (`slot_lost`); los demás jugadores continúan sin interrupción |
 | Se reanudan paquetes en la conexión original | `CONNECTED` | La ranura vuelve a `ACTIVE` (`slot_returned`, la época se incrementa) |
 | La conexión original sigue muda 3 s tras la pérdida | `RECONNECTING`: prueba una conexión nueva cada vez (4 s cada una) con el token de ranura; admite cambios de IP/puerto del cliente | La ranura migra a la nueva conexión (`slot_returned`); la conexión anterior se cierra |
-| Pasan 60 s sin paquetes | `CLOSED` (`TIMEOUT`) | Ranura eliminada (`slot_left`, `TIMEOUT`) |
-| El jugador llama a `leave()` | `CLOSED` (`LEFT`) al instante | Ranura eliminada (`slot_left`, `LEFT`) al desconectar |
+| Pasan 60 s sin intercambio de paquetes en ambos sentidos (en el cliente: sin paquetes del servidor o sin acuses nuevos) | `CLOSED` (`TIMEOUT`) | Ranura eliminada (`slot_left`, `TIMEOUT`) |
+| El cliente se cierra ante un paquete que no puede leer | `CLOSED` (`PROTOCOL_ERROR`); se borra el archivo de retorno | Ranura eliminada al instante (`slot_left`, `PROTOCOL_ERROR`) |
+| El jugador llama a `leave()` | `CLOSED` (`LEFT`) al instante | Ranura eliminada (`slot_left`, `LEFT`) al desconectar; durante una reconexión, el saludo de la nueva conexión nombra la ejecución que sale, así que la ranura se elimina al instante incluso antes de que el servidor haya respondido |
 | El servidor llama a `stop()` | `CLOSED` (`SERVER_STOPPED`) al desconectar | — |
 
 Todos los plazos cuentan en ticks de física sin pausar, así que pausar una sesión individual o anfitriona nunca dispara
@@ -133,11 +134,17 @@ tiempos de espera. La única excepción es una conexión desconocida que nunca e
 retorno; un cierre inesperado lo deja intacto para que reiniciar dentro de `return_window` reconecte a la misma ranura
 y nombre mediante `start_return()` (reconstruyendo desde cero el estado del mundo del cliente). Una segunda ejecución
 en el mismo equipo detecta el archivo de retorno activo y se une como jugador nuevo; un retorno desde otra ejecución
-(que se distingue por su token de cliente aleatorio) a una ranura actualmente activa se rechaza con `SLOT_BUSY`.
+(que se distingue por su token de cliente aleatorio) a una ranura actualmente activa se rechaza con `SLOT_BUSY`. Una vez
+que otra ejecución se ha quedado con la ranura, la ejecución anterior también se rechaza con `SLOT_BUSY` si se reconecta
+con el mundo que tenía (una partida que se congeló y despertó después de que el jugador la reiniciara): la ranura sigue
+a la ejecución más reciente. Un retorno que nunca llega al servidor (`CONNECT_FAILED`) conserva el archivo de retorno,
+así que el jugador puede volver a intentarlo mientras dure `return_window`.
 
 `get_return_time_left()` reserva el último tiempo de ida y vuelta medido: el servidor cuenta desde el último paquete que
 recibió, algo que el cliente no puede ver, así que la cuenta atrás del cliente nunca sobreestima el periodo de gracia
-restante del servidor (llega a `0` ese margen antes de que el servidor se rinda).
+restante del servidor (llega a `0` ese margen antes de que el servidor se rinda). El cliente cuenta desde el último
+momento en que la conexión funcionó en ambos sentidos: los paquetes del servidor que siguen llegando mientras el
+servidor no acusa nada nuevo del cliente (un enlace unidireccional) no dan más tiempo.
 
 ## Propiedad de la pausa
 
@@ -280,7 +287,7 @@ Mutaciones del árbol en el servidor distintas de `despawn()`:
 | Emparentar fuera de cualquier espacio | Se trata como desconectado, con una advertencia |
 | Reemparentar manualmente en otro espacio | Los objetos generados en ejecución migran con advertencia y época incrementada; los precolocados quedan desconectados con advertencia hasta volver a su propio nivel |
 | Reemparentar bajo otro nodo dentro del mismo espacio | Válido; los clientes ven el objeto con su transformación respecto a la raíz del espacio |
-| Detener la sesión | Llama a `despawning_method` con `SESSION_ENDED` en cada objeto y luego libera los generados en ejecución dejando intactos los precolocados del nivel. Quitar del árbol una `NetSession` activa la detiene sin retrollamadas |
+| Detener la sesión | Llama a `despawning_method` con `SESSION_ENDED` en cada objeto y luego libera los generados en ejecución dejando intactos los precolocados del nivel. Quitar del árbol una `NetSession` activa la detiene sin retrollamadas; si la quita un manejador de una de sus señales en mitad de un tick (un cambio de escena en `slot_left`), se salta el resto de ese tick, como tras un `stop()` desde una señal, y se detiene al terminar la fase en curso |
 
 Cuando un jugador sale, sus objetos siguen perteneciendo a su ranura hasta que tu manejador de `slot_left` decida qué
 hacer:
@@ -799,9 +806,12 @@ En el repositorio de la demo, todas las suites de red son opcionales y se ejecut
   sin confirmar, grupos de pares llenos, códigos de desconexión y reinicios silenciosos.
 - `tests/net_session_checks.gd`: conexión, deduplicación de nombres, rechazos, salida, parada, cortes unidireccionales
   y bidireccionales, servidores multitransporte, carreras de intentos de reconexión (20 semillas), vencimiento de
-  tiempos límite, `SLOT_BUSY`, recuperación tras cierre inesperado mediante `NetReturnFile`, pérdida de paquetes en la
-  conexión inicial, recuperación de servidor lleno con pares semiabiertos, sincronización de tabla de jugadores y
-  propiedad de la pausa con y sin jugadores remotos.
+  tiempos límite, `SLOT_BUSY` (también para una ejecución anterior que despierta después de que otra más reciente tomara
+  su ranura), recuperación tras cierre inesperado mediante `NetReturnFile` (un retorno fallido conserva el archivo),
+  pérdida de paquetes en la conexión inicial, recuperación de servidor lleno con pares semiabiertos, la cuenta atrás
+  sobre un enlace unidireccional, un error de protocolo del cliente, una salida en el mismo tick en que una reconexión
+  envía su saludo, una sesión que su propia señal quita del árbol, sincronización de tabla de jugadores y propiedad de
+  la pausa con y sin jugadores remotos.
 - `tests/net_overlay_checks.gd`: estados del panel, cuenta atrás con reserva de RTT, clics en **Salir** en todos los
   estados (también en pausa) sin activación accidental de Space/Enter, motivos de cierre, mensajes de cierre
   personalizados y reinicio desde `finished`.
@@ -815,15 +825,15 @@ En el repositorio de la demo, todas las suites de red son opcionales y se ejecut
   retrollamadas, espacios, traslados, visibilidad, operaciones y 50 escenarios aleatorios con semilla de 240 ticks
   que verifican en cada tick la coherencia entre árbol y registro, que cada objeto recibe sus retrollamadas de aparición
   y de desaparición como mucho una vez y en ese orden, y cero nodos huérfanos.
-- `tests/net_stream_checks.gd`, `tests/net_command_checks.gd` y `tests/net_stream_random_checks.gd`: cuantización,
-  reloj y retardo de 1 tick en loopback, objetos efímeros, lápidas, seguimiento de niveles y discrepancias de hash,
-  transformaciones relativas al espacio, retorno tras cierre inesperado sin estado de mundo, eventos,
-  presupuestos/prioridades, resincronizaciones en inactividad, portadores, `poll_ticks` y `mark_dirty()`, estado de
-  códec, orden/rechazos de órdenes, descarte de tramas por reloj rápido y 50 escenarios aleatorios con semilla de 600
-  ticks y cuatro clientes bajo pérdida de paquetes, desorden, duplicación, cortes, cierres inesperados, relojes rápidos
-  y presupuestos ajustados. Tras cada periodo tranquilo, las réplicas de cada cliente son exactamente los objetos que ve
-  su jugador, con el propietario, el espacio, la época, el rol, el portador y los valores del servidor; ningún evento se
-  muestra dos veces; y cada orden se ejecutó o se rechazó exactamente una vez.
+- `tests/net_stream_checks.gd`, `tests/net_command_checks.gd` y `tests/net_stream_random_checks.gd`: cuantización, reloj
+  y retardo de 1 tick en loopback, objetos efímeros, lápidas, vistas que olvidan los objetos desaparecidos, seguimiento
+  de niveles y discrepancias de hash, transformaciones relativas al espacio, retorno tras cierre inesperado sin estado
+  de mundo, eventos, presupuestos/prioridades, resincronizaciones en inactividad, portadores, `poll_ticks` y
+  `mark_dirty()`, estado de códec, orden/rechazos de órdenes, descarte de tramas por reloj rápido y 50 escenarios
+  aleatorios con semilla de 600 ticks y cuatro clientes bajo pérdida de paquetes, desorden, duplicación, cortes, cierres
+  inesperados, relojes rápidos y presupuestos ajustados. Tras cada periodo tranquilo, las réplicas de cada cliente son
+  exactamente los objetos que ve su jugador, con el propietario, el espacio, la época, el rol, el portador y los valores
+  del servidor; ningún evento se muestra dos veces; y cada orden se ejecutó o se rechazó exactamente una vez.
 
 ## Límites
 

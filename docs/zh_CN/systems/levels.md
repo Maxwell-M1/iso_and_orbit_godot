@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
+<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
 # 关卡
 
 [← 文档目录](../index.md)
@@ -110,7 +110,7 @@
 
 常见用法：
 
-- **确认式传送阵（演示项目默认）：** `auto_travel = false`。发出 `traveller_entered`/`traveller_exited`（转发为 `LevelHost.portal_entered`/`portal_exited`）；外壳显示“E 传送至<地点>”（按住 Shift 时同样可用）；确认后先让英雄化作光芒消散（`DemoHeroDissolve`，约一秒，期间操作被禁用），然后调用 `portal.travel()`。若传送没有把英雄带到另一个关卡，英雄会完好如初地重新出现：宿主拒绝切换关卡，或在联网时服务器发送 `DemoTravelPolicy.STAYS_ON_LEVEL`（传送被拒绝或被取消，或目的地位于同一关卡）。
+- **确认式传送阵（演示项目默认）：** `auto_travel = false`。发出 `traveller_entered`/`traveller_exited`（转发为 `LevelHost.portal_entered`/`portal_exited`）；外壳显示“E 传送至<地点>”（按住 Shift 时同样可用）；确认后先让英雄化作光芒消散（`DemoHeroDissolve`，约一秒，期间操作被禁用），然后调用 `portal.travel()`。若传送没有把英雄带到另一个关卡，英雄会完好如初地重新出现：宿主拒绝切换关卡，或在联网时服务器发送 `DemoTravelPolicy.STAYS_ON_LEVEL`（传送被拒绝或被取消，或目的地位于同一关卡）。如果在 `travel_answer_wait`（20 秒；服务器的答复可能随连接一起丢失）内没有开始任何关卡切换，英雄会自行恢复原样；失败或被取消的切换会交还界面、操作与操作提示。
 - **即时门洞 / 地图边界：** `auto_travel = true`。进入瞬间立即调用 `travel()`，不弹出操作提示。
 - **无加载画面：** 将 `LevelHost.loading_screen` 留空，后台加载完成后直接切换场景。
 - **脚本触发切换：** 在过场动画或菜单中直接调用 `LevelHost.change_level(path, spawn_name, title)`。

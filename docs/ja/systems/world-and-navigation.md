@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
 # ワールドとナビゲーション
 
 [← ドキュメント目次](../index.md)
@@ -92,7 +92,7 @@
 | 家と井戸の屋根 | `thatch` | 段の下に影を落とす重層茅葺き、傾斜沿いの藁、結んだ棟、苔 |
 | テント、垂れ布、旗 | `canvas` | 縫い目・しわ・継ぎ当てのある織り布、旗の縁取りと紋章 |
 | 樽 | `barrel` | 個別の樽板、錆びた鉄箍（たが）、板蓋 |
-| 丸太、幹、旗竿 | `bark` | 根元・北面に苔のある深い樹皮。焚き火の焦げてくすぶる薪 |
+| 丸太、幹、旗竿、帆船 | `bark` | 根元・北面に苔のある深い樹皮。焚き火の焦げてくすぶる薪。帆船の滑らかな木材ではノード位置によるオフセットを無効にしている（`vary_by_position = false`）ため、模様が船と一緒に動く |
 | 樹冠、茂み | `foliage` | 3平面上の2層葉と明るい頂部。松葉や紅葉したオークの色味 |
 | 地面 | `ground_grid` | マルチスケールの草と道（後述）。`island_ground.tres`は`roads`を無効化 |
 | 山 | `mountain` | 頂点・面カラーで草・登山道の土・岩層を切り替え |

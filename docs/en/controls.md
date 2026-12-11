@@ -24,7 +24,7 @@ and update automatically if you change them (see [Key names in texts](systems/ui
 | Space | Jump |
 | E | Confirm the active action prompt (use a teleport pad, pull a lever, or talk to a patrolling NPC). An LMB click on the prompt does the same. Mode (**Mouse and key**, **Mouse only**, or **Key only**) is configurable in **Settings (F10) → Controls** |
 | F10 | Open or close **Settings** (pauses single-player games and empty hosts; Esc also closes it). In multiplayer with other players connected, the world keeps running while hero input is disabled |
-| Tab | Network demo only: cycle the camera across other players on your level and back to your hero (controls are disabled while watching another player) |
+| Tab | Network demo only: cycle the camera across other players on your level and back to your hero (controls are disabled while watching another player; the camera comes back to your hero when the watched player leaves your level) |
 | F3 | Network demo only: show or hide the network debug panel (round trip, losses, traffic, replicas, predictions, and commands; a host also lists its players). `--net-debug` on the command line shows it from the start |
 
 ## Click or hold

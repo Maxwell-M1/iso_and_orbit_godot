@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
 # Mundo y navegación
 
 [← Índice de documentación](../index.md)
@@ -168,7 +168,7 @@ costuras.
 | Techos de casa y pozo | `thatch` | Capas de paja en hileras con sombras inferiores, tallos en pendiente, cumbrera atada y musgo |
 | Tienda, solapa, estandarte | `canvas` | Paños tejidos con costuras, pliegues, parches y borde/emblema del estandarte |
 | Barriles | `barrel` | Duelas individuales, aros de hierro oxidado y tapa de tablones |
-| Troncos, fustes, asta | `bark` | Corteza surcada con musgo en la base y cara norte; troncos carbonizados humeantes en la hoguera |
+| Troncos, fustes, asta, velero | `bark` | Corteza surcada con musgo en la base y cara norte; troncos carbonizados humeantes en la hoguera; la madera lisa del velero desactiva el desplazamiento según la posición del nodo (`vary_by_position = false`), así que su patrón se mueve con él |
 | Copas de árboles, arbustos | `foliage` | Follaje de dos capas en tres planos con puntas más claras; agujas de pino y tonos otoñales de roble |
 | Suelo | `ground_grid` | Hierba multiescala y caminos (ver abajo); `island_ground.tres` desactiva `roads` |
 | Montaña | `mountain` | Hierba, sendero de tierra y estratos de roca seleccionados por color de vértice/cara |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
 # Dünya ve navigasyon
 
 [← Belge dizini](../index.md)
@@ -162,7 +162,7 @@ dikişsiz dokulardan gelir.
 | Ev ve kuyu çatıları | `thatch` | Alt sıra gölgeli, eğimli saman telli, bağlı mahyalı ve yosunlu katmanlı saz sıraları |
 | Çadır, kanat, sancak | `canvas` | Dikişli, kıvrımlı, yamalı dokuma paneller ve sancak kenarı/arması |
 | Variller | `barrel` | Ayrı çıtalar, paslı demir çemberler ve tahta kapak |
-| Kütükler, gövdeler, sancak direği | `bark` | Taban/kuzey yosunlu yarıklı kabuk; kömürleşmiş közlü kamp ateşi kütükleri |
+| Kütükler, gövdeler, sancak direği, yelkenli | `bark` | Taban/kuzey yosunlu yarıklı kabuk; kömürleşmiş közlü kamp ateşi kütükleri; yelkenlinin pürüzsüz ahşabında düğüm konumuna göre kaydırma kapalıdır (`vary_by_position = false`), böylece deseni tekneyle birlikte hareket eder |
 | Ağaç taçları, çalılar | `foliage` | Üstü daha parlak üç düzlemde iki katmanlı yaprak; çam iğneleri ve sonbahar meşe renkleri |
 | Zemin | `ground_grid` | Çok ölçekli çim ve yollar (aşağıya bakın); `island_ground.tres` içinde `roads` kapalıdır |
 | Dağ | `mountain` | Köşe/yüzey rengiyle seçilen çim, toprak patika ve kaya katmanları |

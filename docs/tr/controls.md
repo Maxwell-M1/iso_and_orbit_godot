@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ ae040af55746 -->
+<!-- translation of docs/en/controls.md @ 2cdf2c2c9355 -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -28,7 +28,7 @@ ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomat
 | Space (Boşluk) | Zıplar |
 | E | Etkin eylem istemini onaylar (ışınlanma platformunu kullanır, kolu çeker veya devriye NPC ile konuşur). İsteme Sol tuşla tıklamak da aynı işi yapar. Mod (**Fare ve tuş**, **Yalnızca fare** veya **Yalnızca tuş**) **Ayarlar (F10) → Kontroller** altından ayarlanabilir |
 | F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculu oyunları ve boş oyun kurucuları duraklatır; Esc de kapatır). Başka oyuncuların bağlı olduğu çok oyunculuda dünya çalışmayı sürdürürken kahraman girdisi devre dışı kalır |
-| Tab | Yalnızca ağ demosunda: kamerayı seviyenizdeki diğer oyuncular arasında ve tekrar kahramanınıza döndürür (başka bir oyuncuyu izlerken kontroller devre dışıdır) |
+| Tab | Yalnızca ağ demosunda: kamerayı seviyenizdeki diğer oyuncular arasında ve tekrar kahramanınıza döndürür (başka bir oyuncuyu izlerken kontroller devre dışıdır; izlenen oyuncu seviyenizden ayrılınca kamera kahramanınıza döner) |
 | F3 | Yalnızca ağ demosunda: ağ hata ayıklama panelini gösterir veya gizler (gidiş-dönüş süresi, kayıplar, trafik, ağ kopyaları, öngörüler ve komutlar; oyun kurucu ayrıca oyuncularını da listeler). Komut satırında `--net-debug` paneli baştan gösterir |
 
 ## Tıklama veya basılı tutma

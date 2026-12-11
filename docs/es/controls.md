@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ ae040af55746 -->
+<!-- translation of docs/en/controls.md @ 2cdf2c2c9355 -->
 # Controles
 
 [← Índice de documentación](index.md)
@@ -31,7 +31,7 @@ actuales en vivo y se actualizan automáticamente si las cambias (consulta
 | Space (Espacio) | Saltar |
 | E | Confirmar el aviso de acción activo (usar una plataforma de teletransporte, accionar una palanca o hablar con un PNJ en patrulla). Hacer Clic izq. en el aviso hace lo mismo. El modo (**Ratón y tecla**, **Solo ratón** o **Solo tecla**) se configura en **Configuración (F10) → Controles** |
 | F10 | Abrir o cerrar **Configuración** (pausa partidas de un jugador y hosts vacíos; Esc también la cierra). En multijugador con otros jugadores conectados, el mundo sigue en marcha mientras la entrada del héroe se desactiva |
-| Tab | Solo en la demo en red: alternar la cámara por otros jugadores de tu nivel y volver a tu héroe (los controles están desactivados mientras observas a otro jugador) |
+| Tab | Solo en la demo en red: alternar la cámara por otros jugadores de tu nivel y volver a tu héroe (los controles están desactivados mientras observas a otro jugador; la cámara vuelve a tu héroe cuando el jugador observado sale de tu nivel) |
 | F3 | Solo en la demo en red: mostrar u ocultar el panel de depuración de red (tiempo de ida y vuelta, pérdidas, tráfico, réplicas, predicciones y órdenes; un host también lista sus jugadores). `--net-debug` en la línea de comandos lo muestra desde el inicio |
 
 ## Clic o mantener

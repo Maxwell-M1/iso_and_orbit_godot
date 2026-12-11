@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
+<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
 # Níveis
 
 [← Índice da documentação](../index.md)
@@ -172,7 +172,9 @@ Configurações comuns:
   <lugar>" (funciona mesmo segurando Shift); ao confirmar, dissolve o herói (`DemoHeroDissolve`, cerca de um segundo,
   com os controles desligados) e depois chama `portal.travel()`. Uma viagem que não leva o herói a outro nível o
   traz de volta inteiro: o host recusa a troca ou, em rede, o servidor envia `DemoTravelPolicy.STAYS_ON_LEVEL` (a
-  viagem é recusada ou cancelada, ou leva a um lugar no mesmo nível).
+  viagem é recusada ou cancelada, ou leva a um lugar no mesmo nível). Se nenhuma troca começar dentro de
+  `travel_answer_wait` (20 s; a resposta do servidor pode se perder junto com a conexão), o herói volta sozinho; uma
+  troca que falha ou é cancelada devolve a interface, os controles e o aviso de ação.
 - **Passagem instantânea / borda de mapa:** `auto_travel = true`. Chama `travel()` imediatamente ao entrar, sem aviso de
   ação.
 - **Sem tela de carregamento:** deixe `LevelHost.loading_screen` vazio para trocar níveis diretamente após o

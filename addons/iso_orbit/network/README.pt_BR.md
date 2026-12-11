@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
+<!-- translation of addons/iso_orbit/network/README.md @ 23176020fda7 -->
 # Jogo em rede
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -121,8 +121,9 @@ Com os ajustes padrão:
 | Nenhum pacote do cliente por 3 s | — | Compartimento entra em `LOST` (`slot_lost`); os outros jogadores seguem sem interrupção |
 | Os pacotes retornam na conexão original | `CONNECTED` | Compartimento volta a `ACTIVE` (`slot_returned`, época incrementa) |
 | A conexão original segue muda por 3 s após a queda | `RECONNECTING`: tenta uma nova conexão por vez (4 s cada) usando o token do compartimento; mudanças de IP/porta do cliente são suportadas | Compartimento migra para a nova conexão (`slot_returned`); conexão antiga é encerrada |
-| Passam-se 60 s sem pacotes | `CLOSED` (`TIMEOUT`) | Compartimento removido (`slot_left`, `TIMEOUT`) |
-| Jogador chama `leave()` | `CLOSED` (`LEFT`) imediatamente | Compartimento removido (`slot_left`, `LEFT`) ao desconectar |
+| Passam-se 60 s sem troca de pacotes nos dois sentidos (no cliente: sem pacotes do servidor ou sem nova confirmação) | `CLOSED` (`TIMEOUT`) | Compartimento removido (`slot_left`, `TIMEOUT`) |
+| Cliente encerra ao receber um pacote que não consegue ler | `CLOSED` (`PROTOCOL_ERROR`); o arquivo de retorno é removido | Compartimento removido imediatamente (`slot_left`, `PROTOCOL_ERROR`) |
+| Jogador chama `leave()` | `CLOSED` (`LEFT`) imediatamente | Compartimento removido (`slot_left`, `LEFT`) ao desconectar; durante uma reconexão, a saudação da nova conexão identifica a instância que está saindo, então o compartimento é removido imediatamente, mesmo antes de o servidor responder |
 | Servidor chama `stop()` | `CLOSED` (`SERVER_STOPPED`) ao desconectar | — |
 
 Todos os prazos contam em ticks de física não pausados, portanto pausar uma sessão individual ou de anfitrião nunca
@@ -131,11 +132,17 @@ dispara tempos-limite. A única exceção é uma conexão desconhecida que nunca
 retorno; um travamento o mantém intacto para que reiniciar dentro de `return_window` reconecte ao mesmo compartimento e
 nome via `start_return()` (reconstruindo do zero o estado de mundo do cliente). Uma segunda instância na mesma máquina
 enxerga o arquivo de retorno ativo e entra como novo jogador; um retorno de outra instância (distinguida pelo seu token
-de cliente aleatório) a um compartimento atualmente ativo é rejeitado com `SLOT_BUSY`.
+de cliente aleatório) a um compartimento atualmente ativo é rejeitado com `SLOT_BUSY`. Depois que outra instância assume
+o compartimento, a instância anterior também é rejeitada com `SLOT_BUSY` se reconectar com o mundo que mantinha (um jogo
+que congelou e despertou depois que o jogador o reiniciou): o compartimento acompanha a instância mais recente. Um
+retorno que nunca chega ao servidor (`CONNECT_FAILED`) mantém o arquivo de retorno, então o jogador pode tentar de novo
+enquanto durar `return_window`.
 
 `get_return_time_left()` desconta o último tempo de ida e volta medido: o servidor conta a partir do último pacote que
 recebeu, o que o cliente não pode ver, então a contagem regressiva do cliente nunca superestima o período de carência
-restante no servidor (chegando a `0` esse tanto antes de o servidor desistir).
+restante no servidor (chegando a `0` esse tanto antes de o servidor desistir). O cliente conta a partir do último
+momento em que a conexão funcionou nos dois sentidos: pacotes do servidor que continuam chegando enquanto o servidor não
+confirma nada novo do cliente (um enlace unidirecional) não dão mais tempo.
 
 ## Propriedade de pausa
 
@@ -274,7 +281,7 @@ Mutações na árvore sem `despawn()` no servidor:
 | Tornar filho fora de qualquer espaço | Tratado como desconectado, com um aviso |
 | Trocar de pai manualmente para outro espaço | Objetos criados em tempo de execução migram com aviso e época incrementada; objetos pré-colocados no nível ficam desconectados com aviso até voltarem ao próprio nível |
 | Trocar de pai sob outro nó dentro do mesmo espaço | Válido; clientes veem o objeto na sua transformação relativa à raiz do espaço |
-| Encerrar a sessão | Chama `despawning_method` com `SESSION_ENDED` em cada objeto e libera objetos criados em tempo de execução deixando intactos os objetos pré-colocados no nível. Remover uma `NetSession` ativa da árvore encerra sem retornos |
+| Encerrar a sessão | Chama `despawning_method` com `SESSION_ENDED` em cada objeto e libera objetos criados em tempo de execução deixando intactos os objetos pré-colocados no nível. Remover uma `NetSession` ativa da árvore encerra sem retornos; se ela for removida por um tratador de um de seus sinais no meio de um tick (uma troca de cena em `slot_left`), pula o restante desse tick, como após um `stop()` vindo de um sinal, e encerra quando a fase atual termina |
 
 Quando um jogador sai, seus objetos continuam pertencendo ao seu compartimento até o seu tratador de `slot_left` decidir
 o que fazer:
@@ -781,8 +788,11 @@ quando este addon está presente:
   confirmadas, conjuntos de pares cheios, códigos de desconexão e reinicializações silenciosas.
 - `tests/net_session_checks.gd`: entrada, deduplicação de nomes, recusas, saída, encerramento, quedas
   unidirecionais/bidirecionais, servidores com múltiplos transportes, corridas de tentativas de reconexão (20 sementes),
-  expiração de tempo-limite, `SLOT_BUSY`, recuperação após travamento via `NetReturnFile`, perda de pacotes na entrada
-  inicial, recuperação de servidor cheio com pares semiabertos, sincronização da tabela de jogadores e propriedade de
+  expiração de tempo-limite, `SLOT_BUSY` (também para uma instância anterior que desperta depois que uma mais nova
+  assumiu seu compartimento), recuperação após travamento via `NetReturnFile` (um retorno que falha mantém o arquivo),
+  perda de pacotes na entrada inicial, recuperação de servidor cheio com pares semiabertos, a contagem regressiva sobre
+  um enlace unidirecional, um erro de protocolo do cliente, uma saída no mesmo tick em que uma reconexão envia a
+  saudação, uma sessão removida da árvore pelo próprio sinal, sincronização da tabela de jogadores e propriedade de
   pausa com e sem jogadores remotos.
 - `tests/net_overlay_checks.gd`: estados da sobreposição, contagem regressiva descontando RTT, cliques em **Sair** em
   todos os estados (inclusive pausado) sem acionamento acidental de Space/Enter, motivos de fechamento, mensagens
@@ -798,14 +808,14 @@ quando este addon está presente:
   consistência entre árvore e registro a cada tick, que cada objeto ouve seus retornos de surgimento e de remoção no
   máximo uma vez e nessa ordem, e zero nós órfãos.
 - `tests/net_stream_checks.gd`, `tests/net_command_checks.gd` e `tests/net_stream_random_checks.gd`: quantização,
-  relógio e atraso de 1 tick em loopback, objetos de vida curta, lápides, acompanhamento de nível e divergência de hash,
-  transformações relativas ao espaço, retorno após travamento sem estado de mundo, eventos, orçamentos/prioridades,
-  ressincronizações ociosas, transportadores, `poll_ticks` e `mark_dirty()`, estado de codec, ordenação/recusas de
-  comandos, descarte de quadros por relógio adiantado, além de 50 cenários fuzz com semente de 600 ticks e quatro
-  clientes sob perda, reordenação e duplicação de pacotes, quedas, travamentos, relógios adiantados e orçamentos
-  apertados. Após cada período calmo, as réplicas de cada cliente são exatamente os objetos que seu jogador vê, com
-  dono, espaço, época, papel, transportador e valores do servidor; nenhum evento aparece duas vezes; e cada comando foi
-  executado ou recusado exatamente uma vez.
+  relógio e atraso de 1 tick em loopback, objetos de vida curta, lápides, visões que esquecem objetos que já não
+  existem, acompanhamento de nível e divergência de hash, transformações relativas ao espaço, retorno após travamento
+  sem estado de mundo, eventos, orçamentos/prioridades, ressincronizações ociosas, transportadores, `poll_ticks` e
+  `mark_dirty()`, estado de codec, ordenação/recusas de comandos, descarte de quadros por relógio adiantado, além de 50
+  cenários fuzz com semente de 600 ticks e quatro clientes sob perda, reordenação e duplicação de pacotes, quedas,
+  travamentos, relógios adiantados e orçamentos apertados. Após cada período calmo, as réplicas de cada cliente são
+  exatamente os objetos que seu jogador vê, com dono, espaço, época, papel, transportador e valores do servidor; nenhum
+  evento aparece duas vezes; e cada comando foi executado ou recusado exatamente uma vez.
 
 ## Limites
 

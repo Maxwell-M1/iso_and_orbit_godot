@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
+<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
 # Niveles
 
 [← Índice de documentación](../index.md)
@@ -175,7 +175,9 @@ Configuraciones habituales:
   (`DemoHeroDissolve`, alrededor de un segundo, con los controles desactivados) y después llama a `portal.travel()`.
   Un viaje que no lleva al héroe a otro nivel lo devuelve entero: el anfitrión rechaza el cambio o, en red, el
   servidor envía `DemoTravelPolicy.STAYS_ON_LEVEL` (el viaje se rechaza o se anula, o lleva a un lugar del mismo
-  nivel).
+  nivel). Si ningún cambio empieza dentro de `travel_answer_wait` (20 s; la respuesta del servidor puede perderse con la
+  conexión), el héroe vuelve por sí solo; un cambio que falla o se anula devuelve la interfaz, los controles y el aviso
+  de acción.
 - **Puerta instantánea / borde de mapa:** `auto_travel = true`. Llama a `travel()` de inmediato al entrar sin aviso de
   acción.
 - **Sin pantalla de carga:** Deja vacío `LevelHost.loading_screen` para cambiar de nivel directamente tras la carga en

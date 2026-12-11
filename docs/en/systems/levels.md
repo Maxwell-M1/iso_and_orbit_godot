@@ -159,7 +159,9 @@ Common configurations:
   Shift); on confirmation it dissolves the hero (`DemoHeroDissolve`, about a second, with the controls off) and then
   calls `portal.travel()`. A travel that does not take the hero to another level brings it back whole: the host
   refuses the change, or over the network the server sends `DemoTravelPolicy.STAYS_ON_LEVEL` (the travel is
-  refused or called off, or it leads to a place on the same level).
+  refused or called off, or it leads to a place on the same level). If no change starts within
+  `travel_answer_wait` (20 s; the server's word can be lost with the connection), the hero comes back by itself; a
+  change that fails or is called off gives back the interface, the controls and the offer.
 - **Instant doorway / map edge:** `auto_travel = true`. Calls `travel()` immediately on entry without an action prompt.
 - **No loading screen:** Leave `LevelHost.loading_screen` empty to swap levels directly after background loading.
 - **Scripted transition:** Call `LevelHost.change_level(path, spawn_name, title)` directly from cutscenes or menus.

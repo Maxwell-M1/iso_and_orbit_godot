@@ -150,7 +150,7 @@ micro-detail (grass blades, pebbles, leaves, bark, stone grain) comes from baked
 | House and well roofs | `thatch` | Layered thatch rows with under-row shadows, slope straws, tied ridge, and moss |
 | Tent, flap, banner | `canvas` | Woven panels with seams, folds, patches, and banner border/emblem |
 | Barrels | `barrel` | Individual staves, rusty iron hoops, and plank lid |
-| Logs, trunks, banner pole | `bark` | Furrowed bark with base/north moss; charred smoldering campfire logs |
+| Logs, trunks, banner pole, sailboat | `bark` | Furrowed bark with base/north moss; charred smoldering campfire logs; the sailboat's smooth wood turns off the offset by the node position (`vary_by_position = false`), so its pattern moves with it |
 | Tree crowns, bushes | `foliage` | Two-layer foliage on three planes with brighter tops; pine needles and autumn oak colors |
 | Ground | `ground_grid` | Multi-scale grass and roads (see below); `island_ground.tres` disables `roads` |
 | Mountain | `mountain` | Grass, dirt trail, and rock strata selected by vertex/face color |

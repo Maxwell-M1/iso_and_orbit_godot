@@ -113,8 +113,9 @@ With default settings:
 | No client packet for 3 s | — | Slot enters `LOST` (`slot_lost`); other players continue uninterrupted |
 | Packets resume on the original connection | `CONNECTED` | Slot returns to `ACTIVE` (`slot_returned`, epoch increments) |
 | Original connection stays silent for 3 s after loss | `RECONNECTING`: tries one new connection at a time (4 s each) using the slot token; client IP/port changes are supported | Slot migrates to the new connection (`slot_returned`); old connection drops |
-| 60 s pass without packets | `CLOSED` (`TIMEOUT`) | Slot removed (`slot_left`, `TIMEOUT`) |
-| Player calls `leave()` | `CLOSED` (`LEFT`) immediately | Slot removed (`slot_left`, `LEFT`) on disconnect |
+| 60 s pass without packets both ways (on the client: without server packets, or without a new acknowledgement) | `CLOSED` (`TIMEOUT`) | Slot removed (`slot_left`, `TIMEOUT`) |
+| Client closes on a packet it cannot read | `CLOSED` (`PROTOCOL_ERROR`); the return file is removed | Slot removed at once (`slot_left`, `PROTOCOL_ERROR`) |
+| Player calls `leave()` | `CLOSED` (`LEFT`) immediately | Slot removed (`slot_left`, `LEFT`) on disconnect; while reconnecting, the new connection's hello names the leaving launch, so the slot goes at once even before the server has answered |
 | Server calls `stop()` | `CLOSED` (`SERVER_STOPPED`) on disconnect | — |
 
 All deadlines count in unpaused physics ticks, so pausing a solo or host session never triggers timeouts. The only
@@ -123,10 +124,16 @@ strangers cannot occupy the peer pool. A normal exit removes the return file; a 
 within `return_window` reconnects to the same slot and name via `start_return()` (rebuilding client world state from
 scratch). A second launch on the same machine sees the active return file and joins as a new player; a return from
 another launch (told apart by its random client token) to a slot that is currently active is rejected with `SLOT_BUSY`.
+Once another launch has taken the slot over, the earlier launch is rejected with `SLOT_BUSY` too if it reconnects with
+the world it held (a game that froze and woke up after the player restarted it): the slot follows the newer launch. A
+return that never reaches the server (`CONNECT_FAILED`) keeps the return file, so the player can try again while
+`return_window` lasts.
 
 `get_return_time_left()` reserves the last measured round-trip time: the server counts from the last packet it received,
 which the client cannot see, so the client's countdown never overestimates the server's remaining grace period
-(reaching `0` that much before the server gives up).
+(reaching `0` that much before the server gives up). The client counts from the last moment the connection worked both
+ways: server packets that keep coming while the server acknowledges nothing new of the client's (a one-way link) give
+no more time.
 
 ## Pause ownership
 
@@ -260,7 +267,7 @@ Non-`despawn()` tree mutations on the server:
 | Parenting outside any space | Treated as detached, with a warning |
 | Manual reparenting into another space | Runtime-spawned objects migrate with a warning and incremented epoch; pre-placed level objects become detached with a warning until returned to their own level |
 | Reparenting under another node within the same space | Valid; clients see the object at its transform relative to the space root |
-| Stopping the session | Calls `despawning_method` with `SESSION_ENDED` on every object, then frees runtime-spawned objects while leaving pre-placed level objects intact. Removing an active `NetSession` from the tree shuts down without callbacks |
+| Stopping the session | Calls `despawning_method` with `SESSION_ENDED` on every object, then frees runtime-spawned objects while leaving pre-placed level objects intact. Removing an active `NetSession` from the tree shuts down without callbacks; removed by a handler of one of its signals in the middle of a tick (a scene change on `slot_left`), it skips the rest of that tick, as after a `stop()` from a signal, and shuts down when the current phase ends |
 
 When a player leaves, their objects remain owned by their slot until your `slot_left` handler decides what to do:
 
@@ -748,9 +755,11 @@ is present:
 - `tests/net_transport_checks.gd`: seeded loopback faults, handshake packet loss and unconfirmed connections, full peer
   pools, disconnect codes, and silent resets.
 - `tests/net_session_checks.gd`: joining, name deduplication, refusals, leaving, stopping, one-way/two-way outages,
-  multi-transport servers, reconnect attempt races (20 seeds), timeout expiry, `SLOT_BUSY`, crash recovery via
-  `NetReturnFile`, packet loss during initial join, full-server recovery with half-open peers, player table sync, and
-  pause ownership with and without remote players.
+  multi-transport servers, reconnect attempt races (20 seeds), timeout expiry, `SLOT_BUSY` (also for an earlier launch
+  that wakes after a newer one took its slot), crash recovery via `NetReturnFile` (a failed return keeps the file),
+  packet loss during initial join, full-server recovery with half-open peers, the countdown over a one-way link, a
+  client's protocol error, a leave in the very tick a reconnection says hello, a session removed from the tree by its
+  own signal, player table sync, and pause ownership with and without remote players.
 - `tests/net_overlay_checks.gd`: overlay states, RTT-reserved countdown, **Leave** clicks in every state (including
   paused) without accidental Space/Enter activation, close reasons, custom close messages, and restarting from
   `finished`.
@@ -763,12 +772,13 @@ is present:
   visibility, operations, plus 50 seeded 240-tick fuzz scenarios verifying tree/registry consistency every tick, that
   each object hears its spawned and despawning callbacks at most once and in that order, and zero orphan nodes.
 - `tests/net_stream_checks.gd`, `tests/net_command_checks.gd`, and `tests/net_stream_random_checks.gd`: quantization,
-  clock and 1-tick loopback delay, short-lived objects, tombstones, level following and hash mismatches, space-relative
-  transforms, crash return without world state, events, budgets/priorities, idle resyncs, carriers, `poll_ticks` and
-  `mark_dirty()`, codec state, command ordering/refusals, fast-clock frame dropping, plus 50 seeded 600-tick four-client
-  fuzz scenarios under packet loss, reordering, duplication, outages, crashes, fast clocks, and tight budgets. After
-  each quiet period every client's replicas are exactly the objects its player sees, with the server's owner, space,
-  epoch, role, carrier, and values; no event shows twice; and every command ran or was refused exactly once.
+  clock and 1-tick loopback delay, short-lived objects, tombstones, views that forget objects that are gone, level
+  following and hash mismatches, space-relative transforms, crash return without world state, events,
+  budgets/priorities, idle resyncs, carriers, `poll_ticks` and `mark_dirty()`, codec state, command ordering/refusals,
+  fast-clock frame dropping, plus 50 seeded 600-tick four-client fuzz scenarios under packet loss, reordering,
+  duplication, outages, crashes, fast clocks, and tight budgets. After each quiet period every client's replicas are
+  exactly the objects its player sees, with the server's owner, space, epoch, role, carrier, and values; no event shows
+  twice; and every command ran or was refused exactly once.
 
 ## Limits
 

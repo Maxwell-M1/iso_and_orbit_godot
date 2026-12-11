@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
 # Mundo e navegação
 
 [← Índice da documentação](../index.md)
@@ -167,7 +167,7 @@ folhas, casca, granulação da pedra) vem de texturas contínuas pré-geradas.
 | Telhados da casa e do poço | `thatch` | Fileiras sobrepostas de palha com sombras sob as camadas, palhas inclinadas, cumeeira amarrada e musgo |
 | Tenda, aba, estandarte | `canvas` | Painéis tecidos com costuras, dobras, remendos e borda/emblema do estandarte |
 | Barris | `barrel` | Aduelas individuais, aros de ferro enferrujado e tampa de tábuas |
-| Toras, troncos, mastro do estandarte | `bark` | Casca sulcada com musgo na base/norte; toras carbonizadas em brasa na fogueira |
+| Toras, troncos, mastro do estandarte, veleiro | `bark` | Casca sulcada com musgo na base/norte; toras carbonizadas em brasa na fogueira; a madeira lisa do veleiro desliga o deslocamento pela posição do nó (`vary_by_position = false`), então seu padrão se move com ele |
 | Copas de árvores, arbustos | `foliage` | Folhagem em duas camadas em três planos com topos mais claros; agulhas de pinheiro e cores de carvalho outonal |
 | Chão | `ground_grid` | Grama e estradas em múltiplas escalas (veja abaixo); `island_ground.tres` desativa `roads` |
 | Montanha | `mountain` | Grama, trilha de terra e camadas de rocha escolhidas por cor de vértice/face |

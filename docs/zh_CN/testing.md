@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ e75d76615045 -->
+<!-- translation of docs/en/testing.md @ 515c85c890ca -->
 # 测试
 
 [← 文档目录](index.md)
@@ -57,9 +57,9 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `localization_checks.gd` | 所有 `.po` 文件的翻译覆盖率、`{action}` 占位符保留、实时切换语言、全部 12 个动作改键后的格式化、已打开的工具提示／窗口／加载提示，以及网络 UI 翻译目录 |
 | `debug_panels_checks.gd` | 数据路径、格式、单位与判定颜色；在任何界面语言下都能保持面板尺寸的固定宽度占位；仅在显示时读取、仅在变化时绘制；在任何界面缩放下都以屏幕像素计的文字大小，以及作用于所有面板的单一尺寸设置；引擎数值；共享的切换动作；布局警告；曲线图、表格与日志末尾；布局预览；停靠容器；包内各脚本之间没有循环引用 |
 | `updates_checks.gd` | 针对 GitHub 与 Godot Asset Store 模拟数据的语义化版本比较、错误处理、**更新**选项卡角标，以及可选开启的启动检查（完全离线，无真实网络调用） |
-| `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、传送台传送前英雄的消散效果以及传送失败时英雄完好如初地恢复、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
+| `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、传送台传送前英雄的消散效果以及传送失败或无人应答时英雄完好如初地恢复、被取消的关卡切换会交还界面、操作与操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
 | `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |
-| `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船 |
+| `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船（其图案随船一起移动） |
 | `cursors_checks.gd` | `CursorStyle` 烘焙（16–256 px 钳制、`AtlasTexture` 裁剪、无损光标图像的像素原样保留、热点缩放）、显示缩放（Windows 上为屏幕的 DPI，macOS 为逻辑点）及其变化、被移到其他父节点下的控制器、`CursorController` 静态／动态帧推进、`fps`/`loop`、切换形状重置、重复形状处理以及配置警告 |
 | `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、经传送台前往交互演练场并返回、其全部 8 个展示站台、被移到其他父节点下的节点、调试面板设置、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |
 | `patrol_checks.gd` | 骑士与游侠巡逻、曲线 **Bake Interval** 采样、路点／循环等待、前方阻挡检测（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor` 转向注视阻挡者、脚本提供的路线，以及缺失引用警告 |
@@ -90,11 +90,11 @@ common/physics_ticks_per_second=25
 | 套件 | 主要覆盖范围 |
 |---|---|
 | `net_transport_checks.gd` | `LoopbackNetwork` 延迟、丢包、抖动、重复、突发、断流（按种子可复现）、三次握手、半开连接清理、满员拒绝、断开原因码、静默重置及包大小上限 |
-| `net_session_checks.gd` | 数据包校验、唯一名称、加入／满员／版本不匹配／离开／停止、跨 20 个弱网种子的单向链路与重连竞态、通过 `NetReturnFile` 崩溃返回、玩家表准确性、主机／单人暂停协调，以及调试指标与日志（每秒速率、按数据包编号统计的丢包、累计值、JSON 友好值、128 行日志） |
+| `net_session_checks.gd` | 数据包校验、唯一名称、加入／满员／版本不匹配／离开／停止、跨 20 个弱网种子的单向链路与重连竞态、链路始终单向时的倒计时、会立即结束其槽位的客户端协议错误、恰在重连发出问候包的同一刻离开、较新的启动接管槽位后对较早启动的拒绝、通过 `NetReturnFile` 崩溃返回（始终未抵达服务器的返回会保留文件）、在某一刻中途被自身信号移出树的会话、玩家表准确性、主机／单人暂停协调，以及调试指标与日志（每秒速率、按数据包编号统计的丢包、累计值、JSON 友好值、128 行日志） |
 | `net_enet_checks.gd` | 位于 `127.0.0.1` 的真实 `ENetTransport`：加入、拒绝、网络副本（network replica）、40 个移动对象、载体／乘客搭乘、拥有者与观察者差异复制、逐刻输入流、有序命令以及 DTLS 加密（校验、已验证／非安全客户端、最大 1200 字节载荷、不匹配拒绝、崩溃恢复） |
 | `net_world_checks.gd` | 服务器 `NetWorld`：目录校验与模式哈希、入树前变换／参数、批量生成、嵌套销毁、拥有者／纪元、重入通知、手动释放、空间生命周期、可见性，以及 `NetOperation` 完成／取消 |
 | `net_world_random_checks.gd` | 50 个带种子的 240 物理刻模糊场景，覆盖加入／掉线、随机变更、手动节点释放和服务器重启，校验场景树与注册表一致性及严格的生成／销毁通知顺序 |
-| `net_stream_checks.gd` | 全部属性类型、量化、角度／周期回绕、损坏数据拒绝、RTT／显示刻、可靠增量、短生命周期对象、网络副本、插值／传送瞬移对齐、场景文件增量同步、所有权交接、兴趣预算、载体、自定义编解码器、英雄接管与身份摘要 |
+| `net_stream_checks.gd` | 全部属性类型、量化、角度／周期回绕、损坏数据拒绝、RTT／显示刻、可靠增量、短生命周期对象、不保留已消失对象任何信息的玩家视野、网络副本、插值／传送瞬移对齐、场景文件增量同步、所有权交接、兴趣预算、载体、自定义编解码器、英雄接管与身份摘要 |
 | `net_stream_random_checks.gd` | 50 个带种子的 600 物理刻 4 客户端模糊场景，在延迟、抖动、丢包、重复、断流、客户端崩溃／重连、紧凑带宽预算和偏快客户端时钟下校验网络副本一致性、身份摘要、命令送达与客户端预测 |
 | `net_command_checks.gd` | 共享命令表校验、丢包链路上的有序执行、过期纪元／所有权／洪泛拒绝、网络追赶以及偏快时钟输入限流 |
 | `net_character_checks.gd` | 隔离服务器／客户端世界下的 `adapter_ground_character_to_network`：NPC 巡逻复制（脚步、跳跃、落地、状态）、玩家移动与体力复制、输入停滞／超时、畸形输入帧、突发上限，以及英雄接管／停放 |
@@ -105,7 +105,7 @@ common/physics_ticks_per_second=25
 | `net_travel_random_checks.gd` | 30 个带种子的弱网传送模糊场景，校验场景树与注册表一致性、跨传送保留仅拥有者对象，以及稳定的关卡／网络副本收敛 |
 | `net_overlay_checks.gd` | `NetConnectionOverlay` 各状态（连接中、已连接、带 RTT 余量的断线倒计时、结束原因）、暂停时点击**退出**按钮（忽略 Space（空格）／Enter），以及点击**确定**重启 |
 | `net_demo_objects_checks.gd` | `DemoNetGame` 与 `DemoUsePolicy`：版本检查、服务器校验的拉杆／火盆同步（近距离以及客户端远距离点击交互）、巡逻网络副本注视阻挡者（`look_offset`）同步、循环帆船网络副本，以及英雄外观／偏好复制 |
-| `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出）、拉杆／传送门切换（英雄先消散，服务器拒绝的传送会让英雄恢复原样）、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停、F3 网络调试面板，以及无网络时的启动回退 |
+| `net_demo_checks.gd` | 经由 ENet 与内存传输的端到端 `DemoNetServer`、`DemoNetClient`、`DemoNetLauncher`、`DemoNetHost`、`DemoNetTls` 和 `DemoBoot`：双人加入／光柱、Tab 观战（同步 `CameraArm.fade_target`、`CharacterMonitor.character` 与 `DemoLostBadges` 淡出；即使被拒绝的传送台让英雄恢复原样，观战期间操作仍保持禁用；被观看的玩家前往本游戏仍在加载的关卡时，相机会切回）、拉杆／传送门切换（英雄先消散，服务器拒绝的传送会让英雄恢复原样）、断线／重连浮层、可选 DTLS 首次提示／错误恢复／加密加入、单人主机暂停、F3 网络调试面板，以及无网络时的启动回退 |
 
 ## 测试的运行机制
 

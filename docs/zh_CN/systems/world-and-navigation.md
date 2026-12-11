@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 9da81d411739 -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
 # 世界与导航
 
 [← 文档目录](../index.md)
@@ -92,7 +92,7 @@
 | 房屋与水井屋顶 | `thatch` | 带层下阴影、斜坡稻草、捆扎屋脊和青苔的分层茅草 |
 | 帐篷、门帘、旗帜 | `canvas` | 带接缝、褶皱、补丁及旗边/徽章的织布拼接 |
 | 木桶 | `barrel` | 独立桶板、生锈铁箍与木板桶盖 |
-| 圆木、树干、旗杆 | `bark` | 带底部/北侧青苔的沟壑树皮；阴燃焦黑的篝火圆木 |
+| 圆木、树干、旗杆、帆船 | `bark` | 带底部/北侧青苔的沟壑树皮；阴燃焦黑的篝火圆木；帆船的光滑木材关闭了按节点位置的偏移（`vary_by_position = false`），因此其图案随船一起移动 |
 | 树冠、灌木 | `foliage` | 分布于三个平面的双层枝叶，顶部更亮；涵盖松针和秋色橡树 |
 | 地面 | `ground_grid` | 多尺度草地与道路（见下文）；`island_ground.tres` 禁用了 `roads` |
 | 山峰 | `mountain` | 根据顶点/面颜色切换草地、土路与岩层 |

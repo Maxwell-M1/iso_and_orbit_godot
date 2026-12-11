@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 030f8c505ee7 -->
+<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
 # Seviyeler
 
 [← Belge dizini](../index.md)
@@ -171,7 +171,9 @@ Yaygın yapılandırmalar:
   kontroller kapalıdır) ve ardından `portal.travel()` çağırır. Kahramanı başka bir seviyeye götürmeyen bir yolculukta
   kahraman yeniden eksiksiz görünür: konak değişikliği reddeder ya da ağ üzerinden sunucu
   `DemoTravelPolicy.STAYS_ON_LEVEL` gönderir (yolculuk reddedilir veya iptal edilir ya da aynı seviyedeki bir yere
-  götürür).
+  götürür). `travel_answer_wait` içinde (20 sn; sunucunun yanıtı bağlantıyla birlikte kaybolabilir) hiçbir seviye
+  değişikliği başlamazsa kahraman kendiliğinden geri gelir; başarısız olan veya iptal edilen bir değişiklik arayüzü,
+  kontrolleri ve eylem istemini geri verir.
 - **Anlık kapı / harita sınırı:** `auto_travel = true`. Eylem istemi olmadan girişte hemen `travel()` çağırır.
 - **Yükleme ekranı olmadan:** Arka plan yüklemesi bitince seviyeleri doğrudan değiştirmek için
   `LevelHost.loading_screen` alanını boş bırakın.

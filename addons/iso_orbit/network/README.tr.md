@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ bcce3ef72b7f -->
+<!-- translation of addons/iso_orbit/network/README.md @ 23176020fda7 -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -119,8 +119,9 @@ Varsayılan ayarlarla:
 | 3 sn boyunca istemci paketi gelmez | — | Yuva `LOST` durumuna geçer (`slot_lost`); diğer oyuncular kesintisiz sürdürür |
 | Özgün bağlantıda paketler geri döner | `CONNECTED` | Yuva `ACTIVE` durumuna döner (`slot_returned`, dönem artar) |
 | Özgün bağlantı kayıptan sonra 3 sn sessiz kalır | `RECONNECTING`: yuva belirteciyle bir seferde bir yeni bağlantı dener (her biri 4 sn); istemci IP/port değişimleri desteklenir | Yuva yeni bağlantıya taşınır (`slot_returned`); eski bağlantı düşer |
-| Paketsiz 60 sn geçer | `CLOSED` (`TIMEOUT`) | Yuva kaldırılır (`slot_left`, `TIMEOUT`) |
-| Oyuncu `leave()` çağırır | Anında `CLOSED` (`LEFT`) | Bağlantı kopmasında yuva kaldırılır (`slot_left`, `LEFT`) |
+| İki yönlü paket alışverişi olmadan 60 sn geçer (istemcide: sunucu paketi ya da yeni bir onay gelmeden) | `CLOSED` (`TIMEOUT`) | Yuva kaldırılır (`slot_left`, `TIMEOUT`) |
+| İstemci okuyamadığı bir paket yüzünden kapanır | `CLOSED` (`PROTOCOL_ERROR`); dönüş dosyası silinir | Yuva hemen kaldırılır (`slot_left`, `PROTOCOL_ERROR`) |
+| Oyuncu `leave()` çağırır | Anında `CLOSED` (`LEFT`) | Bağlantı kopmasında yuva kaldırılır (`slot_left`, `LEFT`); yeniden bağlanma sürerken yeni bağlantının merhabası ayrılan başlatmayı bildirir, böylece yuva sunucu henüz yanıt vermeden bile hemen kaldırılır |
 | Sunucu `stop()` çağırır | Bağlantı kopmasında `CLOSED` (`SERVER_STOPPED`) | — |
 
 Tüm süre sınırları duraklatılmamış fizik adımlarıyla sayılır; böylece tekil veya ev sahibi oturumunu duraklatmak hiç
@@ -129,11 +130,15 @@ zaman aşımı tetiklemez. Tek istisna, yabancıların eş havuzunu işgal edeme
 dosyasını siler; çökme dosyayı korur, böylece `return_window` içinde yeniden başlatmak `start_return()` ile aynı yuvaya
 ve ada yeniden bağlanır (istemci dünya durumunu sıfırdan kurarak). Aynı makinedeki ikinci bir başlatma etkin dönüş
 dosyasını görür ve yeni oyuncu olarak katılır; başka bir başlatmadan (rastgele istemci belirteciyle ayırt edilir) şu
-anda etkin olan bir yuvaya dönüş `SLOT_BUSY` ile reddedilir.
+anda etkin olan bir yuvaya dönüş `SLOT_BUSY` ile reddedilir. Başka bir başlatma yuvayı devraldıktan sonra önceki
+başlatma, elinde tuttuğu dünyayla yeniden bağlanırsa (donan ve oyuncu onu yeniden başlattıktan sonra uyanan bir
+oyun) o da `SLOT_BUSY` ile reddedilir: yuva artık daha yeni başlatmaya aittir. Sunucuya hiç ulaşmayan bir dönüş
+(`CONNECT_FAILED`) dönüş dosyasını korur, böylece oyuncu `return_window` sürdükçe yeniden deneyebilir.
 
 `get_return_time_left()` son ölçülen gidiş-dönüş süresini ayırır: sunucu, istemcinin göremediği, kendisine ulaşan son
 paketten itibaren sayar; böylece istemcinin geri sayımı sunucunun kalan bekleme süresini hiç abartmaz (sunucu
-vazgeçmeden o kadar önce `0` değerine ulaşır).
+vazgeçmeden o kadar önce `0` değerine ulaşır). İstemci, bağlantının iki yönde de çalıştığı son andan itibaren sayar:
+sunucu istemciden yeni hiçbir şeyi onaylamazken gelmeye devam eden sunucu paketleri (tek yönlü hat) ek süre vermez.
 
 ## Duraklatma sahipliği
 
@@ -271,7 +276,7 @@ Sunucuda `despawn()` dışı ağaç değişiklikleri:
 | Herhangi bir uzay dışına ekleme | Uyarılı olarak ayrılmış sayılır |
 | Başka bir uzaya elle taşıma | Çalışma zamanı nesneleri uyarı ve artan dönemle taşınır; önceden yerleştirilmiş seviye nesneleri kendi seviyelerine dönene kadar uyarıyla ayrılmış olur |
 | Aynı uzay içinde başka bir düğüm altına taşıma | Geçerlidir; istemciler nesneyi uzay köküne göre dönüşümünde görür |
-| Oturumu durdurma | Her nesnede `SESSION_ENDED` ile `despawning_method` çağırır, ardından önceden yerleştirilmiş seviye nesnelerine dokunmadan çalışma zamanı nesnelerini serbest bırakır. Etkin bir `NetSession` düğümünü ağaçtan çıkarmak geri çağrısız kapatır |
+| Oturumu durdurma | Her nesnede `SESSION_ENDED` ile `despawning_method` çağırır, ardından önceden yerleştirilmiş seviye nesnelerine dokunmadan çalışma zamanı nesnelerini serbest bırakır. Etkin bir `NetSession` düğümünü ağaçtan çıkarmak geri çağrısız kapatır; bir adımın ortasında kendi sinyallerinden birinin işleyicisi tarafından çıkarılırsa (`slot_left` üzerinde sahne değişimi), bir sinyalden yapılan `stop()` sonrasında olduğu gibi o adımın geri kalanını atlar ve geçerli aşama bitince kapanır |
 
 Bir oyuncu ayrıldığında, `slot_left` işleyiciniz ne yapılacağına karar verene kadar nesneleri onun yuvasına ait kalır:
 
@@ -770,9 +775,11 @@ Demo deposunda tüm ağ paketleri isteğe bağlıdır ve bu eklenti mevcutken `t
 - `tests/net_transport_checks.gd`: tohumlu geri döngü arızaları, el sıkışma paket kaybı ve onaylanmamış bağlantılar,
   dolu eş havuzları, bağlantı kopma kodları ve sessiz sıfırlamalar.
 - `tests/net_session_checks.gd`: katılma, ad tekilleştirme, retler, ayrılma, durdurma, tek yönlü/çift yönlü kesintiler,
-  çok aktarımlı sunucular, yeniden bağlanma girişim yarışları (20 tohum), zaman aşımı dolumu, `SLOT_BUSY`,
-  `NetReturnFile` ile çökme kurtarma, ilk katılmada paket kaybı, yarı açık eşlerle dolu sunucu kurtarması, oyuncu
-  tablosu eşzamanlaması ve uzak oyuncularla/uzak oyuncularsız duraklatma sahipliği.
+  çok aktarımlı sunucular, yeniden bağlanma girişim yarışları (20 tohum), zaman aşımı dolumu, `SLOT_BUSY` (daha yeni
+  bir başlatma yuvasını aldıktan sonra uyanan önceki başlatma için de), `NetReturnFile` ile çökme kurtarma (başarısız
+  bir dönüş dosyayı korur), ilk katılmada paket kaybı, yarı açık eşlerle dolu sunucu kurtarması, tek yönlü hatta geri
+  sayım, istemcinin protokol hatası, yeniden bağlanmanın merhaba dediği adımın ta kendisinde ayrılma, kendi sinyaliyle
+  ağaçtan çıkarılan oturum, oyuncu tablosu eşzamanlaması ve uzak oyuncularla/uzak oyuncularsız duraklatma sahipliği.
 - `tests/net_overlay_checks.gd`: katman durumları, RTT ayrılmış geri sayım, Space/Enter ile yanlışlıkla tetikleme
   olmadan her durumda (duraklatılmış dâhil) **Ayrıl** tıklamaları, kapanış nedenleri, özel kapanış mesajları ve
   `finished` içinden yeniden başlatma.
@@ -785,14 +792,15 @@ Demo deposunda tüm ağ paketleri isteğe bağlıdır ve bu eklenti mevcutken `t
   taşımalar, görünürlük, işlemler ve ayrıca her adımda ağaç/kayıt tutarlılığını, her nesnenin doğuş ve silinme geri
   çağrılarını en fazla bir kez ve bu sırayla aldığını ve sıfır yetim düğümü doğrulayan tohumlu 50 adet 240 adımlı
   bulanıklaştırma senaryosu.
-- `tests/net_stream_checks.gd`, `tests/net_command_checks.gd` ve `tests/net_stream_random_checks.gd`: nicemleme, saat
-  ve 1 adımlık geri döngü gecikmesi, kısa ömürlü nesneler, mezar taşları, seviye takibi ve özet uyuşmazlıkları, uzaya
-  göre dönüşümler, dünya durumu olmadan çökme dönüşü, olaylar, bütçeler/öncelikler, boşta yeniden eşzamanlamalar,
-  taşıyıcılar, `poll_ticks` ve `mark_dirty()`, kodlayıcı durumu, komut sıralama/retleri, hızlı saat kare düşürme ve
-  paket kaybı, sırasızlık, çoğaltma, kesintiler, çökmeler, hızlı saatler ile dar bütçeler altında tohumlu 50 adet 600
-  adımlı dört istemcili bulanıklaştırma senaryosu. Her sessiz dönemden sonra her istemcinin ağ kopyaları tam olarak
-  oyuncusunun gördüğü nesnelerdir ve sunucudaki sahip, uzay, dönem, rol, taşıyıcı ve değerleri taşır; hiçbir olay iki
-  kez görünmez ve her komut tam bir kez çalışmış ya da reddedilmiştir.
+- `tests/net_stream_checks.gd`, `tests/net_command_checks.gd` ve `tests/net_stream_random_checks.gd`: nicemleme, saat ve
+  1 adımlık geri döngü gecikmesi, kısa ömürlü nesneler, mezar taşları, yok olan nesneleri unutan oyuncu görüşleri,
+  seviye takibi ve özet uyuşmazlıkları, uzaya göre dönüşümler, dünya durumu olmadan çökme dönüşü, olaylar,
+  bütçeler/öncelikler, boşta yeniden eşzamanlamalar, taşıyıcılar, `poll_ticks` ve `mark_dirty()`, kodlayıcı durumu,
+  komut sıralama/retleri, hızlı saat kare düşürme ve paket kaybı, sırasızlık, çoğaltma, kesintiler, çökmeler, hızlı
+  saatler ile dar bütçeler altında tohumlu 50 adet 600 adımlı dört istemcili bulanıklaştırma senaryosu. Her sessiz
+  dönemden sonra her istemcinin ağ kopyaları tam olarak oyuncusunun gördüğü nesnelerdir ve sunucudaki sahip, uzay,
+  dönem, rol, taşıyıcı ve değerleri taşır; hiçbir olay iki kez görünmez ve her komut tam bir kez çalışmış ya da
+  reddedilmiştir.
 
 ## Sınırlar
 
