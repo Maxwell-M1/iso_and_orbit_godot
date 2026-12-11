@@ -74,12 +74,14 @@ func add_event(event: NetEvent) -> void:
 	_events.append(event)
 
 
-## The world dropped [param record] for [param reason]: each client that had it hears it gone.
+## The world dropped [param record] for [param reason]: each client that had it hears it gone. No object gets its
+## number again in a session, so its generation is forgotten: it would never be read.
 func object_gone(record: NetWorld.Record, reason: StringName) -> void:
 	var tick := _world._session.get_tick()
 	for slot in _world._session._slots:
 		var view := slot.view
 		view.inputs.erase(record.id)
+		view.generations.erase(record.id)
 		var seen: NetSlotView.Seen = view.seen.get(record.id)
 		if seen == null:
 			# A level object out of the client's view is still in the client's level.
@@ -89,7 +91,6 @@ func object_gone(record: NetWorld.Record, reason: StringName) -> void:
 				_despawn(view, record.id, 0, tick, reason)
 			continue
 		view.seen.erase(record.id)
-		view.generations[record.id] = seen.generation
 		view.departed[record.id] = seen.known
 		if not seen.authored and seen.spawn_sent < 0:
 			continue
@@ -320,7 +321,11 @@ func _sees(slot: PlayerSlot, record: NetWorld.Record) -> bool:
 
 func _out_of_view(view: NetSlotView, seen: NetSlotView.Seen, record: NetWorld.Record, tick: int) -> void:
 	view.seen.erase(seen.id)
-	view.generations[seen.id] = seen.generation
+	# Only a living object the client made a copy of may come back; a number the world dropped never does.
+	if not seen.authored and record != null:
+		view.generations[seen.id] = seen.generation
+	else:
+		view.generations.erase(seen.id)
 	view.departed[seen.id] = seen.known
 	# A level object stays in the client's level; a copy the client made goes, unless it goes with a space the client
 	# lets go.

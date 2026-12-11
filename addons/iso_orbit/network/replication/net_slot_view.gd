@@ -127,7 +127,8 @@ var rescan := true
 var refresh_ids: Array = []
 var refresh_at := 0
 var refresh_due := {}
-## The newest generation of objects that left the view, by number.
+## The newest generation of the objects the client made copies of (not level objects) that left the view and may
+## come back, by number. An object the world drops leaves it.
 var generations := {}
 ## Objects to tell gone, by number.
 var despawns := {}

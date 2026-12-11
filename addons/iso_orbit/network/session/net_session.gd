@@ -875,6 +875,17 @@ func _close(reason: CloseReason, notify := true) -> void:
 					_send_final(_link, _link_peer, _stream, NetPackets.FLAG_LEAVE, code)
 					_link.destroy()
 					_link = null
+				# A new connection the server may not have bound to the slot yet says who leaves: its bare disconnect
+				# would leave the slot lost until the time to come back ran out. No disconnect follows: the server would
+				# drop the hellos unread with it, as ENet does. The server ends the connection once it reads one, or
+				# drops it when it falls silent.
+				if reason == CloseReason.LEFT and _attempt_host != null and _attempt_connected:
+					var leaving := _hello_packet(true)
+					for index in FINAL_PACKETS:
+						_attempt_host.send(_attempt_peer, leaving)
+					_attempt_host.flush()
+					_attempt_host.destroy()
+					_attempt_host = null
 			CloseReason.PROTOCOL_ERROR:
 				code = NetPackets.Code.PROTOCOL_ERROR
 			CloseReason.TIMEOUT:
@@ -1160,6 +1171,9 @@ func _on_hello(key: Vector2i, hello: NetPackets.Hello) -> void:
 	if hello.protocol != NetPackets.PROTOCOL or hello.game_hash != _hello_hash:
 		_reject(key, hello.attempt, NetPackets.Code.REJECT_VERSION)
 		return
+	if hello.leaving:
+		_on_leaving(key, hello)
+		return
 	var bound: PlayerSlot = _slot_by_peer.get(key)
 	if bound != null:
 		# The same attempt again: the welcome was lost.
@@ -1224,6 +1238,19 @@ func _on_hello(key: Vector2i, hello: NetPackets.Hello) -> void:
 	_bind(slot, key)
 	_send_welcome(slot)
 	_slot_changed(slot_returned, slot)
+
+
+# A game leaves over a connection that may not be its slot's yet ([member NetPackets.Hello.leaving]): the slot of its run
+# ends, whichever connection it has, and this connection goes. A run the slot has moved on from finds nothing.
+func _on_leaving(key: Vector2i, hello: NetPackets.Hello) -> void:
+	var slot := _find_by_run(hello.run)
+	if slot != null and slot.is_connected_now():
+		_hosts[slot.host_index].reset_peer(slot.peer)
+		_unbind(slot)
+	_hosts[key.x].reset_peer(key.y)
+	_pending.erase(key)
+	if slot != null:
+		_slot_gone(slot, PlayerSlot.LeftReason.LEFT)
 
 
 func _reject(key: Vector2i, attempt: int, code: NetPackets.Code) -> void:
@@ -1549,20 +1576,26 @@ func _on_attempt_event() -> void:
 
 
 func _send_hello() -> void:
-	var hello := NetPackets.Hello.new()
-	hello.game_hash = _hello_hash
-	hello.attempt = _attempt
-	hello.holds_world = _holds_world
-	hello.token = _token
-	hello.run = _run
-	hello.name = _asked_name
-	_attempt_host.send(_attempt_peer, NetPackets.write_hello(hello))
+	_attempt_host.send(_attempt_peer, _hello_packet(false))
 	_next_hello = _tick + _hello_ticks
 	# Once a hello has gone, the old connection coming back no longer counts: the server may already have moved the
 	# slot to this attempt. It is dropped, and the server frees its peer.
 	if _link != null:
 		_drop_host(_link, _link_peer, NetPackets.Code.ATTEMPT_ABANDONED)
 		_link = null
+
+
+# The hello of this attempt; with [param leaving], the one that says the game leaves.
+func _hello_packet(leaving: bool) -> PackedByteArray:
+	var hello := NetPackets.Hello.new()
+	hello.game_hash = _hello_hash
+	hello.attempt = _attempt
+	hello.holds_world = _holds_world
+	hello.leaving = leaving
+	hello.token = _token
+	hello.run = _run
+	hello.name = _asked_name
+	return NetPackets.write_hello(hello)
 
 
 func _on_welcome(welcome: NetPackets.Welcome) -> void:

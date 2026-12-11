@@ -20,6 +20,7 @@ func _checks() -> Array[Callable]:
 			_check_slot_busy, _check_superseded_world, _check_restart, _check_failed_return,
 			_check_dropped_attempt, _check_lost_welcomes, _check_late_welcome, _check_given_up,
 			_check_lost_first_packets, _check_back_to_full_server, _check_one_way_expiry, _check_protocol_error,
+			_check_leave_while_returning,
 			_check_exit_tree_in_phase, _check_server_table, _check_pause, _check_pause_with_remote,
 			_check_stream_losses, _check_debug_facts]
 
@@ -124,12 +125,21 @@ func _check_packets() -> void:
 	var data := NetPackets.write_hello(hello)
 	var back := NetPackets.read_hello(data)
 	_expect(back != null and back.game_hash == hello.game_hash and back.attempt == 7 and back.holds_world
-			and back.token == hello.token and back.run == hello.run and back.name == "Странник",
+			and not back.leaving and back.token == hello.token and back.run == hello.run and back.name == "Странник",
 			"a hello reads back as written")
+	hello.leaving = true
+	var leaving := NetPackets.read_hello(NetPackets.write_hello(hello))
+	hello.leaving = false
+	_expect(leaving != null and leaving.leaving and leaving.holds_world and leaving.run == hello.run,
+			"a hello that says the game leaves reads back as written")
+	# The flags byte follows the kind, the protocol, the hash and the attempt.
+	var unknown_flag := data.duplicate()
+	unknown_flag[11] = 4
 	var damaged := {
 		"cut short": data.slice(0, data.size() - 1),
 		"a byte too many": data + PackedByteArray([0]),
 		"another kind": PackedByteArray([NetPackets.Kind.WELCOME]) + data.slice(1),
+		"an unknown flag": unknown_flag,
 	}
 	var bad_name := data.duplicate()
 	bad_name[bad_name.size() - 1] = 0xFF
@@ -913,6 +923,37 @@ func _check_protocol_error() -> void:
 	await _ticks(20)
 	_expect(server_log == ["joined:1", "left:1:PROTOCOL_ERROR"] and server.get_slots().is_empty(),
 			"the server ends the slot at once: %s" % [server_log])
+	await _end()
+
+
+## The player leaves while its game comes back over a new connection from another address, in the very tick that
+## connection's hello goes out, before any answer. The leave names the game's run, and the server ends the slot at once
+## instead of keeping it lost until the time to come back runs out.
+func _check_leave_while_returning() -> void:
+	_begin("a leave in the tick a new connection says hello")
+	var network := LoopbackNetwork.new()
+	var server := _server(network)
+	var server_log := _record(server)
+	var transport := network.create_transport("10.0.0.2")
+	var client := _session()
+	client.start_client(transport, SERVER, PORT, "Wanderer")
+	await _wait_state([client], NetSession.State.CONNECTED, 60)
+	network.outage("10.0.0.2", INF)
+	transport.address = "10.0.0.3"
+	var left := false
+	for tick in 6 * Engine.physics_ticks_per_second:
+		await _tree.physics_frame
+		# The old connection goes once the new one's hello is on its way: this tick, before the end of the tick sends it.
+		if client.get_state() == NetSession.State.RECONNECTING and client._link == null and client._attempt_connected:
+			client.leave()
+			left = true
+			break
+	await _ticks(30)
+	print("left in the hello's tick %s; server %s" % [left, server_log])
+	_expect(left and client.get_close_reason() == NetSession.CloseReason.LEFT,
+			"the player leaves in the tick its new connection says hello")
+	_expect(server_log.back() == "left:1:LEFT" and server.get_slots().is_empty(),
+			"the server ends the slot at once instead of keeping it lost")
 	await _end()
 
 

@@ -46,7 +46,7 @@ class Probe:
 
 func _checks() -> Array[Callable]:
 	return [_check_codec, _check_limits, _check_clock, _check_round_trip, _check_local_display, _check_updates,
-			_check_repeats, _check_short_lives, _check_slot_budget, _check_spawn_burst, _check_server_budget,
+			_check_repeats, _check_short_lives, _check_forgotten_generations, _check_slot_budget, _check_spawn_burst, _check_server_budget,
 			_check_large_state,
 			_check_refresh, _check_refresh_differs, _check_refresh_unsent, _check_codec_states, _check_codec_riding,
 			_check_codec_level, _check_copies, _check_tombstones, _check_display, _check_following,
@@ -1799,6 +1799,33 @@ func _check_freed_copy() -> void:
 	var seen: NetSlotView.Seen = _slot().view.seen.get(_world.get_id(mover))
 	_expect(_copy(mover) != null and _copy(mover).get(&"count") == 2 and seen != null and seen.generation == 2,
 			"the server hears of it and sends the object again, as a new life")
+	await _end()
+
+
+## Objects come and go all through a session. The slot's view keeps the generation of an object only while the object
+## lives and may come back into view, so the view does not grow with every object the session has ever had.
+func _check_forgotten_generations() -> void:
+	await _begin_with_client("the view forgets the generations of objects that are gone")
+	var view := _slot().view
+	var item := _world.spawn(&"item", _world.global_space)
+	var item_id := _world.get_id(item)
+	_world.set_owner_slot(item, _client.get_slot_id())
+	await _wait_until(func() -> bool: return _copy(item) != null, 60)
+	_world.set_owner_slot(item, 0)
+	await _wait_until(func() -> bool: return _copy(item) == null, 60)
+	_world.set_owner_slot(item, _client.get_slot_id())
+	await _wait_until(func() -> bool: return _copy(item) != null, 60)
+	var seen: NetSlotView.Seen = view.seen.get(item_id)
+	_expect(seen != null and seen.generation == 2 and view.generations.has(item_id),
+			"an object that leaves the view and comes back is a new life")
+	for life in 20:
+		var mover := _world.spawn(&"mover", _world.global_space)
+		await _wait_until(func() -> bool: return _copy(mover) != null, 60)
+		_world.despawn(mover)
+		await _ticks(2)
+	_world.despawn(item)
+	await _ticks(30)
+	_expect(view.generations.is_empty(), "objects that are gone leave nothing in the view: %s" % [view.generations])
 	await _end()
 
 

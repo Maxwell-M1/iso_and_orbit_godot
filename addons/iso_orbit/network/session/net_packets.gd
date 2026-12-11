@@ -6,11 +6,15 @@ extends RefCounted
 ##
 ## A client sends [constant Kind.HELLO] until the server answers with [constant Kind.WELCOME] or [constant Kind.REJECT];
 ## after that both sides send one [constant Kind.STREAM] packet a tick. A new player is in once the server has its
-## client's first stream packet, and the client counts itself in once it has the server's first one. Every packet is
-## unreliable: what must arrive is repeated until it is acknowledged.
+## client's first stream packet, and the client counts itself in once it has the server's first one. A client that
+## leaves over a connection the server may not have bound to its slot yet says so in a hello ([member Hello.leaving]).
+## Every packet is unreliable: what must arrive is repeated until it is acknowledged.
 
 ## The version of these packets. A client with another version is refused.
-const PROTOCOL := 3
+const PROTOCOL := 4
+## The bits of a hello's flags byte: [member Hello.holds_world] and [member Hello.leaving].
+const HELLO_HOLDS_WORLD := 1
+const HELLO_LEAVING := 2
 ## The bytes of a return token.
 const TOKEN_SIZE := 16
 ## The bytes of the random number of a client's run ([member Hello.run]).
@@ -73,6 +77,9 @@ class Hello:
 	var attempt := 0
 	## The client still has its world: the server continues the stream instead of sending everything again.
 	var holds_world := false
+	## The client leaves: the server ends the slot of its run, whichever connection the slot has. A leave over a new
+	## connection says who leaves, which a bare disconnect of a connection without a slot cannot.
+	var leaving := false
 	## The token of the slot to come back to, or empty for a new player.
 	var token := PackedByteArray()
 	## A random number of [constant RUN_SIZE] bytes that the client draws at its start: every attempt of one run of a
@@ -142,7 +149,7 @@ static func write_hello(hello: Hello) -> PackedByteArray:
 	buffer.put_u16(hello.protocol)
 	buffer.put_u32(hello.game_hash)
 	buffer.put_u32(hello.attempt)
-	buffer.put_u8(1 if hello.holds_world else 0)
+	buffer.put_u8((HELLO_HOLDS_WORLD if hello.holds_world else 0) | (HELLO_LEAVING if hello.leaving else 0))
 	_put_bytes(buffer, hello.token)
 	_put_bytes(buffer, hello.run)
 	_put_name(buffer, hello.name)
@@ -157,10 +164,11 @@ static func read_hello(data: PackedByteArray) -> Hello:
 	hello.protocol = buffer.get_u16()
 	hello.game_hash = buffer.get_u32()
 	hello.attempt = buffer.get_u32()
-	var holds := buffer.get_u8()
-	if holds > 1:
+	var flags := buffer.get_u8()
+	if flags & ~(HELLO_HOLDS_WORLD | HELLO_LEAVING):
 		return null
-	hello.holds_world = holds == 1
+	hello.holds_world = flags & HELLO_HOLDS_WORLD != 0
+	hello.leaving = flags & HELLO_LEAVING != 0
 	var token: Variant = _get_bytes(buffer)
 	if token == null or (token.size() != 0 and token.size() != TOKEN_SIZE):
 		return null
