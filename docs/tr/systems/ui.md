@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
+<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
 # Arayüz
 
 [← Belge dizini](../index.md)
@@ -121,11 +121,11 @@ değişiklikleri anında uygulanır.
 
 | `gdscript/main.tscn` içindeki düğüm | Betik | Gösterdikleri |
 |---|---|---|
-| `Hud` | `gdscript/demo/hud.gd` | Oyunun üzerindeki arayüz: `Hud/Subtitles` öğesini altta gösterilen göstergelerin üstünde tutar |
-| `DebugPanels/Dock` | `DebugPanelDock` (`Container`) | Demonun ekranın köşelerine ayrı ayrı yerleştirilen hata ayıklama panelleri: `Controls` (kontrol ipucu, sol üst), `FpsCounter` (saniyedeki kare sayısı ve kare süresi, sağ üst, duraklatıldığında bile güncellenir), `CharacterState` (`GroundCharacter.get_debug_facts()` ve `get_debug_log()`) ve onun altında `InteractablesState`; bu ikisi varsayılan olarak gizlidir; bir ağ oyunu kendi panellerini sağ alta ekler. Kendine ait bir katmanda durur; böylece seviye değişirken `Hud` gizlendiğinde paneller ekranda kalır |
+| `Hud` | — (`CanvasLayer`) | Oyunun üzerindeki arayüz, altta sabit sıralar hâlinde: aşağıdan yukarıya dayanıklılık çubuğu, eylem istemi ve altyazılar. Her sıra, diğerleri gösterilse de gösterilmese de yerini korur; böylece eylem istemi belirip kaybolduğunda hiçbir şey kaymaz |
+| `DebugPanels/Dock` | `DebugPanelDock` (`Container`) | Demonun ekranın köşelerine ayrı ayrı yerleştirilen hata ayıklama panelleri: `Controls` (kontrol ipucu, sol üst), `FpsCounter` (saniyedeki kare sayısı ve kare süresi, sağ üst, duraklatıldığında bile güncellenir), `CharacterState` (`GroundCharacter.get_debug_facts()` ve `get_debug_log()`) ve onun altında `InteractablesState`; bu ikisi varsayılan olarak gizlidir; bir ağ oyunu kendi panellerini sağ alta ekler. `Hud` altında kendine ait bir katmanda durur (`layer = 0`); böylece seviye değişirken `Hud` gizlendiğinde paneller ekranda kalır. Panel alanı altyazı sırasının üstünde biter ve bir satırdan uzun bir altyazı panellerin üzerine çizilir |
 | `Hud/DiscoveryToast` | `DiscoveryToast` (`Label`) | Bir `PointOfInterest` alanına ilk kez girildiğinde `show_time` (3,5 sn) boyunca "Keşfedildi: …" gösterir. Yerleri `points_of_interest` grubu üzerinden (`watch_added_places` değeri `true` iken dinamik yüklenen seviyeler dâhil) kendi 3B dünyasıyla sınırlı biçimde bulur (`own_world_only = true` aynı süreçteki sunucu seviyelerini sessiz tutar); gerekirse `show_discovery(title)` elle çağrılabilir |
 | `Hud/StaminaBar` | `StaminaBar` (`ProgressBar`) | Dayanıklılık tam seviyenin altına düştüğünde görünür, tükendiğinde `StaminaBarExhausted` tema çeşidine geçer ve dolduktan sonra 0,6 sn içinde soluklaşarak kaybolur |
-| `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Çevrilmiş konuşmacı adıyla (`%s: %s`) alt ortada zamanlı konuşma satırı (`display_time = 5 s`), görünür alt HUD göstergelerinin üzerinde dinamik konumlanır. `main.gd`, seviye karakterlerinin `speech_requested` sinyallerini `show_line()` yöntemine bağlar ve seviye geçişinde temizler |
+| `Hud/Subtitles` | `SubtitleDisplay` (`PanelContainer`, `gdscript/ui/subtitle_display.gd`) | Çevrilmiş konuşmacı adıyla (`%s: %s`) alt ortada zamanlı konuşma satırı (`display_time = 5 s`), eylem isteminin üstündeki sabit bir sırada durur; daha uzun bir satır aynı alt kenardan yukarı doğru büyür. `main.gd`, seviye karakterlerinin `speech_requested` sinyallerini `show_line()` yöntemine bağlar ve seviye geçişinde temizler |
 | `Hud/ActionPrompt` | `ActionPrompt` (`Control`, `gdscript/ui/action_prompt.gd`) | Dayanıklılık çubuğunun üzerinde `interact` tuş rozetini ve çevrilmiş etiketi ("Işınlan: <yer>" veya "Kolu çek" gibi) gösteren tek etkin eylem istemi. E tuşuna basmak (değiştirici tuşlar basılı olsa bile) veya Sol tuşla tıklamak yalnızca o kaynağı onaylar (`confirmed(source)`). Space (Boşluk) tuşunun zıplamaya devam etmesi için klavye odağını hiçbir zaman almaz |
 
 `LoadingScreen` (`gdscript/main.tscn`, `addons/iso_orbit/levels/` paketinden), `Hud` düğümünden ayrıdır ve seviye

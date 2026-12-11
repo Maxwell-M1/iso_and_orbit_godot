@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
+<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
 # 界面
 
 [← 文档目录](../index.md)
@@ -66,11 +66,11 @@
 
 | `gdscript/main.tscn` 中的节点 | 脚本 | 显示内容 |
 |---|---|---|
-| `Hud` | `gdscript/demo/hud.gd` | 覆盖在游戏画面上的界面：让 `Hud/Subtitles` 始终位于底部显示的各指示器上方 |
-| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 演示项目的调试面板，分开放置在屏幕各角：`Controls`（操作提示，左上角）、`FpsCounter`（每秒帧数与帧时间，右上角，暂停时仍持续更新）、`CharacterState`（`GroundCharacter.get_debug_facts()` 和 `get_debug_log()`）及其下方的 `InteractablesState`，后两者默认隐藏；联机游戏会在右下角添加自己的面板。它位于独立的图层上，因此关卡切换期间 `Hud` 隐藏时这些面板仍留在屏幕上 |
+| `Hud` | —（`CanvasLayer`） | 覆盖在游戏画面上的界面，在底部按固定的行排列：从下往上依次为体力条、操作提示和字幕。无论其他元素是否显示，每一行都保持原位，因此操作提示出现或消失时不会有任何移动 |
+| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 演示项目的调试面板，分开放置在屏幕各角：`Controls`（操作提示，左上角）、`FpsCounter`（每秒帧数与帧时间，右上角，暂停时仍持续更新）、`CharacterState`（`GroundCharacter.get_debug_facts()` 和 `get_debug_log()`）及其下方的 `InteractablesState`，后两者默认隐藏；联机游戏会在右下角添加自己的面板。它位于 `Hud` 之下的独立图层上（`layer = 0`），因此关卡切换期间 `Hud` 隐藏时这些面板仍留在屏幕上。面板区域在字幕行的上方结束，超过一行的字幕会绘制在面板之上 |
 | `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | 首次进入 `PointOfInterest` 时在 `show_time`（3.5 秒）内显示“发现地点：…”。通过 `points_of_interest` 分组自动发现地点（当 `watch_added_places` 为 `true` 时覆盖动态加载的关卡），并限定在自身 3D 世界内（`own_world_only = true` 使同进程托管的服务端关卡保持静音）；需要时也可手动调用 `show_discovery(title)` |
 | `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | 体力低于满槽时出现，力竭时切换为 `StaminaBarExhausted` 主题变体，回满后在 0.6 秒内淡出 |
-| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`，`gdscript/ui/subtitle_display.gd`） | 底部居中的定时语音字幕（`display_time = 5 s`），带已翻译的说话人名称（`%s: %s`），并自动定位在所有可见底部 HUD 指示器之上。`main.gd` 将关卡角色的 `speech_requested` 信号连接到 `show_line()`，切换关卡时自动清空 |
+| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`，`gdscript/ui/subtitle_display.gd`） | 底部居中的定时语音字幕（`display_time = 5 s`），带已翻译的说话人名称（`%s: %s`），位于操作提示上方的固定行中；较长的字幕从同一下边缘向上扩展。`main.gd` 将关卡角色的 `speech_requested` 信号连接到 `show_line()`，切换关卡时自动清空 |
 | `Hud/ActionPrompt` | `ActionPrompt`（`Control`，`gdscript/ui/action_prompt.gd`） | 体力条上方的单一活动操作提示，展示 `interact` 按键徽章与已翻译标签（例如“传送至<地点>”或“拉动拉杆”）。按下 E（即使同时按住修饰键）或左键点击仅确认该来源（`confirmed(source)`）。绝不抢占键盘焦点，以免影响 Space（空格）跳跃 |
 
 `LoadingScreen`（位于 `gdscript/main.tscn`，来自 `addons/iso_orbit/levels/`）独立于 `Hud`，在关卡切换期间覆盖整个视口（见[加载画面](levels.md#加载画面)）。`LoadingScreen` 截取背景帧时 `Hud` 会短暂隐藏，随后在其背后恢复显示。

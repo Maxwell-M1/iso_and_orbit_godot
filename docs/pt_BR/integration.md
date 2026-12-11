@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -53,7 +53,7 @@ correspondentes em `shared/ui/ui_theme.tres` e recaem no tema padrão do Godot c
 Arquivos específicos da demo ficam fora de `addons/` porque ligam a demo entre si: `gdscript/settings/game_settings.gd`,
 `gdscript/ui/settings/` (veja [Configurações](#configurações)), `gdscript/ui/ui_root.tscn`,
 `gdscript/player/playable_hero.tscn` (veja [O herói jogável](#o-herói-jogável)), `gdscript/ui/action_prompt.tscn`,
-`gdscript/main.gd`, `gdscript/demo/hud.gd` e `gdscript/demo/settings_applier.gd`.
+`gdscript/main.gd` e `gdscript/demo/settings_applier.gd`.
 
 Os objetos interativos de exemplo são a alavanca e o braseiro (scripts em `gdscript/things/`, prefabs em
 `shared/world/levels/world/brazier/`), os NPCs em patrulha (`gdscript/npc/`) e o barco (`gdscript/things/boat.tscn`).

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
+<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -213,7 +213,6 @@ eklentiye bağımlıdır. Eklenti başına gereksinimler için bkz. [Kendi proje
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: seviyeler, politikalar ve olay olarak gönderilen devriye konuşmalarıyla adanmış sunucu; `--headless` ile penceresiz çalışır |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: bir istemci: yerleşik seviyesi olmadan `main.tscn`, ayrıca oturum, politikalar, bağlantı katmanı, rozetler, ışık sütunları, durum satırı ve Tab ile izleme (`CameraArm.fade_target` ve `CharacterMonitor.character` eşzamanlanır); bir ev sahibinin içinde duraklatmayı sunucusundan ister (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: bir oyuncunun belirdiği veya kaybolduğu yerdeki ışık sütunu |
-| `demo/hud.gd` | Altyazıları HUD'un altındaki göstergelerin üstünde tutar |
 | `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: kontrol ipucu ile hız + kalan yol mesafesini bir hata ayıklama paneli için veri olarak sunar; `DemoHintLine`: bunun bir satırı |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | `Settings` anahtarlarını düğüm özelliklerine (`SettingsApplier`) ve seviye aydınlatmasına (`DemoImageSettings`) eşleyen demo tutkalı |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | `Settings` otomatik yüklemesi, `DemoUiRoot` (ayarlar penceresi, isteğe bağlı güncelleme denetimi) ve kendinden bağlı kontroller |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
+<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -211,7 +211,6 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: выделенный сервер с уровнями, правилами и репликами патрулей, отправляемыми как события; с `--headless` работает без окна |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: клиент — `main.tscn` без встроенного уровня, а также сессия, правила, панель связи, значки, столбы света, строка состояния и наблюдение по Tab (синхронизирует `CameraArm.fade_target` и `CharacterMonitor.character`); внутри хоста он просит паузу у своего сервера (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: столб света там, где игрок появляется или исчезает |
-| `demo/hud.gd` | Держит субтитры над индикаторами внизу HUD |
 | `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: подсказка управления, скорость и оставшаяся дистанция пути в виде данных для панели отладки; `DemoHintLine`: одна строка подсказки |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Связка демо, передающая ключи `Settings` в свойства узлов (`SettingsApplier`) и освещение уровня (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | Автозагрузка `Settings`, `DemoUiRoot` (окно настроек, необязательная проверка обновлений) и самопривязывающиеся элементы |

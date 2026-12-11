@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 515c85c890ca -->
+<!-- translation of docs/en/testing.md @ bd321b56b1da -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -62,7 +62,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `things_checks.gd` | レバーとかがり火（E、修飾キー、左ボタンクリック、操作距離、`user_group`、レプリカ直接状態）、その固体ボディ（インスタンスごとに移動・サイズ変更でき、手動移動をふさぐ）、8方向からレバーに近づいたときに振動せず台座の外側で止まること、カプセルが通れる余裕を残すナビゲーション経路、かがり火の周りと、レバーの周りを東から西へ、およびもう一方の対角線に沿って回る作成済みルート、レバー＋ポータルの優先度付きアクションプロンプト、孤島を周回する帆船（模様が船と一緒に動く） |
 | `cursors_checks.gd` | `CursorStyle`のベイク（16–256 pxへのクランプ、`AtlasTexture`切り出し、可逆圧縮のカーソル画像のピクセルがそのまま保たれること、ホットスポット拡縮）、表示倍率（Windowsでは画面のDPI、macOSでは論理ポイント）とその変化、別の親ノードへ移動したコントローラー、`CursorController`の静的／アニメーション更新、`fps`／`loop`、形状切り替えリセット、重複形状の扱い、構成警告 |
 | `interactables_checks.gd` | `Interactable`の条件判定／拒否理由、非破壊の`material_overlay`復元、動的メッシュ検出、`InteractablePointer`の優先度／遮蔽／抑制／静止カーソル更新、`ClickToInteract`の即時／遠距離／追尾／キャンセル／到達性、インタラクションモードと近くの強調表示、パッドを通ったインタラクション広場への移動と帰還、その全8展示ステーション、別の親ノードへ移動したノード、デバッグパネルの設定、空ワールドの`InteractableDebugView`、および130シードのランダム不変条件 |
-| `patrol_checks.gd` | 騎士とレンジャーの巡回、カーブの**Bake Interval**サンプリング、ウェイポイント／周回待機、前方ブロッカー検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor`のブロッカー注視旋回、スクリプト提供ルート、参照欠落警告 |
+| `patrol_checks.gd` | 騎士とレンジャーの巡回、カーブの**Bake Interval**サンプリング、ウェイポイント／周回待機、前方ブロッカー検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor`のブロッカー注視旋回、話しかけるためのプロンプトが現れたり消えたりしても段を保つ騎士のセリフ、スクリプト提供ルート、参照欠落警告 |
 | `editor_authoring_checks.gd` | 共有／差し替えられた`LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、構成警告、`StaticProp`の全体サイズ変更／マテリアル／アニメーションアンカー、カメラ追従角度トグル、フレーミングエディター（ビューのジオメトリ、ドラッグ、ポイントの追加と削除、元に戻すためのデータ、プレビュースライダー） |
 | `resource_checks.gd` | `shared/`が[shared/README.ja.md](../../shared/README.ja.md)に適合していること：テスト以外の何からも使われないアセットがないこと、オーバーライドに隠されたメッシュマテリアルがないこと、`.glb`モデルに埋め込まれた画像がないこと、参照が`levels/` → `props/` → `materials/` → `textures/`および`shaders/`の方向だけであること、[既知の問題](known-issues.md#プロジェクトファイル)で挙げたもの以外に`shared/`から`gdscript/`への参照がないこと、`.webp`テクスチャが2のべき乗の寸法でサイズ上限内にあり、VRAM圧縮、ミップマップ、正しい法線マップのインポートを使っていること、`shared/world/materials/`の`.tres`ファイルが30個以下であること。プロジェクト全体で、シーンとリソースが既知のメタデータキーだけを持つこと |
 

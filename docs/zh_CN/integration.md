@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
@@ -40,7 +40,7 @@
 
 HUD 控件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）会查找 `shared/ui/ui_theme.tres` 中对应的 `theme_type_variation` 条目；缺少该主题时会回退为 Godot 默认主题。
 
-演示专属文件位于 `addons/` 之外，负责将演示项目组装在一起：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（见[设置](#设置)）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（见[可操控英雄](#可操控英雄)）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/hud.gd` 和 `gdscript/demo/settings_applier.gd`。
+演示专属文件位于 `addons/` 之外，负责将演示项目组装在一起：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（见[设置](#设置)）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（见[可操控英雄](#可操控英雄)）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd` 和 `gdscript/demo/settings_applier.gd`。
 
 示例交互物体包括拉杆和火盆（脚本位于 `gdscript/things/`，预制体位于 `shared/world/levels/world/brazier/`）、巡逻 NPC（`gdscript/npc/`）以及小船（`gdscript/things/boat.tscn`）。每个交互物体都挂载可复用的 `Interactable`（`addons/iso_orbit/interactables/`），负责校验资格并在确认后发出 `interacted(actor)`；游戏框架从附近选择优先级最高、距离最近的传送门或 `Interactable`（带有滞回与朝向打破平局机制），将其传给 `ActionPrompt.show_for(source, text, arguments)`，后者在语言切换时自动重新翻译，并在按 E 或左键点击时发出 `confirmed(source)`。可复制这些脚本作为参考——没有任何插件依赖它们。
 

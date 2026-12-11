@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -40,7 +40,7 @@
 
 HUDウィジェット（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）は`shared/ui/ui_theme.tres`の対応する`theme_type_variation`を探し、存在しない場合はGodotのデフォルトテーマへフォールバックします。
 
-デモ専用のファイルはデモ全体を結び付けるため`addons/`の外に配置されています：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（[設定](#設定)を参照）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（[プレイアブルヒーロー](#プレイアブルヒーロー)を参照）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/hud.gd`、`gdscript/demo/settings_applier.gd`。
+デモ専用のファイルはデモ全体を結び付けるため`addons/`の外に配置されています：`gdscript/settings/game_settings.gd`、`gdscript/ui/settings/`（[設定](#設定)を参照）、`gdscript/ui/ui_root.tscn`、`gdscript/player/playable_hero.tscn`（[プレイアブルヒーロー](#プレイアブルヒーロー)を参照）、`gdscript/ui/action_prompt.tscn`、`gdscript/main.gd`、`gdscript/demo/settings_applier.gd`。
 
 インタラクティブオブジェクトの例は、レバーとかがり火（スクリプトは`gdscript/things/`、プレハブは`shared/world/levels/world/brazier/`）、巡回NPC（`gdscript/npc/`）、およびボート（`gdscript/things/boat.tscn`）です。各インタラクティブオブジェクトは再利用可能な`Interactable`（`addons/iso_orbit/interactables/`）をアタッチして条件を検証し、確定時に`interacted(actor)`を発行します。シェルは近くのポータルや`Interactable`の中から最も優先度が高く最も近い対象（ヒステリシスと向きのタイブレーク付き）を選んで`ActionPrompt.show_for(source, text, arguments)`へ渡し、言語切り替え時の再翻訳とEまたは左ボタンクリック時の`confirmed(source)`発行を行います。これらは参考実装としてコピーして使ってください（どのアドオンもこれらに依存しません）。
 

@@ -204,7 +204,6 @@ The demo under `gdscript/` assembles these packages:
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: dedicated server with the levels, the policies, and patrol speech sent as events; runs without a window with `--headless` |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: a client: `main.tscn` without its built-in level, plus session, policies, connection overlay, badges, light pillars, status line, and Tab spectating (syncing `CameraArm.fade_target` and `CharacterMonitor.character`); inside a host it asks its server for the pause (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: the light pillar where a player appears or vanishes |
-| `demo/hud.gd` | Keeps the subtitles above the indicators at the bottom of the HUD |
 | `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: the controls hint and the speed + remaining path distance as data for a debug panel; `DemoHintLine`: one line of it |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Demo glue mapping `Settings` keys to node properties (`SettingsApplier`) and level lighting (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | `Settings` autoload, `DemoUiRoot` (settings window, opt-in update check), and self-binding controls |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -52,8 +52,8 @@ HUD bileşenleri (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) `shared/ui/ui_th
 
 Demoya özgü dosyalar demoyu bir araya getirdiği için `addons/` dışında yer alır: `gdscript/settings/game_settings.gd`,
 `gdscript/ui/settings/` (bkz. [Ayarlar](#ayarlar)), `gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn`
-(bkz. [Oynanabilir kahraman](#oynanabilir-kahraman)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`,
-`gdscript/demo/hud.gd` ve `gdscript/demo/settings_applier.gd`.
+(bkz. [Oynanabilir kahraman](#oynanabilir-kahraman)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd` ve
+`gdscript/demo/settings_applier.gd`.
 
 Örnek etkileşimli nesneler kol ve mangal (betikleri `gdscript/things/` içinde, prefabrikleri
 `shared/world/levels/world/brazier/` içinde), devriye NPC'leri (`gdscript/npc/`) ve teknedir

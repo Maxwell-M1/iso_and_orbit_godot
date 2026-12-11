@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
+<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -215,7 +215,6 @@ La demo bajo `gdscript/` ensambla estos paquetes:
 | `network/net_server.tscn`, `.gd` | `DemoNetServer`: servidor dedicado con los niveles, las políticas y las frases de las patrullas enviadas como eventos; se ejecuta sin ventana con `--headless` |
 | `network/net_client.tscn`, `.gd` | `DemoNetClient`: un cliente: `main.tscn` sin su nivel integrado, más sesión, políticas, superposición de conexión, insignias, pilares de luz, línea de estado y observación por Tab (que sincroniza `CameraArm.fade_target` y `CharacterMonitor.character`); dentro de un anfitrión pide la pausa a su servidor (`pause_session`) |
 | `network/travel_effect.tscn`, `.gd` | `DemoTravelEffect`: el pilar de luz donde aparece o desaparece un jugador |
-| `demo/hud.gd` | Mantiene los subtítulos por encima de los indicadores de la parte inferior del HUD |
 | `demo/controls_hint.gd`, `hint_line.gd` | `DemoControlsHint`: la ayuda de controles y la velocidad + distancia restante de ruta como datos para un panel de depuración; `DemoHintLine`: una de sus líneas |
 | `demo/settings_applier.gd`, `image_settings_applier.gd` | Código puente de la demo que asigna claves de `Settings` a propiedades de nodos (`SettingsApplier`) y a la iluminación del nivel (`DemoImageSettings`) |
 | `settings/game_settings.gd`, `ui/ui_root.tscn`, `ui/settings/*` | Autoload `Settings`, `DemoUiRoot` (ventana de configuración, comprobación opcional de actualizaciones) y controles autoenlazados |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
+<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
 # 架构
 
 [← 文档目录](index.md)
@@ -185,7 +185,6 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`、`.gd` | `DemoNetServer`：专用服务器，包含关卡、各项规则，并以事件形式发送巡逻台词；使用 `--headless` 时无窗口运行 |
 | `network/net_client.tscn`、`.gd` | `DemoNetClient`：客户端：不含内置关卡的 `main.tscn`，加上会话、各项规则、连接浮层、标记、光柱、状态行以及按 Tab 观战（同步 `CameraArm.fade_target` 和 `CharacterMonitor.character`）；在主机内部时向自己的服务器请求暂停（`pause_session`） |
 | `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：玩家出现或消失处的光柱 |
-| `demo/hud.gd` | 让字幕始终位于 HUD 底部各指示器的上方 |
 | `demo/controls_hint.gd`、`hint_line.gd` | `DemoControlsHint`：以数据形式向调试面板提供操作提示以及速度与剩余路径距离；`DemoHintLine`：其中的一行 |
 | `demo/settings_applier.gd`、`image_settings_applier.gd` | 演示胶水层，将 `Settings` 键映射到节点属性（`SettingsApplier`）与关卡光照（`DemoImageSettings`） |
 | `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings` 自动加载、`DemoUiRoot`（设置窗口、可选开启的更新检查）和自绑定设置控件 |

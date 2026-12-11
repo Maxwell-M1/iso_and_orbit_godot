@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # Uso en tu proyecto
 
 [← Índice de documentación](index.md)
@@ -53,7 +53,7 @@ en `shared/ui/ui_theme.tres` y recurren al tema predeterminado de Godot sin él.
 Los archivos específicos de la demo viven fuera de `addons/` porque ensamblan la demo:
 `gdscript/settings/game_settings.gd`, `gdscript/ui/settings/` (consulta [Configuración](#configuración)),
 `gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn` (consulta [El héroe jugable](#el-héroe-jugable)),
-`gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`, `gdscript/demo/hud.gd` y `gdscript/demo/settings_applier.gd`.
+`gdscript/ui/action_prompt.tscn`, `gdscript/main.gd` y `gdscript/demo/settings_applier.gd`.
 
 Los objetos interactivos de ejemplo son la palanca y el brasero (scripts en `gdscript/things/`, prefabs en
 `shared/world/levels/world/brazier/`), los PNJ en patrulla (`gdscript/npc/`) y el bote (`gdscript/things/boat.tscn`).

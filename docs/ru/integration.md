@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 87b8ec65f849 -->
+<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
 # Использование в своём проекте
 
 [← Оглавление документации](index.md)
@@ -51,7 +51,7 @@
 
 Специфичные для демо файлы лежат вне `addons/`, так как склеивают само демо: `gdscript/settings/game_settings.gd`,
 `gdscript/ui/settings/` (см. [Настройки](#настройки)), `gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn`
-(см. [Игровой герой](#игровой-герой)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`, `gdscript/demo/hud.gd` и
+(см. [Игровой герой](#игровой-герой)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd` и
 `gdscript/demo/settings_applier.gd`.
 
 Примеры интерактивных объектов — рычаг и жаровня (скрипты в `gdscript/things/`, префабы в

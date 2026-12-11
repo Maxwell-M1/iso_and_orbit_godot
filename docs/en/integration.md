@@ -47,8 +47,8 @@ HUD widgets (`StaminaBar`, `DiscoveryToast`, `FpsCounter`) look up matching `the
 
 Demo-specific files live outside `addons/` because they glue the demo together: `gdscript/settings/game_settings.gd`,
 `gdscript/ui/settings/` (see [Settings](#settings)), `gdscript/ui/ui_root.tscn`, `gdscript/player/playable_hero.tscn`
-(see [The playable hero](#the-playable-hero)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`,
-`gdscript/demo/hud.gd`, and `gdscript/demo/settings_applier.gd`.
+(see [The playable hero](#the-playable-hero)), `gdscript/ui/action_prompt.tscn`, `gdscript/main.gd`, and
+`gdscript/demo/settings_applier.gd`.
 
 Example interactive objects are the lever and brazier (scripts in `gdscript/things/`, prefabs in
 `shared/world/levels/world/brazier/`), the patrolling NPCs (`gdscript/npc/`), and the boat

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 7c540fc57556 -->
+<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -185,7 +185,6 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | `network/net_server.tscn`、`.gd` | `DemoNetServer`：レベル、ポリシー、イベントとして送られる巡回NPCのセリフを備えた専用サーバー。`--headless`ではウィンドウなしで動作する |
 | `network/net_client.tscn`、`.gd` | `DemoNetClient`：クライアント。組み込みレベルを除いた`main.tscn`に、セッション、ポリシー、接続オーバーレイ、バッジ、光の柱、ステータス行、Tab観戦（`CameraArm.fade_target`と`CharacterMonitor.character`を同期）を加えたもの。ホスト内では自分のサーバーに一時停止を依頼する（`pause_session`） |
 | `network/travel_effect.tscn`、`.gd` | `DemoTravelEffect`：プレイヤーが現れる、または消える場所に立つ光の柱 |
-| `demo/hud.gd` | HUD下部のインジケーターより上に字幕を保つ |
 | `demo/controls_hint.gd`、`hint_line.gd` | `DemoControlsHint`：操作ヒントと、速度＋残り経路距離をデバッグパネル向けのデータとして提供。`DemoHintLine`：その1行 |
 | `demo/settings_applier.gd`、`image_settings_applier.gd` | `Settings`キーをノードプロパティ（`SettingsApplier`）とレベルライティング（`DemoImageSettings`）へ反映するデモ用ブリッジ |
 | `settings/game_settings.gd`、`ui/ui_root.tscn`、`ui/settings/*` | `Settings`自動読み込み、`DemoUiRoot`（設定ウィンドウ、オプトイン式の更新チェック）、自己バインド型コントロール |

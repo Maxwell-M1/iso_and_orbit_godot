@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ ecb6b136b749 -->
+<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
 # UI
 
 [← ドキュメント目次](../index.md)
@@ -66,11 +66,11 @@
 
 | `gdscript/main.tscn`のノード | スクリプト | 表示内容 |
 |---|---|---|
-| `Hud` | `gdscript/demo/hud.gd` | ゲーム画面に重なるインターフェース。下部に表示されるインジケーターより上に`Hud/Subtitles`を保つ |
-| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 画面の隅に分けて配置されるデモのデバッグパネル：`Controls`（操作ヒント、左上）、`FpsCounter`（毎秒のフレーム数とフレーム時間、右上、一時停止中も更新）、`CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`）とその下の`InteractablesState`（どちらもデフォルトでは非表示）。ネットワークゲームでは右下にそのパネルが加わる。専用のレイヤー上にあるため、レベル切り替え中に`Hud`が隠れてもパネルは画面に残る |
+| `Hud` | —（`CanvasLayer`） | ゲーム画面に重なるインターフェース。画面下部の固定された段に並ぶ：下から順にスタミナバー、アクションプロンプト、字幕。ほかの要素が表示されているかどうかに関係なく各段は位置を保つため、アクションプロンプトが現れたり消えたりしても何も動かない |
+| `DebugPanels/Dock` | `DebugPanelDock`（`Container`） | 画面の隅に分けて配置されるデモのデバッグパネル：`Controls`（操作ヒント、左上）、`FpsCounter`（毎秒のフレーム数とフレーム時間、右上、一時停止中も更新）、`CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`）とその下の`InteractablesState`（どちらもデフォルトでは非表示）。ネットワークゲームでは右下にそのパネルが加わる。`Hud`より下の専用レイヤー上（`layer = 0`）にあるため、レベル切り替え中に`Hud`が隠れてもパネルは画面に残る。パネルの配置領域は字幕の段より上で終わり、1行を超える字幕はパネルの上に描画される |
 | `Hud/DiscoveryToast` | `DiscoveryToast`（`Label`） | `PointOfInterest`に初めて入ったとき`show_time`（3.5秒）の間「発見：…」を表示。`points_of_interest`グループ経由で場所を自動検出し（`watch_added_places`が`true`のときは動的読み込みレベルにも対応）、自身の3Dワールド内へ限定する（`own_world_only = true`で同居するサーバー側レベルを黙らせる）。必要なら`show_discovery(title)`を手動呼び出し可能 |
 | `Hud/StaminaBar` | `StaminaBar`（`ProgressBar`） | スタミナが満タンを下回ると表示され、疲労中はテーマバリエーション`StaminaBarExhausted`へ切り替わり、満タン復帰後に0.6秒かけてフェードアウト |
-| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`、`gdscript/ui/subtitle_display.gd`） | 画面下部中央の時間付きセリフ行（`display_time = 5 s`）。翻訳済みの話者名（`%s: %s`）付きで、表示中の下部HUDインジケーターの上に動的配置される。`main.gd`がレベル内キャラクターの`speech_requested`シグナルを`show_line()`へ接続し、レベル切り替え時にクリアする |
+| `Hud/Subtitles` | `SubtitleDisplay`（`PanelContainer`、`gdscript/ui/subtitle_display.gd`） | 画面下部中央の時間付きセリフ行（`display_time = 5 s`）。翻訳済みの話者名（`%s: %s`）付きで、アクションプロンプトの上の固定された段に表示され、長い行は同じ下端から上へ伸びる。`main.gd`がレベル内キャラクターの`speech_requested`シグナルを`show_line()`へ接続し、レベル切り替え時にクリアする |
 | `Hud/ActionPrompt` | `ActionPrompt`（`Control`、`gdscript/ui/action_prompt.gd`） | スタミナバーの上に表示される単一のアクティブなアクションプロンプト。`interact`キーバッジと翻訳済みラベル（「<場所>へテレポート」や「レバーを引く」など）を表示する。Eの押下（修飾キー併用時も可）または左ボタンクリックでそのソースだけを確定する（`confirmed(source)`）。Space（スペース）で引き続きジャンプできるようキーボードフォーカスは奪わない |
 
 `LoadingScreen`（`gdscript/main.tscn`、`addons/iso_orbit/levels/`由来）は`Hud`とは別ノードであり、レベル遷移中はビューポート全体を覆います（[ローディング画面](levels.md#ローディング画面)を参照）。`LoadingScreen`が背景フレームをキャプチャする間だけ`Hud`が一時的に隠れ、その背後で復帰します。
