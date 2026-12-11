@@ -38,10 +38,13 @@ float dissolve_noise(vec3 point) {
 	vec3 cell = floor(point);
 	vec3 part = fract(point);
 	part = part * part * (3.0 - 2.0 * part);
-	float near_bottom = mix(dissolve_hash(cell), dissolve_hash(cell + vec3(1.0, 0.0, 0.0)), part.x);
-	float near_top = mix(dissolve_hash(cell + vec3(0.0, 1.0, 0.0)), dissolve_hash(cell + vec3(1.0, 1.0, 0.0)), part.x);
-	float far_bottom = mix(dissolve_hash(cell + vec3(0.0, 0.0, 1.0)), dissolve_hash(cell + vec3(1.0, 0.0, 1.0)), part.x);
-	float far_top = mix(dissolve_hash(cell + vec3(0.0, 1.0, 1.0)), dissolve_hash(cell + vec3(1.0, 1.0, 1.0)), part.x);
+	vec3 step_x = vec3(1.0, 0.0, 0.0);
+	vec3 step_y = vec3(0.0, 1.0, 0.0);
+	vec3 step_z = vec3(0.0, 0.0, 1.0);
+	float near_bottom = mix(dissolve_hash(cell), dissolve_hash(cell + step_x), part.x);
+	float near_top = mix(dissolve_hash(cell + step_y), dissolve_hash(cell + step_y + step_x), part.x);
+	float far_bottom = mix(dissolve_hash(cell + step_z), dissolve_hash(cell + step_z + step_x), part.x);
+	float far_top = mix(dissolve_hash(cell + step_y + step_z), dissolve_hash(cell + step_y + step_z + step_x), part.x);
 	return mix(mix(near_bottom, near_top, part.y), mix(far_bottom, far_top, part.y), part.z);
 }
 
