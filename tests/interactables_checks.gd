@@ -702,7 +702,8 @@ func _check_world_brazier_and_portal() -> void:
 	_send_motion(gap_screen, Vector2.ZERO)
 	await _frames(2)
 	var gap_hovered := _hero.interactable_pointer.get_hovered() == portal_interactable
-	var crystal_screen := _camera.unproject_position(portal.global_position + Vector3(0.0, 4.2, 0.0))
+	var crystal_screen := _camera.unproject_position(
+			(portal.get_node("Interactable/CrystalShape") as Node3D).global_position)
 	_send_motion(crystal_screen, Vector2.ZERO)
 	await _frames(2)
 	var crystal_hovered := _hero.interactable_pointer.get_hovered() == portal_interactable
