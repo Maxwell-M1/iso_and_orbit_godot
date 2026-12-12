@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cvr87rkgh2v26"]
+
+[ext_resource type="Shader" uid="uid://dpp4mrh1tsbc2" path="res://shared/world/shaders/timber_plaster.gdshader" id="1_qjoe2"]
+[ext_resource type="Texture2D" uid="uid://bwtv15x7e7cek" path="res://shared/world/textures/lichen_granite.webp" id="2_lgbee"]
+[ext_resource type="Texture2D" uid="uid://tkh3fgavnu5" path="res://shared/world/textures/hewn_larch.webp" id="3_1a4gr"]
+[ext_resource type="Texture2D" uid="uid://s3jhqnbyh25p" path="res://shared/world/textures/hammered_metal.webp" id="4_6y35e"]
+[ext_resource type="Texture2D" uid="uid://bp4il8u70capn" path="res://shared/world/textures/plaster_detail.webp" id="5_c43ah"]
+[ext_resource type="Texture2D" uid="uid://dnuwnrdoiegpg" path="res://shared/world/textures/quartz_slate.webp" id="6_pn16x"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qjoe2")
+shader_parameter/larch = ExtResource("3_1a4gr")
+shader_parameter/plaster = ExtResource("5_c43ah")
+shader_parameter/granite = ExtResource("2_lgbee")
+shader_parameter/slate = ExtResource("6_pn16x")
+shader_parameter/metal = ExtResource("4_6y35e")
+shader_parameter/window_glow = 1.15
+shader_parameter/lantern_glow = 4.0

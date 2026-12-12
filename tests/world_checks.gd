@@ -83,10 +83,47 @@ func _check_mountain() -> void:
 			"%.2f m from the axis (path edge %.2f)") % [
 		highest, path_height, lowest, off_center, path_radius + 1.5])
 	_expect(highest < 0.6, "the steep slope cannot be climbed")
-	# The trail edge on the mountain grid (0.5 m cells) may stick out past the nominal edge by one cell.
-	_expect(path_height > 4.0 and lowest > path_height - 1.0 and off_center < path_radius + 1.5 + 0.5,
+	_expect(path_height > 4.0 and lowest > path_height - 1.0 and off_center < path_radius + 1.5,
 			"the ledge guard keeps the character on the path")
+	await _check_mountain_edge(center)
 	await _teleport(Vector3.ZERO)
+
+
+## The guard reads the floor normal. A gap or a flat lip on the outer slope can interrupt a slide even when
+## the painted trail looks smooth. Probe both sides of the break in slope, skipping the level entrance.
+func _check_mountain_edge(center: Vector3) -> void:
+	var space := _player.get_world_3d().direct_space_state
+	var bad_sections := PackedInt32Array()
+	var unguarded := PackedInt32Array()
+	var floor_limit := cos(_player.floor_max_angle)
+	for degrees in range(32, 340):
+		var angle := deg_to_rad(115.0 + degrees)
+		var outward := Vector3(cos(angle), 0, sin(angle))
+		var radius := lerpf(9.5, 7.0, degrees / 340.0)
+		for offset: float in [-0.03, 0.03]:
+			var at := center + outward * (radius + 1.5 + offset)
+			var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 13.0, at + Vector3.DOWN, 1)
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or (hit.normal.y >= floor_limit) != (offset < 0.0):
+				bad_sections.append(degrees)
+				break
+		if degrees % 40 != 0:
+			continue
+		var start := center + outward * radius
+		var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				start + Vector3.UP * 13.0, start + Vector3.DOWN, 1))
+		if floor_hit.is_empty():
+			unguarded.append(degrees)
+			continue
+		await _teleport(floor_hit.position)
+		_mover.steer(outward)
+		await _ticks(40)
+		var end := _player.global_position - center
+		if not _player.ledge_guard.is_constraining() or Vector2(end.x, end.z).length() > radius + 1.5:
+			unguarded.append(degrees)
+		_mover.stop()
+	_expect(bad_sections.is_empty(), "the outer edge follows the spiral within 3 cm: %s" % [bad_sections])
+	_expect(unguarded.is_empty(), "the guard stops outward runs around the spiral: %s" % [unguarded])
 
 
 ## The camp, the hamlet and the ruins are discovered when you get there, and they show their names.

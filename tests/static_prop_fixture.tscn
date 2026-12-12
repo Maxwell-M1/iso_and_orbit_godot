@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://datjqkglsskeh"]
+
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_6awcj"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_je28e"]
+height = 0.9
+radius = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lku2t"]
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.9
+radial_segments = 10
+rings = 1
+
+[node name="Pillar" type="StaticBody3D" unique_id=1842811103]
+script = ExtResource("1_6awcj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1088512180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CylinderShape3D_je28e")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=843143207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("CylinderMesh_lku2t")

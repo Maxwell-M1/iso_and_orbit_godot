@@ -1,16 +1,17 @@
 [gd_scene format=3 uid="uid://42yfxdh7gdnm"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_i54fy"]
-[ext_resource type="ArrayMesh" path="res://shared/world/levels/world/mountain/mountain_mesh.res" id="1_mesh"]
-[ext_resource type="Shape3D" path="res://shared/world/levels/world/mountain/mountain_shape.res" id="2_shape"]
+[ext_resource type="Shape3D" uid="uid://v3ykvch76jkf" path="res://shared/world/levels/world/mountain/mountain_shape.res" id="2_shape"]
+[ext_resource type="PackedScene" uid="uid://dc35jdqsr5luu" path="res://shared/world/levels/world/mountain/windswept_peak.glb" id="3_k12hf"]
 [ext_resource type="Material" path="res://shared/world/materials/rock.tres" id="3_stone"]
 [ext_resource type="Material" path="res://shared/world/materials/crystal.tres" id="4_crystal"]
+[ext_resource type="PackedScene" uid="uid://762tcaxwgg6k" path="res://shared/world/levels/world/mountain/mountain_meadow.tscn" id="5_w2cs8"]
 [ext_resource type="Material" path="res://shared/world/levels/world/mountain/wood_pole.tres" id="5_wood"]
 [ext_resource type="Material" path="res://shared/world/levels/world/mountain/banner.tres" id="6_banner"]
 [ext_resource type="Script" uid="uid://bjpgswq7x24m5" path="res://shared/world/props/hover_spin.gd" id="7_spin"]
 [ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="8_poi"]
 [ext_resource type="Material" path="res://shared/world/materials/stone_altar.tres" id="9_altar"]
-[ext_resource type="Material" path="res://shared/world/levels/world/mountain/mountain.tres" id="10_mountain"]
+[ext_resource type="Material" uid="uid://b0ffxssg5lnso" path="res://shared/world/levels/world/mountain/mountain.tres" id="10_mountain"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_altar"]
 size = Vector3(1.4, 0.9, 0.9)
@@ -18,6 +19,13 @@ size = Vector3(1.4, 0.9, 0.9)
 [sub_resource type="BoxMesh" id="BoxMesh_altar"]
 material = ExtResource("9_altar")
 size = Vector3(1.4, 0.9, 0.9)
+
+[sub_resource type="SphereMesh" id="SphereMesh_crystal"]
+material = ExtResource("4_crystal")
+radius = 0.32
+height = 1.1
+radial_segments = 4
+rings = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stone"]
 size = Vector3(0.6, 1.8, 0.45)
@@ -41,13 +49,6 @@ size = Vector3(1, 0.65, 0.04)
 [sub_resource type="SphereShape3D" id="SphereShape3D_summit"]
 radius = 4.0
 
-[sub_resource type="SphereMesh" id="SphereMesh_crystal"]
-material = ExtResource("4_crystal")
-radius = 0.32
-height = 1.1
-radial_segments = 4
-rings = 2
-
 [node name="Mountain" type="StaticBody3D" unique_id=962599702]
 script = ExtResource("1_i54fy")
 metadata/_edit_group_ = true
@@ -55,9 +56,16 @@ metadata/_edit_group_ = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1911297589]
 shape = ExtResource("2_shape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1400335779]
+[node name="Terrain" parent="." unique_id=499131666 instance=ExtResource("3_k12hf")]
+
+[node name="MountainTrail" parent="Terrain" index="0" unique_id=607863219]
 material_override = ExtResource("10_mountain")
-mesh = ExtResource("1_mesh")
+lod_bias = 1.6
+
+[node name="WindCarvedRock" parent="Terrain" index="1" unique_id=1399096711]
+material_override = ExtResource("10_mountain")
+
+[node name="Meadow" parent="." unique_id=1918354413 instance=ExtResource("5_w2cs8")]
 
 [node name="Shrine" type="Node3D" parent="." unique_id=169755062]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
@@ -79,13 +87,13 @@ mesh = SubResource("SphereMesh_crystal")
 script = ExtResource("7_spin")
 
 [node name="Glow" type="OmniLight3D" parent="Shrine" unique_id=1363007]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8999996, 0)
 light_color = Color(0.45, 0.82, 1, 1)
 light_energy = 2.0
 omni_range = 7.0
 
 [node name="Stone1" type="StaticBody3D" parent="Shrine" unique_id=1464199137]
-transform = Transform3D(0.573569716, 0, -0.81915675, 0, 1, 0, 0.81915675, 0, 0.573569716, -2.703, 0.9, 1.893)
+transform = Transform3D(0.5735697, 0, -0.81915677, 0, 1, 0, 0.81915677, 0, 0.5735697, -2.703, 0.9, 1.893)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Stone1" unique_id=1879576119]
 shape = SubResource("BoxShape3D_stone")
@@ -94,7 +102,7 @@ shape = SubResource("BoxShape3D_stone")
 mesh = SubResource("BoxMesh_stone")
 
 [node name="Stone2" type="StaticBody3D" parent="Shrine" unique_id=1012322859]
-transform = Transform3D(-0.422606244, 0, -0.906313391, 0, 1, 0, 0.906313391, 0, -0.422606244, -2.991, 0.9, -1.395)
+transform = Transform3D(-0.42260623, 0, -0.9063134, 0, 1, 0, 0.9063134, 0, -0.42260623, -2.991, 0.9, -1.395)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Stone2" unique_id=1399077893]
 shape = SubResource("BoxShape3D_stone")
@@ -103,7 +111,7 @@ shape = SubResource("BoxShape3D_stone")
 mesh = SubResource("BoxMesh_stone")
 
 [node name="Stone3" type="StaticBody3D" parent="Shrine" unique_id=919052845]
-transform = Transform3D(-0.996190895, 0, -0.087199203, 0, 1, 0, 0.087199203, 0, -0.996190895, -0.288, 0.9, -3.287)
+transform = Transform3D(-0.9961909, 0, -0.0871992, 0, 1, 0, 0.0871992, 0, -0.9961909, -0.288, 0.9, -3.287)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Stone3" unique_id=828933039]
 shape = SubResource("BoxShape3D_stone")
@@ -112,7 +120,7 @@ shape = SubResource("BoxShape3D_stone")
 mesh = SubResource("BoxMesh_stone")
 
 [node name="Stone4" type="StaticBody3D" parent="Shrine" unique_id=788183864]
-transform = Transform3D(-0.573569716, 0, 0.81915675, 0, 1, 0, -0.81915675, 0, -0.573569716, 2.703, 0.9, -1.893)
+transform = Transform3D(-0.5735697, 0, 0.81915677, 0, 1, 0, -0.81915677, 0, -0.5735697, 2.703, 0.9, -1.893)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Stone4" unique_id=1419773481]
 shape = SubResource("BoxShape3D_stone")
@@ -121,7 +129,7 @@ shape = SubResource("BoxShape3D_stone")
 mesh = SubResource("BoxMesh_stone")
 
 [node name="Stone5" type="StaticBody3D" parent="Shrine" unique_id=944296039]
-transform = Transform3D(0.422606244, 0, 0.906313391, 0, 1, 0, -0.906313391, 0, 0.422606244, 2.991, 0.9, 1.395)
+transform = Transform3D(0.42260623, 0, 0.9063134, 0, 1, 0, -0.9063134, 0, 0.42260623, 2.991, 0.9, 1.395)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Stone5" unique_id=1352780162]
 shape = SubResource("BoxShape3D_stone")
@@ -149,3 +157,5 @@ title = "Windswept Peak"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Shrine/Summit" unique_id=376310624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("SphereShape3D_summit")
+
+[editable path="Terrain"]

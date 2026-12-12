@@ -2,12 +2,11 @@
 
 [ext_resource type="Environment" uid="uid://gfgmbd2xhyok" path="res://shared/world/lighting/world_environment_vibrant.tres" id="1_a6em4"]
 [ext_resource type="Script" uid="uid://ctw5fpguneydi" path="res://shared/world/lighting/world_lighting.gd" id="1_kj7aj"]
-[ext_resource type="Material" path="res://shared/world/levels/island/island_ground.tres" id="2_ground"]
-[ext_resource type="Material" path="res://shared/world/levels/island/lake_water.tres" id="3_water"]
-[ext_resource type="Material" path="res://shared/world/materials/rock.tres" id="4_rock"]
+[ext_resource type="Material" uid="uid://c52ssqfh40gko" path="res://shared/world/levels/island/island_ground.tres" id="2_ground"]
+[ext_resource type="Material" uid="uid://smebslpvuntf" path="res://shared/world/levels/island/lake_water.tres" id="3_water"]
 [ext_resource type="PackedScene" uid="uid://crcoui8b5p38v" path="res://shared/world/props/trees/pine.tscn" id="5_pine"]
 [ext_resource type="PackedScene" uid="uid://dmxwqt5yrpbnu" path="res://shared/world/props/trees/oak.tscn" id="6_oak"]
-[ext_resource type="PackedScene" path="res://shared/world/props/trees/bush.tscn" id="7_bush"]
+[ext_resource type="PackedScene" uid="uid://bsmv61oywrkkl" path="res://shared/world/props/trees/bush.tscn" id="7_bush"]
 [ext_resource type="PackedScene" uid="uid://denomudv5ryq3" path="res://shared/world/props/tent/tent.tscn" id="9_tent"]
 [ext_resource type="PackedScene" uid="uid://dn5ov02ipq1sl" path="res://shared/world/props/campfire.tscn" id="10_campfire"]
 [ext_resource type="PackedScene" uid="uid://b647w3uw44rpr" path="res://shared/world/props/barrel/barrel.tscn" id="11_barrel"]
@@ -17,7 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://t4o6lsfsykhj" path="res://shared/world/props/stones/riverback.tscn" id="14_ek4f2"]
 [ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="14_poi"]
 [ext_resource type="PackedScene" uid="uid://dl0qku4v2inku" path="res://shared/world/props/stones/keel.tscn" id="15_p7kfn"]
-[ext_resource type="PackedScene" path="res://gdscript/npc/island_patrol.tscn" id="15_patrol"]
+[ext_resource type="PackedScene" uid="uid://dwjy7eb2ck4qw" path="res://gdscript/npc/island_patrol.tscn" id="15_patrol"]
 [ext_resource type="Material" uid="uid://dqp6r3ndfmmao" path="res://shared/world/materials/quartz_slate.tres" id="16_3uypg"]
 [ext_resource type="PackedScene" uid="uid://ktpk0yhevqmk" path="res://shared/world/props/stones/tor.tscn" id="17_1bowo"]
 [ext_resource type="PackedScene" uid="uid://dv5offslwklfk" path="res://shared/world/props/stones/split_crown.tscn" id="18_363wb"]
@@ -27,18 +26,12 @@
 [ext_resource type="PackedScene" uid="uid://dpocnsorjcv6y" path="res://shared/world/props/stones/shoulder.tscn" id="21_vyaqg"]
 [ext_resource type="PackedScene" uid="uid://c3alolrdxi65n" path="res://shared/world/props/stones/windcut.tscn" id="22_5hr6r"]
 [ext_resource type="PackedScene" uid="uid://dioq7gbs8u86w" path="res://shared/world/props/stones/millstone.tscn" id="23_jcweo"]
+[ext_resource type="PackedScene" uid="uid://b4uy4seedhkal" path="res://shared/world/levels/island/tide_ledge.glb" id="27_wlh85"]
+[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="28_eifxc"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_water"]
 material = ExtResource("3_water")
 size = Vector2(600, 600)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_shore"]
-material = ExtResource("4_rock")
-top_radius = 15.4
-bottom_radius = 17.5
-height = 1.6
-radial_segments = 96
-rings = 1
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_island"]
 vertices = PackedVector3Array(0.25513268, 1.1999999, -15.995029, 0.25513268, 1.1999999, -15.495029, 1.0051327, 1.1, -15.495029, 11.005133, 0.049999952, -5.4950294, 11.505133, 0.049999952, -4.7450294, 12.255133, 0.049999952, -5.4950294, 10.755133, 0.049999952, -8.495029, -11.494867, 0.049999952, -6.7450294, -10.494867, 0.049999952, -6.2450294, -9.994867, 0.049999952, -6.9950294, -10.744867, 0.049999952, -8.495029, 8.505133, 0.049999952, -10.745029, 7.5051327, 0.049999952, -11.245029, 7.0051327, 0.049999952, -10.495029, 6.2551327, 0.049999952, -9.245029, 6.5051327, 0.049999952, -8.245029, 7.2551327, 0.049999952, -7.9950294, 4.7551327, 0.049999952, -11.245029, 5.5051327, 0.049999952, -12.495029, 2.2551327, 0.049999952, -13.495029, 1.0051327, 0.049999952, -10.995029, -2.2448673, 0.049999952, -13.495029, -3.9948673, 0.049999952, -12.995029, -3.4948673, 0.049999952, -12.495029, -4.9948673, 0.049999952, -10.995029, -5.4948673, 0.049999952, -12.245029, -5.9948673, 0.049999952, -12.245029, -8.494867, 0.049999952, -10.745029, 6.0051327, 0.049999952, -10.495029, -0.49486732, 0.049999952, -6.2450294, 1.0051327, 0.049999952, -6.4950294, 1.2551327, 0.049999952, -6.7450294, -8.994867, 0.049999952, -6.9950294, 5.0051327, 0.049999952, -9.245029, 5.5051327, 0.049999952, -10.995029, 7.2551327, 0.049999952, -6.4950294, 6.7551327, 0.049999952, -6.2450294, 9.505133, 0.049999952, -4.9950294, 9.755133, 0.049999952, -5.4950294, -3.9948673, 0.049999952, -10.995029, -8.494867, 0.049999952, -5.4950294, -9.244867, 0.049999952, -4.9950294, -0.9948673, 0.049999952, -4.7450294, -10.994867, 1.4250001, -10.745029, -10.994867, 1.4, -11.245029, -11.744867, 1.4, -11.245029, -12.244867, 1.4499999, -10.495029, -11.744867, 1.475, -9.995029, 2.0051327, 1.85, -10.245029, 2.0051327, 1.85, -7.7450294, 4.0051327, 1.85, -7.7450294, 4.0051327, 1.85, -10.245029, 2.2551327, 0.049999952, -9.995029, 2.2551327, 0.049999952, -7.9950294, 3.7551327, 0.049999952, -7.9950294, 3.7551327, 0.049999952, -9.995029, 5.5051327, 0.049999952, -6.2450294, 5.2551327, 0.049999952, -7.2450294, 4.7551327, 0.049999952, -6.7450294, 1.7551327, 0.049999952, -5.9950294, -10.494867, 0.049999952, -5.4950294, -12.744867, 0.049999952, -4.9950294, -8.494867, 0.049999952, 8.504971, -10.744867, 0.049999952, 8.504971, -8.494867, 0.049999952, 10.754971, -7.9948673, 0.049999952, 10.004971, 10.755133, 0.049999952, 8.504971, 12.755133, 0.049999952, 5.0049706, 10.505133, 0.049999952, 5.5049706, 9.005133, 0.049999952, 6.0049706, 8.505133, 0.049999952, 10.754971, 8.505133, 0.049999952, 4.5049706, 10.005133, 0.049999952, -3.4950294, -0.49486732, 0.049999952, -3.7450294, -10.494867, 0.049999952, 2.0049706, -6.9948673, 0.049999952, 8.004971, 2.2551327, 0.049999952, 13.504971, 11.005133, 0.049999952, -3.4950294, 13.505133, 0.049999952, -2.2450294, -6.4948673, 0.049999952, 9.504971, -4.9948673, 0.049999952, 12.754971, -11.994867, 0.049999952, 2.5049706, -13.494867, 0.049999952, 2.2549706, -12.744867, 0.049999952, 5.0049706, -11.494867, 0.049999952, 4.0049706, 1.5051327, 0.049999952, -3.7450294, 13.505133, 0.049999952, 2.2549706, 10.005133, 0.049999952, 4.0049706, -9.994867, 0.049999952, 3.5049706, -13.494867, 0.049999952, -2.2450294, 5.0051327, 0.049999952, 12.754971, -2.2448673, 0.049999952, 13.504971, 0.25513268, 0.54999995, -5.2450294, 0.25513268, 0.54999995, -4.7450294, 0.7551327, 0.54999995, -4.7450294, 0.7551327, 0.54999995, -5.2450294, -16.244867, 1.475, -1.9950294, -15.494867, 1.4250001, -1.4950294, -15.494867, 1.6, -2.4950294, 15.505133, 1.6, -0.74502945, 15.505133, 1.725, 0.50497055, 16.505133, 1.6750001, 0.0049705505, -13.494867, 1.6, 7.7549706, -14.244867, 1.1250001, 7.7549706, -14.494867, 0.95000005, 8.254971, -13.994867, 1.3249999, 9.004971, -12.994867, 1.725, 9.004971, 13.005133, 1.2500001, 8.254971, 13.005133, 0.975, 9.004971, 13.755133, 0.85, 8.754971, 13.755133, 1.1250001, 8.254971, -5.4948673, 0.975, 15.504971, -4.7448673, 0.95000005, 15.254971, -4.7448673, 1, 14.754971, -5.7448673, 1.025, 14.504971, 3.0051327, 1.2500001, 15.254971, 3.0051327, 1.275, 16.50497, 3.7551327, 1.275, 16.25497)
@@ -103,10 +96,6 @@ directional_shadow_max_distance = 70.0
 [node name="Water" type="MeshInstance3D" parent="." unique_id=737006490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 mesh = SubResource("PlaneMesh_water")
-
-[node name="Shore" type="MeshInstance3D" parent="." unique_id=63592335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.82, 0)
-mesh = SubResource("CylinderMesh_shore")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=585116589]
 navigation_mesh = SubResource("NavigationMesh_island")
@@ -378,3 +367,10 @@ curve = SubResource("Curve3D_3ngqg")
 [node name="Boat" parent="Things" unique_id=2036892845 node_paths=PackedStringArray("route") instance=ExtResource("18_squ6y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 19)
 route = NodePath("../../Routes/BoatRoute")
+
+[node name="RockyShore" parent="." unique_id=1111932535 instance=ExtResource("27_wlh85")]
+
+[node name="TideLine" parent="RockyShore" index="0" unique_id=195697763]
+material_override = ExtResource("28_eifxc")
+
+[editable path="RockyShore"]

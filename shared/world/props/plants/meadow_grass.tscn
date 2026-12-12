@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://1grgcwrvrkm6"]
+
+[ext_resource type="PackedScene" uid="uid://h5oysoq6gd2v" path="res://shared/world/props/plants/meadow_grass.glb" id="1_xqlej"]
+[ext_resource type="Material" uid="uid://bslw2pl3hvfmw" path="res://shared/world/props/plants/meadow_plants.tres" id="2_22ayf"]
+
+[node name="MeadowGrass" type="Node3D" unique_id=1235921676]
+
+[node name="Model" parent="." unique_id=5045776 instance=ExtResource("1_xqlej")]
+
+[node name="Plant" parent="Model" index="0" unique_id=1388336628]
+material_override = ExtResource("2_22ayf")
+cast_shadow = 0
+visibility_range_end = 24.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
+
+[editable path="Model"]

@@ -5,18 +5,19 @@
 [ext_resource type="Texture2D" uid="uid://cm6fdfbpejrk4" path="res://shared/world/textures/dirt_detail.webp" id="3_l7a5b"]
 [ext_resource type="Texture2D" uid="uid://b3imsf0hynn6g" path="res://shared/world/textures/dirt_normal.webp" id="4_bckb7"]
 [ext_resource type="Texture2D" uid="uid://bnkbhna8q33mo" path="res://shared/world/textures/dirt_pebbles.webp" id="5_5dnkp"]
-[ext_resource type="Texture2D" uid="uid://cww2cnielp88w" path="res://shared/world/levels/world/ground/dry_grass.webp" id="6_klugo"]
-[ext_resource type="Texture2D" uid="uid://ba0ogu85ii060" path="res://shared/world/levels/world/ground/forest_moss.webp" id="7_5qpoj"]
+[ext_resource type="Texture2D" uid="uid://cww2cnielp88w" path="res://shared/world/textures/dry_grass.webp" id="6_3m15s"]
+[ext_resource type="Texture2D" uid="uid://ba0ogu85ii060" path="res://shared/world/textures/forest_moss.webp" id="7_rimji"]
+[ext_resource type="Texture2D" uid="uid://bwtv15x7e7cek" path="res://shared/world/textures/lichen_granite.webp" id="8_3m15s"]
 [ext_resource type="Texture2D" uid="uid://cc0hfbdv7b0ck" path="res://shared/world/textures/grass_albedo.webp" id="8_7sqie"]
 [ext_resource type="Texture2D" uid="uid://dta3bo67qqvx0" path="res://shared/world/textures/grass_flowers.webp" id="9_opahs"]
 [ext_resource type="Texture2D" uid="uid://du5ns6at2cmb3" path="res://shared/world/textures/grass_normal.webp" id="10_1tr0t"]
 [ext_resource type="Texture2D" uid="uid://ccm5vh2osdcvx" path="res://shared/world/textures/ground_mask_road.webp" id="11_nrkgf"]
 [ext_resource type="Texture2D" uid="uid://cw2or2bsmaopc" path="res://shared/world/textures/ground_mask_tint.webp" id="12_46m4a"]
-[ext_resource type="Texture2D" uid="uid://borgv7mans0lx" path="res://shared/world/levels/world/ground/loam.webp" id="13_bq0jp"]
-[ext_resource type="Texture2D" uid="uid://bu346pnesdipp" path="res://shared/world/levels/world/ground/meadow.webp" id="14_3341n"]
+[ext_resource type="Texture2D" uid="uid://borgv7mans0lx" path="res://shared/world/textures/loam.webp" id="14_ytanb"]
 [ext_resource type="Texture2D" uid="uid://bgwdais112vbb" path="res://shared/world/textures/mountain_rock_detail.webp" id="15_5gew1"]
+[ext_resource type="Texture2D" uid="uid://bu346pnesdipp" path="res://shared/world/textures/meadow.webp" id="15_e3bmp"]
 [ext_resource type="Texture2D" uid="uid://dcese07ac3s81" path="res://shared/world/textures/mountain_rock_normal.webp" id="16_e0xue"]
-[ext_resource type="Texture2D" uid="uid://chkr2bxw1r6r0" path="res://shared/world/levels/world/ground/scree.webp" id="17_u7abq"]
+[ext_resource type="Texture2D" uid="uid://chkr2bxw1r6r0" path="res://shared/world/textures/scree.webp" id="18_cdr5h"]
 
 [resource]
 render_priority = 0
@@ -34,13 +35,14 @@ shader_parameter/road_edge_color = Color(0.42, 0.37, 0.25, 1)
 shader_parameter/road_half_width = 0.95
 shader_parameter/painted_ground = true
 shader_parameter/cover_weights = ExtResource("2_gwjf5")
-shader_parameter/meadow = ExtResource("14_3341n")
-shader_parameter/dry_grass = ExtResource("6_klugo")
-shader_parameter/forest_moss = ExtResource("7_5qpoj")
-shader_parameter/scree = ExtResource("17_u7abq")
-shader_parameter/loam = ExtResource("13_bq0jp")
+shader_parameter/meadow = ExtResource("15_e3bmp")
+shader_parameter/dry_grass = ExtResource("6_3m15s")
+shader_parameter/forest_moss = ExtResource("7_rimji")
+shader_parameter/scree = ExtResource("18_cdr5h")
+shader_parameter/loam = ExtResource("14_ytanb")
 shader_parameter/rock_detail = ExtResource("15_5gew1")
 shader_parameter/rock_normal = ExtResource("16_e0xue")
+shader_parameter/granite = ExtResource("8_3m15s")
 shader_parameter/lichen_color = Color(0.56, 0.56, 0.4, 1)
 shader_parameter/grass_color = Color(0.36, 0.5, 0.27, 1)
 shader_parameter/path_color = Color(0.52, 0.41, 0.28, 1)

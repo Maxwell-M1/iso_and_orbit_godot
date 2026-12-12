@@ -1,58 +1,21 @@
 [gd_scene format=3 uid="uid://c1xhiuvc6y3nb"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_d8wwj"]
-[ext_resource type="Material" path="res://shared/world/props/well/stone_well.tres" id="1_stone"]
-[ext_resource type="Material" path="res://shared/world/props/well/water.tres" id="2_water"]
-[ext_resource type="Material" path="res://shared/world/props/well/wood_post.tres" id="3_wood"]
-[ext_resource type="Material" path="res://shared/world/materials/thatch.tres" id="4_thatch"]
-[ext_resource type="Material" path="res://shared/world/props/well/stone_well_coping.tres" id="5_coping"]
+[ext_resource type="Material" uid="uid://d2xs7fevxoa5n" path="res://shared/world/props/well/water.tres" id="2_water"]
+[ext_resource type="PackedScene" uid="uid://debblyhrbq4ox" path="res://shared/world/props/well/draw_well.glb" id="3_53mow"]
+[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="4_p6n52"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_well"]
 height = 0.9
 radius = 1.0
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_ring"]
-material = ExtResource("1_stone")
-top_radius = 0.95
-bottom_radius = 1.0
-height = 0.8
-radial_segments = 10
-rings = 1
-cap_top = false
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_inner"]
-material = ExtResource("1_stone")
-flip_faces = true
-top_radius = 0.75
-bottom_radius = 0.75
-height = 0.8
-radial_segments = 10
-rings = 1
-cap_top = false
-cap_bottom = false
-
-[sub_resource type="TorusMesh" id="TorusMesh_coping"]
-material = ExtResource("5_coping")
-inner_radius = 0.74
-outer_radius = 0.98
-rings = 20
-ring_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_water"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_ndewp"]
 material = ExtResource("2_water")
-top_radius = 0.75
-bottom_radius = 0.75
-height = 0.02
-radial_segments = 10
+top_radius = 0.74
+bottom_radius = 0.74
+height = 0.018
+radial_segments = 40
 rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_post"]
-material = ExtResource("3_wood")
-size = Vector3(0.15, 2, 0.15)
-
-[sub_resource type="PrismMesh" id="PrismMesh_roof"]
-material = ExtResource("4_thatch")
-size = Vector3(2.4, 0.8, 1.6)
 
 [node name="Well" type="StaticBody3D" unique_id=1098179088]
 script = ExtResource("1_d8wwj")
@@ -62,30 +25,19 @@ metadata/_edit_group_ = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("CylinderShape3D_well")
 
-[node name="Ring" type="MeshInstance3D" parent="." unique_id=739813725]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("CylinderMesh_ring")
-
-[node name="Inner" type="MeshInstance3D" parent="." unique_id=157507550]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("CylinderMesh_inner")
-
-[node name="Coping" type="MeshInstance3D" parent="." unique_id=462041873]
-transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0.8, 0)
-mesh = SubResource("TorusMesh_coping")
-
 [node name="Water" type="MeshInstance3D" parent="." unique_id=1870371685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("CylinderMesh_water")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.533, 0)
+mesh = SubResource("CylinderMesh_ndewp")
 
-[node name="PostLeft" type="MeshInstance3D" parent="." unique_id=151376621]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.0, 0)
-mesh = SubResource("BoxMesh_post")
+[node name="Model" parent="." unique_id=382991994 instance=ExtResource("3_53mow")]
 
-[node name="PostRight" type="MeshInstance3D" parent="." unique_id=341130855]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.0, 0)
-mesh = SubResource("BoxMesh_post")
+[node name="Stonework" parent="Model" index="0" unique_id=1389275406]
+material_override = ExtResource("4_p6n52")
 
-[node name="Roof" type="MeshInstance3D" parent="." unique_id=660415736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
-mesh = SubResource("PrismMesh_roof")
+[node name="Windlass" parent="Model" index="1" unique_id=885289055]
+material_override = ExtResource("4_p6n52")
+
+[node name="Canopy" parent="Model" index="2" unique_id=882554582]
+material_override = ExtResource("4_p6n52")
+
+[editable path="Model"]

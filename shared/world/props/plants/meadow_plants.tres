@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bslw2pl3hvfmw"]
+
+[resource]
+resource_name = "Meadow plants"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+roughness = 0.92

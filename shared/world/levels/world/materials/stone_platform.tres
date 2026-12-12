@@ -1,15 +1,13 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dgrtaeyrn8deg"]
 
-[ext_resource type="Shader" path="res://shared/world/shaders/stone_masonry.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" uid="uid://dft2ni7hrc2k1" path="res://shared/world/textures/masonry_detail.webp" id="tex_masonry_detail"]
-[ext_resource type="Texture2D" uid="uid://jvn00iqpe2bt" path="res://shared/world/textures/masonry_streaks.webp" id="tex_masonry_streaks"]
+[ext_resource type="Shader" uid="uid://ptjotwpsud82" path="res://shared/world/shaders/terrace_stone.gdshader" id="1_wlr7d"]
+[ext_resource type="Texture2D" uid="uid://bwtv15x7e7cek" path="res://shared/world/textures/lichen_granite.webp" id="2_2foh1"]
+[ext_resource type="Texture2D" uid="uid://dnuwnrdoiegpg" path="res://shared/world/textures/quartz_slate.webp" id="3_pwi0b"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/stone_color = Color(0.55, 0.54, 0.51, 1)
-shader_parameter/block_size = Vector2(1.1, 0.4)
-shader_parameter/slab_size = Vector2(1.2, 1.0)
-shader_parameter/moss_amount = 0.15
-shader_parameter/stone_detail = ExtResource("tex_masonry_detail")
-shader_parameter/stone_streaks = ExtResource("tex_masonry_streaks")
+shader = ExtResource("1_wlr7d")
+shader_parameter/slate = ExtResource("3_pwi0b")
+shader_parameter/granite = ExtResource("2_2foh1")
+shader_parameter/patina = Color(0.245, 0.383, 0.372, 1)
+shader_parameter/brass = Color(0.816, 0.602, 0.325, 1)

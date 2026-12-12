@@ -1,16 +1,18 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ws6e4l3hmy5x"]
 
-[ext_resource type="Shader" path="res://shared/world/shaders/foliage.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://xsut2w05d50g" path="res://shared/world/shaders/foliage.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://cpf28vanu86io" path="res://shared/world/textures/leaves_broad_detail.webp" id="tex_leaves_broad_detail"]
 [ext_resource type="Texture2D" uid="uid://cabth8om3qg4h" path="res://shared/world/textures/leaves_broad_normal.webp" id="tex_leaves_broad_normal"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/leaf_color = Color(0.2, 0.36, 0.14, 1)
-shader_parameter/leaf_light_color = Color(0.36, 0.54, 0.2, 1)
-shader_parameter/leaf_size = 0.09
-shader_parameter/lump_size = 0.4
-shader_parameter/lumpiness = 0.08
 shader_parameter/leaves_detail = ExtResource("tex_leaves_broad_detail")
 shader_parameter/leaves_normal = ExtResource("tex_leaves_broad_normal")
+shader_parameter/leaf_color = Color(0.17, 0.364, 0.195, 1)
+shader_parameter/leaf_light_color = Color(0.536, 0.706, 0.262, 1)
+shader_parameter/accent_color = Color(0.76, 0.74, 0.292, 1)
+shader_parameter/accent_share = 0.087
+shader_parameter/depth_color = Color(0.072, 0.188, 0.139, 1)
+shader_parameter/leaf_size = 0.084
+shader_parameter/roughness = 0.87

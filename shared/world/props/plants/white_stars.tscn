@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b8ff0ttms2c8p"]
+
+[ext_resource type="PackedScene" uid="uid://bet3nsip0s7vo" path="res://shared/world/props/plants/white_stars.glb" id="1_gk3le"]
+[ext_resource type="Material" uid="uid://bslw2pl3hvfmw" path="res://shared/world/props/plants/meadow_plants.tres" id="2_x3vqo"]
+
+[node name="WhiteStars" type="Node3D" unique_id=1898765538]
+
+[node name="Model" parent="." unique_id=474726764 instance=ExtResource("1_gk3le")]
+
+[node name="Plant" parent="Model" index="0" unique_id=660923916]
+material_override = ExtResource("2_x3vqo")
+cast_shadow = 0
+visibility_range_end = 24.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
+
+[editable path="Model"]

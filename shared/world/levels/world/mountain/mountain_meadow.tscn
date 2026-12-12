@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://762tcaxwgg6k"]
+
+[ext_resource type="PackedScene" uid="uid://b8ff0ttms2c8p" path="res://shared/world/props/plants/white_stars.tscn" id="1_hbaj8"]
+[ext_resource type="PackedScene" uid="uid://dgrme8sx46jcr" path="res://shared/world/props/plants/buttercups.tscn" id="2_wsyk1"]
+[ext_resource type="PackedScene" uid="uid://1grgcwrvrkm6" path="res://shared/world/props/plants/meadow_grass.tscn" id="3_rqp6v"]
+
+[node name="MountainMeadow" type="Node3D" unique_id=1918354413]
+
+[node name="WhiteStars01" parent="." unique_id=1898765538 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-0.85171, 0.1836367, 0.4457602, 0.1058513, 0.9540597, -0.1907881, -0.4703403, -0.1178226, -0.8501366, -2.583689, 10.052831, 3.7452705)
+
+[node name="WhiteStars02" parent="." unique_id=435235692 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-1.1505283, -0.0164897, -0.2840367, -0.0894743, 1.1441326, 0.2960054, 0.2700798, 0.3087927, -1.111921, -0.1905342, 10.068546, -4.546009)
+
+[node name="WhiteStars03" parent="." unique_id=468465927 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-0.392974, 0, -0.998187, 0, 1.0727562, 0, 0.998187, 0, -0.392974, 4.068402, 9.992, 2.037304)
+
+[node name="WhiteStars04" parent="." unique_id=24758419 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-0.640657, 0, 1.043675, 0, 1.2246219, 0, -1.043675, 0, -0.640657, -11.384994, -0.003, 3.964674)
+
+[node name="WhiteStars05" parent="." unique_id=2022178 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(0.5161511, 0, -0.849448, 0, 0.9939687, 0, 0.849448, 0, 0.5161511, -10.422943, -0.003, 5.5723486)
+
+[node name="WhiteStars06" parent="." unique_id=1514817612 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-0.7636993, 0, -0.4893953, 0, 0.9070526, 0, 0.4893953, 0, -0.7636993, 9.333639, -0.003, 9.750047)
+
+[node name="WhiteStars07" parent="." unique_id=1079452050 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(0.7631815, 0, 0.5069028, 0, 0.9161858, 0, -0.5069028, 0, 0.7631815, 7.833433, -0.003, 11.236078)
+
+[node name="WhiteStars08" parent="." unique_id=1979532877 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-1.0630605, 0, 0.0673892, 0, 1.0651944, 0, -0.0673892, 0, -1.0630605, -0.9907404, -0.003, 14.916312)
+
+[node name="WhiteStars09" parent="." unique_id=530644479 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(0.0578317, 0.0254502, 0.9293425, 0.2010241, 0.9087687, -0.0373962, -0.9076974, 0.2028829, 0.0509287, -7.729058, 1.9220648, 0.9695553)
+
+[node name="WhiteStars10" parent="." unique_id=842271293 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(-1.1246117, -0.2520299, -0.1553858, -0.2551898, 1.1345698, 0.0067184, 0.1501399, 0.0405942, -1.1524867, -1.1358098, 4.933562, -7.0516872)
+
+[node name="WhiteStars11" parent="." unique_id=471047625 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(0.837989, -0.1876696, -0.1245413, 0.1903996, 0.8465663, 0.0054443, 0.1203263, -0.0325848, 0.8587292, 1.1979761, 5.5546117, -6.899638)
+
+[node name="WhiteStars12" parent="." unique_id=165420707 instance=ExtResource("1_hbaj8")]
+transform = Transform3D(0.7895526, 0.1521522, 0.6902515, -0.2299508, 1.0338659, 0.0351369, -0.6683711, -0.1759593, 0.8033112, 4.6241455, 9.266789, 3.9985027)
+
+[node name="Buttercups01" parent="." unique_id=2119502954 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.4495077, 0.2157396, -0.8794781, -0.0613858, 0.9723528, 0.2698969, 0.9034695, 0.1734041, -0.4192331, -4.1370244, 10.070672, -1.8940777)
+
+[node name="Buttercups02" parent="." unique_id=1201021269 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(0.7986243, 0.0813132, -0.2365601, -0.116766, 0.8210989, -0.1119628, 0.2212198, 0.1398503, 0.7949069, 1.7485437, 10.02226, -4.2006063)
+
+[node name="Buttercups03" parent="." unique_id=601563263 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(0.2539805, -0.315152, -0.8827804, -0.0547132, 0.9080683, -0.3399211, 0.9357502, 0.1386329, 0.2197283, 4.4602337, 10.094114, -0.8993409)
+
+[node name="Buttercups04" parent="." unique_id=1215189303 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.5790189, 0, -0.9180238, 0, 1.0853711, 0, 0.9180238, 0, -0.5790189, -9.88572, -0.003, -8.533125)
+
+[node name="Buttercups05" parent="." unique_id=1139175108 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.2727781, 0, 0.8531383, 0, 0.8956857, 0, -0.8531383, 0, -0.2727781, -12.139059, -0.003, 1.008678)
+
+[node name="Buttercups06" parent="." unique_id=2057095699 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(0.5252874, 0, 0.8305718, 0, 0.9827392, 0, -0.8305718, 0, 0.5252874, -10.963688, -0.003, -6.652929)
+
+[node name="Buttercups07" parent="." unique_id=1434051183 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.9305282, 0, -0.5961086, 0, 1.1050919, 0, 0.5961086, 0, -0.9305282, 5.706271, -0.003, 13.5064)
+
+[node name="Buttercups08" parent="." unique_id=100664274 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(0.9989352, 0, -0.2753238, 0, 1.0361828, 0, 0.2753238, 0, 0.9989352, -2.4601216, -0.003, 13.429271)
+
+[node name="Buttercups09" parent="." unique_id=338010344 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.5322205, 0.1504191, 0.8583635, 0.2209775, 0.9962082, -0.0375598, -0.8429607, 0.1661804, -0.5517915, -5.9659586, 0.6625574, 5.4001217)
+
+[node name="Buttercups10" parent="." unique_id=1644954146 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.3917644, -0.0402614, -1.1252396, -0.2572643, 1.1630907, 0.0479537, 1.0961753, 0.2585798, -0.3908973, -7.5806465, 2.4861338, -1.1803209)
+
+[node name="Buttercups11" parent="." unique_id=573945300 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.674598, -0.1696461, -0.8223502, -0.2352324, 1.0508192, -0.0238098, 0.806043, 0.1646858, -0.6951945, -5.154339, 3.7624147, -5.309586)
+
+[node name="Buttercups12" parent="." unique_id=1422973809 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.249467, -0.0270569, 0.9579751, -0.2154625, 0.9661405, -0.0288212, -0.9338224, -0.2156912, -0.2492693, 6.4158206, 7.8444357, -0.804819)
+
+[node name="Buttercups13" parent="." unique_id=705522620 instance=ExtResource("2_wsyk1")]
+transform = Transform3D(-0.6895609, 0.1083667, -0.4761152, 0.12357, 0.8357792, 0.0112612, 0.4723976, -0.0604401, -0.6979333, 2.906075, 9.839938, 5.210481)
+
+[node name="MeadowGrass01" parent="." unique_id=1235921676 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.4098708, 0.1028921, -0.719006, -0.0701909, 0.8273332, 0.0783816, 0.7229313, 0.0219921, 0.4152556, -3.9640229, 10.024595, 2.233612)
+
+[node name="MeadowGrass02" parent="." unique_id=1616371992 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.111448, 0.2842236, 1.000255, 0.052071, 1.0062468, -0.2801244, -1.0385479, 0.0199511, -0.1213837, -4.519846, 10.070474, -0.5229641)
+
+[node name="MeadowGrass03" parent="." unique_id=1547210433 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.7212143, 0.2696829, 0.4784992, 0.0087458, 0.7840199, -0.4550569, -0.5491939, 0.3666393, 0.6211297, -2.76356, 10.154759, -3.6145866)
+
+[node name="MeadowGrass04" parent="." unique_id=93069561 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.8560148, -0.3810893, 0.7153473, -0.1082546, 1.0848638, 0.4484011, -0.8032632, 0.2599106, -0.8227556, 3.6622667, 10.1117735, -2.7000558)
+
+[node name="MeadowGrass05" parent="." unique_id=1539557684 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.0039894, 0, 0.8893623, 0, 0.8893713, 0, -0.8893623, 0, -0.0039894, 4.440421, 9.992, 0.9925517)
+
+[node name="MeadowGrass06" parent="." unique_id=876271889 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.0437796, 0, -0.8243808, 0, 0.8255424, 0, 0.8243808, 0, 0.0437796, -12.334998, -0.003, -1.2529435)
+
+[node name="MeadowGrass07" parent="." unique_id=1908951867 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.1253786, 0, 1.105382, 0, 1.1124698, 0, -1.105382, 0, 0.1253786, -12.426877, -0.003, -2.3705535)
+
+[node name="MeadowGrass08" parent="." unique_id=732267285 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.5637335, 0, 0.8933529, 0, 1.0563498, 0, -0.8933529, 0, -0.5637335, -10.083504, -0.003, 6.737582)
+
+[node name="MeadowGrass09" parent="." unique_id=1555219279 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.4464947, 0, -1.1387122, 0, 1.2231202, 0, 1.1387122, 0, -0.4464947, -12.302953, -0.003, -3.542793)
+
+[node name="MeadowGrass10" parent="." unique_id=210019505 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.5471359, 0, -1.0864104, 0, 1.2164067, 0, 1.0864104, 0, -0.5471359, -10.80423, -0.003, -6.981548)
+
+[node name="MeadowGrass11" parent="." unique_id=454059864 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.9459002, 0, -0.2310982, 0, 0.9737215, 0, 0.2310982, 0, -0.9459002, 3.5222363, -0.003, 14.394192)
+
+[node name="MeadowGrass12" parent="." unique_id=1590093172 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(1.0309162, 0, 0.6468046, 0, 1.2170228, 0, -0.6468046, 0, 1.0309162, 8.198932, -0.003, 10.801694)
+
+[node name="MeadowGrass13" parent="." unique_id=86883618 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(1.1047108, 0, 0.0550502, 0, 1.1060816, 0, -0.0550502, 0, 1.1047108, 2.1198375, -0.003, 14.710654)
+
+[node name="MeadowGrass14" parent="." unique_id=1320109710 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.7899281, 0.1875816, 0.6127893, 0.2226567, 0.9923847, -0.01676, -0.600934, 0.1211199, -0.8117219, -4.424847, 0.1120094, 6.8528776)
+
+[node name="MeadowGrass15" parent="." unique_id=1439346965 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.6802698, 0.1379549, -0.5269256, -0.1899527, 0.8502086, -0.0226382, 0.5104901, 0.1325253, 0.6937478, -5.595108, 0.5163758, 5.824342)
+
+[node name="MeadowGrass16" parent="." unique_id=512558454 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.5169678, 0.0814, -0.8327337, -0.2125029, 0.9595394, -0.0381282, 0.8092675, 0.1999632, 0.5219463, -7.3169117, 1.3865795, 2.9785304)
+
+[node name="MeadowGrass17" parent="." unique_id=95843844 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.3945327, -0.1232636, 1.0878792, 0.2527689, 1.135373, 0.0369752, -1.065262, 0.2237529, 0.4116828, -6.590977, 3.1808925, -3.630914)
+
+[node name="MeadowGrass18" parent="." unique_id=1380623521 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.5840437, -0.1553071, 0.5394954, 0.1732902, 0.7903539, 0.0399234, -0.5339907, 0.0866204, 0.6030203, -3.5507631, 4.2686377, -6.366382)
+
+[node name="MeadowGrass19" parent="." unique_id=1816996872 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.7957903, -0.2142995, 0.7835127, -0.2431426, 1.1094097, 0.0564833, -0.7750472, -0.1280017, -0.8222019, 3.511835, 6.228988, -5.8794866)
+
+[node name="MeadowGrass20" parent="." unique_id=1396228865 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(0.8189775, -0.1389669, -0.8516409, 0.2550917, 1.1606592, 0.0559169, 0.8243375, -0.2211033, 0.8287998, 5.630213, 7.077458, -3.538676)
+
+[node name="MeadowGrass21" parent="." unique_id=1692047250 instance=ExtResource("3_rqp6v")]
+transform = Transform3D(-0.1385361, 0.0652903, -1.150388, 0.2524928, 1.1322318, 0.0338533, 1.1242343, -0.2462435, -0.1493621, 6.093774, 8.504549, 1.6157349)

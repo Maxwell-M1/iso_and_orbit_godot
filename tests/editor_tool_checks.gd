@@ -5,7 +5,7 @@ extends Node3D
 ## .godot/editor_tool_checks/results.json. The fixtures go only into that folder, which every run clears: no scene of
 ## the project and no player preference is written.
 
-const PILLAR := preload("res://shared/world/props/barrel/barrel.tscn")
+const PILLAR := preload("res://tests/static_prop_fixture.tscn")
 const KNIGHT := preload("res://gdscript/npc/knight_patrol.tscn")
 const PAD := preload("res://shared/world/props/teleport_pad/teleport_pad.tscn")
 const OUT := "res://.godot/editor_tool_checks/"
@@ -389,7 +389,7 @@ func _check_saved_source() -> void:
 
 
 func _check_inheritance() -> void:
-	var base_text := FileAccess.get_file_as_string("res://shared/world/props/barrel/barrel.tscn")
+	var base_text := FileAccess.get_file_as_string(PILLAR.resource_path)
 	# A copy under another path, without the uid of the prop's scene: that would lead back to the prop itself.
 	var header := base_text.get_slice("\n", 0)
 	base_text = RegEx.create_from_string(' uid="[^"]*"').sub(header, "") + base_text.substr(header.length())

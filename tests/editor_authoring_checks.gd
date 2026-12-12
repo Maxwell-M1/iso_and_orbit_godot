@@ -1,7 +1,7 @@
 extends "res://tests/check_suite.gd"
 ## Regression checks for authored settings, scene contracts, the start level and whole props.
 
-const PROP := preload("res://shared/world/props/barrel/barrel.tscn")
+const PROP := preload("res://tests/static_prop_fixture.tscn")
 const FramingPanel := preload("res://addons/iso_orbit/orbit_camera/editor/framing_panel.gd")
 
 
