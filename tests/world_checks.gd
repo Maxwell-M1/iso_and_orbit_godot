@@ -377,6 +377,7 @@ func _check_mage_options() -> void:
 	var gallery: Node3D = _levels.get_current_level().get_node("NavigationRegion3D/MageOptions")
 	var report := PackedStringArray()
 	var complete := gallery.get_child_count() == 10
+	var batched := true
 	for i in gallery.get_child_count():
 		var option: Node3D = gallery.get_child(i)
 		var title: Label3D = option.get_node("Title")
@@ -386,9 +387,11 @@ func _check_mage_options() -> void:
 		var fits := (hand != null and hand.get_child_count() == 1 and model.has_node("Body")
 				and model.has_node("EyeRight") and model.has_node("EyeLeft"))
 		report.append("%s (%d meshes)" % [title.text, meshes])
+		batched = _gallery_model_matches(model) and batched
 		complete = complete and title.text.begins_with("%d · " % (i + 1)) and fits and meshes > 8
 	print(", ".join(report))
 	_expect(complete, "ten options numbered 1-10, each with Body, eyes and a staff in RightHand")
+	_expect(batched, "each static mage keeps all opaque triangles in one surface per material and one shadow")
 	var start := Vector3(0.5, 0, 12.6)
 	await _teleport(start)
 	_mover.steer(Vector3.RIGHT)
@@ -403,6 +406,37 @@ func _check_mage_options() -> void:
 	_expect(_player.global_position.x >= 21.0 and ticks * DT < 4.5 and drift < 0.05,
 			"the walkway in front of the line is free: straight past all ten at full speed")
 	await _teleport(Vector3.ZERO)
+
+
+## The opaque display keeps every triangle with its original material. Transparent staff glass stays separate.
+func _gallery_model_matches(model: Node3D) -> bool:
+	var original := {}
+	var display := {}
+	var shadow_indices := 0
+	var shadow_surfaces := 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var material := part.get_active_material(i) as ShaderMaterial
+			var indices: PackedInt32Array = part.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX]
+			if part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				if part.is_visible_in_tree():
+					shadow_indices += indices.size()
+					shadow_surfaces += 1
+				continue
+			if not material or material.shader != preload("res://shared/characters/materials/character_lighting.tres"):
+				if not part.is_visible_in_tree():
+					return false
+				continue
+			if part.mesh is PrimitiveMesh:
+				original[material] = original.get(material, 0) + indices.size()
+			if part.is_visible_in_tree():
+				if display.has(material) or part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					return false
+				display[material] = indices.size()
+	var total := 0
+	for count: int in original.values():
+		total += count
+	return original == display and total > 0 and shadow_surfaces == 1 and shadow_indices == total
 
 
 ## The navigation mesh lets paths climb the stairs the character steps onto, and no higher: its agent_max_climb is

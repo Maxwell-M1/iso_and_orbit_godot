@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" uid="uid://nil7vm2d42qn" path="res://gdscript/npc/knight_patrol.tscn" id="41_patrol"]
 [ext_resource type="PackedScene" uid="uid://daqq2c2qxgl0l" path="res://shared/world/levels/world/ancient_circle/lantern_shelter.tscn" id="42_8kepe"]
 [ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="50_poi"]
+[ext_resource type="Script" uid="uid://dr73mkwpf5n7o" path="res://shared/world/levels/world/mage_gallery.gd" id="51_o8ibk"]
 [ext_resource type="PackedScene" uid="uid://4qeuinx7th4f" path="res://shared/characters/models/mage_options/option_01_storm.tscn" id="60_01"]
 [ext_resource type="PackedScene" uid="uid://dovcg855g6iy1" path="res://shared/characters/models/mage_options/option_02_chrono.tscn" id="60_02"]
 [ext_resource type="PackedScene" uid="uid://cay2qdup5s00k" path="res://shared/characters/models/mage_options/option_03_hood.tscn" id="60_03"]
@@ -1025,6 +1026,7 @@ font_size = 48
 
 [node name="MageOptions" type="Node3D" parent="NavigationRegion3D" unique_id=901407561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3358178)
+script = ExtResource("51_o8ibk")
 
 [node name="Option01" type="StaticBody3D" parent="NavigationRegion3D/MageOptions" unique_id=1132027089]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 9.95)
