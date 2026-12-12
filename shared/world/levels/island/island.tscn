@@ -354,7 +354,7 @@ title = "Green Vale"
 [node name="Routes" type="Node3D" parent="." unique_id=566365806]
 
 [node name="IslandPatrol" type="Path3D" parent="Routes" unique_id=1771036622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.05, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.05, 2)
 curve = SubResource("Curve3D_island_patrol")
 debug_custom_color = Color(0.4, 0.75, 1, 1)
 
@@ -370,7 +370,7 @@ route = NodePath("../../Routes/BoatRoute")
 
 [node name="RockyShore" parent="." unique_id=1111932535 instance=ExtResource("27_wlh85")]
 
-[node name="TideLine" parent="RockyShore" index="0" unique_id=195697763]
+[node name="TideLine" parent="RockyShore" index="0" unique_id=473777989]
 material_override = ExtResource("28_eifxc")
 
 [editable path="RockyShore"]

@@ -291,6 +291,16 @@ func _check_island_patrol() -> void:
 	var actor: PatrolActor = _levels.get_current_level().get_node("NavigationRegion3D/IslandPatrol")
 	await _teleport(Vector3(0, 0, -11))
 	_start_at_home(actor)
+	for i in 360:
+		if actor.controller.get_state() == PatrolController.State.WAITING:
+			break
+		await _tree.physics_frame
+	_expect(actor.controller.get_state() == PatrolController.State.WAITING, "the ranger reaches the first stop")
+	var arrival: Node3D = _levels.get_current_level().get_node("Travel/Arrival")
+	await _check_route("from the island landing past the waiting ranger", arrival.global_position,
+			arrival.global_position + Vector3.FORWARD * 8.4, 4.0)
+	await _teleport(Vector3(0, 0, -11))
+	_start_at_home(actor)
 	var before := actor.controller.get_completed_cycles()
 	var reached := 0
 	var previous := -1
