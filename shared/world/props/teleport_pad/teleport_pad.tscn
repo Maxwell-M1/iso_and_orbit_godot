@@ -21,6 +21,10 @@ radius = 1.35
 height = 1.5
 radius = 0.42
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3dxdi"]
+height = 0.15
+radius = 1.42
+
 [node name="TeleportPad" type="Area3D" unique_id=1714103142 node_paths=PackedStringArray("title_label")]
 collision_layer = 0
 collision_mask = 2
@@ -46,6 +50,7 @@ outline_size = 10
 [node name="Model" parent="." unique_id=596924790 instance=ExtResource("2_6juxs")]
 
 [node name="Bronze" parent="Model" index="0" unique_id=1366055967]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
 material_override = ExtResource("3_48xvr")
 
 [node name="Crystal" parent="Model" index="1" unique_id=1768684106]
@@ -57,12 +62,15 @@ bob_height = 0.085
 bob_period = 3.3333333333333335
 
 [node name="Inlays" parent="Model" index="2" unique_id=80662518]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
 material_override = ExtResource("3_crystal")
 
 [node name="Iron" parent="Model" index="3" unique_id=729666256]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
 material_override = ExtResource("7_ctnp8")
 
 [node name="Marble" parent="Model" index="4" unique_id=1226563057]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
 material_override = ExtResource("8_aaoxe")
 
 [node name="Interactable" type="Area3D" parent="." unique_id=1470283130 node_paths=PackedStringArray("proximity_area", "highlight_target")]
@@ -81,5 +89,11 @@ shape = SubResource("CylinderShape3D_6k0ti")
 [node name="CrystalShape" type="CollisionShape3D" parent="Interactable" unique_id=1594702018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, 0)
 shape = SubResource("CylinderShape3D_titm4")
+
+[node name="Platform" type="StaticBody3D" parent="." unique_id=1560763340]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform" unique_id=1022870728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
+shape = SubResource("CylinderShape3D_3dxdi")
 
 [editable path="Model"]

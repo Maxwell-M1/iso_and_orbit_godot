@@ -15,8 +15,59 @@ func _checks() -> Array[Callable]:
 		_check_characters_at_places,
 		_check_mage_options,
 		_check_navigation_climb,
+		_check_portal_floor,
 		_check_perimeter_joins,
+		_check_tower_approach,
 	]
+
+
+## A click on the slope can project sideways onto the nearest reachable part of the trail.
+func _check_tower_approach() -> void:
+	print("\n== the tower: a click on the steep shoulder leads to nearby walkable ground")
+	await _teleport(Vector3(-10.65, 0, -16.05))
+	var space := _player.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			Vector3(-12, 3, -21.5), Vector3(-12, -1, -21.5), 1))
+	_expect(not hit.is_empty(), "the hillside is under the click")
+	if hit.is_empty():
+		return
+	_mover.move_to(hit.position)
+	await _tree.physics_frame
+	var path := _mover.get_remaining_path()
+	_expect(not path.is_empty() and _flat_distance(path[-1], hit.position) < 1.0,
+			"the tower path ends within a metre of the hillside click")
+	if not path.is_empty():
+		var run := await _run_until_arrived(path[-1], 6.0, false)
+		print("tower approach: ", run.time, " s, stopped ticks ", run.stuck, ", error ", run.error)
+		_expect(run.arrived and run.error < 0.05 and run.stuck < 6, "arrival at the reachable end of the climb")
+	await _teleport(Vector3.ZERO)
+
+
+## Walk across the shared pad from the ground so that the rim, the centre and the step down are all exercised.
+func _check_portal_floor() -> void:
+	var pad := _levels.get_current_level().get_node("Travel/IslandPad") as LevelPortal
+	var marble := pad.get_node("Model/Marble") as MeshInstance3D
+	var surface := (marble.global_transform * marble.get_aabb()).end.y
+	for direction: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
+		await _teleport(pad.global_position - direction * 2.1)
+		_mover.steer(direction)
+		var on_pad := false
+		var crossed := false
+		var worst_gap := 0.0
+		for tick in 150:
+			await _tree.physics_frame
+			var along := (_player.global_position - pad.global_position).dot(direction)
+			if absf(along) < 1.2:
+				worst_gap = maxf(worst_gap, absf(_player.global_position.y - surface))
+				if absf(along) < 0.3 and pad.has_body(_player):
+					on_pad = true
+			if along > 1.95 and _player.is_on_floor():
+				crossed = absf(_player.global_position.y - pad.global_position.y) < 0.01
+				break
+		_mover.stop()
+		_expect(on_pad and worst_gap < 0.01, "the portal supports the traveller at the marble surface (gap %.3f m)" % worst_gap)
+		_expect(crossed, "the traveller walks on and off the portal without jumping")
+	await _teleport(Vector3.ZERO)
 
 
 ## The mountain in the northeast: center (27, 0, −28), the summit at 10 m, a spiral trail from (23, 0, −19.4). On the
@@ -86,7 +137,33 @@ func _check_mountain() -> void:
 	_expect(path_height > 4.0 and lowest > path_height - 1.0 and off_center < path_radius + 1.5,
 			"the ledge guard keeps the character on the path")
 	await _check_mountain_edge(center)
+	await _check_summit_bend(center, summit_spot)
 	await _teleport(Vector3.ZERO)
+
+
+## The rock bank inside the last bend is shallow enough to walk on. Click routes must cross
+## from the trail onto the plateau at the level entrance, in either direction.
+func _check_summit_bend(center: Vector3, summit: Vector3) -> void:
+	var trail := center + Vector3(7.5, 8.4, 1.32)
+	for uphill: bool in [true, false]:
+		await _teleport(trail if uphill else summit)
+		_arrived = false
+		_mover.move_to(summit if uphill else trail)
+		var crossed := false
+		var on_entrance := true
+		for tick in 480:
+			await _tree.physics_frame
+			var local := _player.global_position - center
+			var radius := Vector2(local.x, local.z).length()
+			if radius >= 4.8 and radius <= 5.4:
+				crossed = true
+				if local.x > 2.4 or local.y < 9.94:
+					on_entrance = false
+			if _arrived:
+				break
+		_expect(_arrived and crossed and on_entrance,
+				"clicking %s follows the last bend clear of the rock bank" % ("uphill" if uphill else "downhill"))
+		_mover.stop()
 
 
 ## The guard reads the floor normal. A gap or a flat lip on the outer slope can interrupt a slide even when

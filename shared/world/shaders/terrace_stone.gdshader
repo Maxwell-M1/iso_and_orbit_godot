@@ -51,14 +51,17 @@ void fragment() {
 		}
 		if (broad) {
 			vec2 q = abs(p.xz);
-			float r = length(q);
-			float star = max(q.x, q.y) + 3.05 * min(q.x, q.y);
-			float ring = stripe(r - 1.14, 0.087, aa);
-			float emblem = 1.0 - smoothstep(0.95 - aa, 0.95 + aa, star);
-			inlay = max(inlay, max(ring, emblem));
-			trim = max(trim, max(stripe(abs(r - 1.14) - 0.071, 0.014, aa), stripe(star - 0.94, 0.048, aa * 2.0)));
-			trim = max(trim, 1.0 - smoothstep(0.139 - aa, 0.139 + aa, q.x + q.y));
-			// Broad slabs around a single stone bearing the valley star.
+			// Bow the sides of the lozenge outwards, keeping the tips on the axes.
+			vec2 uv = q / vec2(1.18, 0.79);
+			float d = uv.x + uv.y - 0.61 * uv.x * uv.y / max(uv.x + uv.y, 0.001);
+			float rim = abs(d - 0.96);
+			inlay = max(inlay, stripe(rim, 0.113, aa));
+			trim = max(trim, stripe(rim - 0.096, 0.021, aa));
+			// A small faceted insert echoes the crystal on the summit.
+			float gem = uv.x + uv.y;
+			inlay = max(inlay, 1.0 - smoothstep(0.55 - aa, 0.55 + aa, gem));
+			trim = max(trim, stripe(gem - 0.55, 0.036, aa));
+			trim = max(trim, 1.0 - smoothstep(0.23 - aa, 0.23 + aa, gem));
 			vec2 seam = abs(q - 1.43);
 			inset = stripe(min(seam.x, seam.y), 0.011, aa);
 		}

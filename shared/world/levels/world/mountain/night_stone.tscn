@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://3e4mk5mko7iy"]
+
+[ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_o2rji"]
+[ext_resource type="PackedScene" uid="uid://do2qgq4aqfvrc" path="res://shared/world/levels/world/mountain/night_stone.glb" id="2_0bchk"]
+[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_kt8ef"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fw368"]
+size = Vector3(0.6, 1.8, 0.45)
+
+[node name="NightStone" type="StaticBody3D" unique_id=1173453782]
+script = ExtResource("1_o2rji")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1352000234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_fw368")
+
+[node name="Model" parent="." unique_id=1061809581 instance=ExtResource("2_0bchk")]
+
+[node name="NightStone" parent="Model" index="0" unique_id=1021902851]
+material_override = ExtResource("3_kt8ef")
+
+[editable path="Model"]
