@@ -36,9 +36,12 @@ void fragment() {
 	vec3 p = world_position;
 	vec3 face = COLOR.rgb;
 	vec3 base = to_linear(face);
-	float grass = smoothstep(0.04, 0.08, face.g - face.r);
-	float dirt = smoothstep(0.07, 0.1, face.r - face.g) * (1.0 - grass);
-	float rock = 1.0 - grass - dirt;
+	// On the ridge the vertex colors blend across the trail. Red and green cross along its edge, so their
+	// difference would paint a strip of rock there. Only rock has little green above blue; only soil has
+	// much more red than blue. These ranges also cover the mountain's flat, individually tinted faces.
+	float rock = 1.0 - smoothstep(0.065, 0.12, face.g - face.b);
+	float dirt = smoothstep(0.105, 0.23, face.r - face.b) * (1.0 - rock);
+	float grass = 1.0 - rock - dirt;
 	vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 
 	vec3 color = vec3(0.0);

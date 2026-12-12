@@ -1,36 +1,49 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dtxphitclocu8"]
 
-[ext_resource type="Shader" uid="uid://b3eb7xbibtw1p" path="res://shared/world/shaders/ground_grid.gdshader" id="1_g16wp"]
-[ext_resource type="Texture2D" uid="uid://cm6fdfbpejrk4" path="res://shared/world/textures/dirt_detail.webp" id="2_vek4h"]
-[ext_resource type="Texture2D" uid="uid://b3imsf0hynn6g" path="res://shared/world/textures/dirt_normal.webp" id="3_se0pm"]
-[ext_resource type="Texture2D" uid="uid://bnkbhna8q33mo" path="res://shared/world/textures/dirt_pebbles.webp" id="4_vujha"]
-[ext_resource type="Texture2D" uid="uid://cc0hfbdv7b0ck" path="res://shared/world/textures/grass_albedo.webp" id="5_xwqvg"]
-[ext_resource type="Texture2D" uid="uid://dta3bo67qqvx0" path="res://shared/world/textures/grass_flowers.webp" id="6_jvypi"]
-[ext_resource type="Texture2D" uid="uid://du5ns6at2cmb3" path="res://shared/world/textures/grass_normal.webp" id="7_qe33p"]
-[ext_resource type="Texture2D" uid="uid://ccm5vh2osdcvx" path="res://shared/world/textures/ground_mask_road.webp" id="8_gxtsm"]
-[ext_resource type="Texture2D" uid="uid://cw2or2bsmaopc" path="res://shared/world/textures/ground_mask_tint.webp" id="9_l1knx"]
-[ext_resource type="Texture2D" uid="uid://cd2q188w0s564" path="res://shared/world/levels/world/pilgrim_trail.webp" id="10_tqhii"]
+[ext_resource type="Shader" uid="uid://b3eb7xbibtw1p" path="res://shared/world/shaders/ground_grid.gdshader" id="1_y25nh"]
+[ext_resource type="Texture2D" uid="uid://dmywna4fkoepk" path="res://shared/world/levels/world/ground/cover_weights.webp" id="2_uvglq"]
+[ext_resource type="Texture2D" uid="uid://cm6fdfbpejrk4" path="res://shared/world/textures/dirt_detail.webp" id="3_mee04"]
+[ext_resource type="Texture2D" uid="uid://b3imsf0hynn6g" path="res://shared/world/textures/dirt_normal.webp" id="4_7f6vs"]
+[ext_resource type="Texture2D" uid="uid://bnkbhna8q33mo" path="res://shared/world/textures/dirt_pebbles.webp" id="5_po5h5"]
+[ext_resource type="Texture2D" uid="uid://cww2cnielp88w" path="res://shared/world/levels/world/ground/dry_grass.webp" id="6_quese"]
+[ext_resource type="Texture2D" uid="uid://ba0ogu85ii060" path="res://shared/world/levels/world/ground/forest_moss.webp" id="7_68hql"]
+[ext_resource type="Texture2D" uid="uid://cc0hfbdv7b0ck" path="res://shared/world/textures/grass_albedo.webp" id="8_idyag"]
+[ext_resource type="Texture2D" uid="uid://dta3bo67qqvx0" path="res://shared/world/textures/grass_flowers.webp" id="9_mu0yp"]
+[ext_resource type="Texture2D" uid="uid://du5ns6at2cmb3" path="res://shared/world/textures/grass_normal.webp" id="10_yfi3v"]
+[ext_resource type="Texture2D" uid="uid://ccm5vh2osdcvx" path="res://shared/world/textures/ground_mask_road.webp" id="11_fef3a"]
+[ext_resource type="Texture2D" uid="uid://cw2or2bsmaopc" path="res://shared/world/textures/ground_mask_tint.webp" id="12_vci2f"]
+[ext_resource type="Texture2D" uid="uid://borgv7mans0lx" path="res://shared/world/levels/world/ground/loam.webp" id="13_vx5jd"]
+[ext_resource type="Texture2D" uid="uid://bu346pnesdipp" path="res://shared/world/levels/world/ground/meadow.webp" id="14_38vnk"]
+[ext_resource type="Texture2D" uid="uid://chkr2bxw1r6r0" path="res://shared/world/levels/world/ground/scree.webp" id="15_ybmmi"]
+[ext_resource type="Texture2D" uid="uid://cd2q188w0s564" path="res://shared/world/levels/world/pilgrim_trail.webp" id="16_af7el"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_g16wp")
-shader_parameter/grass_albedo = ExtResource("5_xwqvg")
-shader_parameter/grass_normal = ExtResource("7_qe33p")
-shader_parameter/grass_flowers = ExtResource("6_jvypi")
-shader_parameter/dirt_pebbles = ExtResource("4_vujha")
-shader_parameter/dirt_detail = ExtResource("2_vek4h")
-shader_parameter/dirt_normal = ExtResource("3_se0pm")
-shader_parameter/ground_mask_tint = ExtResource("9_l1knx")
-shader_parameter/ground_mask_road = ExtResource("8_gxtsm")
+shader = ExtResource("1_y25nh")
+shader_parameter/grass_albedo = ExtResource("8_idyag")
+shader_parameter/grass_normal = ExtResource("10_yfi3v")
+shader_parameter/grass_flowers = ExtResource("9_mu0yp")
+shader_parameter/dirt_pebbles = ExtResource("5_po5h5")
+shader_parameter/dirt_detail = ExtResource("3_mee04")
+shader_parameter/dirt_normal = ExtResource("4_7f6vs")
+shader_parameter/ground_mask_tint = ExtResource("12_vci2f")
+shader_parameter/ground_mask_road = ExtResource("11_fef3a")
 shader_parameter/road_color = Color(0.56, 0.46, 0.32, 1)
 shader_parameter/road_edge_color = Color(0.42, 0.37, 0.25, 1)
 shader_parameter/road_half_width = 0.95
+shader_parameter/painted_ground = true
+shader_parameter/cover_weights = ExtResource("2_uvglq")
+shader_parameter/meadow = ExtResource("14_38vnk")
+shader_parameter/dry_grass = ExtResource("6_quese")
+shader_parameter/forest_moss = ExtResource("7_68hql")
+shader_parameter/scree = ExtResource("15_ybmmi")
+shader_parameter/loam = ExtResource("13_vx5jd")
 shader_parameter/grass_color = Color(0.34, 0.47, 0.25, 1)
 shader_parameter/grass_dark_color = Color(0.24, 0.37, 0.2, 1)
 shader_parameter/grass_dry_color = Color(0.5, 0.5, 0.29, 1)
 shader_parameter/roughness = 0.95
 shader_parameter/roads = true
-shader_parameter/trail_paint = ExtResource("10_tqhii")
+shader_parameter/trail_paint = ExtResource("16_af7el")
 shader_parameter/grid_strength = 0.0
 shader_parameter/line_color = Color(0.2, 0.24, 0.17, 1)
 shader_parameter/cell_size = 1.0

@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_jc06f"]
 [ext_resource type="PackedScene" uid="uid://yiki86vfhb0t" path="res://shared/world/levels/world/ancient_circle/wayside_spring.glb" id="2_6djnk"]
-[ext_resource type="Material" uid="uid://b5id85g2i6q41" path="res://shared/world/materials/weathered_sandstone.tres" id="3_pb7nk"]
+[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="3_an370"]
 [ext_resource type="Material" uid="uid://b1may60to2e2j" path="res://shared/world/levels/world/ancient_circle/flowing_water.tres" id="4_j5giw"]
 [ext_resource type="Material" uid="uid://ctq01bmt8lkfl" path="res://shared/world/levels/world/ancient_circle/shallow_water.tres" id="5_jc06f"]
-[ext_resource type="Material" path="res://shared/world/materials/rock.tres" id="6_epc75"]
+[ext_resource type="Material" uid="uid://dqp6r3ndfmmao" path="res://shared/world/materials/quartz_slate.tres" id="6_twveo"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_jc06f"]
 points = PackedVector3Array(-0.27703917, 0.298986, -0.877, -0.6430949, 0.13297993, -0.80503416, -0.56105363, 0.61993635, -0.7210065, -0.2551285, 0.597972, -0.7840677, 0.25194603, 0.6129332, -0.6630453, 0.63892406, 0.06899677, -0.59901273, -0.25908232, 0.11197054, -0.877, -0.8070128, 0.02498845, -0.69801635, -0.90305716, 0.039949685, -0.6270219, -0.69910705, 0.49197003, -0.6820689, -0.4940038, 0.787932, -0.57407963, -0.47407007, 0.787932, -0.59706986, -0.27012002, 0.76994663, -0.6430503, 0.15392476, 0.7269729, -0.61504114, 0.28390592, 0.73198646, -0.49207586, 0.47994846, 0.4849669, -0.56007504, 0.69790155, 0.048942346, -0.50608045, 0.6899939, 0.013926683, -0.5030043, 0.6268979, 0.02498845, -0.5950461, -0.1880787, 0.018940289, -0.8020389, -0.80009365, 0.014961237, -0.6890307, -0.89201945, 0.014961237, -0.6210315, -0.90305716, 0.027932948, -0.6260505, -0.965, 0.022998923, -0.17304617, -0.81113136, 0.4559994, -0.47807124, -0.5570998, 0.77297074, -0.46204287, -0.32201362, 0.81299996, -0.49401867, 0.28588277, 0.733976, -0.47305226, 0.40993327, 0.623995, -0.46301427, 0.49098605, 0.48894596, -0.5070518, 0.718, 0.05698003, -0.39104843, 0.7109161, 0.02196437, -0.38700086, 0.68686384, 0.008992659, -0.50000906, 0.61783713, 0.01297171, -0.58905566, 0.6909824, 0.0029444988, -0.39007702, -0.93007475, 0, -0.17506999, -0.9551155, 0.0099476315, -0.17304617, -0.96104616, 0.018940289, -0.1640606, -0.96005774, 0.032946553, -0.16001302, -0.9480316, 0.07194127, -0.16203678, -0.555123, 0.7719362, -0.45006204, -0.42909563, 0.77694976, -0.2980352, -0.27012002, 0.78594244, -0.2520548, 0.2809406, 0.733976, -0.45402867, 0.027897537, 0.58897936, -0.10804218, 0.7119046, 0.0499769, -0.37906763, 0.7158584, 0.0499769, -0.38303426, 0.70893925, 0.02196437, -0.38101047, 0.69394773, 0.0039790524, -0.39501506, 0.6878523, 0.0039790524, -0.38400567, -0.8350189, 0.0099476315, -0.07703781, 0.70185536, 0.016950764, -0.37704384, -0.90816414, 0.0099476315, -0.10407555, -0.9060225, 0.020929815, -0.09403759, -0.9020687, 0.03493608, -0.09007096, -0.4790123, 0.61094373, -0.15507495, -0.22102702, 0.6159573, -0.08804721, -0.028114617, 0.7019844, -0.16705579, -0.10702586, 0.4719952, -0.050000012, -0.83913743, 0.023953896, -0.06303316)
@@ -39,23 +39,23 @@ script = ExtResource("1_jc06f")
 
 [node name="Model" parent="." unique_id=1302697777 instance=ExtResource("2_6djnk")]
 
-[node name="CarvedBasin" parent="Model" index="0" unique_id=701463259]
-material_override = ExtResource("3_pb7nk")
+[node name="CarvedBasin" parent="Model" index="0" unique_id=871414198]
+material_override = ExtResource("3_an370")
 
-[node name="Cascade" parent="Model" index="1" unique_id=1912860897]
+[node name="Cascade" parent="Model" index="1" unique_id=2061019976]
 material_override = ExtResource("4_j5giw")
 
-[node name="CascadeGlint" parent="Model" index="2" unique_id=558055156]
+[node name="CascadeGlint" parent="Model" index="2" unique_id=590366567]
 material_override = ExtResource("4_j5giw")
 
-[node name="Pool" parent="Model" index="3" unique_id=897225656]
+[node name="Pool" parent="Model" index="3" unique_id=850089614]
 material_override = ExtResource("5_jc06f")
 
-[node name="RippleHighlights" parent="Model" index="4" unique_id=745851046]
+[node name="RippleHighlights" parent="Model" index="4" unique_id=612306180]
 material_override = ExtResource("4_j5giw")
 
-[node name="SpringHeadAndStones" parent="Model" index="5" unique_id=891151072]
-material_override = ExtResource("6_epc75")
+[node name="SpringHeadAndStones" parent="Model" index="5" unique_id=86910878]
+material_override = ExtResource("6_twveo")
 
 [node name="SourceRock" type="CollisionShape3D" parent="." unique_id=52947047]
 shape = SubResource("ConvexPolygonShape3D_jc06f")
