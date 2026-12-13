@@ -55,11 +55,122 @@ const RECORDED_GDSCRIPT_REFS := [
 ]
 
 
+const PENDING_SCENES := [
+	"res://gdscript/things/boat.tscn",
+	"res://shared/world/levels/island/island.tscn",
+	"res://shared/world/levels/world/ancient_circle/column_stump.tscn",
+	"res://shared/world/levels/world/ancient_circle/fractured_column.tscn",
+	"res://shared/world/levels/world/ancient_circle/gate_column.tscn",
+	"res://shared/world/levels/world/ancient_circle/lantern_shelter.tscn",
+	"res://shared/world/levels/world/ancient_circle/sleeping_fox.tscn",
+	"res://shared/world/levels/world/ancient_circle/wayside_spring.tscn",
+	"res://shared/world/levels/world/beacon_hillside.tscn",
+	"res://shared/world/levels/world/brazier/brazier_lever.tscn",
+	"res://shared/world/levels/world/brazier/start_brazier.tscn",
+	"res://shared/world/levels/world/fern_court/fern_wall.tscn",
+	"res://shared/world/levels/world/fern_court/griffin_nest.tscn",
+	"res://shared/world/levels/world/larch_fence/larch_braced.tscn",
+	"res://shared/world/levels/world/larch_fence/larch_rails.tscn",
+	"res://shared/world/levels/world/larch_fence/larch_terminal.tscn",
+	"res://shared/world/levels/world/mountain/mountain.tscn",
+	"res://shared/world/levels/world/mountain/night_stone.tscn",
+	"res://shared/world/levels/world/mountain/star_table.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_perimeter.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_corner.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_long.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_long_alternate.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_short.tscn",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_side.tscn",
+	"res://shared/world/levels/world/tower/signal_tower.tscn",
+	"res://shared/world/levels/world/world.tscn",
+	"res://shared/world/props/barrel/barrel.tscn",
+	"res://shared/world/props/campfire.tscn",
+	"res://shared/world/props/house/house.tscn",
+	"res://shared/world/props/plants/buttercups.tscn",
+	"res://shared/world/props/plants/meadow_grass.tscn",
+	"res://shared/world/props/plants/white_stars.tscn",
+	"res://shared/world/props/signal_fire/signal_fire.tscn",
+	"res://shared/world/props/stones/bookstone.tscn",
+	"res://shared/world/props/stones/fallen_tooth.tscn",
+	"res://shared/world/props/stones/keel.tscn",
+	"res://shared/world/props/stones/millstone.tscn",
+	"res://shared/world/props/stones/riverback.tscn",
+	"res://shared/world/props/stones/scree_fan.tscn",
+	"res://shared/world/props/stones/shoulder.tscn",
+	"res://shared/world/props/stones/split_crown.tscn",
+	"res://shared/world/props/stones/tor.tscn",
+	"res://shared/world/props/stones/twin_pebbles.tscn",
+	"res://shared/world/props/stones/whaleback.tscn",
+	"res://shared/world/props/stones/windcut.tscn",
+	"res://shared/world/props/teleport_pad/teleport_pad.tscn",
+	"res://shared/world/props/tent/tent.tscn",
+	"res://shared/world/props/trees/bush.tscn",
+	"res://shared/world/props/trees/grove_tree.tscn",
+	"res://shared/world/props/trees/oak.tscn",
+	"res://shared/world/props/trees/oak_autumn.tscn",
+	"res://shared/world/props/trees/pine.tscn",
+	"res://shared/world/props/well/well.tscn",
+]
+const PENDING_MODELS := [
+	"res://shared/world/levels/island/tide_ledge.glb",
+	"res://shared/world/levels/world/ancient_circle/column_stump.glb",
+	"res://shared/world/levels/world/ancient_circle/fractured_column.glb",
+	"res://shared/world/levels/world/ancient_circle/gate_column.glb",
+	"res://shared/world/levels/world/ancient_circle/lantern_shelter.glb",
+	"res://shared/world/levels/world/ancient_circle/sleeping_fox.glb",
+	"res://shared/world/levels/world/ancient_circle/wayside_spring.glb",
+	"res://shared/world/levels/world/beacon_ridge.glb",
+	"res://shared/world/levels/world/brazier/brazier_lever.glb",
+	"res://shared/world/levels/world/brazier/start_brazier.glb",
+	"res://shared/world/levels/world/fern_court/fern_wall.glb",
+	"res://shared/world/levels/world/fern_court/griffin_nest.glb",
+	"res://shared/world/levels/world/larch_fence/larch_braced.glb",
+	"res://shared/world/levels/world/larch_fence/larch_rails.glb",
+	"res://shared/world/levels/world/larch_fence/larch_terminal.glb",
+	"res://shared/world/levels/world/mountain/night_stone.glb",
+	"res://shared/world/levels/world/mountain/star_table.glb",
+	"res://shared/world/levels/world/mountain/windswept_peak.glb",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_corner.glb",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_long.glb",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_long_alternate.glb",
+	"res://shared/world/levels/world/stone_boundary/stone_wall_short.glb",
+	"res://shared/world/levels/world/tower/signal_tower.glb",
+	"res://shared/world/props/barrel/oak_cask.glb",
+	"res://shared/world/props/boat/solstice.glb",
+	"res://shared/world/props/house/wellstead.glb",
+	"res://shared/world/props/plants/buttercups.glb",
+	"res://shared/world/props/plants/meadow_grass.glb",
+	"res://shared/world/props/plants/white_stars.glb",
+	"res://shared/world/props/signal_fire/firepit.glb",
+	"res://shared/world/props/signal_fire/signal_fire.glb",
+	"res://shared/world/props/stones/bookstone.glb",
+	"res://shared/world/props/stones/fallen_tooth.glb",
+	"res://shared/world/props/stones/keel.glb",
+	"res://shared/world/props/stones/millstone.glb",
+	"res://shared/world/props/stones/riverback.glb",
+	"res://shared/world/props/stones/scree_fan.glb",
+	"res://shared/world/props/stones/shoulder.glb",
+	"res://shared/world/props/stones/split_crown.glb",
+	"res://shared/world/props/stones/tor.glb",
+	"res://shared/world/props/stones/twin_pebbles.glb",
+	"res://shared/world/props/stones/whaleback.glb",
+	"res://shared/world/props/stones/windcut.glb",
+	"res://shared/world/props/teleport_pad/waypoint_teleport.glb",
+	"res://shared/world/props/tent/wayfarer.glb",
+	"res://shared/world/props/trees/grove_fir.glb",
+	"res://shared/world/props/trees/hazel.glb",
+	"res://shared/world/props/trees/hill_pine.glb",
+	"res://shared/world/props/trees/valley_oak.glb",
+	"res://shared/world/props/well/draw_well.glb",
+]
+
+
 func _checks() -> Array[Callable]:
 	return [
 		_check_no_unused_shared_files,
 		_check_no_shadowed_materials,
-		_check_glb_no_embedded_textures,
+		_check_model_instances,
+		_check_glb_materials,
 		_check_dependency_direction,
 		_check_texture_budget_and_imports,
 		_check_flat_folder_limits,
@@ -88,7 +199,9 @@ func _check_no_unused_shared_files() -> void:
 	var unused := PackedStringArray()
 	for path: String in _list_files("res://shared"):
 		var extension := path.get_extension().to_lower()
-		if not (extension in SHARED_ASSET_EXTENSIONS):
+		var import_script := extension == "gd" and FileAccess.get_file_as_string(path).contains(
+				"extends EditorScenePostImport")
+		if not (extension in SHARED_ASSET_EXTENSIONS) and not import_script:
 			continue
 		if not reached.has(path):
 			unused.append(path)
@@ -146,9 +259,125 @@ func _check_no_shadowed_materials() -> void:
 	_expect(shadowed.is_empty(), "no MeshInstance3D overrides an already assigned inline mesh material")
 
 
-func _check_glb_no_embedded_textures() -> void:
+func _check_model_instances() -> void:
+	print("\n== imported models: no editable children or material changes in scenes")
+	var cache := {}
+	var issues := {}
+	for path: String in _list_files("res://"):
+		if path.get_extension() != "tscn" or not _is_project_file(path):
+			continue
+		var scene := load(path) as PackedScene
+		if not scene:
+			issues[path] = "unreadable"
+			continue
+		var roots := _model_roots(scene, cache)
+		if roots.is_empty():
+			continue
+		var state := scene.get_state()
+		# Editable paths are only available to scripts in the packed scene's dictionary.
+		for editable: NodePath in scene._bundled.editable_instances:
+			if _under_model(str(editable).trim_prefix("./"), roots):
+				issues[path] = "editable " + str(editable)
+				break
+		for i in state.get_node_count():
+			var node := str(state.get_node_path(i)).trim_prefix("./")
+			if i > 0 and _under_model(str(state.get_node_path(i, true)).trim_prefix("./"), roots):
+				issues[path] = "child " + node
+				break
+			for j in state.get_node_property_count(i):
+				if state.get_node_property_name(i, j) != &"surface_material" or not state.get_node_property_value(i, j):
+					continue
+				for model: String in roots:
+					if node == "." or model.begins_with(node + "/"):
+						issues[path] = "surface_material on " + node
+						break
+	_check_migration(issues, PENDING_SCENES, "scenes keep imported models intact")
+
+
+func _under_model(path: String, roots: Dictionary) -> bool:
+	while not path.is_empty():
+		if roots.has(path):
+			return true
+		path = path.get_base_dir()
+	return roots.has(".")
+
+
+## A level can edit a model inside another scene. Collect the model paths relative to each scene only once.
+func _model_roots(scene: PackedScene, cache: Dictionary) -> Dictionary:
+	if cache.has(scene):
+		return cache[scene]
+	var roots := {}
+	cache[scene] = roots
+	var state := scene.get_state()
+	for i in state.get_node_count():
+		var instance := state.get_node_instance(i)
+		if not instance:
+			continue
+		var path := str(state.get_node_path(i)).trim_prefix("./")
+		var source := instance.resource_path + ".import"
+		if FileAccess.file_exists(source):
+			var config := ConfigFile.new()
+			if config.load(source) == OK and config.get_value("remap", "importer", "") == "scene":
+				roots[path] = true
+				continue
+		for subpath: String in _model_roots(instance, cache):
+			roots[subpath if path == "." else path.path_join(subpath).simplify_path()] = true
+	return roots
+
+
+func _check_migration(issues: Dictionary, pending: Array, title: String) -> void:
+	var unexpected := PackedStringArray()
+	for path: String in issues:
+		if path not in pending:
+			unexpected.append(path + " (" + issues[path] + ")")
+	for path: String in pending:
+		if not issues.has(path):
+			unexpected.append(path + " (remove from pending list)")
+	for message in unexpected:
+		print("  model issue: ", message)
+	_expect(unexpected.is_empty(), title)
+
+
+func _model_material_issue(path: String, data: Dictionary) -> String:
+	var config := ConfigFile.new()
+	if config.load(path + ".import") != OK:
+		return "missing import settings"
+	var settings: Dictionary = config.get_value("params", "_subresources", {})
+	var links: Dictionary = settings.get("materials", {})
+	var materials: Array = data.get("materials", [])
+	var meshes: Array = data.get("meshes", [])
+	var used := {}
+	for node: Dictionary in data.get("nodes", []):
+		if not node.has("mesh"):
+			continue
+		var mesh := int(node.mesh)
+		if mesh < 0 or mesh >= meshes.size():
+			return "invalid mesh"
+		for surface: Dictionary in meshes[mesh].get("primitives", []):
+			var index := int(surface.get("material", -1))
+			if index < 0 or index >= materials.size():
+				return "missing material on " + str(node.get("name", mesh))
+			var slot: String = materials[index].get("name", "")
+			if slot.strip_edges().is_empty():
+				return "unnamed material"
+			var link: Dictionary = links.get(slot, {})
+			var target: String = link.get("use_external/fallback_path", "")
+			var uid: String = link.get("use_external/path", "")
+			if not link.get("use_external/enabled", false) or target.get_file() != slot + ".tres" \
+					or not FileAccess.file_exists(target) or not uid.begins_with("uid://") \
+					or ResourceUID.text_to_id(uid) != ResourceLoader.get_resource_uid(target) \
+					or not load(target) is Material:
+				return "invalid external material for " + slot
+			used[index] = true
+	if used.size() != materials.size():
+		return "unused material"
+	return ""
+
+
+func _check_glb_materials() -> void:
 	print("\n== glb models: no embedded textures")
 	var embedded := PackedStringArray()
+	var issues := {}
 	for path: String in _list_files("res://shared"):
 		if path.get_extension().to_lower() != "glb":
 			continue
@@ -172,9 +401,14 @@ func _check_glb_no_embedded_textures() -> void:
 		var images: Array = (parsed as Dictionary).get("images", [])
 		if not images.is_empty():
 			embedded.append("%s (%d images)" % [path, images.size()])
+		if path.begins_with("res://shared/world/"):
+			var issue := _model_material_issue(path, parsed)
+			if not issue.is_empty():
+				issues[path] = issue
+	_check_migration(issues, PENDING_MODELS, "each world model surface uses a named external material")
 	if not embedded.is_empty():
 		print("  glb with embedded images: ", ", ".join(embedded))
-	_expect(embedded.is_empty(), "all .glb models under res://shared/ contain geometry only (0 embedded images)")
+	_expect(embedded.is_empty(), "all .glb models under res://shared/ contain no images")
 
 
 func _check_dependency_direction() -> void:
@@ -184,16 +418,11 @@ func _check_dependency_direction() -> void:
 	var unexpected_gdscript := PackedStringArray()
 
 	for path: String in _list_files("res://shared"):
-		var extension := path.get_extension().to_lower()
-		if not (extension in TEXT_SCAN_EXTENSIONS):
-			continue
 		var forbidden: Array = []
 		for prefix: String in FORBIDDEN_TARGETS:
 			if path.begins_with(prefix):
 				forbidden = FORBIDDEN_TARGETS[prefix]
-		var text := FileAccess.get_file_as_string(path)
-		for hit: RegExMatch in res_re.search_all(text):
-			var target := hit.get_string(0).rstrip("\"'.,:;")
+		for target: String in _references(path, res_re):
 			for prefix: String in forbidden:
 				if target.begins_with(prefix):
 					reverse_deps.append("%s -> %s" % [path, target])
@@ -308,22 +537,39 @@ func _check_known_metadata() -> void:
 	_expect(unknown.is_empty(), "scenes and resources hold only known metadata keys")
 
 
-## For every text file outside the tests, the res:// paths it names: {source: {target: true}}.
+## The import settings belong to the model. Only the model can make their dependencies reachable.
+func _references(path: String, res_re: RegEx) -> Dictionary:
+	var targets := {}
+	if path.get_extension().to_lower() == "glb":
+		var config := ConfigFile.new()
+		if config.load(path + ".import") == OK:
+			var settings: Dictionary = config.get_value("params", "_subresources", {})
+			var materials: Dictionary = settings.get("materials", {})
+			for link: Dictionary in materials.values():
+				if link.get("use_external/enabled", false):
+					targets[link.get("use_external/fallback_path", "")] = true
+			var script: String = config.get_value("params", "import_script/path", "")
+			if script.begins_with("uid://") and ResourceUID.has_id(ResourceUID.text_to_id(script)):
+				script = ResourceUID.get_id_path(ResourceUID.text_to_id(script))
+			if not script.is_empty():
+				targets[script] = true
+	elif path.get_extension().to_lower() in TEXT_SCAN_EXTENSIONS:
+		for hit: RegExMatch in res_re.search_all(FileAccess.get_file_as_string(path)):
+			var target := hit.get_string(0).rstrip("\"'.,:;")
+			if target != path:
+				targets[target] = true
+	return targets
+
+
 func _collect_non_test_references() -> Dictionary:
 	var references := {}
 	var res_re := RegEx.create_from_string("res://[^\"'\\[\\]\\)\\s,;]+")
 	for path: String in _list_files("res://"):
 		if path.begins_with("res://tests/") or not _is_project_file(path):
 			continue
-		var extension := path.get_extension().to_lower()
-		if not (extension in TEXT_SCAN_EXTENSIONS):
-			continue
-		var targets := {}
-		for hit: RegExMatch in res_re.search_all(FileAccess.get_file_as_string(path)):
-			var target := hit.get_string(0).rstrip("\"'.,:;")
-			if target != path:
-				targets[target] = true
-		references[path] = targets
+		var targets := _references(path, res_re)
+		if not targets.is_empty():
+			references[path] = targets
 	return references
 
 
