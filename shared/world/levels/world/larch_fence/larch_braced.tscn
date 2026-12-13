@@ -1,25 +1,21 @@
 [gd_scene format=3 uid="uid://d4axx6i6w2o87"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_55hhw"]
-[ext_resource type="Material" uid="uid://bar7y5es7imki" path="res://shared/world/levels/world/larch_fence/weathered_larch.tres" id="2_gf1t2"]
 [ext_resource type="PackedScene" uid="uid://bacure2t3k2cq" path="res://shared/world/levels/world/larch_fence/larch_braced.glb" id="3_ugqge"]
 [ext_resource type="Shape3D" uid="uid://8imu6jo7gdol" path="res://shared/world/levels/world/larch_fence/rail_collision.tres" id="4_odxci"]
 
 [node name="LarchBraced" type="StaticBody3D" unique_id=2134091571]
 script = ExtResource("1_55hhw")
-surface_material = ExtResource("2_gf1t2")
 
 [node name="Model" parent="." unique_id=666058625 instance=ExtResource("3_ugqge")]
-
-[node name="Start" type="Marker3D" parent="Model/larch_braced_model" parent_id_path=PackedInt32Array(666058625, 1414766361) index="0" unique_id=1602820803]
-unique_name_in_owner = true
-
-[node name="End" type="Marker3D" parent="Model/larch_braced_model" parent_id_path=PackedInt32Array(666058625, 1414766361) index="1" unique_id=2024642235]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=1951091717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.535, 0.535, 0)
 shape = ExtResource("4_odxci")
 
-[editable path="Model"]
+[node name="Start" type="Marker3D" parent="." unique_id=1602820803]
+unique_name_in_owner = true
+
+[node name="End" type="Marker3D" parent="." unique_id=2024642235]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 0)

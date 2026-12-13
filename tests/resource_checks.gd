@@ -56,14 +56,8 @@ const RECORDED_GDSCRIPT_REFS := [
 
 
 const PENDING_SCENES := [
-	"res://shared/world/levels/world/larch_fence/larch_braced.tscn",
-	"res://shared/world/levels/world/larch_fence/larch_rails.tscn",
-	"res://shared/world/levels/world/larch_fence/larch_terminal.tscn",
 ]
 const PENDING_MODELS := [
-	"res://shared/world/levels/world/larch_fence/larch_braced.glb",
-	"res://shared/world/levels/world/larch_fence/larch_rails.glb",
-	"res://shared/world/levels/world/larch_fence/larch_terminal.glb",
 ]
 
 

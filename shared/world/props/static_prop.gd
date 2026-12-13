@@ -116,6 +116,11 @@ func _authored_bounds() -> AABB:
 	return bounds
 
 
+func _is_scaled_part(node: Node) -> bool:
+	return node is MeshInstance3D or node is Label3D or node is Light3D \
+		or (node is Marker3D and node.get_parent() == self)
+
+
 func _capture_layout() -> void:
 	_visuals.clear()
 	_collisions.clear()
@@ -124,7 +129,7 @@ func _capture_layout() -> void:
 	_reference_dimensions = _authored_bounds().size.max(Vector3.ONE * 0.01)
 	_layout_nodes = find_children("*", "", true, false)
 	for node: Node in _layout_nodes:
-		if node is MeshInstance3D or node is Label3D or node is Light3D:
+		if _is_scaled_part(node):
 			# Keep imported models and their skeletons in the same scaled coordinate system.
 			var branch := _visual_branch(node)
 			if not branches.has(branch):
@@ -166,7 +171,7 @@ func _refresh_layout(keep_ratio: bool) -> void:
 	for node: Node in find_children("*", "", true, false):
 		if _layout_nodes.has(node):
 			continue
-		if node is MeshInstance3D or node is Label3D or node is Light3D:
+		if _is_scaled_part(node):
 			var branch := _visual_branch(node)
 			var known := _visuals.any(func(entry: Dictionary) -> bool: return entry.node == branch)
 			if not known and not new_branches.has(branch):

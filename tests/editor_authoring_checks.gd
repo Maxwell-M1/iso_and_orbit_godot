@@ -8,7 +8,7 @@ const FramingPanel := preload("res://addons/iso_orbit/orbit_camera/editor/framin
 func _checks() -> Array[Callable]:
 	return [_check_contracts, _check_initial_level, _check_settings_path, _check_scene_settings,
 		_check_follow_exception, _check_settings_sharing, _check_prop_editing, _check_prop_additions,
-		_check_animated_prop, _check_prop_areas, _check_camera_defaults, _check_camera_preview_scale,
+		_check_prop_markers, _check_animated_prop, _check_prop_areas, _check_camera_defaults, _check_camera_preview_scale,
 		_check_framing_editor]
 
 
@@ -442,6 +442,25 @@ func _check_prop_additions() -> void:
 	var material := StandardMaterial3D.new()
 	prop.surface_material = material
 	_expect(added_mesh.material_override == material, "Surface Material reaches newly added meshes")
+	prop.free()
+
+
+func _check_prop_markers() -> void:
+	print("\n== root markers follow the dimensions of a solid prop")
+	var prop := PROP.instantiate() as StaticProp
+	var socket := Marker3D.new()
+	socket.position = Vector3(2, 1, -3)
+	prop.add_child(socket)
+	_tree.root.add_child(prop)
+	var size := prop.get_natural_size()
+	prop.dimensions = size * Vector3(2, 1, 0.5)
+	_expect(socket.position.is_equal_approx(Vector3(4, 1, -1.5)), "a socket follows the end of a stretched part")
+	var added := Marker3D.new()
+	added.position = socket.position
+	prop.add_child(added)
+	prop.dimensions = Vector3.ZERO
+	_expect(socket.position.is_equal_approx(Vector3(2, 1, -3)) and added.position.is_equal_approx(socket.position),
+		"original and newly placed sockets return to the same authored position")
 	prop.free()
 
 
