@@ -1,12 +1,6 @@
 [gd_scene format=3 uid="uid://bkm0gwaur7i6b"]
 
 [ext_resource type="PackedScene" uid="uid://g2tob8wv50kc" path="res://shared/world/levels/world/tower/signal_tower.glb" id="1_hi45v"]
-[ext_resource type="Material" uid="uid://gqoc1u7hfbqx" path="res://shared/world/materials/aged_bronze.tres" id="2_5sfks"]
-[ext_resource type="Material" uid="uid://yobp58ssnkg3" path="res://shared/world/materials/forged_iron.tres" id="3_ukgqf"]
-[ext_resource type="Material" uid="uid://bw8lbpjlghiq7" path="res://shared/world/levels/world/tower/hemp.tres" id="4_oa6w6"]
-[ext_resource type="Material" path="res://shared/world/materials/rock.tres" id="5_nv5y7"]
-[ext_resource type="Material" uid="uid://b6akpbwg5esjm" path="res://shared/world/levels/world/tower/wayfinder_pennon.tres" id="6_6uood"]
-[ext_resource type="Material" uid="uid://b1irpuwx6nmb4" path="res://shared/world/materials/hewn_larch.tres" id="7_mqpeg"]
 [ext_resource type="PackedScene" uid="uid://bkr8oyphcughs" path="res://shared/world/props/signal_fire/signal_fire.tscn" id="8_lw1se"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_gdv4a"]
@@ -17,24 +11,6 @@ radius = 0.77
 
 [node name="Model" parent="." unique_id=556486965 instance=ExtResource("1_hi45v")]
 
-[node name="BronzeFittings" parent="Model" index="0" unique_id=1731545802]
-material_override = ExtResource("2_5sfks")
-
-[node name="Ironwork" parent="Model" index="1" unique_id=437990670]
-material_override = ExtResource("3_ukgqf")
-
-[node name="Lashings" parent="Model" index="2" unique_id=2056366413]
-material_override = ExtResource("4_oa6w6")
-
-[node name="Masonry" parent="Model" index="3" unique_id=1241108433]
-material_override = ExtResource("5_nv5y7")
-
-[node name="Pennon" parent="Model" index="4" unique_id=1600604929]
-material_override = ExtResource("6_6uood")
-
-[node name="Timbers" parent="Model" index="5" unique_id=1239158048]
-material_override = ExtResource("7_mqpeg")
-
 [node name="Fire" parent="." unique_id=744815382 instance=ExtResource("8_lw1se")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0)
 
@@ -43,5 +19,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0)
 [node name="Footprint" type="CollisionShape3D" parent="TowerBody" unique_id=156154429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.235, 0)
 shape = SubResource("CylinderShape3D_gdv4a")
-
-[editable path="Model"]

@@ -3,13 +3,12 @@
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_i54fy"]
 [ext_resource type="Shape3D" uid="uid://v3ykvch76jkf" path="res://shared/world/levels/world/mountain/mountain_shape.res" id="2_shape"]
 [ext_resource type="PackedScene" uid="uid://dc35jdqsr5luu" path="res://shared/world/levels/world/mountain/windswept_peak.glb" id="3_k12hf"]
-[ext_resource type="Material" path="res://shared/world/materials/crystal.tres" id="4_crystal"]
+[ext_resource type="Material" uid="uid://cuwe6q8x36q6i" path="res://shared/world/materials/crystal.tres" id="4_crystal"]
 [ext_resource type="PackedScene" uid="uid://762tcaxwgg6k" path="res://shared/world/levels/world/mountain/mountain_meadow.tscn" id="5_w2cs8"]
 [ext_resource type="Material" path="res://shared/world/levels/world/mountain/wood_pole.tres" id="5_wood"]
 [ext_resource type="Material" path="res://shared/world/levels/world/mountain/banner.tres" id="6_banner"]
 [ext_resource type="Script" uid="uid://bjpgswq7x24m5" path="res://shared/world/props/hover_spin.gd" id="7_spin"]
 [ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="8_poi"]
-[ext_resource type="Material" uid="uid://b0ffxssg5lnso" path="res://shared/world/levels/world/mountain/mountain.tres" id="10_mountain"]
 [ext_resource type="PackedScene" uid="uid://3e4mk5mko7iy" path="res://shared/world/levels/world/mountain/night_stone.tscn" id="12_turay"]
 [ext_resource type="PackedScene" uid="uid://bn1ol7sb2d7oe" path="res://shared/world/levels/world/mountain/star_table.tscn" id="12_w2cs8"]
 
@@ -43,13 +42,6 @@ metadata/_edit_group_ = true
 shape = ExtResource("2_shape")
 
 [node name="Terrain" parent="." unique_id=499131666 instance=ExtResource("3_k12hf")]
-
-[node name="MountainTrail" parent="Terrain" index="0" unique_id=1968209404]
-material_override = ExtResource("10_mountain")
-lod_bias = 1.6
-
-[node name="WindCarvedRock" parent="Terrain" index="1" unique_id=778896800]
-material_override = ExtResource("10_mountain")
 
 [node name="Meadow" parent="." unique_id=1918354413 instance=ExtResource("5_w2cs8")]
 
@@ -113,5 +105,3 @@ height = 2.5
 vertices = PackedVector3Array(4.43, 0, 1.94, 5.5, 0, 2.31, 4.87, 0, 3.47, 3.91, 0, 4.45, 2.84, 0, 5.16, 2.12, 0, 5.45, 1.76, 0, 4.5)
 affect_navigation_mesh = true
 avoidance_enabled = false
-
-[editable path="Terrain"]

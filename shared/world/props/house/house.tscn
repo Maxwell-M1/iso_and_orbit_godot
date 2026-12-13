@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_ppq2t"]
 [ext_resource type="PackedScene" uid="uid://cdqx3vmymnhb7" path="res://shared/world/props/house/wellstead.glb" id="2_mxdpi"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_jefce"]
 [ext_resource type="PackedScene" uid="uid://b8ff0ttms2c8p" path="res://shared/world/props/plants/white_stars.tscn" id="4_qgbbg"]
 [ext_resource type="PackedScene" uid="uid://dgrme8sx46jcr" path="res://shared/world/props/plants/buttercups.tscn" id="5_xcvy7"]
 [ext_resource type="PackedScene" uid="uid://1grgcwrvrkm6" path="res://shared/world/props/plants/meadow_grass.tscn" id="6_qjd2q"]
@@ -76,15 +75,6 @@ transform = Transform3D(1, 0, 0, 0, 0.9563048, -0.2923717, 0, 0.2923717, 0.95630
 shape = SubResource("BoxShape3D_jefce")
 
 [node name="Model" parent="." unique_id=617407916 instance=ExtResource("2_mxdpi")]
-
-[node name="Structure" parent="Model" index="0" unique_id=1576062728]
-material_override = ExtResource("3_jefce")
-
-[node name="Roof" parent="Model" index="1" unique_id=1943044418]
-material_override = ExtResource("3_jefce")
-
-[node name="Joinery" parent="Model" index="2" unique_id=1302721229]
-material_override = ExtResource("3_jefce")
 
 [node name="WindowBoxes" type="Node3D" parent="." unique_id=184166151]
 
@@ -172,5 +162,3 @@ transform = Transform3D(0.76980376, 0, 0.6691802, 0, 1.02, 0, -0.6691802, 0, 0.7
 
 [node name="Grass15" parent="WallGarden" unique_id=1001362271 instance=ExtResource("6_qjd2q")]
 transform = Transform3D(0.22053319, 0, 1.2507058, 0, 1.27, 0, -1.2507058, 0, 0.22053319, 2.67, -0.006, -1.73)
-
-[editable path="Model"]

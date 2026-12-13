@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_f6300"]
 [ext_resource type="PackedScene" uid="uid://leqhuc60ch7m" path="res://shared/world/levels/world/ancient_circle/lantern_shelter.glb" id="2_gjk6w"]
-[ext_resource type="Material" uid="uid://ckl10pp8il3ut" path="res://shared/world/levels/world/ancient_circle/amber_horn.tres" id="3_dhloy"]
-[ext_resource type="Material" uid="uid://gqoc1u7hfbqx" path="res://shared/world/materials/aged_bronze.tres" id="4_rmvdb"]
-[ext_resource type="Material" uid="uid://yobp58ssnkg3" path="res://shared/world/materials/forged_iron.tres" id="5_fxa14"]
-[ext_resource type="Material" uid="uid://b5id85g2i6q41" path="res://shared/world/materials/weathered_sandstone.tres" id="7_ujb1i"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_f6300"]
 points = PackedVector3Array(-0.8310416, 0.1489496, 0.45990592, -0.84501517, 0.1489496, 0.45397967, -0.8470041, 0.13293442, 0.44993472, -0.8310416, 0.13293442, 0.4559551, -0.7050245, 0.13998511, 0.42199647, -0.79600567, 0.8889714, 0.35191572, -0.97200125, 0.13696338, 0.34796488, -0.9060093, 0.8889714, 0.2619866, -0.9710323, 0.11994097, 0.3459894, -0.8200259, 0.0069282497, 0.35097504, -0.8130392, 0.007935493, 0.3569954, -0.6950288, 0.12396994, 0.41390663, -0.68003523, 0.12699167, 0.40195996, -0.69604874, 0.8769852, 0.32096732, -0.8000345, 0.89592135, 0.3459894, -1.046, 0.17392923, 0.069993556, -0.8430262, 1.0179993, 0.15192688, -0.84501517, 1.0199131, 0.14195567, -0.8870379, 1.023942, 0.012988269, -0.97302127, 0.007935493, 0.05992824, -0.9200339, 0.008942736, 0.27299255, -1.0390133, 0.14099236, 0.069993556, -0.9580277, 0.003, 0.05992824, -0.71700907, 0.0069282497, 0.32491815, -0.7020155, 0.0069282497, 0.3139122, -0.59002304, 0.018914448, -0.040066153, -0.559016, 0.63192284, 0.21297711, -0.6710085, 0.87094176, 0.29999012, -0.7050245, 0.99191165, 0.18494481, -0.7640296, 1.0019841, 0.2029118, -0.7740253, 1.0009768, 0.20695674, -0.9000425, 0.16697924, -0.40608525, -0.8480241, 0.8729562, -0.35209012, -0.8570508, 0.61097217, -0.44502944, -0.6750374, 1.032, -0.18502516, -0.8790311, 1.0289782, 0.011953533, -0.7280247, 1.0269637, -0.26902798, -0.8590397, 0.007935493, -0.30609083, -0.8470041, 0.0069282497, -0.31803748, -0.73904043, 0.007935493, -0.35801643, -0.64403033, 0.007935493, -0.24908555, -0.59802973, 0.007935493, -0.038090736, -0.60603654, 0.17997268, -0.33506382, -0.525, 0.5869998, -0.07204932, -0.62403893, 1.0019841, -0.055022985, -0.6630018, 1.0309927, -0.19208026, -0.8770422, 0.16899373, -0.42706245, -0.73904043, 0.89491415, -0.41107085, -0.7220069, 0.601907, -0.501, -0.7470472, 0.17292199, -0.48406774, -0.721038, 1.0299854, -0.2610322, -0.7120112, 0.8939069, -0.40900135, -0.7280247, 0.8969286, -0.41408104, -0.74602723, 0.008942736, -0.3640368, -0.7300137, 0.17292199, -0.4790821, -0.5850252, 0.6089577, -0.35002065, -0.65703493, 1.0219275, -0.20007604, -0.7090024, 0.601907, -0.49403894)
@@ -27,24 +23,6 @@ script = ExtResource("1_f6300")
 
 [node name="Model" parent="." unique_id=641693161 instance=ExtResource("2_gjk6w")]
 
-[node name="AmberPanels" parent="Model" index="0" unique_id=219545472]
-material_override = ExtResource("3_dhloy")
-
-[node name="BronzeHardware" parent="Model" index="1" unique_id=911783175]
-material_override = ExtResource("4_rmvdb")
-
-[node name="IronRail" parent="Model" index="2" unique_id=396357625]
-material_override = ExtResource("5_fxa14")
-
-[node name="NicheBack" parent="Model" index="3" unique_id=478457670]
-material_override = ExtResource("7_ujb1i")
-
-[node name="RoofAndThreshold" parent="Model" index="4" unique_id=796477575]
-material_override = ExtResource("7_ujb1i")
-
-[node name="StoneJambs" parent="Model" index="5" unique_id=1635425892]
-material_override = ExtResource("7_ujb1i")
-
 [node name="WestSupport" type="CollisionShape3D" parent="." unique_id=1294836159]
 shape = SubResource("ConvexPolygonShape3D_f6300")
 
@@ -59,5 +37,3 @@ shape = SubResource("ConvexPolygonShape3D_rmvdb")
 
 [node name="Threshold" type="CollisionShape3D" parent="." unique_id=71496850]
 shape = SubResource("ConvexPolygonShape3D_fxa14")
-
-[editable path="Model"]

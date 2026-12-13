@@ -1,11 +1,19 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ctkhnpbseotow"]
 
-[ext_resource type="Shader" path="res://shared/world/shaders/rock.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" uid="uid://cw6lufce7r4tt" path="res://shared/world/textures/boulder_detail.webp" id="tex_boulder_detail"]
-[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="tex_boulder_normal"]
+[ext_resource type="Shader" uid="uid://gb1wqttbj7pk" path="res://shared/world/shaders/rock.gdshader" id="1_kflh5"]
+[ext_resource type="Texture2D" uid="uid://cw6lufce7r4tt" path="res://shared/world/textures/boulder_detail.webp" id="2_bjnil"]
+[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="3_aomvu"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/rock_detail = ExtResource("tex_boulder_detail")
-shader_parameter/rock_normal = ExtResource("tex_boulder_normal")
+shader = ExtResource("1_kflh5")
+shader_parameter/rock_detail = ExtResource("2_bjnil")
+shader_parameter/rock_normal = ExtResource("3_aomvu")
+shader_parameter/rock_color = Color(0.52, 0.5, 0.47, 1)
+shader_parameter/rock_dark_color = Color(0.32, 0.31, 0.29, 1)
+shader_parameter/vein_color = Color(0.72, 0.7, 0.66, 1)
+shader_parameter/lichen_color = Color(0.64, 0.62, 0.34, 1)
+shader_parameter/moss_color = Color(0.26, 0.35, 0.17, 1)
+shader_parameter/lichen_amount = 0.5
+shader_parameter/moss_amount = 0.4
+shader_parameter/roughness = 0.92
