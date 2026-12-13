@@ -55,12 +55,6 @@ const RECORDED_GDSCRIPT_REFS := [
 ]
 
 
-const PENDING_SCENES := [
-]
-const PENDING_MODELS := [
-]
-
-
 func _checks() -> Array[Callable]:
 	return [
 		_check_no_unused_shared_files,
@@ -187,7 +181,7 @@ func _check_model_instances() -> void:
 					if node == "." or model.begins_with(node + "/"):
 						issues[path] = "surface_material on " + node
 						break
-	_check_migration(issues, PENDING_SCENES, "scenes keep imported models intact")
+	_check_model_issues(issues, "scenes keep imported models intact")
 
 
 func _under_model(path: String, roots: Dictionary) -> bool:
@@ -221,17 +215,10 @@ func _model_roots(scene: PackedScene, cache: Dictionary) -> Dictionary:
 	return roots
 
 
-func _check_migration(issues: Dictionary, pending: Array, title: String) -> void:
-	var unexpected := PackedStringArray()
+func _check_model_issues(issues: Dictionary, title: String) -> void:
 	for path: String in issues:
-		if path not in pending:
-			unexpected.append(path + " (" + issues[path] + ")")
-	for path: String in pending:
-		if not issues.has(path):
-			unexpected.append(path + " (remove from pending list)")
-	for message in unexpected:
-		print("  model issue: ", message)
-	_expect(unexpected.is_empty(), title)
+		print("  model issue: ", path, " (", issues[path], ")")
+	_expect(issues.is_empty(), title)
 
 
 func _model_material_issue(path: String, data: Dictionary) -> String:
@@ -301,7 +288,7 @@ func _check_glb_materials() -> void:
 			var issue := _model_material_issue(path, parsed)
 			if not issue.is_empty():
 				issues[path] = issue
-	_check_migration(issues, PENDING_MODELS, "each world model surface uses a named external material")
+	_check_model_issues(issues, "each world model surface uses a named external material")
 	if not embedded.is_empty():
 		print("  glb with embedded images: ", ", ".join(embedded))
 	_expect(embedded.is_empty(), "all .glb models under res://shared/ contain no images")
