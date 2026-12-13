@@ -61,8 +61,11 @@ prop:
 - **Resize** it via `dimensions` in the **Inspector** (meters along local axes), scaling meshes and collision shapes
   together. Leaving an axis at `0` keeps its authored size (for example, raise only Y to stretch a column taller). Do
   not scale the root or child nodes—scaling the root triggers a configuration warning.
-- **Recolor** it via `surface_material`, which overrides all child mesh materials (leave empty to keep authored
-  materials).
+- **Align fence sections** by matching the `End` marker of one section to the next section's `Start` marker.
+  A `Marker3D` directly under the prop root follows changes to `dimensions` and does not affect the prop's natural size.
+- **Recolor** a prop with `surface_material` if its meshes have no materials. For props with imported models, leave it
+  empty and choose a scene with the finish you want, such as `trees/oak_autumn.tscn`. To make a new finish, follow
+  the [model import rules](../../shared/README.md#core-principles).
 
 Interaction areas (`Interactable`, `LevelPortal`, `PointOfInterest`) keep their own authored reach: their shapes do not
 count toward the prop's natural size, and `dimensions` does not resize them. Place them outside moving visual branches.
@@ -72,10 +75,11 @@ the level sets only their placement and `Lever.brazier`.
 Shared prop scenes live in `shared/world/props/`: `solid_box.tscn` (walls, crates, platform, ramp), `campfire.tscn`,
 `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`, `trees/grove_tree.tscn` (plus forest
 trees and bush under `trees/`), `stones/*.tscn`, `signal_fire/signal_fire.tscn`, and `teleport_pad/teleport_pad.tscn`
-(only the bush has no collision and is not a `StaticProp`). Per-instance `dimensions` and `surface_material` override
-one placement; editing the prop scene itself updates every instance. One-off level geometry lives inside its level
-folder (`shared/world/levels/world/` and `island/`). Hedge maze boxes keep fixed mesh sizes because their foliage
-shader requires 25 cm vertex subdivisions rather than `dimensions` stretching.
+(the bush has no collision).
+
+Select the root of a `StaticProp` to change the size of one placement. Editing the prop scene itself updates every
+instance. One-off geometry lives in the level's folder (`shared/world/levels/world/` or `shared/world/levels/island/`).
+The hedge maze uses fixed mesh sizes because the foliage shader needs vertices every 25 cm.
 
 Editing child parts inside a `StaticProp` updates its natural bounds automatically (axes with `dimensions = 0` adopt
 the new size; non-zero axes keep their target size). When authoring a brand-new `StaticProp`, select its root and click

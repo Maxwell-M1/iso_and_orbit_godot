@@ -3,9 +3,9 @@
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 These rules define where the demo assets in `shared/` go and what they may reference. `tests/resource_checks.gd`
-checks the dependency directions, unused assets, shadowed materials, images in `.glb` models, texture formats and
-sizes, and the number of `.tres` files in `shared/world/materials/`; the other rules are kept by hand. Change the
-layout when the project needs it (see [Evolving the layout](#evolving-the-layout)).
+checks dependency directions, unused assets, shadowed materials, model imports, edits inside imported models,
+texture formats and sizes, and the number of `.tres` files in `shared/world/materials/`. Review the other rules by
+hand. Change the layout when the project needs it (see [Evolving the layout](#evolving-the-layout)).
 
 ## Core Principles
 
@@ -15,7 +15,7 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
      `textures/`, `shaders/`).
 2. **Strict dependency direction (specific → general).** References go only from `levels/<level>/` to `props/`, to
    `materials/`, to `textures/` and `shaders/`. The check reads every `res://` path in the scenes, resources, scripts,
-   and shaders of `shared/`:
+   shaders and model import settings of `shared/`:
    - `shared/world/props/` never references `shared/world/levels/`;
    - `shared/world/materials/` never references `levels/` or `props/`;
    - `shared/world/textures/` and `shared/world/shaders/` never reference `levels/`, `props/`, or `materials/`;
@@ -24,9 +24,19 @@ layout when the project needs it (see [Evolving the layout](#evolving-the-layout
    - nothing in `shared/` references `gdscript/`, except the few files that the check lists and
      [Known issues](../docs/en/known-issues.md#project-files) describes.
 3. **One source of truth for meshes and materials.**
-   - A `.glb` file holds geometry (and a rig or animations when needed): no embedded images and no unused materials.
-   - A mesh surface has one active material. In any scene outside `tests/`, a node that sets `material_override` or
-     `surface_material_override/N` never uses a mesh that carries its own material.
+   - Keep images out of `.glb` files. In `shared/world/`, give each mesh surface a named material and remove unused
+     slots. Match each name to the material filename, e.g. `weathered_larch` for `weathered_larch.tres`.
+   - In the model's advanced import settings, enable **Use External** for each slot and select its `.tres` file.
+     Commit the `.glb.import` file with the model. Each slot's UID and fallback path must point to the same material.
+     Material links and import scripts count as dependencies of the model.
+   - Set shadows, visibility ranges and render layers on the imported nodes in the import settings. For properties
+     the importer does not expose, such as `lod_bias` or animation autoplay, use an `EditorScenePostImport` script.
+   - Keep **Editable Children** off for imported models, including those nested inside other scenes. Place the model
+     by its root. Edit geometry in the source file. Put markers, lights, interaction areas and independently
+     animated parts alongside the model in the containing scene.
+   - Leave `StaticProp.surface_material` empty on props with imported models. For another finish, use a model variant
+     with its own import settings, as in `world/props/trees/oak_autumn.tscn`. Outside `tests/`, use
+     `material_override` or `surface_material_override/N` only on meshes without their own materials.
    - Every scene, resource, model, shader, texture, and sound in `shared/` is used by a file outside `shared/` and
      `tests/`, directly or through other used assets. Assets that only reference each other count as unused. Test
      fixtures belong in `tests/`.
