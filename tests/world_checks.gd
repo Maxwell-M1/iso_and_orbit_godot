@@ -46,7 +46,7 @@ func _check_tower_approach() -> void:
 ## Walk across the shared pad from the ground so that the rim, the centre and the step down are all exercised.
 func _check_portal_floor() -> void:
 	var pad := _levels.get_current_level().get_node("Travel/IslandPad") as LevelPortal
-	var marble := pad.get_node("Model/Marble") as MeshInstance3D
+	var marble := pad.get_node("Model/Base/Marble") as MeshInstance3D
 	var surface := (marble.global_transform * marble.get_aabb()).end.y
 	for direction: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
 		await _teleport(pad.global_position - direction * 2.1)

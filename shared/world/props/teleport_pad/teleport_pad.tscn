@@ -2,12 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c33afd8m6glb8" path="res://addons/iso_orbit/levels/level_portal.gd" id="1_portal"]
 [ext_resource type="PackedScene" uid="uid://co461vo4a6cnj" path="res://shared/world/props/teleport_pad/waypoint_teleport.glb" id="2_6juxs"]
-[ext_resource type="Material" uid="uid://gqoc1u7hfbqx" path="res://shared/world/materials/aged_bronze.tres" id="3_48xvr"]
-[ext_resource type="Material" path="res://shared/world/materials/crystal.tres" id="3_crystal"]
+[ext_resource type="PackedScene" uid="uid://dkpu88duhghhh" path="res://shared/world/props/teleport_pad/waypoint_crystal.glb" id="3_rotvq"]
 [ext_resource type="Script" uid="uid://bjpgswq7x24m5" path="res://shared/world/props/hover_spin.gd" id="4_spin"]
-[ext_resource type="Material" uid="uid://ddk54dwapu74w" path="res://shared/world/props/teleport_pad/water_blue_crystal.tres" id="4_wowp6"]
-[ext_resource type="Material" uid="uid://yobp58ssnkg3" path="res://shared/world/materials/forged_iron.tres" id="7_ctnp8"]
-[ext_resource type="Material" uid="uid://dwmwlpdqva46a" path="res://shared/world/props/teleport_pad/waypoint_marble.tres" id="8_aaoxe"]
 [ext_resource type="Script" uid="uid://behsud63oocw" path="res://addons/iso_orbit/interactables/interactable.gd" id="9_6k0ti"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_area"]
@@ -47,31 +43,16 @@ modulate = Color(0.85, 0.95, 1, 1)
 font_size = 44
 outline_size = 10
 
-[node name="Model" parent="." unique_id=596924790 instance=ExtResource("2_6juxs")]
+[node name="Model" type="Node3D" parent="." unique_id=2012209101]
 
-[node name="Bronze" parent="Model" index="0" unique_id=1366055967]
-transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
-material_override = ExtResource("3_48xvr")
+[node name="Base" parent="Model" unique_id=1682538873 instance=ExtResource("2_6juxs")]
 
-[node name="Crystal" parent="Model" index="1" unique_id=1768684106]
+[node name="Crystal" parent="Model" unique_id=30165546 instance=ExtResource("3_rotvq")]
 transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 0, 3.48, 0)
-material_override = ExtResource("4_wowp6")
 script = ExtResource("4_spin")
 spin_speed = 0.6283185307179586
 bob_height = 0.085
 bob_period = 3.3333333333333335
-
-[node name="Inlays" parent="Model" index="2" unique_id=80662518]
-transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
-material_override = ExtResource("3_crystal")
-
-[node name="Iron" parent="Model" index="3" unique_id=729666256]
-transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
-material_override = ExtResource("7_ctnp8")
-
-[node name="Marble" parent="Model" index="4" unique_id=1226563057]
-transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, -0.009, 0)
-material_override = ExtResource("8_aaoxe")
 
 [node name="Interactable" type="Area3D" parent="." unique_id=1470283130 node_paths=PackedStringArray("proximity_area", "highlight_target")]
 collision_layer = 16
@@ -95,5 +76,3 @@ shape = SubResource("CylinderShape3D_titm4")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platform" unique_id=1022870728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
 shape = SubResource("CylinderShape3D_3dxdi")
-
-[editable path="Model"]

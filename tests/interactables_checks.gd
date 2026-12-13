@@ -862,7 +862,7 @@ func _check_interaction_modes() -> void:
 	await _ticks(3)
 	var key_works_in_key_only := lever.on
 	# Stepping onto the portal in Key only also highlights the portal model while on the pad.
-	var portal_crystal := portal.get_node("Model/Crystal") as MeshInstance3D
+	var portal_crystal := portal.get_node("Model/Crystal/Crystal") as MeshInstance3D
 	await _teleport(portal.global_position)
 	await _ticks(4)
 	var portal_nearby_lit := portal_crystal.material_overlay != null and stone.material_overlay == null
