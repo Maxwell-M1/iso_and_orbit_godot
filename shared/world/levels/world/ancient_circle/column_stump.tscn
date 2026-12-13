@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://j04ya7supohl"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_tgw3r"]
-[ext_resource type="Material" uid="uid://dyippn8h7ucr0" path="res://shared/world/levels/world/ancient_circle/ironstone_column.tres" id="2_qkgdb"]
 [ext_resource type="PackedScene" uid="uid://cbydrx8u07o3e" path="res://shared/world/levels/world/ancient_circle/column_stump.glb" id="3_tcf8k"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tgw3r"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(-0.038652778, 1.133, -0.39223698, -0.08494389, 1.075
 
 [node name="ColumnStump" type="StaticBody3D" unique_id=1074855067]
 script = ExtResource("1_tgw3r")
-surface_material = ExtResource("2_qkgdb")
 
 [node name="Model" parent="." unique_id=966098654 instance=ExtResource("3_tcf8k")]
 

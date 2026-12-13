@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://t4o6lsfsykhj"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_bcor3"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_w0s67"]
 [ext_resource type="PackedScene" uid="uid://bgenaf3a6cqa1" path="res://shared/world/props/stones/riverback.glb" id="3_kp6r3"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_w0s67"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(0.032987535, 0.26793605, -0.7055, -0.55631363, 0.169
 
 [node name="Riverback" type="StaticBody3D" unique_id=86501299]
 script = ExtResource("1_bcor3")
-surface_material = ExtResource("2_w0s67")
 
 [node name="Model" parent="." unique_id=1124755505 instance=ExtResource("3_kp6r3")]
 

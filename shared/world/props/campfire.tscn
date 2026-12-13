@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_y2rad"]
 [ext_resource type="PackedScene" uid="uid://cn2f5f3xwra3d" path="res://shared/world/props/signal_fire/firepit.glb" id="2_y2rad"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_o5hfn"]
 [ext_resource type="PackedScene" uid="uid://bkr8oyphcughs" path="res://shared/world/props/signal_fire/signal_fire.tscn" id="4_br1pt"]
 [ext_resource type="Script" uid="uid://exw1hh6qtnln" path="res://shared/world/props/flicker.gd" id="4_flicker"]
 
@@ -20,9 +19,6 @@ shape = SubResource("CylinderShape3D_fire")
 
 [node name="Hearth" parent="." unique_id=1080938733 instance=ExtResource("2_y2rad")]
 
-[node name="Firepit" parent="Hearth" index="0" unique_id=1920383461]
-material_override = ExtResource("3_o5hfn")
-
 [node name="Fire" parent="." unique_id=744815382 instance=ExtResource("4_br1pt")]
 transform = Transform3D(0.83, 0, 0, 0, 0.83, 0, 0, 0, 0.83, 0, 0.165, 0)
 
@@ -32,6 +28,4 @@ light_energy = 1.58
 omni_range = 5.2
 script = ExtResource("4_flicker")
 
-[editable path="Hearth"]
 [editable path="Fire"]
-[editable path="Fire/Model"]

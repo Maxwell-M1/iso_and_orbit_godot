@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://t4o6lsfsykhj" path="res://shared/world/props/stones/riverback.tscn" id="15_18xob"]
 [ext_resource type="PackedScene" uid="uid://dpocnsorjcv6y" path="res://shared/world/props/stones/shoulder.tscn" id="16_d02qs"]
 [ext_resource type="PackedScene" uid="uid://c5wb4vakis0mn" path="res://shared/world/props/stones/scree_fan.tscn" id="17_h8db5"]
-[ext_resource type="Material" uid="uid://cx6sfqn0dn1lt" path="res://shared/world/levels/world/materials/ochre_sandstone.tres" id="18_ke8u1"]
 [ext_resource type="PackedScene" uid="uid://dl0qku4v2inku" path="res://shared/world/props/stones/keel.tscn" id="19_4a7bw"]
 [ext_resource type="PackedScene" uid="uid://crcoui8b5p38v" path="res://shared/world/props/trees/pine.tscn" id="20_pine"]
 [ext_resource type="PackedScene" uid="uid://c3alolrdxi65n" path="res://shared/world/props/stones/windcut.tscn" id="20_sq3vs"]
@@ -35,9 +34,9 @@
 [ext_resource type="PackedScene" uid="uid://d10rnns5b0xu7" path="res://shared/world/props/stones/bookstone.tscn" id="23_ytfln"]
 [ext_resource type="PackedScene" uid="uid://4xjgxnwfde8n" path="res://shared/world/props/stones/whaleback.tscn" id="24_i04h4"]
 [ext_resource type="PackedScene" uid="uid://denomudv5ryq3" path="res://shared/world/props/tent/tent.tscn" id="25_tent"]
-[ext_resource type="Material" uid="uid://dqp6r3ndfmmao" path="res://shared/world/materials/quartz_slate.tres" id="25_uiocw"]
 [ext_resource type="PackedScene" uid="uid://dioq7gbs8u86w" path="res://shared/world/props/stones/millstone.tscn" id="26_4wmi1"]
 [ext_resource type="PackedScene" uid="uid://dn5ov02ipq1sl" path="res://shared/world/props/campfire.tscn" id="26_campfire"]
+[ext_resource type="PackedScene" uid="uid://n30d7vlmvtuq" path="res://shared/world/props/stones/whaleback_slate.tscn" id="27_b1huc"]
 [ext_resource type="PackedScene" uid="uid://c1xhiuvc6y3nb" path="res://shared/world/props/well/well.tscn" id="27_well"]
 [ext_resource type="PackedScene" uid="uid://b647w3uw44rpr" path="res://shared/world/props/barrel/barrel.tscn" id="28_barrel"]
 [ext_resource type="PackedScene" uid="uid://dlcd5fch80v3y" path="res://shared/world/levels/world/stone_boundary/stone_perimeter.tscn" id="28_n745s"]
@@ -45,10 +44,13 @@
 [ext_resource type="PackedScene" uid="uid://42yfxdh7gdnm" path="res://shared/world/levels/world/mountain/mountain.tscn" id="30_mountain"]
 [ext_resource type="PackedScene" uid="uid://vaafsumk6sg6" path="res://shared/world/props/stones/fallen_tooth.tscn" id="35_gs80x"]
 [ext_resource type="PackedScene" uid="uid://c254tsxy0h8qo" path="res://shared/world/levels/world/ancient_circle/wayside_spring.tscn" id="39_hfuhy"]
+[ext_resource type="PackedScene" uid="uid://x3vg4lw6dryb" path="res://shared/world/props/stones/shoulder_slate.tscn" id="39_m4oyu"]
+[ext_resource type="PackedScene" uid="uid://c8rfduum7xx12" path="res://shared/world/props/stones/split_crown_slate.tscn" id="40_0rxdo"]
 [ext_resource type="PackedScene" uid="uid://b74soh5mibbqu" path="res://shared/characters/models/dwarf.tscn" id="40_dwarf"]
 [ext_resource type="PackedScene" uid="uid://wnlmmawvx8bh" path="res://shared/characters/models/mage.tscn" id="40_mage"]
 [ext_resource type="PackedScene" uid="uid://by6tfe3hwkqu7" path="res://shared/characters/models/ranger.tscn" id="40_ranger"]
 [ext_resource type="PackedScene" uid="uid://b3nvkwhp7vino" path="res://shared/characters/models/rogue.tscn" id="40_rogue"]
+[ext_resource type="PackedScene" uid="uid://cm4rl6kba6nt2" path="res://shared/world/props/stones/scree_fan_slate.tscn" id="41_ilxa8"]
 [ext_resource type="PackedScene" uid="uid://nil7vm2d42qn" path="res://gdscript/npc/knight_patrol.tscn" id="41_patrol"]
 [ext_resource type="PackedScene" uid="uid://daqq2c2qxgl0l" path="res://shared/world/levels/world/ancient_circle/lantern_shelter.tscn" id="42_8kepe"]
 [ext_resource type="Script" uid="uid://cgxh66rku8lid" path="res://addons/iso_orbit/points_of_interest/point_of_interest.gd" id="50_poi"]
@@ -393,7 +395,6 @@ dimensions = Vector3(2.1, 1.646, 1.83)
 [node name="Rock04" parent="NavigationRegion3D/Rocks" unique_id=75953137 instance=ExtResource("17_h8db5")]
 transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 4, 0, -7)
 dimensions = Vector3(1.05, 0.39, 0.772)
-surface_material = ExtResource("18_ke8u1")
 
 [node name="Rock05" parent="NavigationRegion3D/Rocks" unique_id=794204189 instance=ExtResource("19_4a7bw")]
 transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 12, 0, -28)
@@ -414,16 +415,14 @@ dimensions = Vector3(3.15, 2.751, 2.888)
 [node name="BrazierFlakes" parent="NavigationRegion3D/Rocks" unique_id=1501056714 instance=ExtResource("17_h8db5")]
 transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, -0.2, 0, -6.05)
 dimensions = Vector3(1.25, 0.464, 0.919)
-surface_material = ExtResource("18_ke8u1")
 
 [node name="TrailLip" parent="NavigationRegion3D/Rocks" unique_id=665450757 instance=ExtResource("23_ytfln")]
 transform = Transform3D(0.8571673, 0, -0.5150381, 0, 1, 0, 0.5150381, 0, 0.8571673, -5.9, 0, -8.55)
 dimensions = Vector3(1.6, 0.705, 1.278)
 
-[node name="OuterBank" parent="NavigationRegion3D/Rocks" unique_id=776505780 instance=ExtResource("24_i04h4")]
+[node name="OuterBank" parent="NavigationRegion3D/Rocks" unique_id=776505780 instance=ExtResource("27_b1huc")]
 transform = Transform3D(0.7737852, -0.12766069, 0.62045085, 0.43531716, 0.8187125, -0.37444475, -0.46016896, 0.5598327, 0.6890805, -14.25, 0.783, -20.95)
 dimensions = Vector3(1.65, 0.645, 0.873)
-surface_material = ExtResource("25_uiocw")
 
 [node name="GroveSlab" parent="NavigationRegion3D/Rocks" unique_id=1478903626 instance=ExtResource("26_4wmi1")]
 transform = Transform3D(0.37460664, 0, 0.92718387, 0, 1, 0, -0.92718387, 0, 0.37460664, -23.3, 0, 23.5)
@@ -882,28 +881,25 @@ dimensions = Vector3(1.67, 0.653, 0.884)
 transform = Transform3D(0.0034906357, 0, 0.9999939, 0, 1, 0, -0.9999939, 0, 0.0034906357, -17.4, 0, -5.19)
 dimensions = Vector3(1.5, 1.017, 1.337)
 
-[node name="Boulder05" parent="NavigationRegion3D/Boulders" unique_id=1605565412 instance=ExtResource("16_d02qs")]
+[node name="Boulder05" parent="NavigationRegion3D/Boulders" unique_id=128655958 instance=ExtResource("39_m4oyu")]
 transform = Transform3D(-0.4478317, -0.28313774, -0.8481036, 0.3874742, 0.79338527, -0.46947157, 0.80579805, -0.5388625, -0.24559449, -22.68, 0.004, -34.58)
 dimensions = Vector3(1.77, 1.387, 1.542)
-surface_material = ExtResource("25_uiocw")
 
 [node name="Boulder06" parent="NavigationRegion3D/Boulders" unique_id=1712447851 instance=ExtResource("20_sq3vs")]
 transform = Transform3D(0.9262, 0, -0.37703267, 0, 1, 0, 0.37703267, 0, 0.9262, 23.4, 0, 26.4)
 dimensions = Vector3(2.43, 1.651, 1.501)
 
-[node name="Boulder07" parent="NavigationRegion3D/Boulders" unique_id=1922296336 instance=ExtResource("14_12lmo")]
+[node name="Boulder07" parent="NavigationRegion3D/Boulders" unique_id=514617440 instance=ExtResource("40_0rxdo")]
 transform = Transform3D(-0.39352328, -0.36294353, 0.8446368, 0.21868442, 0.8554376, 0.46947157, -0.8929258, 0.36945692, -0.25726452, -21.33, 0.73, -24.72)
 dimensions = Vector3(2.51, 1.518, 2.111)
-surface_material = ExtResource("25_uiocw")
 
 [node name="Boulder08" parent="NavigationRegion3D/Boulders" unique_id=669368293 instance=ExtResource("15_18xob")]
 transform = Transform3D(0.42751566, 0, -0.9040079, 0, 1, 0, 0.9040079, 0, 0.42751566, 28.6, 0, 27.6)
 dimensions = Vector3(2.09, 0.88, 1.562)
 
-[node name="Boulder09" parent="NavigationRegion3D/Boulders" unique_id=906944044 instance=ExtResource("17_h8db5")]
+[node name="Boulder09" parent="NavigationRegion3D/Boulders" unique_id=701509282 instance=ExtResource("41_ilxa8")]
 transform = Transform3D(-0.38021666, -0.32033414, 0.8676527, 0.41451877, 0.7795964, 0.46947157, -0.8268067, 0.5381593, -0.16363104, -23.47, 0.329, -26.29)
 dimensions = Vector3(1.48, 0.549, 1.089)
-surface_material = ExtResource("25_uiocw")
 
 [node name="Boulder10" parent="NavigationRegion3D/Boulders" unique_id=1764935775 instance=ExtResource("22_0d6ug")]
 transform = Transform3D(-0.92613405, 0, 0.3771945, 0, 1, 0, -0.3771945, 0, -0.92613405, 26.4, 0, 24.9)

@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_7er24"]
 [ext_resource type="PackedScene" uid="uid://c7gppr5rsvh4r" path="res://shared/world/levels/world/fern_court/fern_wall.glb" id="2_jnpef"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_gs18e"]
-[ext_resource type="Material" uid="uid://bslw2pl3hvfmw" path="res://shared/world/props/plants/meadow_plants.tres" id="4_cr0yu"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7er24"]
 size = Vector3(0.675, 2.8, 1.18)
@@ -57,16 +55,6 @@ size = Vector3(0.675, 2.8, 1.18)
 script = ExtResource("1_7er24")
 
 [node name="Model" parent="." unique_id=23866867 instance=ExtResource("2_jnpef")]
-
-[node name="Granite" parent="Model" index="0" unique_id=1012102949]
-material_override = ExtResource("3_gs18e")
-
-[node name="Ivy" parent="Model" index="1" unique_id=1153887476]
-material_override = ExtResource("4_cr0yu")
-cast_shadow = 0
-visibility_range_end = 30.0
-visibility_range_end_margin = 5.0
-visibility_range_fade_mode = 1
 
 [node name="Arc1" type="CollisionShape3D" parent="." unique_id=1155770018]
 transform = Transform3D(0.9238795, 0, -0.38268346, 0, 1, 0, 0.38268346, 0, 0.9238795, 3.843339, 1.4, 1.591963)
@@ -131,5 +119,3 @@ shape = SubResource("BoxShape3D_0fneg")
 [node name="Arc16" type="CollisionShape3D" parent="." unique_id=797324835]
 transform = Transform3D(-0.9238795, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, -0.9238795, -3.843339, 1.4, 1.591963)
 shape = SubResource("BoxShape3D_ppefh")
-
-[editable path="Model"]

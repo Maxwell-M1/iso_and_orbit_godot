@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://vaafsumk6sg6"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_k2rf5"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_f33eg"]
 [ext_resource type="PackedScene" uid="uid://deg8h28jl7skg" path="res://shared/world/props/stones/fallen_tooth.glb" id="3_04i40"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_k2rf5"]
@@ -12,7 +11,6 @@ points = PackedVector3Array(0.6681595, 0.027388822, 0.1716, 0.7156499, 0.2272684
 
 [node name="FallenTooth" type="StaticBody3D" unique_id=1058523956]
 script = ExtResource("1_k2rf5")
-surface_material = ExtResource("2_f33eg")
 
 [node name="Model" parent="." unique_id=1736805749 instance=ExtResource("3_04i40")]
 

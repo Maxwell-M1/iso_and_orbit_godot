@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://4xjgxnwfde8n"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_axl1y"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_myutu"]
 [ext_resource type="PackedScene" uid="uid://b27i07kcnwruc" path="res://shared/world/props/stones/whaleback.glb" id="3_l07iq"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_axl1y"]
@@ -12,7 +11,6 @@ points = PackedVector3Array(0.79373807, 0.10138207, -0.0076, 0.82645595, 0.15627
 
 [node name="Whaleback" type="StaticBody3D" unique_id=776505780]
 script = ExtResource("1_axl1y")
-surface_material = ExtResource("2_myutu")
 
 [node name="Model" parent="." unique_id=1403530733 instance=ExtResource("3_l07iq")]
 

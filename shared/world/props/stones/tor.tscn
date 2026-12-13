@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://ktpk0yhevqmk"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_d476l"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_dol3y"]
 [ext_resource type="PackedScene" uid="uid://bv8xmead1gpjc" path="res://shared/world/props/stones/tor.glb" id="3_xlmyg"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_d476l"]
@@ -12,7 +11,6 @@ points = PackedVector3Array(-0.28551733, 0.60684484, -0.666, -0.29980955, 0.5907
 
 [node name="Tor" type="StaticBody3D" unique_id=210591771]
 script = ExtResource("1_d476l")
-surface_material = ExtResource("2_dol3y")
 
 [node name="Model" parent="." unique_id=229181565 instance=ExtResource("3_xlmyg")]
 

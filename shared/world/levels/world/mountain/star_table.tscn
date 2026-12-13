@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_6x5ce"]
 [ext_resource type="PackedScene" uid="uid://b26xbljd26d4b" path="res://shared/world/levels/world/mountain/star_table.glb" id="2_u5nup"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_jjnom"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7p3ta"]
 size = Vector3(1.4, 0.9, 0.9)
@@ -15,8 +14,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape3D_7p3ta")
 
 [node name="Model" parent="." unique_id=584618462 instance=ExtResource("2_u5nup")]
-
-[node name="StarTable" parent="Model" index="0" unique_id=1309734573]
-material_override = ExtResource("3_jjnom")
-
-[editable path="Model"]

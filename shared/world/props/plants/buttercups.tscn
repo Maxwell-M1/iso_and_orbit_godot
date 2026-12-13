@@ -1,17 +1,7 @@
 [gd_scene format=3 uid="uid://dgrme8sx46jcr"]
 
 [ext_resource type="PackedScene" uid="uid://8yo5hktl3xiq" path="res://shared/world/props/plants/buttercups.glb" id="1_lhqf0"]
-[ext_resource type="Material" uid="uid://bslw2pl3hvfmw" path="res://shared/world/props/plants/meadow_plants.tres" id="2_25mev"]
 
 [node name="Buttercups" type="Node3D" unique_id=2119502954]
 
 [node name="Model" parent="." unique_id=2077942261 instance=ExtResource("1_lhqf0")]
-
-[node name="Plant" parent="Model" index="0" unique_id=985405565]
-material_override = ExtResource("2_25mev")
-cast_shadow = 0
-visibility_range_end = 24.0
-visibility_range_end_margin = 4.0
-visibility_range_fade_mode = 1
-
-[editable path="Model"]

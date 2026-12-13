@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cqpcefo3nfdkc"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_bkd5v"]
-[ext_resource type="Material" uid="uid://dyippn8h7ucr0" path="res://shared/world/levels/world/ancient_circle/ironstone_column.tres" id="2_pd3hf"]
 [ext_resource type="PackedScene" uid="uid://kk7bwmw7j0oe" path="res://shared/world/levels/world/ancient_circle/fractured_column.glb" id="3_y8arj"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_bkd5v"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(-0.571642, 0.076552495, -0.05635768, -0.5251335, 0.0
 
 [node name="FracturedColumn" type="StaticBody3D" unique_id=92708663]
 script = ExtResource("1_bkd5v")
-surface_material = ExtResource("2_pd3hf")
 
 [node name="Model" parent="." unique_id=1595844205 instance=ExtResource("3_y8arj")]
 

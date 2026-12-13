@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cty65tjgju3hp"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_jagao"]
-[ext_resource type="Material" uid="uid://dyippn8h7ucr0" path="res://shared/world/levels/world/ancient_circle/ironstone_column.tres" id="2_du6k4"]
 [ext_resource type="PackedScene" uid="uid://brlbdd3u3b8od" path="res://shared/world/levels/world/ancient_circle/gate_column.glb" id="3_qis74"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_jagao"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(-0.571009, 0.080403045, -8.5651875e-05, -0.5218594, 
 
 [node name="GateColumn" type="StaticBody3D" unique_id=376966438]
 script = ExtResource("1_jagao")
-surface_material = ExtResource("2_du6k4")
 
 [node name="Model" parent="." unique_id=559699337 instance=ExtResource("3_qis74")]
 

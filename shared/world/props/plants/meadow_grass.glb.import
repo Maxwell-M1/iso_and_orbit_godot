@@ -39,7 +39,23 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"meadow_plants": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://shared/world/props/plants/meadow_plants.tres",
+"use_external/path": "uid://bslw2pl3hvfmw"
+}
+},
+"nodes": {
+"PATH:Plant": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 24.0,
+"mesh_instance/visibility_range_end_margin": 4.0,
+"mesh_instance/visibility_range_fade_mode": 1
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_ygqrr"]
 [ext_resource type="PackedScene" uid="uid://cg07dxuk7du5i" path="res://shared/world/props/trees/hill_pine.glb" id="2_g0vwg"]
-[ext_resource type="Material" uid="uid://fk56jpgd4unw" path="res://shared/world/props/trees/pine.tres" id="2_needles"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
 radius = 0.3
@@ -16,8 +15,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CylinderShape3D_trunk")
 
 [node name="Model" parent="." unique_id=2138829835 instance=ExtResource("2_g0vwg")]
-
-[node name="HillPine" parent="Model" index="0" unique_id=1451859960]
-material_override = ExtResource("2_needles")
-
-[editable path="Model"]

@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dtbiwl5cubvlp" path="res://gdscript/things/boat.gd" id="1_p6gi8"]
 [ext_resource type="PackedScene" uid="uid://da1lmt5iat04i" path="res://shared/world/props/boat/solstice.glb" id="2_tmfom"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="3_c2jkm"]
-[ext_resource type="Material" path="res://shared/world/materials/cloth.tres" id="3_nc1lu"]
 [ext_resource type="Script" uid="uid://chfxqjm4y7l0p" path="res://gdscript/things/boat_sailing.gd" id="4_c2jkm"]
 
 [node name="Boat" type="Node3D" unique_id=2036892845 node_paths=PackedStringArray("visual", "sailing")]
@@ -15,14 +13,6 @@ sailing = NodePath("Sailing")
 
 [node name="Model" parent="Visual" unique_id=1170934790 instance=ExtResource("2_tmfom")]
 
-[node name="Hull" parent="Visual/Model" index="0" unique_id=674770290]
-material_override = ExtResource("3_c2jkm")
-
-[node name="Sail" parent="Visual/Model" index="1" unique_id=572664176]
-material_override = ExtResource("3_nc1lu")
-
 [node name="Sailing" type="Node" parent="." unique_id=1225762885 node_paths=PackedStringArray("boat")]
 script = ExtResource("4_c2jkm")
 boat = NodePath("..")
-
-[editable path="Visual/Model"]

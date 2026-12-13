@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_kgtg8"]
 [ext_resource type="PackedScene" uid="uid://0jo4otbp8eq" path="res://shared/world/props/trees/grove_fir.glb" id="2_twll3"]
-[ext_resource type="Material" uid="uid://fk56jpgd4unw" path="res://shared/world/props/trees/pine.tres" id="3_mtfjn"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_opww3"]
 height = 2.2
@@ -17,8 +16,3 @@ metadata/_edit_group_ = true
 shape = SubResource("CylinderShape3D_opww3")
 
 [node name="Model" parent="." unique_id=1915724021 instance=ExtResource("2_twll3")]
-
-[node name="GroveFir" parent="Model" index="0" unique_id=1225048230]
-material_override = ExtResource("3_mtfjn")
-
-[editable path="Model"]

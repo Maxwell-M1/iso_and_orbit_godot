@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dioq7gbs8u86w"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_r2ybi"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_fdcla"]
 [ext_resource type="PackedScene" uid="uid://ccmwf17p5n4ld" path="res://shared/world/props/stones/millstone.glb" id="3_3hnp6"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_r2ybi"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(0.041072845, 0.4369924, -0.8683, -0.09452504, 0.4723
 
 [node name="Millstone" type="StaticBody3D" unique_id=1478903626]
 script = ExtResource("1_r2ybi")
-surface_material = ExtResource("2_fdcla")
 
 [node name="Model" parent="." unique_id=1912705518 instance=ExtResource("3_3hnp6")]
 

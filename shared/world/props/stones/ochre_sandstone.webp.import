@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnbxix4usov62"
-path.bptc="res://.godot/imported/ochre_sandstone.webp-da017d685e22ab01a1b37805ca0b99a2.bptc.ctex"
+path.bptc="res://.godot/imported/ochre_sandstone.webp-64ec32a06dc2f612a3a2216a61bc46ee.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://shared/world/levels/world/materials/ochre_sandstone.webp"
-dest_files=["res://.godot/imported/ochre_sandstone.webp-da017d685e22ab01a1b37805ca0b99a2.bptc.ctex"]
+source_file="res://shared/world/props/stones/ochre_sandstone.webp"
+dest_files=["res://.godot/imported/ochre_sandstone.webp-64ec32a06dc2f612a3a2216a61bc46ee.bptc.ctex"]
 
 [params]
 

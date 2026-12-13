@@ -1,26 +1,10 @@
 [gd_scene format=3 uid="uid://bkr8oyphcughs"]
 
 [ext_resource type="PackedScene" uid="uid://bryv3go4jrg7f" path="res://shared/world/props/signal_fire/signal_fire.glb" id="1_1rput"]
-[ext_resource type="Material" uid="uid://dpd4i1fw433am" path="res://shared/world/props/signal_fire/signal_flame.tres" id="2_sept7"]
-[ext_resource type="Material" uid="uid://djpg8ye3j0fji" path="res://shared/world/props/signal_fire/charred_wood.tres" id="3_wqia2"]
-[ext_resource type="Material" path="res://shared/world/materials/fire.tres" id="4_dr0uo"]
 
 [node name="SignalFire" type="Node3D" unique_id=744815382]
 
 [node name="Model" parent="." unique_id=768628702 instance=ExtResource("1_1rput")]
-
-[node name="BeaconFire" parent="Model" index="0" unique_id=2048983262]
-material_override = ExtResource("2_sept7")
-cast_shadow = 0
-
-[node name="CharredLogs" parent="Model" index="1" unique_id=145241056]
-material_override = ExtResource("3_wqia2")
-
-[node name="EmberSeams" parent="Model" index="2" unique_id=2116895136]
-material_override = ExtResource("4_dr0uo")
-
-[node name="AnimationPlayer" parent="Model" index="3" unique_id=455192299]
-autoplay = &"BeaconFire"
 
 [node name="Glow" type="OmniLight3D" parent="." unique_id=2059871846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -28,5 +12,3 @@ light_color = Color(1, 0.57, 0.235, 1)
 light_energy = 1.2
 omni_range = 3.35
 omni_attenuation = 1.3
-
-[editable path="Model"]

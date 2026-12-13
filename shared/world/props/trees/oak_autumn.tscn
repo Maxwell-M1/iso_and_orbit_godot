@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://bsati2bdyc6ks"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_gpe0j"]
-[ext_resource type="Material" uid="uid://ciqk847vsofh2" path="res://shared/world/props/trees/leaves_autumn.tres" id="2_leaves"]
-[ext_resource type="PackedScene" uid="uid://bek8nicy1pooi" path="res://shared/world/props/trees/valley_oak.glb" id="2_y1tvt"]
+[ext_resource type="PackedScene" uid="uid://jndx7qljy81p" path="res://shared/world/props/trees/valley_oak_autumn.glb" id="2_h5qs7"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
 height = 2.4
@@ -16,9 +15,4 @@ metadata/_edit_group_ = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("CylinderShape3D_trunk")
 
-[node name="Model" parent="." unique_id=975413153 instance=ExtResource("2_y1tvt")]
-
-[node name="ValleyOak" parent="Model" index="0" unique_id=1329512017]
-material_override = ExtResource("2_leaves")
-
-[editable path="Model"]
+[node name="Model" parent="." unique_id=510939325 instance=ExtResource("2_h5qs7")]

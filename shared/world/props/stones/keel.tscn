@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dl0qku4v2inku"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_2f7j1"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_erq65"]
 [ext_resource type="PackedScene" uid="uid://trgjidsfqq45" path="res://shared/world/props/stones/keel.glb" id="3_fcjh7"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2f7j1"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(-0.6142274, 0.9453, -0.008431107, -0.6176548, 0.9443
 
 [node name="Keel" type="StaticBody3D" unique_id=794204189]
 script = ExtResource("1_2f7j1")
-surface_material = ExtResource("2_erq65")
 
 [node name="Model" parent="." unique_id=1820734493 instance=ExtResource("3_fcjh7")]
 

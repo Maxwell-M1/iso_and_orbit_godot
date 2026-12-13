@@ -1,13 +1,11 @@
 [gd_scene format=3 uid="uid://cdp3r3cuswnbf"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_s4ho6"]
-[ext_resource type="Material" uid="uid://toe7x4yvcmto" path="res://shared/world/levels/world/stone_boundary/wall_granite.tres" id="2_cn80g"]
 [ext_resource type="PackedScene" uid="uid://bdtfq36c8k4bi" path="res://shared/world/levels/world/stone_boundary/stone_wall_long.glb" id="3_lfuja"]
 [ext_resource type="Shape3D" uid="uid://brmtys7gfxc0k" path="res://shared/world/levels/world/stone_boundary/long_collision.tres" id="4_cn80g"]
 
 [node name="StoneWallLong" type="StaticBody3D" unique_id=1759427405]
 script = ExtResource("1_s4ho6")
-surface_material = ExtResource("2_cn80g")
 
 [node name="Model" parent="." unique_id=355967253 instance=ExtResource("3_lfuja")]
 

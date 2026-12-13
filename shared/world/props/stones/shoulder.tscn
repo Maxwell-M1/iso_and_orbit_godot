@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dpocnsorjcv6y"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_034m2"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_ptmgj"]
 [ext_resource type="PackedScene" uid="uid://7tdh4eetoxf7" path="res://shared/world/props/stones/shoulder.glb" id="3_jhh2m"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_034m2"]
@@ -12,7 +11,6 @@ points = PackedVector3Array(0.4428081, 0.0361574, -0.0616, 0.44909623, 0.4370896
 
 [node name="Shoulder" type="StaticBody3D" unique_id=1866338611]
 script = ExtResource("1_034m2")
-surface_material = ExtResource("2_ptmgj")
 
 [node name="Model" parent="." unique_id=924831357 instance=ExtResource("3_jhh2m")]
 

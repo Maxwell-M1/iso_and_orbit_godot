@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cx6sfqn0dn1lt"]
+
+[ext_resource type="Shader" uid="uid://bjl1ncm84yhca" path="res://shared/world/shaders/fieldstone.gdshader" id="1_7um04"]
+[ext_resource type="Texture2D" uid="uid://bnbxix4usov62" path="res://shared/world/props/stones/ochre_sandstone.webp" id="2_hfefj"]
+[ext_resource type="Texture2D" uid="uid://wjvajjvlcflp" path="res://shared/world/textures/boulder_normal.webp" id="3_25q65"]
+
+[resource]
+resource_name = "ochre sandstone"
+render_priority = 0
+shader = ExtResource("1_7um04")
+shader_parameter/stone_albedo = ExtResource("2_hfefj")
+shader_parameter/stone_relief = ExtResource("3_25q65")
+shader_parameter/tiles_per_meter = 0.72
+shader_parameter/relief_strength = 0.18

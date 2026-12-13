@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c3alolrdxi65n"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_akt6a"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_tjmgy"]
 [ext_resource type="PackedScene" uid="uid://b3eq5tvjq4hmd" path="res://shared/world/props/stones/windcut.glb" id="3_mhsv5"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_akt6a"]
@@ -9,7 +8,6 @@ points = PackedVector3Array(-0.29539996, 1.141, -0.097053826, -0.25105864, 1.140
 
 [node name="Windcut" type="StaticBody3D" unique_id=1106766471]
 script = ExtResource("1_akt6a")
-surface_material = ExtResource("2_tjmgy")
 
 [node name="Model" parent="." unique_id=875222463 instance=ExtResource("3_mhsv5")]
 

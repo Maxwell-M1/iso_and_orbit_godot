@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c5wb4vakis0mn"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_2ypwt"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_1swwe"]
 [ext_resource type="PackedScene" uid="uid://cv3fmnnnr0uoi" path="res://shared/world/props/stones/scree_fan.glb" id="3_260b8"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2ypwt"]
@@ -15,7 +14,6 @@ points = PackedVector3Array(-0.56666255, -0.018100105, 0.0836, -0.35074627, 0.02
 
 [node name="ScreeFan" type="StaticBody3D" unique_id=75953137]
 script = ExtResource("1_2ypwt")
-surface_material = ExtResource("2_1swwe")
 
 [node name="Model" parent="." unique_id=278875206 instance=ExtResource("3_260b8")]
 

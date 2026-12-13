@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://d10rnns5b0xu7"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_0ilil"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_hdnka"]
 [ext_resource type="PackedScene" uid="uid://b5nvadqc4pjqu" path="res://shared/world/props/stones/bookstone.glb" id="3_kg6n6"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0ilil"]
@@ -15,7 +14,6 @@ points = PackedVector3Array(-0.059010565, 0.5756861, -0.6237, -0.047223568, 0.74
 
 [node name="Bookstone" type="StaticBody3D" unique_id=665450757]
 script = ExtResource("1_0ilil")
-surface_material = ExtResource("2_hdnka")
 
 [node name="Model" parent="." unique_id=1255559855 instance=ExtResource("3_kg6n6")]
 

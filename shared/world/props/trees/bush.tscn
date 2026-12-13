@@ -1,13 +1,7 @@
 [gd_scene format=3 uid="uid://bsmv61oywrkkl"]
 
-[ext_resource type="Material" uid="uid://ws6e4l3hmy5x" path="res://shared/world/props/trees/hedge.tres" id="1_leaves"]
 [ext_resource type="PackedScene" uid="uid://dyanm7rww83fk" path="res://shared/world/props/trees/hazel.glb" id="1_udrtb"]
 
 [node name="Bush" type="Node3D" unique_id=1677404902]
 
 [node name="Model" parent="." unique_id=584922117 instance=ExtResource("1_udrtb")]
-
-[node name="Hazel" parent="Model" index="0" unique_id=183523674]
-material_override = ExtResource("1_leaves")
-
-[editable path="Model"]

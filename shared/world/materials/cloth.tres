@@ -1,12 +1,20 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bhdfqbskpnusg"]
 
-[ext_resource type="Shader" path="res://shared/world/shaders/canvas.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" uid="uid://b7u563mxlcqui" path="res://shared/world/textures/cloth_weave_detail.webp" id="tex_cloth_weave_detail"]
-[ext_resource type="Texture2D" uid="uid://pbmgkyle6qhl" path="res://shared/world/textures/noise_detail.webp" id="tex_noise_detail"]
+[ext_resource type="Shader" uid="uid://tf4yts45rbs4" path="res://shared/world/shaders/canvas.gdshader" id="1_v5sd3"]
+[ext_resource type="Texture2D" uid="uid://b7u563mxlcqui" path="res://shared/world/textures/cloth_weave_detail.webp" id="2_xn4h1"]
+[ext_resource type="Texture2D" uid="uid://pbmgkyle6qhl" path="res://shared/world/textures/noise_detail.webp" id="3_5tspc"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_shader")
+shader = ExtResource("1_v5sd3")
+shader_parameter/cloth_weave = ExtResource("2_xn4h1")
+shader_parameter/noise_texture = ExtResource("3_5tspc")
+shader_parameter/cloth_color = Color(0.8, 0.72, 0.56, 1)
+shader_parameter/cloth_dark_color = Color(0.55, 0.47, 0.35, 1)
+shader_parameter/patch_color = Color(0.66, 0.56, 0.42, 1)
+shader_parameter/panel_width = 0.8
 shader_parameter/folds = 1.6
-shader_parameter/cloth_weave = ExtResource("tex_cloth_weave_detail")
-shader_parameter/noise_texture = ExtResource("tex_noise_detail")
+shader_parameter/patch_share = 0.25
+shader_parameter/banner = false
+shader_parameter/trim_color = Color(0.85, 0.68, 0.3, 1)
+shader_parameter/roughness = 0.95

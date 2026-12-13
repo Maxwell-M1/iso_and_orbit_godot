@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dv5offslwklfk"]
 
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_s0gi6"]
-[ext_resource type="Material" uid="uid://bq8htjo3vxv02" path="res://shared/world/materials/valley_fieldstone.tres" id="2_41gdx"]
 [ext_resource type="PackedScene" uid="uid://dbw5r8su72ob4" path="res://shared/world/props/stones/split_crown.glb" id="3_rql41"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_s0gi6"]
@@ -12,7 +11,6 @@ points = PackedVector3Array(0.51202273, -0.0438, 0.55367196, 0.5087757, -0.03816
 
 [node name="SplitCrown" type="StaticBody3D" unique_id=515965669]
 script = ExtResource("1_s0gi6")
-surface_material = ExtResource("2_41gdx")
 
 [node name="Model" parent="." unique_id=1352852594 instance=ExtResource("3_rql41")]
 

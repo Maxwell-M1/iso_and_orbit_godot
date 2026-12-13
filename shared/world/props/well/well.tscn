@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://bm27p0ndipaev" path="res://shared/world/props/static_prop.gd" id="1_d8wwj"]
 [ext_resource type="Material" uid="uid://d2xs7fevxoa5n" path="res://shared/world/props/well/water.tres" id="2_water"]
 [ext_resource type="PackedScene" uid="uid://debblyhrbq4ox" path="res://shared/world/props/well/draw_well.glb" id="3_53mow"]
-[ext_resource type="Material" uid="uid://cvr87rkgh2v26" path="res://shared/world/materials/wellstead.tres" id="4_p6n52"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_well"]
 height = 0.9
@@ -30,14 +29,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.533, 0)
 mesh = SubResource("CylinderMesh_ndewp")
 
 [node name="Model" parent="." unique_id=382991994 instance=ExtResource("3_53mow")]
-
-[node name="Stonework" parent="Model" index="0" unique_id=1389275406]
-material_override = ExtResource("4_p6n52")
-
-[node name="Windlass" parent="Model" index="1" unique_id=885289055]
-material_override = ExtResource("4_p6n52")
-
-[node name="Canopy" parent="Model" index="2" unique_id=882554582]
-material_override = ExtResource("4_p6n52")
-
-[editable path="Model"]
