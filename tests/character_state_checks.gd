@@ -8,10 +8,6 @@ extends "res://tests/check_suite.gd"
 ## physics interpolation on and off. While time stands still, the running hero stays as it is. The monitor panel shows
 ## the state and the latest events. The demo's character is set up without warnings.
 
-## A clear strip along the south fence: the character runs here, and the checks put their obstacles here.
-const STRIP_Z := 34.0
-
-
 func _checks() -> Array[Callable]:
 	return [
 		_check_setup,
@@ -96,13 +92,13 @@ func _check_setup() -> void:
 ## Standing, running, sprinting and standing again: the states in this order, the blend 0, 1 and 2.
 func _check_run_and_sprint() -> void:
 	print("\n== state and blend: standing, running, sprinting")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	await _ticks(5)
 	var states := []
 	var on_state := func(state: GroundCharacter.State, _previous: GroundCharacter.State) -> void: states.append(state)
 	_player.state_changed.connect(on_state)
 	var standing := [_player.get_state(), _player.get_locomotion_blend(), _player.get_local_movement()]
-	_mover.move_to(Vector3(25, 0, STRIP_Z))
+	_mover.move_to(_strip(25))
 	await _ticks(60)
 	var running := [_player.get_locomotion_blend(), _player.get_local_movement(), _player.get_move_speed()]
 	Input.action_press(&"sprint")
@@ -133,7 +129,7 @@ func _check_jump_and_fall() -> void:
 	print("\n== jump and fall: signals in order, time in the air")
 	var events := []
 	var connections := _record_events(events)
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(5)
 	events.clear()
 	_player.jump()
@@ -186,14 +182,14 @@ func _check_jump_and_fall() -> void:
 ## between steps.
 func _check_feet() -> void:
 	print("\n== feet and the gait cycle")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	await _ticks(5)
 	var last_foot := _player.get_step_foot()
 	var steps := []
 	var on_step := func(_sprinting: bool) -> void:
 		steps.append([_player.get_step_foot(), _player.get_gait_cycle()])
 	_player.stepped.connect(on_step)
-	_mover.move_to(Vector3(-15, 0, STRIP_Z))
+	_mover.move_to(_strip(-15))
 	var cycles := PackedFloat32Array()
 	var backward := 0
 	for i in 150:
@@ -232,7 +228,7 @@ func _check_feet() -> void:
 ## the steps and is dropped lets them go by itself.
 func _check_steps_switch() -> void:
 	print("\n== the steps switch")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	var steps := PackedFloat32Array()
 	var on_step := func(_sprinting: bool) -> void: steps.append(_player.global_position.x)
 	_player.stepped.connect(on_step)
@@ -270,7 +266,7 @@ func _check_steps_switch() -> void:
 ## speed, 0 when running straight.
 func _check_sidestep_and_turn() -> void:
 	print("\n== movement in the model's axes and turning")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	_mover.steer(Vector3.RIGHT, Vector3.FORWARD)
 	await _ticks(roundi((2.0 / 3.0) / DT))
 	var sidestep := _player.get_local_movement()
@@ -306,7 +302,7 @@ func _check_sidestep_and_turn() -> void:
 ## left in a left turn.
 func _check_acceleration() -> void:
 	print("\n== acceleration in the model's axes")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	_mover.steer(Vector3.RIGHT)
 	var speeding := PackedFloat32Array()
 	for i in 40:
@@ -342,14 +338,14 @@ func _check_acceleration() -> void:
 ## Without a facing it keeps facing where it faced.
 func _check_teleport() -> void:
 	print("\n== a teleport mid-run: stands at once, faces where told, no jerk")
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	var teleports := [0]
 	var on_teleport := func() -> void: teleports[0] += 1
 	_player.teleported.connect(on_teleport)
 	_mover.steer(Vector3.RIGHT)
 	await _ticks(60)
 	var speed_before := _player.get_move_speed()
-	var target := Vector3(-18, 0, STRIP_Z)
+	var target := _strip(-18)
 	_player.jump()
 	# Against the run: the model would otherwise take a while to turn around.
 	_player.teleport(target, Vector3.LEFT)
@@ -466,16 +462,16 @@ func _check_slopes_and_high_block() -> void:
 	print("\n== a block too high, a gentle and a steep slope")
 	var box := BoxShape3D.new()
 	box.size = Vector3(1, 0.4, 3)
-	var block := await _add_body(box, Vector3(-10, 0.2, STRIP_Z))
-	await _teleport(Vector3(-13, 0, STRIP_Z))
+	var block := await _add_body(box, _strip(-10, 0, 0.2))
+	await _teleport(_strip(-13))
 	var at_block := await _highest_while_steering(Vector3.RIGHT, 60)
 	_free_body(block)
-	var gentle := await _add_body(_wedge(30.0), Vector3(-10, 0, STRIP_Z))
-	await _teleport(Vector3(-13, 0, STRIP_Z))
+	var gentle := await _add_body(_wedge(30.0), _strip(-10))
+	await _teleport(_strip(-13))
 	var on_gentle := await _highest_while_steering(Vector3.RIGHT, 90)
 	_free_body(gentle)
-	var steep := await _add_body(_wedge(50.0), Vector3(-10, 0, STRIP_Z))
-	await _teleport(Vector3(-13, 0, STRIP_Z))
+	var steep := await _add_body(_wedge(50.0), _strip(-10))
+	await _teleport(_strip(-13))
 	var on_steep := await _highest_while_steering(Vector3.RIGHT, 90)
 	_free_body(steep)
 	await _teleport(Vector3.ZERO)
@@ -570,7 +566,7 @@ func _check_hover() -> void:
 	_player.stepped.connect(on_step)
 	settings.set_value(GameSettings.CHARACTER_HOVER, true)
 	var steps_stopped := hover.is_floating() and not _player.is_counting_steps() and _player.steps_enabled
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	await _ticks(60)
 	var standing := PackedFloat32Array()
 	for i in 180:
@@ -598,18 +594,18 @@ func _check_hover() -> void:
 	var at_ledge := await _float_steering(hover, Vector3.FORWARD)
 	var block_shape := BoxShape3D.new()
 	block_shape.size = Vector3(1, 0.4, 3)
-	var block := await _add_body(block_shape, Vector3(-10, 0.2, STRIP_Z))
-	await _teleport(Vector3(-14, 0, STRIP_Z))
+	var block := await _add_body(block_shape, _strip(-10, 0, 0.2))
+	await _teleport(_strip(-14))
 	var at_block := await _float_steering(hover, Vector3.RIGHT)
 	_free_body(block)
 	# A wall 1.5 m high with a terrace 0.25 m high right behind it, out of the character's reach.
 	var wall_shape := BoxShape3D.new()
 	wall_shape.size = Vector3(0.2, 1.5, 3)
-	var wall := await _add_body(wall_shape, Vector3(-10, 0.75, STRIP_Z))
+	var wall := await _add_body(wall_shape, _strip(-10, 0, 0.75))
 	var terrace_shape := BoxShape3D.new()
 	terrace_shape.size = Vector3(2, 0.25, 3)
-	var terrace := await _add_body(terrace_shape, Vector3(-8.9, 0.125, STRIP_Z))
-	await _teleport(Vector3(-14, 0, STRIP_Z))
+	var terrace := await _add_body(terrace_shape, _strip(-8.9, 0, 0.125))
+	await _teleport(_strip(-14))
 	var at_wall := await _float_steering(hover, Vector3.RIGHT)
 	_free_body(wall)
 	_free_body(terrace)
@@ -701,7 +697,7 @@ func _float_route(hover: CharacterHover, target: Vector3, middle := Vector2.ZERO
 ## A jump in place, floating: how far the model is from its height, m, in the air (the most either way) and after
 ## landing (the lowest and the highest).
 func _float_jump(hover: CharacterHover) -> Dictionary:
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(30)
 	_player.jump()
 	var in_air := 0.0
@@ -745,7 +741,7 @@ func _check_hover_fall() -> void:
 	if slow == null:
 		_expect(false, "the demo's hover has a fall of its own")
 		return
-	var on_foot_jump := await _record_jump(Vector3(-20, 0, STRIP_Z))
+	var on_foot_jump := await _record_jump(_strip(-20))
 	var touchdowns := PackedFloat32Array()
 	var on_touched := func(speed: float) -> void: touchdowns.append(speed)
 	var landings := [0]
@@ -757,7 +753,7 @@ func _check_hover_fall() -> void:
 	var on_foot := _player.get_fall_settings() == _player.fall
 	settings.set_value(GameSettings.CHARACTER_HOVER, true)
 	var put_in_place := slow != null and _player.get_fall_settings() == slow
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(40)
 
 	# A jump in place: up as on foot, down at the limit, a soft touchdown.
@@ -778,7 +774,7 @@ func _check_hover_fall() -> void:
 	# Turned on mid-fall, falling from 8 m at 6 m/s.
 	settings.set_value(GameSettings.CHARACTER_HOVER, false)
 	await _ticks(40)
-	await _teleport(Vector3(-20, 8, STRIP_Z))
+	await _teleport(_strip(-20, 0, 8))
 	await _wait_until(func() -> bool: return -_player.velocity.y > 6.0, 60)
 	var braking := PackedFloat32Array([-_player.velocity.y])
 	settings.set_value(GameSettings.CHARACTER_HOVER, true)
@@ -803,12 +799,12 @@ func _check_hover_fall() -> void:
 	var on_foot_gain := _player.get_gravity().length() * _player.gravity_scale
 
 	# An empty fall: the floating character falls as on foot, tick by tick.
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	settings.set_value(GameSettings.CHARACTER_HOVER, true)
 	await _ticks(40)
 	hover.fall = null
 	var own_again := _player.get_fall_settings() == _player.fall
-	var floating_jump := await _record_jump(Vector3(-20, 0, STRIP_Z))
+	var floating_jump := await _record_jump(_strip(-20))
 	hover.fall = slow
 	var slow_again := _player.get_fall_settings() == slow
 	settings.set_value(GameSettings.CHARACTER_HOVER, false)
@@ -860,7 +856,7 @@ func _check_hover_toggle() -> void:
 	var on_change := func(floating: bool) -> void: changes.append(floating)
 	hover.floating_changed.connect(on_change)
 	hover.enabled = true
-	await _teleport(Vector3(-30, 0, STRIP_Z))
+	await _teleport(_strip(-30))
 	_mover.steer(Vector3.RIGHT)
 	await _ticks(30)
 	changes.clear()
@@ -906,7 +902,7 @@ func _check_hover_toggle() -> void:
 
 	# A second hero, its hover turned on before its first tick.
 	var second: GroundCharacter = (load("res://gdscript/player/player.tscn") as PackedScene).instantiate()
-	second.position = Vector3(-30, 0, 30)
+	second.position = _strip(-30, -4)
 	_main.add_child(second)
 	var second_hover: CharacterHover = second.get_node("Visual/Hover")
 	second_hover.enabled = true
@@ -950,7 +946,7 @@ func _check_turned_body() -> void:
 	print("\n== a character turned in the level: the model faces where it runs")
 	var npc := (load("res://gdscript/player/player.tscn") as PackedScene).instantiate() as GroundCharacter
 	npc.rotation.y = deg_to_rad(120.0)
-	npc.position = Vector3(-24, 0, STRIP_Z)
+	npc.position = _strip(-24)
 	_levels.get_current_level().add_child(npc)
 	var model_forward := func() -> Vector3:
 		var look := -npc.visual.global_basis.z
@@ -965,7 +961,7 @@ func _check_turned_body() -> void:
 	var local := npc.get_local_movement()
 	npc_mover.stop()
 	await _ticks(30)
-	npc.teleport(Vector3(-24, 0, STRIP_Z), Vector3.BACK)
+	npc.teleport(_strip(-24), Vector3.BACK)
 	var teleported := _flat_angle(model_forward.call(), Vector3.BACK)
 	await _ticks(5)
 	var kept := _flat_angle(model_forward.call(), Vector3.BACK)
@@ -990,15 +986,15 @@ func _check_hover_teleport() -> void:
 	settings.set_value(GameSettings.CHARACTER_HOVER, true)
 	var box := BoxShape3D.new()
 	box.size = Vector3(2, 0.2, 3)
-	var block := await _add_body(box, Vector3(-9, 0.1, STRIP_Z))
+	var block := await _add_body(box, _strip(-9, 0, 0.1))
 	var report := PackedStringArray()
 	var in_place := true
 	for interpolation: bool in [true, false]:
 		_tree.physics_interpolation = interpolation
-		await _teleport(Vector3(-10.6, 0, STRIP_Z))
+		await _teleport(_strip(-10.6))
 		await _ticks(90)
 		var settled := hover.global_position.y - _player.global_position.y
-		_player.teleport(Vector3(-9.8, 0.2, STRIP_Z))
+		_player.teleport(_strip(-9.8, 0, 0.2))
 		await _tree.physics_frame
 		var after := hover.global_position.y - _player.global_position.y
 		report.append("interpolation %s: %.3f m over the feet, %.3f m right after the teleport" % [interpolation,
@@ -1031,7 +1027,7 @@ func _check_time_stopped() -> void:
 	var runs_on := true
 	for floating: bool in [false, true]:
 		settings.set_value(GameSettings.CHARACTER_HOVER, floating)
-		await _teleport(Vector3(-30, 0, STRIP_Z))
+		await _teleport(_strip(-30))
 		_mover.steer(Vector3.RIGHT)
 		await _ticks(40)
 		Engine.time_scale = 0.0
@@ -1093,7 +1089,7 @@ func _check_state_panel() -> void:
 	var hidden := not panel.visible
 	settings.set_value(GameSettings.CHARACTER_STATE, true)
 	var shown := panel.visible
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(5)
 	var on_ground := panel.get_missing_paths()
 	_player.jump()
@@ -1111,7 +1107,7 @@ func _check_state_panel() -> void:
 ## of the signals held back during a replay; nothing at all with a size of 0, when the character does not hear itself.
 func _check_debug_facts_and_log() -> void:
 	print("\n== the character's debug facts and log")
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(5)
 	var standing := _player.get_debug_facts()
 	_player.jump()
@@ -1161,7 +1157,7 @@ func _check_debug_facts_and_log() -> void:
 ## Ground surface queries (position, height, normal, collider, slope) and ledge guard runtime signals + HUD hint.
 func _check_ground_surface_and_ledge_signal() -> void:
 	print("\n== ground surface query, ground normal and ledge guard signal")
-	await _teleport(Vector3(-20, 0, STRIP_Z))
+	await _teleport(_strip(-20))
 	await _ticks(5)
 	var flat_surface := _player.get_ground_surface(_player.global_position, 0.5, 1.0)
 	var flat_normal := _player.get_ground_normal()

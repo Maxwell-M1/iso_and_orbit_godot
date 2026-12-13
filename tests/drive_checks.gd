@@ -4,8 +4,6 @@ extends "res://tests/check_suite.gd"
 ## misplaced mover; a scene saved before 2.0 that still sets the character's mover is told once what to change.
 
 const PLAYER := "res://gdscript/player/player.tscn"
-## A flat stretch of the meadow away from the routes of the other checks.
-const PLACE := Vector3(-24, 0, 34)
 ## A scene as Iso & Orbit 1.3 saved it: the character's mover set, no drive.
 const OLD_SCENE := """[gd_scene format=3]
 
@@ -155,7 +153,7 @@ func _check_own_drive() -> void:
 	var drive := StraightDrive.new()
 	npc.add_child(drive)
 	npc.drive = drive
-	npc.position = PLACE
+	npc.position = _strip(-24)
 	_levels.get_current_level().add_child(npc)
 	await _ticks(60)
 	var run_speed := npc.get_move_speed()
@@ -169,7 +167,7 @@ func _check_own_drive() -> void:
 	drive.stop()
 	await _ticks(5)
 	var sprint_ended := not npc.is_sprinting() and not drive.sprinting
-	npc.teleport(PLACE, Vector3.BACK)
+	npc.teleport(_strip(-24), Vector3.BACK)
 	var reset := drive.resets == 1 and drive.direction.is_equal_approx(Vector3.BACK)
 	npc.queue_free()
 	await _ticks(2)

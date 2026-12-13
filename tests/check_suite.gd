@@ -13,6 +13,12 @@ extends RefCounted
 ## controls): the check scripts are compiled before the autoload names appear, and such a class will not compile.
 ## The settings node itself is [code]_tree.root.get_node(^"Settings")[/code].
 
+## Where the checks' own ground lies ([method _strip]): far from every level, so that what a level puts where never
+## stands in the way of the checks that need open ground.
+const STRIP_ORIGIN := Vector3(0, 0, 300)
+## The size of the checks' own ground: from west to east and from north to south.
+const STRIP_SIZE := Vector2(120, 50)
+
 ## The duration of one physics tick at the project's configured physics rate.
 static var DT := 1.0 / Engine.physics_ticks_per_second
 
@@ -63,6 +69,8 @@ var _actions: CharacterActionInput
 var _arrived := false
 # The running check has printed what the network did ([method _print_network]).
 var _network_printed := false
+# The checks' own ground while the suite uses it ([method _strip]).
+var _strip_stand: NavigationRegion3D
 
 
 ## Take the nodes of the main scene [param main], which is already in the tree [param tree].
@@ -90,6 +98,13 @@ func run_checks() -> void:
 		# full speed.
 		Engine.time_scale = 1.0
 	_mover.arrived.disconnect(_on_arrived)
+	if _strip_stand != null:
+		# The next suite finds the character on the level, not over the ground that goes.
+		if _player.global_position.distance_to(STRIP_ORIGIN) < STRIP_SIZE.length():
+			await _teleport(Vector3.ZERO)
+		_strip_stand.queue_free()
+		_strip_stand = null
+		await _tree.physics_frame
 
 
 ## The suite's checks in the order they run. Every suite overrides this.
@@ -123,6 +138,53 @@ func _teleport(position: Vector3) -> void:
 	_player.teleport(position)
 	for i in 3:
 		await _tree.physics_frame
+
+
+## A point on the checks' own ground: [param along] meters east of its middle, [param across] meters south of its
+## middle line (north when negative), [param height] meters up. The ground is a flat floor with its navigation mesh,
+## built when a check first asks for a point on it, with the navigation settings of the current level; it goes when
+## the suite's checks are over.
+func _strip(along: float, across := 0.0, height := 0.0) -> Vector3:
+	if _strip_stand == null:
+		_build_strip()
+	return STRIP_ORIGIN + Vector3(along, height, across)
+
+
+func _build_strip() -> void:
+	# Nothing of a level may stand there: the checks would measure it instead of the character.
+	var probe := BoxShape3D.new()
+	probe.size = Vector3(STRIP_SIZE.x, 4.0, STRIP_SIZE.y)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	query.transform = Transform3D(Basis(), STRIP_ORIGIN + Vector3(0, 2.1, 0))
+	query.exclude = [_player.get_rid()]
+	for hit: Dictionary in _main.get_world_3d().direct_space_state.intersect_shape(query, 4):
+		push_error("The checks' own ground at %s is not clear: %s stands there." % [STRIP_ORIGIN,
+			(hit.collider as Node).get_path()])
+	var settings := NavigationMesh.new()
+	var level := _levels.get_current_level()
+	var regions: Array[Node] = []
+	if level != null:
+		regions = level.find_children("*", "NavigationRegion3D", true, false)
+	if not regions.is_empty() and (regions[0] as NavigationRegion3D).navigation_mesh != null:
+		settings = (regions[0] as NavigationRegion3D).navigation_mesh.duplicate() as NavigationMesh
+		settings.clear()
+	settings.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
+	settings.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	var box := BoxShape3D.new()
+	box.size = Vector3(STRIP_SIZE.x, 1.0, STRIP_SIZE.y)
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position.y = -0.5
+	var ground := StaticBody3D.new()
+	ground.add_child(shape)
+	_strip_stand = NavigationRegion3D.new()
+	_strip_stand.name = "ChecksStrip"
+	_strip_stand.navigation_mesh = settings
+	_strip_stand.position = STRIP_ORIGIN
+	_strip_stand.add_child(ground)
+	_tree.root.add_child(_strip_stand)
+	_strip_stand.bake_navigation_mesh(false)
 
 
 ## Runs to [param target] until it arrives or the time runs out. Returns the measurements.

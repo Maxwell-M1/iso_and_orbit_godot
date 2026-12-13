@@ -183,7 +183,7 @@ func _check_camera_follow_reversal() -> void:
 			"after a turnaround a run within the angle keeps the camera still, a run farther off turns it")
 
 
-## On the strip by the south fence the character runs east for 1.2 s, the camera behind it, then turns straight back
+## On the checks' own ground the character runs east for 1.2 s, the camera behind it, then turns straight back
 ## west, toward the camera: [param way] is "steer", "click" (a point 12 m behind it) or "hold" (the left button held
 ## with the cursor 4 m ahead, jerked in 5 frames to 1.5 m behind the character, toward the camera). With
 ## [param off_straight] above 0, 1.5 s after the turnaround it runs that many degrees off straight at the camera, to the
@@ -191,13 +191,13 @@ func _check_camera_follow_reversal() -> void:
 ## those 2 s, and how far off straight at the camera the run was 1.5 s after the turnaround (degrees).
 func _turn_back_at_camera(way: String, off_straight := 0.0) -> Dictionary:
 	_rig.follow_movement = false
-	await _teleport(Vector3(-8, 0, 34))
+	await _teleport(_strip(-8))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	_rig.follow_movement = true
 	var screen := _camera.unproject_position(_player.global_position + Vector3.RIGHT * 4.0)
 	if way == "click":
-		_mover.move_to(Vector3(12, 0, 34))
+		_mover.move_to(_strip(12))
 	elif way == "hold":
 		_send_motion(screen, Vector2.ZERO)
 		_send_button(MOUSE_BUTTON_LEFT, true, screen)
@@ -239,14 +239,14 @@ func _turn_back_at_camera(way: String, off_straight := 0.0) -> Dictionary:
 	return {turned = turned, off_straight = off, after = after}
 
 
-## A sharp turn on the run: on the strip by the south fence the character runs east, the camera behind it, and turns
+## A sharp turn on the run: on the checks' own ground the character runs east, the camera behind it, and turns
 ## north (90°, at the 720°/s of its locomotion). While it turns, the rig takes the run for a sharp turn, and the camera
 ## does not turn toward the passing directions; then it turns behind the new run, starting smoothly and without going
 ## past it. A curve at 90°/s is no sharp turn: the camera follows it all the way.
 func _check_camera_follow_sharp_turn() -> void:
 	print("\n== a sharp turn on the run, and a curve")
 	_rig.follow_movement = false
-	await _teleport(Vector3(-8, 0, 34))
+	await _teleport(_strip(-8))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -269,7 +269,7 @@ func _check_camera_follow_sharp_turn() -> void:
 	_rig.follow_movement = false
 	await _ticks_until_stopped(120)
 
-	await _teleport(Vector3(-8, 0, 30))
+	await _teleport(_strip(-8, -4))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -310,7 +310,7 @@ func _check_follow_after_stop() -> void:
 	for follow_time: float in [default_time, 0.0]:
 		_rig.follow_time = follow_time
 		_rig.follow_movement = false
-		await _teleport(Vector3(-8, 0, 30))
+		await _teleport(_strip(-8, -4))
 		_rig.look_along(Vector3.FORWARD)
 		await _settle_camera()
 		_rig.follow_movement = true
@@ -337,7 +337,7 @@ func _check_follow_after_stop() -> void:
 
 	# A 90 deg turn at full speed, halted in its middle.
 	_rig.follow_movement = false
-	await _teleport(Vector3(-8, 0, 34))
+	await _teleport(_strip(-8))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -496,11 +496,11 @@ func _check_sharp_turn_setup() -> void:
 	_expect(not direct.is_empty() and too_fast.has(direct), "the camera provides the same warning to any caller")
 
 
-## The character at the west end of the strip by the south fence runs east; the camera looks west, turned by
+## The character in the west of the checks' own ground runs east; the camera looks west, turned by
 ## [param off_straight] degrees: 0 is straight at it. Returns how many degrees the camera turned in [param seconds].
 func _turn_toward_camera(off_straight: float, seconds: float) -> float:
 	_rig.follow_movement = false
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	_rig.look_along(Vector3.LEFT.rotated(Vector3.UP, deg_to_rad(off_straight)))
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -686,7 +686,7 @@ func _hold_and_watch(follow_time: float, keep_aim: bool, nudge := Vector2.ZERO, 
 	input.hold_mode = PointClickMoveInput.HoldMode.STEER
 	input.keep_aim_on_camera_turn = keep_aim
 	_rig.follow_movement = false
-	await _teleport(Vector3(-4, 0, 34))
+	await _teleport(_strip(-4))
 	_rig.look_along(Vector3.FORWARD)
 	await _settle_camera()
 	_rig.follow_movement = true
@@ -812,7 +812,7 @@ func _follow_with_clicks(replay: Dictionary) -> Dictionary:
 	# Off, the pitch goes back to that of the zoom.
 	_rig.follow_pitch = false
 	_rig.follow_zoom = false
-	_player.teleport(Vector3(-5, 0, 34), Vector3.RIGHT)
+	_player.teleport(_strip(-5), Vector3.RIGHT)
 	await _ticks(3)
 	_rig.look_along(Vector3.FORWARD)
 	await _zoom_to(0.55)
@@ -879,13 +879,13 @@ func _check_press_leaves_cursor() -> void:
 	var default_time := _rig.follow_time
 	_input.hold_mode = PointClickMoveInput.HoldMode.STEER
 	_input.keep_aim_on_camera_turn = true
-	_player.teleport(Vector3(-5, 0, 34), Vector3.RIGHT)
+	_player.teleport(_strip(-5), Vector3.RIGHT)
 	await _ticks(3)
 	_rig.look_along(Vector3.FORWARD)
 	await _settle_camera()
 	_rig.follow_movement = true
 	_rig.follow_time = 1.1
-	_mover.move_to(Vector3(10, 0, 34))
+	_mover.move_to(_strip(10))
 	await _ticks(18)
 	var screen := _camera.unproject_position(_player.global_position + Vector3(3, 0, -3))
 	_send_motion(screen, Vector2.ZERO)
@@ -1323,8 +1323,7 @@ func _camera_pitch() -> float:
 func _check_camera_zoom_follow() -> void:
 	print("\n== camera aligns its height on the run")
 	var defaults := [_rig.follow_zoom_level, _rig.follow_zoom_time, _rig.follow_pitch_angle, _rig.follow_pitch_time]
-	# The strip by the south fence.
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	var start := _rig.get_zoom()
@@ -1453,7 +1452,7 @@ func _check_follow_time_stopped() -> void:
 	var defaults := [_rig.follow_movement, _rig.follow_pitch, _rig.follow_zoom, _rig.follow_time,
 			_rig.follow_pitch_time, _rig.follow_zoom_time, _rig.follow_zoom_level, _rig.rotation_sharpness,
 			_rig.zoom_sharpness]
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	await _settle_camera()
 	_rig.follow_movement = true
 	_rig.follow_pitch = true
@@ -1470,7 +1469,7 @@ func _check_follow_time_stopped() -> void:
 		_rig.follow_zoom_time = 0.0 if instant else defaults[5]
 		_rig.rotation_sharpness = defaults[7] if instant else 0.0
 		_rig.zoom_sharpness = defaults[8] if instant else 0.0
-		await _teleport(Vector3(-30, 0, 34))
+		await _teleport(_strip(-30))
 		_mover.steer(Vector3.RIGHT)
 		await _ticks(40)
 		Engine.time_scale = 0.0
@@ -1520,7 +1519,7 @@ func _check_follow_time_stopped() -> void:
 func _check_wait_time_stopped() -> void:
 	print("\n== time stands still while the follow waits after an orbit")
 	_rig.follow_movement = true
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	_rig.look_along(Vector3.FORWARD)
 	await _settle_camera()
 	# A run to the east with the camera looking north: without the wait the follow would turn the camera behind it.
@@ -1553,7 +1552,7 @@ func _check_wait_time_stopped() -> void:
 func _check_turned_hero() -> void:
 	print("\n== the hero's root turned: the camera and the model keep the world's directions")
 	_hero.rotation.y = deg_to_rad(120.0)
-	_hero.teleport(Vector3(-30, 0, 34), Vector3.RIGHT)
+	_hero.teleport(_strip(-30), Vector3.RIGHT)
 	await _ticks(2)
 	var camera_off := _camera_angle_to(Vector3.RIGHT)
 	var model_off := _flat_angle(_visual_forward(), Vector3.RIGHT)

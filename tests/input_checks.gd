@@ -928,7 +928,7 @@ func _check_missing_actions() -> void:
 		for property: StringName in renamed[node]:
 			saved.append([node, property, node.get(property)])
 			node.set(property, StringName("missing_" + property))
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	var start := _player.global_position
 	var center := _tree.root.get_visible_rect().size / 2.0
 	var errors := _error_count()

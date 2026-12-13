@@ -77,7 +77,7 @@ func _check_hand_sway() -> void:
 	var model: Node3D = (load(_player.get_node("Visual/Hover/Model").scene_file_path) as PackedScene).instantiate()
 	var rest := (model.get_node("RightHand") as Node3D).transform
 	model.free()
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	for i in 30:
 		await _tree.physics_frame
 	var still := hand.transform.origin.distance_to(rest.origin) < 0.001
@@ -111,7 +111,7 @@ func _check_hand_sway() -> void:
 	var alternating := step_offsets.size() >= 4
 	for i in range(2, step_offsets.size()):
 		alternating = alternating and step_offsets[i] * step_offsets[i - 1] < 0.0 and absf(step_offsets[i]) > 0.05
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	for i in 30:
 		await _tree.physics_frame
 	_player.jump()
@@ -148,7 +148,7 @@ func _check_appearance() -> void:
 	var report := PackedStringArray()
 	var ok := appearance.models.size() == 10
 	for number in range(1, appearance.models.size() + 1):
-		await _teleport(Vector3(-30, 0, 34))
+		await _teleport(_strip(-30))
 		settings.set_value(GameSettings.CHARACTER_LOOK, number)
 		await _ticks(2)
 		var model := appearance.get_model()

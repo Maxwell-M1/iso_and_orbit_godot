@@ -17,7 +17,7 @@ func _checks() -> Array[Callable]:
 
 
 ## Sprint on Shift, through the input action, as for the player. Stamina is spent faster than usual here (2 s instead
-## of 5) so that the obstacle-free strip by the south fence is long enough.
+## of 5) so that the checks' own ground is long enough.
 func _check_sprint() -> void:
 	print("\n== sprint (Shift): faster, stamina runs out, recovers, sprint goes on")
 	var stamina := _player.stamina
@@ -28,12 +28,12 @@ func _check_sprint() -> void:
 	var normal := _mover.settings.max_speed
 	var fast := normal * _mover.settings.sprint_speed_multiplier
 
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	Input.action_press(&"sprint")
 	for i in 30:
 		await _tree.physics_frame
 	var spent_standing := 1.0 - stamina.get_ratio()
-	_mover.move_to(Vector3(25, 0, 34))
+	_mover.move_to(_strip(25))
 	var speeds := PackedFloat32Array()
 	var exhausted_at := -1.0
 	var recovered_at := -1.0
@@ -76,9 +76,9 @@ func _check_sprint() -> void:
 	_expect(bar.modulate.a < 0.01, "full stamina: the bar fades out")
 
 	_player.can_sprint = false
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	Input.action_press(&"sprint")
-	_mover.move_to(Vector3(25, 0, 34))
+	_mover.move_to(_strip(25))
 	var off_speeds := PackedFloat32Array()
 	for i in 60:
 		await _tree.physics_frame
@@ -91,9 +91,9 @@ func _check_sprint() -> void:
 
 	# Without fatigue: the stamina lasts 2 s, yet the sprint goes on for 3 s and spends no stamina.
 	_player.sprint_tires = false
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	Input.action_press(&"sprint")
-	_mover.move_to(Vector3(25, 0, 34))
+	_mover.move_to(_strip(25))
 	for i in roundi(3.0 / DT):
 		await _tree.physics_frame
 	var untired_speed := _mover.get_speed()
@@ -108,8 +108,8 @@ func _check_sprint() -> void:
 	var actions := _actions
 	actions.sprint_mode = CharacterActionInput.SprintMode.TOGGLE
 	_player.sprint_duration = 1.0
-	await _teleport(Vector3(-30, 0, 34))
-	_mover.move_to(Vector3(25, 0, 34))
+	await _teleport(_strip(-30))
+	_mover.move_to(_strip(25))
 	_send_key(KEY_SHIFT)
 	# Accelerating from a standstill to 8.25 m/s takes 0.53 s.
 	for i in roundi(0.75 / DT):
@@ -153,8 +153,8 @@ func _check_sprint_key_release() -> void:
 	var actions := _actions
 	var ui: UiRoot = _main.get_node("UiRoot")
 	_player.stamina.refill()
-	await _teleport(Vector3(-30, 0, 34))
-	_mover.move_to(Vector3(25, 0, 34))
+	await _teleport(_strip(-30))
+	_mover.move_to(_strip(25))
 	var report := PackedStringArray()
 
 	_send_shift(true)
@@ -203,7 +203,7 @@ func _check_sprint_key_release() -> void:
 
 	# With LMB held (running after the cursor): when Shift is released, the sprint ends, but running after the cursor
 	# does not.
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	_rig.look_along(Vector3.RIGHT)
 	await _settle_camera()
 	var size := _tree.root.get_visible_rect().size
@@ -532,9 +532,9 @@ func _check_fall_settings() -> void:
 
 	# Without fall settings and with a new resource: in the k-th tick in the air the speed is v − g·dt·(k + ½).
 	_player.fall = null
-	var plain := await _record_jump(Vector3(-20, 0, 34))
+	var plain := await _record_jump(_strip(-20))
 	_player.fall = FallSettings.new()
-	var with_new := await _record_jump(Vector3(-20, 0, 34))
+	var with_new := await _record_jump(_strip(-20))
 	var off_formula := 0.0
 	for k in plain.size():
 		off_formula = maxf(off_formula, absf(plain[k] - (_player.get_jump_speed() - rise * DT * (k + 0.5))))
@@ -545,7 +545,7 @@ func _check_fall_settings() -> void:
 	slow.max_speed = 2.0
 	var down := gravity * slow.gravity_scale
 	_player.fall = slow
-	await _teleport(Vector3(-20, 0, 34))
+	await _teleport(_strip(-20))
 	touchdowns.clear()
 	landings.clear()
 	_player.jump()
@@ -568,7 +568,7 @@ func _check_fall_settings() -> void:
 
 	# Thrown down at 12 m/s high above the ground: it slows down to the limit smoothly, by 95% of the excess in
 	# braking_time.
-	await _teleport(Vector3(-20, 8, 34))
+	await _teleport(_strip(-20, 0, 8))
 	var thrown := 12.0
 	_player.velocity.y = -thrown
 	var braking := PackedFloat32Array([thrown])
@@ -582,7 +582,7 @@ func _check_fall_settings() -> void:
 		largest_drop = maxf(largest_drop, braking[i - 1] - braking[i])
 	var left_over := (braking[-1] - slow.max_speed) / (thrown - slow.max_speed)
 	# Thrown down 0.6 m above the ground: it touches the ground at the speed it has slowed down to.
-	await _teleport(Vector3(-20, 0.6, 34))
+	await _teleport(_strip(-20, 0, 0.6))
 	touchdowns.clear()
 	landings.clear()
 	_player.velocity.y = -thrown
@@ -590,7 +590,7 @@ func _check_fall_settings() -> void:
 	var thrown_touch := touchdowns.duplicate()
 	var thrown_landings := landings.duplicate()
 	# Without braking: at the limit at once.
-	await _teleport(Vector3(-20, 8, 34))
+	await _teleport(_strip(-20, 0, 8))
 	slow.braking_time = 0.0
 	_player.velocity.y = -thrown
 	await _tree.physics_frame
@@ -602,7 +602,7 @@ func _check_fall_settings() -> void:
 	var falling := -_player.velocity.y
 	touchdowns.clear()
 	landings.clear()
-	await _teleport(Vector3(-20, 0, 34))
+	await _teleport(_strip(-20))
 	var teleported := touchdowns.duplicate()
 	var teleported_landings := landings.size()
 
@@ -732,16 +732,16 @@ func _check_character_events() -> void:
 	_player.stamina.refill()
 	var stride := _player.stride_length
 
-	await _teleport(Vector3(-30, 0, 34))
+	await _teleport(_strip(-30))
 	await _ticks(30)
 	var standing_steps: int = events.steps
-	var run := await _run_until_arrived(Vector3(-19, 0, 34), 10.0)
+	var run := await _run_until_arrived(_strip(-19), 10.0)
 	var run_steps: int = events.steps - standing_steps
 	var expected_steps := floori((11.0 - _player.first_step_distance) / stride) + 1
 
 	# A steady run, then a sprint: steps per second grow by the same factor as the speed.
-	await _teleport(Vector3(-30, 0, 34))
-	_mover.move_to(Vector3(25, 0, 34))
+	await _teleport(_strip(-30))
+	_mover.move_to(_strip(25))
 	await _ticks(roundi((2.0 / 3.0) / DT))
 	var before: int = events.steps
 	var sample_ticks := roundi(2.0 / DT)
