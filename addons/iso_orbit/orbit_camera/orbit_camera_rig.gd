@@ -944,8 +944,9 @@ func _follow_target_height(weight: float) -> void:
 
 
 func _apply_transform(height_weight := 1.0) -> void:
+	var focus := Vector3.ZERO
 	if target != null:
-		var focus := target.get_global_transform_interpolated().origin
+		focus = target.get_global_transform_interpolated().origin
 		if _has_follow_height:
 			focus.y = _follow_height
 		_limit_pan(focus)
@@ -961,6 +962,10 @@ func _apply_transform(height_weight := 1.0) -> void:
 	if arm != null:
 		# The arm is a child of the node and updates after it in the same frame.
 		arm.length = distance
+		if target != null and _pan.offset != Vector2.ZERO:
+			arm.target_offset = focus + Vector3.UP * focus_height - arm.global_position
+		else:
+			arm.target_offset = Vector3.ZERO
 	else:
 		camera.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, distance))
 

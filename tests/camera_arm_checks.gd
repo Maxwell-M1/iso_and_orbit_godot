@@ -23,6 +23,7 @@ func _checks() -> Array[Callable]:
 		_check_occlusion,
 		_check_ignored_groups,
 		_check_fade,
+		_check_panned_arm,
 		_check_level_walls,
 		_check_arm_settings,
 	]
@@ -296,6 +297,78 @@ func _check_fade() -> void:
 			and returned_new == Vector2.ZERO and returned_old.is_equal_approx(faded_value),
 			"switching fade_target while faded fades the new target at once and makes the old one opaque")
 	_expect(back == Vector2.ZERO and fade_back == 0.0, "the camera is back: the player is solid again and get_fade is 0")
+
+
+func _check_panned_arm() -> void:
+	print("\n== camera arm and player fade while panning")
+	await _teleport(_strip(0))
+	var bounds := _rig.pan_limit_to_bounds
+	var pitch := _rig.min_pitch
+	_rig.pan_limit_to_bounds = false
+	_rig.min_pitch = deg_to_rad(-22.0)
+	_rig.look_along(Vector3.FORWARD)
+	_rig.snap()
+
+	# One wall spans both the player and the focus 12 m to the east. The arm stays short at both positions.
+	var face := _arm_point(0.9).z
+	var cliff := await _add_box(Vector3(6, 10, face + 10.0), Vector3(24, 20, 20))
+	_rig._pan.offset = Vector2(12, 0)
+	await _frames(3)
+	var short_arm := _arm.get_current_length()
+	print("12 m east of the player, arm %.2f m, fade %.2f" % [short_arm, _arm.get_fade()])
+	_expect(short_arm < _arm.fade_end_length and _camera.global_position.distance_to(_player.global_position) > 10.0
+			and _arm.get_fade() == 0.0 and _player_transparency() == Vector2.ZERO,
+			"a short arm far from the player leaves the player opaque")
+	_rig.snap()
+	_expect(absf(_arm.get_current_length() - short_arm) < 0.01 and _arm.get_fade() == _arm.fade_transparency
+			and _player_transparency().is_equal_approx(Vector2.ONE * _arm.fade_transparency),
+			"recentering with the same short arm immediately fades the player")
+
+	# The focus is on a step. The camera is close to the player even though the arm is longer than the fade range.
+	var step := await _add_box(_strip(0.75, -1.0, 0.1), Vector3(0.5, 0.2, 0.5))
+	_rig._pan.offset = Vector2(0.75, -1.0)
+	await _settle_camera()
+	_arm.snap()
+	var chest := _player.global_position + Vector3.UP * _rig.focus_height
+	var distance := _camera.global_position.distance_to(chest)
+	var expected := inverse_lerp(_arm.fade_start_length, _arm.fade_end_length, distance) * _arm.fade_transparency
+	print("arm %.2f m, player %.2f m away, fade %.3f (expected %.3f)" % [
+			_arm.get_current_length(), distance, _arm.get_fade(), expected])
+	_expect(_arm.get_current_length() > _arm.fade_start_length and expected > 0.0 and expected < _arm.fade_transparency
+			and absf(_arm.get_fade() - expected) < 0.001
+			and _player_transparency().is_equal_approx(Vector2.ONE * _arm.get_fade()),
+			"the fade follows the distance to the player's chest in all three axes")
+	_free(step)
+	_free(cliff)
+	await _ticks(2)
+	_rig.snap()
+
+	# The narrow fence hides the raised focus from the camera. The line of sight to the player misses it.
+	var platform := await _add_box(_strip(12, 0, 3), Vector3(3, 6, 3))
+	_rig._pan.offset = Vector2(12, 0)
+	await _settle_camera()
+	var fence_face := _arm_point(_arm.length * 0.5).z
+	var fence := await _add_box(Vector3(12, 10, fence_face + 0.15), Vector3(2, 20, 0.3))
+	await _frames(3)
+	var behind := _arm.get_current_length()
+	_arm.pull_in_on_occlusion = true
+	await _frames(90)
+	var gap := fence_face - _camera.global_position.z
+	print("raised focus %s, arm %.2f m to %.2f m, fence gap %.3f m" % [
+			_arm.global_position, behind, _arm.get_current_length(), gap])
+	_expect(absf(behind - _arm.length) < 0.01 and _arm.is_pulled_in_by_occlusion()
+			and _arm.get_current_length() < behind and absf(gap - _arm.probe_radius) < 0.02,
+			"the camera pulls in to keep the panned focus visible and stops one radius from the fence")
+	_expect(_arm.global_position.distance_to(_strip(12, 0, 6.0 + _rig.focus_height)) < 0.01
+			and _camera.global_position.y > 6.0 + _arm.probe_radius,
+			"the focus and the camera sphere stay above the platform")
+	_arm.pull_in_on_occlusion = false
+	_free(fence)
+	_free(platform)
+	await _ticks(2)
+	_rig.min_pitch = pitch
+	_rig.pan_limit_to_bounds = bounds
+	_rig.snap()
 
 
 ## On the level, where the camera used to stand right behind a wall and cut into it: hedges of the maze, the mountain

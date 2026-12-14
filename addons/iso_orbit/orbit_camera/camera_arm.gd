@@ -60,8 +60,8 @@ const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
 @export var ignored_groups: Array[StringName] = [&"camera_ignore"]
 
 @export_group("Occlusion")
-## Move closer if the target is hidden by an obstacle behind which the camera has enough room (a tall fence). Without
-## this, the camera stays in place, and the target is visible only through the obstacle (if something draws that).
+## Move in front of an obstacle that hides the focus even when the camera has room behind it.
+## While panning, the arm keeps the focus in view. The character off to one side can still be hidden.
 @export var pull_in_on_occlusion := false
 ## Because of a hidden target, the camera does not come closer than this to the target: if there is less room in front
 ## of the obstacle (the target stands right at a wall), the camera stays where it was. Otherwise, at every wall it
@@ -98,18 +98,22 @@ const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
 		fade_target = value
 		if not Engine.is_editor_hint() and _fade > 0.0 and is_instance_valid(fade_target):
 			_apply_fade(fade_target, _fade)
-## When the arm is shorter than this, the target starts to become more transparent.
+## The target starts to fade when the camera comes closer to it than this distance.
 @export_range(0.0, 10.0, 0.01, "suffix:m") var fade_start_length := 1.5:
 	set(value):
 		fade_start_length = value
 		update_configuration_warnings()
-## At this length and shorter, the target is transparent by [member fade_transparency].
+## At this distance from the target or closer, the fade reaches [member fade_transparency].
 @export_range(0.0, 10.0, 0.01, "suffix:m") var fade_end_length := 0.7:
 	set(value):
 		fade_end_length = value
 		update_configuration_warnings()
 ## How transparent the target is right at the camera: 0 is opaque, 1 is invisible.
 @export_range(0.0, 1.0, 0.01) var fade_transparency := 0.75
+
+## Offset from the start of the arm to the target, in world axes. [method get_fade] uses the distance to this target.
+## With a zero offset, the distance to the target equals the arm length.
+var target_offset := Vector3.ZERO
 
 @export_group("Debug")
 ## Draw the arm (gray: length without obstacles), the camera sphere, and the rays to the target points (red: hidden).
@@ -254,7 +258,7 @@ func _update(delta: float, instant: bool) -> void:
 	_update_limit(wanted if wanted < length else INF, free if free < length else INF, delta, instant, origin, direction)
 	_current_length = maxf(minf(length, _limit), 0.0)
 	_place_camera()
-	_update_fade()
+	_update_fade(direction)
 	if debug_draw:
 		_add_debug_line(origin, origin + direction * length, Color(0.6, 0.6, 0.6))
 		_add_debug_line(origin, origin + direction * _current_length, Color(0.2, 0.9, 0.3))
@@ -400,10 +404,13 @@ func _place_camera() -> void:
 		camera.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, _current_length))
 
 
-func _update_fade() -> void:
+func _update_fade(direction: Vector3) -> void:
 	var fade := 0.0
 	if fade_start_length > fade_end_length:
-		fade = clampf(inverse_lerp(fade_start_length, fade_end_length, _current_length), 0.0, 1.0)
+		var distance := _current_length
+		if target_offset != Vector3.ZERO:
+			distance = target_offset.distance_to(direction * _current_length)
+		fade = clampf(inverse_lerp(fade_start_length, fade_end_length, distance), 0.0, 1.0)
 	fade *= fade_transparency
 	var changed := fade != _fade
 	_fade = fade
