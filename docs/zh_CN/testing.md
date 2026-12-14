@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
+<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -111,6 +111,7 @@ common/physics_ticks_per_second=25
 
 - 测试始终以默认值运行，绝不覆盖 `user://settings.cfg`。设置测试在 `.godot/` 中写入自己的文件，生成的夹具（例如移动驱动源迁移检查的 `drive-old-hero.tscn`）则写入 `.godot/check-fixtures/` 下当前进程的目录中。
 - 除 `patrol_checks.gd` 之外，所有套件均暂停巡逻 NPC，使其不会干扰无关路线。
+- 跑步、转向、跳跃和避障测试需要一块空地。首次调用 `_strip()` 时，`check_suite.gd` 会在远离关卡的位置创建一块带有独立导航网格的平地，以免关卡布局影响测量结果。如果该区域内有关卡对象，测试会失败并报告对象的路径。测试套件结束后，脚本会移除这块平地。
 - 每项检查都会清理自身变更并将 `Engine.time_scale = 1.0` 复位，既能全量运行也能单独通过。
 - 通过 `OS.add_logger()` 挂钩，所有预期之外的引擎／脚本错误与警告都会计为测试失败，除非显式使用 `expect_error()` / `take_expected_errors()` 包裹。
 - 当断言失败时，套件会为每项检查打印一次场景树中每个网络会话的调试指标（`NetSession.get_debug_facts()`，JSON 格式）以及协议日志（`get_debug_log()`）；随机网络套件会在遇到第一个问题时打印这些信息。

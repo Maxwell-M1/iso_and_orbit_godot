@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
+<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
 # Testler
 
 [← Belge dizini](index.md)
@@ -154,6 +154,10 @@ olduğunda otomatik çalışır (isteğe bağlı bir eklentiyi dışarıda bıra
   deneme dosyaları ise `.godot/check-fixtures/` altında geçerli sürecin dizinine gider.
 - Devriye gezen NPC'ler ilgisiz rotalara karışmasın diye `patrol_checks.gd` dışındaki tüm paketlerde duraklatılmış
   kalır.
+- Koşma, dönme, zıplama ve engellerden kaçınma testleri için boş alan gerekir. `_strip()` ilk çağrıldığında
+  `check_suite.gd` bölümden uzakta, kendi gezinme ağına sahip düz bir zemin oluşturur. Böylece bölümdeki nesnelerin
+  yerleşimi ölçümleri etkilemez. Bu alanda bölüme ait bir nesne varsa test başarısız olur ve nesnenin yolunu
+  bildirir. Test paketi tamamlandığında betik zemini kaldırır.
 - Her denetim kendi değişikliklerini temizler ve `Engine.time_scale = 1.0` değerini sıfırlar; hem tam çalıştırmalarda
   hem de tek başına geçer.
 - Bir `OS.add_logger()` kancası, `expect_error()` / `take_expected_errors()` ile açıkça çevrelenmediği sürece tüm

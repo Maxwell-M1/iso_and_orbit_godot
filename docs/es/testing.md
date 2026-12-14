@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
+<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
 # Pruebas
 
 [← Índice de documentación](index.md)
@@ -159,6 +159,10 @@ automáticamente cuando sus archivos están presentes (omitir un addon opcional 
   actual dentro de `.godot/check-fixtures/`.
 - Los PNJ en patrulla permanecen en pausa en todas las suites salvo `patrol_checks.gd` para que nunca interfieran con
   rutas no relacionadas.
+- Las pruebas de carrera, giros, saltos y evasión de obstáculos necesitan espacio libre. La primera vez que se
+  llama a `_strip()`, `check_suite.gd` crea una superficie plana con su propia malla de navegación lejos del nivel.
+  Así, la distribución de los objetos del nivel no altera las mediciones. Si un objeto del nivel ocupa esa zona, la
+  prueba falla e indica su ruta. Al terminar el conjunto de pruebas, el script retira la superficie.
 - Cada comprobación limpia sus mutaciones y restablece `Engine.time_scale = 1.0`, pasando tanto en ejecuciones completas
   como de forma independiente.
 - Un gancho `OS.add_logger()` cuenta todos los errores y advertencias inesperados del motor o de scripts como fallos de

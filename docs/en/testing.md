@@ -146,6 +146,10 @@ their files are present (omitting an optional addon skips only its suites):
   `.godot/`, and generated fixtures such as the drive migration check's `drive-old-hero.tscn` go to the current
   process's directory under `.godot/check-fixtures/`.
 - Patrolling NPCs stay paused in every suite except `patrol_checks.gd` so they never interfere with unrelated routes.
+- Tests of running, turning, jumping and obstacle avoidance need clear ground. On the first call to `_strip()`,
+  `check_suite.gd` builds a flat floor with its own navigation mesh far from the level. This keeps changes to the
+  level layout from affecting measurements. If a level object occupies that space, the check fails and reports its
+  path. The suite removes the floor when it finishes.
 - Every check cleans up its mutations and resets `Engine.time_scale = 1.0`, passing both in full runs and standalone.
 - An `OS.add_logger()` hook counts all unexpected engine/script errors and warnings as test failures unless explicitly
   bracketed with `expect_error()` / `take_expected_errors()`.

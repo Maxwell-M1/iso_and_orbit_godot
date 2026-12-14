@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
+<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
 # Testes
 
 > Esta é uma tradução do [original em inglês](../en/testing.md).
@@ -156,6 +156,10 @@ automaticamente sempre que seus arquivos estiverem presentes (omitir um addon op
   de movimento, vão para o diretório do processo atual em `.godot/check-fixtures/`.
 - NPCs em patrulha ficam pausados em todas as suítes, exceto `patrol_checks.gd`, para não interferirem em rotas não
   relacionadas.
+- Os testes de corrida, giros, saltos e desvio de obstáculos precisam de espaço livre. Na primeira chamada a
+  `_strip()`, o script `check_suite.gd` cria um piso plano com malha de navegação própria longe do nível. Assim, a
+  disposição dos objetos do nível não interfere nas medições. Se um objeto do nível ocupar essa área, o teste falha
+  e informa o caminho do objeto. O script remove o piso ao fim do conjunto de testes.
 - Cada verificação limpa suas mutações e redefine `Engine.time_scale = 1.0`, passando tanto na execução completa quanto
   isoladamente.
 - Um gancho `OS.add_logger()` conta todos os erros e avisos inesperados da engine ou de script como falhas de teste, a
