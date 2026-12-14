@@ -11,6 +11,8 @@ extends "res://tests/check_suite.gd"
 func _checks() -> Array[Callable]:
 	return [
 		_check_pan_cursor,
+		_check_pan_modifier,
+		_check_pan_wheel,
 		_check_camera_pan,
 		_check_pan_limits,
 		_check_camera_follow,
@@ -40,12 +42,137 @@ func _checks() -> Array[Callable]:
 
 
 func _pan_modifier(pressed: bool) -> void:
-	var event := InputEventKey.new()
-	event.keycode = KEY_ALT
-	event.physical_keycode = KEY_ALT
+	var event := InputMap.action_get_events(_rig.pan_modifier_action)[0].duplicate() as InputEventKey
 	event.pressed = pressed
-	event.alt_pressed = pressed
 	Input.parse_input_event(event)
+
+
+func _check_pan_modifier() -> void:
+	print("\n== camera pan: modifier across rotation, pauses and keyboard focus")
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	var bindings := InputMap.action_get_events(_rig.pan_modifier_action)
+	_expect(bindings.size() == 1 and bindings[0] is InputEventKey and bindings[0].keycode == KEY_NONE
+			and bindings[0].physical_keycode == KEY_C, "the demo binds the physical C key only")
+	var point := _tree.root.get_visible_rect().size * 0.5
+	var changes: Array[Vector2i] = []
+	var record := func() -> void:
+		changes.append(Vector2i(int(_rig.is_panning()), int(_rig.is_pan_ready())))
+	_rig.pan_gesture_changed.connect(record)
+	_pan_modifier(true)
+	await _frames(2)
+	_send_button(MOUSE_BUTTON_RIGHT, true, point)
+	await _frames(2)
+	_expect(_rig.is_rotating() and not _rig.is_pan_ready(), "RMB suspends the ready gesture")
+	_send_button(MOUSE_BUTTON_RIGHT, false, point)
+	await _frames(3)
+	_expect(_rig.is_pan_ready() and changes == [Vector2i.DOWN, Vector2i.ZERO, Vector2i.DOWN]
+			and _hero.interactable_pointer.is_suppressed(), "holding C restores the ready cursor once after rotation")
+	changes.clear()
+	_tree.paused = true
+	var paused_ready := _rig.is_pan_ready()
+	_tree.paused = false
+	await _frames(2)
+	_expect(not paused_ready and _rig.is_pan_ready() and changes == [Vector2i.ZERO, Vector2i.DOWN],
+			"a local pause hides the ready cursor until the game resumes")
+	_send_button(MOUSE_BUTTON_LEFT, true, point)
+	_send_motion(point, Vector2(80, 0))
+	await _ticks(3)
+	_expect(_rig.is_panning() and _pan_cursor_at(point) and _rig.get_pan_offset().length() > 1.0
+			and not _input.is_holding(), "C and LMB still drag after rotation without commanding a run")
+	_send_button(MOUSE_BUTTON_LEFT, false, point)
+	_pan_modifier(false)
+	await _ticks(3)
+	_expect(not _mover.is_moving(), "the release after rotation does not send the hero to the ground")
+	_rig.pan_gesture_changed.disconnect(record)
+	_rig.snap()
+	_send_button(MOUSE_BUTTON_RIGHT, true, point)
+	_pan_modifier(true)
+	await _frames(2)
+	_send_button(MOUSE_BUTTON_RIGHT, false, point)
+	await _frames(2)
+	_expect(_rig.is_pan_ready(), "C pressed during rotation is ready on RMB release")
+	_hero.controls_enabled = false
+	_expect(not _rig.is_pan_ready(), "a menu suspends readiness even with C held")
+	_hero.controls_enabled = true
+	await _frames(2)
+	_expect(_rig.is_pan_ready(), "holding C through a menu restores readiness")
+	_pan_modifier(false)
+	await _frames(2)
+	_hero.controls_enabled = false
+	_pan_modifier(true)
+	await _frames(2)
+	_hero.controls_enabled = true
+	await _frames(2)
+	_expect(_rig.is_pan_ready(), "C pressed while controls were paused is ready on resume")
+	var field := LineEdit.new()
+	_tree.root.add_child(field)
+	field.grab_focus()
+	await _frames(2)
+	_expect(not _rig.is_pan_ready() and not _hero.interactable_pointer.is_suppressed(),
+			"keyboard focus releases the ready cursor while C is held")
+	_pan_modifier(false)
+	_pan_modifier(true)
+	await _frames(2)
+	_expect(field.has_focus() and not _rig.is_pan_ready(), "typing C in a text field does not arm a drag")
+	field.release_focus()
+	await _frames(2)
+	_expect(_rig.is_pan_ready(), "releasing keyboard focus restores the held modifier")
+	_send_button(MOUSE_BUTTON_LEFT, true, point)
+	await _frames(2)
+	var grabbed := _rig.is_panning()
+	field.grab_focus()
+	await _frames(2)
+	_expect(grabbed and not _rig.is_panning() and not _pan_cursor_at(point),
+			"taking keyboard focus ends the modified drag without a key event")
+	_send_button(MOUSE_BUTTON_LEFT, false, point)
+	_pan_modifier(false)
+	field.free()
+	await _frames(2)
+	_rig.snap()
+
+
+func _check_pan_wheel() -> void:
+	print("\n== camera pan: zoom during both gestures")
+	var point := _tree.root.get_visible_rect().size * 0.5
+	var sharpness := _rig.zoom_sharpness
+	var zoom := _rig.get_zoom()
+	_rig.zoom_sharpness = 0.0
+	await _zoom_to(0.5)
+	var commands := [0]
+	var count := func() -> void: commands[0] += 1
+	_input.run_requested.connect(count)
+	for button: MouseButton in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_LEFT]:
+		if button == MOUSE_BUTTON_LEFT:
+			_pan_modifier(true)
+		_send_button(button, true, point)
+		await _frames(2)
+		commands[0] = 0
+		Input.action_press(_input.move_forward_action)
+		_send_button(MOUSE_BUTTON_RIGHT, true, point)
+		await _ticks(4)
+		_expect(_rig.is_panning() and not _rig.is_rotating(), "RMB cannot interrupt pan with button %d" % button)
+		_expect(commands[0] == 0 and not _mover.is_moving(),
+				"RMB and movement keys cannot start a run during pan with button %d" % button)
+		_send_button(MOUSE_BUTTON_RIGHT, false, point)
+		Input.action_release(_input.move_forward_action)
+		await _frames(2)
+		for wheel: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var step := -_rig.zoom_step if wheel == MOUSE_BUTTON_WHEEL_UP else _rig.zoom_step
+			var before := _rig.get_zoom()
+			_send_button(wheel, true, point)
+			_send_button(wheel, false, point)
+			await _frames(2)
+			_expect(_rig.is_panning() and is_equal_approx(_rig.get_zoom(), before + step),
+					"wheel %d during pan with button %d changes zoom from %.2f by %.2f, got %.2f" % [
+							wheel, button, before, step, _rig.get_zoom()])
+		_send_button(button, false, point)
+		if button == MOUSE_BUTTON_LEFT:
+			_pan_modifier(false)
+		await _frames(2)
+	_input.run_requested.disconnect(count)
+	_rig.zoom_sharpness = sharpness
+	await _zoom_to(zoom)
 
 
 # Inspect the displayed image, including its hotspot. The headless driver has no native pointer.
@@ -72,12 +199,12 @@ func _check_pan_cursor() -> void:
 	var point := _tree.root.get_visible_rect().size * Vector2(0.34, 0.62)
 	_pan_modifier(true)
 	await _ticks(1)
-	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "Alt alone leaves the pointer free")
+	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "C alone leaves the pointer free")
 	_send_button(MOUSE_BUTTON_LEFT, true, point)
 	_send_motion(point + Vector2(185, 43), Vector2(185, 43))
 	await _ticks(2)
 	_expect(_pan_cursor_at(point) and _rig.get_pan_offset().length() > 1.0,
-			"Alt and LMB keep the cursor hotspot at the press while the camera moves")
+			"C and LMB keep the cursor hotspot at the press while the camera moves")
 	_send_button(MOUSE_BUTTON_LEFT, false, point)
 	await _ticks(1)
 	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "LMB release restores the movable ready cursor")
@@ -138,13 +265,13 @@ func _check_camera_pan() -> void:
 			and not _rig.get_pan_offset().is_zero_approx(), "the shortcut returns smoothly")
 	_pan_modifier(true)
 	await _ticks(1)
-	_expect(_rig.is_pan_ready(), "Alt shows the ready cursor")
+	_expect(_rig.is_pan_ready(), "C shows the ready cursor")
 	_send_button(MOUSE_BUTTON_LEFT, true, center)
 	await _ticks(3)
 	var interrupted := _rig.get_pan_offset()
 	await _ticks(25)
 	_expect(_rig.is_panning() and interrupted.length() > 0.0 and _rig.get_pan_offset().is_equal_approx(interrupted)
-			and not _input.is_holding(), "Alt and LMB grab mid-return without starting a held run")
+			and not _input.is_holding(), "C and LMB grab mid-return without starting a held run")
 	_send_motion(center + move, motion)
 	await _ticks(2)
 	_pan_modifier(false)
@@ -153,7 +280,7 @@ func _check_camera_pan() -> void:
 	await _ticks(3)
 	_expect(not _rig.is_panning() and not _rig.is_pan_ready() and not _mover.is_moving()
 			and _player.global_position.distance_to(start) < 0.01 and button.visible,
-			"releasing Alt first ends the drag without moving the hero")
+			"releasing C first ends the drag without moving the hero")
 	var point := Vector3(3, 0, 3)
 	var screen := _camera.unproject_position(point)
 	_send_button(MOUSE_BUTTON_LEFT, true, screen)
@@ -204,11 +331,13 @@ func _check_camera_pan() -> void:
 	_send_button(MOUSE_BUTTON_LEFT, false, center + move)
 	await _ticks(2)
 	_expect(_rig.is_pan_ready() and not _rig.is_panning() and _rig.get_pan_offset() == Vector2.ZERO,
-			"releasing LMB first leaves Alt ready and zero return time centres immediately")
+			"releasing LMB first leaves C ready and zero return time centres immediately")
 	_pan_modifier(false)
 	await _ticks(2)
 	_rig.pan_return_time = 0.45
 	_rig.pan_return = OrbitCameraRig.PanReturn.ON_MOVEMENT
+	var original_mode := _input.process_mode
+	_input.process_mode = Node.PROCESS_MODE_ALWAYS
 	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
 	_send_motion(center + move, motion)
 	await _ticks(2)
@@ -216,7 +345,10 @@ func _check_camera_pan() -> void:
 	_send_button(MOUSE_BUTTON_MIDDLE, false, center)
 	await _ticks(1)
 	_expect(not _rig.is_panning() and not _rig.is_pan_ready(), "an unpaused menu releases the pan gesture")
+	_expect(_input.process_mode == Node.PROCESS_MODE_DISABLED, "the menu keeps movement disabled after a drag")
 	_hero.controls_enabled = true
+	_expect(_input.process_mode == Node.PROCESS_MODE_ALWAYS, "leaving the menu restores the mode from before the drag")
+	_input.process_mode = original_mode
 	_rig.snap()
 	_expect(_rig.get_pan_offset() == Vector2.ZERO and not button.visible, "teleport clears the offset and the button")
 	var original_zoom := _rig.get_zoom()

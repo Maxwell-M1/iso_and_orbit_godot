@@ -39,6 +39,7 @@ signal pan_gesture_changed
 
 ## When the camera returns to the target after a drag.
 enum PanReturn { ON_MOVEMENT, ON_RELEASE }
+enum _Gesture { IDLE, READY, DRAGGING }
 
 const _Pan := preload("res://addons/iso_orbit/orbit_camera/ground_pan.gd")
 
@@ -353,7 +354,7 @@ var _target_zoom := 0.0
 var _mouse_motion := Vector2.ZERO
 var _rotating := false
 var _pan := _Pan.new()
-var _pan_modifier := false
+var _last_gesture := _Gesture.IDLE
 var _drag_action := &""
 ## Temporarily block pan input, for example when a menu opens without pausing the game.
 var pan_input_paused := false:
@@ -361,6 +362,8 @@ var pan_input_paused := false:
 		pan_input_paused = value
 		if value:
 			_end_pan()
+		else:
+			_sync_pan_gesture()
 # Rotation and pan are mutually exclusive. Both restore the same captured pointer.
 var _capture_origin := Vector2.ZERO
 var _follow_paused := false
@@ -434,43 +437,41 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not pan_enabled:
 		return
-	if _pan_modifier and _has_action(pan_modifier_action) and event.is_action_released(pan_modifier_action):
-		_pan_modifier = false
-		if _drag_action == pan_drag_action:
-			_end_pan()
-		elif not is_panning():
-			_notify_pan_gesture()
-	elif is_panning() and _has_action(_drag_action) and event.is_action_released(_drag_action):
-		_end_pan(_pan_modifier)
+	if _has_action(pan_modifier_action) and event.is_action(pan_modifier_action):
+		_sync_pan_gesture()
+	if not is_panning():
+		return
+	if _has_action(_drag_action) and event.is_action_released(_drag_action):
+		_end_pan()
 		get_viewport().set_input_as_handled()
-	elif is_panning() and event is InputEventMouseMotion:
+	elif event is InputEventMouseMotion:
 		if target != null:
 			_pan.move(event.screen_relative, _yaw, -pan_speed if pan_inverted else pan_speed)
 			_limit_pan(target.get_global_transform_interpolated().origin)
 		get_viewport().set_input_as_handled()
-	elif is_panning() and event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed:
 		# A second button cannot orbit, run, or press a control under a drag.
-		get_viewport().set_input_as_handled()
+		if event.button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
-	if pan_enabled and not pan_input_paused and not _rotating and target != null and not is_panning():
-		if _has_action(pan_modifier_action) and event.is_action_pressed(pan_modifier_action):
-			_pan_modifier = true
-			_notify_pan_gesture()
+	if _can_begin_pan():
+		if _has_action(pan_modifier_action) and event.is_action_pressed(pan_modifier_action) and is_pan_ready():
 			get_viewport().set_input_as_handled()
 			return
 		if _has_action(pan_action) and event.is_action_pressed(pan_action):
 			_drag_action = pan_action
-		elif _pan_modifier and _has_action(pan_drag_action) and event.is_action_pressed(pan_drag_action):
+		elif _has_action(pan_drag_action) and event.is_action_pressed(pan_drag_action) and is_pan_ready():
 			_drag_action = pan_drag_action
 		if is_panning():
 			_pan.interrupt_return()
 			var mouse := event as InputEventMouse
 			_capture_mouse(mouse.position if mouse != null else get_viewport().get_mouse_position())
-			_notify_pan_gesture()
+			_sync_pan_gesture()
 			get_viewport().set_input_as_handled()
 			return
 	if _has_action(rotate_action) and event.is_action_pressed(rotate_action):
@@ -522,6 +523,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		_preview_in_editor()
 		return
+	_sync_pan_gesture()
 	if _rotating:
 		_rotate_time += delta
 	_apply_mouse_motion()
@@ -567,7 +569,16 @@ func is_rotating() -> bool:
 
 ## The modifier is held, ready to drag.
 func is_pan_ready() -> bool:
-	return _pan_modifier and not is_panning()
+	return _can_begin_pan() and _modifier_held()
+
+
+func _can_begin_pan() -> bool:
+	return pan_enabled and not pan_input_paused and not _rotating and not is_panning() and is_instance_valid(target)
+
+
+func _modifier_held() -> bool:
+	return _has_action(pan_modifier_action) and Input.is_action_pressed(pan_modifier_action) \
+			and is_inside_tree() and can_process() and get_viewport().gui_get_focus_owner() == null
 
 
 ## A direct or modified drag is in progress.
@@ -598,29 +609,40 @@ func recenter() -> void:
 	pan_changed.emit()
 
 
-func _notify_pan_gesture() -> void:
+func _sync_pan_gesture() -> void:
+	if is_panning() and _drag_action != pan_action and not _modifier_held():
+		_finish_drag()
+	var gesture := _Gesture.IDLE
+	if is_panning():
+		gesture = _Gesture.DRAGGING
+	elif is_pan_ready():
+		gesture = _Gesture.READY
+	if gesture == _last_gesture:
+		return
+	_last_gesture = gesture
 	pan_gesture_changed.emit()
 	pan_changed.emit()
 
 
-func _end_pan(keep_modifier := false) -> void:
-	if not is_panning() and not _pan_modifier:
-		return
-	_pan_modifier = keep_modifier
+func _end_pan() -> void:
 	if is_panning():
-		_drag_action = &""
-		_release_mouse()
+		_finish_drag()
+	_sync_pan_gesture()
+
+
+func _finish_drag() -> void:
+	_drag_action = &""
+	_release_mouse()
 	if pan_return == PanReturn.ON_RELEASE and _pan.is_held():
 		_pan.start_return(pan_return_time)
-	_notify_pan_gesture()
 
 
 func _reset_pan() -> void:
 	var had_offset := _pan.offset != Vector2.ZERO
 	_pan.clear()
-	if is_panning() or _pan_modifier:
-		_end_pan()
-	elif had_offset:
+	var previous := _last_gesture
+	_end_pan()
+	if had_offset and previous == _last_gesture:
 		pan_changed.emit()
 
 
@@ -673,10 +695,10 @@ func is_target_turning_sharply() -> bool:
 
 
 func _begin_rotate() -> void:
-	if _rotating:
+	if _rotating or is_panning():
 		return
-	_end_pan()
 	_rotating = true
+	_sync_pan_gesture()
 	_rotate_time = 0.0
 	_rotate_motion = 0.0
 	_mouse_motion = Vector2.ZERO
@@ -691,6 +713,7 @@ func _end_rotate() -> void:
 	if follow_wait_after_rotate and (_rotate_time >= _TAP_TIME or _rotate_motion >= _TAP_MOTION):
 		_follow_waiting = true
 	_release_mouse()
+	_sync_pan_gesture()
 	rotating_changed.emit(false)
 
 

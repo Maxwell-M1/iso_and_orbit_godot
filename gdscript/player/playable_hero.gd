@@ -66,7 +66,7 @@ var interaction_suppress_check: Callable
 var cursor_controller: CursorController
 
 # How the input nodes processed before the controls were taken away: given back as they were.
-var _input_mode := Node.PROCESS_MODE_INHERIT
+var _input_mode := -1
 var _actions_mode := Node.PROCESS_MODE_INHERIT
 # In the editor: the setup warnings shown now. They compare the camera with the character's settings, which tell the
 # hero nothing when they change, so the hero checks them again every frame.
@@ -109,11 +109,10 @@ func _on_approach_started(_target: Interactable) -> void:
 
 
 func _on_pan_gesture_changed() -> void:
+	_sync_move_input()
 	if interactable_pointer != null and (camera_rig.is_panning() or camera_rig.is_pan_ready()):
 		interactable_pointer.clear_hover()
 	if camera_rig.is_panning():
-		# A pending ground press must not become a click or a held run during a middle-button drag.
-		input.cancel()
 		if cursor_controller != null:
 			cursor_controller.pin_cursor(Input.CURSOR_CAN_DROP, camera_rig.get_pan_anchor())
 		return
@@ -156,27 +155,37 @@ func _process(_delta: float) -> void:
 		update_configuration_warnings()
 
 
+# Blocking the mouse event alone still lets the movement controller poll RMB and the movement keys.
+# A menu can take over during a drag. Restore the original mode only when both have released the input.
+func _sync_move_input() -> void:
+	if controls_enabled and not camera_rig.is_panning():
+		if _input_mode != -1:
+			input.process_mode = _input_mode as Node.ProcessMode
+			_input_mode = -1
+	elif _input_mode == -1:
+		_input_mode = input.process_mode
+		input.process_mode = Node.PROCESS_MODE_DISABLED
+		input.cancel()
+
+
 func set_controls_enabled(enabled: bool) -> void:
 	if enabled == controls_enabled:
 		return
 	controls_enabled = enabled
 	camera_rig.pan_input_paused = not enabled
+	_sync_move_input()
 	if enabled:
-		input.process_mode = _input_mode
 		if actions != null:
 			actions.process_mode = _actions_mode
 		if interactable_pointer != null:
 			interactable_pointer.mark_dirty()
 		return
-	input.cancel()
 	if click_to_interact != null:
 		click_to_interact.cancel()
 	if interactable_pointer != null:
 		interactable_pointer.clear_hover()
 	# The actions stop updating it: a sprint key held now must not keep the hero sprinting.
 	character.sprint_requested = false
-	_input_mode = input.process_mode
-	input.process_mode = Node.PROCESS_MODE_DISABLED
 	if actions != null:
 		_actions_mode = actions.process_mode
 		actions.process_mode = Node.PROCESS_MODE_DISABLED
