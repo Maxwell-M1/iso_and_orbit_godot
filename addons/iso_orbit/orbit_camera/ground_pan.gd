@@ -1,10 +1,16 @@
 @tool
 extends RefCounted
-## Horizontal focus offset of one OrbitCameraRig. All distances are in world space.
+## Horizontal offset and surface height for one OrbitCameraRig. All distances are in world space.
 
 const _METRES_PER_PIXEL := 0.025
+const _HEIGHT_BLEND_DISTANCE := 1.0
 
-var offset := Vector2.ZERO
+var offset := Vector2.ZERO:
+	set(value):
+		offset = value
+		if value == Vector2.ZERO:
+			_surface_height = NAN
+var _surface_height := NAN
 var _return_from := Vector2.ZERO
 var _elapsed := 0.0
 
@@ -43,6 +49,16 @@ func advance(delta: float, duration: float) -> void:
 func move(mouse_delta: Vector2, yaw: float, speed_percent: float) -> void:
 	# Screen right and down map to world +X and +Z at zero yaw. Pitch and zoom do not affect travel.
 	offset += mouse_delta.rotated(-yaw) * (_METRES_PER_PIXEL * speed_percent / 100.0)
+
+
+## Start at the target height and hold the last height over gaps. Blend back to the target over the last metre
+## so that a return to a target on a step ends smoothly.
+func follow_surface(target_height: float, surface: float, weight: float) -> float:
+	if is_nan(_surface_height):
+		_surface_height = target_height
+	if not is_nan(surface):
+		_surface_height = lerpf(_surface_height, surface, weight)
+	return lerpf(target_height, _surface_height, smoothstep(0.0, _HEIGHT_BLEND_DISTANCE, offset.length()))
 
 
 func limit(focus: Vector3, radius: float, bounds: CollisionShape3D) -> void:

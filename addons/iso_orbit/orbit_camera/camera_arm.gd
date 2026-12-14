@@ -26,6 +26,8 @@ extends Node3D
 ## How many times one query skips bodies from [member ignored_groups] before giving up; also how many walls the search
 ## for free space tries.
 const _MAX_IGNORED_HITS := 8
+# Reach in metres both above and below the sample point so the focus can follow a cliff in either direction.
+const _SURFACE_REACH := 100.0
 # The points of [member occlusion_points] by default. Given as a constant, so that the editor knows the default and
 # saves the property into a scene only when it is changed.
 const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
@@ -124,7 +126,7 @@ var _shape_query := PhysicsShapeQueryParameters3D.new()
 var _sphere := SphereShape3D.new()
 var _touch_sphere := SphereShape3D.new()
 var _inner_sphere := SphereShape3D.new()
-# Bodies from ignored_groups found this frame: all queries of the frame skip them.
+# Bodies from ignored_groups already skipped in the current surface query or arm update.
 var _ignored: Array[RID] = []
 # How much the obstacles allow the arm (INF: no limit). Toward an obstacle: instantly; back: smoothly.
 var _limit := INF
@@ -185,6 +187,16 @@ func snap() -> void:
 	_update(0.0, true)
 
 
+## World height of the highest surface that blocks the arm within 100 m above or below [param at].
+## The ray uses [member collision_mask], skips [member ignored_groups] and returns NAN on a miss.
+func get_surface_height(at: Vector3) -> float:
+	if not _prepare_queries():
+		return NAN
+	var reach := Vector3.UP * _SURFACE_REACH
+	var hit := _cast_ray(at + reach, at - reach)
+	return NAN if hit.is_empty() else (hit.position as Vector3).y
+
+
 ## The current arm length, accounting for obstacles and the smooth return.
 func get_current_length() -> float:
 	return _current_length
@@ -203,11 +215,17 @@ func get_fade() -> float:
 	return _fade
 
 
-func _update(delta: float, instant: bool) -> void:
+func _prepare_queries() -> bool:
 	if not is_inside_tree():
-		return
+		return false
 	_space = get_world_3d().direct_space_state
 	_ignored.clear()
+	return true
+
+
+func _update(delta: float, instant: bool) -> void:
+	if not _prepare_queries():
+		return
 	_debug_lines.clear()
 	_debug_colors.clear()
 	_sphere.radius = probe_radius

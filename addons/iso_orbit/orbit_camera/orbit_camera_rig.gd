@@ -535,9 +535,11 @@ func _process(delta: float) -> void:
 	var wrapped := wrapf(_target_yaw, -PI, PI)
 	_yaw += wrapped - _target_yaw
 	_target_yaw = wrapped
-	_follow_target_height(delta)
+	# exp(-3) ≈ 0.05: after height_follow_time, 5% of the change remains, whatever the FPS.
+	var height_weight := 1.0 if height_follow_time <= 0.0 else 1.0 - exp(-3.0 * delta / height_follow_time)
+	_follow_target_height(height_weight)
 	_pan.advance(delta, pan_return_time)
-	_apply_transform()
+	_apply_transform(height_weight)
 
 
 ## Turn the camera so that it looks along [param direction] (its horizontal part), without smoothing. A follow turn
@@ -933,25 +935,24 @@ func _move_pitch_offset(change: float) -> void:
 
 
 ## Follows the height of the target smoothly ([member height_follow_time]), from its interpolated position.
-func _follow_target_height(delta: float) -> void:
+func _follow_target_height(weight: float) -> void:
 	if target == null:
 		return
 	var height := target.get_global_transform_interpolated().origin.y
-	if not _has_follow_height or height_follow_time <= 0.0:
-		_follow_height = height
-		_has_follow_height = true
-		return
-	# exp(-3) ≈ 0.05: after height_follow_time, 5% of the change remains, whatever the FPS.
-	_follow_height = lerpf(_follow_height, height, 1.0 - exp(-3.0 * delta / height_follow_time))
+	_follow_height = lerpf(_follow_height, height, weight) if _has_follow_height else height
+	_has_follow_height = true
 
 
-func _apply_transform() -> void:
+func _apply_transform(height_weight := 1.0) -> void:
 	if target != null:
 		var focus := target.get_global_transform_interpolated().origin
 		if _has_follow_height:
 			focus.y = _follow_height
 		_limit_pan(focus)
-		global_position = focus + Vector3(_pan.offset.x, focus_height, _pan.offset.y)
+		var point := focus + Vector3(_pan.offset.x, 0.0, _pan.offset.y)
+		if arm != null and _pan.offset != Vector2.ZERO:
+			point.y = _pan.follow_surface(focus.y, arm.get_surface_height(point), height_weight)
+		global_position = point + Vector3.UP * focus_height
 	var pitch := clampf(_get_base_pitch(_zoom) + _pitch_offset, min_pitch, max_pitch)
 	# The default Node3D rotation order is YXZ: pitch first, then rotation around the vertical. In the world's axes, like
 	# the position: the rig may be under a turned node.

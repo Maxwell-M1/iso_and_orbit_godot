@@ -16,6 +16,8 @@ func _checks() -> Array[Callable]:
 		_check_camera_pan,
 		_check_disabled_pan,
 		_check_pan_limits,
+		_check_pan_height,
+		_check_pan_mountain,
 		_check_camera_follow,
 		_check_camera_follow_toward,
 		_check_camera_follow_reversal,
@@ -435,6 +437,132 @@ func _check_pan_limits() -> void:
 	pan.limit(body.position + Vector3(6, 0, 8), 16.0, shape)
 	_expect(pan.offset.is_equal_approx(Vector2(3, 4)), "a round level limits the focus relative to its own centre")
 	body.free()
+
+
+func _pan_box(center: Vector3, size: Vector3, layer := 1) -> StaticBody3D:
+	var box := BoxShape3D.new()
+	box.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	var body := StaticBody3D.new()
+	body.collision_layer = layer
+	body.position = center
+	body.add_child(shape)
+	_tree.root.add_child(body)
+	return body
+
+
+func _check_pan_height() -> void:
+	print("\n== camera pan over a raised surface")
+	const FRAME := 1.0 / 60.0
+	const NORTH := Vector2(0, -12)
+	var box := _pan_box(_strip(0, -8, 3), Vector3(4, 6, 10))
+	var roof := _pan_box(_strip(0, -8, 7.5), Vector3(4, 1, 10), 4)
+	roof.add_to_group(&"camera_ignore")
+	await _ticks(2)
+	var rig := _hand_driven_rig()
+	rig.pan_enabled = true
+	rig.look_along(Vector3.FORWARD)
+	# The target stands slightly above the floor, as on a step. A jump back to its height would show at the end.
+	rig.target.global_position = _strip(0, 0, 0.25)
+	rig.snap()
+	var start := rig.global_position.y
+	rig._pan.offset = NORTH
+	rig._process(FRAME)
+	_expect(is_equal_approx(rig.global_position.y, start) and rig.get_pan_offset() == NORTH,
+			"without an arm the focus stays at the target height even over the box")
+	rig.snap()
+	var arm := CameraArm.new()
+	rig.remove_child(rig.camera)
+	arm.add_child(rig.camera)
+	rig.add_child(arm)
+	rig.arm = arm
+	rig.height_follow_time = 12.0 * FRAME
+	rig.pan_return = OrbitCameraRig.PanReturn.ON_RELEASE
+	rig.pan_return_time = 1.0
+	var drag := InputEventAction.new()
+	drag.action = rig.pan_action
+	drag.pressed = true
+	rig._unhandled_input(drag)
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(0, -480)
+	rig._input(motion)
+	var heights := PackedFloat32Array()
+	for frame in 60:
+		rig._process(FRAME)
+		heights.append(rig.global_position.y)
+	var top := 6.0 + rig.focus_height
+	_expect(rig.is_panning() and rig.get_pan_offset().is_equal_approx(NORTH)
+			and heights[0] > start and heights[0] < top, "the first frame over the edge starts a gradual rise")
+	_expect(absf(heights[11] - lerpf(start, top, 0.95)) < 0.01 and absf(heights[-1] - top) < 0.001
+			and _max(heights) <= top + 0.001, "the focus rises 95% in height_follow_time and stops above the box")
+	drag.pressed = false
+	rig._input(drag)
+	var last := heights[-1]
+	var largest := 0.0
+	for frame in 60:
+		rig._process(FRAME)
+		if frame >= 57:
+			largest = maxf(largest, absf(rig.global_position.y - last))
+		last = rig.global_position.y
+	_expect(rig.get_pan_offset() == Vector2.ZERO and is_equal_approx(last, start) and largest < 0.01,
+			"on release the focus returns to the target with less than 1 cm per frame at the end")
+	rig.height_follow_time = 0.0
+	rig._pan.offset = Vector2(0, -0.25)
+	rig._process(FRAME)
+	var near_height := lerpf(start, rig.focus_height, smoothstep(0.0, 1.0, 0.25))
+	_expect(absf(rig.global_position.y - near_height) < 0.001, "the last metre blends the floor with the step")
+	arm.ignored_groups.clear()
+	rig._pan.offset = NORTH
+	rig._process(FRAME)
+	_expect(absf(rig.global_position.y - rig.focus_height - 8.0) < 0.001,
+			"with zero follow time a previously ignored roof raises the focus in one frame")
+	arm.collision_mask = 1
+	rig._process(FRAME)
+	_expect(absf(rig.global_position.y - top) < 0.001, "the arm mask excludes the roof and exposes the box")
+	arm.collision_mask = 0
+	rig.target.position.y += 0.5
+	rig._process(FRAME)
+	_expect(absf(rig.global_position.y - top) < 0.001, "a missed ray keeps the last height as the target rises")
+	rig.pan_enabled = false
+	rig.pan_enabled = true
+	rig._pan.offset = NORTH
+	rig._process(FRAME)
+	_expect(is_equal_approx(rig.global_position.y, start + 0.5), "a fresh pan over empty space starts at the target")
+	arm.collision_mask = 1
+	rig._process(FRAME)
+	rig.snap()
+	_expect(rig.get_pan_offset() == Vector2.ZERO and is_equal_approx(rig.global_position.y, start + 0.5),
+			"snap clears both the horizontal offset and the height immediately")
+	arm.collision_mask = 0
+	rig._pan.offset = NORTH
+	rig._process(FRAME)
+	_expect(is_equal_approx(rig.global_position.y, start + 0.5), "the next pan after snap forgets the box height")
+	rig.target.queue_free()
+	rig.queue_free()
+	roof.queue_free()
+	box.queue_free()
+
+
+func _check_pan_mountain() -> void:
+	print("\n== camera pan up the mountain")
+	var direction := -_rig.global_basis.z
+	await _teleport(Vector3(24, 0, -12))
+	_rig.look_along(Vector3.FORWARD)
+	_rig.snap()
+	_rig._pan.offset = Vector2(0, -12)
+	await _settle_camera()
+	var at := Vector3(24, 0, -24)
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 60.0, at + Vector3.DOWN * 60.0, 1)
+	var hit := _main.get_world_3d().direct_space_state.intersect_ray(ray)
+	var ground := NAN if hit.is_empty() else (hit.position as Vector3).y
+	var focus := _rig.global_position
+	print("mountain ground %.2f m, focus %.2f m" % [ground, focus.y])
+	_expect(_flat_distance(focus, at) < 0.05 and ground > 5.0 and focus.y >= ground + _rig.focus_height - 0.05,
+			"12 m north of the hero the focus clears the mountain slope by the configured height")
+	await _teleport(Vector3.ZERO)
+	_rig.look_along(direction)
+	_rig.snap()
 
 
 ## The follow turn: off, the camera does not turn by itself; at 0 it turns at once; at the demo's time it turns 95% in
