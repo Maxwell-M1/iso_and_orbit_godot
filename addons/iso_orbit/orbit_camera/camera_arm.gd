@@ -648,5 +648,13 @@ func _restore_camera() -> void:
 
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name == "length" and get_parent() is OrbitCameraRig:
-		property.usage |= PROPERTY_USAGE_READ_ONLY
+	if property.name != "length" or get_parent() == null:
+		return
+	# The rig already loads the arm. Inspect its script chain without a reference back to the rig:
+	# a cycle between these scripts keeps both alive at shutdown in Godot 4.7.
+	var script := get_parent().get_script() as Script
+	while script != null:
+		if script.get_global_name() == &"OrbitCameraRig":
+			property.usage |= PROPERTY_USAGE_READ_ONLY
+			return
+		script = script.get_base_script()

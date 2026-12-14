@@ -12,6 +12,7 @@ const MEADOW := "res://shared/world/levels/world/world.tscn"
 const ISLAND := "res://shared/world/levels/island/island.tscn"
 const YARD := "res://shared/world/levels/interact_yard/interact_yard.tscn"
 const PROBE := "res://tests/level_load_probe.gd"
+const BOOT_PROBE := "res://tests/boot_probe.gd"
 const LOADED := "level load probe: loaded"
 # How long one process may take, by the clock: the start, the load and the exit take a few seconds.
 const PROBE_TIMEOUT_MSEC := 60000
@@ -19,7 +20,8 @@ const STATIC_VAR := "(?m)^\\s*static\\s+var\\s+(\\w+)"
 
 
 func _checks() -> Array[Callable]:
-	var checks: Array[Callable] = [_check_autoloads_keep_no_statics]
+	var checks: Array[Callable] = [_check_autoloads_keep_no_statics,
+			_check_load.bind(ProjectSettings.get_setting("application/run/main_scene"), "boot")]
 	for level: String in [MEADOW, ISLAND, YARD]:
 		for way: String in ["set", "host"]:
 			checks.append(_check_load.bind(level, way))
@@ -66,6 +68,8 @@ static func _autoload_script(path: String) -> Script:
 
 func _check_load(level: String, way: String) -> void:
 	var by := "a LevelSet" if way == "set" else "a LevelHost"
+	if way == "boot":
+		by = "the first run of the demo"
 	print("\n== level load in a process of its own: %s by %s" % [level.get_file(), by])
 	var run := await _run_probe(level, way)
 	var output: String = run.output
@@ -79,7 +83,7 @@ func _check_load(level: String, way: String) -> void:
 	_expect(noted.is_empty(), "%s by %s: no error, warning or leak, at exit too" % [level.get_file(), by])
 
 
-## Runs [constant PROBE] in a process of its own: its exit code (-1 if it ran out of time, -2 if it did not start) and
+## Runs the probe in a process of its own: its exit code (-1 if it ran out of time, -2 if it did not start) and
 ## everything it printed.
 func _run_probe(level: String, way: String) -> Dictionary:
 	var command := godot_command()
@@ -88,7 +92,9 @@ func _run_probe(level: String, way: String) -> Dictionary:
 	var log := ProjectSettings.globalize_path(fixture_path("level-load-%s-%s.log" % [level.get_file(), way]))
 	var arguments := command.slice(1)
 	arguments.append_array(PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"),
-			"--log-file", log, "--script", PROBE, "--", "level=" + level, "way=" + way]))
+			"--log-file", log, "--script", BOOT_PROBE if way == "boot" else PROBE]))
+	if way != "boot":
+		arguments.append_array(PackedStringArray(["--", "level=" + level, "way=" + way]))
 	var process := OS.execute_with_pipe(command[0], arguments, false)
 	if process.is_empty():
 		return {code = -2, output = "could not start %s" % command[0]}

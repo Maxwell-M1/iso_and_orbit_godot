@@ -17,6 +17,7 @@ func setup(tree: SceneTree, main: Node3D) -> void:
 
 func _checks() -> Array[Callable]:
 	return [
+		_check_length_in_inspector,
 		_check_open_ground,
 		_check_keep_out,
 		_check_wall_at_camera,
@@ -28,6 +29,22 @@ func _checks() -> Array[Callable]:
 		_check_level_walls,
 		_check_arm_settings,
 	]
+
+
+func _check_length_in_inspector() -> void:
+	var parent := Node3D.new()
+	var independent := CameraArm.new()
+	parent.add_child(independent)
+	_expect(_length_read_only(_arm) and not _length_read_only(independent),
+			"only the rig controls the length of its arm, a standalone arm stays editable")
+	parent.free()
+
+
+static func _length_read_only(arm: CameraArm) -> bool:
+	for property: Dictionary in arm.get_property_list():
+		if property.name == "length":
+			return (property.usage & PROPERTY_USAGE_READ_ONLY) != 0
+	return false
 
 
 func _check_open_ground() -> void:

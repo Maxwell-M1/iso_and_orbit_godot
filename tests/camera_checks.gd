@@ -10,6 +10,7 @@ extends "res://tests/check_suite.gd"
 
 func _checks() -> Array[Callable]:
 	return [
+		_check_no_script_cycles,
 		_check_pan_key,
 		_check_pan_cursor,
 		_check_pan_modifier,
@@ -43,6 +44,12 @@ func _checks() -> Array[Callable]:
 		_check_turned_hero,
 		_check_rotating_signal,
 	]
+
+
+func _check_no_script_cycles() -> void:
+	var finder: GDScript = load("res://tests/debug_panels_checks.gd")
+	var cycle: PackedStringArray = finder.find_cycle(finder.script_references("res://addons/iso_orbit/orbit_camera/"))
+	_expect(cycle.is_empty(), "no cycle among camera scripts loaded at startup: %s" % " → ".join(cycle))
 
 
 func _pan_modifier(pressed: bool) -> void:
