@@ -52,7 +52,9 @@ const CHARACTER_LOOK := &"character/look"
 const CHARACTER_HOVER := &"character/hover"
 ## RMB pitches the camera with vertical mouse movement (OrbitCameraRig.mouse_pitch).
 const CAMERA_MOUSE_PITCH := &"camera/mouse_pitch"
+## Allow the player to move the camera away from the hero (OrbitCameraRig.pan_enabled).
 const CAMERA_PAN := &"camera/pan"
+## Move the camera opposite to the mouse (OrbitCameraRig.pan_inverted).
 const CAMERA_PAN_INVERTED := &"camera/pan_inverted"
 ## When to centre the camera on the hero after a drag (OrbitCameraRig.PanReturn).
 const CAMERA_PAN_RETURN := &"camera/pan_return"

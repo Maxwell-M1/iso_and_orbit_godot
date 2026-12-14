@@ -63,6 +63,7 @@ const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
 
 @export_group("Occlusion")
 ## Move in front of an obstacle that hides the focus even when the camera has room behind it.
+## With this off, the camera stays put. The focus is visible only if the game draws it through the obstacle.
 ## While panning, the arm keeps the focus in view. The character off to one side can still be hidden.
 @export var pull_in_on_occlusion := false
 ## Because of a hidden target, the camera does not come closer than this to the target: if there is less room in front

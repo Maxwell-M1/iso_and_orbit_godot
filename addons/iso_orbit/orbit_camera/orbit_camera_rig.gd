@@ -1060,7 +1060,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("The near/far distance and min/max pitch ranges must be ordered.")
 	# Project settings, not InputMap: in the editor InputMap holds only the editor's own actions.
 	if pan_enabled:
-		if (pan_action == &"" and pan_modifier_action == &"") or (pan_modifier_action != &"" and pan_drag_action == &""):
+		if (pan_action == &"" and pan_modifier_action == &"") \
+				or (pan_modifier_action != &"" and pan_drag_action == &""):
 			warnings.append("Assign a pan action or both the pan modifier and drag actions.")
 		if pan_limit_to_bounds and is_instance_valid(pan_bounds) and not (pan_bounds.shape is BoxShape3D \
 				or pan_bounds.shape is CylinderShape3D):
