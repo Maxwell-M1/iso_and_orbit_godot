@@ -540,7 +540,7 @@ font_size = 44
 [node name="Places" type="Node3D" parent="." unique_id=780694210]
 
 [node name="YardPlace" type="Area3D" parent="Places" unique_id=1060359571]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("11_783h0")

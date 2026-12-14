@@ -1124,6 +1124,17 @@ func _check_interaction_yard_level() -> void:
 	if yard == null or yard.scene_file_path != YARD_LEVEL:
 		return
 
+	# A whole party can arrive in one physics step. Reserve the places before any of the bodies move.
+	var arrival := SpawnPoint.find(yard)
+	var places: Array[Vector3] = []
+	for index in 8:
+		var place := SpawnPoint.find_free_place_around(arrival, arrival.global_transform, _player,
+				_player.global_basis, [], arrival.spacing)
+		if place.is_finite() and not places.has(place):
+			places.append(place)
+	_expect(places.size() == 8 and places[0].is_equal_approx(arrival.global_position),
+			"the yard has eight distinct arrival spots starting at the marker")
+
 	var stations := yard.get_node("NavigationRegion3D/Stations")
 	var lever_1a := stations.get_node("Station1Equal/Lever1A") as DemoLever
 	var lever_1b := stations.get_node("Station1Equal/Lever1B") as DemoLever
