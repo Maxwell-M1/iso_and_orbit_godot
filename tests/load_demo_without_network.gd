@@ -65,6 +65,9 @@ func _check() -> void:
 			tab_hidden = tabs.is_tab_hidden(tabs.get_tab_idx_from_control(network))
 			if not tab_hidden:
 				_fail("The settings window shows the Network tab without the network part.")
+			var last := tabs.get_tab_count() - 1
+			if tabs.get_tab_control(last).name != &"Updates" or tabs.is_tab_hidden(last):
+				_fail("Updates must remain the last visible tab without the network part.")
 		ui.close_top()
 	print("Demo without the network checked: %d resources, the game %s, the Network tab hidden %s" % [
 			paths.size(), game.scene_file_path, tab_hidden])

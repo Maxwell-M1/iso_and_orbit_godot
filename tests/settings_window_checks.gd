@@ -177,6 +177,42 @@ func _check_ui_root_departure() -> void:
 	await _frames(2)
 
 
+func _check_settings_layout(screen: UiScreen) -> void:
+	var tabs := screen.find_child("Tabs") as TabContainer
+	var pages: Array[StringName] = []
+	for index in tabs.get_tab_count():
+		var page := tabs.get_tab_control(index)
+		pages.append(page.name)
+		var list := page.get_node("Page/List") as VBoxContainer
+		var grouped := false
+		var compact := true
+		for child in list.get_children():
+			if child is Label:
+				continue
+			grouped = child is SettingGroup and child.get_child_count() > 0
+			if not grouped:
+				break
+			compact = compact and child.focus_mode == Control.FOCUS_NONE \
+					and child.get_theme_constant(&"separation") == list.get_theme_constant(&"separation")
+		_expect(grouped, "%s keeps every setting in a group" % page.name)
+		_expect(compact, "%s groups share the list spacing and skip keyboard focus" % page.name)
+	_expect(pages == [&"Gameplay", &"Camera", &"Character", &"Interface", &"Graphics", &"Rendering",
+			&"Image", &"Sound", &"Network", &"Updates"], "related settings stay together with Updates last")
+	_expect(tabs.get_tab_title(4) == "Display" and tabs.get_tab_title(5) == "Graphics",
+			"the display and graphics captions still match their pages")
+	var pan := screen.find_child("CameraPan")
+	for pair: Array in [["MousePitch", "KeepAim"], ["AlignPitch", "AlignHeight"], ["KeepOut", "PullIn"]]:
+		_expect(screen.find_child(pair[0]).get_parent() == screen.find_child(pair[1]).get_parent(),
+				"%s and %s share a camera group" % pair)
+	var group := pan.get_parent() as VBoxContainer
+	_expect(group is SettingGroup and group.get_child(0) == pan
+			and screen.find_child("PanRequireButton").get_parent() == group
+			and screen.find_child("PanHint").get_parent() == group
+			and screen.find_child("PanButtonHint").get_parent() == group
+			and screen.find_child("MousePitch").get_parent() != group,
+			"the pan switch heads its group with both hints and no unrelated controls")
+
+
 func _check_pan_settings(screen: UiScreen, settings: GameSettings) -> void:
 	var pan := screen.find_child("CameraPan") as CheckButton
 	var inverted := screen.find_child("PanInverted") as CheckButton
@@ -282,6 +318,7 @@ func _check_settings_window() -> void:
 	if not opened:
 		return
 	_expect(_tree.root.gui_get_focus_owner() == screen.initial_focus, "keyboard focus is on the first setting")
+	_check_settings_layout(screen)
 	_expect(rotating_before and not _rig.is_rotating() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE,
 			"opening the window ends camera rotation and frees the cursor")
 	_send_button(MOUSE_BUTTON_RIGHT, false, center)

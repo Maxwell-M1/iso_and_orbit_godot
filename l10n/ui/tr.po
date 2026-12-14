@@ -56,6 +56,38 @@ msgid "Settings"
 msgstr "Ayarlar"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Running with the mouse"
+msgstr "Fareyle koşma"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse controls"
+msgstr "Fare kontrolleri"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Automatic alignment"
+msgstr "Otomatik hizalama"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Obstacles"
+msgstr "Engeller"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Movement"
+msgstr "Hareket"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Debug panels"
+msgstr "Hata ayıklama panelleri"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On-screen hints"
+msgstr "Ekran ipuçları"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Motion and visibility"
+msgstr "Hareket ve görünürlük"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Controls"
 msgstr "Kontroller"
 

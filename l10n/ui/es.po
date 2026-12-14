@@ -56,6 +56,38 @@ msgid "Settings"
 msgstr "Configuración"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Running with the mouse"
+msgstr "Correr con el ratón"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Mouse controls"
+msgstr "Control con el ratón"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Automatic alignment"
+msgstr "Alineación automática"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Obstacles"
+msgstr "Obstáculos"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Movement"
+msgstr "Movimiento"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Debug panels"
+msgstr "Paneles de depuración"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On-screen hints"
+msgstr "Indicaciones en pantalla"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Motion and visibility"
+msgstr "Movimiento y visibilidad"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Controls"
 msgstr "Controles"
 

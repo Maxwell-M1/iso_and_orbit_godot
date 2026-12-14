@@ -1,7 +1,7 @@
 class_name DemoSettingsScreen
 extends UiScreen
-## The settings window (F10): controls, character, camera, display, graphics, image, interface, sound, updates and
-## network.
+## The settings window (F10): controls, camera, character, interface, display, graphics, image, sound,
+## optional network settings and updates.
 ##
 ## Each control is bound to its setting by itself ([SettingCheckButton], [SettingOptionButton], [SettingSlider],
 ## [SettingLanguageButton]), so the window only shows the dependencies between them and the hints. A new setting is a

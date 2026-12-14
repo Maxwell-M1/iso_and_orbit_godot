@@ -128,12 +128,15 @@ func _check_controls() -> void:
 	_expect(starts_at_camera and is_equal_approx(_world().sun.directional_shadow_fade_start, 1.0),
 			"the fade slider reaches both native endpoints without changing its percentage range")
 	fade.value = 50.0
-	_expect(blend.get_parent() == screen.find_child("ShadowHint").get_parent()
-			and blend.get_index() == screen.find_child("ShadowHint").get_index() + 1
-			and fade.get_parent().get_index() == blend.get_index() + 2
-			and screen.find_child("EffectsSeparator").get_index() == fade.get_parent().get_index() + 2
-			and not (screen.find_child("ShadowBlendHint") as Label).text.is_empty()
-			and not (screen.find_child("ShadowFadeHint") as Label).text.is_empty(),
+	var shadows := blend.get_parent()
+	var effects := screen.find_child("EffectsTitle").get_parent()
+	var blend_hint := screen.find_child("ShadowBlendHint") as Label
+	var fade_hint := screen.find_child("ShadowFadeHint") as Label
+	_expect(shadows is SettingGroup and effects is SettingGroup
+			and effects.get_parent() == shadows.get_parent() and effects.get_index() == shadows.get_index() + 1
+			and shadows.get_children().slice(-5) == [screen.find_child("ShadowHint"), blend, blend_hint,
+					fade.get_parent(), fade_hint]
+			and not blend_hint.text.is_empty() and not fade_hint.text.is_empty(),
 			"both transition controls and their hints follow shadow distance before the screen-space effects")
 	if GameSettings.supports_render_setting(GameSettings.IMAGE_SSAO):
 		(screen.find_child("Ssao") as CheckButton).button_pressed = false

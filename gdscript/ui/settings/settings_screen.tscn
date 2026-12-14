@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bp5icaxu1gxoa" path="res://gdscript/ui/settings/settings_screen.gd" id="1_screen"]
 [ext_resource type="Script" uid="uid://brcyv0y6cw5pp" path="res://gdscript/ui/settings/setting_check_button.gd" id="2_check"]
 [ext_resource type="Script" uid="uid://cxhf2su68xstx" path="res://gdscript/ui/settings/setting_option_button.gd" id="3_option"]
+[ext_resource type="Script" uid="uid://disi20yk3skf0" path="res://gdscript/ui/settings/setting_group.gd" id="3_r8vme"]
 [ext_resource type="Script" uid="uid://b4ctkjfjpifij" path="res://gdscript/ui/settings/setting_slider.gd" id="4_slider"]
 [ext_resource type="Script" uid="uid://dtnbeja0qq8g1" path="res://gdscript/ui/settings/setting_framing_button.gd" id="5_3e35o"]
 [ext_resource type="Script" uid="uid://cda01lqluddgm" path="res://gdscript/ui/settings/setting_language_button.gd" id="5_language"]
@@ -19,7 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_screen")
-initial_focus = NodePath("Center/Window/Layout/Tabs/Gameplay/Page/List/HoldModeRow/HoldMode")
+initial_focus = NodePath("Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup/HoldModeRow/HoldMode")
 
 [node name="Dim" type="ColorRect" parent="." unique_id=1187101852]
 layout_mode = 1
@@ -70,8 +71,8 @@ size_flags_vertical = 3
 current_tab = 0
 clip_tabs = false
 tab_0/title = "Controls"
-tab_3/title = "Display"
-tab_4/title = "Graphics"
+tab_4/title = "Display"
+tab_5/title = "Graphics"
 
 [node name="Gameplay" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=773889368]
 layout_mode = 2
@@ -89,15 +90,25 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="HoldModeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=2034764196]
+[node name="RunGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=7798999]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="RunGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=786377974]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Running with the mouse"
+
+[node name="HoldModeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=2034764196]
 layout_mode = 2
 
-[node name="HoldModeLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/HoldModeRow" unique_id=568442703]
+[node name="HoldModeLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup/HoldModeRow" unique_id=568442703]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Held {move_to_cursor}"
 
-[node name="HoldMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/HoldModeRow" unique_id=1459561898]
+[node name="HoldMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup/HoldModeRow" unique_id=1459561898]
 layout_mode = 2
 selected = 0
 item_count = 2
@@ -108,15 +119,46 @@ popup/item_1/id = 1
 script = ExtResource("3_option")
 key = &"gameplay/hold_mode"
 
-[node name="CameraKeysRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1017678601]
+[node name="HideCursor" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=1106868331]
+layout_mode = 2
+text = "Hide the cursor while running with {move_to_cursor} held"
+script = ExtResource("2_check")
+key = &"gameplay/hide_cursor_on_hold"
+
+[node name="HideCursorHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=1727105276]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "The cursor hides as soon as a press becomes a hold and comes back on release, where you aimed."
+autowrap_mode = 3
+
+[node name="LookAround" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=1626863696]
+layout_mode = 2
+text = "{camera_rotate} while running with {move_to_cursor} only turns the camera"
+script = ExtResource("2_check")
+key = &"gameplay/look_around"
+
+[node name="LookAroundHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/RunGroup" unique_id=252707882]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "{move_to_cursor}, then {camera_rotate}: look around while the character keeps its course; afterwards the mouse steers on from where you aimed. {camera_rotate} first, or both together: run where the camera looks. Off: {move_to_cursor} and {camera_rotate} run where the camera looks in any order."
+autowrap_mode = 3
+
+[node name="MovementKeys" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1309479988]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="CameraKeysRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys" unique_id=1017678601]
 layout_mode = 2
 
-[node name="CameraKeysLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/CameraKeysRow" unique_id=277778925]
+[node name="CameraKeysLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/CameraKeysRow" unique_id=277778925]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "{camera_rotate} + {move_forward+move_left+move_back+move_right}"
 
-[node name="CameraKeys" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/CameraKeysRow" unique_id=4572157]
+[node name="CameraKeys" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/CameraKeysRow" unique_id=4572157]
 layout_mode = 2
 selected = 2
 item_count = 3
@@ -129,15 +171,15 @@ popup/item_2/id = 2
 script = ExtResource("3_option")
 key = &"gameplay/camera_keys_mode"
 
-[node name="CameraSteerKeysRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1916415384]
+[node name="CameraSteerKeysRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys" unique_id=1916415384]
 layout_mode = 2
 
-[node name="CameraSteerKeysLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/CameraSteerKeysRow" unique_id=1451016576]
+[node name="CameraSteerKeysLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/CameraSteerKeysRow" unique_id=1451016576]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "{move_to_cursor} + {camera_rotate} + {move_left/move_right}"
 
-[node name="CameraSteerKeys" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/CameraSteerKeysRow" unique_id=258589890]
+[node name="CameraSteerKeys" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/CameraSteerKeysRow" unique_id=258589890]
 layout_mode = 2
 selected = 2
 item_count = 3
@@ -150,16 +192,16 @@ popup/item_2/id = 2
 script = ExtResource("3_option")
 key = &"gameplay/camera_steer_keys_mode"
 
-[node name="BackwardSlowdownRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=2100046790]
+[node name="BackwardSlowdownRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys" unique_id=2100046790]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BackwardSlowdownLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/BackwardSlowdownRow" unique_id=1896338999]
+[node name="BackwardSlowdownLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/BackwardSlowdownRow" unique_id=1896338999]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Backing up ({move_back}) slower by"
 
-[node name="BackwardSlowdown" type="HSlider" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/BackwardSlowdownRow" unique_id=1852846159 node_paths=PackedStringArray("value_label")]
+[node name="BackwardSlowdown" type="HSlider" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/BackwardSlowdownRow" unique_id=1852846159 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -172,54 +214,33 @@ key = &"gameplay/backward_slowdown"
 value_label = NodePath("../BackwardSlowdownValue")
 value_format = "%d%%"
 
-[node name="BackwardSlowdownValue" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/BackwardSlowdownRow" unique_id=662641169]
+[node name="BackwardSlowdownValue" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys/BackwardSlowdownRow" unique_id=662641169]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "30%"
 horizontal_alignment = 2
 
-[node name="CameraKeysHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1671307352]
+[node name="CameraKeysHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/MovementKeys" unique_id=1671307352]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "With {camera_rotate}, {move_forward} leads where the camera looks. Sidestepping, the character faces the way the camera does: {move_left} and {move_right} step aside, {move_back} backs up. Turning, the character faces the way they go: {move_left} and {move_right} go left and right, {move_back} toward the camera. With {move_to_cursor} + {camera_rotate}, {move_left} and {move_right} veer the run diagonally forward."
 autowrap_mode = 3
 
-[node name="HideCursor" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1106868331]
+[node name="InteractionGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=37115592]
 layout_mode = 2
-text = "Hide the cursor while running with {move_to_cursor} held"
-script = ExtResource("2_check")
-key = &"gameplay/hide_cursor_on_hold"
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="HideCursorHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1727105276]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "The cursor hides as soon as a press becomes a hold and comes back on release, where you aimed."
-autowrap_mode = 3
-
-[node name="LookAround" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1626863696]
-layout_mode = 2
-text = "{camera_rotate} while running with {move_to_cursor} only turns the camera"
-script = ExtResource("2_check")
-key = &"gameplay/look_around"
-
-[node name="LookAroundHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=252707882]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "{move_to_cursor}, then {camera_rotate}: look around while the character keeps its course; afterwards the mouse steers on from where you aimed. {camera_rotate} first, or both together: run where the camera looks. Off: {move_to_cursor} and {camera_rotate} run where the camera looks in any order."
-autowrap_mode = 3
-
-[node name="InteractionRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=180726067]
+[node name="InteractionRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup" unique_id=180726067]
 layout_mode = 2
 
-[node name="InteractionLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionRow" unique_id=2055028903]
+[node name="InteractionLabel" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup/InteractionRow" unique_id=2055028903]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Interaction"
 
-[node name="InteractionMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionRow" unique_id=2138877969]
+[node name="InteractionMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup/InteractionRow" unique_id=2138877969]
 layout_mode = 2
 selected = 0
 item_count = 3
@@ -232,25 +253,468 @@ popup/item_2/id = 2
 script = ExtResource("3_option")
 key = &"gameplay/interaction_mode"
 
-[node name="InteractionHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=170439251]
+[node name="InteractionHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup" unique_id=170439251]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Hover and click objects with {move_to_cursor}, use nearby objects with {interact}, or enable both."
 autowrap_mode = 3
 
-[node name="HighlightNearby" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=1569629677]
+[node name="HighlightNearby" type="CheckButton" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup" unique_id=1569629677]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Highlight nearby object for {interact}"
 script = ExtResource("2_check")
 key = &"gameplay/highlight_nearby"
 
-[node name="HighlightNearbyHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List" unique_id=243307034]
+[node name="HighlightNearbyHint" type="Label" parent="Center/Window/Layout/Tabs/Gameplay/Page/List/InteractionGroup" unique_id=243307034]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Highlights the closest object you can use with {interact}, even without pointing the mouse at it."
+autowrap_mode = 3
+
+[node name="Camera" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1086781267]
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+metadata/_tab_name = "Camera"
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Camera" unique_id=882438634]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page" unique_id=1278833676]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="ProfileGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1991923308]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="FramingRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/ProfileGroup" unique_id=827211454]
+layout_mode = 2
+
+[node name="FramingLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/ProfileGroup/FramingRow" unique_id=560199169]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camera profile"
+
+[node name="Framing" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/ProfileGroup/FramingRow" unique_id=170091340]
+layout_mode = 2
+script = ExtResource("5_3e35o")
+
+[node name="FramingHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/ProfileGroup" unique_id=1181528371]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "How the camera tilts and how far away it stays at each height."
+autowrap_mode = 3
+
+[node name="MouseGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1817998202]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="MouseGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/MouseGroup" unique_id=238638951]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Mouse controls"
+
+[node name="MousePitch" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/MouseGroup" unique_id=670524662]
+layout_mode = 2
+text = "{camera_rotate} tilts the camera up and down"
+script = ExtResource("2_check")
+key = &"camera/mouse_pitch"
+
+[node name="MousePitchHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/MouseGroup" unique_id=1465907264]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Off: {camera_rotate} with the mouse only orbits the camera around the character, and {camera_zoom_in/camera_zoom_out} sets its height and tilt."
+autowrap_mode = 3
+
+[node name="KeepAim" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/MouseGroup" unique_id=867885991]
+layout_mode = 2
+text = "The cursor keeps its aim while the camera turns"
+script = ExtResource("2_check")
+key = &"camera/keep_aim"
+
+[node name="KeepAimHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/MouseGroup" unique_id=839692605]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "While {move_to_cursor} is held, the cursor moves with the world and the character runs where you aimed. Without this the cursor stays put on the screen and the character veers toward it, like a steered car."
+autowrap_mode = 3
+
+[node name="PanGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1082209067]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="CameraPan" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=1763450902]
+layout_mode = 2
+text = "Camera pan"
+script = ExtResource("2_check")
+key = &"camera/pan"
+
+[node name="PanReturnRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=145127496]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PanReturnLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup/PanReturnRow" unique_id=558998520]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Return to hero"
+
+[node name="PanReturn" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup/PanReturnRow" unique_id=1477654017]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "When the hero moves"
+popup/item_0/id = 0
+popup/item_1/text = "On release"
+popup/item_1/id = 1
+script = ExtResource("3_option")
+key = &"camera/pan_return"
+
+[node name="PanSpeedRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=1005576269]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PanSpeedLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup/PanSpeedRow" unique_id=1649845233]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camera pan speed"
+
+[node name="PanSpeed" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup/PanSpeedRow" unique_id=314707667 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 10.0
+max_value = 300.0
+step = 5.0
+value = 100.0
+script = ExtResource("4_slider")
+key = &"camera/pan_speed"
+value_label = NodePath("../PanSpeedValue")
+value_format = "%.0f%%"
+
+[node name="PanSpeedValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup/PanSpeedRow" unique_id=1543598777]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="PanInverted" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=86609754]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Invert camera pan"
+script = ExtResource("2_check")
+key = &"camera/pan_inverted"
+
+[node name="PanRequireButton" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=241844455]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hold {camera_pan_drag}"
+script = ExtResource("2_check")
+key = &"camera/pan_require_button"
+
+[node name="PanHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=1466015000]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+autowrap_mode = 3
+
+[node name="PanButtonHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanGroup" unique_id=1528690911]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
+autowrap_mode = 3
+
+[node name="FollowGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1335311461]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="CameraFollow" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup" unique_id=58125956]
+layout_mode = 2
+text = "Turn the camera to follow the run"
+script = ExtResource("2_check")
+key = &"camera/follow"
+
+[node name="FollowTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup" unique_id=310171827]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FollowTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowTimeRow" unique_id=6149513]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Turn in"
+
+[node name="FollowTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowTimeRow" unique_id=872491574 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 10.0
+step = 0.1
+value = 1.1
+script = ExtResource("4_slider")
+key = &"camera/follow_time"
+value_label = NodePath("../FollowTimeValue")
+value_format = "%.1f s"
+zero_text = "instant"
+
+[node name="FollowTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowTimeRow" unique_id=1973715928]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "1.1 s"
+horizontal_alignment = 2
+
+[node name="FollowExceptToward" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup" unique_id=1816944344]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Except a run toward the camera"
+script = ExtResource("2_check")
+key = &"camera/follow_except_toward"
+
+[node name="FollowExceptTowardRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup" unique_id=1115818560]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FollowExceptTowardLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowExceptTowardRow" unique_id=291486642]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Angle"
+
+[node name="FollowExceptTowardAngle" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowExceptTowardRow" unique_id=1007230758 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 5.0
+max_value = 60.0
+value = 30.0
+script = ExtResource("4_slider")
+key = &"camera/follow_except_toward_angle"
+value_label = NodePath("../FollowExceptTowardValue")
+value_format = "%d°"
+
+[node name="FollowExceptTowardValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup/FollowExceptTowardRow" unique_id=1058533279]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "30°"
+horizontal_alignment = 2
+
+[node name="FollowExceptTowardHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowGroup" unique_id=1647797562]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "When the character runs toward you, straight at the camera or up to this angle off, the camera does not swing round. A run farther to the side turns it, gently at first. Off: the camera turns behind any run."
+autowrap_mode = 3
+
+[node name="PitchGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1635320944]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="PitchGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1703396079]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Automatic alignment"
+
+[node name="AlignPitch" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=575015985]
+layout_mode = 2
+text = "Align the camera tilt on the run"
+script = ExtResource("2_check")
+key = &"camera/align_pitch"
+
+[node name="AlignPitchRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1213410320]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AlignPitchLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchRow" unique_id=1912494687]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tilt down"
+
+[node name="AlignPitchAngle" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchRow" unique_id=415199222 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 8.0
+max_value = 80.0
+value = 22.0
+script = ExtResource("4_slider")
+key = &"camera/align_pitch_angle"
+value_label = NodePath("../AlignPitchValue")
+value_format = "%d°"
+
+[node name="AlignPitchValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchRow" unique_id=1505716603]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "22°"
+horizontal_alignment = 2
+
+[node name="AlignPitchTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1727794186]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AlignPitchTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchTimeRow" unique_id=349447366]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Align the tilt in"
+
+[node name="AlignPitchTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchTimeRow" unique_id=1059091029 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 10.0
+step = 0.1
+value = 1.1
+script = ExtResource("4_slider")
+key = &"camera/align_pitch_time"
+value_label = NodePath("../AlignPitchTimeValue")
+value_format = "%.1f s"
+zero_text = "instant"
+
+[node name="AlignPitchTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignPitchTimeRow" unique_id=39392568]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "1.1 s"
+horizontal_alignment = 2
+
+[node name="AlignPitchHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1742142703]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "While the character runs, the camera eases to this tilt. {camera_zoom_in/camera_zoom_out} (and {camera_rotate}, if it tilts the camera) changes the tilt as usual, and on the run it eases back."
+autowrap_mode = 3
+
+[node name="AlignHeight" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1350904367]
+layout_mode = 2
+text = "Align the camera height on the run"
+script = ExtResource("2_check")
+key = &"camera/align_height"
+
+[node name="AlignHeightRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1100304885]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AlignHeightLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightRow" unique_id=582260496]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Height"
+
+[node name="AlignHeightLevel" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightRow" unique_id=1846568890 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+step = 5.0
+value = 55.0
+script = ExtResource("4_slider")
+key = &"camera/align_height_level"
+value_label = NodePath("../AlignHeightValue")
+value_format = "%d%%"
+
+[node name="AlignHeightValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightRow" unique_id=1840754046]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "55%"
+horizontal_alignment = 2
+
+[node name="AlignHeightTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=54627020]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AlignHeightTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightTimeRow" unique_id=597280544]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Align the height in"
+
+[node name="AlignHeightTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightTimeRow" unique_id=1049991850 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 10.0
+step = 0.1
+value = 1.5
+script = ExtResource("4_slider")
+key = &"camera/align_height_time"
+value_label = NodePath("../AlignHeightTimeValue")
+value_format = "%.1f s"
+zero_text = "instant"
+
+[node name="AlignHeightTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup/AlignHeightTimeRow" unique_id=754619241]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "1.5 s"
+horizontal_alignment = 2
+
+[node name="AlignHeightHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=995520825]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "While the character runs, the camera eases to this height: 0% is lowered all the way, 100% raised all the way. {camera_zoom_in/camera_zoom_out} changes the height as usual, and on the run it eases back. With the tilt aligned too, the tilt stays as it is."
+autowrap_mode = 3
+
+[node name="FollowWaitHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PitchGroup" unique_id=1208248058]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "After you turn the camera with {camera_rotate}, it neither turns, tilts nor changes height on its own until the character stops or you start a new run with {move_to_cursor}."
+autowrap_mode = 3
+
+[node name="ObstacleGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=112444294]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="ObstacleGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/ObstacleGroup" unique_id=1384044375]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Obstacles"
+
+[node name="KeepOut" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/ObstacleGroup" unique_id=236709129]
+layout_mode = 2
+text = "The camera stops at obstacles behind it"
+script = ExtResource("2_check")
+key = &"camera/keep_out_of_geometry"
+
+[node name="KeepOutHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/ObstacleGroup" unique_id=1283954706]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "A mountain or a wall behind: the camera does not go inside but moves toward the character until there is room behind."
+autowrap_mode = 3
+
+[node name="PullIn" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/ObstacleGroup" unique_id=1480492367]
+layout_mode = 2
+text = "Move in when the character is hidden"
+script = ExtResource("2_check")
+key = &"camera/pull_in_on_occlusion"
+
+[node name="PullInHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/ObstacleGroup" unique_id=1607909096]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "A fence or a wall hides the character almost entirely: the camera moves in front of the obstacle. Off: the character shows as a silhouette through the obstacle."
 autowrap_mode = 3
 
 [node name="Character" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=609635309]
@@ -258,7 +722,7 @@ visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 1
+metadata/_tab_index = 2
 metadata/_tab_name = "Character"
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Character" unique_id=1351573803]
@@ -270,15 +734,20 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="LookRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1259032127]
+[node name="AppearanceGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=493549575]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="LookRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List/AppearanceGroup" unique_id=1259032127]
 layout_mode = 2
 
-[node name="LookLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/LookRow" unique_id=1528221577]
+[node name="LookLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/AppearanceGroup/LookRow" unique_id=1528221577]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Hero look"
 
-[node name="Look" type="OptionButton" parent="Center/Window/Layout/Tabs/Character/Page/List/LookRow" unique_id=880651493]
+[node name="Look" type="OptionButton" parent="Center/Window/Layout/Tabs/Character/Page/List/AppearanceGroup/LookRow" unique_id=880651493]
 unique_name_in_owner = true
 layout_mode = 2
 selected = 7
@@ -306,55 +775,70 @@ popup/item_9/id = 10
 script = ExtResource("3_option")
 key = &"character/look"
 
-[node name="LookHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1867212629]
+[node name="LookHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/AppearanceGroup" unique_id=1867212629]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "All looks stand in a row south of the road to the ramp, each with its number overhead."
 autowrap_mode = 3
 
-[node name="Hover" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=127368402]
+[node name="TravelGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1703670595]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="TravelGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/TravelGroup" unique_id=1134978888]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Movement"
+
+[node name="Hover" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List/TravelGroup" unique_id=127368402]
 layout_mode = 2
 text = "Float above the ground"
 script = ExtResource("2_check")
 key = &"character/hover"
 
-[node name="HoverHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=76357822]
+[node name="HoverHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/TravelGroup" unique_id=76357822]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "The hero hangs above the ground and glides over stairs, with no footsteps. Slopes, stairs and jumps work as usual."
 autowrap_mode = 3
 
-[node name="LedgeGuard" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1517570522]
+[node name="LedgeGuard" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List/TravelGroup" unique_id=1517570522]
 layout_mode = 2
 text = "Don't fall off ledges"
 script = ExtResource("2_check")
 key = &"gameplay/ledge_guard"
 
-[node name="LedgeGuardHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=732536581]
+[node name="LedgeGuardHint" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/TravelGroup" unique_id=732536581]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "At an edge the character stops, or slides along it when running at an angle, as along a wall. Low steps can still be walked down."
 autowrap_mode = 3
 
-[node name="Jump" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=957974222]
+[node name="JumpGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1951914772]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="Jump" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpGroup" unique_id=957974222]
 layout_mode = 2
 text = "Jump ({jump})"
 script = ExtResource("2_check")
 key = &"character/jump"
 
-[node name="JumpHeightRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1384488670]
+[node name="JumpHeightRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpGroup" unique_id=1384488670]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="JumpHeightLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpHeightRow" unique_id=135257302]
+[node name="JumpHeightLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpGroup/JumpHeightRow" unique_id=135257302]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Jump height"
 
-[node name="JumpHeight" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpHeightRow" unique_id=881540038 node_paths=PackedStringArray("value_label")]
+[node name="JumpHeight" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpGroup/JumpHeightRow" unique_id=881540038 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -368,28 +852,33 @@ key = &"character/jump_height"
 value_label = NodePath("../JumpHeightValue")
 value_format = "%.1f m"
 
-[node name="JumpHeightValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpHeightRow" unique_id=285715345]
+[node name="JumpHeightValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/JumpGroup/JumpHeightRow" unique_id=285715345]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "1.0 m"
 horizontal_alignment = 2
 
-[node name="Sprint" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=2074448784]
+[node name="SprintGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1350516562]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="Sprint" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup" unique_id=2074448784]
 layout_mode = 2
 text = "Sprint ({sprint})"
 script = ExtResource("2_check")
 key = &"character/sprint"
 
-[node name="SprintModeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1885042289]
+[node name="SprintModeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup" unique_id=1885042289]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SprintModeLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintModeRow" unique_id=2030476084]
+[node name="SprintModeLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintModeRow" unique_id=2030476084]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "{sprint}"
 
-[node name="SprintMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintModeRow" unique_id=1600618409]
+[node name="SprintMode" type="OptionButton" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintModeRow" unique_id=1600618409]
 unique_name_in_owner = true
 layout_mode = 2
 selected = 0
@@ -401,16 +890,16 @@ popup/item_1/id = 1
 script = ExtResource("3_option")
 key = &"character/sprint_mode"
 
-[node name="SprintBonusRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1197762226]
+[node name="SprintBonusRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup" unique_id=1197762226]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SprintBonusLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintBonusRow" unique_id=295059651]
+[node name="SprintBonusLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintBonusRow" unique_id=295059651]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Speed bonus"
 
-[node name="SprintBonus" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintBonusRow" unique_id=544634512 node_paths=PackedStringArray("value_label")]
+[node name="SprintBonus" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintBonusRow" unique_id=544634512 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -423,29 +912,29 @@ key = &"character/sprint_bonus"
 value_label = NodePath("../SprintBonusValue")
 value_format = "+%d%%"
 
-[node name="SprintBonusValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintBonusRow" unique_id=885503625]
+[node name="SprintBonusValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintBonusRow" unique_id=885503625]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "+50%"
 horizontal_alignment = 2
 
-[node name="Fatigue" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=1485362436]
+[node name="Fatigue" type="CheckButton" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup" unique_id=1485362436]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Sprint fatigue"
 script = ExtResource("2_check")
 key = &"character/fatigue"
 
-[node name="SprintDurationRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List" unique_id=32658529]
+[node name="SprintDurationRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup" unique_id=32658529]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SprintDurationLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintDurationRow" unique_id=505812562]
+[node name="SprintDurationLabel" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintDurationRow" unique_id=505812562]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Stamina lasts"
 
-[node name="SprintDuration" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintDurationRow" unique_id=2080589227 node_paths=PackedStringArray("value_label")]
+[node name="SprintDuration" type="HSlider" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintDurationRow" unique_id=2080589227 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -459,416 +948,206 @@ key = &"character/sprint_duration"
 value_label = NodePath("../SprintDurationValue")
 value_format = "%.1f s"
 
-[node name="SprintDurationValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintDurationRow" unique_id=821413167]
+[node name="SprintDurationValue" type="Label" parent="Center/Window/Layout/Tabs/Character/Page/List/SprintGroup/SprintDurationRow" unique_id=821413167]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "5.0 s"
 horizontal_alignment = 2
 
-[node name="Camera" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1086781267]
+[node name="Interface" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1586534465]
 visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 2
-metadata/_tab_name = "Camera"
+metadata/_tab_index = 3
+metadata/_tab_name = "Interface"
 
-[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Camera" unique_id=882438634]
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Interface" unique_id=753602007]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TabPage"
 
-[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page" unique_id=1278833676]
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page" unique_id=138338418]
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="FramingRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=827211454]
+[node name="LanguageGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1827942861]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="LanguageRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List/LanguageGroup" unique_id=1401091648]
 layout_mode = 2
 
-[node name="FramingLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FramingRow" unique_id=560199169]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Camera profile"
-
-[node name="Framing" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/FramingRow" unique_id=170091340]
-layout_mode = 2
-script = ExtResource("5_3e35o")
-
-[node name="FramingHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1181528371]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "How the camera tilts and how far away it stays at each height."
-autowrap_mode = 3
-
-[node name="CameraPan" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1763450902]
-layout_mode = 2
-text = "Camera pan"
-script = ExtResource("2_check")
-key = &"camera/pan"
-
-[node name="PanReturnRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=145127496]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="PanReturnLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanReturnRow" unique_id=558998520]
+[node name="LanguageLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/LanguageGroup/LanguageRow" unique_id=343438059]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Return to hero"
+text = "Language"
 
-[node name="PanReturn" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanReturnRow" unique_id=1477654017]
-unique_name_in_owner = true
+[node name="Language" type="OptionButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/LanguageGroup/LanguageRow" unique_id=1010631891]
 layout_mode = 2
-selected = 0
-item_count = 2
-popup/item_0/text = "When the hero moves"
-popup/item_0/id = 0
-popup/item_1/text = "On release"
-popup/item_1/id = 1
-script = ExtResource("3_option")
-key = &"camera/pan_return"
+script = ExtResource("5_language")
+key = &"interface/language"
 
-[node name="PanSpeedRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1005576269]
-unique_name_in_owner = true
+[node name="ScaleGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=660414841]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="UiScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup" unique_id=1793813605]
 layout_mode = 2
 
-[node name="PanSpeedLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanSpeedRow" unique_id=1649845233]
+[node name="UiScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/UiScaleRow" unique_id=1105682579]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Camera pan speed"
+text = "Interface scale"
 
-[node name="PanSpeed" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanSpeedRow" unique_id=314707667 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
+[node name="UiScale" type="HSlider" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/UiScaleRow" unique_id=686238294 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
-min_value = 10.0
-max_value = 300.0
+min_value = 50.0
 step = 5.0
+value = 75.0
+script = ExtResource("4_slider")
+key = &"interface/ui_scale"
+value_label = NodePath("../UiScaleValue")
+value_format = "%d%%"
+apply_on_release = true
+
+[node name="UiScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/UiScaleRow" unique_id=1605041896]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "75%"
+horizontal_alignment = 2
+
+[node name="UiScaleHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup" unique_id=175410236]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
+autowrap_mode = 3
+
+[node name="CursorScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup" unique_id=1337286254]
+layout_mode = 2
+
+[node name="CursorScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/CursorScaleRow" unique_id=114979008]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cursor scale"
+
+[node name="CursorScale" type="HSlider" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/CursorScaleRow" unique_id=575619884 node_paths=PackedStringArray("value_label")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 200.0
+step = 10.0
 value = 100.0
 script = ExtResource("4_slider")
-key = &"camera/pan_speed"
-value_label = NodePath("../PanSpeedValue")
-value_format = "%.0f%%"
+key = &"interface/cursor_scale"
+value_label = NodePath("../CursorScaleValue")
+value_format = "%d%%"
 
-[node name="PanSpeedValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanSpeedRow" unique_id=1543598777]
+[node name="CursorScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup/CursorScaleRow" unique_id=829459164]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="PanInverted" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=86609754]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Invert camera pan"
-script = ExtResource("2_check")
-key = &"camera/pan_inverted"
-
-[node name="PanRequireButton" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=241844455]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Hold {camera_pan_drag}"
-script = ExtResource("2_check")
-key = &"camera/pan_require_button"
-
-[node name="PanHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1466015000]
-unique_name_in_owner = true
+[node name="CursorScaleHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/ScaleGroup" unique_id=478384355]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
-text = "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+text = "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
 autowrap_mode = 3
 
-[node name="PanButtonHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1528690911]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(360, 0)
+[node name="PanelsGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1128928842]
 layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
-autowrap_mode = 3
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="MousePitch" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=670524662]
+[node name="PanelsGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=811633530]
 layout_mode = 2
-text = "{camera_rotate} tilts the camera up and down"
+theme_override_font_sizes/font_size = 20
+text = "Debug panels"
+
+[node name="FpsCounter" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=1399738848]
+layout_mode = 2
+text = "FPS counter"
 script = ExtResource("2_check")
-key = &"camera/mouse_pitch"
+key = &"interface/fps_counter"
 
-[node name="MousePitchHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1465907264]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Off: {camera_rotate} with the mouse only orbits the camera around the character, and {camera_zoom_in/camera_zoom_out} sets its height and tilt."
-autowrap_mode = 3
-
-[node name="CameraFollow" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=58125956]
-layout_mode = 2
-text = "Turn the camera to follow the run"
-script = ExtResource("2_check")
-key = &"camera/follow"
-
-[node name="FollowTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=310171827]
-unique_name_in_owner = true
+[node name="DebugPanelSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=81614494]
 layout_mode = 2
 
-[node name="FollowTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowTimeRow" unique_id=6149513]
+[node name="DebugPanelSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup/DebugPanelSizeRow" unique_id=713903595]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Turn in"
+text = "Debug panel size"
 
-[node name="FollowTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowTimeRow" unique_id=872491574 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+[node name="DebugPanelSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup/DebugPanelSizeRow" unique_id=2100916088]
 layout_mode = 2
-size_flags_vertical = 4
-max_value = 10.0
-step = 0.1
-value = 1.1
-script = ExtResource("4_slider")
-key = &"camera/follow_time"
-value_label = NodePath("../FollowTimeValue")
-value_format = "%.1f s"
-zero_text = "instant"
+selected = 2
+item_count = 4
+popup/item_0/text = "Tiny"
+popup/item_0/id = 0
+popup/item_1/text = "Small"
+popup/item_1/id = 1
+popup/item_2/text = "Normal"
+popup/item_2/id = 2
+popup/item_3/text = "Large"
+popup/item_3/id = 3
+script = ExtResource("3_option")
+key = &"interface/debug_panel_size"
 
-[node name="FollowTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowTimeRow" unique_id=1973715928]
-custom_minimum_size = Vector2(64, 0)
+[node name="DebugPanelSizeHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=1862725852]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-text = "1.1 s"
-horizontal_alignment = 2
+theme_type_variation = &"HintLabel"
+text = "The FPS counter and the network panels. The size stays the same at any interface scale."
+autowrap_mode = 3
 
-[node name="FollowExceptToward" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1816944344]
-unique_name_in_owner = true
+[node name="CharacterState" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=419731973]
 layout_mode = 2
-text = "Except a run toward the camera"
+text = "Character state and events"
 script = ExtResource("2_check")
-key = &"camera/follow_except_toward"
+key = &"interface/character_state"
 
-[node name="FollowExceptTowardRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1115818560]
-unique_name_in_owner = true
+[node name="InteractablesDebug" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/PanelsGroup" unique_id=1464514561]
 layout_mode = 2
-
-[node name="FollowExceptTowardLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowExceptTowardRow" unique_id=291486642]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Angle"
-
-[node name="FollowExceptTowardAngle" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowExceptTowardRow" unique_id=1007230758 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-min_value = 5.0
-max_value = 60.0
-value = 30.0
-script = ExtResource("4_slider")
-key = &"camera/follow_except_toward_angle"
-value_label = NodePath("../FollowExceptTowardValue")
-value_format = "%d°"
-
-[node name="FollowExceptTowardValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/FollowExceptTowardRow" unique_id=1058533279]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "30°"
-horizontal_alignment = 2
-
-[node name="FollowExceptTowardHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1647797562]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "When the character runs toward you, straight at the camera or up to this angle off, the camera does not swing round. A run farther to the side turns it, gently at first. Off: the camera turns behind any run."
-autowrap_mode = 3
-
-[node name="AlignPitch" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=575015985]
-layout_mode = 2
-text = "Align the camera tilt on the run"
+text = "Objects: click areas and reach"
 script = ExtResource("2_check")
-key = &"camera/align_pitch"
+key = &"interface/interactables_debug"
 
-[node name="AlignPitchRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1213410320]
-unique_name_in_owner = true
+[node name="HintsGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=14424499]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="AlignPitchLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchRow" unique_id=1912494687]
+[node name="HintsGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/HintsGroup" unique_id=1143873592]
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Tilt down"
+theme_override_font_sizes/font_size = 20
+text = "On-screen hints"
 
-[node name="AlignPitchAngle" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchRow" unique_id=415199222 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+[node name="Help" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/HintsGroup" unique_id=2082464497]
 layout_mode = 2
-size_flags_vertical = 4
-min_value = 8.0
-max_value = 80.0
-value = 22.0
-script = ExtResource("4_slider")
-key = &"camera/align_pitch_angle"
-value_label = NodePath("../AlignPitchValue")
-value_format = "%d°"
-
-[node name="AlignPitchValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchRow" unique_id=1505716603]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "22°"
-horizontal_alignment = 2
-
-[node name="AlignPitchTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1727794186]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="AlignPitchTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchTimeRow" unique_id=349447366]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Align the tilt in"
-
-[node name="AlignPitchTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchTimeRow" unique_id=1059091029 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-max_value = 10.0
-step = 0.1
-value = 1.1
-script = ExtResource("4_slider")
-key = &"camera/align_pitch_time"
-value_label = NodePath("../AlignPitchTimeValue")
-value_format = "%.1f s"
-zero_text = "instant"
-
-[node name="AlignPitchTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignPitchTimeRow" unique_id=39392568]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "1.1 s"
-horizontal_alignment = 2
-
-[node name="AlignPitchHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1742142703]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "While the character runs, the camera eases to this tilt. {camera_zoom_in/camera_zoom_out} (and {camera_rotate}, if it tilts the camera) changes the tilt as usual, and on the run it eases back."
-autowrap_mode = 3
-
-[node name="AlignHeight" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1350904367]
-layout_mode = 2
-text = "Align the camera height on the run"
+text = "Controls hint and speed"
 script = ExtResource("2_check")
-key = &"camera/align_height"
+key = &"interface/help"
 
-[node name="AlignHeightRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1100304885]
-unique_name_in_owner = true
+[node name="PathLine" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/HintsGroup" unique_id=1329446655]
 layout_mode = 2
-
-[node name="AlignHeightLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightRow" unique_id=582260496]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Height"
-
-[node name="AlignHeightLevel" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightRow" unique_id=1846568890 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-step = 5.0
-value = 55.0
-script = ExtResource("4_slider")
-key = &"camera/align_height_level"
-value_label = NodePath("../AlignHeightValue")
-value_format = "%d%%"
-
-[node name="AlignHeightValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightRow" unique_id=1840754046]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "55%"
-horizontal_alignment = 2
-
-[node name="AlignHeightTimeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=54627020]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="AlignHeightTimeLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightTimeRow" unique_id=597280544]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Align the height in"
-
-[node name="AlignHeightTime" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightTimeRow" unique_id=1049991850 node_paths=PackedStringArray("value_label")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-max_value = 10.0
-step = 0.1
-value = 1.5
-script = ExtResource("4_slider")
-key = &"camera/align_height_time"
-value_label = NodePath("../AlignHeightTimeValue")
-value_format = "%.1f s"
-zero_text = "instant"
-
-[node name="AlignHeightTimeValue" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/AlignHeightTimeRow" unique_id=754619241]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "1.5 s"
-horizontal_alignment = 2
-
-[node name="AlignHeightHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=995520825]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "While the character runs, the camera eases to this height: 0% is lowered all the way, 100% raised all the way. {camera_zoom_in/camera_zoom_out} changes the height as usual, and on the run it eases back. With the tilt aligned too, the tilt stays as it is."
-autowrap_mode = 3
-
-[node name="FollowWaitHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1208248058]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "After you turn the camera with {camera_rotate}, it neither turns, tilts nor changes height on its own until the character stops or you start a new run with {move_to_cursor}."
-autowrap_mode = 3
-
-[node name="KeepAim" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=867885991]
-layout_mode = 2
-text = "The cursor keeps its aim while the camera turns"
+text = "Character path line"
 script = ExtResource("2_check")
-key = &"camera/keep_aim"
-
-[node name="KeepAimHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=839692605]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "While {move_to_cursor} is held, the cursor moves with the world and the character runs where you aimed. Without this the cursor stays put on the screen and the character veers toward it, like a steered car."
-autowrap_mode = 3
-
-[node name="KeepOut" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=236709129]
-layout_mode = 2
-text = "The camera stops at obstacles behind it"
-script = ExtResource("2_check")
-key = &"camera/keep_out_of_geometry"
-
-[node name="KeepOutHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1283954706]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "A mountain or a wall behind: the camera does not go inside but moves toward the character until there is room behind."
-autowrap_mode = 3
-
-[node name="PullIn" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1480492367]
-layout_mode = 2
-text = "Move in when the character is hidden"
-script = ExtResource("2_check")
-key = &"camera/pull_in_on_occlusion"
-
-[node name="PullInHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1607909096]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "A fence or a wall hides the character almost entirely: the camera moves in front of the obstacle. Off: the character shows as a silhouette through the obstacle."
-autowrap_mode = 3
+key = &"interface/path_line"
 
 [node name="Graphics" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1700160952]
 visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 3
+metadata/_tab_index = 4
 metadata/_tab_name = "Display"
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Graphics" unique_id=1873774363]
@@ -880,29 +1159,39 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="Fullscreen" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1788731277]
+[node name="WindowGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1359448513]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/WindowGroup" unique_id=1788731277]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Fullscreen"
 script = ExtResource("2_check")
 key = &"display/fullscreen"
 
-[node name="FullscreenHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1274001543]
+[node name="FullscreenHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/WindowGroup" unique_id=1274001543]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "The game takes the whole screen. Unavailable while the game runs inside the editor: in the Game tab or in its floating window."
 autowrap_mode = 3
 
-[node name="MaxFpsRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=897446094]
+[node name="FrameRateGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=196757127]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="MaxFpsRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Graphics/Page/List/FrameRateGroup" unique_id=897446094]
 layout_mode = 2
 
-[node name="MaxFpsLabel" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/MaxFpsRow" unique_id=2132072430]
+[node name="MaxFpsLabel" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/FrameRateGroup/MaxFpsRow" unique_id=2132072430]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "FPS limit"
 
-[node name="MaxFps" type="OptionButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/MaxFpsRow" unique_id=1386910081]
+[node name="MaxFps" type="OptionButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/FrameRateGroup/MaxFpsRow" unique_id=1386910081]
 layout_mode = 2
 selected = 5
 item_count = 6
@@ -921,39 +1210,49 @@ popup/item_5/id = 0
 script = ExtResource("3_option")
 key = &"display/max_fps"
 
-[node name="Vsync" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1914096739]
+[node name="Vsync" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/FrameRateGroup" unique_id=1914096739]
 layout_mode = 2
 text = "Vertical sync (V-Sync)"
 script = ExtResource("2_check")
 key = &"display/vsync"
 
-[node name="VsyncHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1309111090]
+[node name="VsyncHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/FrameRateGroup" unique_id=1309111090]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 autowrap_mode = 3
 
-[node name="PhysicsInterpolation" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=1435953109]
+[node name="VisualGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=287412229]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="VisualGroupTitle" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/VisualGroup" unique_id=135207886]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Motion and visibility"
+
+[node name="PhysicsInterpolation" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/VisualGroup" unique_id=1435953109]
 layout_mode = 2
 text = "Physics interpolation (character and camera)"
 script = ExtResource("2_check")
 key = &"display/physics_interpolation"
 
-[node name="InterpolationHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=959200619]
+[node name="InterpolationHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/VisualGroup" unique_id=959200619]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Physics runs 60 times a second. With interpolation the character and the camera are drawn smoothly between ticks at any FPS; without it they move in steps, tick by tick."
 autowrap_mode = 3
 
-[node name="SilhouetteOutline" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=198985323]
+[node name="SilhouetteOutline" type="CheckButton" parent="Center/Window/Layout/Tabs/Graphics/Page/List/VisualGroup" unique_id=198985323]
 layout_mode = 2
 text = "Silhouette outline behind obstacles"
 script = ExtResource("2_check")
 key = &"display/silhouette_outline"
 
-[node name="SilhouetteHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List" unique_id=56132074]
+[node name="SilhouetteHint" type="Label" parent="Center/Window/Layout/Tabs/Graphics/Page/List/VisualGroup" unique_id=56132074]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
@@ -965,7 +1264,7 @@ visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 4
+metadata/_tab_index = 5
 metadata/_tab_name = "Graphics"
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Rendering" unique_id=816426099]
@@ -977,21 +1276,26 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="AntialiasingTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1729133343]
+[node name="AntialiasingGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1428232044]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="AntialiasingTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1729133343]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Antialiasing and resolution"
 
-[node name="MsaaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=360540328]
+[node name="MsaaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=360540328]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MsaaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MsaaRow" unique_id=967384571]
+[node name="MsaaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/MsaaRow" unique_id=967384571]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Geometry antialiasing (MSAA)"
 
-[node name="Msaa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MsaaRow" unique_id=1249090382]
+[node name="Msaa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/MsaaRow" unique_id=1249090382]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1008,16 +1312,16 @@ popup/item_3/id = 3
 script = ExtResource("3_option")
 key = &"graphics/msaa"
 
-[node name="ScreenAaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1828275417]
+[node name="ScreenAaRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1828275417]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ScreenAaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ScreenAaRow" unique_id=588573907]
+[node name="ScreenAaLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/ScreenAaRow" unique_id=588573907]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Screen-space antialiasing"
 
-[node name="ScreenAa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ScreenAaRow" unique_id=240635206]
+[node name="ScreenAa" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/ScreenAaRow" unique_id=240635206]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1032,23 +1336,23 @@ popup/item_2/id = 2
 script = ExtResource("3_option")
 key = &"graphics/screen_aa"
 
-[node name="TemporalAa" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1449668523]
+[node name="TemporalAa" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1449668523]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Temporal antialiasing (TAA)"
 script = ExtResource("2_check")
 key = &"graphics/taa"
 
-[node name="RenderScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1706139756]
+[node name="RenderScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1706139756]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RenderScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=1974353517]
+[node name="RenderScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/RenderScaleRow" unique_id=1974353517]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "3D render scale"
 
-[node name="RenderScale" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=979720453 node_paths=PackedStringArray("value_label")]
+[node name="RenderScale" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/RenderScaleRow" unique_id=979720453 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1062,22 +1366,22 @@ key = &"graphics/render_scale"
 value_label = NodePath("../RenderScaleValue")
 value_format = "%.0f%%"
 
-[node name="RenderScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/RenderScaleRow" unique_id=306687712]
+[node name="RenderScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/RenderScaleRow" unique_id=306687712]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="UpscalerRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1062978530]
+[node name="UpscalerRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1062978530]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="UpscalerLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/UpscalerRow" unique_id=1170414846]
+[node name="UpscalerLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/UpscalerRow" unique_id=1170414846]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Resolution scaling"
 
-[node name="Upscaler" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/UpscalerRow" unique_id=1166545684]
+[node name="Upscaler" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/UpscalerRow" unique_id=1166545684]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1092,16 +1396,16 @@ popup/item_2/id = 2
 script = ExtResource("3_option")
 key = &"graphics/upscaler"
 
-[node name="FsrSharpnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1396812845]
+[node name="FsrSharpnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=1396812845]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="FsrSharpnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=1912461140]
+[node name="FsrSharpnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/FsrSharpnessRow" unique_id=1912461140]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "FSR sharpness"
 
-[node name="FsrSharpness" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=400100618 node_paths=PackedStringArray("value_label")]
+[node name="FsrSharpness" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/FsrSharpnessRow" unique_id=400100618 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1112,37 +1416,39 @@ key = &"graphics/sharpness"
 value_label = NodePath("../FsrSharpnessValue")
 value_format = "%.0f%%"
 
-[node name="FsrSharpnessValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/FsrSharpnessRow" unique_id=1102110194]
+[node name="FsrSharpnessValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup/FsrSharpnessRow" unique_id=1102110194]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "90%"
 horizontal_alignment = 2
 
-[node name="ScalingHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=836289818]
+[node name="ScalingHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/AntialiasingGroup" unique_id=836289818]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "FSR 2 includes temporal antialiasing. Above 100%, render scale uses bilinear supersampling. The interface stays sharp."
 autowrap_mode = 3
 
-[node name="DetailSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1043018324]
+[node name="DetailsGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1124797642]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="DetailsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=220084643]
+[node name="DetailsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup" unique_id=220084643]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Geometry detail"
 
-[node name="MeshLodRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=907866609]
+[node name="MeshLodRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup" unique_id=907866609]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MeshLodLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=1541487391]
+[node name="MeshLodLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup/MeshLodRow" unique_id=1541487391]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Mesh LOD threshold"
 
-[node name="MeshLod" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=1011948639 node_paths=PackedStringArray("value_label")]
+[node name="MeshLod" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup/MeshLodRow" unique_id=1011948639 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1156,28 +1462,30 @@ value_label = NodePath("../MeshLodValue")
 value_format = "%.1f px"
 zero_text = "Full detail"
 
-[node name="MeshLodValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/MeshLodRow" unique_id=323666502]
+[node name="MeshLodValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup/MeshLodRow" unique_id=323666502]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "1"
 horizontal_alignment = 2
 
-[node name="LodHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=605461500]
+[node name="LodHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/DetailsGroup" unique_id=605461500]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Lower values keep detailed meshes farther away; 0 always uses full detail. Only meshes with LODs are affected."
 autowrap_mode = 3
 
-[node name="ShadowsSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1242672393]
+[node name="ShadowGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=737598141]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="ShadowsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1905697599]
+[node name="ShadowsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1905697599]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Sun shadows"
 
-[node name="SunShadows" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=788203639]
+[node name="SunShadows" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=788203639]
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
@@ -1185,16 +1493,16 @@ text = "Enable sun shadows"
 script = ExtResource("2_check")
 key = &"graphics/shadows"
 
-[node name="ShadowSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1044726005]
+[node name="ShadowSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1044726005]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ShadowSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowSizeRow" unique_id=2024511848]
+[node name="ShadowSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowSizeRow" unique_id=2024511848]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Shadow map resolution"
 
-[node name="ShadowSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowSizeRow" unique_id=1434849282]
+[node name="ShadowSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowSizeRow" unique_id=1434849282]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1213,16 +1521,16 @@ popup/item_4/id = 8192
 script = ExtResource("3_option")
 key = &"graphics/shadow_size"
 
-[node name="ShadowFilterRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1650671940]
+[node name="ShadowFilterRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1650671940]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ShadowFilterLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFilterRow" unique_id=1618644496]
+[node name="ShadowFilterLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowFilterRow" unique_id=1618644496]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Shadow filtering"
 
-[node name="ShadowFilter" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFilterRow" unique_id=1426745629]
+[node name="ShadowFilter" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowFilterRow" unique_id=1426745629]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1243,16 +1551,16 @@ popup/item_5/id = 5
 script = ExtResource("3_option")
 key = &"graphics/shadow_filter"
 
-[node name="ShadowDistanceRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1765690350]
+[node name="ShadowDistanceRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1765690350]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ShadowDistanceLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=394951148]
+[node name="ShadowDistanceLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowDistanceRow" unique_id=394951148]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Shadow distance"
 
-[node name="ShadowDistance" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=1324054240 node_paths=PackedStringArray("value_label")]
+[node name="ShadowDistance" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowDistanceRow" unique_id=1324054240 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1266,43 +1574,43 @@ key = &"graphics/shadow_distance"
 value_label = NodePath("../ShadowDistanceValue")
 value_format = "%.0f m"
 
-[node name="ShadowDistanceValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowDistanceRow" unique_id=161749138]
+[node name="ShadowDistanceValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowDistanceRow" unique_id=161749138]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "70"
 horizontal_alignment = 2
 
-[node name="ShadowHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=796754862]
+[node name="ShadowHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=796754862]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Longer distances show more distant shadows, but spread the same shadow map over a larger area."
 autowrap_mode = 3
 
-[node name="ShadowBlendSplits" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1715802794]
+[node name="ShadowBlendSplits" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1715802794]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Blend shadow cascades"
 script = ExtResource("2_check")
 key = &"graphics/shadow_blend_splits"
 
-[node name="ShadowBlendHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1900792257]
+[node name="ShadowBlendHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1900792257]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Smooths transitions between shadow detail zones. Uses more GPU time and slightly reduces shadow detail."
 autowrap_mode = 3
 
-[node name="ShadowFadeStartRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1244045046]
+[node name="ShadowFadeStartRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=1244045046]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ShadowFadeStartLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=786674854]
+[node name="ShadowFadeStartLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowFadeStartRow" unique_id=786674854]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Shadow fade start"
 
-[node name="ShadowFadeStart" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=104703994 node_paths=PackedStringArray("value_label")]
+[node name="ShadowFadeStart" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowFadeStartRow" unique_id=104703994 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1313,37 +1621,39 @@ key = &"graphics/shadow_fade_start"
 value_label = NodePath("../ShadowFadeStartValue")
 value_format = "%.0f%%"
 
-[node name="ShadowFadeStartValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowFadeStartRow" unique_id=1726172666]
+[node name="ShadowFadeStartValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup/ShadowFadeStartRow" unique_id=1726172666]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "80%"
 horizontal_alignment = 2
 
-[node name="ShadowFadeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=986639546]
+[node name="ShadowFadeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/ShadowGroup" unique_id=986639546]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Shadows start fading at this percentage of their distance. Lower values make the fade longer; at 100%, shadows cut off abruptly."
 autowrap_mode = 3
 
-[node name="EffectsSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=53227894]
+[node name="EffectsGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=544869251]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="EffectsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1260219732]
+[node name="EffectsTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=1260219732]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Screen-space effects"
 
-[node name="SsaoQualityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=2045550963]
+[node name="SsaoQualityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=2045550963]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SsaoQualityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoQualityRow" unique_id=761875772]
+[node name="SsaoQualityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup/SsaoQualityRow" unique_id=761875772]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SSAO quality"
 
-[node name="SsaoQuality" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoQualityRow" unique_id=1451096878]
+[node name="SsaoQuality" type="OptionButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup/SsaoQualityRow" unique_id=1451096878]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1362,16 +1672,16 @@ popup/item_4/id = 4
 script = ExtResource("3_option")
 key = &"graphics/ssao_quality"
 
-[node name="SsaoIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1125914433]
+[node name="SsaoIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=1125914433]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SsaoIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=1238301876]
+[node name="SsaoIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup/SsaoIntensityRow" unique_id=1238301876]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SSAO intensity"
 
-[node name="SsaoIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=481868169 node_paths=PackedStringArray("value_label")]
+[node name="SsaoIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup/SsaoIntensityRow" unique_id=481868169 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1384,72 +1694,74 @@ key = &"graphics/ssao_intensity"
 value_label = NodePath("../SsaoIntensityValue")
 value_format = "%.2f"
 
-[node name="SsaoIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/SsaoIntensityRow" unique_id=426138368]
+[node name="SsaoIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup/SsaoIntensityRow" unique_id=426138368]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "2"
 horizontal_alignment = 2
 
-[node name="SsaoHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1990721157]
+[node name="SsaoHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=1990721157]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Enable ambient occlusion on the Image tab to adjust its quality and strength."
 autowrap_mode = 3
 
-[node name="ScreenReflections" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1866028722]
+[node name="ScreenReflections" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=1866028722]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Screen-space reflections (SSR)"
 script = ExtResource("2_check")
 key = &"graphics/ssr"
 
-[node name="IndirectLight" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1908292597]
+[node name="IndirectLight" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=1908292597]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Screen-space indirect lighting (SSIL)"
 script = ExtResource("2_check")
 key = &"graphics/ssil"
 
-[node name="Debanding" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=41401387]
+[node name="Debanding" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=41401387]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Reduce gradient banding"
 script = ExtResource("2_check")
 key = &"graphics/debanding"
 
-[node name="EffectsHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=184038307]
+[node name="EffectsHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/EffectsGroup" unique_id=184038307]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "SSR and SSIL use visible surfaces. Reflections and indirect light can disappear near screen edges or behind objects."
 autowrap_mode = 3
 
-[node name="VolumeSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=183653234]
+[node name="VolumetricGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1409015735]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="VolumeTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=231849225]
+[node name="VolumeTitle" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup" unique_id=231849225]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Volumetric fog"
 
-[node name="VolumetricFog" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=96728933]
+[node name="VolumetricFog" type="CheckButton" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup" unique_id=96728933]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Enable volumetric fog"
 script = ExtResource("2_check")
 key = &"graphics/volumetric_fog"
 
-[node name="VolumetricDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=1146602352]
+[node name="VolumetricDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup" unique_id=1146602352]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="VolumetricDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=363453377]
+[node name="VolumetricDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup/VolumetricDensityRow" unique_id=363453377]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volumetric fog density"
 
-[node name="VolumetricDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=1769504295 node_paths=PackedStringArray("value_label")]
+[node name="VolumetricDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup/VolumetricDensityRow" unique_id=1769504295 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1462,13 +1774,13 @@ key = &"graphics/volumetric_fog_density"
 value_label = NodePath("../VolumetricDensityValue")
 value_format = "%.3f"
 
-[node name="VolumetricDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricDensityRow" unique_id=144754376]
+[node name="VolumetricDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup/VolumetricDensityRow" unique_id=144754376]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.05"
 horizontal_alignment = 2
 
-[node name="VolumeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List" unique_id=710228671]
+[node name="VolumeHint" type="Label" parent="Center/Window/Layout/Tabs/Rendering/Page/List/VolumetricGroup" unique_id=710228671]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
@@ -1488,7 +1800,7 @@ visible = false
 layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-metadata/_tab_index = 5
+metadata/_tab_index = 6
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Image" unique_id=1529024302]
 layout_mode = 2
@@ -1499,16 +1811,21 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="LightingPresetRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=661784169]
+[node name="PresetGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=941902654]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="LightingPresetRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/PresetGroup" unique_id=661784169]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="LightingPresetLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingPresetRow" unique_id=135428082]
+[node name="LightingPresetLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PresetGroup/LightingPresetRow" unique_id=135428082]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Lighting preset"
 
-[node name="LightingPreset" type="OptionButton" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingPresetRow" unique_id=1766137369]
+[node name="LightingPreset" type="OptionButton" parent="Center/Window/Layout/Tabs/Image/Page/List/PresetGroup/LightingPresetRow" unique_id=1766137369]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 selected = 1
@@ -1520,27 +1837,32 @@ popup/item_1/id = 1
 script = ExtResource("3_option")
 key = &"image/lighting_preset"
 
-[node name="LightingPresetHint" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=155494393]
+[node name="LightingPresetHint" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PresetGroup" unique_id=155494393]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Switching presets restores their image adjustments. Further manual changes are saved."
 autowrap_mode = 3
 
-[node name="PostProcessingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=742895737]
+[node name="PostProcessingGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1429611438]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="PostProcessingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=742895737]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Post-processing"
 
-[node name="ExposureRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1947401139]
+[node name="ExposureRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=1947401139]
 layout_mode = 2
 
-[node name="ExposureLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=859620179]
+[node name="ExposureLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ExposureRow" unique_id=859620179]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Exposure"
 
-[node name="Exposure" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=1663702215 node_paths=PackedStringArray("value_label")]
+[node name="Exposure" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ExposureRow" unique_id=1663702215 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1553,21 +1875,21 @@ key = &"image/exposure"
 value_label = NodePath("../ExposureValue")
 value_format = "%.2f"
 
-[node name="ExposureValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ExposureRow" unique_id=2279301]
+[node name="ExposureValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ExposureRow" unique_id=2279301]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.95"
 horizontal_alignment = 2
 
-[node name="ContrastRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1188893148]
+[node name="ContrastRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=1188893148]
 layout_mode = 2
 
-[node name="ContrastLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=1929463986]
+[node name="ContrastLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ContrastRow" unique_id=1929463986]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Contrast"
 
-[node name="Contrast" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=276552835 node_paths=PackedStringArray("value_label")]
+[node name="Contrast" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ContrastRow" unique_id=276552835 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1580,21 +1902,21 @@ key = &"image/contrast"
 value_label = NodePath("../ContrastValue")
 value_format = "%.2f"
 
-[node name="ContrastValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/ContrastRow" unique_id=2055985521]
+[node name="ContrastValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/ContrastRow" unique_id=2055985521]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.99"
 horizontal_alignment = 2
 
-[node name="SaturationRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1063934104]
+[node name="SaturationRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=1063934104]
 layout_mode = 2
 
-[node name="SaturationLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=332452913]
+[node name="SaturationLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/SaturationRow" unique_id=332452913]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Saturation"
 
-[node name="Saturation" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=1530575501 node_paths=PackedStringArray("value_label")]
+[node name="Saturation" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/SaturationRow" unique_id=1530575501 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1606,28 +1928,28 @@ key = &"image/saturation"
 value_label = NodePath("../SaturationValue")
 value_format = "%.2f"
 
-[node name="SaturationValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SaturationRow" unique_id=224416785]
+[node name="SaturationValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/SaturationRow" unique_id=224416785]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "1.35"
 horizontal_alignment = 2
 
-[node name="Glow" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1899338126]
+[node name="Glow" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=1899338126]
 layout_mode = 2
 text = "Glow"
 script = ExtResource("2_check")
 key = &"image/glow"
 
-[node name="GlowIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=62236965]
+[node name="GlowIntensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=62236965]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GlowIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=1692879528]
+[node name="GlowIntensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/GlowIntensityRow" unique_id=1692879528]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Glow intensity"
 
-[node name="GlowIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=2133941996 node_paths=PackedStringArray("value_label")]
+[node name="GlowIntensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/GlowIntensityRow" unique_id=2133941996 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1640,36 +1962,38 @@ key = &"image/glow_intensity"
 value_label = NodePath("../GlowIntensityValue")
 value_format = "%.2f"
 
-[node name="GlowIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/GlowIntensityRow" unique_id=105359997]
+[node name="GlowIntensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup/GlowIntensityRow" unique_id=105359997]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.15"
 horizontal_alignment = 2
 
-[node name="Ssao" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=38149072]
+[node name="Ssao" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List/PostProcessingGroup" unique_id=38149072]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ambient occlusion (SSAO)"
 script = ExtResource("2_check")
 key = &"image/ssao"
 
-[node name="LightingSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=117448337]
+[node name="LightingGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=2030990431]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="LightingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=128555007]
+[node name="LightingTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup" unique_id=128555007]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Lighting"
 
-[node name="SunBrightnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=394362558]
+[node name="SunBrightnessRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup" unique_id=394362558]
 layout_mode = 2
 
-[node name="SunBrightnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=676767645]
+[node name="SunBrightnessLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/SunBrightnessRow" unique_id=676767645]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Sun brightness"
 
-[node name="SunBrightness" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=2092689910 node_paths=PackedStringArray("value_label")]
+[node name="SunBrightness" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/SunBrightnessRow" unique_id=2092689910 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1681,21 +2005,21 @@ key = &"image/sun_energy"
 value_label = NodePath("../SunBrightnessValue")
 value_format = "%.2f"
 
-[node name="SunBrightnessValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/SunBrightnessRow" unique_id=2070960915]
+[node name="SunBrightnessValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/SunBrightnessRow" unique_id=2070960915]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "1.50"
 horizontal_alignment = 2
 
-[node name="LightInShadowsRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=2120678393]
+[node name="LightInShadowsRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup" unique_id=2120678393]
 layout_mode = 2
 
-[node name="LightInShadowsLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=1423197914]
+[node name="LightInShadowsLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/LightInShadowsRow" unique_id=1423197914]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Light in shadows"
 
-[node name="LightInShadows" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=994847544 node_paths=PackedStringArray("value_label")]
+[node name="LightInShadows" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/LightInShadowsRow" unique_id=994847544 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1707,36 +2031,38 @@ key = &"image/ambient_energy"
 value_label = NodePath("../LightInShadowsValue")
 value_format = "%.2f"
 
-[node name="LightInShadowsValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightInShadowsRow" unique_id=1441605341]
+[node name="LightInShadowsValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/LightingGroup/LightInShadowsRow" unique_id=1441605341]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.80"
 horizontal_alignment = 2
 
-[node name="FogSeparator" type="HSeparator" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=902087950]
+[node name="FogGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=990522043]
 layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
 
-[node name="FogTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1298685021]
+[node name="FogTitle" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup" unique_id=1298685021]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Fog"
 
-[node name="FogEnabled" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=542258808]
+[node name="FogEnabled" type="CheckButton" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup" unique_id=542258808]
 layout_mode = 2
 text = "Enable fog"
 script = ExtResource("2_check")
 key = &"image/fog"
 
-[node name="FogDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List" unique_id=1562291993]
+[node name="FogDensityRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup" unique_id=1562291993]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="FogDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=88650412]
+[node name="FogDensityLabel" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup/FogDensityRow" unique_id=88650412]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Fog density"
 
-[node name="FogDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=1112707069 node_paths=PackedStringArray("value_label")]
+[node name="FogDensity" type="HSlider" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup/FogDensityRow" unique_id=1112707069 node_paths=PackedStringArray("value_label")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
@@ -1749,7 +2075,7 @@ key = &"image/fog_density"
 value_label = NodePath("../FogDensityValue")
 value_format = "%.4f"
 
-[node name="FogDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogDensityRow" unique_id=1377018329]
+[node name="FogDensityValue" type="Label" parent="Center/Window/Layout/Tabs/Image/Page/List/FogGroup/FogDensityRow" unique_id=1377018329]
 custom_minimum_size = Vector2(76, 0)
 layout_mode = 2
 text = "0.0040"
@@ -1761,164 +2087,6 @@ layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Changes apply immediately. Reset restores the level's original appearance."
 autowrap_mode = 3
-
-[node name="Interface" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=1586534465]
-visible = false
-layout_mode = 2
-follow_focus = true
-horizontal_scroll_mode = 0
-metadata/_tab_index = 6
-metadata/_tab_name = "Interface"
-
-[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Interface" unique_id=753602007]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TabPage"
-
-[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page" unique_id=138338418]
-layout_mode = 2
-theme_type_variation = &"SettingsList"
-
-[node name="LanguageRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1401091648]
-layout_mode = 2
-
-[node name="LanguageLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/LanguageRow" unique_id=343438059]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Language"
-
-[node name="Language" type="OptionButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/LanguageRow" unique_id=1010631891]
-layout_mode = 2
-script = ExtResource("5_language")
-key = &"interface/language"
-
-[node name="UiScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1793813605]
-layout_mode = 2
-
-[node name="UiScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/UiScaleRow" unique_id=1105682579]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Interface scale"
-
-[node name="UiScale" type="HSlider" parent="Center/Window/Layout/Tabs/Interface/Page/List/UiScaleRow" unique_id=686238294 node_paths=PackedStringArray("value_label")]
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-min_value = 50.0
-step = 5.0
-value = 75.0
-script = ExtResource("4_slider")
-key = &"interface/ui_scale"
-value_label = NodePath("../UiScaleValue")
-value_format = "%d%%"
-apply_on_release = true
-
-[node name="UiScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/UiScaleRow" unique_id=1605041896]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "75%"
-horizontal_alignment = 2
-
-[node name="UiScaleHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=175410236]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Hints, the stamina bar and this window. 50% is the smallest, 100% the largest."
-autowrap_mode = 3
-
-[node name="CursorScaleRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1337286254]
-layout_mode = 2
-
-[node name="CursorScaleLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=114979008]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Cursor scale"
-
-[node name="CursorScale" type="HSlider" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=575619884 node_paths=PackedStringArray("value_label")]
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-size_flags_vertical = 4
-min_value = 50.0
-max_value = 200.0
-step = 10.0
-value = 100.0
-script = ExtResource("4_slider")
-key = &"interface/cursor_scale"
-value_label = NodePath("../CursorScaleValue")
-value_format = "%d%%"
-
-[node name="CursorScaleValue" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/CursorScaleRow" unique_id=829459164]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "100%"
-horizontal_alignment = 2
-
-[node name="CursorScaleHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=478384355]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Size of custom cursors. 100% is the default size, 50% is half, 200% is double."
-autowrap_mode = 3
-
-[node name="FpsCounter" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1399738848]
-layout_mode = 2
-text = "FPS counter"
-script = ExtResource("2_check")
-key = &"interface/fps_counter"
-
-[node name="DebugPanelSizeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=81614494]
-layout_mode = 2
-
-[node name="DebugPanelSizeLabel" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List/DebugPanelSizeRow" unique_id=713903595]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Debug panel size"
-
-[node name="DebugPanelSize" type="OptionButton" parent="Center/Window/Layout/Tabs/Interface/Page/List/DebugPanelSizeRow" unique_id=2100916088]
-layout_mode = 2
-selected = 2
-item_count = 4
-popup/item_0/text = "Tiny"
-popup/item_0/id = 0
-popup/item_1/text = "Small"
-popup/item_1/id = 1
-popup/item_2/text = "Normal"
-popup/item_2/id = 2
-popup/item_3/text = "Large"
-popup/item_3/id = 3
-script = ExtResource("3_option")
-key = &"interface/debug_panel_size"
-
-[node name="DebugPanelSizeHint" type="Label" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1862725852]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "The FPS counter and the network panels. The size stays the same at any interface scale."
-autowrap_mode = 3
-
-[node name="Help" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=2082464497]
-layout_mode = 2
-text = "Controls hint and speed"
-script = ExtResource("2_check")
-key = &"interface/help"
-
-[node name="PathLine" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1329446655]
-layout_mode = 2
-text = "Character path line"
-script = ExtResource("2_check")
-key = &"interface/path_line"
-
-[node name="CharacterState" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=419731973]
-layout_mode = 2
-text = "Character state and events"
-script = ExtResource("2_check")
-key = &"interface/character_state"
-
-[node name="InteractablesDebug" type="CheckButton" parent="Center/Window/Layout/Tabs/Interface/Page/List" unique_id=1464514561]
-layout_mode = 2
-text = "Objects: click areas and reach"
-script = ExtResource("2_check")
-key = &"interface/interactables_debug"
 
 [node name="Sound" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=2064756480]
 visible = false
@@ -1937,15 +2105,20 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="SoundVolumeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1400717630]
+[node name="AudioGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1186038406]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="SoundVolumeRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup" unique_id=1400717630]
 layout_mode = 2
 
-[node name="SoundVolumeLabel" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List/SoundVolumeRow" unique_id=211460231]
+[node name="SoundVolumeLabel" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup/SoundVolumeRow" unique_id=211460231]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volume"
 
-[node name="SoundVolume" type="HSlider" parent="Center/Window/Layout/Tabs/Sound/Page/List/SoundVolumeRow" unique_id=659071088 node_paths=PackedStringArray("value_label")]
+[node name="SoundVolume" type="HSlider" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup/SoundVolumeRow" unique_id=659071088 node_paths=PackedStringArray("value_label")]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1957,117 +2130,36 @@ value_label = NodePath("../SoundVolumeValue")
 value_format = "%d%%"
 zero_text = "off"
 
-[node name="SoundVolumeValue" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List/SoundVolumeRow" unique_id=630679968]
+[node name="SoundVolumeValue" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup/SoundVolumeRow" unique_id=630679968]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SoundFootsteps" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1259003716]
+[node name="SoundFootsteps" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup" unique_id=1259003716]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Footsteps"
 script = ExtResource("2_check")
 key = &"sound/footsteps"
 
-[node name="SoundJump" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1305875089]
+[node name="SoundJump" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup" unique_id=1305875089]
 layout_mode = 2
 text = "Jump and landing"
 script = ExtResource("2_check")
 key = &"sound/jump"
 
-[node name="SoundSprint" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1206163991]
+[node name="SoundSprint" type="CheckButton" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup" unique_id=1206163991]
 layout_mode = 2
 text = "Sprint start and sprinting"
 script = ExtResource("2_check")
 key = &"sound/sprint"
 
-[node name="SoundHint" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List" unique_id=1362597927]
+[node name="SoundHint" type="Label" parent="Center/Window/Layout/Tabs/Sound/Page/List/AudioGroup" unique_id=1362597927]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Footsteps follow the distance covered, so when sprinting they come faster and a little brighter. The higher the jump, the louder the landing."
-autowrap_mode = 3
-
-[node name="Updates" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=23951008]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-follow_focus = true
-horizontal_scroll_mode = 0
-script = ExtResource("6_wke1o")
-notification_icon = ExtResource("7_g2a4b")
-metadata/_tab_index = 8
-
-[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Updates" unique_id=1765116724]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TabPage"
-
-[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page" unique_id=685651446]
-layout_mode = 2
-theme_type_variation = &"SettingsList"
-
-[node name="InstalledVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1203578685]
-unique_name_in_owner = true
-auto_translate_mode = 2
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Installed version: …"
-
-[node name="UpdateStatus" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=56270194]
-unique_name_in_owner = true
-auto_translate_mode = 2
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-text = "Press the button to check GitHub and the Store."
-autowrap_mode = 3
-
-[node name="NewVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=593359244]
-unique_name_in_owner = true
-auto_translate_mode = 2
-visible = false
-layout_mode = 2
-text = "Version … is available"
-
-[node name="ReleaseDate" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1721595596]
-unique_name_in_owner = true
-auto_translate_mode = 2
-visible = false
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Released: …"
-
-[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=202026334]
-layout_mode = 2
-
-[node name="CheckUpdates" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/Actions" unique_id=1067958343]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Check for a new version"
-
-[node name="OpenDownload" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/Actions" unique_id=1660672565]
-unique_name_in_owner = true
-auto_translate_mode = 2
-visible = false
-layout_mode = 2
-text = "Open the Store"
-
-[node name="Separator" type="HSeparator" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=2035096304]
-layout_mode = 2
-
-[node name="AutomaticCheck" type="CheckButton" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=1194705002]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Enable automatic checking"
-script = ExtResource("2_check")
-key = &"updates/automatic_check"
-
-[node name="AutomaticCheckHint" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=403369592]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Checks at startup and immediately when enabled. Automatic checking is off by default."
 autowrap_mode = 3
 
 [node name="Network" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=970266399]
@@ -2077,7 +2169,7 @@ layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 script = ExtResource("8_g2a4b")
-metadata/_tab_index = 9
+metadata/_tab_index = 8
 
 [node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Network" unique_id=13537447]
 layout_mode = 2
@@ -2088,12 +2180,17 @@ theme_type_variation = &"TabPage"
 layout_mode = 2
 theme_type_variation = &"SettingsList"
 
-[node name="NetworkDtls" type="CheckButton" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=276830626]
+[node name="EncryptionGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1329510821]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="NetworkDtls" type="CheckButton" parent="Center/Window/Layout/Tabs/Network/Page/List/EncryptionGroup" unique_id=276830626]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Encrypt network connections (DTLS)"
 
-[node name="NetworkStatus" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1996307904]
+[node name="NetworkStatus" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List/EncryptionGroup" unique_id=1996307904]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(360, 0)
@@ -2101,20 +2198,108 @@ layout_mode = 2
 text = "Encryption is disabled. No certificate has been created yet."
 autowrap_mode = 3
 
-[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1077212261]
+[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Network/Page/List/EncryptionGroup" unique_id=1077212261]
 layout_mode = 2
 
-[node name="SetupNetworkEncryption" type="Button" parent="Center/Window/Layout/Tabs/Network/Page/List/Actions" unique_id=108394255]
+[node name="SetupNetworkEncryption" type="Button" parent="Center/Window/Layout/Tabs/Network/Page/List/EncryptionGroup/Actions" unique_id=108394255]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 text = "Set up encryption"
 
-[node name="NetworkHint" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List" unique_id=1265566192]
+[node name="NetworkHint" type="Label" parent="Center/Window/Layout/Tabs/Network/Page/List/EncryptionGroup" unique_id=1265566192]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Encrypts game traffic and session tokens on shared networks using a local self-signed certificate. Changes apply to the next network connection or server start. Details and production certificate setup are described in the networking section of the documentation."
+autowrap_mode = 3
+
+[node name="Updates" type="ScrollContainer" parent="Center/Window/Layout/Tabs" unique_id=23951008]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+script = ExtResource("6_wke1o")
+notification_icon = ExtResource("7_g2a4b")
+metadata/_tab_index = 9
+
+[node name="Page" type="MarginContainer" parent="Center/Window/Layout/Tabs/Updates" unique_id=1765116724]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabPage"
+
+[node name="List" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page" unique_id=685651446]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+
+[node name="VersionGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=340538807]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="InstalledVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup" unique_id=1203578685]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Installed version: …"
+
+[node name="UpdateStatus" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup" unique_id=56270194]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Press the button to check GitHub and the Store."
+autowrap_mode = 3
+
+[node name="NewVersion" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup" unique_id=593359244]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+text = "Version … is available"
+
+[node name="ReleaseDate" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup" unique_id=1721595596]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Released: …"
+
+[node name="Actions" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup" unique_id=202026334]
+layout_mode = 2
+
+[node name="CheckUpdates" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup/Actions" unique_id=1067958343]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Check for a new version"
+
+[node name="OpenDownload" type="Button" parent="Center/Window/Layout/Tabs/Updates/Page/List/VersionGroup/Actions" unique_id=1660672565]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+layout_mode = 2
+text = "Open the Store"
+
+[node name="AutoGroup" type="VBoxContainer" parent="Center/Window/Layout/Tabs/Updates/Page/List" unique_id=953304892]
+layout_mode = 2
+theme_type_variation = &"SettingsList"
+script = ExtResource("3_r8vme")
+
+[node name="AutomaticCheck" type="CheckButton" parent="Center/Window/Layout/Tabs/Updates/Page/List/AutoGroup" unique_id=1194705002]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enable automatic checking"
+script = ExtResource("2_check")
+key = &"updates/automatic_check"
+
+[node name="AutomaticCheckHint" type="Label" parent="Center/Window/Layout/Tabs/Updates/Page/List/AutoGroup" unique_id=403369592]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "Checks at startup and immediately when enabled. Automatic checking is off by default."
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Window/Layout" unique_id=1143365279]
