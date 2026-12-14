@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
+<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -43,6 +43,11 @@
 | `ui_cancel` | Esc（内置） | `UiRoot`：关闭最顶层窗口 |
 | `watch_player` | Tab | 网络演示 `DemoNetClient`：在当前关卡的其他玩家间切换视角并切回 |
 | `toggle_net_debug` | F3 | 网络演示 `DemoNetDebugPanel`：显示和隐藏网络调试面板 |
+| `camera_pan` | 中键 | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C（物理按键） | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | 左键 | `OrbitCameraRig.pan_drag_action` |
+
+如果为演示中的角色启用了 `pan_enabled`，还需要添加表格中的最后三个动作。
 
 独立可操控英雄需要前七行（共 10 个动作）。`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的演示 UI 与交互框架，`watch_player` 和 `toggle_net_debug` 属于网络演示。你也可以从本仓库的 `project.godot` 中复制 `[input]` 节内所需的条目到自己的项目中——切勿直接覆盖整个项目文件。
 

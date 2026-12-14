@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # Uso en tu proyecto
 
 [← Índice de documentación](index.md)
@@ -164,7 +164,8 @@ ajustes.
 2. **Configura los ajustes del proyecto.** Abre **Project → Project Settings** (Proyecto → Configuración del Proyecto) y
    configura estos apartados (consulta [Preparación del proyecto](project-setup.md) para ver todas las asignaciones de
    acciones y capas):
-   - Pestaña **Input Map** (Mapa de Entrada): añade `move_to_cursor`, `camera_rotate`, `camera_zoom_in`,
+   - Pestaña **Input Map** (Mapa de Entrada): añade `move_to_cursor`,
+     `camera_pan`, `camera_pan_modifier`, `camera_pan_drag`, `camera_rotate`, `camera_zoom_in`,
      `camera_zoom_out`, `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` y `jump` (usa eventos de tecla
      física para WASD). Cualquier acción faltante registra un error al iniciar y deja esa asignación inactiva.
    - **General → Navigation → 3D → Default Cell Height** (General → Navegación → 3D → Altura de Celda Predeterminada)

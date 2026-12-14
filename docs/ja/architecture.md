@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
+<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -29,7 +29,7 @@ Main (Node3D, main.gd)          レベル、ヒーロー、UIをつなぐゲー�
 │   │   └── Sounds              CharacterSounds + 5つのAudioStreamPlayer3Dノード
 │   ├── PlayerInput             PointClickMoveInput：左ボタン、右ボタン、右ボタン + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput：Shift、Space → Character
-│   ├── CameraRig               OrbitCameraRig：Characterを追跡、右ボタン回転、マウスホイールズーム
+│   ├── CameraRig               OrbitCameraRig：Characterを追跡、右ボタン回転、マウスホイールズーム、パン
 │   │   └── CameraArm           CameraArm：障害物衝突、任意の接近、近距離フェード
 │   │       └── Camera3D
 │   ├── ClickMarker             クリック地点に表示される傾斜追従の地面リング
@@ -64,7 +64,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, アニメーション
 
-右ボタン, マウスホイール ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+中ボタンまたは C + 左ボタン, 右ボタン, マウスホイール ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                             (ターゲットの補間Transformを追跡、回転、ズーム、任意追従)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -75,6 +75,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 ```
 
 入力はボディに直接触れず、`NavigationMover`へコマンドを送ります。移動コントローラーはボディを直接動かさず、`CharacterDrive`を通じて水平速度を返します。`GroundCharacter`が知っているのは自身の`CharacterDrive`だけであり（`NavigationMover`は知らない）、`OrbitCameraRig`と`PointClickMoveInput`の間にも直接の依存関係はありません。
+
+`OrbitCameraRig` はマウスのキャプチャとパンの移動量を管理します。パン開始時に `PlayableHero` は `pan_gesture_changed` を受けて保留中のクリックを取り消し、ホバー表示を解除し、`CursorController` でボタンを押した位置にカーソルを表示します。メインシーンは `cursor_controller_path` を設定し、`pan_changed` に応じて主人公に戻るボタンを更新します。両アドオンは単独でも動作します。
 
 ## 1回の物理ティック
 
@@ -103,7 +105,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 | アドオン | クラス | 責務 |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 任意の`Node3D`ターゲットを追跡、右ボタン回転（`rotating_changed`）、マウスホイールズーム、任意の滑らかな追従 |
+| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 任意の`Node3D`ターゲットを追跡、右ボタン回転（`rotating_changed`）、マウスホイールズーム、任意の滑らかな追従、パン (`pan_gesture_changed`) |
 | | `CameraArm`（`Node3D`） | `Camera3D`の配置、ジオメトリ貫通防止、任意の遮蔽時接近、近距離フェード（`get_fade()`） |
 | `click_to_move` | `LocomotionSettings`（`Resource`） | 速度、加速、ブレーキ、旋回速度、ダッシュ／後退倍率（複数キャラクターで共有可能） |
 | | `GroundMotion`（`RefCounted`） | ノード非依存の運動学：方向と残り距離 → 水平速度 |
@@ -136,7 +138,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `InteractablePointer`（`Node`） | フレーム単位のカメラレイキャスト、`priority`順の解決、壁遮蔽（`occluder_mask`）、UI／カーソルによる抑制、カーソル形状の復元、`get_debug_facts()` |
 | | `InteractableDebugView`（`Node3D`） | `visible`が`true`のときにクリック判定ボリューム、接近地点、射程を3Dで重ねる任意のオーバーレイ |
 | `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 再利用可能な静的／アニメーションハードウェアカーソル定義（`frames`、`fps`、`hotspot`、`base_size`、`loop`）と型付きの形状バインディング |
-| | `CursorController`（`Node`） | DPI対応ハードウェアカーソルのベイク（16–256 px）、`cursor_scale`の即時更新、アクティブ形状のアニメーション更新 |
+| | `CursorController`（`Node`） | DPI対応ハードウェアカーソルのベイク（16–256 px）、`cursor_scale`の即時更新、アクティブ形状のアニメーション更新、カーソルの固定 (`pin_cursor()`) |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | Esc／F10、一時停止の所有権、カーソル表示、フォーカスを管理するウィンドウスタック |
 | | `UiScreen`（`Control`） | ウィンドウ基底クラス（`initial_focus`、`close_requested`） |
 | | `FpsCounter`（`Label`） | リアルタイムFPS表示（`fps_counter.tscn`） |

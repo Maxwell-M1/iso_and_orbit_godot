@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
 # 轨道相机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -42,6 +42,16 @@
 当 `follow_wait_after_rotate = true` 时，手动右键环绕结束后自动跟随会先暂停，直到目标减速或 `end_follow_wait()` 报告收到新的移动命令（`playable_hero.tscn` 将 `PointClickMoveInput.run_requested` 连接到 `end_follow_wait()`；不要把 `hold_pending_changed` 连接到 `set_follow_paused()`）。请将 `sharp_turn_speed` 保持在角色转向速度的一半或更低（演示项目 720°/s 对应 360°/s）。`get_turn_speed_warning(target_turn_speed)` 会按目标以弧度每秒表示的转向速度检查这一点：设置有问题时返回警告文本，设置正常时返回空字符串。
 
 暂停游戏会自动结束正在进行的右键环绕并释放光标；在未暂停游戏之上打开覆盖窗口时（例如多人联机）请显式调用 `end_rotation()`。监听 `rotating_changed(rotating)` 可获知鼠标环绕的开始与结束。若不需要障碍物避让和淡出，可省略 `CameraArm` 并将 `Camera3D` 直接作为 `OrbitCameraRig` 的子节点。
+
+镜头平移默认关闭。开启 `pan_enabled`，将 `camera_pan` 绑定到中键，`camera_pan_modifier` 绑定到物理按键 C，`camera_pan_drag` 绑定到左键。演示中的主角已完成这些设置。对于打开时游戏仍在运行的菜单，可在菜单显示期间启用 `pan_input_paused`。拥有键盘焦点的界面控件会优先接收修饰键输入。
+
+`pan_speed` 为 100% 时，无论缩放程度或俯仰角如何，鼠标每移动 100 像素，焦点就沿相同方向移动 2.5 米。开启 `pan_inverted` 可反转方向。拖动期间仍可用鼠标滚轮缩放。
+
+平移时，镜头会捕获鼠标并读取相对位移。收到 `pan_gesture_changed` 后，检查 `is_panning()`，再用 `get_pan_anchor()` 返回的视口坐标固定指针。`pan_changed` 还会通知 `can_recenter()` 的变化。
+
+使用 `CameraArm` 时，焦点会根据 `height_follow_time` 随地形起伏。`get_surface_height(at)` 使用 `collision_mask` 和 `ignored_groups`，返回指定点上下各 100 米范围内能阻挡相机臂的最高表面的高度。若未命中，方法返回 `NAN`，镜头保持上一次的高度。如果 `Camera3D` 是直接子节点，焦点会保持在目标高度。
+
+相机控制节点将从相机臂原点指向跟随点的向量按世界坐标轴写入 `CameraArm.target_offset`。角色的淡出程度取决于相机到该点的距离。偏移为零时，距离等于相机臂的长度。平移期间，即使角色被障碍物挡住，`pull_in_on_occlusion` 也会让移动后的焦点保持可见。
 
 ## 检查与适用范围
 

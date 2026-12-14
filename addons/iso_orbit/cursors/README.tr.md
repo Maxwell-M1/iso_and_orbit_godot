@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
 # İmleçler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -41,6 +41,10 @@ Bağımsızdır — başka eklenti gerektirmez. Standart `Input.CursorShape` yuv
    `Input.CursorShape` yuvasını kendi `CursorStyle` kaynağıyla eşleyin.
 4. İsteğe bağlı olarak bir kullanıcı ölçek kaydırıcısını `CursorController.cursor_scale` (0,5–2,5) özelliğine bağlayın.
    Her değişiklik hazırlanan kare önbelleğini anında yeniden oluşturur.
+
+Fare yakalandığında `pin_cursor(shape, point)` ile imlecin etkin noktasını görünüm alanında sabitleyin. Görüntü,
+donanım imleciyle aynı kareleri ve ölçeği kullanır. Fare serbest bırakıldığında `unpin_cursor()` çağırın. Fare
+yakalamayı oyun yönetir.
 
 ## Performans ve platform notları
 

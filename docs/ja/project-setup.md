@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
+<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
@@ -43,6 +43,11 @@
 | `ui_cancel` | Esc（組み込み） | `UiRoot`：最前面のウィンドウを閉じる |
 | `watch_player` | Tab | ネットワークデモ`DemoNetClient`：レベル内の他プレイヤーへカメラを順に切り替え、元へ戻す |
 | `toggle_net_debug` | F3 | ネットワークデモ`DemoNetDebugPanel`：ネットワークデバッグパネルを表示・非表示にする |
+| `camera_pan` | 中ボタン | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C（物理キー） | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | 左ボタン | `OrbitCameraRig.pan_drag_action` |
+
+デモのヒーローで `pan_enabled` を有効にした場合は、表の最後の3つのアクションも追加してください。
 
 単体のプレイアブルヒーローには最初の7行（10アクション）が必要です。`toggle_settings`、`interact`、`ui_cancel`は任意のデモUI・インタラクションシェル用、`watch_player`と`toggle_net_debug`はネットワークデモ用です。このリポジトリの`[input]`セクションから必要な項目だけを自分の`project.godot`へコピーしても構いませんが、プロジェクトファイル全体を上書きしてはいけません。
 

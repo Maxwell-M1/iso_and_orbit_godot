@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
+<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
 # Editörde sahne düzenleme
 
 [← Belge dizini](index.md)
@@ -72,8 +72,12 @@ dekor nesnesinin tamamını seçer:
   panelinde `dimensions` (yerel eksenler boyunca metre) özelliğini kullanın. Bir ekseni `0` bırakmak özgün boyutunu
   korur (örneğin bir sütunu yükseltmek için yalnızca Y değerini artırın). Kökü veya alt düğümleri ölçeklemeyin — kökü
   ölçeklemek bir yapılandırma uyarısı tetikler.
-- **Yeniden renklendirme:** Tüm alt örgü materyallerini geçersiz kılan `surface_material` özelliğini kullanın (özgün
-  materyalleri korumak için boş bırakın).
+- **Çit bölümlerini hizalamak** için bir bölümün `End` işaretçisini sonraki bölümün `Start` işaretçisiyle çakıştırın.
+  Nesnenin köküne doğrudan bağlı bir `Marker3D`, `dimensions` değiştiğinde onunla birlikte hareket eder ve nesnenin
+  doğal boyutunu etkilemez.
+- **Materyali değiştirmek** için örgülerin kendi materyali yoksa `surface_material` kullanın. İçe aktarılan
+  modellerde bu alanı boş bırakın ve `trees/oak_autumn.tscn` gibi istediğiniz görünüme sahip bir sahne seçin. Yeni
+  bir görünüm oluşturmak için [model içe aktarma kurallarını](../../shared/README.tr.md#temel-i̇lkeler) izleyin.
 
 Etkileşim alanları (`Interactable`, `LevelPortal`, `PointOfInterest`) kendi yazılmış erişim alanlarını korur: şekilleri
 dekor nesnesinin doğal boyutuna sayılmaz ve `dimensions` onları yeniden boyutlandırmaz. Bunları hareket eden görsel
@@ -83,11 +87,12 @@ sahnelerine aittir ve seviye yalnızca konumlarını ve `Lever.brazier` bağlant
 Paylaşılan dekor nesnesi sahneleri `shared/world/props/` altındadır: `solid_box.tscn` (duvarlar, sandıklar, platform,
 rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
 `trees/grove_tree.tscn` (ve `trees/` altındaki orman ağaçları ile çalı), `stones/*.tscn`,
-`signal_fire/signal_fire.tscn` ve `teleport_pad/teleport_pad.tscn` (yalnızca çalının çarpışması yoktur ve `StaticProp`
-değildir). Örnek bazlı `dimensions` ve `surface_material` tek bir yerleşimi geçersiz kılar; dekor nesnesi sahnesinin
-kendisini düzenlemek her örneği günceller. Tek seferlik seviye geometrisi kendi seviye klasöründe yaşar
-(`shared/world/levels/world/` ve `island/`). Çalı labirenti kutuları, yaprak gölgelendiricisi `dimensions` esnetmesi
-yerine 25 cm köşe alt bölümleri gerektirdiği için sabit örgü boyutlarını korur.
+`signal_fire/signal_fire.tscn` ve `teleport_pad/teleport_pad.tscn` (çalının çarpışma şekli yoktur).
+
+Tek bir örneğin boyutunu değiştirmek için `StaticProp` kökünü seçin. Nesnenin sahnesini düzenlerseniz tüm örnekler
+güncellenir. Bölüme özgü geometri o bölümün klasöründe (`shared/world/levels/world/` veya
+`shared/world/levels/island/`) bulunur. Yaprak gölgelendiricisi her 25 cm'de bir köşe gerektirdiğinden çit
+labirentinde örgü boyutları sabittir.
 
 Bir `StaticProp` içindeki alt parçaları düzenlemek doğal sınırlarını otomatik olarak günceller (`dimensions = 0` olan
 eksenler yeni boyutu benimser; sıfırdan farklı eksenler hedef boyutlarını korur). Yepyeni bir `StaticProp` hazırlarken

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
+<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -60,6 +60,11 @@ tuşları için fiziksel tuş olaylarını kullanın:
 | `ui_cancel` | Esc (yerleşik) | `UiRoot`: en üstteki pencereyi kapatır |
 | `watch_player` | Tab | Ağ demosu `DemoNetClient`: kamerayı seviyedeki diğer oyuncular arasında ve geriye döndürür |
 | `toggle_net_debug` | F3 | Ağ demosu `DemoNetDebugPanel`: ağ hata ayıklama panelini gösterir ve gizler |
+| `camera_pan` | Orta tuş | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C (fiziksel tuş) | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | Sol tuş | `OrbitCameraRig.pan_drag_action` |
+
+Demo kahramanında `pan_enabled` açıksa tablonun son üç eylemini de ekleyin.
 
 Tek başına oynanabilir kahraman ilk yedi satırı (on eylem) gerektirir. `toggle_settings`, `interact` ve `ui_cancel`
 isteğe bağlı demo arayüzü ve etkileşim kabuğuna, `watch_player` ve `toggle_net_debug` ise ağ demosuna aittir. Gerekli

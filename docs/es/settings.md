@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -61,6 +61,10 @@ aparezca en la pestaña **Personaje**.
 | Ajuste | Clave | Predeterminado | Se aplica a |
 |---|---|---|---|
 | **Perfil de cámara**: Estándar / Más cerca del héroe / Vista lejana / Inclinación suave | `camera/framing` | Estándar | `OrbitCameraRig.framing`: el perfil de `gdscript/player/framing/` (Estándar lo vacía y deja los ajustes propios de inclinación y distancia del rig) |
+| **Desplazamiento de la cámara** | `camera/pan` | Activado | `OrbitCameraRig.pan_enabled` |
+| **Volver al héroe** (Cuando se mueva el héroe / Al soltar) | `camera/pan_return` | Cuando se mueva el héroe | `OrbitCameraRig.pan_return` |
+| **Velocidad de desplazamiento de la cámara** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Invertir el desplazamiento de la cámara** | `camera/pan_inverted` | Desactivado | `OrbitCameraRig.pan_inverted` |
 | **Clic der. inclina la cámara arriba/abajo** | `camera/mouse_pitch` | Desactivado | `OrbitCameraRig.mouse_pitch` |
 | **Girar la cámara siguiendo la carrera** | `camera/follow` | Desactivado | `OrbitCameraRig.follow_movement` |
 | **Girar en** 0…10 s ("al instante" en 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (en script: 1,5 s) |
@@ -75,6 +79,10 @@ aparezca en la pestaña **Personaje**.
 | **El cursor mantiene la mira al girar la cámara** | `camera/keep_aim` | Activado | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **La cámara se detiene en obstáculos detrás** | `camera/keep_out_of_geometry` | Activado | `CameraArm.keep_out_of_geometry` |
 | **Acercarse si el personaje queda oculto** | `camera/pull_in_on_occlusion` | Desactivado | `CameraArm.pull_in_on_occlusion` |
+
+Si desactivas **Desplazamiento de la cámara**, la vista vuelve de inmediato al héroe. Los ajustes de retorno,
+velocidad y dirección quedan guardados y vuelven a estar disponibles al activar la opción. Consulta
+[más detalles sobre el desplazamiento](systems/camera.md#desplazar-la-cámara).
 
 **Perfil de cámara** muestra cada [perfil de encuadre](systems/camera.md#perfiles-de-encuadre) de
 `gdscript/player/framing/` con su nombre de recurso (o con su nombre de archivo si no lo tiene), de modo que un archivo

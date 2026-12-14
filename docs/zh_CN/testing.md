@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ bd321b56b1da -->
+<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -64,7 +64,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、经传送台前往交互演练场并返回、其全部 8 个展示站台、被移到其他父节点下的节点、调试面板设置、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |
 | `patrol_checks.gd` | 骑士与游侠巡逻、曲线 **Bake Interval** 采样、路点／循环等待、前方阻挡检测（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor` 转向注视阻挡者、在与其交谈的操作提示出现又消失时仍保持原位的骑士台词、脚本提供的路线，以及缺失引用警告 |
 | `editor_authoring_checks.gd` | 共享／替换 `LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、配置警告、`StaticProp` 整道具缩放／材质／动画锚点、相机跟随角度开关，以及取景编辑器（视图几何、拖动、添加与删除点、撤销数据、预览滑块） |
-| `resource_checks.gd` | `shared/` 与 [shared/README.zh_CN.md](../../shared/README.zh_CN.md) 的一致性：没有除测试外无人使用的资源，没有被覆盖遮蔽的网格材质，`.glb` 模型中没有嵌入图像，引用只沿 `levels/` → `props/` → `materials/` → `textures/` 和 `shaders/` 方向，`shared/` 中除[已知问题](known-issues.md#项目文件)列出的之外没有对 `gdscript/` 的引用，`.webp` 纹理边长为 2 的幂且在尺寸上限内、启用 VRAM 压缩和 Mipmap 并正确导入法线贴图，以及 `shared/world/materials/` 中最多 30 个 `.tres` 文件；在整个项目中，场景和资源只含已知的元数据键 |
+| `resource_checks.gd` | `shared/` 与 [shared/README.zh_CN.md](../../shared/README.zh_CN.md) 的一致性：没有除测试外无人使用的资源，没有被覆盖遮蔽的网格材质，`.glb` 模型不含图像，已导入的模型内部没有改动，世界模型的具名材质在导入时关联到对应的 `.tres` 文件，所有引用（包括模型导入设置中的引用）只沿 `levels/` → `props/` → `materials/` → `textures/` 和 `shaders/` 方向，`shared/` 中除[已知问题](known-issues.md#项目文件)列出的之外没有对 `gdscript/` 的引用，`.webp` 纹理边长为 2 的幂且在尺寸上限内、启用 VRAM 压缩和 Mipmap 并正确导入法线贴图，以及 `shared/world/materials/` 中最多 30 个 `.tres` 文件；在整个项目中，场景和资源只含已知的元数据键 |
 
 这些套件中的回归测试还覆盖了独立于 `StaticProp` `dimensions` 的预制体交互区域、宿主退出时立即断开的导航回调、切换中途取消与保留宿主复用、在加载中途被释放的关卡宿主或关卡集从加载器收回该加载、传送门宿主转移、地图变更后分离状态 `NavigationMover` 的重建、旋转／偏移出生点占位（也包括显式给出的未来基矩阵）、跨重放与序列化的同优先级下落覆盖排序、在添加的同一帧内被移除的可交互对象，以及离树 `UiRoot` 的暂停／焦点清理。
 

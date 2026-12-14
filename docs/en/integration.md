@@ -145,7 +145,8 @@ hero in a minimal test level first, then swap in your own models, levels, and se
 
 2. **Configure Project Settings.** Open **Project → Project Settings** and configure the items below (see
    [Project setup](project-setup.md) for the complete action bindings and layer reference):
-   - **Input Map** tab: add `move_to_cursor`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`, `move_forward`,
+   - **Input Map** tab: add `move_to_cursor`, `camera_rotate`, `camera_pan`, `camera_pan_modifier`,
+     `camera_pan_drag`, `camera_zoom_in`, `camera_zoom_out`, `move_forward`,
      `move_back`, `move_left`, `move_right`, `sprint`, and `jump` (use physical key events for WASD). Any missing
      action logs one error at startup and leaves that binding inactive.
    - **General → Navigation → 3D → Default Cell Height** (`navigation/3d/default_cell_height`): set to `0.025` to match

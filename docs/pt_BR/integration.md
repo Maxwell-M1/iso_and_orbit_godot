@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -160,7 +160,8 @@ o herói transferido em um nível de teste mínimo primeiro; só então substitu
 2. **Configure Project Settings (Configurações do Projeto).** Abra **Project → Project Settings** (Projeto →
    Configurações do Projeto) e ajuste os itens abaixo (veja [Configuração do projeto](project-setup.md) para a
    referência completa de atalhos e camadas):
-   - Aba **Input Map** (Mapa de Entrada): adicione `move_to_cursor`, `camera_rotate`, `camera_zoom_in`,
+   - Aba **Input Map** (Mapa de Entrada): adicione `move_to_cursor`,
+     `camera_pan`, `camera_pan_modifier`, `camera_pan_drag`, `camera_rotate`, `camera_zoom_in`,
      `camera_zoom_out`, `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` e `jump` (use eventos de tecla
      física para WASD). Qualquer ação ausente registra um erro na inicialização e deixa aquele atalho inativo.
    - **General → Navigation → 3D → Default Cell Height** (Geral → Navegação → 3D → Altura de Célula Padrão;

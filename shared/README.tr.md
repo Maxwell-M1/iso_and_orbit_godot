@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dd53be43532c -->
+<!-- translation of shared/README.md @ 293a59192a22 -->
 # Paylaşılan Kaynak Düzeni (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -6,10 +6,10 @@
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
 Bu kurallar `shared/` içindeki demo varlıklarının nereye konacağını ve neye başvurabileceklerini belirler.
-`tests/resource_checks.gd` bağımlılık yönlerini, kullanılmayan varlıkları, gölgelenen materyalleri, `.glb`
-modellerindeki görüntüleri, doku biçimlerini ve boyutlarını ve `shared/world/materials/` içindeki `.tres` dosyalarının
-sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düzeni değiştirin (bkz.
-[Düzenin Geliştirilmesi](#düzenin-geliştirilmesi)).
+`tests/resource_checks.gd` bağımlılık yönlerini, kullanılmayan varlıkları, gölgelenen materyalleri, model içe aktarma
+ayarlarını, içe aktarılan modellerdeki değişiklikleri, doku biçimlerini ve boyutlarını ve `shared/world/materials/`
+içindeki `.tres` dosyalarının sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düzeni değiştirin
+(bkz. [Düzenin Geliştirilmesi](#düzenin-geliştirilmesi)).
 
 ## Temel İlkeler
 
@@ -19,7 +19,8 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
      `materials/`, `textures/`, `shaders/`) taşıyın.
 2. **Katı bağımlılık yönü (özelden genele).** Başvurular yalnızca `levels/<level>/` klasöründen `props/` klasörüne,
    oradan `materials/` klasörüne, oradan da `textures/` ve `shaders/` klasörlerine gider. Denetim, `shared/` içindeki
-   sahnelerde, kaynaklarda, betiklerde ve gölgelendiricilerde geçen her `res://` yolunu okur:
+   sahnelerde, kaynaklarda, betiklerde, gölgelendiricilerde ve model içe aktarma ayarlarında geçen her `res://`
+   yolunu okur:
    - `shared/world/props/` hiçbir zaman `shared/world/levels/` klasörüne başvurmaz;
    - `shared/world/materials/` hiçbir zaman `levels/` veya `props/` klasörüne başvurmaz;
    - `shared/world/textures/` ve `shared/world/shaders/` hiçbir zaman `levels/`, `props/` veya `materials/` klasörüne
@@ -29,10 +30,24 @@ sayısını denetler; diğer kurallar elle korunur. Proje gerektirdiğinde düze
    - denetimin listelediği ve [Bilinen sorunlar](../docs/tr/known-issues.md#proje-dosyaları) sayfasının açıkladığı
      birkaç dosya dışında `shared/` içindeki hiçbir şey `gdscript/` klasörüne başvurmaz.
 3. **Örgüler ve materyaller için tek doğru kaynak.**
-   - Bir `.glb` dosyası geometriyi (ve gerektiğinde bir iskeleti veya animasyonları) tutar: gömülü görüntü ve
-     kullanılmayan materyal içermez.
-   - Bir örgü yüzeyinin tek bir etkin materyali vardır. `tests/` dışındaki herhangi bir sahnede `material_override` veya
-     `surface_material_override/N` ayarlayan bir düğüm, hiçbir zaman kendi materyalini taşıyan bir örgü kullanmaz.
+   - `.glb` dosyalarına görüntü eklemeyin. `shared/world/` altında her örgü yüzeyine bir adı olan materyal atayın ve
+     kullanılmayan yuvaları kaldırın. Materyal adı dosyanın uzantısız adıyla eşleşmelidir. Örneğin
+     `weathered_larch.tres` için `weathered_larch` kullanın.
+   - Modelin gelişmiş içe aktarma ayarlarında her yuva için **Use External** (Harici Kullan) seçeneğini açın ve ilgili
+     `.tres` dosyasını seçin. Modeli ve `.glb.import` dosyasını aynı commit'e ekleyin. Her yuvanın UID değeri ve
+     yedek dosya yolu aynı materyali göstermelidir. Materyal bağlantıları ve içe aktarma betikleri modelin
+     bağımlılıkları arasında sayılır.
+   - İçe aktarılan düğümlerin gölgelerini, görünürlük aralıklarını ve çizim katmanlarını içe aktarma ayarlarında
+     belirleyin. İçe aktarıcının sunmadığı `lod_bias` ve animasyonun otomatik oynatılması gibi özellikler için
+     `EditorScenePostImport` betiği kullanın.
+   - Başka sahnelerin içindeki modeller dahil tüm içe aktarılmış modellerde **Editable Children** (Düzenlenebilir
+     Alt-ögeler) seçeneğini kapalı tutun. Modeli kök düğümüyle konumlandırın. Geometriyi kaynak dosyada düzenleyin.
+     İşaretçileri, ışıkları, etkileşim alanlarını ve bağımsız hareket eden parçaları modelin bulunduğu sahneye,
+     modelin yanına ekleyin.
+   - İçe aktarılmış model kullanan nesnelerde `StaticProp.surface_material` alanını boş bırakın. Farklı bir görünüm için
+     `world/props/trees/oak_autumn.tscn` örneğindeki gibi kendi içe aktarma ayarlarına sahip bir model çeşidi
+     kullanın. `tests/` dışında `material_override` veya `surface_material_override/N` ayarını yalnızca kendi
+     materyali olmayan örgülere uygulayın.
    - `shared/` içindeki her sahne, kaynak, model, gölgelendirici, doku ve ses, `shared/` ve `tests/` dışındaki bir dosya
      tarafından doğrudan veya kullanılan başka varlıklar üzerinden kullanılır. Yalnızca birbirine başvuran varlıklar
      kullanılmıyor sayılır. Test deneme dosyaları `tests/` içinde yer alır.

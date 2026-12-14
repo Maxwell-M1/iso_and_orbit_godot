@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
+<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
 # Câmera
 
 [← Índice da documentação](../index.md)
@@ -70,10 +70,45 @@ marcados com `radians_as_degrees` aparecem em graus no **Inspector** (Inspetor),
 atribua `deg_to_rad(-22.0)` a `follow_pitch_angle` e `deg_to_rad(360.0)` a `sharp_turn_speed`. O valor serializado
 `-0.383972...` em `playable_hero.tscn` equivale a −22°.
 
+## Deslocar a câmera
+
+Para olhar ao redor, mantenha BMM ou C + BEM pressionado e mova o mouse. A roda do mouse continua controlando o
+zoom. A câmera acompanha a direção do mouse. Com **Velocidade de deslocamento da câmera** em 100%, um movimento de
+100 pixels desloca o foco em 2,5 m em qualquer nível de zoom ou inclinação. Para inverter a direção, ative
+**Configurações (F10) → Câmera → Inverter o deslocamento da câmera**. Se você desativar **Deslocamento da câmera**,
+a câmera voltará imediatamente ao herói e C + BEM funcionará como um clique normal.
+
+Ao manter C pressionada, o cursor indica que você pode deslocar a câmera. Se você continuar segurando C enquanto
+gira a câmera com BDM ou usa um menu, esse cursor reaparecerá ao terminar o giro ou fechar o menu. Se um controle da
+interface estiver com o foco do teclado, ele receberá a tecla. Durante o arraste, a câmera captura o mouse para que
+a borda da janela não limite o deslocamento. O ponteiro fica onde você pressionou o botão e volta a se mover a
+partir dali quando você solta o botão.
+
+Por padrão, a câmera fica onde você a deixou. Clique em um destino visível para enviar o herói até lá. Quando ele se
+move, a câmera volta suavemente para ele. Use **Centralizar no herói** para voltar sem mover o herói ou escolha
+**Ao soltar** em **Voltar ao herói** para que a câmera volte assim que o arraste terminar.
+
+No complemento, o deslocamento vem desativado por padrão. A demo ativa `pan_enabled`. Defina o raio do círculo ao
+redor do alvo em `pan_radius` (16 m por padrão). Para limitar o foco ao nível, mantenha `pan_limit_to_bounds` ativo
+e atribua uma caixa ou um cilindro vertical a `pan_bounds`. Na demo, a forma de colisão do chão pertence ao grupo
+`camera_pan_bounds`.
+
+Com `CameraArm`, o foco acompanha a superfície mais alta que bloqueia o braço, inclusive em telhados e penhascos. O
+método `get_surface_height()` lança um raio de 100 m acima do ponto de amostragem até 100 m abaixo dele, levando em
+conta `collision_mask` e `ignored_groups`. Se não houver interseção, o método retorna `NAN` e a câmera mantém a
+altura anterior. A altura se ajusta no mesmo intervalo `height_follow_time` usado para acompanhar o herói. Com o
+valor zero, a mudança é imediata. No último metro do retorno, o foco volta suavemente à altura do herói. Se o nó
+tiver apenas uma `Camera3D` como filha, o foco permanece na altura do alvo durante todo o deslocamento.
+
+`pan_inverted` inverte o sentido do arraste. `pan_return` permite escolher entre `ON_MOVEMENT` e `ON_RELEASE`.
+`pan_return_time` define a duração (0,45 s por padrão). Um novo arraste interrompe o retorno na posição atual.
+Mostre um botão quando `can_recenter()` for verdadeiro e conecte-o a `recenter()`.
+
 ## Órbita, pitch e zoom
 
-Segure `camera_rotate` (BDM por padrão) e mova o mouse para orbitar. O cursor fica capturado durante a órbita e é
-restaurado à posição anterior ao soltar, pausar ou perder o foco. Quando `mouse_pitch` é `false`, o movimento vertical
+Segure `camera_rotate` (BDM por padrão) e mova o mouse para orbitar. Ao soltar o botão ou pausar, o cursor volta ao
+ponto inicial. Se a janela perder o foco, o jogo libera o mouse sem mover o ponteiro em outra janela. Quando
+`mouse_pitch` é `false`, o movimento vertical
 do mouse é ignorado e o pitch segue a curva de zoom da roda do mouse. Ative `mouse_pitch` para ajustar o pitch com o
 movimento vertical do mouse; `invert_pitch` inverte esse eixo. Rolar a roda do mouse para cima abaixa e aproxima a
 câmera; rolar para baixo eleva e afasta a câmera. Trackpads ou rodas de alta resolução podem avançar por uma fração de
@@ -291,19 +326,24 @@ demo, a camada 1 guarda a geometria do mundo e a camada 3 guarda bloqueadores ex
 nomes) determinam o mascaramento em tempo de execução. Desativar `keep_out_of_geometry` desativa a proteção contra
 paredes atrás da câmera independentemente de `pull_in_on_occlusion`.
 
-Os cinco `occlusion_points` padrão amostram peito, cabeça, joelhos e laterais em relação à **origem do braço**
-(`focus_height` acima da origem de `target`: +X à direita da câmera, +Y para cima, +Z horizontalmente em direção à
-câmera). `occlusion_share = 0.75` exige que pelo menos quatro dos cinco pontos estejam bloqueados. Ajuste `focus_height`
-e `occlusion_points` para modelos mais altos ou flutuantes (`CharacterHover` eleva o modelo do herói em 0,35 m por
+Os cinco pontos padrão de `occlusion_points` correspondem ao peito, à cabeça, aos joelhos e às laterais do corpo. As
+coordenadas partem da **origem do braço**. O eixo +X aponta para a direita da câmera, +Y para cima e +Z na
+horizontal em direção à câmera. Ao deslocar a câmera, os pontos acompanham o foco. A opção `pull_in_on_occlusion`
+mantém o foco visível. Se o herói estiver de lado, ele poderá continuar atrás de um obstáculo.
+`occlusion_share = 0.75` exige que pelo menos quatro dos cinco pontos estejam bloqueados. Ajuste `focus_height` e
+`occlusion_points` para modelos mais altos ou flutuantes (`CharacterHover` eleva o modelo do herói em 0,35 m por
 padrão).
 
-`fade_target` é opcional. Quando atribuído, `CameraArm` esmaece a propriedade `transparency` de todos os descendentes
-`GeometryInstance3D` conforme o comprimento do braço cai abaixo de `fade_start_length`, atingindo `fade_transparency` em
-`fade_end_length` (`playable_hero.tscn` atribui `Character/Visual`). Reatribuir `fade_target` em tempo de execução
-restaura a transparência para `0` no alvo anterior e aplica o esmaecimento atual ao novo alvo automaticamente.
-`get_fade()` retorna o fator de esmaecimento atual (`0` até `fade_transparency`) mesmo quando `fade_target` não está
-definido, para que shaders personalizados ou sobreposições 3D (como o indicador de conexão perdida da demo em rede)
-acompanhem o esmaecimento do personagem. O esmaecimento de perto independe do addon opcional `OccludedSilhouette`.
+O nó da câmera define `target_offset` como o vetor da origem do braço até o ponto de acompanhamento no herói, nos
+eixos globais. A transparência depende da distância da câmera até esse ponto. Com deslocamento zero, essa distância
+equivale ao comprimento do braço. O parâmetro `fade_target` é opcional. Quando a distância fica abaixo de
+`fade_start_length`, os descendentes do tipo `GeometryInstance3D` ficam mais transparentes até atingir
+`fade_transparency` em `fade_end_length`. A demo usa `Character/Visual`. Reatribuir `fade_target` em tempo de
+execução restaura a transparência para `0` no alvo anterior e aplica o esmaecimento atual ao novo alvo
+automaticamente. `get_fade()` retorna o fator de esmaecimento atual (`0` até `fade_transparency`) mesmo quando
+`fade_target` não está definido, para que shaders personalizados ou sobreposições 3D (como o indicador de conexão
+perdida da demo em rede) acompanhem o esmaecimento do personagem. O esmaecimento de perto independe do addon
+opcional `OccludedSilhouette`.
 
 | Propriedade | Padrão do script | Significado |
 |---|---:|---|

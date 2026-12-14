@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
+<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
 # エディターでのシーン編集
 
 [← ドキュメント目次](index.md)
@@ -35,11 +35,14 @@
 
 - **移動**するには`StaticProp`ルートをドラッグします。
 - **サイズ変更**するには**Inspector**（インスペクター）の`dimensions`（ローカル軸に沿ったメートル単位）を編集し、メッシュと衝突形状をまとめて拡縮します。軸を`0`のままにすると元のサイズを保ちます（たとえばYだけを上げて柱を高くできます）。ルートや子ノードのスケールは変えないでください。ルートを拡縮すると構成警告が表示されます。
-- **色・質感の変更**には`surface_material`を使い、すべての子メッシュのマテリアルを上書きします（空のままにすると元のマテリアルを使います）。
+- **柵をつなぐ**ときは、片方の `End` マーカーに次の区間の `Start` マーカーを合わせます。小道具のルート直下にある `Marker3D` は `dimensions` の変更に合わせて動き、小道具本来のサイズには影響しません。
+- **外観を変える**場合、メッシュにマテリアルがなければ `surface_material` を使います。インポートしたモデルではこの欄を空にし、`trees/oak_autumn.tscn` など目的の外観のシーンを選びます。新しい外観を作るときは[モデルのインポート規則](../../shared/README.ja.md#基本原則)に従ってください。
 
 インタラクションエリア（`Interactable`、`LevelPortal`、`PointOfInterest`）は独自の設定済み判定範囲を維持します。その形状は小道具の本来のサイズに含まれず、`dimensions`でサイズが変わることもありません。動く見た目用ブランチの外側に配置してください。デモのレバーとかがり火も同じ小道具全体の契約に従っています。固体の形状はそれぞれのプレハブに属し、レベル側では配置と`Lever.brazier`だけを設定します。
 
-共有の小道具シーンは`shared/world/props/`にあります：`solid_box.tscn`（壁、木箱、足場、スロープ）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（および`trees/`配下の森の木と茂み）、`stones/*.tscn`、`signal_fire/signal_fire.tscn`、`teleport_pad/teleport_pad.tscn`（茂みだけは衝突を持たず`StaticProp`ではありません）。インスタンスごとの`dimensions`と`surface_material`はその配置だけを上書きし、小道具シーン自体を編集すると全インスタンスに反映されます。単発のレベル専用ジオメトリは各レベルフォルダ（`shared/world/levels/world/`と`island/`）内に置きます。生け垣の迷路用ボックスは、葉のシェーダーが`dimensions`による引き伸ばしではなく25 cm間隔の頂点分割を必要とするため、固定メッシュサイズを保っています。
+共有の小道具シーンは`shared/world/props/`にあります：`solid_box.tscn`（壁、木箱、足場、スロープ）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（および`trees/`配下の森の木と茂み）、`stones/*.tscn`、`signal_fire/signal_fire.tscn`、`teleport_pad/teleport_pad.tscn`（茂みにはコリジョンがありません）。
+
+1 つのインスタンスだけサイズを変更するには、`StaticProp` のルートを選択します。小道具のシーン自体を編集すると全インスタンスが更新されます。レベル固有のジオメトリは各レベルのフォルダー（`shared/world/levels/world/` または `shared/world/levels/island/`）に置きます。生け垣の迷路では葉のシェーダーに 25 cm 間隔の頂点が必要なため、メッシュのサイズを固定しています。
 
 `StaticProp`内部の子パーツを編集すると本来の境界サイズが自動更新されます（`dimensions = 0`の軸は新しいサイズを採用し、非ゼロの軸は目標サイズを維持します）。新しく`StaticProp`を作成するときは、ビューポートのクリックで小道具全体が選択されるよう、ルートを選択して**3D viewport toolbar**（3Dビューポートツールバー）の**Group Selected Node(s)**（選択したノードをグループ化）ボタンをクリックしてください。サイズ変更時は読み込み・起動時にインスタンス専用の形状コピーが作られるため、保存済みシーンを汚しません。不均一に引き伸ばした球体やカプセルは、引き伸ばした凸形状へ変換されます。
 

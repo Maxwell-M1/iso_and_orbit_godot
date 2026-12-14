@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 2cdf2c2c9355 -->
+<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -6,10 +6,9 @@
 
 [← Índice da documentação](index.md)
 
-Somente mouse e teclado; não há suporte a controle (gamepad). Os botões do mouse são escritos como **BEM** (botão
-esquerdo do mouse) e **BDM** (botão direito do mouse). A maioria dos comportamentos abaixo pode ser ajustada em
-**Configurações (F10)** (veja [Configurações](settings.md)); os detalhes internos de implementação estão em
-[Entrada](systems/input.md).
+A demo usa mouse e teclado. Os botões do mouse são indicados por **BEM** (botão esquerdo do mouse), **BMM** (botão
+do meio do mouse) e **BDM** (botão direito do mouse). Ajuste os controles em [Configurações (F10)](settings.md).
+Para saber como funcionam, consulte [Entrada](systems/input.md).
 
 Todos os atalhos de teclado e mouse desta página e de toda a documentação referem-se aos padrões da demo em **Project →
 Project Settings → Input Map** (Projeto → Configurações do Projeto → Mapa de Entrada). As dicas no jogo, os rótulos das
@@ -24,8 +23,9 @@ alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-tex
 | Segurar BEM e depois BDM | Olha em volta correndo: mover o mouse orbita a câmera enquanto o herói mantém o rumo. Solte BDM para retomar a condução pelo mouse |
 | Segurar BDM e depois BEM (ou ambos dentro de 0,2 s) | Corre na direção frontal da câmera e gira junto com ela; A e D desviam na diagonal para frente. Solte BEM (ou ambos os botões em qualquer ordem) para parar |
 | BDM + mouse | Orbita a câmera ao redor do herói; o cursor volta à posição anterior ao soltar |
+| BMM ou C + BEM | [Deslocar a câmera](systems/camera.md#deslocar-a-câmera). O cursor fica onde você pressionou o botão. |
 | BDM + WASD | Move-se em relação à câmera no modo **Lateral** ou **Virar** (veja abaixo). Solte as teclas ou BDM para parar |
-| Roda do mouse | Rolar para cima abaixa e aproxima a câmera; rolar para baixo eleva e afasta |
+| Roda do mouse | Role para cima para aproximar a câmera ou para baixo para afastá-la. A roda também funciona durante o deslocamento. |
 | Shift | Corrida rápida (sprint) enquanto segurado, ou alterna ao apertar (configurável). Com cansaço ativado, dura até o fôlego acabar (barra de fôlego na parte inferior da tela) |
 | Space (Espaço) | Pula |
 | E | Confirma o aviso de ação ativo (usar uma plataforma de teletransporte, puxar uma alavanca ou falar com um NPC em patrulha). Um clique com BEM no aviso faz o mesmo. O modo (**Mouse e tecla**, **Somente mouse** ou **Somente tecla**) é configurável em **Configurações (F10) → Controles** |

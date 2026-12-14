@@ -1,18 +1,18 @@
-<!-- translation of shared/README.md @ dd53be43532c -->
+<!-- translation of shared/README.md @ 293a59192a22 -->
 # 共享资源布局（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
 
 > 本文是[英文原文](README.md)的翻译。两者不一致时，以英文版为准。
 
-这些规则规定 `shared/` 中的演示资源放在哪里，以及它们可以引用什么。`tests/resource_checks.gd` 检查依赖方向、未使用的资源、被覆盖的材质、`.glb` 模型中的图像、纹理格式与尺寸，以及 `shared/world/materials/` 中 `.tres` 文件的数量；其余规则由人工遵守。项目需要时即可调整布局（见[调整布局](#调整布局)）。
+这些规则规定 `shared/` 中的演示资源放在哪里，以及它们可以引用什么。`tests/resource_checks.gd` 检查依赖方向、未使用的资源、被覆盖的材质、模型导入设置、对已导入模型内部的修改、纹理格式与尺寸，以及 `shared/world/materials/` 中 `.tres` 文件的数量；其余规则由人工遵守。项目需要时即可调整布局（见[调整布局](#调整布局)）。
 
 ## 核心原则
 
 1. **二次使用规则（先本地，后共享）。**
    - 只被一个模型、区域或关卡使用的资源，放在其所有者旁边。
    - 一旦有第二个独立对象或关卡需要它，就将其移入共享库（`props/`、`materials/`、`textures/`、`shaders/`）。
-2. **严格的依赖方向（具体 → 通用）。** 引用只能从 `levels/<level>/` 指向 `props/`，再指向 `materials/`，再指向 `textures/` 和 `shaders/`。检查会读取 `shared/` 中场景、资源、脚本和着色器里的每个 `res://` 路径：
+2. **严格的依赖方向（具体 → 通用）。** 引用只能从 `levels/<level>/` 指向 `props/`，再指向 `materials/`，再指向 `textures/` 和 `shaders/`。检查会读取 `shared/` 中场景、资源、脚本、着色器和模型导入设置里的每个 `res://` 路径：
    - `shared/world/props/` 从不引用 `shared/world/levels/`；
    - `shared/world/materials/` 从不引用 `levels/` 或 `props/`；
    - `shared/world/textures/` 和 `shared/world/shaders/` 从不引用 `levels/`、`props/` 或 `materials/`；
@@ -20,8 +20,11 @@
    - `shared/characters/`、`shared/audio/` 和 `shared/ui/` 从不引用 `shared/world/levels/`；
    - `shared/` 中的任何文件都不引用 `gdscript/`，但检查中列出、[已知问题](../docs/zh_CN/known-issues.md#项目文件)中说明的少数文件除外。
 3. **网格与材质只有一个来源。**
-   - `.glb` 文件只保存几何体（需要时还有骨架或动画）：不嵌入图像，也不含未使用的材质。
-   - 一个网格表面只有一个生效的材质。在 `tests/` 之外的任何场景中，设置了 `material_override` 或 `surface_material_override/N` 的节点，绝不使用自带材质的网格。
+   - 不要在 `.glb` 文件中包含图像。在 `shared/world/` 中，为每个网格表面指定有名称的材质并移除未使用的槽位。材质名称应与去掉扩展名的文件名一致，例如 `weathered_larch.tres` 对应 `weathered_larch`。
+   - 在模型的高级导入设置中，为每个槽位启用 **Use External**（使用外部），并选择对应的 `.tres` 文件。将 `.glb.import` 文件与模型一起提交。每个槽位的 UID 和备用路径必须指向同一材质。材质引用和导入脚本都计入模型的依赖项。
+   - 在导入设置中配置导入节点的阴影、可见范围和渲染层。对于导入器未提供的属性，例如 `lod_bias` 或动画自动播放，请使用 `EditorScenePostImport` 脚本。
+   - 对已导入的模型保持关闭 **Editable Children**（子节点可编辑），嵌套在其他场景中的模型也一样。通过根节点摆放模型，在源文件中编辑几何体。将标记、灯光、交互区域和独立播放动画的部件放在容纳模型的场景中，与模型同级。
+   - 如果道具使用导入的模型，请将 `StaticProp.surface_material` 留空。要更换外观，请使用具有独立导入设置的模型变体，例如 `world/props/trees/oak_autumn.tscn`。在 `tests/` 之外，只有自身没有材质的网格才能使用 `material_override` 或 `surface_material_override/N`。
    - `shared/` 中的每个场景、资源、模型、着色器、纹理和声音，都由 `shared/` 和 `tests/` 之外的某个文件直接使用，或经由其他被使用的资源间接使用。只彼此引用的资源算作未使用。测试夹具应放在 `tests/` 中。
 
 ## 目录结构

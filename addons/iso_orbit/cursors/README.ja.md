@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
 # カーソル
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -30,6 +30,8 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
    - カーソル画像はミップマップなしの**Lossless**としてインポートします（**Import**（インポート）ドック：**Compress → Mode**をLossless、**Mipmaps → Generate**をオフ）。ハードウェアカーソルはテクスチャのピクセルをそのまま使うため、VRAM圧縮されたフレームはくっきりした輪郭を失います。そのようなフレームがあると`CursorController`が警告します。
 3. メインシーンに`CursorController`ノードを追加し、`bindings`に`CursorBinding`エントリを加えて、各`Input.CursorShape`スロットと`CursorStyle`を紐づけます。
 4. 必要に応じてユーザー用の倍率スライダーを`CursorController.cursor_scale`（0.5〜2.5）に接続します。変更するとベイク済みフレームキャッシュが即座に再構築されます。
+
+マウスのキャプチャ中に `pin_cursor(shape, point)` を呼ぶと、カーソルのホットスポットを指定したビューポート座標に固定できます。ハードウェアカーソルと同じフレームと倍率を使います。キャプチャの解除時には `unpin_cursor()` を呼びます。マウスのキャプチャはゲーム側で管理します。
 
 ## パフォーマンスとプラットフォーム上の注意
 

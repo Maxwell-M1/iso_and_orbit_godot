@@ -53,6 +53,10 @@ on the **Character** tab.
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
 | **Camera profile**: Standard / Closer to the hero / Far view / Smooth tilt | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
+| **Camera pan** | `camera/pan` | On | `OrbitCameraRig.pan_enabled` |
+| **Return to hero** (When the hero moves / On release) | `camera/pan_return` | When the hero moves | `OrbitCameraRig.pan_return` |
+| **Camera pan speed** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Invert camera pan** | `camera/pan_inverted` | Off | `OrbitCameraRig.pan_inverted` |
 | **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
 | **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
 | **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |
@@ -67,6 +71,9 @@ on the **Character** tab.
 | **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | On | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | On | `CameraArm.keep_out_of_geometry` |
 | **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | Off | `CameraArm.pull_in_on_occlusion` |
+
+Turning off **Camera pan** immediately centres the view and disables the return, speed and direction controls.
+Turning it back on restores access to the saved preferences. See [Pan the camera](systems/camera.md#pan-the-camera).
 
 **Camera profile** lists every [framing profile](systems/camera.md#framing-profiles) in `gdscript/player/framing/`
 under its resource name (or its file name without one), so a `.tres` file added there shows up in the list. The setting

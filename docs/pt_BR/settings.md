@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -60,6 +60,10 @@ na aba **Personagem**.
 | Configuração | Chave | Padrão | Aplicado a |
 |---|---|---|---|
 | **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante / Inclinação suave | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
+| **Deslocamento da câmera** | `camera/pan` | Ligado | `OrbitCameraRig.pan_enabled` |
+| **Voltar ao herói** (Quando o herói se mover / Ao soltar) | `camera/pan_return` | Quando o herói se mover | `OrbitCameraRig.pan_return` |
+| **Velocidade de deslocamento da câmera** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Inverter o deslocamento da câmera** | `camera/pan_inverted` | Desligado | `OrbitCameraRig.pan_inverted` |
 | **BDM inclina a câmera na vertical** | `camera/mouse_pitch` | Desligado | `OrbitCameraRig.mouse_pitch` |
 | **Virar a câmera para seguir a corrida** | `camera/follow` | Desligado | `OrbitCameraRig.follow_movement` |
 | **Virar em** 0…10 s ("imediato" em 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (padrão do script: 1,5 s) |
@@ -74,6 +78,10 @@ na aba **Personagem**.
 | **O cursor mantém a mira enquanto a câmera gira** | `camera/keep_aim` | Ligado | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **A câmera para em obstáculos atrás dela** | `camera/keep_out_of_geometry` | Ligado | `CameraArm.keep_out_of_geometry` |
 | **Aproximar se o personagem for encoberto** | `camera/pull_in_on_occlusion` | Desligado | `CameraArm.pull_in_on_occlusion` |
+
+Ao desativar **Deslocamento da câmera**, a câmera volta imediatamente ao herói. Os ajustes de retorno, velocidade e
+direção ficam salvos e voltam a ficar disponíveis quando você reativa a opção. Consulte
+[Deslocar a câmera](systems/camera.md#deslocar-a-câmera).
 
 **Perfil da câmera** lista cada [perfil de enquadramento](systems/camera.md#perfis-de-enquadramento) em
 `gdscript/player/framing/` pelo nome do recurso (ou pelo nome do arquivo, se não houver um), de modo que um arquivo

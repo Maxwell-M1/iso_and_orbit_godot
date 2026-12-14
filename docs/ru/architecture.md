@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
+<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -37,7 +37,7 @@ Main (Node3D, main.gd)          оболочка игры, связывающа�
 │   │   └── Sounds              CharacterSounds и пять узлов AudioStreamPlayer3D
 │   ├── PlayerInput             PointClickMoveInput: ЛКМ, ПКМ и ПКМ + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput: Shift и Space → Character
-│   ├── CameraRig               OrbitCameraRig: следует за Character, вращение ПКМ, зум колесом
+│   ├── CameraRig               OrbitCameraRig: следует за Character, вращение ПКМ, зум колесом, смещение
 │   │   └── CameraArm           CameraArm: коллизия с препятствиями, подтягивание, затухание вблизи
 │   │       └── Camera3D
 │   ├── ClickMarker             кольцо на земле с выравниванием по уклону в точке щелчка
@@ -74,7 +74,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, анимации
 
-ПКМ, колесо мыши ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+СКМ или C + ЛКМ, ПКМ, колесо мыши ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                      (следит за интерполированным трансформом цели, вращение, зум, автоследование)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -87,6 +87,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 Ввод никогда не трогает тело напрямую — он подаёт команды в `NavigationMover`. Контроллер перемещения никогда не
 двигается сам — он отдаёт горизонтальную скорость через `CharacterDrive`. `GroundCharacter` знает только свой
 `CharacterDrive` (а не `NavigationMover`), а `OrbitCameraRig` и `PointClickMoveInput` не зависят друг от друга напрямую.
+
+`OrbitCameraRig` отвечает за захват мыши и смещение камеры. По сигналу `pan_gesture_changed` в начале смещения
+`PlayableHero` отменяет ожидающий щелчок, снимает подсветку объекта под мышью и через `CursorController` показывает
+курсор в точке нажатия. В основной сцене задаётся `cursor_controller_path`, а сигнал `pan_changed` обновляет кнопку
+возврата к герою. Оба модуля можно использовать независимо.
 
 ## Один физический тик
 
@@ -128,7 +133,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 | Аддон | Класс | Назначение |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Следит за любой целью `Node3D`, вращение ПКМ (`rotating_changed`), зум колесом мыши, необязательное автоследование |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Следит за любой целью `Node3D`, вращение ПКМ (`rotating_changed`), зум колесом мыши, необязательное автоследование, смещение (`pan_gesture_changed`) |
 | | `CameraArm` (`Node3D`) | Размещает `Camera3D`, защищает от проникновения в геометрию, необязательное подтягивание при перекрытии, затухание вблизи (`get_fade()`) |
 | `click_to_move` | `LocomotionSettings` (`Resource`) | Скорость, разгон, торможение, скорость поворота, множители ускоренного бега и движения назад (общий для персонажей) |
 | | `GroundMotion` (`RefCounted`) | Кинематика без узлов: направление и оставшееся расстояние → горизонтальная скорость |
@@ -161,7 +166,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `InteractablePointer` (`Node`) | Прореженные по кадрам лучи камеры, сортировка по `priority`, перекрытие стенами (`occluder_mask`), подавление при UI/скрытом курсоре, возврат формы курсора и `get_debug_facts()` |
 | | `InteractableDebugView` (`Node3D`) | Необязательное 3D-наложение объёмов щелчка, точек подхода и зон досягаемости, когда `visible` равно `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Переиспользуемые описания статичных/анимированных аппаратных курсоров (`frames`, `fps`, `hotspot`, `base_size`, `loop`) и типизированные привязки форм |
-| | `CursorController` (`Node`) | Запекание аппаратных курсоров с учётом DPI (16–256 пикс.), живое обновление `cursor_scale` и пошаговая анимация активной формы |
+| | `CursorController` (`Node`) | Запекание аппаратных курсоров с учётом DPI (16–256 пикс.), живое обновление `cursor_scale` и пошаговая анимация активной формы, фиксация указателя (`pin_cursor()`) |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Стек окон: Esc/F10, владение паузой, видимость курсора и фокус |
 | | `UiScreen` (`Control`) | Базовый класс окна (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Живой счётчик FPS (`fps_counter.tscn`) |

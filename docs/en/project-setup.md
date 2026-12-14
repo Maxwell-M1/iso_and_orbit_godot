@@ -53,6 +53,11 @@ Add these actions under **Project → Project Settings → Input Map**, using ph
 | `ui_cancel` | Esc (built-in) | `UiRoot`: closes the top window |
 | `watch_player` | Tab | Network demo `DemoNetClient`: cycles the camera across other players on the level and back |
 | `toggle_net_debug` | F3 | Network demo `DemoNetDebugPanel`: shows and hides the network debug panel |
+| `camera_pan` | MMB | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C (physical key) | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | LMB | `OrbitCameraRig.pan_drag_action` |
+
+The demo hero also needs the last three actions when `pan_enabled` is on.
 
 The standalone playable hero requires the first seven rows (ten actions). `toggle_settings`, `interact`, and
 `ui_cancel` belong to the optional demo UI and interaction shell, and `watch_player` and `toggle_net_debug` belong to

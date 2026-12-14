@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # 设置
 
 [← 文档目录](index.md)
@@ -46,6 +46,10 @@
 | 设置项 | 键名 | 默认值 | 作用目标 |
 |---|---|---|---|
 | **摄像机配置**：标准 / 更靠近英雄 / 远景视野 / 平滑倾角 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
+| **镜头平移** | `camera/pan` | 开 | `OrbitCameraRig.pan_enabled` |
+| **镜头回到主角的时机** (主角移动时 / 松开按键时) | `camera/pan_return` | 主角移动时 | `OrbitCameraRig.pan_return` |
+| **镜头平移速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **反转镜头平移方向** | `camera/pan_inverted` | 关 | `OrbitCameraRig.pan_inverted` |
 | **右键可上下倾斜相机** | `camera/mouse_pitch` | 关 | `OrbitCameraRig.mouse_pitch` |
 | **相机随奔跑方向转动** | `camera/follow` | 关 | `OrbitCameraRig.follow_movement` |
 | **转动用时** 0…10 秒（0 时显示“立即”） | `camera/follow_time` | 1.1 秒 | `OrbitCameraRig.follow_time`（脚本默认值：1.5 秒） |
@@ -60,6 +64,8 @@
 | **相机转动时光标保持瞄准** | `camera/keep_aim` | 开 | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **相机遇到后方障碍物时停下** | `camera/keep_out_of_geometry` | 开 | `CameraArm.keep_out_of_geometry` |
 | **角色被遮挡时拉近** | `camera/pull_in_on_occlusion` | 关 | `CameraArm.pull_in_on_occlusion` |
+
+关闭**镜头平移**后，镜头会立即回到主角身上，暂时无法调整返回时机、速度和方向。重新开启后即可继续使用原有设置。详见“[镜头平移](systems/camera.md#镜头平移)”。
 
 **摄像机配置**会以资源名称（没有资源名称时以文件名）列出 `gdscript/player/framing/` 中的每个[取景配置](systems/camera.md#取景配置)，因此添加到该文件夹的 `.tres` 文件会出现在列表中。该设置保存的是文件名；已保存的配置若已不存在，则回退为默认值。默认值为标准，或者英雄场景中赋给 `CameraRig.framing` 的、来自该文件夹的配置。
 

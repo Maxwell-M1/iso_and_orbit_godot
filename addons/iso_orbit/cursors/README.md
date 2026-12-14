@@ -37,6 +37,10 @@ standard `Input.CursorShape` slots (no adapter needed).
 4. Optionally connect a user scale slider to `CursorController.cursor_scale` (0.5–2.5). Any change rebuilds the baked
    frame cache immediately.
 
+During mouse capture, call `pin_cursor(shape, point)` to draw a bound cursor with its hotspot at a viewport
+position. The image uses the same frames and scale as the hardware cursor. Call `unpin_cursor()` on release. The
+caller manages mouse capture.
+
 ## Performance and platform notes
 
 - Frames are pre-scaled once into `ImageTexture` instances when `CursorController` initializes or when `cursor_scale`,

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -92,7 +92,7 @@ HUDウィジェット（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）は`sha
    シーンがUIDとパスの両方でスクリプト・マテリアル・オーディオを解決できるよう、隣接する`.uid`と`.import`ファイルも一緒にコピーしてください。`.godot/`はコピーしないでください（エディターがキャッシュを自動再生成します）。後からフォルダ構成を変えたい場合は、まず元のパスにコピーしてプロジェクトを開き、Godotが内部参照を更新できるよう**FileSystem**（ファイルシステム）ドック上で移動してください。
 
 2. **プロジェクト設定を構成する。** **Project → Project Settings**（プロジェクト → プロジェクト設定）を開き、以下を設定します（アクション割り当てとレイヤーの完全な一覧は[プロジェクトのセットアップ](project-setup.md)を参照）：
-   - **Input Map**（インプットマップ）タブ：`move_to_cursor`、`camera_rotate`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint`、`jump`を追加します（WASDは物理キーイベントを使用）。不足しているアクションは起動時にエラーを1回記録し、その操作が無効のままになります。
+   - **Input Map**（インプットマップ）タブ：`move_to_cursor`、`camera_rotate`、`camera_pan`、`camera_pan_modifier`、`camera_pan_drag`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint`、`jump`を追加します（WASDは物理キーイベントを使用）。不足しているアクションは起動時にエラーを1回記録し、その操作が無効のままになります。
    - **General → Navigation → 3D → Default Cell Height**（一般 → ナビゲーション → 3D → Default Cell Height）（`navigation/3d/default_cell_height`）：手順4のナビゲーションメッシュのセル高さと一致させるため`0.025`に設定します。ナビゲーションマップとそこに割り当てるすべての`NavigationMesh`は、同じセルサイズとセル高さを使う必要があります。
    - **General → Physics → Common → Physics Interpolation**（一般 → 物理 → 一般 → 物理補間）（`physics/common/physics_interpolation`）：ダイアログ右上の**Advanced Settings**（高度な設定）をオンにしてこの項目を有効化し、カメラがキャラクターの補間位置を滑らかに追うようにします。
    - **General → Physics → 3D → Physics Engine**（一般 → 物理 → 3D → 物理エンジン）（`physics/3d/physics_engine`）：検証済みバックエンドの`Jolt Physics`を選択します（変更するとエディターが再起動します）。

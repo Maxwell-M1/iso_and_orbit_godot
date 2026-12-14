@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
@@ -92,7 +92,7 @@ HUD 控件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）会查找 `shared/
    请一并带上同级的 `.uid` 和 `.import` 文件，让场景同时通过 UID 和路径解析脚本、材质与音频。不要复制 `.godot/`：编辑器会自动重新生成缓存。如果日后希望调整目录结构，请先按原路径复制、打开项目，再在 **FileSystem**（文件系统）面板中移动，让 Godot 更新内部引用。
 
 2. **配置 Project Settings（项目设置）。** 打开 **Project → Project Settings**（项目 → 项目设置）并配置以下条目（完整动作绑定与物理层参考见[项目配置](project-setup.md)）：
-   - **Input Map**（输入映射）选项卡：添加 `move_to_cursor`、`camera_rotate`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint` 和 `jump`（WASD 请使用物理键位事件）。缺失的动作会在启动时记录一条错误，并使对应绑定不生效。
+   - **Input Map**（输入映射）选项卡：添加 `move_to_cursor`、`camera_rotate`、`camera_pan`、`camera_pan_modifier`、`camera_pan_drag`、`camera_zoom_in`、`camera_zoom_out`、`move_forward`、`move_back`、`move_left`、`move_right`、`sprint` 和 `jump`（WASD 请使用物理键位事件）。缺失的动作会在启动时记录一条错误，并使对应绑定不生效。
    - **General → Navigation → 3D → Default Cell Height**（常规 → 导航 → 3D → 默认单元格高度，`navigation/3d/default_cell_height`）：设为 `0.025`，以匹配第 4 步中的导航网格单元格高度。导航地图与分配给它的每个 `NavigationMesh` 必须使用相同的单元格大小和单元格高度。
    - **General → Physics → Common → Physics Interpolation**（常规 → 物理 → 通用 → 物理插值，`physics/common/physics_interpolation`）：打开对话框右上角的 **Advanced Settings**（高级设置），然后启用此项，让相机顺滑跟踪角色的插值位置。
    - **General → Physics → 3D → Physics Engine**（常规 → 物理 → 3D → 物理引擎，`physics/3d/physics_engine`）：选择 `Jolt Physics`（经过验证的物理后端；修改此项会重启编辑器）。

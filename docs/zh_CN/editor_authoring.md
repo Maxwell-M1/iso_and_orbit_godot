@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
+<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
 # 在编辑器中编辑场景
 
 [← 文档目录](index.md)
@@ -35,11 +35,14 @@
 
 - **移动：** 拖动其 `StaticProp` 根节点。
 - **缩放尺寸：** 在 **Inspector**（检查器）中通过 `dimensions`（沿局部轴的米数）调整，网格与碰撞形状会同步缩放。将某轴留为 `0` 可保留其制作时的原始尺寸（例如仅增大 Y 轴即可拉高石柱）。不要直接缩放根节点或子节点——缩放根节点会触发配置警告。
-- **更换材质：** 通过 `surface_material` 覆盖所有子网格材质（留空则保留原有材质）。
+- **对齐围栏段**时，将一段的 `End` 标记与下一段的 `Start` 标记重合。道具根节点的直接子节点 `Marker3D` 会随 `dimensions` 的变化而移动，且不会影响道具的原始尺寸。
+- **更换材质**时，如果网格自身没有材质，可以使用 `surface_material`。如果道具使用导入的模型，请将该字段留空并选择具有所需外观的场景，例如 `trees/oak_autumn.tscn`。制作新外观时请遵循[模型导入规则](../../shared/README.zh_CN.md#核心原则)。
 
 交互区域（`Interactable`、`LevelPortal`、`PointOfInterest`）保持各自配置的作用范围：它们的形状不计入道具的自然尺寸，`dimensions` 也不会调整它们的大小。请将它们放在会移动的视觉分支之外。演示中的拉杆和火盆遵循相同的整体道具约定：它们的实体形状属于各自的预制体，关卡仅设置它们的摆放位置和 `Lever.brazier`。
 
-共享道具场景位于 `shared/world/props/`：`solid_box.tscn`（墙体、木箱、平台、坡道）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（以及 `trees/` 下的森林树木和灌木）、`stones/*.tscn`、`signal_fire/signal_fire.tscn` 与 `teleport_pad/teleport_pad.tscn`（仅灌木没有碰撞且不是 `StaticProp`）。单个实例上的 `dimensions` 和 `surface_material` 仅覆盖该处摆放；编辑道具场景本身则会更新所有实例。关卡专属几何体存放在各自关卡目录中（`shared/world/levels/world/` 和 `island/`）。树篱迷宫方块保留固定网格尺寸，因为其枝叶着色器需要 25 厘米的顶点细分，而非通过 `dimensions` 拉伸。
+共享道具场景位于 `shared/world/props/`：`solid_box.tscn`（墙体、木箱、平台、坡道）、`campfire.tscn`、`barrel/barrel.tscn`、`house/house.tscn`、`well/well.tscn`、`tent/tent.tscn`、`trees/grove_tree.tscn`（以及 `trees/` 下的森林树木和灌木）、`stones/*.tscn`、`signal_fire/signal_fire.tscn` 与 `teleport_pad/teleport_pad.tscn`（灌木没有碰撞）。
+
+要单独调整某个实例的尺寸，请选择 `StaticProp` 的根节点。编辑道具场景本身会更新所有实例。关卡专属的几何体保存在各自的关卡文件夹中（`shared/world/levels/world/` 或 `shared/world/levels/island/`）。树篱迷宫使用固定尺寸的网格，因为枝叶着色器需要每隔 25 厘米就有一个顶点。
 
 编辑 `StaticProp` 内部子部件会自动更新其自然边界（`dimensions = 0` 的轴采用新尺寸；非零轴保持目标尺寸）。制作全新的 `StaticProp` 时，请选中根节点并点击 3D 视口工具栏中的 **Group Selected Node(s)**（编组所选节点）按钮，这样在视口中点击即可选中整个道具。调整尺寸会在加载／启动时为每个实例创建独立的形状拷贝，不会弄脏已保存的场景；非均匀拉伸的球体／胶囊体会转换为拉伸后的凸多面体形状。
 

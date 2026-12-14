@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ bd321b56b1da -->
+<!-- translation of docs/en/testing.md @ 52a99cbcc460 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -64,7 +64,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `interactables_checks.gd` | `Interactable`の条件判定／拒否理由、非破壊の`material_overlay`復元、動的メッシュ検出、`InteractablePointer`の優先度／遮蔽／抑制／静止カーソル更新、`ClickToInteract`の即時／遠距離／追尾／キャンセル／到達性、インタラクションモードと近くの強調表示、パッドを通ったインタラクション広場への移動と帰還、その全8展示ステーション、別の親ノードへ移動したノード、デバッグパネルの設定、空ワールドの`InteractableDebugView`、および130シードのランダム不変条件 |
 | `patrol_checks.gd` | 騎士とレンジャーの巡回、カーブの**Bake Interval**サンプリング、ウェイポイント／周回待機、前方ブロッカー検出（`state_changed`、`get_blocker()`、`blocked_long_enough`）、`PatrolActor`のブロッカー注視旋回、話しかけるためのプロンプトが現れたり消えたりしても段を保つ騎士のセリフ、スクリプト提供ルート、参照欠落警告 |
 | `editor_authoring_checks.gd` | 共有／差し替えられた`LocomotionSettings`、`SettingsApplier.use_saved_settings`、`initial_level`、構成警告、`StaticProp`の全体サイズ変更／マテリアル／アニメーションアンカー、カメラ追従角度トグル、フレーミングエディター（ビューのジオメトリ、ドラッグ、ポイントの追加と削除、元に戻すためのデータ、プレビュースライダー） |
-| `resource_checks.gd` | `shared/`が[shared/README.ja.md](../../shared/README.ja.md)に適合していること：テスト以外の何からも使われないアセットがないこと、オーバーライドに隠されたメッシュマテリアルがないこと、`.glb`モデルに埋め込まれた画像がないこと、参照が`levels/` → `props/` → `materials/` → `textures/`および`shaders/`の方向だけであること、[既知の問題](known-issues.md#プロジェクトファイル)で挙げたもの以外に`shared/`から`gdscript/`への参照がないこと、`.webp`テクスチャが2のべき乗の寸法でサイズ上限内にあり、VRAM圧縮、ミップマップ、正しい法線マップのインポートを使っていること、`shared/world/materials/`の`.tres`ファイルが30個以下であること。プロジェクト全体で、シーンとリソースが既知のメタデータキーだけを持つこと |
+| `resource_checks.gd` | `shared/`が[shared/README.ja.md](../../shared/README.ja.md)に適合していること：テスト以外の何からも使われないアセットがないこと、オーバーライドに隠されたメッシュマテリアルがないこと、`.glb` モデルに画像がないこと、インポートしたモデルの内部に編集がないこと、ワールド用モデルの名前付きマテリアルがインポート時に対応する `.tres` ファイルに紐付けられていること、モデルのインポート設定を含む参照が`levels/` → `props/` → `materials/` → `textures/`および`shaders/`の方向だけであること、[既知の問題](known-issues.md#プロジェクトファイル)で挙げたもの以外に`shared/`から`gdscript/`への参照がないこと、`.webp`テクスチャが2のべき乗の寸法でサイズ上限内にあり、VRAM圧縮、ミップマップ、正しい法線マップのインポートを使っていること、`shared/world/materials/`の`.tres`ファイルが30個以下であること。プロジェクト全体で、シーンとリソースが既知のメタデータキーだけを持つこと |
 
 これらのスイートに含まれる回帰チェックでは、`StaticProp`の`dimensions`から独立した単体プレハブのインタラクションエリア、ホスト終了時のナビゲーションコールバック即時切断、遷移途中のキャンセルと保持ホストの再利用、読み込み途中で解放されたレベルホストやレベルセットがローダーから読み込みを引き取ること、ポータルのホスト間移動、マップ変更後のツリー外`NavigationMover`再構築、回転・オフセット済みスポーン予約（明示的に指定した将来の基底の場合も含む）、リプレイとシリアライズをまたぐ同優先度落下上書きの順序、追加されたフレームのうちに削除されたインタラクト可能オブジェクト、およびツリー外`UiRoot`の一時停止・フォーカスクリーンアップも検証しています。
 

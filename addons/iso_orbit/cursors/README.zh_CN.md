@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
 # 自定义光标
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -30,6 +30,8 @@
    - 将光标图像以 **Lossless** 方式导入且不生成 Mipmap（**Import**（导入）面板：**Compress → Mode** 设为 Lossless，关闭 **Mipmaps → Generate**）。硬件光标会原样使用纹理的像素，因此经过 VRAM 压缩的帧会失去清晰的边缘；遇到这样的帧时 `CursorController` 会发出警告。
 3. 在主场景中添加 `CursorController` 节点，在 `bindings` 下添加 `CursorBinding` 条目，将每个 `Input.CursorShape` 槽位与其 `CursorStyle` 配对。
 4. 可选地将用户缩放滑块连接到 `CursorController.cursor_scale`（0.5–2.5）。任何变更都会立即重建已烘焙的帧缓存。
+
+捕获鼠标期间，调用 `pin_cursor(shape, point)` 将光标热点固定在指定的视口坐标。图像沿用硬件光标的帧和缩放比例。释放鼠标时调用 `unpin_cursor()`。鼠标捕获由游戏管理。
 
 ## 性能与平台说明
 

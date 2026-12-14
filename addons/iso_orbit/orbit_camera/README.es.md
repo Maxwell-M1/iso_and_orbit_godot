@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
 # Cámara orbital
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -86,6 +86,30 @@ Pausar termina cualquier órbita activa con Clic der. y libera el cursor; las ve
 juego sin pausar (como en multijugador) llaman a `end_rotation()`. Escucha `rotating_changed(rotating)` para reaccionar
 cuando empieza o termina la órbita con ratón. Puedes omitir `CameraArm` y colocar `Camera3D` directamente bajo
 `OrbitCameraRig` si no necesitas evasión de obstáculos ni desvanecimiento.
+
+El desplazamiento está desactivado por defecto. Activa `pan_enabled` y asigna Clic central a `camera_pan`, la tecla
+física C a `camera_pan_modifier` y Clic izq. a `camera_pan_drag`. El héroe de la demo ya está configurado así. Si un
+menú deja que el juego siga en marcha, activa `pan_input_paused` hasta que se cierre. El control de la interfaz que
+tenga el foco del teclado tiene prioridad sobre el modificador.
+
+Con `pan_speed` al 100%, mover el ratón 100 píxeles desplaza el punto de enfoque 2,5 m en la misma dirección con
+cualquier zoom o inclinación. Activa `pan_inverted` para invertir el sentido. La rueda del ratón sigue controlando
+el zoom durante el arrastre.
+
+Al desplazarse, la cámara captura el ratón y lee su movimiento relativo. Cuando recibas `pan_gesture_changed`,
+comprueba `is_panning()` y usa `get_pan_anchor()` para fijar el puntero en coordenadas del área de visualización.
+`pan_changed` también indica cambios en `can_recenter()`.
+
+Con `CameraArm`, el punto de enfoque sigue el terreno según `height_follow_time`. El método `get_surface_height(at)`
+devuelve la altura de la superficie más alta que bloquea el brazo en un intervalo de 100 m por encima y por debajo
+del punto. Aplica `collision_mask` e `ignored_groups`. Si no hay intersección, devuelve `NAN` y la cámara conserva
+la última altura. Con un nodo `Camera3D` como hijo directo, el punto de enfoque se mantiene a la altura del
+objetivo.
+
+El nodo de la cámara asigna a `CameraArm.target_offset` el vector desde el origen del brazo hasta el punto de
+seguimiento en los ejes globales. La transparencia del personaje depende de la distancia a ese punto. Sin
+desplazamiento, la distancia equivale a la longitud del brazo. Durante el desplazamiento, `pull_in_on_occlusion`
+mantiene visible el punto de enfoque aunque un obstáculo oculte al personaje.
 
 ## Pruebas y alcance
 

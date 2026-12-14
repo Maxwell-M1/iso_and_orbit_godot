@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
+<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
 # 架构
 
 [← 文档目录](index.md)
@@ -29,7 +29,7 @@ Main (Node3D, main.gd)          连接关卡、英雄与 UI 的游戏框架
 │   │   └── Sounds              CharacterSounds + 五个 AudioStreamPlayer3D 节点
 │   ├── PlayerInput             PointClickMoveInput：左键、右键和右键 + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput：Shift 和 Space → Character
-│   ├── CameraRig               OrbitCameraRig：跟随 Character，右键环绕，鼠标滚轮缩放
+│   ├── CameraRig               OrbitCameraRig：跟随 Character，右键环绕，鼠标滚轮缩放，平移
 │   │   └── CameraArm           CameraArm：障碍物碰撞、可选遮挡拉近、近距离淡化
 │   │       └── Camera3D
 │   ├── ClickMarker             点击目的地处贴合坡度的地面圆环
@@ -64,7 +64,7 @@ Shift, Space ────► CharacterActionInput ──sprint_requested──�
                                                                          ▼
                           CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, 动画
 
-右键, 鼠标滚轮 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+中键或 C + 左键, 右键, 鼠标滚轮 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                   （跟踪目标插值变换、环绕、缩放、可选跟随）
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -75,6 +75,8 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 ```
 
 输入绝不直接操作身体——它只向 `NavigationMover` 发送命令。移动控制器绝不移动身体——它通过 `CharacterDrive` 返回水平速度。`GroundCharacter` 只认识它的 `CharacterDrive`（不认识 `NavigationMover`），而 `OrbitCameraRig` 与 `PointClickMoveInput` 之间也没有直接依赖。
+
+`OrbitCameraRig` 负责捕获鼠标并记录镜头偏移量。平移开始时，`PlayableHero` 收到 `pan_gesture_changed`，取消待处理的点击和悬停高亮，并通过 `CursorController` 在按下鼠标的位置显示光标。主场景设置 `cursor_controller_path`，并通过 `pan_changed` 更新回到主角的按钮。两个插件均可独立使用。
 
 ## 一个物理刻
 
@@ -103,7 +105,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 | 插件 | 类 | 职责 |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 跟踪任意 `Node3D` 目标，右键环绕（`rotating_changed`）、鼠标滚轮缩放、可选平滑跟随 |
+| `orbit_camera` | `OrbitCameraRig`（`Node3D`） | 跟踪任意 `Node3D` 目标，右键环绕（`rotating_changed`）、鼠标滚轮缩放、可选平滑跟随，平移 (`pan_gesture_changed`) |
 | | `CameraArm`（`Node3D`） | 放置 `Camera3D`，防止穿透几何体，可选遮挡拉近，近距离淡化（`get_fade()`） |
 | `click_to_move` | `LocomotionSettings`（`Resource`） | 速度、加速度、制动、转向速率、冲刺／后退倍率（可在角色间共享） |
 | | `GroundMotion`（`RefCounted`） | 无节点运动学：方向与剩余距离 → 水平速度 |
@@ -136,7 +138,7 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 | | `InteractablePointer`（`Node`） | 按帧节流的相机射线检测、`priority` 排序、墙壁遮挡（`occluder_mask`）、UI／光标抑制、光标形状恢复以及 `get_debug_facts()` |
 | | `InteractableDebugView`（`Node3D`） | 当 `visible` 为 `true` 时以 3D 方式显示点击体积、接近点和交互范围的可选叠层 |
 | `cursors` | `CursorStyle`、`CursorBinding`（`Resource`） | 可复用的静态／动态硬件光标定义（`frames`、`fps`、`hotspot`、`base_size`、`loop`）与强类型形状绑定 |
-| | `CursorController`（`Node`） | DPI 感知硬件光标烘焙（16–256 px）、实时 `cursor_scale` 更新与活动形状动画推进 |
+| | `CursorController`（`Node`） | DPI 感知硬件光标烘焙（16–256 px）、实时 `cursor_scale` 更新与活动形状动画推进，固定光标 (`pin_cursor()`) |
 | `ui_screens` | `UiRoot`（`CanvasLayer`） | 管理 Esc/F10、暂停归属、光标可见性与焦点的窗口栈 |
 | | `UiScreen`（`Control`） | 窗口基类（`initial_focus`、`close_requested`） |
 | | `FpsCounter`（`Label`） | 实时 FPS 显示（`fps_counter.tscn`） |

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
 # Cursores
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -40,6 +40,10 @@ de interface pelos espaços padrão `Input.CursorShape` (sem precisar de adaptad
    cada espaço `Input.CursorShape` com seu `CursorStyle`.
 4. Opcionalmente, conecte um controle deslizante de escala do usuário a `CursorController.cursor_scale` (0,5–2,5).
    Qualquer alteração reconstrói imediatamente o cache de quadros preparados.
+
+Durante a captura do mouse, chame `pin_cursor(shape, point)` para fixar o ponto ativo do cursor nas coordenadas da
+área de visualização. A imagem usa os mesmos quadros e a mesma escala do cursor de hardware. Chame `unpin_cursor()`
+ao soltar. O jogo controla a captura do mouse.
 
 ## Desempenho e notas de plataforma
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
+<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -37,7 +37,7 @@ Main (Node3D, main.gd)          seviyeleri, kahramanı ve arayüzü bağlayan oy
 │   │   └── Sounds              CharacterSounds + beş AudioStreamPlayer3D düğümü
 │   ├── PlayerInput             PointClickMoveInput: Sol tuş, Sağ tuş ve Sağ tuş + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput: Shift ve Space → Character
-│   ├── CameraRig               OrbitCameraRig: Character izler, Sağ tuşla döner, fare tekerleğiyle yakınlaşır
+│   ├── CameraRig               OrbitCameraRig: Character izler, Sağ tuşla döner, fare tekerleğiyle yakınlaşır, kaydırma
 │   │   └── CameraArm           CameraArm: engel çarpışması, isteğe bağlı yaklaşma, yakın mesafe saydamlaşması
 │   │       └── Camera3D
 │   ├── ClickMarker             tıklanan hedefte eğime hizalanan zemin halkası
@@ -75,7 +75,7 @@ Shift, Space ───────────► CharacterActionInput ──spr
                                                                                ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animasyonlar
 
-Sağ tuş, fare tekerleği ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+Orta tuş veya C + Sol tuş, Sağ tuş, fare tekerleği ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                             (hedefin ara değerlenmiş dönüşümünü izler, yörünge, yakınlaştırma, isteğe bağlı takip)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -89,6 +89,11 @@ Girdi asla gövdeye doğrudan dokunmaz — `NavigationMover` düğümüne komut 
 hareket ettirmez — `CharacterDrive` üzerinden yatay hız döndürür. `GroundCharacter` yalnızca kendi `CharacterDrive`
 bileşenini tanır (`NavigationMover` düğümünü değil) ve `OrbitCameraRig` ile `PointClickMoveInput` arasında doğrudan
 bağımlılık yoktur.
+
+`OrbitCameraRig` fare yakalamayı ve kaydırmayı yönetir. Kaydırma başlarken `PlayableHero`, `pan_gesture_changed`
+sinyalini alır, bekleyen tıklamayı iptal eder, vurguyu kaldırır ve `CursorController` ile imleci basılan noktada
+gösterir. Ana sahne `cursor_controller_path` değerini ayarlar ve ortalama düğmesini `pan_changed` ile günceller. İki
+modül bağımsız çalışır.
 
 ## Bir fizik adımı
 
@@ -130,7 +135,7 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 
 | Eklenti | Sınıf | Sorumluluk |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Herhangi bir `Node3D` hedefini izler, Sağ tuşla döner (`rotating_changed`), fare tekerleğiyle yakınlaşır, isteğe bağlı yumuşak takip sunar |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Herhangi bir `Node3D` hedefini izler, Sağ tuşla döner (`rotating_changed`), fare tekerleğiyle yakınlaşır, isteğe bağlı yumuşak takip sunar, kaydırmayı destekler (`pan_gesture_changed`) |
 | | `CameraArm` (`Node3D`) | `Camera3D` düğümünü yerleştirir, geometri içine girmeyi önler, isteğe bağlı görüş engeli yaklaşması ve yakın mesafe saydamlaşması (`get_fade()`) sağlar |
 | `click_to_move` | `LocomotionSettings` (`Resource`) | Hız, ivmelenme, frenleme, dönüş hızı, hızlı koşu/geri yürüme çarpanları (karakterler arasında paylaşılabilir) |
 | | `GroundMotion` (`RefCounted`) | Düğümsüz kinematik: yön ve kalan mesafe → yatay hız |
@@ -163,7 +168,7 @@ Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için a
 | | `InteractablePointer` (`Node`) | Kare hızıyla sınırlı kamera ışınları, `priority` sıralaması, duvar engellemesi (`occluder_mask`), arayüz/imleç bastırması, imleç şekli geri yükleme ve `get_debug_facts()` |
 | | `InteractableDebugView` (`Node3D`) | `visible` değeri `true` iken tıklama hacimlerini, yaklaşma noktalarını ve menzilleri gösteren isteğe bağlı 3B katman |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Yeniden kullanılabilir durağan/animasyonlu donanım imleci tanımları (`frames`, `fps`, `hotspot`, `base_size`, `loop`) ve türlendirilmiş şekil bağları |
-| | `CursorController` (`Node`) | DPI duyarlı donanım imleci hazırlama (16–256 px), canlı `cursor_scale` güncellemeleri ve etkin şekil animasyonu ilerletme |
+| | `CursorController` (`Node`) | DPI duyarlı donanım imleci hazırlama (16–256 px), canlı `cursor_scale` güncellemeleri ve etkin şekil animasyonu ilerletme, sabit imleç (`pin_cursor()`) |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Esc/F10, duraklatma sahipliği, imleç görünürlüğü ve odağı yöneten pencere yığını |
 | | `UiScreen` (`Control`) | Temel pencere sınıfı (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Canlı FPS göstergesi (`fps_counter.tscn`) |

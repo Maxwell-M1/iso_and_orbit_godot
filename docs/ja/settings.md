@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -46,6 +46,10 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | 設定項目 | キー | デフォルト | 適用先 |
 |---|---|---|---|
 | **カメラプロファイル**：標準 / ヒーローに近く / 遠くまで見渡す / なめらかな傾き | `camera/framing` | 標準 | `OrbitCameraRig.framing`：`gdscript/player/framing/`のプロファイル（標準ではクリアされ、リグ自身のピッチ角と距離の設定が使われる） |
+| **カメラの平行移動** | `camera/pan` | オン | `OrbitCameraRig.pan_enabled` |
+| **カメラを主人公に戻すタイミング** (主人公が動いたとき / ボタンを離したとき) | `camera/pan_return` | 主人公が動いたとき | `OrbitCameraRig.pan_return` |
+| **カメラの平行移動速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **カメラの平行移動方向を反転** | `camera/pan_inverted` | オフ | `OrbitCameraRig.pan_inverted` |
 | **右ボタンでカメラを上下に傾ける** | `camera/mouse_pitch` | オフ | `OrbitCameraRig.mouse_pitch` |
 | **走る方向へカメラを回す** | `camera/follow` | オフ | `OrbitCameraRig.follow_movement` |
 | **回転時間** 0…10秒（0で「即時」） | `camera/follow_time` | 1.1秒 | `OrbitCameraRig.follow_time`（スクリプトデフォルト：1.5秒） |
@@ -60,6 +64,8 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | **カメラ回転中もカーソルが狙いを保つ** | `camera/keep_aim` | オン | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **カメラが背後の障害物で止まる** | `camera/keep_out_of_geometry` | オン | `CameraArm.keep_out_of_geometry` |
 | **キャラクターが隠れたら寄る** | `camera/pull_in_on_occlusion` | オフ | `CameraArm.pull_in_on_occlusion` |
+
+**カメラの平行移動**をオフにすると、すぐに主人公が画面の中心に戻り、戻すタイミング、速度、方向の設定を変更できなくなります。設定値は保存され、オンに戻すと再び使えます。詳しくは「[カメラの平行移動](systems/camera.md#カメラの平行移動)」を参照してください。
 
 **カメラプロファイル**には、`gdscript/player/framing/`にあるすべての[フレーミングプロファイル](systems/camera.md#フレーミングプロファイル)がリソース名（ない場合はファイル名）で並ぶため、そこへ`.tres`ファイルを追加すると一覧に表示されます。設定にはファイル名が保存され、保存したプロファイルがなくなっている場合はデフォルトに戻ります。デフォルトは標準、またはヒーローシーンの`CameraRig.framing`に割り当てられた、このフォルダー内のプロファイルです。
 

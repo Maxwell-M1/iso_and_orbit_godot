@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
 # Orbit Camera (Câmera orbital)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -83,6 +83,29 @@ Pausar encerra qualquer órbita ativa com BDM e libera o cursor; janelas sobrepo
 (como multijogador) chamam `end_rotation()`. Escute `rotating_changed(rotating)` para reagir quando a órbita pelo mouse
 começa ou termina. Você pode omitir `CameraArm` e colocar `Camera3D` diretamente sob `OrbitCameraRig` se não precisar
 de desvio de obstáculos nem esmaecimento.
+
+O deslocamento vem desativado por padrão. Ative `pan_enabled` e atribua BMM a `camera_pan`, a tecla física C a
+`camera_pan_modifier` e BEM a `camera_pan_drag`. O herói da demo já tem essa configuração. Se um menu mantiver o
+jogo em andamento, ative `pan_input_paused` até fechá-lo. Um controle da interface com foco no teclado tem
+prioridade sobre a tecla modificadora.
+
+Com `pan_speed` em 100%, mover o mouse 100 pixels desloca o foco em 2,5 m na mesma direção em qualquer nível de zoom
+ou inclinação. Ative `pan_inverted` para inverter a direção. A roda do mouse continua controlando o zoom durante o
+arraste.
+
+Durante o deslocamento, a câmera captura o mouse e lê o movimento relativo. Ao receber `pan_gesture_changed`,
+verifique `is_panning()` e use `get_pan_anchor()` para fixar o ponteiro nas coordenadas da área de visualização.
+`pan_changed` também informa mudanças em `can_recenter()`.
+
+Com `CameraArm`, o foco acompanha o terreno de acordo com `height_follow_time`. O método `get_surface_height(at)`
+retorna a altura da superfície mais alta que bloqueia o braço no intervalo de 100 m acima e abaixo do ponto. A
+consulta usa `collision_mask` e `ignored_groups`. Se não houver interseção, o método retorna `NAN` e a câmera mantém
+a última altura. Com uma `Camera3D` como filha direta, o foco permanece na altura do alvo.
+
+O nó da câmera define `CameraArm.target_offset` como o vetor da origem do braço até o ponto de acompanhamento nos
+eixos globais. A transparência do personagem depende da distância até esse ponto. Sem deslocamento, a distância
+equivale ao comprimento do braço. Durante o deslocamento, `pull_in_on_occlusion` mantém o foco visível mesmo que um
+obstáculo esconda o personagem.
 
 ## Verificações e escopo
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
+<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
 # Preparación del proyecto
 
 [← Índice de documentación](index.md)
@@ -61,6 +61,11 @@ Entrada), usando eventos de tecla física para las teclas de letras:
 | `ui_cancel` | Esc (integrada) | `UiRoot`: cierra la ventana superior |
 | `watch_player` | Tab | Demo en red `DemoNetClient`: alterna la cámara por otros jugadores del nivel y vuelve al propio |
 | `toggle_net_debug` | F3 | Demo en red `DemoNetDebugPanel`: muestra y oculta el panel de depuración de red |
+| `camera_pan` | Clic central | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C (tecla física) | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | Clic izq. | `OrbitCameraRig.pan_drag_action` |
+
+Si el héroe de la demo tiene activado `pan_enabled`, añade también las tres últimas acciones de la tabla.
 
 El héroe jugable independiente requiere las siete primeras filas (diez acciones). `toggle_settings`, `interact` y
 `ui_cancel` pertenecen a la interfaz opcional y al contenedor interactivo de la demo, y `watch_player` y

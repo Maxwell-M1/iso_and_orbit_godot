@@ -1,13 +1,13 @@
-<!-- translation of docs/en/controls.md @ 2cdf2c2c9355 -->
+<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
 # Kontroller
 
 [← Belge dizini](index.md)
 
 > Bu, [İngilizce orijinalin](../en/controls.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Yalnızca fare ve klavye desteklenir; oyun kumandası girdisi desteklenmez. Fare tuşları **Sol fare tuşu (Sol tuş)** ve
-**Sağ fare tuşu (Sağ tuş)** olarak yazılır. Aşağıdaki davranışların çoğu **Ayarlar (F10)** penceresinden ayarlanabilir
-(bkz. [Ayarlar](settings.md)); iç uygulama ayrıntıları [Girdi](systems/input.md) sayfasındadır.
+Demoda fare ve klavye kullanılır. Fare düğmeleri **Sol tuş** (sol fare tuşu), **Orta tuş** (orta fare tuşu) ve
+**Sağ tuş** (sağ fare tuşu) olarak gösterilir. Kontrolleri [Ayarlar (F10)](settings.md) penceresinden
+değiştirebilirsiniz. Uygulama ayrıntıları için [Girdi](systems/input.md) sayfasına bakın.
 
 Bu sayfadaki ve belgeler genelindeki tüm tuş ve fare atamaları **Project → Project Settings → Input Map** (Proje → Proje
 Ayarları → Girdi Haritası) içindeki demo varsayılanlarını ifade eder. Oyun içi ipuçları, ayar etiketleri ve yükleme
@@ -22,8 +22,9 @@ ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomat
 | Sol tuşu basılı tutup ardından Sağ tuşa basma | Koşarken etrafa bakma: fareyi hareket ettirmek kamerayı döndürürken kahraman rotasını korur. Fareyle yönlendirmeye dönmek için Sağ tuşu bırakın |
 | Sağ tuşu basılı tutup ardından Sol tuşa basma (veya ikisi 0,2 sn içinde) | Kameranın ileri yönünde koşar ve kamerayla birlikte döner; A ve D çapraz ileri yönlendirir. Durmak için Sol tuşu (veya her iki tuşu herhangi bir sırayla) bırakın |
 | Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür; bırakıldığında imleç önceki konumuna döner |
+| Orta tuş veya C + Sol tuş | [Kamerayı kaydırma](systems/camera.md#kamerayı-kaydırma). İmleç düğmeye bastığınız yerde kalır. |
 | Sağ tuş + WASD | **Yana adım** veya **Dönüş** modunda kameraya göre hareket eder (aşağıya bakın). Durmak için tuşları veya Sağ tuşu bırakın |
-| Fare tekerleği | Yukarı kaydırmak kamerayı alçaltıp yakınlaştırır; aşağı kaydırmak yükseltip uzaklaştırır |
+| Fare tekerleği | Yakınlaştırmak için tekerleği yukarı, uzaklaştırmak için aşağı çevirin. Kamerayı kaydırırken de tekerleği kullanabilirsiniz. |
 | Shift | Basılı tutulduğu sürece hızlı koşu (sprint) veya basınca aç/kapa (yapılandırılabilir). Yorgunluk açıkken dayanıklılık bitene kadar sürer (ekranın altındaki dayanıklılık çubuğu) |
 | Space (Boşluk) | Zıplar |
 | E | Etkin eylem istemini onaylar (ışınlanma platformunu kullanır, kolu çeker veya devriye NPC ile konuşur). İsteme Sol tuşla tıklamak da aynı işi yapar. Mod (**Fare ve tuş**, **Yalnızca fare** veya **Yalnızca tuş**) **Ayarlar (F10) → Kontroller** altından ayarlanabilir |

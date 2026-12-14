@@ -2,9 +2,9 @@
 
 [← Documentation index](index.md)
 
-Mouse and keyboard only; gamepad input is not supported. Mouse buttons are written as **LMB** (Left Mouse Button) and
-**RMB** (Right Mouse Button). Most behaviors below can be adjusted in **Settings (F10)** (see [Settings](settings.md));
-internal implementation details are in [Input](systems/input.md).
+The demo uses a mouse and keyboard. Mouse buttons are **LMB** (Left Mouse Button), **MMB** (Middle Mouse Button)
+and **RMB** (Right Mouse Button). Adjust the controls in [Settings (F10)](settings.md).
+For implementation details, see [Input](systems/input.md).
 
 All key and mouse bindings on this page and throughout this documentation refer to the demo defaults in **Project →
 Project Settings → Input Map**. In-game hints, settings labels, and loading tips read the current bindings live
@@ -18,8 +18,9 @@ and update automatically if you change them (see [Key names in texts](systems/ui
 | Hold LMB, then RMB | Look around on the run: moving the mouse orbits the camera while the hero keeps its course. Release RMB to resume mouse steering |
 | Hold RMB, then LMB (or both within 0.2 s) | Run in the camera's forward direction and turn with the camera; A and D veer diagonally forward. Release LMB (or both buttons in any order) to stop |
 | RMB + mouse | Orbit the camera around the hero; the cursor returns to its prior position on release |
+| MMB or C + LMB | [Pan the camera](systems/camera.md#pan-the-camera). The cursor stays at the press point. |
 | RMB + WASD | Move relative to the camera in **Sidestep** or **Turn** mode (see below). Release the keys or RMB to stop |
-| Mouse wheel | Scroll up to lower and zoom in the camera; scroll down to raise and zoom it out |
+| Mouse wheel | Scroll up to zoom in or down to zoom out. This also works while panning. |
 | Shift | Sprint while held, or toggle sprint on press (configurable). With fatigue enabled, lasts until stamina runs out (stamina bar at the bottom of the screen) |
 | Space | Jump |
 | E | Confirm the active action prompt (use a teleport pad, pull a lever, or talk to a patrolling NPC). An LMB click on the prompt does the same. Mode (**Mouse and key**, **Mouse only**, or **Key only**) is configurable in **Settings (F10) → Controls** |

@@ -33,7 +33,7 @@ Main (Node3D, main.gd)          game shell connecting levels, hero, and UI
 │   │   └── Sounds              CharacterSounds + five AudioStreamPlayer3D nodes
 │   ├── PlayerInput             PointClickMoveInput: LMB, RMB, and RMB + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput: Shift and Space → Character
-│   ├── CameraRig               OrbitCameraRig: follows Character, RMB orbit, mouse wheel zoom
+│   ├── CameraRig               OrbitCameraRig: follows Character, RMB orbit, mouse wheel zoom, pan
 │   │   └── CameraArm           CameraArm: obstacle collision, optional pull-in, close-range fade
 │   │       └── Camera3D
 │   ├── ClickMarker             slope-aligned ground ring at clicked destination
@@ -70,7 +70,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animations
 
-RMB, mouse wheel ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+MMB or C + LMB, RMB, mouse wheel ────► OrbitCameraRig ──► CameraArm ──► Camera3D
                      (tracks target interpolated transform, orbit, zoom, optional follow)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -83,6 +83,11 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 Input never touches the body directly—it sends commands to `NavigationMover`. The mover never moves the body—it returns
 horizontal velocity through `CharacterDrive`. `GroundCharacter` knows only its `CharacterDrive` (not `NavigationMover`),
 and `OrbitCameraRig` and `PointClickMoveInput` have no direct dependency on each other.
+
+`OrbitCameraRig` owns mouse capture and the pan offset. On `pan_gesture_changed`, `PlayableHero` cancels pending
+clicks as the drag starts, clears hover and asks `CursorController` to display the pointer at the press position.
+The game shell sets `cursor_controller_path` and handles `pan_changed` for the recenter button. Both addons work
+independently.
 
 ## One physics tick
 
@@ -121,7 +126,7 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 
 | Addon | Class | Responsibility |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Tracks any `Node3D` target, RMB orbit (`rotating_changed`), mouse wheel zoom, optional smooth follow |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Tracks any `Node3D` target, RMB orbit (`rotating_changed`), mouse wheel zoom, optional smooth follow, pan (`pan_gesture_changed`) |
 | | `CameraArm` (`Node3D`) | Places `Camera3D`, prevents geometry penetration, optional occlusion pull-in, close-range fade (`get_fade()`) |
 | `click_to_move` | `LocomotionSettings` (`Resource`) | Speed, acceleration, braking, turn rate, sprint/backward multipliers (shareable across characters) |
 | | `GroundMotion` (`RefCounted`) | Node-free kinematics: direction and remaining distance → horizontal velocity |
@@ -154,7 +159,7 @@ its `class_name` (for example, `OrbitCameraRig` → `addons/iso_orbit/orbit_came
 | | `InteractablePointer` (`Node`) | Frame-throttled camera raycasts, `priority` ordering, wall occlusion (`occluder_mask`), UI/cursor suppression, cursor-shape restoration, and `get_debug_facts()` |
 | | `InteractableDebugView` (`Node3D`) | Optional 3D overlay of click volumes, approach points, and ranges when `visible` is `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Reusable static/animated hardware cursor definitions (`frames`, `fps`, `hotspot`, `base_size`, `loop`) and typed shape bindings |
-| | `CursorController` (`Node`) | DPI-aware hardware cursor baking (16–256 px), live `cursor_scale` updates, and active-shape animation ticking |
+| | `CursorController` (`Node`) | DPI-aware hardware cursor baking (16–256 px), live `cursor_scale` updates, and active-shape animation ticking, fixed pointer (`pin_cursor()`) |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Window stack managing Esc/F10, pause ownership, cursor visibility, and focus |
 | | `UiScreen` (`Control`) | Base window class (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Live FPS display (`fps_counter.tscn`) |

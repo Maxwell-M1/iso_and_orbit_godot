@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 2cdf2c2c9355 -->
+<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
 # Controles
 
 [← Índice de documentación](index.md)
@@ -6,10 +6,9 @@
 > Esta es una traducción del [original en inglés](../en/controls.md). Si hay diferencias, la versión en inglés es la
 > correcta.
 
-Solo ratón y teclado; la entrada con mando no es compatible. Los botones del ratón se escriben como en la interfaz del
-juego: **Clic izq.** (botón izquierdo del ratón) y **Clic der.** (botón derecho del ratón). La mayoría de los
-comportamientos siguientes pueden ajustarse en **Configuración (F10)** (consulta [Configuración](settings.md)); los
-detalles internos de implementación están en [Entrada](systems/input.md).
+La demo se controla con el ratón y el teclado. Los botones del ratón se indican como **Clic izq.** (botón
+izquierdo), **Clic central** (botón central) y **Clic der.** (botón derecho). Puedes ajustar los controles en
+[Configuración (F10)](settings.md). Para saber cómo funcionan, consulta [Entrada](systems/input.md).
 
 Todas las asignaciones de teclado y ratón en esta página y en el resto de la documentación se refieren a los valores
 predeterminados de la demo en **Project → Project Settings → Input Map** (Proyecto → Configuración del Proyecto → Mapa
@@ -25,8 +24,9 @@ actuales en vivo y se actualizan automáticamente si las cambias (consulta
 | Mantener Clic izq. y luego Clic der. | Mirar alrededor al correr: mover el ratón orbita la cámara mientras el héroe mantiene el rumbo. Suelta Clic der. para retomar la dirección con el ratón |
 | Mantener Clic der. y luego Clic izq. (o ambos en 0,2 s) | Correr en la dirección hacia la que mira la cámara y girar con ella; A y D desvían en diagonal hacia delante. Suelta Clic izq. (o ambos botones en cualquier orden) para detenerte |
 | Clic der. + ratón | Orbitar la cámara alrededor del héroe; el cursor vuelve a su posición anterior al soltar |
+| Clic central o C + Clic izq. | [Desplazar la cámara](systems/camera.md#desplazar-la-cámara). El cursor se queda donde pulsaste el botón. |
 | Clic der. + WASD | Moverse según la cámara en modo **Lateral** o **Giro** (ver abajo). Suelta las teclas o Clic der. para detenerte |
-| Rueda del ratón | Subir la rueda para bajar y acercar la cámara; bajarla para subir y alejarla |
+| Rueda del ratón | Gira la rueda hacia arriba para acercar la cámara o hacia abajo para alejarla. También funciona mientras desplazas la cámara. |
 | Shift | Esprintar mientras se mantiene pulsado o alternar el esprint al pulsar (configurable). Con la fatiga activada, dura hasta agotar la resistencia (barra de resistencia en la parte inferior de la pantalla) |
 | Space (Espacio) | Saltar |
 | E | Confirmar el aviso de acción activo (usar una plataforma de teletransporte, accionar una palanca o hablar con un PNJ en patrulla). Hacer Clic izq. en el aviso hace lo mismo. El modo (**Ratón y tecla**, **Solo ratón** o **Solo tecla**) se configura en **Configuración (F10) → Controles** |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # Использование в своём проекте
 
 [← Оглавление документации](index.md)
@@ -155,7 +155,8 @@
 
 2. **Настройте Project Settings (Настройки проекта).** Откройте **Project → Project Settings** (Проект → Настройки
    проекта) и задайте перечисленное ниже (полный справочник действий и слоёв — в [Настройка проекта](project-setup.md)):
-   - Вкладка **Input Map** (Список действий): добавьте `move_to_cursor`, `camera_rotate`, `camera_zoom_in`,
+   - Вкладка **Input Map** (Список действий): добавьте `move_to_cursor`,
+     `camera_pan`, `camera_pan_modifier`, `camera_pan_drag`, `camera_rotate`, `camera_zoom_in`,
      `camera_zoom_out`, `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` и `jump` (для WASD используйте
      физические клавиши). Любое отсутствующее действие выведет одну ошибку при старте и останется неактивным.
    - **General → Navigation → 3D → Default Cell Height** (Основное → Навигация → 3D → Высота ячейки по умолчанию;

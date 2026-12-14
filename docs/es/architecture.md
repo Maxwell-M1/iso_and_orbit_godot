@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 969a5feba761 -->
+<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -38,7 +38,7 @@ Main (Node3D, main.gd)          contenedor del juego que conecta niveles, héroe
 │   │   └── Sounds              CharacterSounds + cinco nodos AudioStreamPlayer3D
 │   ├── PlayerInput             PointClickMoveInput: Clic izq., Clic der. y Clic der. + WASD → Character/NavigationMover
 │   ├── PlayerActionInput       CharacterActionInput: Shift y Space → Character
-│   ├── CameraRig               OrbitCameraRig: sigue a Character, órbita con Clic der., zoom con rueda del ratón
+│   ├── CameraRig               OrbitCameraRig: sigue a Character, órbita con Clic der., zoom con rueda del ratón, desplazamiento
 │   │   └── CameraArm           CameraArm: colisión con obstáculos, acercamiento opcional, desvanecimiento de cerca
 │   │       └── Camera3D
 │   ├── ClickMarker             anillo en el suelo alineado a la pendiente en el destino marcado con clic
@@ -76,7 +76,7 @@ Shift, Space ───────────────► CharacterActionInp
                                                                                    ▼
                                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animaciones
 
-Clic der., rueda del ratón ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+Clic central o C + Clic izq., Clic der., rueda del ratón ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                                (sigue la transformación interpolada del objetivo, órbita, zoom, seguimiento opcional)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt
@@ -90,6 +90,11 @@ La entrada nunca toca el cuerpo directamente: envía órdenes a `NavigationMover
 mueve el cuerpo: devuelve velocidad horizontal a través de `CharacterDrive`. `GroundCharacter` solo conoce su
 `CharacterDrive` (no `NavigationMover`), y `OrbitCameraRig` y `PointClickMoveInput` no tienen dependencia directa entre
 sí.
+
+`OrbitCameraRig` controla la captura del ratón y el desplazamiento. Al empezar el gesto, `PlayableHero` recibe
+`pan_gesture_changed`, cancela el clic pendiente, quita el resaltado y pide a `CursorController` que muestre el
+cursor donde se pulsó. La escena principal define `cursor_controller_path` y usa `pan_changed` para actualizar el
+botón de centrado. Ambos módulos funcionan por separado.
 
 ## Un tick de física
 
@@ -131,7 +136,7 @@ snake_case de su `class_name` (por ejemplo, `OrbitCameraRig` → `addons/iso_orb
 
 | Addon | Clase | Responsabilidad |
 |---|---|---|
-| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Sigue cualquier objetivo `Node3D`, órbita con Clic der. (`rotating_changed`), zoom con rueda del ratón, seguimiento suave opcional |
+| `orbit_camera` | `OrbitCameraRig` (`Node3D`) | Sigue cualquier objetivo `Node3D`, órbita con Clic der. (`rotating_changed`), zoom con rueda del ratón, seguimiento suave opcional, desplazamiento (`pan_gesture_changed`) |
 | | `CameraArm` (`Node3D`) | Posiciona `Camera3D`, evita atravesar geometría, acercamiento opcional por oclusión, desvanecimiento de cerca (`get_fade()`) |
 | `click_to_move` | `LocomotionSettings` (`Resource`) | Velocidad, aceleración, frenado, velocidad de giro, multiplicadores de esprint/retroceso (compartible entre personajes) |
 | | `GroundMotion` (`RefCounted`) | Cinemática sin nodos: dirección y distancia restante → velocidad horizontal |
@@ -164,7 +169,7 @@ snake_case de su `class_name` (por ejemplo, `OrbitCameraRig` → `addons/iso_orb
 | | `InteractablePointer` (`Node`) | Raycasts de cámara limitados por fotogramas, orden por `priority`, oclusión por muros (`occluder_mask`), supresión por interfaz/cursor, restauración de forma de cursor y `get_debug_facts()` |
 | | `InteractableDebugView` (`Node3D`) | Superposición 3D opcional de volúmenes de clic, puntos de acercamiento y alcances cuando `visible` es `true` |
 | `cursors` | `CursorStyle`, `CursorBinding` (`Resource`) | Definiciones reutilizables de cursores por hardware estáticos/animados (`frames`, `fps`, `hotspot`, `base_size`, `loop`) y enlaces tipados de formas |
-| | `CursorController` (`Node`) | Horneado de cursores por hardware adaptado al DPI (16–256 px), actualización en vivo de `cursor_scale` y avance de animación de la forma activa |
+| | `CursorController` (`Node`) | Horneado de cursores por hardware adaptado al DPI (16–256 px), actualización en vivo de `cursor_scale` y avance de animación de la forma activa, cursor fijo (`pin_cursor()`) |
 | `ui_screens` | `UiRoot` (`CanvasLayer`) | Pila de ventanas que gestiona Esc/F10, propiedad de pausa, visibilidad del cursor y foco |
 | | `UiScreen` (`Control`) | Clase base de ventana (`initial_focus`, `close_requested`) |
 | | `FpsCounter` (`Label`) | Indicador de FPS en vivo (`fps_counter.tscn`) |

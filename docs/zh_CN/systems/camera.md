@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
+<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
 # 相机
 
 [← 文档目录](../index.md)
@@ -38,9 +38,23 @@ PlayableHero (可操控英雄场景中的静止根节点)
 
 距离与速度均采用 Godot 世界单位（演示项目中 1 单位 = 1 米）。标有 `radians_as_degrees` 的角度和角速度在 **Inspector**（检查器）中以度数显示，但 GDScript 读写时使用的是弧度：例如向 `follow_pitch_angle` 赋值 `deg_to_rad(-22.0)`，向 `sharp_turn_speed` 赋值 `deg_to_rad(360.0)`。`playable_hero.tscn` 中序列化保存的 `-0.383972...` 即对应 −22°。
 
+## 镜头平移
+
+按住中键或 C + 左键并移动鼠标即可查看四周。拖动时仍可用鼠标滚轮缩放。镜头沿鼠标移动的方向平移。**镜头平移速度**为 100% 时，无论缩放程度和俯仰角如何，鼠标每移动 100 像素，焦点就移动 2.5 米。若要反向移动，请开启**设置 (F10) → 相机 → 反转镜头平移方向**。关闭**镜头平移**后，镜头立即回到主角身上，C + 左键也会按普通点击处理。
+
+按住 C 时，光标会变成可平移镜头的样式。如果在按住右键旋转镜头或打开菜单时一直按住 C，结束旋转或关闭菜单后会再次显示这个光标。如果界面控件拥有键盘焦点，按键输入由该控件接收。拖动期间相机会捕获鼠标，因此平移不会因触及窗口边缘而停止。光标固定在按下鼠标的位置，松开后可以从原处继续移动。
+
+默认情况下，结束拖动后镜头会停在当前位置。点击视野中的目的地，主角就会前往该处。主角开始移动时，镜头会平滑地回到主角身上。要让主角留在原地并将镜头移回去，请按**回到主角**。如果希望结束拖动时镜头就自动返回，请将**镜头回到主角的时机**设为**松开按键时**。
+
+插件默认关闭镜头平移。演示已启用 `pan_enabled`。用 `pan_radius` 设置以目标为圆心的半径（默认 16 米）。要将焦点限制在关卡内，请保持 `pan_limit_to_bounds` 开启，并为 `pan_bounds` 指定直立的长方体或圆柱体碰撞形状。演示将地面的碰撞形状加入 `camera_pan_bounds` 组。
+
+使用 `CameraArm` 时，焦点会随新位置上能阻挡相机臂的最高表面起伏，包括屋顶和悬崖。`get_surface_height()` 从采样点上方 100 米处向下发射射线，直到采样点下方 100 米处。检测使用相机臂的 `collision_mask` 和 `ignored_groups`。如果没有命中，方法返回 `NAN`，镜头沿用上一次的表面高度。高度变化沿用跟随主角时的 `height_follow_time`，设为零时立即改变高度。在返回的最后一米，焦点会平滑地回到主角所在的高度。如果相机控制节点下只有 `Camera3D`，平移过程中焦点始终保持在目标高度。
+
+`pan_inverted` 可反转拖动方向。`pan_return` 可选 `ON_MOVEMENT` 或 `ON_RELEASE`。`pan_return_time` 指定返回时长（默认 0.45 秒）。再次拖动会在当前位置中断返回。`can_recenter()` 为真时显示按钮，并将其连接到 `recenter()`。
+
 ## 环绕、俯仰角与缩放
 
-按住 `camera_rotate`（默认为右键）并移动鼠标即可环绕相机。环绕期间会捕获光标，松开按键、暂停游戏或窗口失去焦点时会把光标恢复到原位。当 `mouse_pitch` 为 `false` 时，鼠标垂直移动会被忽略，俯仰角完全跟随鼠标滚轮的缩放曲线变化；启用 `mouse_pitch` 后即可用鼠标上下移动调节俯仰角，`invert_pitch` 用于反转该轴方向。向上滚动鼠标滚轮会压低并拉近相机；向下滚动会抬高并拉远相机。触控板或高分辨率滚轮可以按 `zoom_step` 的小数步进缩放。
+按住 `camera_rotate`（默认为右键）并移动鼠标即可环绕相机。松开按键或暂停游戏时，光标回到按下鼠标的位置。窗口失去焦点时会释放鼠标，其他窗口中的指针位置不受影响。当 `mouse_pitch` 为 `false` 时，鼠标垂直移动会被忽略，俯仰角完全跟随鼠标滚轮的缩放曲线变化；启用 `mouse_pitch` 后即可用鼠标上下移动调节俯仰角，`invert_pitch` 用于反转该轴方向。向上滚动鼠标滚轮会压低并拉近相机；向下滚动会抬高并拉远相机。触控板或高分辨率滚轮可以按 `zoom_step` 的小数步进缩放。
 
 缩放值归一化在 `0`（最近）到 `1`（最远）之间，步长为 `zoom_step`（默认为 `0.1`）。未使用[取景配置](#取景配置)时，相机臂长在 `near_distance`（5 米）和 `far_distance`（20 米）之间线性插值，而基础俯仰角遵循一段在近处快速放平的双段曲线：
 
@@ -148,9 +162,9 @@ PlayableHero (可操控英雄场景中的静止根节点)
 
 球体探测和可见性射线共用 `collision_mask`（默认为 `0b101`，即层 1 和层 3）。在演示项目中，层 1 存放世界几何体，层 3 存放仅阻挡相机的物体（例如 `RoofCameraBlocker`）；角色（层 2）和隐形边界（层 4）绝不会推动相机臂。位于 `ignored_groups`（默认为 `camera_ignore`）中的刚体或处于该分组节点之下的刚体都会被跳过——只要把 `camera_ignore` 添加到道具根节点上即可排除该道具的所有实例。请注意运行时掩码取决于层编号而非层名称。关闭 `keep_out_of_geometry` 会直接禁用相机后方的防穿墙保护，无论 `pull_in_on_occlusion` 是否开启。
 
-默认的五个 `occlusion_points` 相对于**相机臂原点**（`target` 原点上方 `focus_height` 处：+X 为相机右侧，+Y 为向上，+Z 为水平指向相机）采样胸口、头部、膝盖和左右两侧。`occlusion_share = 0.75` 要求五个点中至少四个被遮挡才算触发遮挡。面对更高大或悬浮的模型时请相应调整 `focus_height` 和 `occlusion_points`（`CharacterHover` 默认会将英雄模型抬高 0.35 米）。
+默认的五个 `occlusion_points` 分别对应胸部、头部、膝盖和身体两侧。它们以**相机臂原点**为基准，+X 指向相机右侧，+Y 向上，+Z 水平指向相机。平移时，这些采样点会随焦点一起移动。`pull_in_on_occlusion` 会让焦点保持可见，偏离焦点的主角仍可能被障碍物挡住。`occlusion_share = 0.75` 要求五个点中至少四个被遮挡才算触发遮挡。面对更高大或悬浮的模型时请相应调整 `focus_height` 和 `occlusion_points`（`CharacterHover` 默认会将英雄模型抬高 0.35 米）。
 
-`fade_target` 为可选项。指定后，当相机臂长短于 `fade_start_length` 时，`CameraArm` 会淡化其下所有 `GeometryInstance3D` 后代的 `transparency`，并在 `fade_end_length` 处达到 `fade_transparency`（`playable_hero.tscn` 指定为 `Character/Visual`）。运行时重新赋值 `fade_target` 会自动把前一个目标的透明度恢复为 `0`，并对新目标应用当前淡出值。即使未设置 `fade_target`，`get_fade()` 也会返回当前淡出系数（`0` 到 `fade_transparency`），便于自定义着色器或 3D 覆盖元素（例如网络演示中的断线徽章）与角色保持一致的淡出。近距淡出与可选的 `OccludedSilhouette` 插件相互独立。
+相机控制节点将从相机臂原点指向主角身上跟随点的向量按世界坐标轴写入 `target_offset`。淡出程度取决于相机到该点的距离。偏移为零时，这段距离等于相机臂的长度。`fade_target` 为可选项。距离小于 `fade_start_length` 时，其下所有 `GeometryInstance3D` 后代节点的透明度开始增加，距离缩短到 `fade_end_length` 时透明度达到 `fade_transparency`。演示使用 `Character/Visual`。运行时重新赋值 `fade_target` 会自动把前一个目标的透明度恢复为 `0`，并对新目标应用当前淡出值。即使未设置 `fade_target`，`get_fade()` 也会返回当前淡出系数（`0` 到 `fade_transparency`），便于自定义着色器或 3D 覆盖元素（例如网络演示中的断线徽章）与角色保持一致的淡出。近距淡出与可选的 `OccludedSilhouette` 插件相互独立。
 
 | 属性 | 脚本默认值 | 说明 |
 |---|---:|---|

@@ -62,10 +62,41 @@ Distances and speeds use Godot world units (1 unit = 1 m in the demo). Angles an
 `deg_to_rad(-22.0)` to `follow_pitch_angle` and `deg_to_rad(360.0)` to `sharp_turn_speed`. The serialized
 `-0.383972...` in `playable_hero.tscn` is −22°.
 
+## Pan the camera
+
+Hold MMB or C + LMB and move the mouse to look around. The mouse wheel still zooms during a drag.
+The camera follows the mouse. At 100% **Camera pan speed**, 100 pixels move the focus 2.5 m at any zoom or pitch.
+Use **Settings (F10) → Camera → Invert camera pan** to reverse the direction. Turning off **Camera pan** centres
+the view immediately and lets C + LMB act as an ordinary click.
+
+Holding C shows the ready cursor. It returns if you keep holding C through an RMB orbit or a menu.
+A focused UI control takes the key for itself. During a drag the rig captures the mouse, so the edge of the window
+does not stop the pan. The pointer stays at the press position and resumes there on release.
+
+By default the view stays where you leave it. Click a destination in that view to send the hero there.
+As the hero moves, the camera returns smoothly. Use **Center on hero** to return without moving, or set
+**Return to hero** to **On release** to return as soon as the drag ends.
+
+The demo enables `pan_enabled` on the hero. The addon defaults to off.
+Set `pan_radius` for a circle around the target (16 m by default). To limit the
+focus to the level, keep `pan_limit_to_bounds` on and assign an upright box or cylinder to `pan_bounds`. The demo
+marks the ground shape with the `camera_pan_bounds` group.
+
+With a `CameraArm`, the rig follows the highest blocking surface under the new focus, including roofs and cliffs.
+`get_surface_height()` casts down from 100 m above the sample point to 100 m below it, using the arm's
+`collision_mask` and `ignored_groups`. On a miss it returns `NAN` and the rig keeps the previous surface height.
+Height follows the same `height_follow_time` as the hero, with zero for an immediate change. Within the last metre
+the focus blends back to the hero's height. A rig with just a `Camera3D` keeps the target height throughout the pan.
+
+`pan_inverted` reverses dragging. `pan_return` selects `ON_MOVEMENT` or `ON_RELEASE`. `pan_return_time` sets the
+duration (0.45 s by default). A new drag interrupts the return at the current position. Show a shortcut while
+`can_recenter()` is true and connect it to `recenter()`.
+
 ## Orbit, pitch, and zoom
 
-Hold `camera_rotate` (RMB by default) and move the mouse to orbit. The cursor is captured while orbiting and restored
-to its prior position on release, pause, or focus loss. When `mouse_pitch` is `false`, vertical mouse motion is ignored
+Hold `camera_rotate` (RMB by default) and move the mouse to orbit. Releasing the button or pausing restores the
+pointer at the press position. Losing focus frees the mouse without moving it in another window. When `mouse_pitch`
+is `false`, vertical mouse motion is ignored
 and pitch follows the mouse wheel zoom curve. Enable `mouse_pitch` to adjust pitch with vertical mouse movement;
 `invert_pitch` reverses that axis. Scrolling the mouse wheel up lowers and zooms in the camera; scrolling down raises
 and zooms it out. Trackpads or high-resolution wheels can step by a fraction of `zoom_step`.
@@ -266,13 +297,16 @@ numbers (not names) determine runtime masking. Disabling `keep_out_of_geometry` 
 camera regardless of `pull_in_on_occlusion`.
 
 The five default `occlusion_points` sample chest, head, knees, and sides relative to the **arm's origin**
-(`focus_height` above `target` origin: +X camera-right, +Y up, +Z horizontally toward the camera).
+(+X camera-right, +Y up, +Z horizontally toward the camera). During a pan these samples move with the focus.
+`pull_in_on_occlusion` keeps that point in view. The hero can remain behind an obstacle off to the side.
 `occlusion_share = 0.75` requires at least four of the five points to be blocked. Adjust `focus_height` and
 `occlusion_points` for taller or floating models (`CharacterHover` lifts the hero model by 0.35 m by default).
 
-`fade_target` is optional. When assigned, `CameraArm` fades the `transparency` of all `GeometryInstance3D` descendants
-as arm length drops below `fade_start_length`, reaching `fade_transparency` at `fade_end_length` (`playable_hero.tscn`
-assigns `Character/Visual`). Reassigning `fade_target` at runtime restores transparency to `0` on the previous target
+The rig sets `target_offset` in world axes from the arm's origin to the tracked point on the hero. The arm measures
+fade by the distance from the camera to that point. With zero offset this equals the arm length.
+`fade_target` is optional. The arm fades its `GeometryInstance3D` descendants below `fade_start_length` and reaches
+`fade_transparency` at `fade_end_length`. The demo assigns `Character/Visual`.
+Reassigning `fade_target` at runtime restores transparency to `0` on the previous target
 and applies the current fade to the new target automatically. `get_fade()` returns the current fade factor (`0` to
 `fade_transparency`) even when `fade_target` is unset, so custom shaders or 3D overlays (such as the network demo's
 lost-connection badge) can match the character's fade. Close-range fade is independent of the optional

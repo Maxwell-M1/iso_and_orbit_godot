@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ b65cdc2f9399 -->
+<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
 # Настройка проекта
 
 [← Оглавление документации](index.md)
@@ -57,6 +57,11 @@
 | `ui_cancel` | Esc (встроенное) | `UiRoot`: закрывает верхнее окно |
 | `watch_player` | Tab | Сетевое демо `DemoNetClient`: переключает камеру между другими игроками на уровне и обратно |
 | `toggle_net_debug` | F3 | Сетевое демо `DemoNetDebugPanel`: показывает и скрывает панель сетевой отладки |
+| `camera_pan` | СКМ | `OrbitCameraRig.pan_action` |
+| `camera_pan_modifier` | C (физическая клавиша) | `OrbitCameraRig.pan_modifier_action` |
+| `camera_pan_drag` | ЛКМ | `OrbitCameraRig.pan_drag_action` |
+
+Если у героя из демо включено смещение камеры (`pan_enabled`), добавьте и три последних действия из таблицы.
 
 Автономному игровому герою нужны первые семь строк (десять действий). `toggle_settings`, `interact` и `ui_cancel`
 относятся к необязательному интерфейсу и оболочке взаимодействия демо, а `watch_player` и `toggle_net_debug` — к

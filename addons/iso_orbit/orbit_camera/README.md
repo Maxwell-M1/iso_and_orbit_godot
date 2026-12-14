@@ -75,6 +75,26 @@ multiplayer) call `end_rotation()`. Listen to `rotating_changed(rotating)` to re
 You may omit `CameraArm` and parent `Camera3D` directly under `OrbitCameraRig` if obstacle avoidance and fade are not
 needed.
 
+Panning defaults to off. Enable `pan_enabled` and bind `camera_pan` to MMB, `camera_pan_modifier` to the physical
+C key and `camera_pan_drag` to LMB. The demo already does this on the hero. A menu that leaves the game running
+can set `pan_input_paused` until it closes. A focused UI control has priority over the modifier.
+
+At 100% `pan_speed`, moving the mouse 100 pixels moves the focus 2.5 m in the same direction at any zoom or pitch.
+Set `pan_inverted` to reverse the direction. The mouse wheel still zooms during a drag.
+
+While panning, the rig captures the mouse and reads relative motion. On `pan_gesture_changed`, check `is_panning()`
+and use `get_pan_anchor()` for a fixed pointer in viewport coordinates. `pan_changed` also reports changes to
+`can_recenter()`.
+
+With a `CameraArm`, the focus follows the terrain using `height_follow_time`. The arm's
+`get_surface_height(at)` returns the highest blocking surface within 100 m above or below the point, using
+`collision_mask` and `ignored_groups`. A miss returns `NAN` and the rig keeps the last height. A direct
+`Camera3D` child keeps the focus at target height.
+
+The rig sets `CameraArm.target_offset` from the arm origin to the tracked point in world axes. The arm fades the
+character by distance to that point. With zero offset the distance equals the arm length. During a pan,
+`pull_in_on_occlusion` keeps the shifted focus visible even if an obstacle still hides the character.
+
 ## Checks and scope
 
 In the demo repository, run `tests/run_checks.gd -- camera_checks camera_arm editor_authoring` (command in

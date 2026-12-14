@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
+<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
 # Edición de escenas en el editor
 
 [← Índice de documentación](index.md)
@@ -73,22 +73,27 @@ Clic izq. en el viewport 3D seleccione el objeto entero:
   escalando juntas las mallas y formas de colisión. Dejar un eje en `0` conserva su tamaño original (por ejemplo, sube
   solo Y para alargar una columna). No escales la raíz ni los nodos hijos: escalar la raíz muestra una advertencia de
   configuración.
-- **Recolorearlo** mediante `surface_material`, que sobrescribe todos los materiales de mallas hijas (déjalo vacío para
-  conservar los materiales originales).
+- **Alinea los tramos de valla** haciendo coincidir el marcador `End` de uno con el marcador `Start` del siguiente.
+  Un nodo `Marker3D` que sea hijo directo de la raíz del objeto se mueve al cambiar `dimensions` y no afecta al
+  tamaño original del objeto.
+- **Cambia el material** mediante `surface_material` si las mallas no tienen materiales propios. Si el objeto usa un
+  modelo importado, deja el campo vacío y elige una escena con el acabado deseado, como `trees/oak_autumn.tscn`. Para
+  crear un acabado nuevo, sigue las [reglas de importación de modelos](../../shared/README.es.md#principios-básicos).
 
 Las áreas de interacción (`Interactable`, `LevelPortal`, `PointOfInterest`) conservan su propio alcance editado: sus
 formas no cuentan para el tamaño natural del objeto, y `dimensions` no las redimensiona. Colócalas fuera de ramas
 visuales móviles. La palanca y el brasero de la demo siguen el mismo contrato de objeto completo: sus formas sólidas
 pertenecen a sus propios prefabs, y el nivel solo define su ubicación y `Lever.brazier`.
 
-Las escenas de objetos sólidos compartidos están en `shared/world/props/`: `solid_box.tscn` (muros, cajas, plataforma,
-rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
+Las escenas de objetos sólidos compartidos están en `shared/world/props/`: `solid_box.tscn` (muros, cajas,
+plataforma, rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
 `trees/grove_tree.tscn` (además de árboles de bosque y arbusto en `trees/`), `stones/*.tscn`,
-`signal_fire/signal_fire.tscn` y `teleport_pad/teleport_pad.tscn` (solo el arbusto no tiene colisión ni es un
-`StaticProp`). `dimensions` y `surface_material` por instancia anulan una colocación; editar la propia escena del objeto
-actualiza todas sus instancias. La geometría exclusiva de un nivel vive dentro de su carpeta de nivel
-(`shared/world/levels/world/` e `island/`). Los bloques del laberinto de setos conservan tamaños de malla fijos porque
-su shader de follaje requiere subdivisiones de vértices de 25 cm en lugar del estirado de `dimensions`.
+`signal_fire/signal_fire.tscn` y `teleport_pad/teleport_pad.tscn` (el arbusto no tiene colisión).
+
+Selecciona la raíz de `StaticProp` para cambiar el tamaño de una sola instancia. Si editas la escena del objeto, se
+actualizan todas sus instancias. La geometría exclusiva de cada nivel se guarda en su carpeta
+(`shared/world/levels/world/` o `shared/world/levels/island/`). Las mallas del laberinto de setos tienen tamaños
+fijos porque el shader del follaje necesita vértices cada 25 cm.
 
 Editar partes hijas dentro de un `StaticProp` actualiza automáticamente sus límites naturales (los ejes con
 `dimensions = 0` adoptan el nuevo tamaño; los ejes distintos de cero conservan su tamaño objetivo). Al crear un nuevo

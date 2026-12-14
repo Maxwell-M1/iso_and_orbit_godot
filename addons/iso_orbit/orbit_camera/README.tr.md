@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
 # Yörünge Kamerası
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -86,6 +86,28 @@ Duraklatma etkin Sağ tuş yörüngesini sonlandırır ve imleci serbest bırak�
 üzerinde açılan katman pencereleri `end_rotation()` çağırır. Fare yörüngesinin başladığını veya bittiğini yakalamak için
 `rotating_changed(rotating)` sinyalini dinleyin. Engel kaçınma ve soluklaşma gerekmiyorsa `CameraArm` düğümünü atlayıp
 `Camera3D` düğümünü doğrudan `OrbitCameraRig` altına koyabilirsiniz.
+
+Kaydırma varsayılan olarak kapalıdır. `pan_enabled` seçeneğini açın. `camera_pan` için Orta tuş,
+`camera_pan_modifier` için fiziksel C tuşu ve `camera_pan_drag` için Sol tuş atayın. Demo kahramanında bu ayarlar
+hazırdır. Oyunu duraklatmayan bir menü açıkken `pan_input_paused` seçeneğini etkinleştirebilirsiniz. Klavye odağı
+bir arayüz öğesindeyse öncelik o öğededir.
+
+`pan_speed` %100 iken fareyi 100 piksel oynatmak, yakınlaştırma düzeyi ve eğim ne olursa olsun odağı aynı yönde
+2,5 m kaydırır. Yönü tersine çevirmek için `pan_inverted` seçeneğini açın. Sürükleme sırasında fare tekerleğiyle
+yakınlaştırıp uzaklaştırabilirsiniz.
+
+Kaydırma sırasında kamera fareyi yakalar ve göreli hareketi okur. `pan_gesture_changed` sinyalinde `is_panning()`
+değerini kontrol edin ve imleci görünüm alanı koordinatlarında sabitlemek için `get_pan_anchor()` kullanın.
+`pan_changed` ayrıca `can_recenter()` değişikliklerini bildirir.
+
+`CameraArm` ile odak, `height_follow_time` ayarına göre araziyi izler. `get_surface_height(at)` noktanın 100 m
+yukarısı ile 100 m aşağısı arasında kolu engelleyen en yüksek yüzeyin yüksekliğini döndürür. Sorgu `collision_mask`
+ve `ignored_groups` ayarlarını kullanır. Kesişme yoksa yöntem `NAN` döndürür ve kamera son yüksekliği korur.
+`Camera3D` doğrudan alt düğümse odak hedefin yüksekliğinde kalır.
+
+Kamera düğümü, kolun başlangıcından takip noktasına uzanan vektörü dünya eksenlerinde `CameraArm.target_offset`
+alanına yazar. Karakterin saydamlığı kameranın bu noktaya uzaklığına bağlıdır. Kaydırma sıfırken uzaklık kol
+uzunluğuna eşittir. Kaydırırken bir engel karakteri gizlese bile `pull_in_on_occlusion` odağı görünür tutar.
 
 ## Denetimler ve kapsam
 

@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ dd53be43532c -->
+<!-- translation of shared/README.md @ 293a59192a22 -->
 # Organización de los recursos compartidos (`shared/`)
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -7,10 +7,10 @@
 > Si hay diferencias, la versión en inglés es la correcta.
 
 Estas reglas definen dónde van los recursos de la demo en `shared/` y a qué pueden hacer referencia.
-`tests/resource_checks.gd` comprueba las direcciones de dependencia, los recursos sin usar, los materiales tapados, las
-imágenes en modelos `.glb`, los formatos y tamaños de las texturas y el número de archivos `.tres` en
-`shared/world/materials/`; las demás reglas se cumplen a mano. Cambia la organización cuando el proyecto lo necesite
-(consulta [Evolución de la organización](#evolución-de-la-organización)).
+`tests/resource_checks.gd` comprueba las direcciones de dependencia, los recursos sin usar, los materiales tapados,
+la importación de modelos, las modificaciones internas de los modelos importados, los formatos y tamaños de las
+texturas y el número de archivos `.tres` en `shared/world/materials/`; las demás reglas se cumplen a mano. Cambia la
+organización cuando el proyecto lo necesite (consulta [Evolución de la organización](#evolución-de-la-organización)).
 
 ## Principios básicos
 
@@ -19,8 +19,8 @@ imágenes en modelos `.glb`, los formatos y tamaños de las texturas y el númer
    - En cuanto lo necesita un segundo objeto o nivel independiente, muévelo a la biblioteca compartida (`props/`,
      `materials/`, `textures/`, `shaders/`).
 2. **Dirección de dependencias estricta (de lo específico a lo general).** Las referencias solo van de
-   `levels/<level>/` a `props/`, a `materials/`, a `textures/` y `shaders/`. La comprobación lee cada ruta `res://` de
-   las escenas, recursos, scripts y shaders de `shared/`:
+   `levels/<level>/` a `props/`, a `materials/`, a `textures/` y `shaders/`. La comprobación lee cada ruta `res://`
+   de las escenas, recursos, scripts, shaders y ajustes de importación de modelos de `shared/`:
    - `shared/world/props/` nunca hace referencia a `shared/world/levels/`;
    - `shared/world/materials/` nunca hace referencia a `levels/` ni a `props/`;
    - `shared/world/textures/` y `shared/world/shaders/` nunca hacen referencia a `levels/`, `props/` ni `materials/`;
@@ -29,10 +29,23 @@ imágenes en modelos `.glb`, los formatos y tamaños de las texturas y el númer
    - nada en `shared/` hace referencia a `gdscript/`, salvo los pocos archivos que enumera la comprobación y que
      describe [Problemas conocidos](../docs/es/known-issues.md#archivos-del-proyecto).
 3. **Una sola fuente de verdad para mallas y materiales.**
-   - Un archivo `.glb` contiene geometría (y un esqueleto o animaciones cuando hacen falta): sin imágenes incrustadas y
-     sin materiales sin usar.
-   - Una superficie de malla tiene un único material activo. En cualquier escena fuera de `tests/`, un nodo que
-     establece `material_override` o `surface_material_override/N` nunca usa una malla que lleve su propio material.
+   - No incluyas imágenes en los archivos `.glb`. En `shared/world/`, asigna un material con nombre a cada superficie de
+     la malla y elimina las ranuras sin usar. El nombre del material debe coincidir con el del archivo sin extensión,
+     por ejemplo `weathered_larch` para `weathered_larch.tres`.
+   - En los ajustes avanzados de importación del modelo, activa **Use External** (Usar Externo) para cada ranura y elige
+     su archivo `.tres`. Incluye el archivo `.glb.import` en el mismo commit que el modelo. El UID y la ruta
+     alternativa de cada ranura deben apuntar al mismo material. Los enlaces a materiales y los scripts de
+     importación cuentan como dependencias del modelo.
+   - Configura las sombras, los rangos de visibilidad y las capas de renderizado de los nodos en los ajustes de
+     importación. Para las propiedades que el importador no expone, como `lod_bias` o la reproducción automática de
+     animaciones, usa un script `EditorScenePostImport`.
+   - Mantén **Editable Children** (Hijos editables) desactivado en los modelos importados, incluso si están anidados en
+     otras escenas. Coloca el modelo mediante su nodo raíz. Edita la geometría en el archivo de origen. Añade los
+     marcadores, las luces, las áreas de interacción y las partes con animación propia junto al modelo en la escena
+     que lo contiene.
+   - Deja `StaticProp.surface_material` vacío en los objetos con modelos importados. Para cambiar el acabado, usa una
+     variante del modelo con sus propios ajustes de importación, como en `world/props/trees/oak_autumn.tscn`. Fuera
+     de `tests/`, usa `material_override` o `surface_material_override/N` solo en mallas sin materiales propios.
    - Cada escena, recurso, modelo, shader, textura y sonido de `shared/` lo usa algún archivo fuera de `shared/` y
      `tests/`, directamente o a través de otros recursos usados. Los recursos que solo se referencian entre sí cuentan
      como sin usar. Los datos de prueba (fixtures) pertenecen a `tests/`.

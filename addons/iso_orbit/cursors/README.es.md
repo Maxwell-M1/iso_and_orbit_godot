@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ f85e2df01f28 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
 # Cursores
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -41,6 +41,10 @@ de interfaz mediante las ranuras estándar `Input.CursorShape` (no hace falta ad
    cada ranura `Input.CursorShape` con su `CursorStyle`.
 4. Opcionalmente conecta un deslizador de escala de usuario a `CursorController.cursor_scale` (0,5–2,5). Cualquier
    cambio reconstruye al instante la caché de fotogramas horneados.
+
+Durante la captura del ratón, llama a `pin_cursor(shape, point)` para fijar el punto activo del cursor en una
+posición del área de visualización. La imagen usa los mismos fotogramas y la misma escala que el cursor por
+hardware. Llama a `unpin_cursor()` al soltar. El juego controla la captura del ratón.
 
 ## Rendimiento y notas por plataforma
 

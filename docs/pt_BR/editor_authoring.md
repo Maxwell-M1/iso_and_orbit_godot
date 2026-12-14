@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 5549aff3bb18 -->
+<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
 # Editando cenas no editor
 
 > Esta é uma tradução do [original em inglês](../en/editor_authoring.md).
@@ -72,8 +72,12 @@ objeto inteiro:
 - **Redimensione-o** por `dimensions` no **Inspector** (Inspetor) (em metros nos eixos locais), escalando malhas e
   formas de colisão juntas. Deixar um eixo em `0` mantém o tamanho original (por exemplo, aumente apenas Y para alongar
   uma coluna). Não escale a raiz nem os nós filhos — escalar a raiz dispara um aviso de configuração.
-- **Altere o material** via `surface_material`, que sobrescreve os materiais de todas as malhas filhas (deixe vazio para
-  manter os materiais originais).
+- **Alinhe as seções da cerca** fazendo coincidir o marcador `End` de uma seção com o marcador `Start` da próxima. Um
+  `Marker3D` que seja filho direto da raiz do objeto acompanha as alterações de `dimensions` sem afetar o tamanho
+  original do objeto.
+- **Altere o material** com `surface_material` se as malhas não tiverem materiais próprios. Para modelos importados,
+  deixe o campo vazio e escolha uma cena com o acabamento desejado, como `trees/oak_autumn.tscn`. Para criar um novo
+  acabamento, siga as [regras de importação de modelos](../../shared/README.pt_BR.md#princípios-básicos).
 
 Áreas de interação (`Interactable`, `LevelPortal`, `PointOfInterest`) preservam seu próprio alcance configurado: suas
 formas não contam para o tamanho natural do objeto, e `dimensions` não as redimensiona. Coloque-as fora de ramos visuais
@@ -83,11 +87,12 @@ próprios prefabs, e o nível define apenas sua posição e `Lever.brazier`.
 As cenas compartilhadas de objetos ficam em `shared/world/props/`: `solid_box.tscn` (paredes, caixas, plataforma,
 rampa), `campfire.tscn`, `barrel/barrel.tscn`, `house/house.tscn`, `well/well.tscn`, `tent/tent.tscn`,
 `trees/grove_tree.tscn` (mais árvores da floresta e arbusto em `trees/`), `stones/*.tscn`,
-`signal_fire/signal_fire.tscn` e `teleport_pad/teleport_pad.tscn` (apenas o arbusto não tem colisão e não é um
-`StaticProp`). Valores de `dimensions` e `surface_material` por instância sobrescrevem apenas uma colocação; editar a
-própria cena do objeto atualiza todas as instâncias. Geometria exclusiva de um nível fica na pasta do próprio nível
-(`shared/world/levels/world/` e `island/`). Os blocos do labirinto de cercas vivas mantêm tamanho de malha fixo porque
-seu shader de folhagem exige subdivisões de vértices a cada 25 cm em vez de alongamento por `dimensions`.
+`signal_fire/signal_fire.tscn` e `teleport_pad/teleport_pad.tscn` (o arbusto não tem colisão).
+
+Selecione a raiz de `StaticProp` para alterar o tamanho de uma única instância. Editar a cena do objeto atualiza
+todas as instâncias. A geometria exclusiva de cada nível fica na pasta dele (`shared/world/levels/world/` ou
+`shared/world/levels/island/`). As malhas do labirinto de cercas vivas têm tamanhos fixos porque o shader da folhagem
+precisa de vértices a cada 25 cm.
 
 Editar peças filhas dentro de um `StaticProp` atualiza seus limites naturais automaticamente (eixos com `dimensions = 0`
 adotam o novo tamanho; eixos diferentes de zero preservam o tamanho-alvo). Ao criar um novo `StaticProp`, selecione sua

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ e6661c634057 -->
+<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
 # Kamera
 
 [← Belge dizini](../index.md)
@@ -70,11 +70,48 @@ ve açısal hızlar **Inspector** (Denetleyici) panelinde derece olarak görün�
 `follow_pitch_angle` için `deg_to_rad(-22.0)` ve `sharp_turn_speed` için `deg_to_rad(360.0)` atayın.
 `playable_hero.tscn` içindeki serileştirilmiş `-0.383972...` değeri −22°'dir.
 
+## Kamerayı kaydırma
+
+Etrafa bakmak için Orta tuş veya C + Sol tuş birleşimini basılı tutup fareyi hareket ettirin. Kaydırırken fare
+tekerleğiyle yakınlaştırıp uzaklaştırabilirsiniz. Kamera fareyle aynı yönde hareket eder. **Kamera kaydırma hızı**
+%100 iken fareyi 100 piksel oynatmak, yakınlaştırma düzeyi ve eğim ne olursa olsun odağı 2,5 m kaydırır. Yönü
+değiştirmek için **Ayarlar (F10) → Kamera → Kamera kaydırma yönünü tersine çevir** seçeneğini açın.
+**Kamerayı kaydırma** seçeneğini kapatırsanız kamera hemen kahramana döner ve C + Sol tuş normal bir tıklama gibi
+çalışır.
+
+C tuşunu basılı tuttuğunuzda imleç kamerayı kaydırabileceğinizi gösterir. Sağ tuş ile kamerayı döndürürken veya bir
+menü açıkken C tuşunu basılı tutarsanız dönüş bittiğinde ya da menü kapandığında bu imleç yeniden görünür. Klavye
+odağı bir arayüz öğesindeyse tuş girdisini o öğe alır. Sürükleme sırasında kamera fareyi yakalar, böylece pencerenin
+kenarı kaydırmayı durdurmaz. İmleç düğmeye bastığınız yerde kalır ve düğmeyi bıraktığınızda aynı yerden hareket
+etmeye devam eder.
+
+Varsayılan olarak kamera bıraktığınız yerde kalır. Kahramanı göndermek istediğiniz yere tıklayın. Kahraman hareket
+edince kamera yumuşak bir geçişle ona döner. Kahramanı hareket ettirmeden dönmek için **Kahramana odaklan**
+düğmesine basın. Kameranın sürükleme biter bitmez dönmesi için **Kahramana dönüş** ayarında **Bırakınca** seçeneğini
+belirleyin.
+
+Eklentide kaydırma varsayılan olarak kapalıdır. Demoda `pan_enabled` açıktır. Hedefin çevresindeki dairenin
+yarıçapını `pan_radius` ile ayarlayın (varsayılan 16 m). Odağı bölüm içinde tutmak için `pan_limit_to_bounds`
+açıkken `pan_bounds` alanına dik bir kutu veya silindir atayın. Demoda zeminin çarpışma şekli `camera_pan_bounds`
+grubundadır.
+
+`CameraArm` kullanıldığında odak, çatılar ve kayalıklar dahil olmak üzere kamera kolunu engelleyen en yüksek yüzeyi
+izler. `get_surface_height()` örnekleme noktasının 100 m yukarısından 100 m aşağısına doğru bir ışın gönderir. Sorgu
+`collision_mask` ve `ignored_groups` ayarlarını kullanır. Işın hiçbir yüzeye çarpmazsa yöntem `NAN` döndürür ve
+kamera önceki yüksekliği korur. Yükseklik, kahramanı izlerken kullanılan `height_follow_time` süresine göre değişir.
+Değer sıfırsa değişiklik anında gerçekleşir. Dönüşün son metresinde odak yumuşak bir geçişle kahramanın yüksekliğine
+döner. Yalnızca `Camera3D` alt düğümü varsa odak, kaydırma boyunca hedefin yüksekliğinde kalır.
+
+`pan_inverted` sürükleme yönünü tersine çevirir. `pan_return` ile `ON_MOVEMENT` veya `ON_RELEASE` seçilir. Dönüş
+süresini `pan_return_time` belirler (varsayılan 0,45 sn). Yeniden sürüklemek dönüşü o konumda keser.
+`can_recenter()` doğru olduğu sürece bir düğme gösterin ve düğmeyi `recenter()` metoduna bağlayın.
+
 ## Yörünge, pitch ve yakınlaştırma
 
-Yörüngede dönmek için `camera_rotate` (varsayılan olarak Sağ tuş) tuşunu basılı tutup fareyi hareket ettirin. Yörünge
-dönüşü sırasında imleç yakalanır; bırakıldığında, oyun duraklatıldığında veya odak kaybedildiğinde önceki konumuna geri
-döner. `mouse_pitch` değeri `false` iken dikey fare hareketi yoksayılır ve pitch, fare tekerleği yakınlaştırma eğrisini
+Yörüngede dönmek için `camera_rotate` (varsayılan olarak Sağ tuş) tuşunu basılı tutup fareyi hareket ettirin.
+Düğmeyi bıraktığınızda veya oyunu duraklattığınızda imleç ilk konumuna döner. Pencere odağı kaybettiğinde oyun başka
+bir penceredeki imleci taşımadan fareyi serbest bırakır. `mouse_pitch` değeri `false` iken dikey fare hareketi
+yoksayılır ve pitch, fare tekerleği yakınlaştırma eğrisini
 izler. Dikey fare hareketiyle pitch ayarlamak için `mouse_pitch` seçeneğini etkinleştirin; `invert_pitch` bu ekseni
 tersine çevirir. Fare tekerleğini yukarı kaydırmak kamerayı alçaltıp yakınlaştırır; aşağı kaydırmak yükseltip
 uzaklaştırır. Dokunmatik yüzeyler veya yüksek çözünürlüklü tekerlekler `zoom_step` değerinin kesirleriyle adım atabilir.
@@ -294,20 +331,22 @@ dekor köküne `camera_ignore` ekleyin. Çalışma zamanı maskelemesini adları
 unutmayın. `keep_out_of_geometry` devre dışı bırakıldığında `pull_in_on_occlusion` durumundan bağımsız olarak kameranın
 arkasındaki duvar koruması kapanır.
 
-Varsayılan beş `occlusion_points` noktası, **kolun başlangıç noktasına** göre göğüs, baş, diz ve yanları örnekler
-(`target` başlangıç noktasından `focus_height` yukarıda: +X kamera sağı, +Y yukarı, +Z yatay olarak kameraya doğru).
-`occlusion_share = 0.75`, beş noktadan en az dördünün kapanmasını gerektirir. Daha uzun veya süzülen modeller için
-`focus_height` ve `occlusion_points` değerlerini ayarlayın (`CharacterHover` demoda kahraman modelini varsayılan olarak
-0,35 m yukarı kaldırır).
+Varsayılan beş `occlusion_points` noktası göğsü, başı, dizleri ve iki yanı temsil eder. Koordinatlar
+**kamera kolunun başlangıcına** göredir. +X kameranın sağına, +Y yukarıya, +Z yatay olarak kameraya doğru uzanır.
+Kaydırma sırasında noktalar odakla birlikte hareket eder. `pull_in_on_occlusion` odağı görüş alanında tutar. Yanda
+kalan kahraman hâlâ bir engelin arkasında olabilir. `occlusion_share = 0.75`, beş noktadan en az dördünün
+kapanmasını gerektirir. Daha uzun veya süzülen modeller için `focus_height` ve `occlusion_points` değerlerini
+ayarlayın (`CharacterHover` demoda kahraman modelini varsayılan olarak 0,35 m yukarı kaldırır).
 
-`fade_target` isteğe bağlıdır. Atandığında `CameraArm`, kol uzunluğu `fade_start_length` altına indikçe tüm
-`GeometryInstance3D` alt düğümlerinin `transparency` değerini artırır ve `fade_end_length` noktasında
-`fade_transparency` değerine ulaşır (`playable_hero.tscn` içinde `Character/Visual` atanmıştır). Çalışma zamanında
-`fade_target` yeniden atanırsa önceki hedefte saydamlık `0` değerine döndürülür ve mevcut soluklaşma yeni hedefe
-otomatik uygulanır. `get_fade()`, `fade_target` atanmamış olsa bile geçerli soluklaşma çarpanını (`0` ile
-`fade_transparency` arasında) döndürür; böylece özel gölgelendiriciler veya 3B katmanlar (ağ demosundaki bağlantı
-kesildi rozeti gibi) karakterin soluklaşmasına uyabilir. Yakın mesafe soluklaşması, isteğe bağlı `OccludedSilhouette`
-eklentisinden bağımsızdır.
+Kamera düğümü, kolun başlangıcından kahramanın üzerindeki takip noktasına uzanan vektörü dünya eksenlerinde
+`target_offset` alanına yazar. Saydamlığı kamerayla bu nokta arasındaki mesafe belirler. Kaydırma sıfırken mesafe
+kol uzunluğuna eşittir. `fade_target` isteğe bağlıdır. Mesafe `fade_start_length` değerinin altına indiğinde tüm
+`GeometryInstance3D` alt düğümlerinin saydamlığı artar ve `fade_end_length` mesafesinde `fade_transparency` değerine
+ulaşır. Demoda `Character/Visual` atanmıştır. Çalışma zamanında `fade_target` yeniden atanırsa önceki hedefte
+saydamlık `0` değerine döndürülür ve mevcut soluklaşma yeni hedefe otomatik uygulanır. `get_fade()`, `fade_target`
+atanmamış olsa bile geçerli soluklaşma çarpanını (`0` ile `fade_transparency` arasında) döndürür; böylece özel
+gölgelendiriciler veya 3B katmanlar (ağ demosundaki bağlantı kesildi rozeti gibi) karakterin soluklaşmasına
+uyabilir. Yakın mesafe soluklaşması, isteğe bağlı `OccludedSilhouette` eklentisinden bağımsızdır.
 
 | Özellik | Betik varsayılanı | Anlam |
 |---|---:|---|

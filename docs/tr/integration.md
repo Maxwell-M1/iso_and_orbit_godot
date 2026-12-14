@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 0d121cf0359e -->
+<!-- translation of docs/en/integration.md @ 426896b1197e -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -163,7 +163,8 @@ yerleştirin.
 2. **Proje Ayarlarını yapılandırın.** **Project → Project Settings** (Proje → Proje Ayarları) penceresini açın ve
    aşağıdaki öğeleri yapılandırın (tam eylem atamaları ve katman başvurusu için bkz.
    [Proje kurulumu](project-setup.md)):
-   - **Input Map** (Girdi Haritası) sekmesi: `move_to_cursor`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`,
+   - **Input Map** (Girdi Haritası) sekmesi: `move_to_cursor`,
+     `camera_pan`, `camera_pan_modifier`, `camera_pan_drag`, `camera_rotate`, `camera_zoom_in`, `camera_zoom_out`,
      `move_forward`, `move_back`, `move_left`, `move_right`, `sprint` ve `jump` eylemlerini ekleyin (WASD için fiziksel
      tuş olayları kullanın). Eksik herhangi bir eylem başlangıçta bir hata günlüğe yazar ve o atamayı etkisiz bırakır.
    - **General → Navigation → 3D → Default Cell Height** (Genel → Gezinti → 3B → Varsayılan Hücre Yüksekliği)

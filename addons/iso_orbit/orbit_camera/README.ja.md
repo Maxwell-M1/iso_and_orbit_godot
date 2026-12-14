@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 128492098ba3 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
 # オービットカメラ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -42,6 +42,16 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 `follow_wait_after_rotate = true`のとき、手動の右ボタンオービット後はターゲットが減速するか`end_follow_wait()`が新しい移動コマンドを通知するまで自動追従が一時停止します（`playable_hero.tscn`では`PointClickMoveInput.run_requested`を`end_follow_wait()`へ接続しています。`hold_pending_changed`を`set_follow_paused()`へ接続しないでください）。`sharp_turn_speed`はキャラクター旋回速度の半分以下に保ってください（デモの720°/秒に対して360°/秒）。`get_turn_speed_warning(target_turn_speed)`は、ターゲットの旋回速度（ラジアン毎秒）に対してこの条件を確認し、警告テキストを返します。設定に問題がなければ空文字列を返します。
 
 一時停止するとアクティブな右ボタンオービットが終了してカーソルが解放されます。一時停止しないゲーム上（マルチプレイヤーなど）に開くオーバーレイウィンドウでは`end_rotation()`を呼びます。マウスオービットの開始・終了に反応するには`rotating_changed(rotating)`を購読してください。障害物回避とフェードが不要なら`CameraArm`を省いて`Camera3D`を`OrbitCameraRig`直下へ配置しても構いません。
+
+平行移動はデフォルトで無効です。`pan_enabled` を有効にして、`camera_pan` に中ボタン、`camera_pan_modifier` に物理キーの C、`camera_pan_drag` に左ボタンを割り当てます。デモの主人公には設定済みです。ゲームを一時停止しないメニューでは、開いている間だけ `pan_input_paused` を有効にできます。キーボードフォーカスを持つ UI コントロールが修飾キーの入力を優先して受け取ります。
+
+`pan_speed` が 100% の場合、マウスを 100 ピクセル動かすとズームやピッチ角にかかわらず、注視点が同じ方向に 2.5 m 移動します。方向を反転するには `pan_inverted` を有効にします。ドラッグ中もマウスホイールでズームできます。
+
+平行移動中はマウスをキャプチャし、相対移動量を読み取ります。`pan_gesture_changed` を受けたら `is_panning()` を確認し、`get_pan_anchor()` が返すビューポート座標にポインターを固定します。`pan_changed` は `can_recenter()` の変化も通知します。
+
+`CameraArm` がある場合、注視点は `height_follow_time` の設定に従って地形を追従します。`get_surface_height(at)` は `collision_mask` と `ignored_groups` を使い、指定点の上下 100 m の範囲でアームを遮る最も高い面の高さを返します。交差がなければ `NAN` を返し、リグは直前の高さを維持します。`Camera3D` がリグの直下にある場合、注視点はターゲットの高さに留まります。
+
+リグはアームの原点から追従点までのベクトルをワールド座標系で `CameraArm.target_offset` に設定します。キャラクターのフェードはカメラから追従点までの距離で決まります。オフセットがゼロなら、この距離はアームの長さと一致します。平行移動中は、キャラクターが障害物に隠れていても `pull_in_on_occlusion` によって注視点が見えるようになります。
 
 ## テストと範囲
 

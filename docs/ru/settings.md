@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -60,6 +60,10 @@
 | Параметр | Ключ | По умолчанию | Куда применяется |
 |---|---|---|---|
 | **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор / Плавный наклон | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
+| **Смещение камеры** | `camera/pan` | Вкл. | `OrbitCameraRig.pan_enabled` |
+| **Возврат камеры к герою** (При движении героя / При отпускании) | `camera/pan_return` | При движении героя | `OrbitCameraRig.pan_return` |
+| **Скорость смещения камеры** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Инверсия смещения камеры** | `camera/pan_inverted` | Выкл. | `OrbitCameraRig.pan_inverted` |
 | **ПКМ наклоняет камеру вверх-вниз** | `camera/mouse_pitch` | Выкл. | `OrbitCameraRig.mouse_pitch` |
 | **Поворачивать камеру за бегом** | `camera/follow` | Выкл. | `OrbitCameraRig.follow_movement` |
 | **Доворачивать за** 0…10 с («сразу» при 0) | `camera/follow_time` | 1,1 с | `OrbitCameraRig.follow_time` (в скрипте: 1,5 с) |
@@ -74,6 +78,10 @@
 | **Курсор держит цель, пока камера поворачивается** | `camera/keep_aim` | Вкл. | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **Камера упирается в препятствия за спиной** | `camera/keep_out_of_geometry` | Вкл. | `CameraArm.keep_out_of_geometry` |
 | **Приближаться, если персонажа закрыло** | `camera/pull_in_on_occlusion` | Выкл. | `CameraArm.pull_in_on_occlusion` |
+
+Если выключить **Смещение камеры**, камера сразу вернётся к герою. Настройки возврата, скорости и направления
+сохранятся и снова станут доступны при включении. Подробнее см. в разделе
+«[Смещение камеры](systems/camera.md#смещение-камеры)».
 
 **Профиль камеры** перечисляет все [профили кадрирования](systems/camera.md#профили-кадрирования) из
 `gdscript/player/framing/` под их именем ресурса (а без него — под именем файла), поэтому добавленный туда файл `.tres`

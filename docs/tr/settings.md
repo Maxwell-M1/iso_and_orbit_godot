@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 3024daef6c49 -->
+<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -59,6 +59,10 @@ altında saklar.
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
 |---|---|---|---|
 | **Kamera profili**: Standart / Kahramana daha yakın / Uzak görüş / Yumuşak eğim | `camera/framing` | Standart | `OrbitCameraRig.framing`: `gdscript/player/framing/` klasöründeki profil (Standart onu temizler; düzeneğin kendi dikey açı (pitch) ve mesafe ayarları geçerli kalır) |
+| **Kamerayı kaydırma** | `camera/pan` | Açık | `OrbitCameraRig.pan_enabled` |
+| **Kahramana dönüş** (Kahraman hareket edince / Bırakınca) | `camera/pan_return` | Kahraman hareket edince | `OrbitCameraRig.pan_return` |
+| **Kamera kaydırma hızı** (%10–%300) | `camera/pan_speed` | %100 | `OrbitCameraRig.pan_speed` |
+| **Kamera kaydırma yönünü tersine çevir** | `camera/pan_inverted` | Kapalı | `OrbitCameraRig.pan_inverted` |
 | **Sağ tuş kamerayı yukarı ve aşağı eğer** | `camera/mouse_pitch` | Kapalı | `OrbitCameraRig.mouse_pitch` |
 | **Kamerayı koşu yönüne çevir** | `camera/follow` | Kapalı | `OrbitCameraRig.follow_movement` |
 | **Dönme süresi** 0…10 sn (0'da "anında") | `camera/follow_time` | 1,1 sn | `OrbitCameraRig.follow_time` (betik varsayılanı: 1,5 sn) |
@@ -73,6 +77,10 @@ altında saklar.
 | **Kamera dönerken imleç hedefini korur** | `camera/keep_aim` | Açık | `PointClickMoveInput.keep_aim_on_camera_turn` |
 | **Kamera arkasındaki engellerde durur** | `camera/keep_out_of_geometry` | Açık | `CameraArm.keep_out_of_geometry` |
 | **Karakter gizlenince yaklaş** | `camera/pull_in_on_occlusion` | Kapalı | `CameraArm.pull_in_on_occlusion` |
+
+**Kamerayı kaydırma** seçeneğini kapattığınızda kamera hemen kahramana döner. Dönüş, hız ve yön ayarları saklanır.
+Seçeneği yeniden açtığınızda bu ayarlara tekrar erişebilirsiniz. Ayrıntılar için
+[Kamerayı kaydırma](systems/camera.md#kamerayı-kaydırma) bölümüne bakın.
 
 **Kamera profili**, `gdscript/player/framing/` klasöründeki her [kadraj profilini](systems/camera.md#kadraj-profilleri)
 kaynak adıyla (kaynak adı yoksa dosya adıyla) listeler; böylece oraya eklenen bir `.tres` dosyası listede görünür. Ayar
