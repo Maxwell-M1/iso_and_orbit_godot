@@ -188,6 +188,30 @@ msgid "Camera"
 msgstr "相机"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera pan speed"
+msgstr "镜头平移速度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Return to hero"
+msgstr "镜头回到主角的时机"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "When the hero moves"
+msgstr "主角移动时"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On release"
+msgstr "松开按键时"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
+msgstr "按住 {camera_pan} 或 {camera_pan_modifier} + {camera_pan_drag} 拖动鼠标即可移动镜头。"
+
+#: gdscript/main.tscn
+msgid "Center on hero"
+msgstr "回到主角"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Camera profile"
 msgstr "摄像机配置"
 

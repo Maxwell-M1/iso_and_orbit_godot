@@ -6,11 +6,18 @@ extends "res://tests/check_suite.gd"
 
 const STYLE_HAND := preload("res://shared/ui/cursors/cursor_hand.tres")
 const STYLE_GEAR := preload("res://shared/ui/cursors/cursor_gear.tres")
-const STYLE_PORTAL := preload("res://shared/ui/cursors/cursor_portal.tres")
 const STYLE_TALK := preload("res://shared/ui/cursors/cursor_talk.tres")
 # A controller whose display scale a check sets.
 const SCALED_CONTROLLER := "extends CursorController\nvar fake_scale := 1.0\n" \
 		+ "func get_effective_dpi_scale() -> float:\n\treturn fake_scale\n"
+
+
+# The headless display always reports an arrow. Observe the control picked by the same cursor refresh instead.
+class CursorRefreshProbe extends Control:
+	var under_mouse := false
+
+	func _has_point(_point: Vector2) -> bool:
+		return under_mouse
 
 
 func _checks() -> Array[Callable]:
@@ -20,11 +27,75 @@ func _checks() -> Array[Callable]:
 		_check_dpi_change_followed,
 		_check_cursor_pixels_exact,
 		_check_static_and_animated_controller,
+		_check_fixed_cursor,
 		_check_configuration_warnings,
 		_check_demo_controller_wired,
+		_check_window_reentry,
 		_check_no_script_cycles,
 		_check_controller_survives_reparent,
 	]
+
+
+func _check_fixed_cursor() -> void:
+	print("\n== cursors: pinned frames, rebaking and teardown")
+	var controller := CursorController.new()
+	var style := _make_animated_style(3, 10.0, true)
+	style.hotspot = Vector2(3, 11)
+	controller.scale_with_dpi = false
+	controller.bindings = [_make_binding(Input.CURSOR_DRAG, style)]
+	_tree.root.add_child(controller)
+	var point := Vector2(252, 163)
+	var mode := Input.mouse_mode
+	controller.pin_cursor(Input.CURSOR_DRAG, point)
+	var pointer := controller._pointer
+	var shape := controller.get_active_cursor_shape()
+	controller.step_animation(0.0, shape)
+	controller.step_animation(0.11, shape)
+	var baked := controller.get_baked_cursor(Input.CURSOR_DRAG)
+	_expect(shape == Input.CURSOR_DRAG and pointer.texture == baked.frames[1]
+			and pointer.position == point and pointer.offset == -style.hotspot and Input.mouse_mode == mode,
+			"pinning uses the active animation and hotspot without taking mouse capture")
+	controller.cursor_scale = 1.5
+	baked = controller.get_baked_cursor(Input.CURSOR_DRAG)
+	_expect(pointer.texture == baked.frames[0] and pointer.offset == -Vector2(baked.hotspot)
+			and pointer.position == point, "rebaking changes the frame and hotspot together")
+	controller.pin_cursor(Input.CURSOR_HELP, point)
+	_expect(pointer.texture == null, "a missing binding removes the old image")
+	controller.pin_cursor(Input.CURSOR_DRAG, point)
+	controller.enabled = false
+	_expect(pointer.texture == null and not controller.is_processing(), "disabling clears a fixed pointer")
+	controller.enabled = true
+	controller.pin_cursor(Input.CURSOR_DRAG, point)
+	_tree.root.remove_child(controller)
+	_expect(pointer.texture == null, "leaving the tree drops the pinned frame")
+	controller.free()
+
+
+func _check_window_reentry() -> void:
+	print("\n== cursors: re-entering the game window")
+	var controller := _main.get_node("CursorController") as CursorController
+	var overlay := CanvasLayer.new()
+	overlay.layer = 100
+	_tree.root.add_child(overlay)
+	var probe := CursorRefreshProbe.new()
+	probe.mouse_default_cursor_shape = Control.CURSOR_HELP
+	overlay.add_child(probe)
+	probe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await _frames(2)
+	var applications := controller.get_applied_frame_count()
+	controller.notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	probe.under_mouse = true
+	await _frames(2)
+	_expect(_tree.root.gui_get_hovered_control() != probe, "leaving the window does not refresh the cursor")
+	probe.under_mouse = false
+	# Window resets the arrow after notifying the nodes. Only a later refresh can see this new target.
+	controller.notification(Node.NOTIFICATION_WM_MOUSE_ENTER)
+	probe.under_mouse = true
+	await _frames(2)
+	_expect(_tree.root.gui_get_hovered_control() == probe,
+			"re-entry resolves the cursor target after the window reset, without a mouse motion")
+	_expect(controller.get_applied_frame_count() == applications, "re-entry does not reinstall cursor images")
+	overlay.free()
 
 
 ## The scripts of the cursors package refer to one another without a cycle, their own class names included: in Godot
@@ -54,7 +125,9 @@ func _check_controller_survives_reparent() -> void:
 func _check_cursor_pixels_exact() -> void:
 	print("\n== cursors: a cursor keeps the pixels of its image")
 	var differing := PackedStringArray()
-	for style: CursorStyle in [STYLE_HAND, STYLE_GEAR, STYLE_PORTAL, STYLE_TALK]:
+	var demo := _main.get_node("CursorController") as CursorController
+	for binding in demo.bindings:
+		var style := binding.style
 		var source_path := style.frames[0].resource_path
 		var source := Image.load_from_file(ProjectSettings.globalize_path(source_path))
 		source.convert(Image.FORMAT_RGBA8)
@@ -303,24 +376,32 @@ func _check_configuration_warnings() -> void:
 	override_ctrl.free()
 
 
-## The demo main scene mounts a CursorController with all five custom shapes wired at 48 px base size.
+## All hardware pointers share a native canvas and a display scale. Both pan states point at the gem.
 func _check_demo_controller_wired() -> void:
 	print("\n== cursors: demo CursorController in main.tscn")
 	var controller := _main.get_node_or_null("CursorController") as CursorController
 	_expect(controller != null, "main.tscn contains CursorController")
 	if controller == null:
 		return
+	_expect(_hero.cursor_controller == controller, "gameplay and the interface use the same cursor controller")
 	var expected_side := roundi(48.0 * controller.get_effective_dpi_scale())
 	var shapes: Array[Input.CursorShape] = [
 		Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND, Input.CURSOR_DRAG, Input.CURSOR_CROSS, Input.CURSOR_HELP,
+		Input.CURSOR_MOVE, Input.CURSOR_CAN_DROP,
 	]
+	for binding in controller.bindings:
+		var style := binding.style
+		var centered := binding.shape in [Input.CURSOR_MOVE, Input.CURSOR_CAN_DROP]
+		_expect(style.frames[0].get_size() == Vector2(64, 64) and style.base_size == 48
+				and (not centered or style.hotspot == Vector2(32, 32)),
+				"source size, display size and hotspot of %s" % style.resource_path)
 	var all_baked := true
 	for shape in shapes:
 		var baked := controller.get_baked_cursor(shape)
 		if baked.is_empty() or baked.size != Vector2i(expected_side, expected_side):
 			all_baked = false
 	_expect(all_baked and controller.is_processing() == (OS.get_name() == "Windows"),
-			"demo CursorController registers all five 48 px base cursor shapes; its static frames need processing "
+			"demo CursorController registers all seven 48 px base cursor shapes; its static frames need processing "
 			+ "only for the check of the display scale on Windows")
 
 

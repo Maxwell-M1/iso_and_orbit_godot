@@ -168,6 +168,12 @@ func _apply(key: StringName, value: Variant) -> void:
 		GameSettings.CAMERA_MOUSE_PITCH:
 			if _camera_rig != null:
 				_camera_rig.mouse_pitch = value
+		GameSettings.CAMERA_PAN_RETURN:
+			if _camera_rig != null:
+				_camera_rig.pan_return = int(value) as OrbitCameraRig.PanReturn
+		GameSettings.CAMERA_PAN_SPEED:
+			if _camera_rig != null:
+				_camera_rig.pan_speed = value
 		GameSettings.CAMERA_KEEP_OUT:
 			if _camera_arm != null:
 				_camera_arm.keep_out_of_geometry = value
@@ -288,6 +294,8 @@ func _capture_scene_defaults() -> Dictionary:
 		values[GameSettings.SILHOUETTE_OUTLINE] = _player_silhouette.outline_enabled
 	if _camera_rig != null:
 		values.merge({GameSettings.CAMERA_MOUSE_PITCH: _camera_rig.mouse_pitch,
+			GameSettings.CAMERA_PAN_RETURN: int(_camera_rig.pan_return),
+			GameSettings.CAMERA_PAN_SPEED: _camera_rig.pan_speed,
 			GameSettings.CAMERA_FOLLOW: _camera_rig.follow_movement,
 			GameSettings.CAMERA_FOLLOW_TIME: _camera_rig.follow_time,
 			GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD: _camera_rig.follow_toward_camera_angle > 0.0,

@@ -1,5 +1,14 @@
 # Orbit Camera Changelog
 
+## 2.1.0
+
+- Added optional camera panning with two gestures, adjustable speed, a radius around the target and a level boundary.
+- Panning captures the mouse and restores it at the press position on release. `get_pan_anchor()` reports that
+  position while the gesture is active.
+- The camera follows the mouse at the same sensitivity at any zoom and pitch. Enable `pan_inverted` to reverse it.
+- Added smooth recentering on movement, on release or through `recenter()`. A new drag interrupts the return.
+- Existing rigs keep their controls until `pan_enabled` is turned on.
+
 ## 2.0.0
 
 - Added framing profiles: an `OrbitCameraFraming` resource holds the pitch and the distance as curves over the zoom,

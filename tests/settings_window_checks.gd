@@ -247,6 +247,25 @@ func _check_settings_window() -> void:
 	(screen.find_child("HideCursor") as CheckButton).button_pressed = false
 	(screen.find_child("LookAround") as CheckButton).button_pressed = false
 	var input := _input
+	var pan_return := screen.find_child("PanReturn") as OptionButton
+	var pan_speed := screen.find_child("PanSpeed") as HSlider
+	var pan_speed_text := screen.find_child("PanSpeedValue") as Label
+	var turn_sensitivity := _rig.mouse_sensitivity
+	_expect(pan_speed.value == 100.0 and pan_speed_text.text == "100%"
+			and Vector2(pan_speed.min_value, pan_speed.max_value) == GameSettings.CAMERA_PAN_SPEED_RANGE,
+			"the pan speed slider starts at 100% and matches the settings range")
+	pan_speed.value = 175.0
+	_expect(_rig.pan_speed == 175.0 and settings.get_value(GameSettings.CAMERA_PAN_SPEED) == 175.0
+			and pan_speed_text.text == "175%" and _rig.mouse_sensitivity == turn_sensitivity,
+			"pan speed changes independently of orbit sensitivity")
+	_expect(pan_return.get_selected_id() == OrbitCameraRig.PanReturn.ON_MOVEMENT,
+			"the camera stays offset until the hero moves by default")
+	var on_release := pan_return.get_item_index(OrbitCameraRig.PanReturn.ON_RELEASE)
+	pan_return.select(on_release)
+	pan_return.item_selected.emit(on_release)
+	_expect(_rig.pan_return == OrbitCameraRig.PanReturn.ON_RELEASE
+			and settings.get_value(GameSettings.CAMERA_PAN_RETURN) == OrbitCameraRig.PanReturn.ON_RELEASE,
+			"the camera return option changes the rig and the saved preference together")
 	var follow_time := screen.find_child("FollowTime") as HSlider
 	var follow_time_text := screen.find_child("FollowTimeValue") as Label
 	var slider_locked := not follow_time.editable
@@ -572,6 +591,9 @@ func _check_settings_window() -> void:
 			and is_equal_approx(_mover.settings.backward_speed_multiplier, 0.7)
 			and not hover.enabled and not footsteps.disabled
 			and interaction_mode.get_selected_id() == GameSettings.InteractionMode.BOTH
+			and pan_return.get_selected_id() == OrbitCameraRig.PanReturn.ON_MOVEMENT
+			and _rig.pan_return == OrbitCameraRig.PanReturn.ON_MOVEMENT
+			and _rig.pan_speed == 100.0 and pan_speed.value == 100.0 and pan_speed_text.text == "100%"
 			and not highlight_nearby.disabled and highlight_nearby.button_pressed
 			and bool(_main.call(&"is_highlight_nearby_enabled"))
 			and _hero.interactable_pointer.enabled and _hero.click_to_interact.enabled and action_prompt.enabled

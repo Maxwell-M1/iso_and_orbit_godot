@@ -23,6 +23,13 @@ signal hero_leaving_changed(leaving: bool)
 	set(value):
 		hud = value
 		update_configuration_warnings()
+## Optional shortcut back to the hero when the camera stays where the player dragged it.
+@export var recenter_button: Button
+## Optional controller for the fixed pointer during camera pan. Clear the path to use mouse capture alone.
+@export_node_path("CursorController") var cursor_controller_path := ^"CursorController":
+	set(value):
+		cursor_controller_path = value
+		update_configuration_warnings()
 ## The single offer shared by portals and usable objects, selected by priority and horizontal distance to the hero.
 @export var action_prompt: ActionPrompt:
 	set(value):
@@ -78,7 +85,12 @@ func _ready() -> void:
 		return
 	set_physics_process(false)
 	_ui_root = get_node_or_null(^"UiRoot") as UiRoot
+	hero.cursor_controller = get_node_or_null(cursor_controller_path) as CursorController
 	hero.interaction_suppress_check = _is_interaction_suppressed
+	if recenter_button != null:
+		recenter_button.pressed.connect(hero.camera_rig.recenter)
+		hero.camera_rig.pan_changed.connect(_sync_recenter_button)
+		_sync_recenter_button()
 	if hero.click_to_interact != null:
 		hero.click_to_interact.interact_action = _on_interact_requested
 	levels.portal_entered.connect(_on_portal_entered)
@@ -105,6 +117,7 @@ func _ready() -> void:
 	var level := levels.get_current_level()
 	if level == null:
 		return
+	_set_pan_bounds(level)
 	_watch_places(level)
 	_watch_patrols(level)
 	_watch_interactables(level)
@@ -112,6 +125,20 @@ func _ready() -> void:
 	if spawn != null:
 		# At the start the camera keeps the angle it is set up with (OrbitCameraRig.start_yaw).
 		hero.place_at(spawn, false)
+
+
+func _sync_recenter_button() -> void:
+	if recenter_button != null:
+		recenter_button.visible = hero.controls_enabled and hero.camera_rig.can_recenter()
+
+
+# Each level marks its own ground shape. A different level may omit the extra limit.
+func _set_pan_bounds(level: Node3D) -> void:
+	hero.camera_rig.pan_bounds = null
+	for node in get_tree().get_nodes_in_group(&"camera_pan_bounds"):
+		if node is CollisionShape3D and level.is_ancestor_of(node):
+			hero.camera_rig.pan_bounds = node
+			break
 
 
 func _on_portal_entered(portal: LevelPortal) -> void:
@@ -182,6 +209,7 @@ func cancel_hero_leaving() -> void:
 func update_controls() -> void:
 	hero.controls_enabled = not levels.is_changing() and not is_hero_leaving() \
 			and (not controls_rule.is_valid() or controls_rule.call() == true)
+	_sync_recenter_button()
 
 
 ## The hero takes [param portal], a portal of the level it stands in and may use (the action prompt and a click check
@@ -254,6 +282,7 @@ func _on_level_change_started(_path: String) -> void:
 
 
 func _on_level_loaded(level: Node3D, spawn: Node3D) -> void:
+	_set_pan_bounds(level)
 	# The portals of the old level are gone; those of the new one report the hero if it arrives in one.
 	_clear_nearby_highlight()
 	_offers_here.clear()
@@ -482,6 +511,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Assign Hero in the Inspector.")
 	if hud == null:
 		warnings.append("Assign Hud in the Inspector.")
+	if not cursor_controller_path.is_empty() and not get_node_or_null(cursor_controller_path) is CursorController:
+		warnings.append("Assign a CursorController or clear Cursor Controller Path.")
 	if action_prompt == null:
 		warnings.append("Assign Action Prompt in the Inspector.")
 	if subtitles == null:

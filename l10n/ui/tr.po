@@ -188,6 +188,30 @@ msgid "Camera"
 msgstr "Kamera"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera pan speed"
+msgstr "Kamera kaydırma hızı"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Return to hero"
+msgstr "Kahramana dönüş"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "When the hero moves"
+msgstr "Kahraman hareket edince"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On release"
+msgstr "Bırakınca"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
+msgstr "Kamerayı kaydırmak için {camera_pan} veya {camera_pan_modifier} + {camera_pan_drag} ile sürükleyin."
+
+#: gdscript/main.tscn
+msgid "Center on hero"
+msgstr "Kahramana odaklan"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Camera profile"
 msgstr "Kamera profili"
 

@@ -62,6 +62,8 @@ var controls_enabled := true:
 
 ## Optional extra suppression predicate from the game shell (for example level transitions or open non-pausing menus).
 var interaction_suppress_check: Callable
+## Optional pointer styles supplied by the game shell. The camera can capture the mouse without them.
+var cursor_controller: CursorController
 
 # How the input nodes processed before the controls were taken away: given back as they were.
 var _input_mode := Node.PROCESS_MODE_INHERIT
@@ -79,6 +81,7 @@ func _ready() -> void:
 			"PlayableHero needs the character, mover, input and camera_rig properties set.")
 	for warning in get_setup_warnings():
 		push_warning("%s: %s" % [name, warning])
+	camera_rig.pan_gesture_changed.connect(_on_pan_gesture_changed)
 	# The marker lies on the slope of the clicked ground and goes when the run to it ends. Connected here, not in the
 	# scene: the editor does not keep a connection from a node inside the character's scene when it saves the hero.
 	if click_marker != null:
@@ -105,10 +108,30 @@ func _on_approach_started(_target: Interactable) -> void:
 		camera_rig.end_follow_wait()
 
 
+func _on_pan_gesture_changed() -> void:
+	if interactable_pointer != null and (camera_rig.is_panning() or camera_rig.is_pan_ready()):
+		interactable_pointer.clear_hover()
+	if camera_rig.is_panning():
+		# A pending ground press must not become a click or a held run during a middle-button drag.
+		input.cancel()
+		if cursor_controller != null:
+			cursor_controller.pin_cursor(Input.CURSOR_CAN_DROP, camera_rig.get_pan_anchor())
+		return
+	if cursor_controller != null:
+		cursor_controller.unpin_cursor()
+	if camera_rig.is_pan_ready():
+		Input.set_default_cursor_shape(Input.CURSOR_MOVE)
+	elif interactable_pointer == null:
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	elif interactable_pointer.get_hovered() == null:
+		Input.set_default_cursor_shape(interactable_pointer.default_cursor_shape)
+		interactable_pointer.mark_dirty()
+
+
 func _is_interaction_suppressed() -> bool:
 	if not controls_enabled or input.is_holding() or input.is_cursor_hidden():
 		return true
-	if camera_rig != null and camera_rig.is_rotating():
+	if camera_rig != null and (camera_rig.is_rotating() or camera_rig.is_panning() or camera_rig.is_pan_ready()):
 		return true
 	if interaction_suppress_check.is_valid() and bool(interaction_suppress_check.call()):
 		return true
@@ -137,6 +160,7 @@ func set_controls_enabled(enabled: bool) -> void:
 	if enabled == controls_enabled:
 		return
 	controls_enabled = enabled
+	camera_rig.pan_input_paused = not enabled
 	if enabled:
 		input.process_mode = _input_mode
 		if actions != null:

@@ -1,7 +1,7 @@
 {
   "id": "orbit_camera",
   "kind": "standalone",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A camera that follows a target, orbits and zooms, turns after the run and shortens at obstacles.",
   "godot": "4.7",
   "dependencies": []

@@ -1,7 +1,7 @@
 {
   "id": "cursors",
   "kind": "standalone",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "DPI-aware custom static and animated hardware mouse cursors bound to Input.CursorShape slots.",
   "godot": "4.7",
   "dependencies": []

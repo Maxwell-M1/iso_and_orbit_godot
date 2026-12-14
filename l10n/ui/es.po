@@ -188,6 +188,30 @@ msgid "Camera"
 msgstr "Cámara"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera pan speed"
+msgstr "Velocidad de desplazamiento de la cámara"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Return to hero"
+msgstr "Volver al héroe"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "When the hero moves"
+msgstr "Cuando se mueva el héroe"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On release"
+msgstr "Al soltar"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
+msgstr "Arrastra con {camera_pan} o {camera_pan_modifier} + {camera_pan_drag} para mover la cámara."
+
+#: gdscript/main.tscn
+msgid "Center on hero"
+msgstr "Centrar en el héroe"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Camera profile"
 msgstr "Perfil de cámara"
 

@@ -102,7 +102,7 @@ navigation_mesh = SubResource("NavigationMesh_island")
 script = ExtResource("12_a6em4")
 metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground" unique_id=1576948319]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground" unique_id=1576948319 groups=["camera_pan_bounds"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("CylinderShape3D_ground")
 

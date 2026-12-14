@@ -1,5 +1,12 @@
 # Cursors Changelog
 
+## 2.1.0
+
+- Added `pin_cursor()` and `unpin_cursor()` to display a bound cursor at a fixed viewport position during mouse
+  capture. The image shares its frames, hotspot and display scale with the hardware cursor.
+- Fixed the cursor getting stuck on the arrow when the pointer returns to the game window and a gesture handles
+  mouse motion before it reaches the UI.
+
 ## 2.0.0
 
 - Added `CursorStyle` (`Resource`): reusable static (1 frame) or animated (multi-frame) hardware cursor definition

@@ -52,6 +52,11 @@ const CHARACTER_LOOK := &"character/look"
 const CHARACTER_HOVER := &"character/hover"
 ## RMB pitches the camera with vertical mouse movement (OrbitCameraRig.mouse_pitch).
 const CAMERA_MOUSE_PITCH := &"camera/mouse_pitch"
+## When to centre the camera on the hero after a drag (OrbitCameraRig.PanReturn).
+const CAMERA_PAN_RETURN := &"camera/pan_return"
+## Distance per mouse movement as a percentage of the default (OrbitCameraRig.pan_speed).
+const CAMERA_PAN_SPEED := &"camera/pan_speed"
+const CAMERA_PAN_SPEED_RANGE := Vector2(10.0, 300.0)
 const CAMERA_FOLLOW := &"camera/follow"
 ## In how many seconds the camera turns behind the run (OrbitCameraRig.follow_time).
 const CAMERA_FOLLOW_TIME := &"camera/follow_time"
@@ -239,6 +244,8 @@ const DEFAULTS := {
 	CHARACTER_LOOK: 8,  # necromancer
 	CHARACTER_HOVER: false,
 	CAMERA_MOUSE_PITCH: false,
+	CAMERA_PAN_RETURN: OrbitCameraRig.PanReturn.ON_MOVEMENT,
+	CAMERA_PAN_SPEED: 100.0,
 	CAMERA_FOLLOW: false,
 	CAMERA_FOLLOW_TIME: 1.1,
 	CAMERA_FOLLOW_EXCEPT_TOWARD: true,
@@ -405,15 +412,17 @@ func _bound_value(key: StringName, value: Variant) -> Variant:
 	if key == INTERACTION_MODE:
 		var valid_modes := [InteractionMode.BOTH, InteractionMode.MOUSE_ONLY, InteractionMode.KEY_ONLY]
 		return value if value in valid_modes else default
-	if key == CURSOR_SCALE:
+	if key == CURSOR_SCALE or key == CAMERA_PAN_SPEED:
+		var bounds := CURSOR_SCALE_RANGE if key == CURSOR_SCALE else CAMERA_PAN_SPEED_RANGE
 		var scale_percent := float(value)
-		return clampf(scale_percent, CURSOR_SCALE_RANGE.x, CURSOR_SCALE_RANGE.y) if is_finite(scale_percent) \
-				else default
+		return clampf(scale_percent, bounds.x, bounds.y) if is_finite(scale_percent) else default
 	if key == IMAGE_LIGHTING_PRESET:
 		return value if value in [0, 1] else default
 	if key == CAMERA_FRAMING:
 		# A profile removed from the folder since it was chosen gives way to the default.
 		return value if value == "" or value in get_camera_framings() else default
+	if key == CAMERA_PAN_RETURN:
+		return value if value in OrbitCameraRig.PanReturn.values() else default
 	if key == DEBUG_PANEL_SIZE:
 		return value if value in DebugPanelStyle.Size.values() else default
 	if GRAPHICS_CHOICES.has(key):

@@ -10,6 +10,9 @@ extends "res://tests/check_suite.gd"
 
 func _checks() -> Array[Callable]:
 	return [
+		_check_pan_cursor,
+		_check_camera_pan,
+		_check_pan_limits,
 		_check_camera_follow,
 		_check_camera_follow_toward,
 		_check_camera_follow_reversal,
@@ -34,6 +37,234 @@ func _checks() -> Array[Callable]:
 		_check_turned_hero,
 		_check_rotating_signal,
 	]
+
+
+func _pan_modifier(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ALT
+	event.physical_keycode = KEY_ALT
+	event.pressed = pressed
+	event.alt_pressed = pressed
+	Input.parse_input_event(event)
+
+
+# Inspect the displayed image, including its hotspot. The headless driver has no native pointer.
+func _pan_cursor_at(point: Vector2) -> bool:
+	var cursors := _main.get_node("CursorController") as CursorController
+	var style := cursors.get_baked_cursor(Input.CURSOR_CAN_DROP)
+	for layer in cursors.get_children(true):
+		if layer is CanvasLayer and layer.visible:
+			for sprite in layer.get_children(true):
+				if sprite is Sprite2D and sprite.is_visible_in_tree() and sprite.texture == style.frames[0]:
+					var hotspot: Vector2 = sprite.get_rect().position + Vector2(style.hotspot)
+					var screen := _tree.root.get_screen_transform()
+					var drawn: Transform2D = screen * sprite.get_global_transform_with_canvas()
+					return (drawn * hotspot).distance_to(screen * point) <= 1.0 \
+							and drawn.get_scale().is_equal_approx(Vector2.ONE)
+	return false
+
+
+func _check_pan_cursor() -> void:
+	print("\n== camera pan: fixed cursor and interrupted capture")
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	await _settle_camera()
+	var point := _tree.root.get_visible_rect().size * Vector2(0.34, 0.62)
+	_pan_modifier(true)
+	await _ticks(1)
+	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "Alt alone leaves the pointer free")
+	_send_button(MOUSE_BUTTON_LEFT, true, point)
+	_send_motion(point + Vector2(185, 43), Vector2(185, 43))
+	await _ticks(2)
+	_expect(_pan_cursor_at(point) and _rig.get_pan_offset().length() > 1.0,
+			"Alt and LMB keep the cursor hotspot at the press while the camera moves")
+	_send_button(MOUSE_BUTTON_LEFT, false, point)
+	await _ticks(1)
+	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "LMB release restores the movable ready cursor")
+	_pan_modifier(false)
+	await _ticks(1)
+	var cursors := _main.get_node("CursorController") as CursorController
+	cursors.pin_cursor(Input.CURSOR_HELP, point)
+	_rig.recenter()
+	_expect(cursors.get_active_cursor_shape() == Input.CURSOR_HELP, "recentering leaves other cursors alone")
+	cursors.unpin_cursor()
+	var second := _tree.root.get_visible_rect().size - point
+	_send_button(MOUSE_BUTTON_MIDDLE, true, second)
+	_send_motion(point, Vector2(-140, -40))
+	await _ticks(2)
+	_expect(_pan_cursor_at(second), "MMB uses its own press position")
+	_rig.snap()
+	_expect(not _rig.is_panning() and not _pan_cursor_at(second), "teleport releases the captured cursor")
+	_send_button(MOUSE_BUTTON_MIDDLE, false, second)
+	await _ticks(1)
+	for interruption in [Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT, Node.NOTIFICATION_PAUSED]:
+		_send_button(MOUSE_BUTTON_MIDDLE, true, point)
+		await _ticks(1)
+		var grabbed := _pan_cursor_at(point)
+		_rig.notification(interruption)
+		_expect(grabbed and not _rig.is_panning() and not _pan_cursor_at(point),
+				"interruption %d releases the image and the gesture" % interruption)
+		_send_button(MOUSE_BUTTON_MIDDLE, false, point)
+		await _ticks(1)
+
+
+func _check_camera_pan() -> void:
+	print("\n== camera pan: gestures, click ownership, return and cancellation")
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	await _settle_camera()
+	var center := _tree.root.get_visible_rect().size * 0.5
+	var button := _main.get_node("Hud/Recenter") as Button
+	var move := Vector2(65, 32)
+	var motion := _tree.root.get_final_transform().basis_xform(move)
+	var start := _player.global_position
+	_expect(_rig.pan_enabled and _rig.pan_bounds.shape is BoxShape3D and not button.visible,
+			"the world uses its ground box and starts centred")
+	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(3)
+	var offset := _rig.get_pan_offset()
+	var screen_axes := offset.rotated(_camera.global_rotation.y)
+	_expect(_rig.is_panning() and screen_axes.is_equal_approx(motion * 0.025)
+			and not button.visible and _hero.interactable_pointer.is_suppressed(),
+			"MMB moves the camera with the mouse on both axes, suppressing object clicks")
+	_send_button(MOUSE_BUTTON_MIDDLE, false, center + move)
+	await _ticks(35)
+	_expect(not _rig.is_panning() and _rig.get_pan_offset().is_equal_approx(offset) and button.visible,
+			"the offset stays put after release until movement")
+	button.pressed.emit()
+	await _ticks(7)
+	_expect(not button.visible and _rig.get_pan_offset().length() < offset.length()
+			and not _rig.get_pan_offset().is_zero_approx(), "the shortcut returns smoothly")
+	_pan_modifier(true)
+	await _ticks(1)
+	_expect(_rig.is_pan_ready(), "Alt shows the ready cursor")
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	await _ticks(3)
+	var interrupted := _rig.get_pan_offset()
+	await _ticks(25)
+	_expect(_rig.is_panning() and interrupted.length() > 0.0 and _rig.get_pan_offset().is_equal_approx(interrupted)
+			and not _input.is_holding(), "Alt and LMB grab mid-return without starting a held run")
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	_pan_modifier(false)
+	await _ticks(1)
+	_send_button(MOUSE_BUTTON_LEFT, false, center + move)
+	await _ticks(3)
+	_expect(not _rig.is_panning() and not _rig.is_pan_ready() and not _mover.is_moving()
+			and _player.global_position.distance_to(start) < 0.01 and button.visible,
+			"releasing Alt first ends the drag without moving the hero")
+	var point := Vector3(3, 0, 3)
+	var screen := _camera.unproject_position(point)
+	_send_button(MOUSE_BUTTON_LEFT, true, screen)
+	await _ticks(2)
+	_send_button(MOUSE_BUTTON_LEFT, false, screen)
+	await _ticks(6)
+	_expect(_mover.get_destination().distance_to(point) < 0.05 and not button.visible,
+			"click after pan picks the ground before movement recentres the view")
+	await _ticks(35)
+	_expect(_rig.get_pan_offset() == Vector2.ZERO, "the camera returns all the way on movement")
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_RELEASE
+	_rig.pan_inverted = true
+	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	var inverted := _rig.get_pan_offset()
+	_send_button(MOUSE_BUTTON_MIDDLE, false, center + move)
+	await _ticks(6)
+	_expect(inverted.dot(offset) < 0.0 and not button.visible and _rig.get_pan_offset().length() < inverted.length()
+			and not _rig.get_pan_offset().is_zero_approx(), "inversion and immediate smooth return without a shortcut")
+	await _ticks(35)
+	_expect(_rig.get_pan_offset() == Vector2.ZERO, "release mode settles exactly at the hero")
+	_rig.pan_inverted = false
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_MOVEMENT
+	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	_rig.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_expect(not _rig.is_panning(), "losing focus ends an unfinished drag")
+	_send_button(MOUSE_BUTTON_MIDDLE, false, center)
+	_rig.pan_enabled = false
+	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	_expect(not _rig.is_panning() and not button.visible and _rig.get_pan_offset() == Vector2.ZERO,
+			"disabling pan clears the offset and ignores pan input")
+	_send_button(MOUSE_BUTTON_MIDDLE, false, center)
+	_rig.pan_enabled = true
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_RELEASE
+	_rig.pan_return_time = 0.0
+	_pan_modifier(true)
+	_send_button(MOUSE_BUTTON_LEFT, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	_expect(_rig.get_pan_offset().is_equal_approx(offset), "the two gestures drag by the same amount")
+	_send_button(MOUSE_BUTTON_LEFT, false, center + move)
+	await _ticks(2)
+	_expect(_rig.is_pan_ready() and not _rig.is_panning() and _rig.get_pan_offset() == Vector2.ZERO,
+			"releasing LMB first leaves Alt ready and zero return time centres immediately")
+	_pan_modifier(false)
+	await _ticks(2)
+	_rig.pan_return_time = 0.45
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_MOVEMENT
+	_send_button(MOUSE_BUTTON_MIDDLE, true, center)
+	_send_motion(center + move, motion)
+	await _ticks(2)
+	_hero.controls_enabled = false
+	_send_button(MOUSE_BUTTON_MIDDLE, false, center)
+	await _ticks(1)
+	_expect(not _rig.is_panning() and not _rig.is_pan_ready(), "an unpaused menu releases the pan gesture")
+	_hero.controls_enabled = true
+	_rig.snap()
+	_expect(_rig.get_pan_offset() == Vector2.ZERO and not button.visible, "teleport clears the offset and the button")
+	var original_zoom := _rig.get_zoom()
+	var original_direction := -_rig.global_basis.z
+	_rig.look_along(Vector3.RIGHT)
+	_rig.pan_speed = 200.0
+	for zoom: float in [0.0, 1.0]:
+		await _zoom_to(zoom)
+		var at := center * (0.6 if zoom == 0.0 else 1.4)
+		_send_button(MOUSE_BUTTON_MIDDLE, true, at)
+		_send_motion(at + move, motion)
+		await _ticks(2)
+		_send_button(MOUSE_BUTTON_MIDDLE, false, at + move)
+		await _ticks(2)
+		var expected := Vector2(-motion.y, motion.x) * 0.05
+		_expect(is_equal_approx(_rig.get_zoom(), zoom) and _rig.get_pan_offset().is_equal_approx(expected),
+				"double pan speed follows the turned view at zoom %s regardless of cursor position" % zoom)
+	_rig.pan_speed = 100.0
+	_rig.look_along(original_direction)
+	await _zoom_to(original_zoom)
+
+
+func _check_pan_limits() -> void:
+	print("\n== camera pan: radius and level footprints")
+	var pan := preload("res://addons/iso_orbit/orbit_camera/ground_pan.gd").new()
+	pan.move(Vector2(0, -100), -PI / 2.0, 100.0)
+	_expect(pan.offset.is_equal_approx(Vector2(2.5, 0)), "mouse up moves forward after turning to face east")
+	pan.clear()
+	for sample in 10:
+		pan.move(Vector2(10, 0), -PI / 2.0, 200.0)
+	_expect(pan.offset.is_equal_approx(Vector2(0, 5)), "mouse right follows yaw and twice the speed doubles travel")
+	pan.offset = Vector2(30, 40)
+	pan.limit(Vector3.ZERO, 5.0, null)
+	_expect(pan.offset.is_equal_approx(Vector2(3, 4)), "diagonal drag stays on the same circle as the axes")
+	pan.offset = Vector2(8, 7)
+	pan.limit(Vector3(39, 0, 38), 16.0, _rig.pan_bounds)
+	_expect(pan.offset.is_equal_approx(Vector2(1, 2)), "the edge of the valley limits the focus")
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	(shape.shape as CylinderShape3D).radius = 15.0
+	var body := StaticBody3D.new()
+	body.add_child(shape)
+	body.position = Vector3(70, 0, 0)
+	_tree.root.add_child(body)
+	pan.offset = Vector2(9, 12)
+	pan.limit(body.position + Vector3(6, 0, 8), 16.0, shape)
+	_expect(pan.offset.is_equal_approx(Vector2(3, 4)), "a round level limits the focus relative to its own centre")
+	body.free()
 
 
 ## The follow turn: off, the camera does not turn by itself; at 0 it turns at once; at the demo's time it turns 95% in

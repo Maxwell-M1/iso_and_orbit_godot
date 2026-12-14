@@ -26,6 +26,8 @@
 [ext_resource type="Resource" uid="uid://ddvui57dkk36b" path="res://shared/ui/cursors/cursor_gear.tres" id="23_l5aoe"]
 [ext_resource type="Resource" uid="uid://cocfykudxb5dq" path="res://shared/ui/cursors/cursor_portal.tres" id="24_fqmum"]
 [ext_resource type="Resource" uid="uid://c6gihtjawrn5u" path="res://shared/ui/cursors/cursor_talk.tres" id="25_e0gea"]
+[ext_resource type="Resource" uid="uid://bmvv5n5op1epl" path="res://shared/ui/cursors/cursor_pan_ready.tres" id="27_e0gea"]
+[ext_resource type="Resource" uid="uid://dkcu67bb6tr2q" path="res://shared/ui/cursors/cursor_pan_grab.tres" id="28_kegqw"]
 [ext_resource type="Script" uid="uid://dfmdegxfdk7t2" path="res://gdscript/demo/controls_hint.gd" id="29_fqmum"]
 [ext_resource type="PackedScene" uid="uid://y5ybhkvjl2wc" path="res://gdscript/demo/hero_dissolve.tscn" id="30_e0gea"]
 [ext_resource type="Script" uid="uid://y03p3w0thnjd" path="res://gdscript/demo/hint_line.gd" id="30_fqmum"]
@@ -53,6 +55,16 @@ style = ExtResource("24_fqmum")
 script = ExtResource("20_4qdjk")
 shape = 16
 style = ExtResource("25_e0gea")
+
+[sub_resource type="Resource" id="Resource_f1a6n"]
+script = ExtResource("20_4qdjk")
+shape = 13
+style = ExtResource("27_e0gea")
+
+[sub_resource type="Resource" id="Resource_rawlj"]
+script = ExtResource("20_4qdjk")
+shape = 7
+style = ExtResource("28_kegqw")
 
 [sub_resource type="Resource" id="Resource_e0gea"]
 script = ExtResource("30_fqmum")
@@ -109,11 +121,12 @@ script = ExtResource("30_fqmum")
 id = &"menu"
 text = "{toggle_settings} — settings"
 
-[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "action_prompt", "subtitles", "debug_panels", "hero_dissolve")]
+[node name="Main" type="Node3D" unique_id=94359211 node_paths=PackedStringArray("levels", "hero", "hud", "recenter_button", "action_prompt", "subtitles", "debug_panels", "hero_dissolve")]
 script = ExtResource("1_main")
 levels = NodePath("Levels")
 hero = NodePath("Hero")
 hud = NodePath("Hud")
+recenter_button = NodePath("Hud/Recenter")
 action_prompt = NodePath("Hud/ActionPrompt")
 subtitles = NodePath("Hud/Subtitles")
 debug_panels = NodePath("DebugPanels/Dock")
@@ -138,6 +151,22 @@ loading_screen = NodePath("../LoadingScreen")
 stamina = NodePath("../../Hero/Character/Stamina")
 
 [node name="ActionPrompt" parent="Hud" unique_id=413280102 instance=ExtResource("11_chbht")]
+
+[node name="Recenter" type="Button" parent="Hud" unique_id=1009647534]
+visible = false
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -154.0
+offset_top = -56.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"TravelButton"
+text = "Center on hero"
 
 [node name="DebugPanels" type="CanvasLayer" parent="." unique_id=1397874732]
 layer = 0
@@ -202,7 +231,7 @@ levels = NodePath("../Levels")
 
 [node name="CursorController" type="Node" parent="." unique_id=888260505]
 script = ExtResource("19_rjf1f")
-bindings = Array[ExtResource("20_4qdjk")]([SubResource("Resource_kegqw"), SubResource("Resource_bexap"), SubResource("Resource_rcoj8"), SubResource("Resource_mhivc"), SubResource("Resource_ko8y3")])
+bindings = Array[ExtResource("20_4qdjk")]([SubResource("Resource_kegqw"), SubResource("Resource_bexap"), SubResource("Resource_rcoj8"), SubResource("Resource_mhivc"), SubResource("Resource_ko8y3"), SubResource("Resource_f1a6n"), SubResource("Resource_rawlj")])
 
 [node name="ControlsHint" type="Node" parent="." unique_id=486882728 node_paths=PackedStringArray("hero")]
 script = ExtResource("29_fqmum")

@@ -188,6 +188,30 @@ msgid "Camera"
 msgstr "カメラ"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera pan speed"
+msgstr "カメラの平行移動速度"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Return to hero"
+msgstr "カメラを主人公に戻すタイミング"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "When the hero moves"
+msgstr "主人公が動いたとき"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "On release"
+msgstr "ボタンを離したとき"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
+msgstr "{camera_pan} または {camera_pan_modifier} + {camera_pan_drag} でドラッグするとカメラを移動できます。"
+
+#: gdscript/main.tscn
+msgid "Center on hero"
+msgstr "主人公を中心に表示"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Camera profile"
 msgstr "カメラプロファイル"
 

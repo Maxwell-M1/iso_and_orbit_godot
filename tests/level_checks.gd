@@ -1366,6 +1366,9 @@ func _check_travel_by_key() -> void:
 	var ui: UiRoot = _main.get_node("UiRoot")
 	var settings_opened := ui.has_open_screens()
 	var island := _levels.get_current_level()
+	_expect(is_instance_valid(_rig.pan_bounds) and island.is_ancestor_of(_rig.pan_bounds)
+			and _rig.pan_bounds.shape is CylinderShape3D and _rig.get_pan_offset() == Vector2.ZERO,
+			"changing levels centres the camera and picks up the island's circular limits")
 	var spawn := _levels.find_spawn_point(&"default", island)
 	var facing := spawn.get_facing()
 	var position_error := _flat_distance(_player.global_position, spawn.global_position)

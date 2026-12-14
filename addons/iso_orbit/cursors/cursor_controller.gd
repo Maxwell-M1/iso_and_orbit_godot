@@ -12,7 +12,8 @@ extends Node
 ##
 ## Decoupled from all gameplay systems: any node or UI control activates a custom cursor simply by setting its standard
 ## [enum Input.CursorShape] (for example via [method Input.set_default_cursor_shape] or
-## [member Control.mouse_default_cursor_shape]).
+## [member Control.mouse_default_cursor_shape]). When the game captures the mouse, [method pin_cursor] can show
+## the same style at a fixed point until [method unpin_cursor].
 
 ## Group joined at runtime by live controllers so teardown only clears shapes when no other controller owns them.
 const GROUP := &"iso_orbit_cursor_controllers"
@@ -74,6 +75,8 @@ var _anim_elapsed := 0.0
 var _anim_frame: int = -1
 var _applied_frame_count := 0
 var _animated := false
+var _pinned_shape := -1
+var _pointer: Sprite2D
 # The display scale the cursors were baked at, and the time since the last check of it.
 var _baked_dpi_scale := 1.0
 var _dpi_check_elapsed := 0.0
@@ -104,6 +107,7 @@ func _exit_tree() -> void:
 	_disconnect_bindings()
 	if Engine.is_editor_hint():
 		return
+	unpin_cursor()
 	var owned_elsewhere := {}
 	var tree := get_tree()
 	if tree != null:
@@ -120,8 +124,14 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	if not Engine.is_editor_hint() and what == NOTIFICATION_WM_DPI_CHANGE and is_inside_tree() and enabled:
+	if Engine.is_editor_hint() or not enabled or not is_inside_tree():
+		return
+	if what == NOTIFICATION_WM_DPI_CHANGE:
 		rebuild_cursors()
+	elif what == NOTIFICATION_WM_MOUSE_ENTER and not _registered_shapes.is_empty():
+		# Godot sets the arrow after this notification. The first motion may be handled before the GUI sees it.
+		# Let the window resolve the current control or default shape once the reset has finished.
+		get_window().update_mouse_cursor_state.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -161,11 +171,54 @@ func get_effective_dpi_scale() -> float:
 	return resolve_dpi_scale(scale_with_dpi)
 
 
-## Active cursor shape observed by animation ticking (uses [member active_shape_override] when non-negative).
+## Animation follows the pinned shape during capture, otherwise the override or current hardware cursor.
 func get_active_cursor_shape() -> Input.CursorShape:
+	if _pinned_shape >= 0:
+		return _pinned_shape as Input.CursorShape
 	if active_shape_override >= 0:
 		return active_shape_override as Input.CursorShape
 	return Input.get_current_cursor_shape()
+
+
+## Draw a bound cursor with its hotspot at [param point] in viewport coordinates. The caller controls mouse
+## capture. The sprite uses the same pixels as the hardware cursor and cannot intercept input.
+func pin_cursor(shape: Input.CursorShape, point: Vector2) -> void:
+	if not _baked.has(shape):
+		unpin_cursor()
+		return
+	if _pointer == null:
+		var overlay := CanvasLayer.new()
+		overlay.layer = 1024
+		add_child(overlay, false, INTERNAL_MODE_BACK)
+		_pointer = Sprite2D.new()
+		_pointer.centered = false
+		overlay.add_child(_pointer)
+	if _pinned_shape < 0:
+		get_viewport().size_changed.connect(_scale_pointer)
+	_pinned_shape = shape
+	_pointer.position = point
+	_scale_pointer()
+	var frame := _anim_frame if _anim_shape == shape else 0
+	_draw_pointer(_baked[shape], frame)
+
+
+## Remove the fixed image without changing the system pointer or its shape.
+func unpin_cursor() -> void:
+	if _pinned_shape < 0:
+		return
+	get_viewport().size_changed.disconnect(_scale_pointer)
+	_pinned_shape = -1
+	_pointer.texture = null
+
+
+func _scale_pointer() -> void:
+	# Baked frames already include DPI and cursor scale. Undo the viewport's UI scale.
+	_pointer.scale = Vector2.ONE / get_viewport().get_screen_transform().get_scale()
+
+
+func _draw_pointer(entry: Dictionary, frame: int) -> void:
+	_pointer.offset = -Vector2(entry.hotspot)
+	_pointer.texture = entry.frames[frame]
 
 
 ## Re-bakes all bound styles at the active scale and DPI, registers frame 0 for each shape, and resets animation state.
@@ -177,6 +230,7 @@ func rebuild_cursors() -> void:
 	_registered_shapes.clear()
 	_reset_animation_state()
 	if not enabled:
+		unpin_cursor()
 		_clear_shapes(previous_shapes)
 		_animated = false
 		_update_processing()
@@ -199,6 +253,8 @@ func rebuild_cursors() -> void:
 	for old_shape in previous_shapes:
 		if not (old_shape in _registered_shapes):
 			Input.set_custom_mouse_cursor(null, old_shape)
+	if _pinned_shape >= 0 and not _baked.has(_pinned_shape):
+		unpin_cursor()
 	_animated = false
 	for entry: Dictionary in _baked.values():
 		if bool(entry.animated):
@@ -259,10 +315,13 @@ func _apply_frame(shape: Input.CursorShape, entry: Dictionary, frame_index: int)
 	if frame_index < 0 or frame_index >= baked_frames.size():
 		return
 	Input.set_custom_mouse_cursor(baked_frames[frame_index] as Texture2D, shape, entry.hotspot as Vector2)
+	if _pinned_shape == shape:
+		_draw_pointer(entry, frame_index)
 	_applied_frame_count += 1
 
 
 func _restore_registered_shapes() -> void:
+	unpin_cursor()
 	_clear_shapes(_registered_shapes)
 	_registered_shapes.clear()
 	_baked.clear()

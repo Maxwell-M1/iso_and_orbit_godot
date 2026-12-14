@@ -5,6 +5,8 @@ extends Node3D
 ##
 ## - Holding the right button and moving the mouse rotates the camera around the target, and with
 ##   [member mouse_pitch] also changes its pitch. The cursor is hidden meanwhile and then returns to where it was.
+## - With [member pan_enabled], move the mouse to look around within [member pan_radius]. The focus returns on
+##   horizontal movement, on release, or when the game calls [method recenter].
 ## - The wheel lowers the camera closer to the target or raises it higher and farther: the distance and the pitch
 ##   change together, and below the middle the camera flattens out faster so that what lies ahead is visible
 ##   ([member flatten_start_zoom]). A [member framing] profile sets both as curves over the height instead.
@@ -27,6 +29,18 @@ extends Node3D
 ## The camera started ([param rotating] = [code]true[/code]) or stopped rotating with the mouse (cursor capture
 ## began or ended, including through [method end_rotation], pause or focus loss).
 signal rotating_changed(rotating: bool)
+
+## The pan gesture or the availability of [method recenter] changed. See [method is_pan_ready],
+## [method is_panning], [method get_pan_anchor] and [method can_recenter].
+signal pan_changed
+
+## Only the input gesture changed (ready, dragging or released). A return without input leaves the pointer alone.
+signal pan_gesture_changed
+
+## When the camera returns to the target after a drag.
+enum PanReturn { ON_MOVEMENT, ON_RELEASE }
+
+const _Pan := preload("res://addons/iso_orbit/orbit_camera/ground_pan.gd")
 
 # The direction of the target's run is smoothed over about this time, s: on stairs the body is put onto every stair at
 # once, and the direction would shake the camera.
@@ -147,6 +161,57 @@ class _FollowSpring:
 @export var invert_pitch := false
 ## How much the zoom changes per wheel notch (the full range is 1).
 @export_range(0.01, 0.5, 0.01) var zoom_step := 0.1
+
+@export_group("Pan", "pan_")
+## Allow a temporary horizontal offset from the target. Turning this off also clears the offset.
+@export var pan_enabled := false:
+	set(value):
+		pan_enabled = value
+		if not value and not Engine.is_editor_hint():
+			_reset_pan()
+		notify_property_list_changed()
+		update_configuration_warnings()
+## Hold this action to drag directly. Empty disables this gesture.
+@export_custom(PROPERTY_HINT_INPUT_NAME, "") var pan_action := &"camera_pan":
+	set(value):
+		pan_action = value
+		update_configuration_warnings()
+## Hold this action to show the pan cursor and enable [member pan_drag_action]. Empty disables this gesture.
+@export_custom(PROPERTY_HINT_INPUT_NAME, "") var pan_modifier_action := &"camera_pan_modifier":
+	set(value):
+		pan_modifier_action = value
+		update_configuration_warnings()
+## Drag button used together with [member pan_modifier_action].
+@export_custom(PROPERTY_HINT_INPUT_NAME, "") var pan_drag_action := &"camera_pan_drag":
+	set(value):
+		pan_drag_action = value
+		update_configuration_warnings()
+## Maximum distance of the focus from the target on the horizontal plane, in every direction.
+@export_range(0.1, 100.0, 0.1, "or_greater", "suffix:m") var pan_radius := 16.0
+## Travel relative to the mouse. At 100%, 100 screen pixels move the focus 2.5 m at any zoom or pitch.
+@export_range(10.0, 300.0, 5.0, "suffix:%") var pan_speed := 100.0
+## Move the camera opposite to the mouse. By default the camera follows the mouse.
+@export var pan_inverted := false
+## Return when the target moves horizontally, or as soon as the drag ends.
+@export var pan_return := PanReturn.ON_MOVEMENT:
+	set(value):
+		pan_return = value
+		if value == PanReturn.ON_RELEASE and not Engine.is_editor_hint() and not is_panning():
+			recenter()
+## Duration of a smooth return. Zero centres the camera immediately.
+@export_range(0.0, 3.0, 0.01, "or_greater", "suffix:s") var pan_return_time := 0.45
+## Keep the focus inside [member pan_bounds] as well as inside [member pan_radius].
+@export var pan_limit_to_bounds := true:
+	set(value):
+		pan_limit_to_bounds = value
+		notify_property_list_changed()
+		update_configuration_warnings()
+## Optional footprint of the level, an upright box or cylinder. Set it again when changing levels.
+## This limits only the offset. The camera can always return to its target.
+@export var pan_bounds: CollisionShape3D:
+	set(value):
+		pan_bounds = value
+		update_configuration_warnings()
 
 @export_group("Framing")
 ## Where the camera looks: at this height above the target's origin (on a character, roughly the chest).
@@ -287,7 +352,17 @@ var _zoom := 0.0
 var _target_zoom := 0.0
 var _mouse_motion := Vector2.ZERO
 var _rotating := false
-var _cursor_before_rotate := Vector2.ZERO
+var _pan := _Pan.new()
+var _pan_modifier := false
+var _drag_action := &""
+## Temporarily block pan input, for example when a menu opens without pausing the game.
+var pan_input_paused := false:
+	set(value):
+		pan_input_paused = value
+		if value:
+			_end_pan()
+# Rotation and pan are mutually exclusive. Both restore the same captured pointer.
+var _capture_origin := Vector2.ZERO
 var _follow_paused := false
 # The follow waits after a mouse rotation (follow_wait_after_rotate); how long the rotate button has been held, s, and
 # how far the mouse has moved meanwhile, px.
@@ -343,7 +418,7 @@ func _ready() -> void:
 	if arm == null and camera == null:
 		camera = _find_child(func(child: Node) -> bool: return child is Camera3D) as Camera3D
 	assert(arm != null or camera != null, "OrbitCameraRig needs a CameraArm or Camera3D child, or the arm property set.")
-	for action: StringName in [rotate_action, zoom_in_action, zoom_out_action]:
+	for action: StringName in _input_actions():
 		if not InputMap.has_action(action):
 			push_error("OrbitCameraRig: input action \"%s\" is missing in Project Settings > Input Map." % action)
 	_yaw = start_yaw
@@ -355,9 +430,49 @@ func _ready() -> void:
 		arm.snap()
 
 
+# Only a press that reached unhandled input starts a gesture. After that, hear the release even over UI.
+func _input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not pan_enabled:
+		return
+	if _pan_modifier and _has_action(pan_modifier_action) and event.is_action_released(pan_modifier_action):
+		_pan_modifier = false
+		if _drag_action == pan_drag_action:
+			_end_pan()
+		elif not is_panning():
+			_notify_pan_gesture()
+	elif is_panning() and _has_action(_drag_action) and event.is_action_released(_drag_action):
+		_end_pan(_pan_modifier)
+		get_viewport().set_input_as_handled()
+	elif is_panning() and event is InputEventMouseMotion:
+		if target != null:
+			_pan.move(event.screen_relative, _yaw, -pan_speed if pan_inverted else pan_speed)
+			_limit_pan(target.get_global_transform_interpolated().origin)
+		get_viewport().set_input_as_handled()
+	elif is_panning() and event is InputEventMouseButton and event.pressed:
+		# A second button cannot orbit, run, or press a control under a drag.
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
+	if pan_enabled and not pan_input_paused and not _rotating and target != null and not is_panning():
+		if _has_action(pan_modifier_action) and event.is_action_pressed(pan_modifier_action):
+			_pan_modifier = true
+			_notify_pan_gesture()
+			get_viewport().set_input_as_handled()
+			return
+		if _has_action(pan_action) and event.is_action_pressed(pan_action):
+			_drag_action = pan_action
+		elif _pan_modifier and _has_action(pan_drag_action) and event.is_action_pressed(pan_drag_action):
+			_drag_action = pan_drag_action
+		if is_panning():
+			_pan.interrupt_return()
+			var mouse := event as InputEventMouse
+			_capture_mouse(mouse.position if mouse != null else get_viewport().get_mouse_position())
+			_notify_pan_gesture()
+			get_viewport().set_input_as_handled()
+			return
 	if _has_action(rotate_action) and event.is_action_pressed(rotate_action):
 		_begin_rotate()
 	elif _has_action(rotate_action) and event.is_action_released(rotate_action):
@@ -389,10 +504,12 @@ func _notification(what: int) -> void:
 		elif what == NOTIFICATION_EDITOR_POST_SAVE:
 			_preview_in_editor()
 		return
-	# The window lost focus or the game was paused (a menu opened) in the middle of rotating: the button release may
-	# not reach the node, and the cursor must not be left captured.
-	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_PAUSED) and _rotating:
-		_end_rotate()
+	# A button release may not reach the rig when the window loses focus or the game pauses.
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT,
+			NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE]:
+		_end_pan()
+		if _rotating:
+			_end_rotate()
 
 
 func _physics_process(delta: float) -> void:
@@ -417,6 +534,7 @@ func _process(delta: float) -> void:
 	_yaw += wrapped - _target_yaw
 	_target_yaw = wrapped
 	_follow_target_height(delta)
+	_pan.advance(delta, pan_return_time)
 	_apply_transform()
 
 
@@ -445,6 +563,73 @@ func snap() -> void:
 ## The camera is being rotated with the mouse right now (the cursor is captured).
 func is_rotating() -> bool:
 	return _rotating
+
+
+## The modifier is held, ready to drag.
+func is_pan_ready() -> bool:
+	return _pan_modifier and not is_panning()
+
+
+## A direct or modified drag is in progress.
+func is_panning() -> bool:
+	return _drag_action != &""
+
+
+## The press position in viewport coordinates while [method is_panning], for drawing a fixed pointer.
+func get_pan_anchor() -> Vector2:
+	return _capture_origin if is_panning() else Vector2.ZERO
+
+
+## The offset of the focus from the target, in world X and Z.
+func get_pan_offset() -> Vector2:
+	return _pan.offset
+
+
+## Whether to offer a button to return to the target.
+func can_recenter() -> bool:
+	return pan_return == PanReturn.ON_MOVEMENT and not is_panning() and _pan.is_held()
+
+
+## Smoothly return from the current offset. Grabbing again interrupts the return in place.
+func recenter() -> void:
+	if not _pan.is_held() or is_panning():
+		return
+	_pan.start_return(pan_return_time)
+	pan_changed.emit()
+
+
+func _notify_pan_gesture() -> void:
+	pan_gesture_changed.emit()
+	pan_changed.emit()
+
+
+func _end_pan(keep_modifier := false) -> void:
+	if not is_panning() and not _pan_modifier:
+		return
+	_pan_modifier = keep_modifier
+	if is_panning():
+		_drag_action = &""
+		_release_mouse()
+	if pan_return == PanReturn.ON_RELEASE and _pan.is_held():
+		_pan.start_return(pan_return_time)
+	_notify_pan_gesture()
+
+
+func _reset_pan() -> void:
+	var had_offset := _pan.offset != Vector2.ZERO
+	_pan.clear()
+	if is_panning() or _pan_modifier:
+		_end_pan()
+	elif had_offset:
+		pan_changed.emit()
+
+
+func _limit_pan(focus: Vector3) -> void:
+	if _pan.offset == Vector2.ZERO:
+		return
+	_pan.limit(focus, pan_radius, pan_bounds if pan_limit_to_bounds else null)
+	if not is_panning() and _pan.offset == Vector2.ZERO:
+		pan_changed.emit()
 
 
 ## End a mouse rotation under way, as the release of the button does: the cursor is freed where it was. A pause does
@@ -490,12 +675,12 @@ func is_target_turning_sharply() -> bool:
 func _begin_rotate() -> void:
 	if _rotating:
 		return
+	_end_pan()
 	_rotating = true
 	_rotate_time = 0.0
 	_rotate_motion = 0.0
 	_mouse_motion = Vector2.ZERO
-	_cursor_before_rotate = get_viewport().get_mouse_position()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_capture_mouse(get_viewport().get_mouse_position())
 	rotating_changed.emit(true)
 
 
@@ -505,10 +690,22 @@ func _end_rotate() -> void:
 	_rotating = false
 	if follow_wait_after_rotate and (_rotate_time >= _TAP_TIME or _rotate_motion >= _TAP_MOTION):
 		_follow_waiting = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# On capture, the cursor moves to the center of the window; return it to where it was.
-	get_viewport().warp_mouse(_cursor_before_rotate)
+	_release_mouse()
 	rotating_changed.emit(false)
+
+
+func _capture_mouse(at: Vector2) -> void:
+	_capture_origin = at
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _release_mouse() -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Never move the pointer in another window after switching applications.
+	if get_window().has_focus():
+		get_viewport().warp_mouse(_capture_origin)
 
 
 func _apply_mouse_motion() -> void:
@@ -544,6 +741,8 @@ func _track_target_motion(delta: float) -> void:
 			_forget_target_motion()
 		else:
 			_target_velocity = velocity
+			if run.length() >= _MIN_DIRECTION_SPEED and can_recenter():
+				recenter()
 			var was_sharp := _sharp_turn
 			_track_sharp_turn(run, delta)
 			if run.length() < _MIN_DIRECTION_SPEED:
@@ -603,6 +802,7 @@ func _forget_turning() -> void:
 ## The follow forgets how the target moved, and its moves stop where they are: after a teleport, a new target or a
 ## snap. It starts afresh, so a wait after a mouse rotation is over too.
 func _forget_target_motion() -> void:
+	_reset_pan()
 	_has_target_position = false
 	_target_velocity = Vector3.ZERO
 	_heading = Vector2.ZERO
@@ -624,7 +824,7 @@ func _follow_movement(delta: float) -> void:
 	if running <= 0.0:
 		# The target stands (or barely moves): the wait after a mouse rotation is over.
 		_follow_waiting = false
-	var strength := 0.0 if _rotating or _follow_waiting or _follow_paused else running
+	var strength := 0.0 if _rotating or is_panning() or _follow_waiting or _follow_paused else running
 	var rotation_brake := _get_brake(rotation_sharpness)
 	# A move that is turned off stops where it is; turned on again, it starts from rest.
 	if not follow_zoom:
@@ -727,7 +927,8 @@ func _apply_transform() -> void:
 		var focus := target.get_global_transform_interpolated().origin
 		if _has_follow_height:
 			focus.y = _follow_height
-		global_position = focus + Vector3.UP * focus_height
+		_limit_pan(focus)
+		global_position = focus + Vector3(_pan.offset.x, focus_height, _pan.offset.y)
 	var pitch := clampf(_get_base_pitch(_zoom) + _pitch_offset, min_pitch, max_pitch)
 	# The default Node3D rotation order is YXZ: pitch first, then rotation around the vertical. In the world's axes, like
 	# the position: the rig may be under a turned node.
@@ -805,6 +1006,23 @@ func get_turn_speed_warning(target_turn_speed: float) -> String:
 		+ "Keep it at half the turn speed or lower.") % [name, rad_to_deg(sharp_turn_speed), rad_to_deg(target_turn_speed)]
 
 
+func _validate_property(property: Dictionary) -> void:
+	var field := String(property.name)
+	if (field.begins_with("pan_") and field != "pan_enabled" and not pan_enabled) \
+			or (field == "pan_bounds" and not pan_limit_to_bounds):
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
+func _input_actions() -> Array[StringName]:
+	var actions: Array[StringName] = [rotate_action, zoom_in_action, zoom_out_action]
+	if pan_enabled:
+		if pan_action != &"":
+			actions.append(pan_action)
+		if pan_modifier_action != &"":
+			actions.append_array([pan_modifier_action, pan_drag_action])
+	return actions
+
+
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if arm == null and camera == null and _find_child(_is_camera_holder) == null:
@@ -812,7 +1030,13 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if near_distance > far_distance or min_pitch > max_pitch:
 		warnings.append("The near/far distance and min/max pitch ranges must be ordered.")
 	# Project settings, not InputMap: in the editor InputMap holds only the editor's own actions.
-	for action: StringName in [rotate_action, zoom_in_action, zoom_out_action]:
+	if pan_enabled:
+		if (pan_action == &"" and pan_modifier_action == &"") or (pan_modifier_action != &"" and pan_drag_action == &""):
+			warnings.append("Assign a pan action or both the pan modifier and drag actions.")
+		if pan_limit_to_bounds and is_instance_valid(pan_bounds) and not (pan_bounds.shape is BoxShape3D \
+				or pan_bounds.shape is CylinderShape3D):
+			warnings.append("Pan Bounds needs a box or cylinder.")
+	for action: StringName in _input_actions():
 		if action != &"" and not ProjectSettings.has_setting("input/" + action):
 			warnings.append("Add input action '%s' in Project Settings > Input Map." % action)
 	return warnings
