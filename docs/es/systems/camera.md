@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
+<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
 # Cámara
 
 [← Índice de documentación](../index.md)
@@ -74,18 +74,18 @@ valor serializado `-0.383972...` en `playable_hero.tscn` equivale a −22°.
 
 ## Desplazar la cámara
 
-Para mirar a tu alrededor, mantén pulsado Clic central o C + Clic izq. y mueve el ratón. Puedes seguir usando la
+Para mirar a tu alrededor, mantén pulsado Clic central o la tecla C y mueve el ratón. Puedes seguir usando la
 rueda del ratón para ajustar el zoom. La cámara se mueve en la dirección del ratón. Con
 **Velocidad de desplazamiento de la cámara** al 100%, un movimiento de 100 píxeles desplaza el punto de enfoque
 2,5 m con cualquier zoom o inclinación. Para cambiar el sentido, activa
 **Configuración (F10) → Cámara → Invertir el desplazamiento de la cámara**. Si desactivas
 **Desplazamiento de la cámara**, la vista vuelve al héroe de inmediato y C + Clic izq. funciona como un clic normal.
 
-Al mantener pulsada C, el cursor indica que puedes desplazar la cámara. Si mantienes C pulsada mientras giras la
-cámara con Clic der. o usas un menú, ese cursor vuelve a aparecer al terminar el giro o cerrar el menú. Si un
-control de la interfaz tiene el foco del teclado, recibe la pulsación. Durante el arrastre, la cámara captura el
-ratón para que el borde de la ventana no limite el movimiento. El puntero se queda donde pulsaste el botón y, al
-soltarlo, puedes seguir moviéndolo desde allí.
+Activa **Mantener pulsado Clic izq.** para usar C + Clic izq. En este modo, al pulsar C, el cursor indica que puedes
+iniciar el arrastre con Clic izq. Si mantienes C pulsada mientras giras la cámara con Clic der. o usas un menú, el
+modo elegido se reanuda al terminar el giro o cerrar el menú. Si un control de la interfaz tiene el foco del teclado,
+recibe la pulsación. Al desplazar la cámara, esta captura el ratón para que el borde de la ventana no limite el
+movimiento. Al soltar la tecla o el botón, puedes seguir moviendo el puntero desde su posición inicial.
 
 Por defecto, la cámara se queda donde la dejas. Haz clic en un destino visible para enviar al héroe allí. Cuando el
 héroe se mueve, la cámara vuelve a él suavemente. Pulsa **Centrar en el héroe** para volver sin moverlo o elige

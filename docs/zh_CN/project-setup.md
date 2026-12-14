@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
+<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -47,7 +47,7 @@
 | `camera_pan_modifier` | C（物理按键） | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | 左键 | `OrbitCameraRig.pan_drag_action` |
 
-如果为演示中的角色启用了 `pan_enabled`，还需要添加表格中的最后三个动作。
+演示项目为三个平移动作都设置了绑定，方便玩家切换操作方式。启用 `pan_enabled` 后，只有在 `pan_require_button` 开启时，使用 C 键平移才需要 `camera_pan_drag`。
 
 独立可操控英雄需要前七行（共 10 个动作）。`toggle_settings`、`interact` 和 `ui_cancel` 属于可选的演示 UI 与交互框架，`watch_player` 和 `toggle_net_debug` 属于网络演示。你也可以从本仓库的 `project.godot` 中复制 `[input]` 节内所需的条目到自己的项目中——切勿直接覆盖整个项目文件。
 

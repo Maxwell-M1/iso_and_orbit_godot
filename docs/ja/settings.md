@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
+<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -24,6 +24,35 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 | **インタラクション**：マウスとキー / マウスのみ / キーのみ | `gameplay/interaction_mode` | マウスとキー | `InteractablePointer.enabled`、`ClickToInteract.enabled`、`ActionPrompt.enabled` |
 | **Eで使える近くのオブジェクトを強調表示** | `gameplay/highlight_nearby` | オン | `Main.set_highlight_nearby()`（**インタラクション**が**マウスのみ**のときはロック） |
 
+## カメラ
+
+| 設定項目 | キー | デフォルト | 適用先 |
+|---|---|---|---|
+| **カメラプロファイル**：標準 / ヒーローに近く / 遠くまで見渡す / なめらかな傾き | `camera/framing` | 標準 | `OrbitCameraRig.framing`：`gdscript/player/framing/`のプロファイル（標準ではクリアされ、リグ自身のピッチ角と距離の設定が使われる） |
+| **カメラの平行移動** | `camera/pan` | オン | `OrbitCameraRig.pan_enabled` |
+| **カメラを主人公に戻すタイミング** (主人公が動いたとき / ボタンを離したとき) | `camera/pan_return` | 主人公が動いたとき | `OrbitCameraRig.pan_return` |
+| **カメラの平行移動速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **カメラの平行移動方向を反転** | `camera/pan_inverted` | オフ | `OrbitCameraRig.pan_inverted` |
+| **左ボタンを押し続ける** | `camera/pan_require_button` | オフ | `OrbitCameraRig.pan_require_button` |
+| **右ボタンでカメラを上下に傾ける** | `camera/mouse_pitch` | オフ | `OrbitCameraRig.mouse_pitch` |
+| **走る方向へカメラを回す** | `camera/follow` | オフ | `OrbitCameraRig.follow_movement` |
+| **回転時間** 0…10秒（0で「即時」） | `camera/follow_time` | 1.1秒 | `OrbitCameraRig.follow_time`（スクリプトデフォルト：1.5秒） |
+| **カメラへ向かって走るときは除く** | `camera/follow_except_toward` | オン | `OrbitCameraRig.follow_toward_camera_angle`（オフにすると`0`になり、カメラ方向への走行でもヨー角追従する） |
+| **角度** 5…60° | `camera/follow_except_toward_angle` | 30° | 例外がオンの間`OrbitCameraRig.follow_toward_camera_angle = value` |
+| **走る間カメラの傾きを揃える** | `camera/align_pitch` | オフ | `OrbitCameraRig.follow_pitch` |
+| **見下ろし角** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)`（スクリプトデフォルト：−40°） |
+| **傾きの調整時間** 0…10秒（0で「即時」） | `camera/align_pitch_time` | 1.1秒 | `OrbitCameraRig.follow_pitch_time`（スクリプトデフォルト：1.5秒） |
+| **走る間カメラの高さを揃える** | `camera/align_height` | オフ | `OrbitCameraRig.follow_zoom` |
+| **高さ** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100`（0%が最近接／最低、100%が最遠／最高） |
+| **高さの調整時間** 0…10秒（0で「即時」） | `camera/align_height_time` | 1.5秒 | `OrbitCameraRig.follow_zoom_time` |
+| **カメラ回転中もカーソルが狙いを保つ** | `camera/keep_aim` | オン | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **カメラが背後の障害物で止まる** | `camera/keep_out_of_geometry` | オン | `CameraArm.keep_out_of_geometry` |
+| **キャラクターが隠れたら寄る** | `camera/pull_in_on_occlusion` | オフ | `CameraArm.pull_in_on_occlusion` |
+
+**カメラの平行移動**をオフにすると、すぐに主人公が画面の中心に戻り、平行移動に関する他の設定を変更できなくなります。設定値は保存され、オンに戻すと再び使えます。詳しくは「[カメラの平行移動](systems/camera.md#カメラの平行移動)」を参照してください。
+
+**カメラプロファイル**には、`gdscript/player/framing/`にあるすべての[フレーミングプロファイル](systems/camera.md#フレーミングプロファイル)がリソース名（ない場合はファイル名）で並ぶため、そこへ`.tres`ファイルを追加すると一覧に表示されます。設定にはファイル名が保存され、保存したプロファイルがなくなっている場合はデフォルトに戻ります。デフォルトは標準、またはヒーローシーンの`CameraRig.framing`に割り当てられた、このフォルダー内のプロファイルです。
+
 ## キャラクター
 
 | 設定項目 | キー | デフォルト | 適用先 |
@@ -41,33 +70,23 @@ F10を押すと**設定**が開き（シングルプレイヤーと他の参加�
 
 **崖から落ちない**の切り替えは**キャラクター**タブにありますが、設定キーは`gameplay/ledge_guard`に保存されます。
 
-## カメラ
+## インターフェース
 
 | 設定項目 | キー | デフォルト | 適用先 |
 |---|---|---|---|
-| **カメラプロファイル**：標準 / ヒーローに近く / 遠くまで見渡す / なめらかな傾き | `camera/framing` | 標準 | `OrbitCameraRig.framing`：`gdscript/player/framing/`のプロファイル（標準ではクリアされ、リグ自身のピッチ角と距離の設定が使われる） |
-| **カメラの平行移動** | `camera/pan` | オン | `OrbitCameraRig.pan_enabled` |
-| **カメラを主人公に戻すタイミング** (主人公が動いたとき / ボタンを離したとき) | `camera/pan_return` | 主人公が動いたとき | `OrbitCameraRig.pan_return` |
-| **カメラの平行移動速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
-| **カメラの平行移動方向を反転** | `camera/pan_inverted` | オフ | `OrbitCameraRig.pan_inverted` |
-| **右ボタンでカメラを上下に傾ける** | `camera/mouse_pitch` | オフ | `OrbitCameraRig.mouse_pitch` |
-| **走る方向へカメラを回す** | `camera/follow` | オフ | `OrbitCameraRig.follow_movement` |
-| **回転時間** 0…10秒（0で「即時」） | `camera/follow_time` | 1.1秒 | `OrbitCameraRig.follow_time`（スクリプトデフォルト：1.5秒） |
-| **カメラへ向かって走るときは除く** | `camera/follow_except_toward` | オン | `OrbitCameraRig.follow_toward_camera_angle`（オフにすると`0`になり、カメラ方向への走行でもヨー角追従する） |
-| **角度** 5…60° | `camera/follow_except_toward_angle` | 30° | 例外がオンの間`OrbitCameraRig.follow_toward_camera_angle = value` |
-| **走る間カメラの傾きを揃える** | `camera/align_pitch` | オフ | `OrbitCameraRig.follow_pitch` |
-| **見下ろし角** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)`（スクリプトデフォルト：−40°） |
-| **傾きの調整時間** 0…10秒（0で「即時」） | `camera/align_pitch_time` | 1.1秒 | `OrbitCameraRig.follow_pitch_time`（スクリプトデフォルト：1.5秒） |
-| **走る間カメラの高さを揃える** | `camera/align_height` | オフ | `OrbitCameraRig.follow_zoom` |
-| **高さ** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100`（0%が最近接／最低、100%が最遠／最高） |
-| **高さの調整時間** 0…10秒（0で「即時」） | `camera/align_height_time` | 1.5秒 | `OrbitCameraRig.follow_zoom_time` |
-| **カメラ回転中もカーソルが狙いを保つ** | `camera/keep_aim` | オン | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **カメラが背後の障害物で止まる** | `camera/keep_out_of_geometry` | オン | `CameraArm.keep_out_of_geometry` |
-| **キャラクターが隠れたら寄る** | `camera/pull_in_on_occlusion` | オフ | `CameraArm.pull_in_on_occlusion` |
+| **言語**（導入済みのUI翻訳） | `interface/language` | English | `TranslationServer.set_locale()` |
+| **UIスケール** 50…100% | `interface/ui_scale` | 75% | ルートウィンドウの`content_scale_factor` |
+| **カーソルスケール** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100%は各`CursorStyle.base_size`、既定で48 pxを使用） |
+| **FPSカウンター** | `interface/fps_counter` | オン | `DebugPanels/Dock/FpsCounter`の表示 |
+| **操作ヒントと速度** | `interface/help` | オン | `DebugPanels/Dock/Controls`（`DemoControlsHint.get_hint()`を表示する`DebugPanel`）の表示 |
+| **キャラクターの経路線** | `interface/path_line` | オフ | `Hero/PathView`の表示 |
+| **キャラクターの状態とイベント** | `interface/character_state` | オフ | `DebugPanels/Dock/CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`を表示する`DebugPanel`）の表示 |
+| **オブジェクト：クリック範囲と到達範囲** | `interface/interactables_debug` | オフ | `DebugPanels/Dock/InteractablesState`（`InteractablePointer.get_debug_facts()`と`ClickToInteract.get_debug_facts()`を表示する`DebugPanel`）とヒーローの`InteractableDebugView`の表示 |
+| **デバッグパネルのサイズ**：極小 / 小 / 標準 / 大 | `interface/debug_panel_size` | 標準 | 共有の`default_style.tres`の`DebugPanelStyle.size`：デモのすべてのデバッグパネル（画面上で14、15、19、24 px） |
 
-**カメラの平行移動**をオフにすると、すぐに主人公が画面の中心に戻り、戻すタイミング、速度、方向の設定を変更できなくなります。設定値は保存され、オンに戻すと再び使えます。詳しくは「[カメラの平行移動](systems/camera.md#カメラの平行移動)」を参照してください。
+**UIスケール**は3Dビューポートを変えずに、すべての2D HUDオーバーレイ、プロンプト、ローディング画面、ウィンドウを拡大縮小します（100%が作成時のサイズです）。デバッグパネルは独自のサイズを保ちます（**デバッグパネルのサイズ**）。スライダーをマウスでドラッグしている最中に位置がずれないよう、変更はボタンを離したときに適用されます。キーボードやマウスホイールでの調整は即座に反映されます。
 
-**カメラプロファイル**には、`gdscript/player/framing/`にあるすべての[フレーミングプロファイル](systems/camera.md#フレーミングプロファイル)がリソース名（ない場合はファイル名）で並ぶため、そこへ`.tres`ファイルを追加すると一覧に表示されます。設定にはファイル名が保存され、保存したプロファイルがなくなっている場合はデフォルトに戻ります。デフォルトは標準、またはヒーローシーンの`CameraRig.framing`に割り当てられた、このフォルダー内のプロファイルです。
+もう一つの保存フラグである`interface/language_chosen`は、初回起動時にUI言語が選択済みかどうか（または**インターフェース → 言語**で手動変更されたかどうか）を記録します。**すべてリセット**を実行すると`interface/language`は英語に戻りますが`interface/language_chosen`は保持されるため、初回の言語選択画面が再表示されることはありません。
 
 ## 表示
 
@@ -138,32 +157,6 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 
 **グラフィックス**と**映像**タブでは見た目の変化を直接確認できるよう、モーダル背景の暗転を無効にしています。表は**現在の設定**の値を示しています。**すべてリセット**を押すと**現在の設定**が選ばれ、レベルとプロジェクトの初期レンダリング値に戻ります。**コントラスト**と**彩度**は**クラシック（1.3.0）**でも機能します。中立でない値にするとその色調整が有効になり、中立の値に戻すと元の処理に戻ります。`user://settings.cfg`を手動編集して範囲外の値を入れた場合は有効範囲に丸められ、不明な選択肢はデフォルトへフォールバックします。
 
-## 更新
-
-| 設定項目 | キー | デフォルト | 適用先 |
-|---|---|---|---|
-| **自動確認を有効にする** | `updates/automatic_check` | オフ | 起動時および有効化した直後に新しい安定リリースを確認する |
-
-`application/config/version`を表示し、**新しいバージョンを確認**でGitHub ReleasesとGodot Asset Storeを問い合わせます。より新しい安定リリースが見つかると、公開日、ダウンロードページを開くボタン（Storeに新しいバージョンがあればStoreのページ、なければGitHubのページ）、タブ上のバッジが表示されます。テレメトリは送信せず、エディター内では自動確認を行いません。`UiRoot/UpdateChecker`（`gdscript/updates/update_checker.gd`）はウィンドウの開閉をまたいで常駐するため、進行中の確認はバックグラウンドで完了します。
-
-## インターフェース
-
-| 設定項目 | キー | デフォルト | 適用先 |
-|---|---|---|---|
-| **言語**（導入済みのUI翻訳） | `interface/language` | English | `TranslationServer.set_locale()` |
-| **UIスケール** 50…100% | `interface/ui_scale` | 75% | ルートウィンドウの`content_scale_factor` |
-| **カーソルスケール** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100%は各`CursorStyle.base_size`、既定で48 pxを使用） |
-| **FPSカウンター** | `interface/fps_counter` | オン | `DebugPanels/Dock/FpsCounter`の表示 |
-| **操作ヒントと速度** | `interface/help` | オン | `DebugPanels/Dock/Controls`（`DemoControlsHint.get_hint()`を表示する`DebugPanel`）の表示 |
-| **キャラクターの経路線** | `interface/path_line` | オフ | `Hero/PathView`の表示 |
-| **キャラクターの状態とイベント** | `interface/character_state` | オフ | `DebugPanels/Dock/CharacterState`（`GroundCharacter.get_debug_facts()`と`get_debug_log()`を表示する`DebugPanel`）の表示 |
-| **オブジェクト：クリック範囲と到達範囲** | `interface/interactables_debug` | オフ | `DebugPanels/Dock/InteractablesState`（`InteractablePointer.get_debug_facts()`と`ClickToInteract.get_debug_facts()`を表示する`DebugPanel`）とヒーローの`InteractableDebugView`の表示 |
-| **デバッグパネルのサイズ**：極小 / 小 / 標準 / 大 | `interface/debug_panel_size` | 標準 | 共有の`default_style.tres`の`DebugPanelStyle.size`：デモのすべてのデバッグパネル（画面上で14、15、19、24 px） |
-
-**UIスケール**は3Dビューポートを変えずに、すべての2D HUDオーバーレイ、プロンプト、ローディング画面、ウィンドウを拡大縮小します（100%が作成時のサイズです）。デバッグパネルは独自のサイズを保ちます（**デバッグパネルのサイズ**）。スライダーをマウスでドラッグしている最中に位置がずれないよう、変更はボタンを離したときに適用されます。キーボードやマウスホイールでの調整は即座に反映されます。
-
-もう一つの保存フラグである`interface/language_chosen`は、初回起動時にUI言語が選択済みかどうか（または**インターフェース → 言語**で手動変更されたかどうか）を記録します。**すべてリセット**を実行すると`interface/language`は英語に戻りますが`interface/language_chosen`は保持されるため、初回の言語選択画面が再表示されることはありません。
-
 ## サウンド
 
 | 設定項目 | キー | デフォルト | 適用先 |
@@ -184,6 +177,14 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 **ネットワーク接続を暗号化（DTLS）**をオンにすると、証明書がまだ存在しない場合にローカルの自己署名証明書（`user://net_dtls.key`および`user://net_dtls.crt`）が作成されます。**暗号化をセットアップ** / **証明書を再作成**では必要に応じて証明書を作成または再生成でき、ファイルや権限のエラーがあればタブ上に直接表示されます。変更は次回のネットワーク接続またはサーバー起動時から反映されます。
 
 もう一つの保存フラグである`network/dtls_prompted`は、ランチャーの初回起動時の暗号化確認ダイアログに応答済みかどうかを記録します。**すべてリセット**を実行しても`network/dtls_prompted`は保持されるため、一度断った確認が再び表示されることはありません。
+
+## 更新
+
+| 設定項目 | キー | デフォルト | 適用先 |
+|---|---|---|---|
+| **自動確認を有効にする** | `updates/automatic_check` | オフ | 起動時および有効化した直後に新しい安定リリースを確認する |
+
+`application/config/version`を表示し、**新しいバージョンを確認**でGitHub ReleasesとGodot Asset Storeを問い合わせます。より新しい安定リリースが見つかると、公開日、ダウンロードページを開くボタン（Storeに新しいバージョンがあればStoreのページ、なければGitHubのページ）、タブ上のバッジが表示されます。テレメトリは送信せず、エディター内では自動確認を行いません。`UiRoot/UpdateChecker`（`gdscript/updates/update_checker.gd`）はウィンドウの開閉をまたいで常駐するため、進行中の確認はバックグラウンドで完了します。
 
 ## 依存する設定
 

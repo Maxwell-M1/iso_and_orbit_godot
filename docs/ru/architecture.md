@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -74,7 +74,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, анимации
 
-СКМ или C + ЛКМ, ПКМ, колесо мыши ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+СКМ или C, ПКМ, колесо мыши ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                      (следит за интерполированным трансформом цели, вращение, зум, автоследование)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

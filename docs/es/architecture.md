@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -76,7 +76,7 @@ Shift, Space ───────────────► CharacterActionInp
                                                                                    ▼
                                    CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animaciones
 
-Clic central o C + Clic izq., Clic der., rueda del ratón ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+Clic central o C, Clic der., rueda del ratón ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                                (sigue la transformación interpolada del objetivo, órbita, zoom, seguimiento opcional)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

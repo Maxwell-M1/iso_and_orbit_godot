@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
+<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -37,6 +37,39 @@
 | **Взаимодействие**: Мышь и клавиша / Только мышь / Только клавиша | `gameplay/interaction_mode` | Мышь и клавиша | `InteractablePointer.enabled`, `ClickToInteract.enabled` и `ActionPrompt.enabled` |
 | **Подсвечивать ближайший объект для E** | `gameplay/highlight_nearby` | Вкл. | `Main.set_highlight_nearby()` (блокируется, пока **Взаимодействие** установлено в **Только мышь**) |
 
+## Камера
+
+| Параметр | Ключ | По умолчанию | Куда применяется |
+|---|---|---|---|
+| **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор / Плавный наклон | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
+| **Смещение камеры** | `camera/pan` | Вкл. | `OrbitCameraRig.pan_enabled` |
+| **Возврат камеры к герою** (При движении героя / При отпускании) | `camera/pan_return` | При движении героя | `OrbitCameraRig.pan_return` |
+| **Скорость смещения камеры** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Инверсия смещения камеры** | `camera/pan_inverted` | Выкл. | `OrbitCameraRig.pan_inverted` |
+| **Зажимать ЛКМ** | `camera/pan_require_button` | Выкл. | `OrbitCameraRig.pan_require_button` |
+| **ПКМ наклоняет камеру вверх-вниз** | `camera/mouse_pitch` | Выкл. | `OrbitCameraRig.mouse_pitch` |
+| **Поворачивать камеру за бегом** | `camera/follow` | Выкл. | `OrbitCameraRig.follow_movement` |
+| **Доворачивать за** 0…10 с («сразу» при 0) | `camera/follow_time` | 1,1 с | `OrbitCameraRig.follow_time` (в скрипте: 1,5 с) |
+| **Кроме бега на камеру** | `camera/follow_except_toward` | Вкл. | `OrbitCameraRig.follow_toward_camera_angle` («Выкл.» задаёт `0`, разрешая поворот камеры за бегом на неё) |
+| **Угол** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value`, пока исключение включено |
+| **Выравнивать наклон камеры на бегу** | `camera/align_pitch` | Выкл. | `OrbitCameraRig.follow_pitch` |
+| **Наклон вниз** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (в скрипте: −40°) |
+| **Выравнивать наклон за** 0…10 с («сразу» при 0) | `camera/align_pitch_time` | 1,1 с | `OrbitCameraRig.follow_pitch_time` (в скрипте: 1,5 с) |
+| **Выравнивать высоту камеры на бегу** | `camera/align_height` | Выкл. | `OrbitCameraRig.follow_zoom` |
+| **Высота** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% ближе/ниже, 100% дальше/выше) |
+| **Выравнивать высоту за** 0…10 с («сразу» при 0) | `camera/align_height_time` | 1,5 с | `OrbitCameraRig.follow_zoom_time` |
+| **Курсор держит цель, пока камера поворачивается** | `camera/keep_aim` | Вкл. | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **Камера упирается в препятствия за спиной** | `camera/keep_out_of_geometry` | Вкл. | `CameraArm.keep_out_of_geometry` |
+| **Приближаться, если персонажа закрыло** | `camera/pull_in_on_occlusion` | Выкл. | `CameraArm.pull_in_on_occlusion` |
+
+Если выключить **Смещение камеры**, камера сразу вернётся к герою. Остальные настройки смещения сохранятся и снова
+станут доступны при включении. Подробнее см. в разделе «[Смещение камеры](systems/camera.md#смещение-камеры)».
+
+**Профиль камеры** перечисляет все [профили кадрирования](systems/camera.md#профили-кадрирования) из
+`gdscript/player/framing/` под их именем ресурса (а без него — под именем файла), поэтому добавленный туда файл `.tres`
+сразу появляется в списке. Настройка хранит имя файла; если сохранённый профиль пропал, берётся значение по умолчанию.
+По умолчанию это «Стандартный» или профиль из этой папки, назначенный `CameraRig.framing` в сцене героя.
+
 ## Персонаж
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
@@ -55,38 +88,28 @@
 Обратите внимание, что **Не падать с обрывов** хранится под ключом `gameplay/ledge_guard`, хотя сам переключатель
 расположен на вкладке **Персонаж**.
 
-## Камера
+## Интерфейс
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
 |---|---|---|---|
-| **Профиль камеры**: Стандартный / Ближе к герою / Дальний обзор / Плавный наклон | `camera/framing` | Стандартный | `OrbitCameraRig.framing`: профиль из `gdscript/player/framing/` («Стандартный» убирает его и оставляет собственные настройки наклона и дистанции установки) |
-| **Смещение камеры** | `camera/pan` | Вкл. | `OrbitCameraRig.pan_enabled` |
-| **Возврат камеры к герою** (При движении героя / При отпускании) | `camera/pan_return` | При движении героя | `OrbitCameraRig.pan_return` |
-| **Скорость смещения камеры** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
-| **Инверсия смещения камеры** | `camera/pan_inverted` | Выкл. | `OrbitCameraRig.pan_inverted` |
-| **ПКМ наклоняет камеру вверх-вниз** | `camera/mouse_pitch` | Выкл. | `OrbitCameraRig.mouse_pitch` |
-| **Поворачивать камеру за бегом** | `camera/follow` | Выкл. | `OrbitCameraRig.follow_movement` |
-| **Доворачивать за** 0…10 с («сразу» при 0) | `camera/follow_time` | 1,1 с | `OrbitCameraRig.follow_time` (в скрипте: 1,5 с) |
-| **Кроме бега на камеру** | `camera/follow_except_toward` | Вкл. | `OrbitCameraRig.follow_toward_camera_angle` («Выкл.» задаёт `0`, разрешая поворот камеры за бегом на неё) |
-| **Угол** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value`, пока исключение включено |
-| **Выравнивать наклон камеры на бегу** | `camera/align_pitch` | Выкл. | `OrbitCameraRig.follow_pitch` |
-| **Наклон вниз** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (в скрипте: −40°) |
-| **Выравнивать наклон за** 0…10 с («сразу» при 0) | `camera/align_pitch_time` | 1,1 с | `OrbitCameraRig.follow_pitch_time` (в скрипте: 1,5 с) |
-| **Выравнивать высоту камеры на бегу** | `camera/align_height` | Выкл. | `OrbitCameraRig.follow_zoom` |
-| **Высота** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% ближе/ниже, 100% дальше/выше) |
-| **Выравнивать высоту за** 0…10 с («сразу» при 0) | `camera/align_height_time` | 1,5 с | `OrbitCameraRig.follow_zoom_time` |
-| **Курсор держит цель, пока камера поворачивается** | `camera/keep_aim` | Вкл. | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **Камера упирается в препятствия за спиной** | `camera/keep_out_of_geometry` | Вкл. | `CameraArm.keep_out_of_geometry` |
-| **Приближаться, если персонажа закрыло** | `camera/pull_in_on_occlusion` | Выкл. | `CameraArm.pull_in_on_occlusion` |
+| **Язык** (подключённые переводы интерфейса) | `interface/language` | English | `TranslationServer.set_locale()` |
+| **Масштаб интерфейса** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` корневого окна |
+| **Размер курсора** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% использует `CursorStyle.base_size`, по умолчанию 48 пикс.) |
+| **Счётчик FPS** | `interface/fps_counter` | Вкл. | Видимость `DebugPanels/Dock/FpsCounter` |
+| **Подсказка по управлению и скорость** | `interface/help` | Вкл. | Видимость `DebugPanels/Dock/Controls` (`DebugPanel` с `DemoControlsHint.get_hint()`) |
+| **Линия пути персонажа** | `interface/path_line` | Выкл. | Видимость `Hero/PathView` |
+| **Состояние персонажа и события** | `interface/character_state` | Выкл. | Видимость `DebugPanels/Dock/CharacterState` (`DebugPanel` с `GroundCharacter.get_debug_facts()` и `get_debug_log()`) |
+| **Объекты: зоны нажатия и досягаемость** | `interface/interactables_debug` | Выкл. | Видимость `DebugPanels/Dock/InteractablesState` (`DebugPanel` с `InteractablePointer.get_debug_facts()` и `ClickToInteract.get_debug_facts()`) и `InteractableDebugView` героя |
+| **Размер отладочных панелей**: Крошечный / Мелкий / Обычный / Крупный | `interface/debug_panel_size` | Обычный | `DebugPanelStyle.size` общего `default_style.tres`: все панели отладки демо (14, 15, 19 или 24 пикс. экрана) |
 
-Если выключить **Смещение камеры**, камера сразу вернётся к герою. Настройки возврата, скорости и направления
-сохранятся и снова станут доступны при включении. Подробнее см. в разделе
-«[Смещение камеры](systems/camera.md#смещение-камеры)».
+**Масштаб интерфейса** масштабирует все 2D-элементы HUD, подсказки, экран загрузки и окна без изменения 3D-рендера (100%
+— исходный размер); у панелей отладки свой размер (**Размер отладочных панелей**). Перетаскивание ползунка применяется
+после отпускания кнопки мыши, чтобы ползунок не смещался под курсором; правка с клавиатуры и колесом мыши применяется
+сразу.
 
-**Профиль камеры** перечисляет все [профили кадрирования](systems/camera.md#профили-кадрирования) из
-`gdscript/player/framing/` под их именем ресурса (а без него — под именем файла), поэтому добавленный туда файл `.tres`
-сразу появляется в списке. Настройка хранит имя файла; если сохранённый профиль пропал, берётся значение по умолчанию.
-По умолчанию это «Стандартный» или профиль из этой папки, назначенный `CameraRig.framing` в сцене героя.
+Второй сохраняемый флаг, `interface/language_chosen`, фиксирует, был ли язык интерфейса уже выбран при первом
+запуске (или изменён вручную в **Интерфейс → Язык**). **Сбросить всё** возвращает `interface/language` к английскому,
+но сохраняет `interface/language_chosen`, чтобы стартовый выбор языка не появлялся повторно.
 
 ## Экран
 
@@ -187,42 +210,6 @@ Next Play** (Встроить игру в Next Play) в меню парамет�
 диапазона, вписанные вручную в `user://settings.cfg`, приводятся к допустимым границам, а неизвестные пункты
 сбрасываются на значения по умолчанию.
 
-## Обновления
-
-| Параметр | Ключ | По умолчанию | Куда применяется |
-|---|---|---|---|
-| **Включить автоматическую проверку** | `updates/automatic_check` | Выкл. | Проверяет наличие более свежего стабильного релиза при запуске и при включении |
-
-Отображает `application/config/version` и позволяет кнопкой **Проверить новую версию** опросить GitHub Releases и
-Godot Asset Store. Если найден более новый стабильный релиз, вкладка показывает его номер, дату выхода, кнопку, которая
-открывает страницу загрузки (страницу Asset Store, если там есть более новая версия, иначе страницу GitHub), и значок
-на вкладке. Телеметрия не отправляется, а автоматическая проверка не запускается внутри редактора.
-`UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`) сохраняется между открытиями окна, поэтому запущенная
-проверка завершается в фоне.
-
-## Интерфейс
-
-| Параметр | Ключ | По умолчанию | Куда применяется |
-|---|---|---|---|
-| **Язык** (подключённые переводы интерфейса) | `interface/language` | English | `TranslationServer.set_locale()` |
-| **Масштаб интерфейса** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` корневого окна |
-| **Размер курсора** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% использует `CursorStyle.base_size`, по умолчанию 48 пикс.) |
-| **Счётчик FPS** | `interface/fps_counter` | Вкл. | Видимость `DebugPanels/Dock/FpsCounter` |
-| **Подсказка по управлению и скорость** | `interface/help` | Вкл. | Видимость `DebugPanels/Dock/Controls` (`DebugPanel` с `DemoControlsHint.get_hint()`) |
-| **Линия пути персонажа** | `interface/path_line` | Выкл. | Видимость `Hero/PathView` |
-| **Состояние персонажа и события** | `interface/character_state` | Выкл. | Видимость `DebugPanels/Dock/CharacterState` (`DebugPanel` с `GroundCharacter.get_debug_facts()` и `get_debug_log()`) |
-| **Объекты: зоны нажатия и досягаемость** | `interface/interactables_debug` | Выкл. | Видимость `DebugPanels/Dock/InteractablesState` (`DebugPanel` с `InteractablePointer.get_debug_facts()` и `ClickToInteract.get_debug_facts()`) и `InteractableDebugView` героя |
-| **Размер отладочных панелей**: Крошечный / Мелкий / Обычный / Крупный | `interface/debug_panel_size` | Обычный | `DebugPanelStyle.size` общего `default_style.tres`: все панели отладки демо (14, 15, 19 или 24 пикс. экрана) |
-
-**Масштаб интерфейса** масштабирует все 2D-элементы HUD, подсказки, экран загрузки и окна без изменения 3D-рендера (100%
-— исходный размер); у панелей отладки свой размер (**Размер отладочных панелей**). Перетаскивание ползунка применяется
-после отпускания кнопки мыши, чтобы ползунок не смещался под курсором; правка с клавиатуры и колесом мыши применяется
-сразу.
-
-Второй сохраняемый флаг, `interface/language_chosen`, фиксирует, был ли язык интерфейса уже выбран при первом
-запуске (или изменён вручную в **Интерфейс → Язык**). **Сбросить всё** возвращает `interface/language` к английскому,
-но сохраняет `interface/language_chosen`, чтобы стартовый выбор языка не появлялся повторно.
-
 ## Звук
 
 | Параметр | Ключ | По умолчанию | Куда применяется |
@@ -248,6 +235,19 @@ Godot Asset Store. Если найден более новый стабильн�
 
 Второй сохраняемый флаг, `network/dtls_prompted`, фиксирует, был ли дан ответ на стартовый запрос лаунчера о
 шифровании; **Сбросить всё** сохраняет `network/dtls_prompted`, чтобы отклонённый запрос больше не появлялся.
+
+## Обновления
+
+| Параметр | Ключ | По умолчанию | Куда применяется |
+|---|---|---|---|
+| **Включить автоматическую проверку** | `updates/automatic_check` | Выкл. | Проверяет наличие более свежего стабильного релиза при запуске и при включении |
+
+Отображает `application/config/version` и позволяет кнопкой **Проверить новую версию** опросить GitHub Releases и
+Godot Asset Store. Если найден более новый стабильный релиз, вкладка показывает его номер, дату выхода, кнопку, которая
+открывает страницу загрузки (страницу Asset Store, если там есть более новая версия, иначе страницу GitHub), и значок
+на вкладке. Телеметрия не отправляется, а автоматическая проверка не запускается внутри редактора.
+`UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`) сохраняется между открытиями окна, поэтому запущенная
+проверка завершается в фоне.
 
 ## Зависимые настройки
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
 # 轨道相机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -43,7 +43,7 @@
 
 暂停游戏会自动结束正在进行的右键环绕并释放光标；在未暂停游戏之上打开覆盖窗口时（例如多人联机）请显式调用 `end_rotation()`。监听 `rotating_changed(rotating)` 可获知鼠标环绕的开始与结束。若不需要障碍物避让和淡出，可省略 `CameraArm` 并将 `Camera3D` 直接作为 `OrbitCameraRig` 的子节点。
 
-镜头平移默认关闭。开启 `pan_enabled`，将 `camera_pan` 绑定到中键，`camera_pan_modifier` 绑定到物理按键 C，`camera_pan_drag` 绑定到左键。演示中的主角已完成这些设置。对于打开时游戏仍在运行的菜单，可在菜单显示期间启用 `pan_input_paused`。拥有键盘焦点的界面控件会优先接收修饰键输入。
+镜头平移默认关闭。开启 `pan_enabled`，将 `camera_pan` 绑定到中键，`camera_pan_modifier` 绑定到物理按键 C，`camera_pan_drag` 绑定到左键。默认情况下，需要同时按住 C 和左键。要像演示中那样只按住 C，关闭 `pan_require_button` 即可。两种模式都可以使用中键。对于打开时游戏仍在运行的菜单，可在菜单显示期间启用 `pan_input_paused`。拥有键盘焦点的界面控件会优先接收修饰键输入。
 
 `pan_speed` 为 100% 时，无论缩放程度或俯仰角如何，鼠标每移动 100 像素，焦点就沿相同方向移动 2.5 米。开启 `pan_inverted` 可反转方向。拖动期间仍可用鼠标滚轮缩放。
 

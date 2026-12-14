@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
 # オービットカメラ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -43,7 +43,7 @@ Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参
 
 一時停止するとアクティブな右ボタンオービットが終了してカーソルが解放されます。一時停止しないゲーム上（マルチプレイヤーなど）に開くオーバーレイウィンドウでは`end_rotation()`を呼びます。マウスオービットの開始・終了に反応するには`rotating_changed(rotating)`を購読してください。障害物回避とフェードが不要なら`CameraArm`を省いて`Camera3D`を`OrbitCameraRig`直下へ配置しても構いません。
 
-平行移動はデフォルトで無効です。`pan_enabled` を有効にして、`camera_pan` に中ボタン、`camera_pan_modifier` に物理キーの C、`camera_pan_drag` に左ボタンを割り当てます。デモの主人公には設定済みです。ゲームを一時停止しないメニューでは、開いている間だけ `pan_input_paused` を有効にできます。キーボードフォーカスを持つ UI コントロールが修飾キーの入力を優先して受け取ります。
+平行移動はデフォルトで無効です。`pan_enabled` を有効にして、`camera_pan` に中ボタン、`camera_pan_modifier` に物理キーの C、`camera_pan_drag` に左ボタンを割り当てます。デフォルトでは C と左ボタンを同時に押し続けます。デモのように C だけで操作するには `pan_require_button` を無効にします。中ボタンはどちらの設定でも使えます。ゲームを一時停止しないメニューでは、開いている間だけ `pan_input_paused` を有効にできます。キーボードフォーカスを持つ UI コントロールが修飾キーの入力を優先して受け取ります。
 
 `pan_speed` が 100% の場合、マウスを 100 ピクセル動かすとズームやピッチ角にかかわらず、注視点が同じ方向に 2.5 m 移動します。方向を反転するには `pan_inverted` を有効にします。ドラッグ中もマウスホイールでズームできます。
 

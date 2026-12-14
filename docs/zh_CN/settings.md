@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
+<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
 # 设置
 
 [← 文档目录](index.md)
@@ -24,6 +24,35 @@
 | **交互方式**：鼠标和按键 / 仅鼠标 / 仅按键 | `gameplay/interaction_mode` | 鼠标和按键 | `InteractablePointer.enabled`、`ClickToInteract.enabled` 和 `ActionPrompt.enabled` |
 | **高亮附近可用 E 交互的物体** | `gameplay/highlight_nearby` | 开 | `Main.set_highlight_nearby()`（**交互方式**设为**仅鼠标**时锁定） |
 
+## 相机
+
+| 设置项 | 键名 | 默认值 | 作用目标 |
+|---|---|---|---|
+| **摄像机配置**：标准 / 更靠近英雄 / 远景视野 / 平滑倾角 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
+| **镜头平移** | `camera/pan` | 开 | `OrbitCameraRig.pan_enabled` |
+| **镜头回到主角的时机** (主角移动时 / 松开按键时) | `camera/pan_return` | 主角移动时 | `OrbitCameraRig.pan_return` |
+| **镜头平移速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **反转镜头平移方向** | `camera/pan_inverted` | 关 | `OrbitCameraRig.pan_inverted` |
+| **按住左键** | `camera/pan_require_button` | 关 | `OrbitCameraRig.pan_require_button` |
+| **右键可上下倾斜相机** | `camera/mouse_pitch` | 关 | `OrbitCameraRig.mouse_pitch` |
+| **相机随奔跑方向转动** | `camera/follow` | 关 | `OrbitCameraRig.follow_movement` |
+| **转动用时** 0…10 秒（0 时显示“立即”） | `camera/follow_time` | 1.1 秒 | `OrbitCameraRig.follow_time`（脚本默认值：1.5 秒） |
+| **朝相机奔跑时除外** | `camera/follow_except_toward` | 开 | `OrbitCameraRig.follow_toward_camera_angle`（关闭时设为 `0`，允许朝相机奔跑时偏航角也跟随） |
+| **角度** 5…60° | `camera/follow_except_toward_angle` | 30° | 启用该例外时设置 `OrbitCameraRig.follow_toward_camera_angle = value` |
+| **奔跑时对齐相机倾角** | `camera/align_pitch` | 关 | `OrbitCameraRig.follow_pitch` |
+| **向下倾角** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)`（脚本默认值：−40°） |
+| **倾角对齐用时** 0…10 秒（0 时显示“立即”） | `camera/align_pitch_time` | 1.1 秒 | `OrbitCameraRig.follow_pitch_time`（脚本默认值：1.5 秒） |
+| **奔跑时对齐相机高度** | `camera/align_height` | 关 | `OrbitCameraRig.follow_zoom` |
+| **高度** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100`（0% 最近／最低，100% 最远／最高） |
+| **高度对齐用时** 0…10 秒（0 时显示“立即”） | `camera/align_height_time` | 1.5 秒 | `OrbitCameraRig.follow_zoom_time` |
+| **相机转动时光标保持瞄准** | `camera/keep_aim` | 开 | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **相机遇到后方障碍物时停下** | `camera/keep_out_of_geometry` | 开 | `CameraArm.keep_out_of_geometry` |
+| **角色被遮挡时拉近** | `camera/pull_in_on_occlusion` | 关 | `CameraArm.pull_in_on_occlusion` |
+
+关闭**镜头平移**后，镜头会立即回到主角身上，暂时无法调整其他平移设置。重新开启后即可继续使用原有设置。详见“[镜头平移](systems/camera.md#镜头平移)”。
+
+**摄像机配置**会以资源名称（没有资源名称时以文件名）列出 `gdscript/player/framing/` 中的每个[取景配置](systems/camera.md#取景配置)，因此添加到该文件夹的 `.tres` 文件会出现在列表中。该设置保存的是文件名；已保存的配置若已不存在，则回退为默认值。默认值为标准，或者英雄场景中赋给 `CameraRig.framing` 的、来自该文件夹的配置。
+
 ## 角色
 
 | 设置项 | 键名 | 默认值 | 作用目标 |
@@ -41,33 +70,23 @@
 
 注意：**防止从边缘跌落**虽然显示在**角色**选项卡中，但其偏好键保存在 `gameplay/ledge_guard` 下。
 
-## 相机
+## 界面
 
 | 设置项 | 键名 | 默认值 | 作用目标 |
 |---|---|---|---|
-| **摄像机配置**：标准 / 更靠近英雄 / 远景视野 / 平滑倾角 | `camera/framing` | 标准 | `OrbitCameraRig.framing`：来自 `gdscript/player/framing/` 的配置（选择标准会清空该属性，保留支架自身的俯仰角和距离设置） |
-| **镜头平移** | `camera/pan` | 开 | `OrbitCameraRig.pan_enabled` |
-| **镜头回到主角的时机** (主角移动时 / 松开按键时) | `camera/pan_return` | 主角移动时 | `OrbitCameraRig.pan_return` |
-| **镜头平移速度** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
-| **反转镜头平移方向** | `camera/pan_inverted` | 关 | `OrbitCameraRig.pan_inverted` |
-| **右键可上下倾斜相机** | `camera/mouse_pitch` | 关 | `OrbitCameraRig.mouse_pitch` |
-| **相机随奔跑方向转动** | `camera/follow` | 关 | `OrbitCameraRig.follow_movement` |
-| **转动用时** 0…10 秒（0 时显示“立即”） | `camera/follow_time` | 1.1 秒 | `OrbitCameraRig.follow_time`（脚本默认值：1.5 秒） |
-| **朝相机奔跑时除外** | `camera/follow_except_toward` | 开 | `OrbitCameraRig.follow_toward_camera_angle`（关闭时设为 `0`，允许朝相机奔跑时偏航角也跟随） |
-| **角度** 5…60° | `camera/follow_except_toward_angle` | 30° | 启用该例外时设置 `OrbitCameraRig.follow_toward_camera_angle = value` |
-| **奔跑时对齐相机倾角** | `camera/align_pitch` | 关 | `OrbitCameraRig.follow_pitch` |
-| **向下倾角** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)`（脚本默认值：−40°） |
-| **倾角对齐用时** 0…10 秒（0 时显示“立即”） | `camera/align_pitch_time` | 1.1 秒 | `OrbitCameraRig.follow_pitch_time`（脚本默认值：1.5 秒） |
-| **奔跑时对齐相机高度** | `camera/align_height` | 关 | `OrbitCameraRig.follow_zoom` |
-| **高度** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100`（0% 最近／最低，100% 最远／最高） |
-| **高度对齐用时** 0…10 秒（0 时显示“立即”） | `camera/align_height_time` | 1.5 秒 | `OrbitCameraRig.follow_zoom_time` |
-| **相机转动时光标保持瞄准** | `camera/keep_aim` | 开 | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **相机遇到后方障碍物时停下** | `camera/keep_out_of_geometry` | 开 | `CameraArm.keep_out_of_geometry` |
-| **角色被遮挡时拉近** | `camera/pull_in_on_occlusion` | 关 | `CameraArm.pull_in_on_occlusion` |
+| **语言**（已安装的界面翻译） | `interface/language` | English | `TranslationServer.set_locale()` |
+| **界面缩放** 50…100% | `interface/ui_scale` | 75% | 根窗口 `content_scale_factor` |
+| **光标缩放** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100% 使用各 `CursorStyle.base_size`，默认为 48 像素） |
+| **FPS 计数器** | `interface/fps_counter` | 开 | `DebugPanels/Dock/FpsCounter` 可见性 |
+| **操作提示和速度** | `interface/help` | 开 | `DebugPanels/Dock/Controls` 可见性（显示 `DemoControlsHint.get_hint()` 的 `DebugPanel`） |
+| **角色路径线** | `interface/path_line` | 关 | `Hero/PathView` 可见性 |
+| **角色状态和事件** | `interface/character_state` | 关 | `DebugPanels/Dock/CharacterState` 可见性（显示 `GroundCharacter.get_debug_facts()` 和 `get_debug_log()` 的 `DebugPanel`） |
+| **物体：点击区域与交互范围** | `interface/interactables_debug` | 关 | `DebugPanels/Dock/InteractablesState`（显示 `InteractablePointer.get_debug_facts()` 和 `ClickToInteract.get_debug_facts()` 的 `DebugPanel`）以及英雄的 `InteractableDebugView` 的可见性 |
+| **调试面板大小**：极小 / 小 / 标准 / 大 | `interface/debug_panel_size` | 标准 | 共享的 `default_style.tres` 的 `DebugPanelStyle.size`：演示项目的所有调试面板（屏幕上的 14、15、19 或 24 px） |
 
-关闭**镜头平移**后，镜头会立即回到主角身上，暂时无法调整返回时机、速度和方向。重新开启后即可继续使用原有设置。详见“[镜头平移](systems/camera.md#镜头平移)”。
+**界面缩放**会统一缩放所有 2D HUD 浮层、操作提示、加载画面和窗口，而不影响 3D 视口（100% 为场景原始制作尺寸）；调试面板保持各自的大小（**调试面板大小**）。用鼠标拖动滑块会在松开鼠标时应用，避免滑块在光标下方移位；键盘与鼠标滚轮调整则会立即生效。
 
-**摄像机配置**会以资源名称（没有资源名称时以文件名）列出 `gdscript/player/framing/` 中的每个[取景配置](systems/camera.md#取景配置)，因此添加到该文件夹的 `.tres` 文件会出现在列表中。该设置保存的是文件名；已保存的配置若已不存在，则回退为默认值。默认值为标准，或者英雄场景中赋给 `CameraRig.framing` 的、来自该文件夹的配置。
+另一项保存的标志 `interface/language_chosen` 用于记录首次启动时是否已选择界面语言（或已在**界面 → 语言**中手动更改）。点击**全部重置**会将 `interface/language` 重置为英文，同时保留 `interface/language_chosen`，确保首次启动的语言选择窗口不会再次出现。
 
 ## 显示
 
@@ -138,32 +157,6 @@
 
 切换到**图形**和**画面**选项卡时，模态背景暗化遮罩会自动隐藏，便于直接观察画面变化。表中列出的是**当前**预设的值。点击**全部重置**会选回**当前**预设，并恢复关卡和项目原本的渲染数值。**对比度**和**饱和度**在**经典（1.3.0）**预设下同样有效：非中性值会开启它的颜色调整，中性值则恢复它原本的处理方式。手动编辑 `user://settings.cfg` 造成的超范围数值会被钳制到有效区间，未知选项则会回退为默认值。
 
-## 更新
-
-| 设置项 | 键名 | 默认值 | 作用目标 |
-|---|---|---|---|
-| **启用自动检查** | `updates/automatic_check` | 关 | 在启动时及开启此选项时检查是否有更新的稳定版本 |
-
-此选项卡显示 `application/config/version`，并可通过**检查新版本**查询 GitHub Releases 与 Godot Asset Store。若存在更新的稳定版，页面会展示版本号、发布日期、一个打开其下载页面的按钮（Store 有更新版本时打开 Store 的页面，否则打开 GitHub 的页面）以及选项卡角标。该功能不发送任何遥测数据，且自动检查不会在编辑器内运行。`UiRoot/UpdateChecker`（`gdscript/updates/update_checker.gd`）在窗口开关之间保持存活，使进行中的检查能够在后台完成。
-
-## 界面
-
-| 设置项 | 键名 | 默认值 | 作用目标 |
-|---|---|---|---|
-| **语言**（已安装的界面翻译） | `interface/language` | English | `TranslationServer.set_locale()` |
-| **界面缩放** 50…100% | `interface/ui_scale` | 75% | 根窗口 `content_scale_factor` |
-| **光标缩放** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100`（100% 使用各 `CursorStyle.base_size`，默认为 48 像素） |
-| **FPS 计数器** | `interface/fps_counter` | 开 | `DebugPanels/Dock/FpsCounter` 可见性 |
-| **操作提示和速度** | `interface/help` | 开 | `DebugPanels/Dock/Controls` 可见性（显示 `DemoControlsHint.get_hint()` 的 `DebugPanel`） |
-| **角色路径线** | `interface/path_line` | 关 | `Hero/PathView` 可见性 |
-| **角色状态和事件** | `interface/character_state` | 关 | `DebugPanels/Dock/CharacterState` 可见性（显示 `GroundCharacter.get_debug_facts()` 和 `get_debug_log()` 的 `DebugPanel`） |
-| **物体：点击区域与交互范围** | `interface/interactables_debug` | 关 | `DebugPanels/Dock/InteractablesState`（显示 `InteractablePointer.get_debug_facts()` 和 `ClickToInteract.get_debug_facts()` 的 `DebugPanel`）以及英雄的 `InteractableDebugView` 的可见性 |
-| **调试面板大小**：极小 / 小 / 标准 / 大 | `interface/debug_panel_size` | 标准 | 共享的 `default_style.tres` 的 `DebugPanelStyle.size`：演示项目的所有调试面板（屏幕上的 14、15、19 或 24 px） |
-
-**界面缩放**会统一缩放所有 2D HUD 浮层、操作提示、加载画面和窗口，而不影响 3D 视口（100% 为场景原始制作尺寸）；调试面板保持各自的大小（**调试面板大小**）。用鼠标拖动滑块会在松开鼠标时应用，避免滑块在光标下方移位；键盘与鼠标滚轮调整则会立即生效。
-
-另一项保存的标志 `interface/language_chosen` 用于记录首次启动时是否已选择界面语言（或已在**界面 → 语言**中手动更改）。点击**全部重置**会将 `interface/language` 重置为英文，同时保留 `interface/language_chosen`，确保首次启动的语言选择窗口不会再次出现。
-
 ## 声音
 
 | 设置项 | 键名 | 默认值 | 作用目标 |
@@ -184,6 +177,14 @@
 开启**加密网络连接（DTLS）**时，如果本地尚无证书，会自动创建本地自签名证书（`user://net_dtls.key` 与 `user://net_dtls.crt`）。**配置加密** / **重新生成证书**可按需创建或重新生成证书，并将任何文件或权限错误直接显示在选项卡中。更改将在下次网络连接或启动服务器时生效。
 
 另一项保存的标志 `network/dtls_prompted` 用于记录是否已响应启动器首次运行时的加密提示；点击**全部重置**会保留 `network/dtls_prompted`，确保已拒绝的提示不会再次出现。
+
+## 更新
+
+| 设置项 | 键名 | 默认值 | 作用目标 |
+|---|---|---|---|
+| **启用自动检查** | `updates/automatic_check` | 关 | 在启动时及开启此选项时检查是否有更新的稳定版本 |
+
+此选项卡显示 `application/config/version`，并可通过**检查新版本**查询 GitHub Releases 与 Godot Asset Store。若存在更新的稳定版，页面会展示版本号、发布日期、一个打开其下载页面的按钮（Store 有更新版本时打开 Store 的页面，否则打开 GitHub 的页面）以及选项卡角标。该功能不发送任何遥测数据，且自动检查不会在编辑器内运行。`UiRoot/UpdateChecker`（`gdscript/updates/update_checker.gd`）在窗口开关之间保持存活，使进行中的检查能够在后台完成。
 
 ## 联动依赖设置
 

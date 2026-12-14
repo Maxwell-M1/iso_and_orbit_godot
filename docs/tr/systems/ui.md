@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
+<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
 # Arayüz
 
 [← Belge dizini](../index.md)
@@ -81,9 +81,13 @@ uygular:
 
 ### Ayarlar penceresi
 
-`gdscript/ui/settings/settings_screen.tscn` seçenekleri on sekmede düzenler: **Kontroller**, **Karakter**, **Kamera**,
-**Görüntü** (Display), **Grafikler**, **Görüntü** (Image), **Arayüz**, **Ses**, **Güncellemeler** ve **Ağ** (isteğe
-bağlı ağ modülü yokken otomatik olarak gizlenir; tam tablo için [Ayarlar](../settings.md)).
+`gdscript/ui/settings/settings_screen.tscn` penceresinde önce **Kontroller**, **Kamera**, **Karakter** ve
+**Arayüz** sekmeleri, ardından **Görüntü** (Display), **Grafikler**, **Görüntü** (Image) ve **Ses** gelir. **Ağ**
+sekmesi yalnızca ağ modülü varsa görünür. **Güncellemeler** her zaman en sağdadır. Tüm seçenekler için
+[Ayarlar](../settings.md) bölümüne bakın.
+
+`SettingGroup` ilgili denetimleri çerçeve içine alır ve ilk satırı başlık olarak kullanır. Çerçeve, sayfa kenar
+boşluklarına ve satır aralarına sığar.
 
 - Kendi kendine bağlanan denetim betikleri `GameSettings` ile çift yönlü eşzamanlanır:
   - `SettingCheckButton`: mantıksal (boolean) anahtar.

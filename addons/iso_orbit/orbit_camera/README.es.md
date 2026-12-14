@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
 # Cámara orbital
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -88,9 +88,10 @@ cuando empieza o termina la órbita con ratón. Puedes omitir `CameraArm` y colo
 `OrbitCameraRig` si no necesitas evasión de obstáculos ni desvanecimiento.
 
 El desplazamiento está desactivado por defecto. Activa `pan_enabled` y asigna Clic central a `camera_pan`, la tecla
-física C a `camera_pan_modifier` y Clic izq. a `camera_pan_drag`. El héroe de la demo ya está configurado así. Si un
-menú deja que el juego siga en marcha, activa `pan_input_paused` hasta que se cierre. El control de la interfaz que
-tenga el foco del teclado tiene prioridad sobre el modificador.
+física C a `camera_pan_modifier` y Clic izq. a `camera_pan_drag`. Por defecto debes mantener pulsados C y Clic izq.
+Para usar solo C, desactiva `pan_require_button` como en la demo. Clic central funciona en ambos modos. Si un menú
+deja que el juego siga en marcha, activa `pan_input_paused` hasta que se cierre. El control de la interfaz que tenga
+el foco del teclado tiene prioridad sobre el modificador.
 
 Con `pan_speed` al 100%, mover el ratón 100 píxeles desplaza el punto de enfoque 2,5 m en la misma dirección con
 cualquier zoom o inclinación. Activa `pan_inverted` para invertir el sentido. La rueda del ratón sigue controlando

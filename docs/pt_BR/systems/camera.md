@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
+<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
 # Câmera
 
 [← Índice da documentação](../index.md)
@@ -72,17 +72,17 @@ atribua `deg_to_rad(-22.0)` a `follow_pitch_angle` e `deg_to_rad(360.0)` a `shar
 
 ## Deslocar a câmera
 
-Para olhar ao redor, mantenha BMM ou C + BEM pressionado e mova o mouse. A roda do mouse continua controlando o
+Para olhar ao redor, mantenha BMM ou C pressionado e mova o mouse. A roda do mouse continua controlando o
 zoom. A câmera acompanha a direção do mouse. Com **Velocidade de deslocamento da câmera** em 100%, um movimento de
 100 pixels desloca o foco em 2,5 m em qualquer nível de zoom ou inclinação. Para inverter a direção, ative
 **Configurações (F10) → Câmera → Inverter o deslocamento da câmera**. Se você desativar **Deslocamento da câmera**,
 a câmera voltará imediatamente ao herói e C + BEM funcionará como um clique normal.
 
-Ao manter C pressionada, o cursor indica que você pode deslocar a câmera. Se você continuar segurando C enquanto
-gira a câmera com BDM ou usa um menu, esse cursor reaparecerá ao terminar o giro ou fechar o menu. Se um controle da
-interface estiver com o foco do teclado, ele receberá a tecla. Durante o arraste, a câmera captura o mouse para que
-a borda da janela não limite o deslocamento. O ponteiro fica onde você pressionou o botão e volta a se mover a
-partir dali quando você solta o botão.
+Ative **Manter BEM pressionado** para usar C + BEM. Nesse modo, ao pressionar C, o cursor indica que você pode
+arrastar com BEM. Se continuar segurando C enquanto gira a câmera com BDM ou usa um menu, o modo escolhido volta a
+funcionar ao terminar o giro ou fechar o menu. Se um controle da interface estiver com o foco do teclado, ele receberá
+a tecla. Durante o deslocamento, a câmera captura o mouse para que a borda da janela não limite o movimento. Ao soltar
+a tecla ou o botão, você pode continuar movendo o ponteiro a partir da posição inicial.
 
 Por padrão, a câmera fica onde você a deixou. Clique em um destino visível para enviar o herói até lá. Quando ele se
 move, a câmera volta suavemente para ele. Use **Centralizar no herói** para voltar sem mover o herói ou escolha

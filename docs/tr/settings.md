@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
+<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -36,6 +36,40 @@ Demo menüsü olmadan tek başına bir kahraman için **Inspector** (Denetleyici
 | **Etkileşim**: Fare ve tuş / Yalnızca fare / Yalnızca tuş | `gameplay/interaction_mode` | Fare ve tuş | `InteractablePointer.enabled`, `ClickToInteract.enabled` ve `ActionPrompt.enabled` |
 | **E için yakındaki nesneyi vurgula** | `gameplay/highlight_nearby` | Açık | `Main.set_highlight_nearby()` (**Etkileşim** **Yalnızca fare** iken kilitlidir) |
 
+## Kamera
+
+| Ayar | Anahtar | Varsayılan | Uygulandığı yer |
+|---|---|---|---|
+| **Kamera profili**: Standart / Kahramana daha yakın / Uzak görüş / Yumuşak eğim | `camera/framing` | Standart | `OrbitCameraRig.framing`: `gdscript/player/framing/` klasöründeki profil (Standart onu temizler; düzeneğin kendi dikey açı (pitch) ve mesafe ayarları geçerli kalır) |
+| **Kamerayı kaydırma** | `camera/pan` | Açık | `OrbitCameraRig.pan_enabled` |
+| **Kahramana dönüş** (Kahraman hareket edince / Bırakınca) | `camera/pan_return` | Kahraman hareket edince | `OrbitCameraRig.pan_return` |
+| **Kamera kaydırma hızı** (%10–%300) | `camera/pan_speed` | %100 | `OrbitCameraRig.pan_speed` |
+| **Kamera kaydırma yönünü tersine çevir** | `camera/pan_inverted` | Kapalı | `OrbitCameraRig.pan_inverted` |
+| **Sol tuş basılı tutulsun** | `camera/pan_require_button` | Kapalı | `OrbitCameraRig.pan_require_button` |
+| **Sağ tuş kamerayı yukarı ve aşağı eğer** | `camera/mouse_pitch` | Kapalı | `OrbitCameraRig.mouse_pitch` |
+| **Kamerayı koşu yönüne çevir** | `camera/follow` | Kapalı | `OrbitCameraRig.follow_movement` |
+| **Dönme süresi** 0…10 sn (0'da "anında") | `camera/follow_time` | 1,1 sn | `OrbitCameraRig.follow_time` (betik varsayılanı: 1,5 sn) |
+| **Kameraya doğru koşu hariç** | `camera/follow_except_toward` | Açık | `OrbitCameraRig.follow_toward_camera_angle` (Kapalı `0` ayarlar ve kameraya doğru koşularda da yatay takibe izin verir) |
+| **Açı** 5…60° | `camera/follow_except_toward_angle` | 30° | İstisna açıkken `OrbitCameraRig.follow_toward_camera_angle = value` |
+| **Koşarken kamera eğimini hizala** | `camera/align_pitch` | Kapalı | `OrbitCameraRig.follow_pitch` |
+| **Aşağı eğim** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (betik varsayılanı: −40°) |
+| **Eğim hizalama süresi** 0…10 sn (0'da "anında") | `camera/align_pitch_time` | 1,1 sn | `OrbitCameraRig.follow_pitch_time` (betik varsayılanı: 1,5 sn) |
+| **Koşarken kamera yüksekliğini hizala** | `camera/align_height` | Kapalı | `OrbitCameraRig.follow_zoom` |
+| **Yükseklik** %0…100 | `camera/align_height_level` | %55 | `OrbitCameraRig.follow_zoom_level = value / 100` (%0 en yakın/alçak, %100 en uzak/yüksek) |
+| **Yükseklik hizalama süresi** 0…10 sn (0'da "anında") | `camera/align_height_time` | 1,5 sn | `OrbitCameraRig.follow_zoom_time` |
+| **Kamera dönerken imleç hedefini korur** | `camera/keep_aim` | Açık | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **Kamera arkasındaki engellerde durur** | `camera/keep_out_of_geometry` | Açık | `CameraArm.keep_out_of_geometry` |
+| **Karakter gizlenince yaklaş** | `camera/pull_in_on_occlusion` | Kapalı | `CameraArm.pull_in_on_occlusion` |
+
+**Kamerayı kaydırma** seçeneğini kapattığınızda kamera hemen kahramana döner. Diğer kaydırma ayarları saklanır.
+Seçeneği yeniden açtığınızda bu ayarlara tekrar erişebilirsiniz. Ayrıntılar için [Kamerayı
+kaydırma](systems/camera.md#kamerayı-kaydırma) bölümüne bakın.
+
+**Kamera profili**, `gdscript/player/framing/` klasöründeki her [kadraj profilini](systems/camera.md#kadraj-profilleri)
+kaynak adıyla (kaynak adı yoksa dosya adıyla) listeler; böylece oraya eklenen bir `.tres` dosyası listede görünür. Ayar
+dosya adını saklar; kayıtlı profil artık yoksa ayar varsayılana döner. Varsayılan değer Standart'tır; kahraman
+sahnesinde `CameraRig.framing` alanına o klasörden bir profil atanmışsa varsayılan bu profildir.
+
 ## Karakter
 
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
@@ -54,38 +88,29 @@ Demo menüsü olmadan tek başına bir kahraman için **Inspector** (Denetleyici
 **Kenarlardan düşmeyi önle** seçeneği **Karakter** sekmesinde görünse de tercihini `gameplay/ledge_guard` anahtarı
 altında saklar.
 
-## Kamera
+## Arayüz
 
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
 |---|---|---|---|
-| **Kamera profili**: Standart / Kahramana daha yakın / Uzak görüş / Yumuşak eğim | `camera/framing` | Standart | `OrbitCameraRig.framing`: `gdscript/player/framing/` klasöründeki profil (Standart onu temizler; düzeneğin kendi dikey açı (pitch) ve mesafe ayarları geçerli kalır) |
-| **Kamerayı kaydırma** | `camera/pan` | Açık | `OrbitCameraRig.pan_enabled` |
-| **Kahramana dönüş** (Kahraman hareket edince / Bırakınca) | `camera/pan_return` | Kahraman hareket edince | `OrbitCameraRig.pan_return` |
-| **Kamera kaydırma hızı** (%10–%300) | `camera/pan_speed` | %100 | `OrbitCameraRig.pan_speed` |
-| **Kamera kaydırma yönünü tersine çevir** | `camera/pan_inverted` | Kapalı | `OrbitCameraRig.pan_inverted` |
-| **Sağ tuş kamerayı yukarı ve aşağı eğer** | `camera/mouse_pitch` | Kapalı | `OrbitCameraRig.mouse_pitch` |
-| **Kamerayı koşu yönüne çevir** | `camera/follow` | Kapalı | `OrbitCameraRig.follow_movement` |
-| **Dönme süresi** 0…10 sn (0'da "anında") | `camera/follow_time` | 1,1 sn | `OrbitCameraRig.follow_time` (betik varsayılanı: 1,5 sn) |
-| **Kameraya doğru koşu hariç** | `camera/follow_except_toward` | Açık | `OrbitCameraRig.follow_toward_camera_angle` (Kapalı `0` ayarlar ve kameraya doğru koşularda da yatay takibe izin verir) |
-| **Açı** 5…60° | `camera/follow_except_toward_angle` | 30° | İstisna açıkken `OrbitCameraRig.follow_toward_camera_angle = value` |
-| **Koşarken kamera eğimini hizala** | `camera/align_pitch` | Kapalı | `OrbitCameraRig.follow_pitch` |
-| **Aşağı eğim** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (betik varsayılanı: −40°) |
-| **Eğim hizalama süresi** 0…10 sn (0'da "anında") | `camera/align_pitch_time` | 1,1 sn | `OrbitCameraRig.follow_pitch_time` (betik varsayılanı: 1,5 sn) |
-| **Koşarken kamera yüksekliğini hizala** | `camera/align_height` | Kapalı | `OrbitCameraRig.follow_zoom` |
-| **Yükseklik** %0…100 | `camera/align_height_level` | %55 | `OrbitCameraRig.follow_zoom_level = value / 100` (%0 en yakın/alçak, %100 en uzak/yüksek) |
-| **Yükseklik hizalama süresi** 0…10 sn (0'da "anında") | `camera/align_height_time` | 1,5 sn | `OrbitCameraRig.follow_zoom_time` |
-| **Kamera dönerken imleç hedefini korur** | `camera/keep_aim` | Açık | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **Kamera arkasındaki engellerde durur** | `camera/keep_out_of_geometry` | Açık | `CameraArm.keep_out_of_geometry` |
-| **Karakter gizlenince yaklaş** | `camera/pull_in_on_occlusion` | Kapalı | `CameraArm.pull_in_on_occlusion` |
+| **Dil** (kurulu arayüz çevirileri) | `interface/language` | English | `TranslationServer.set_locale()` |
+| **Arayüz ölçeği** %50…100 | `interface/ui_scale` | %75 | Kök pencere `content_scale_factor` |
+| **İmleç ölçeği** %50…200 | `interface/cursor_scale` | %100 | `CursorController.cursor_scale = value / 100` (%100 her stilin `CursorStyle.base_size` değerini kullanır, varsayılan 48 px) |
+| **FPS sayacı** | `interface/fps_counter` | Açık | `DebugPanels/Dock/FpsCounter` görünürlüğü |
+| **Kontrol ipuçları ve hız** | `interface/help` | Açık | `DebugPanels/Dock/Controls` görünürlüğü (`DemoControlsHint.get_hint()` gösteren bir `DebugPanel`) |
+| **Karakter yol çizgisi** | `interface/path_line` | Kapalı | `Hero/PathView` görünürlüğü |
+| **Karakter durumu ve olaylar** | `interface/character_state` | Kapalı | `DebugPanels/Dock/CharacterState` görünürlüğü (`GroundCharacter.get_debug_facts()` ve `get_debug_log()` gösteren bir `DebugPanel`) |
+| **Nesneler: tıklama alanları ve erişim** | `interface/interactables_debug` | Kapalı | `DebugPanels/Dock/InteractablesState` (`InteractablePointer.get_debug_facts()` ve `ClickToInteract.get_debug_facts()` gösteren bir `DebugPanel`) ile kahramanın `InteractableDebugView` düğümünün görünürlüğü |
+| **Hata ayıklama panellerinin boyutu**: Çok küçük / Küçük / Normal / Büyük | `interface/debug_panel_size` | Normal | Paylaşılan `default_style.tres` stilinin `DebugPanelStyle.size` değeri: demonun tüm hata ayıklama panelleri (ekranda 14, 15, 19 veya 24 px) |
 
-**Kamerayı kaydırma** seçeneğini kapattığınızda kamera hemen kahramana döner. Dönüş, hız ve yön ayarları saklanır.
-Seçeneği yeniden açtığınızda bu ayarlara tekrar erişebilirsiniz. Ayrıntılar için
-[Kamerayı kaydırma](systems/camera.md#kamerayı-kaydırma) bölümüne bakın.
+**Arayüz ölçeği**, 3B görünüm alanına dokunmadan tüm 2B HUD katmanlarını, istemleri, yükleme ekranını ve pencereleri
+ölçekler (%100 tasarlanmış boyuttur); hata ayıklama panelleri kendi boyutlarını korur
+(**Hata ayıklama panellerinin boyutu**). Kaydırıcıyı fareyle sürüklemek, kaydırıcının imleç altından kaymaması için
+fare bırakılınca uygulanır; klavye ve fare tekerleği ayarlamaları anında uygulanır.
 
-**Kamera profili**, `gdscript/player/framing/` klasöründeki her [kadraj profilini](systems/camera.md#kadraj-profilleri)
-kaynak adıyla (kaynak adı yoksa dosya adıyla) listeler; böylece oraya eklenen bir `.tres` dosyası listede görünür. Ayar
-dosya adını saklar; kayıtlı profil artık yoksa ayar varsayılana döner. Varsayılan değer Standart'tır; kahraman
-sahnesinde `CameraRig.framing` alanına o klasörden bir profil atanmışsa varsayılan bu profildir.
+Kaydedilen ikinci bir bayrak olan `interface/language_chosen`, ilk açılışta bir arayüz dilinin seçilip seçilmediğini
+(veya **Arayüz → Dil** altında elle değiştirilip değiştirilmediğini) kaydeder. **Tümünü sıfırla**, ilk açılış dil
+isteminin yeniden görünmemesi için `interface/language_chosen` değerini korurken `interface/language` ayarını
+İngilizceye döndürür.
 
 ## Görüntü (Display)
 
@@ -185,43 +210,6 @@ seçer ve sahnede yazılmış seviye ile proje işleme değerlerini geri getirir
 işlemesini geri getirir. `user://settings.cfg` içinde elle değiştirilen aralık dışı değerler geçerli sınırlara çekilir;
 bilinmeyen seçimler ise varsayılanlara döner.
 
-## Güncellemeler
-
-| Ayar | Anahtar | Varsayılan | Uygulandığı yer |
-|---|---|---|---|
-| **Otomatik denetimi etkinleştir** | `updates/automatic_check` | Kapalı | Başlangıçta ve açıldığında daha yeni kararlı sürüm olup olmadığını denetler |
-
-`application/config/version` değerini gösterir ve **Yeni sürüm denetle** düğmesiyle GitHub Releases ile Godot Asset
-Store kaynaklarını sorgulamanızı sağlar. Daha yeni bir kararlı sürüm varsa sekme bunu yayın tarihi, indirme sayfasını
-açan bir düğme (Store'da daha yeni bir sürüm varsa Store'un, yoksa GitHub'ın sayfası) ve sekme rozetiyle gösterir.
-Hiçbir telemetri gönderilmez ve otomatik denetimler editör içinde çalışmaz.
-`UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`), devam eden denetimlerin arka planda tamamlanması için
-pencere açılıp kapansa da yaşamayı sürdürür.
-
-## Arayüz
-
-| Ayar | Anahtar | Varsayılan | Uygulandığı yer |
-|---|---|---|---|
-| **Dil** (kurulu arayüz çevirileri) | `interface/language` | English | `TranslationServer.set_locale()` |
-| **Arayüz ölçeği** %50…100 | `interface/ui_scale` | %75 | Kök pencere `content_scale_factor` |
-| **İmleç ölçeği** %50…200 | `interface/cursor_scale` | %100 | `CursorController.cursor_scale = value / 100` (%100 her stilin `CursorStyle.base_size` değerini kullanır, varsayılan 48 px) |
-| **FPS sayacı** | `interface/fps_counter` | Açık | `DebugPanels/Dock/FpsCounter` görünürlüğü |
-| **Kontrol ipuçları ve hız** | `interface/help` | Açık | `DebugPanels/Dock/Controls` görünürlüğü (`DemoControlsHint.get_hint()` gösteren bir `DebugPanel`) |
-| **Karakter yol çizgisi** | `interface/path_line` | Kapalı | `Hero/PathView` görünürlüğü |
-| **Karakter durumu ve olaylar** | `interface/character_state` | Kapalı | `DebugPanels/Dock/CharacterState` görünürlüğü (`GroundCharacter.get_debug_facts()` ve `get_debug_log()` gösteren bir `DebugPanel`) |
-| **Nesneler: tıklama alanları ve erişim** | `interface/interactables_debug` | Kapalı | `DebugPanels/Dock/InteractablesState` (`InteractablePointer.get_debug_facts()` ve `ClickToInteract.get_debug_facts()` gösteren bir `DebugPanel`) ile kahramanın `InteractableDebugView` düğümünün görünürlüğü |
-| **Hata ayıklama panellerinin boyutu**: Çok küçük / Küçük / Normal / Büyük | `interface/debug_panel_size` | Normal | Paylaşılan `default_style.tres` stilinin `DebugPanelStyle.size` değeri: demonun tüm hata ayıklama panelleri (ekranda 14, 15, 19 veya 24 px) |
-
-**Arayüz ölçeği**, 3B görünüm alanına dokunmadan tüm 2B HUD katmanlarını, istemleri, yükleme ekranını ve pencereleri
-ölçekler (%100 tasarlanmış boyuttur); hata ayıklama panelleri kendi boyutlarını korur
-(**Hata ayıklama panellerinin boyutu**). Kaydırıcıyı fareyle sürüklemek, kaydırıcının imleç altından kaymaması için
-fare bırakılınca uygulanır; klavye ve fare tekerleği ayarlamaları anında uygulanır.
-
-Kaydedilen ikinci bir bayrak olan `interface/language_chosen`, ilk açılışta bir arayüz dilinin seçilip seçilmediğini
-(veya **Arayüz → Dil** altında elle değiştirilip değiştirilmediğini) kaydeder. **Tümünü sıfırla**, ilk açılış dil
-isteminin yeniden görünmemesi için `interface/language_chosen` değerini korurken `interface/language` ayarını
-İngilizceye döndürür.
-
 ## Ses
 
 | Ayar | Anahtar | Varsayılan | Uygulandığı yer |
@@ -248,6 +236,19 @@ bildirir. Değişiklikler bir sonraki ağ bağlantısında veya sunucu başlatı
 Kaydedilen ikinci bir bayrak olan `network/dtls_prompted`, başlatıcının ilk çalıştırma şifreleme isteminin yanıtlanıp
 yanıtlanmadığını kaydeder; **Tümünü sıfırla** reddedilmiş bir istemin bir daha görünmemesi için `network/dtls_prompted`
 değerini korur.
+
+## Güncellemeler
+
+| Ayar | Anahtar | Varsayılan | Uygulandığı yer |
+|---|---|---|---|
+| **Otomatik denetimi etkinleştir** | `updates/automatic_check` | Kapalı | Başlangıçta ve açıldığında daha yeni kararlı sürüm olup olmadığını denetler |
+
+`application/config/version` değerini gösterir ve **Yeni sürüm denetle** düğmesiyle GitHub Releases ile Godot Asset
+Store kaynaklarını sorgulamanızı sağlar. Daha yeni bir kararlı sürüm varsa sekme bunu yayın tarihi, indirme sayfasını
+açan bir düğme (Store'da daha yeni bir sürüm varsa Store'un, yoksa GitHub'ın sayfası) ve sekme rozetiyle gösterir.
+Hiçbir telemetri gönderilmez ve otomatik denetimler editör içinde çalışmaz.
+`UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`), devam eden denetimlerin arka planda tamamlanması için
+pencere açılıp kapansa da yaşamayı sürdürür.
 
 ## Bağımlı ayarlar
 

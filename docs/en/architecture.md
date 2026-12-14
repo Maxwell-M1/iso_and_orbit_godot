@@ -70,7 +70,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animations
 
-MMB or C + LMB, RMB, mouse wheel ────► OrbitCameraRig ──► CameraArm ──► Camera3D
+MMB or C, RMB, mouse wheel ────► OrbitCameraRig ──► CameraArm ──► Camera3D
                      (tracks target interpolated transform, orbit, zoom, optional follow)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

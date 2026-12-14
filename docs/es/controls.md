@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
+<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
 # Controles
 
 [← Índice de documentación](index.md)
@@ -24,7 +24,7 @@ actuales en vivo y se actualizan automáticamente si las cambias (consulta
 | Mantener Clic izq. y luego Clic der. | Mirar alrededor al correr: mover el ratón orbita la cámara mientras el héroe mantiene el rumbo. Suelta Clic der. para retomar la dirección con el ratón |
 | Mantener Clic der. y luego Clic izq. (o ambos en 0,2 s) | Correr en la dirección hacia la que mira la cámara y girar con ella; A y D desvían en diagonal hacia delante. Suelta Clic izq. (o ambos botones en cualquier orden) para detenerte |
 | Clic der. + ratón | Orbitar la cámara alrededor del héroe; el cursor vuelve a su posición anterior al soltar |
-| Clic central o C + Clic izq. | [Desplazar la cámara](systems/camera.md#desplazar-la-cámara). El cursor se queda donde pulsaste el botón. |
+| Clic central o C | [Desplazar la cámara](systems/camera.md#desplazar-la-cámara). El cursor permanece en su posición inicial. Si activas **Mantener pulsado Clic izq.**, usa C + Clic izq. o Clic central. |
 | Clic der. + WASD | Moverse según la cámara en modo **Lateral** o **Giro** (ver abajo). Suelta las teclas o Clic der. para detenerte |
 | Rueda del ratón | Gira la rueda hacia arriba para acercar la cámara o hacia abajo para alejarla. También funciona mientras desplazas la cámara. |
 | Shift | Esprintar mientras se mantiene pulsado o alternar el esprint al pulsar (configurable). Con la fatiga activada, dura hasta agotar la resistencia (barra de resistencia en la parte inferior de la pantalla) |

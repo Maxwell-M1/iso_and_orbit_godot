@@ -64,14 +64,15 @@ Distances and speeds use Godot world units (1 unit = 1 m in the demo). Angles an
 
 ## Pan the camera
 
-Hold MMB or C + LMB and move the mouse to look around. The mouse wheel still zooms during a drag.
+Hold MMB or C and move the mouse to look around. The mouse wheel still zooms during a drag.
 The camera follows the mouse. At 100% **Camera pan speed**, 100 pixels move the focus 2.5 m at any zoom or pitch.
 Use **Settings (F10) → Camera → Invert camera pan** to reverse the direction. Turning off **Camera pan** centres
 the view immediately and lets C + LMB act as an ordinary click.
 
-Holding C shows the ready cursor. It returns if you keep holding C through an RMB orbit or a menu.
-A focused UI control takes the key for itself. During a drag the rig captures the mouse, so the edge of the window
-does not stop the pan. The pointer stays at the press position and resumes there on release.
+Turn on **Hold LMB** to use C + LMB. In this mode C shows the ready cursor until you press LMB. If you keep C held
+through an RMB orbit or a menu, the selected gesture resumes afterwards. A focused UI control takes the key for
+itself. During a pan the rig captures the mouse, so the window edge does not stop the camera. The pointer stays where
+you started and resumes there on release.
 
 By default the view stays where you leave it. Click a destination in that view to send the hero there.
 As the hero moves, the camera returns smoothly. Use **Center on hero** to return without moving, or set

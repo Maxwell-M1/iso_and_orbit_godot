@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -64,7 +64,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, アニメーション
 
-中ボタンまたは C + 左ボタン, 右ボタン, マウスホイール ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+中ボタンまたは C, 右ボタン, マウスホイール ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                             (ターゲットの補間Transformを追跡、回転、ズーム、任意追従)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

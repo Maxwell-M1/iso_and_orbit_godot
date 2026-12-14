@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
+<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -22,7 +22,7 @@ ipuçları geçerli atamaları canlı olarak okur ve değiştirdiğinizde otomat
 | Sol tuşu basılı tutup ardından Sağ tuşa basma | Koşarken etrafa bakma: fareyi hareket ettirmek kamerayı döndürürken kahraman rotasını korur. Fareyle yönlendirmeye dönmek için Sağ tuşu bırakın |
 | Sağ tuşu basılı tutup ardından Sol tuşa basma (veya ikisi 0,2 sn içinde) | Kameranın ileri yönünde koşar ve kamerayla birlikte döner; A ve D çapraz ileri yönlendirir. Durmak için Sol tuşu (veya her iki tuşu herhangi bir sırayla) bırakın |
 | Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür; bırakıldığında imleç önceki konumuna döner |
-| Orta tuş veya C + Sol tuş | [Kamerayı kaydırma](systems/camera.md#kamerayı-kaydırma). İmleç düğmeye bastığınız yerde kalır. |
+| Orta tuş veya C | [Kamerayı kaydırma](systems/camera.md#kamerayı-kaydırma). İmleç başlangıç konumunda kalır. **Sol tuş basılı tutulsun** açıksa C + Sol tuş veya Orta tuş kullanın. |
 | Sağ tuş + WASD | **Yana adım** veya **Dönüş** modunda kameraya göre hareket eder (aşağıya bakın). Durmak için tuşları veya Sağ tuşu bırakın |
 | Fare tekerleği | Yakınlaştırmak için tekerleği yukarı, uzaklaştırmak için aşağı çevirin. Kamerayı kaydırırken de tekerleği kullanabilirsiniz. |
 | Shift | Basılı tutulduğu sürece hızlı koşu (sprint) veya basınca aç/kapa (yapılandırılabilir). Yorgunluk açıkken dayanıklılık bitene kadar sürer (ekranın altındaki dayanıklılık çubuğu) |

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # Arquitetura
 
 > Esta é uma tradução do [original em inglês](../en/architecture.md).
@@ -76,7 +76,7 @@ Shift, Space ───► CharacterActionInput ──sprint_requested──► G
                                                                        ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animações
 
-BMM ou C + BEM, BDM, roda do mouse ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+BMM ou C, BDM, roda do mouse ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                        (acompanha transform interpolado do alvo, órbita, zoom, acompanhamento opcional)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

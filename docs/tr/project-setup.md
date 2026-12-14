@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
+<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -64,7 +64,8 @@ tuşları için fiziksel tuş olaylarını kullanın:
 | `camera_pan_modifier` | C (fiziksel tuş) | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | Sol tuş | `OrbitCameraRig.pan_drag_action` |
 
-Demo kahramanında `pan_enabled` açıksa tablonun son üç eylemini de ekleyin.
+Oyuncunun denetimler arasında geçiş yapabilmesi için demoda üç kaydırma eylemi de atanır. `pan_enabled` açıkken C
+tuşuyla kaydırma için yalnızca `pan_require_button` açıksa `camera_pan_drag` gerekir.
 
 Tek başına oynanabilir kahraman ilk yedi satırı (on eylem) gerektirir. `toggle_settings`, `interact` ve `ui_cancel`
 isteğe bağlı demo arayüzü ve etkileşim kabuğuna, `watch_player` ve `toggle_net_debug` ise ağ demosuna aittir. Gerekli

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # 架构
 
 [← 文档目录](index.md)
@@ -64,7 +64,7 @@ Shift, Space ────► CharacterActionInput ──sprint_requested──�
                                                                          ▼
                           CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, 动画
 
-中键或 C + 左键, 右键, 鼠标滚轮 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+中键或 C, 右键, 鼠标滚轮 ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                   （跟踪目标插值变换、环绕、缩放、可选跟随）
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

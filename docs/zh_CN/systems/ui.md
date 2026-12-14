@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
+<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
 # 界面
 
 [← 文档目录](../index.md)
@@ -44,7 +44,9 @@
 
 ### 设置窗口
 
-`gdscript/ui/settings/settings_screen.tscn` 将选项归类为十个选项卡：**操作**、**角色**、**相机**、**显示**、**图形**、**画面**、**界面**、**声音**、**更新**与**网络**（缺少可选网络模块时自动隐藏；完整对照表见[设置](../settings.md)）。
+`gdscript/ui/settings/settings_screen.tscn` 中的选项卡从左到右依次为**操作**、**相机**、**角色**、**界面**、**显示**、**图形**、**画面**、**声音**、**网络**和**更新**。仅在项目包含网络模块时才显示**网络**选项卡。**更新**始终位于最右侧。完整的选项列表见[设置](../settings.md)。
+
+`SettingGroup` 用边框将相关控件分组，第一行用作标题。边框利用页面边距和行间距绘制。
 
 - 自绑定控件脚本与 `GameSettings` 双向同步：
   - `SettingCheckButton`：布尔开关。

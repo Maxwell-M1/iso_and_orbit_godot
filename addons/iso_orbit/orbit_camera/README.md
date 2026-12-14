@@ -75,9 +75,10 @@ multiplayer) call `end_rotation()`. Listen to `rotating_changed(rotating)` to re
 You may omit `CameraArm` and parent `Camera3D` directly under `OrbitCameraRig` if obstacle avoidance and fade are not
 needed.
 
-Panning defaults to off. Enable `pan_enabled` and bind `camera_pan` to MMB, `camera_pan_modifier` to the physical
-C key and `camera_pan_drag` to LMB. The demo already does this on the hero. A menu that leaves the game running
-can set `pan_input_paused` until it closes. A focused UI control has priority over the modifier.
+Panning defaults to off. Enable `pan_enabled` and bind `camera_pan` to MMB, `camera_pan_modifier` to the physical C
+key and `camera_pan_drag` to LMB. By default the modifier requires the drag button. Set `pan_require_button` to false
+for C alone, as in the demo. MMB works either way. A menu that leaves the game running can set `pan_input_paused`
+until it closes. A focused UI control has priority over the modifier.
 
 At 100% `pan_speed`, moving the mouse 100 pixels moves the focus 2.5 m in the same direction at any zoom or pitch.
 Set `pan_inverted` to reverse the direction. The mouse wheel still zooms during a drag.

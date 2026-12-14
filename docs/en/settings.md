@@ -30,6 +30,39 @@ directly. Labels below show default bindings; the running menu substitutes live 
 | **Interaction**: Mouse and key / Mouse only / Key only | `gameplay/interaction_mode` | Mouse and key | `InteractablePointer.enabled`, `ClickToInteract.enabled`, and `ActionPrompt.enabled` |
 | **Highlight nearby object for E** | `gameplay/highlight_nearby` | On | `Main.set_highlight_nearby()` (locked while **Interaction** is set to **Mouse only**) |
 
+## Camera
+
+| Setting | Key | Default | Applied to |
+|---|---|---|---|
+| **Camera profile**: Standard / Closer to the hero / Far view / Smooth tilt | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
+| **Camera pan** | `camera/pan` | On | `OrbitCameraRig.pan_enabled` |
+| **Return to hero** (When the hero moves / On release) | `camera/pan_return` | When the hero moves | `OrbitCameraRig.pan_return` |
+| **Camera pan speed** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Invert camera pan** | `camera/pan_inverted` | Off | `OrbitCameraRig.pan_inverted` |
+| **Hold LMB** | `camera/pan_require_button` | Off | `OrbitCameraRig.pan_require_button` |
+| **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
+| **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
+| **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |
+| **Except a run toward the camera** | `camera/follow_except_toward` | On | `OrbitCameraRig.follow_toward_camera_angle` (Off sets `0`, allowing yaw follow behind toward-camera runs) |
+| **Angle** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value` while the exception is on |
+| **Align the camera tilt on the run** | `camera/align_pitch` | Off | `OrbitCameraRig.follow_pitch` |
+| **Tilt down** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (script default: −40°) |
+| **Align the tilt in** 0…10 s ("instant" at 0) | `camera/align_pitch_time` | 1.1 s | `OrbitCameraRig.follow_pitch_time` (script default: 1.5 s) |
+| **Align the camera height on the run** | `camera/align_height` | Off | `OrbitCameraRig.follow_zoom` |
+| **Height** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% nearest/lowest, 100% farthest/highest) |
+| **Align the height in** 0…10 s ("instant" at 0) | `camera/align_height_time` | 1.5 s | `OrbitCameraRig.follow_zoom_time` |
+| **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | On | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | On | `CameraArm.keep_out_of_geometry` |
+| **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | Off | `CameraArm.pull_in_on_occlusion` |
+
+Turning off **Camera pan** immediately centres the view and disables the other pan controls. Turning it back on
+restores access to the saved preferences. See [Pan the camera](systems/camera.md#pan-the-camera).
+
+**Camera profile** lists every [framing profile](systems/camera.md#framing-profiles) in `gdscript/player/framing/`
+under its resource name (or its file name without one), so a `.tres` file added there shows up in the list. The setting
+stores the file name; a saved profile that is gone falls back to the default. The default is Standard, or the profile
+from that folder assigned to `CameraRig.framing` in the hero scene.
+
 ## Character
 
 | Setting | Key | Default | Applied to |
@@ -48,37 +81,27 @@ directly. Labels below show default bindings; the running menu substitutes live 
 Note that **Don't fall off ledges** stores its preference under `gameplay/ledge_guard` even though its toggle appears
 on the **Character** tab.
 
-## Camera
+## Interface
 
 | Setting | Key | Default | Applied to |
 |---|---|---|---|
-| **Camera profile**: Standard / Closer to the hero / Far view / Smooth tilt | `camera/framing` | Standard | `OrbitCameraRig.framing`: the profile from `gdscript/player/framing/` (Standard clears it, leaving the rig's own pitch and distance settings) |
-| **Camera pan** | `camera/pan` | On | `OrbitCameraRig.pan_enabled` |
-| **Return to hero** (When the hero moves / On release) | `camera/pan_return` | When the hero moves | `OrbitCameraRig.pan_return` |
-| **Camera pan speed** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
-| **Invert camera pan** | `camera/pan_inverted` | Off | `OrbitCameraRig.pan_inverted` |
-| **RMB tilts the camera up and down** | `camera/mouse_pitch` | Off | `OrbitCameraRig.mouse_pitch` |
-| **Turn the camera to follow the run** | `camera/follow` | Off | `OrbitCameraRig.follow_movement` |
-| **Turn in** 0…10 s ("instant" at 0) | `camera/follow_time` | 1.1 s | `OrbitCameraRig.follow_time` (script default: 1.5 s) |
-| **Except a run toward the camera** | `camera/follow_except_toward` | On | `OrbitCameraRig.follow_toward_camera_angle` (Off sets `0`, allowing yaw follow behind toward-camera runs) |
-| **Angle** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value` while the exception is on |
-| **Align the camera tilt on the run** | `camera/align_pitch` | Off | `OrbitCameraRig.follow_pitch` |
-| **Tilt down** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (script default: −40°) |
-| **Align the tilt in** 0…10 s ("instant" at 0) | `camera/align_pitch_time` | 1.1 s | `OrbitCameraRig.follow_pitch_time` (script default: 1.5 s) |
-| **Align the camera height on the run** | `camera/align_height` | Off | `OrbitCameraRig.follow_zoom` |
-| **Height** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% nearest/lowest, 100% farthest/highest) |
-| **Align the height in** 0…10 s ("instant" at 0) | `camera/align_height_time` | 1.5 s | `OrbitCameraRig.follow_zoom_time` |
-| **The cursor keeps its aim while the camera turns** | `camera/keep_aim` | On | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **The camera stops at obstacles behind it** | `camera/keep_out_of_geometry` | On | `CameraArm.keep_out_of_geometry` |
-| **Move in when the character is hidden** | `camera/pull_in_on_occlusion` | Off | `CameraArm.pull_in_on_occlusion` |
+| **Language** (installed UI translations) | `interface/language` | English | `TranslationServer.set_locale()` |
+| **Interface scale** 50…100% | `interface/ui_scale` | 75% | Root window `content_scale_factor` |
+| **Cursor scale** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% uses each `CursorStyle.base_size`, 48 px by default) |
+| **FPS counter** | `interface/fps_counter` | On | `DebugPanels/Dock/FpsCounter` visibility |
+| **Controls hint and speed** | `interface/help` | On | `DebugPanels/Dock/Controls` visibility (a `DebugPanel` with `DemoControlsHint.get_hint()`) |
+| **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
+| **Character state and events** | `interface/character_state` | Off | `DebugPanels/Dock/CharacterState` visibility (a `DebugPanel` with `GroundCharacter.get_debug_facts()` and `get_debug_log()`) |
+| **Objects: click areas and reach** | `interface/interactables_debug` | Off | `DebugPanels/Dock/InteractablesState` (a `DebugPanel` with `InteractablePointer.get_debug_facts()` and `ClickToInteract.get_debug_facts()`) and the hero's `InteractableDebugView` visibility |
+| **Debug panel size**: Tiny / Small / Normal / Large | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` of the shared `default_style.tres`: every debug panel of the demo (14, 15, 19 or 24 px of the screen) |
 
-Turning off **Camera pan** immediately centres the view and disables the return, speed and direction controls.
-Turning it back on restores access to the saved preferences. See [Pan the camera](systems/camera.md#pan-the-camera).
+**Interface scale** scales all 2D HUD overlays, prompts, loading screen, and windows without touching the 3D viewport
+(100% is authored size); the debug panels keep their own size (**Debug panel size**). Dragging the slider applies on
+mouse release so the slider does not shift under the cursor; keyboard and mouse wheel adjustments apply immediately.
 
-**Camera profile** lists every [framing profile](systems/camera.md#framing-profiles) in `gdscript/player/framing/`
-under its resource name (or its file name without one), so a `.tres` file added there shows up in the list. The setting
-stores the file name; a saved profile that is gone falls back to the default. The default is Standard, or the profile
-from that folder assigned to `CameraRig.framing` in the hero scene.
+A second saved flag, `interface/language_chosen`, records whether an interface language has already been chosen on
+first launch (or changed manually under **Interface → Language**). **Reset all** resets `interface/language` to English
+while preserving `interface/language_chosen`, so the first-run language prompt does not reappear.
 
 ## Display
 
@@ -173,40 +196,6 @@ and color correction included) before applying user settings so shared `.tres` p
 neutral values restore its original processing. Out-of-range values edited manually in `user://settings.cfg` are
 clamped to valid limits, and unknown choices fall back to defaults.
 
-## Updates
-
-| Setting | Key | Default | Applied to |
-|---|---|---|---|
-| **Enable automatic checking** | `updates/automatic_check` | Off | Checks for a newer stable release at startup and when toggled on |
-
-Displays `application/config/version` and lets **Check for a new version** query GitHub Releases and the Godot Asset
-Store. If a newer stable release exists, the tab displays it with its release date, a button that opens its download
-page (the Store's when the Store has a newer version, otherwise GitHub's), and a tab badge. No telemetry is sent, and
-automatic checks do not run inside the editor. `UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`) persists
-across window opens so in-flight checks finish in the background.
-
-## Interface
-
-| Setting | Key | Default | Applied to |
-|---|---|---|---|
-| **Language** (installed UI translations) | `interface/language` | English | `TranslationServer.set_locale()` |
-| **Interface scale** 50…100% | `interface/ui_scale` | 75% | Root window `content_scale_factor` |
-| **Cursor scale** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% uses each `CursorStyle.base_size`, 48 px by default) |
-| **FPS counter** | `interface/fps_counter` | On | `DebugPanels/Dock/FpsCounter` visibility |
-| **Controls hint and speed** | `interface/help` | On | `DebugPanels/Dock/Controls` visibility (a `DebugPanel` with `DemoControlsHint.get_hint()`) |
-| **Character path line** | `interface/path_line` | Off | `Hero/PathView` visibility |
-| **Character state and events** | `interface/character_state` | Off | `DebugPanels/Dock/CharacterState` visibility (a `DebugPanel` with `GroundCharacter.get_debug_facts()` and `get_debug_log()`) |
-| **Objects: click areas and reach** | `interface/interactables_debug` | Off | `DebugPanels/Dock/InteractablesState` (a `DebugPanel` with `InteractablePointer.get_debug_facts()` and `ClickToInteract.get_debug_facts()`) and the hero's `InteractableDebugView` visibility |
-| **Debug panel size**: Tiny / Small / Normal / Large | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` of the shared `default_style.tres`: every debug panel of the demo (14, 15, 19 or 24 px of the screen) |
-
-**Interface scale** scales all 2D HUD overlays, prompts, loading screen, and windows without touching the 3D viewport
-(100% is authored size); the debug panels keep their own size (**Debug panel size**). Dragging the slider applies on
-mouse release so the slider does not shift under the cursor; keyboard and mouse wheel adjustments apply immediately.
-
-A second saved flag, `interface/language_chosen`, records whether an interface language has already been chosen on
-first launch (or changed manually under **Interface → Language**). **Reset all** resets `interface/language` to English
-while preserving `interface/language_chosen`, so the first-run language prompt does not reappear.
-
 ## Sound
 
 | Setting | Key | Default | Applied to |
@@ -232,6 +221,18 @@ connection or server start.
 
 A second saved flag, `network/dtls_prompted`, records whether the launcher's first-run encryption prompt has been
 answered; **Reset all** preserves `network/dtls_prompted` so a declined prompt never reappears.
+
+## Updates
+
+| Setting | Key | Default | Applied to |
+|---|---|---|---|
+| **Enable automatic checking** | `updates/automatic_check` | Off | Checks for a newer stable release at startup and when toggled on |
+
+Displays `application/config/version` and lets **Check for a new version** query GitHub Releases and the Godot Asset
+Store. If a newer stable release exists, the tab displays it with its release date, a button that opens its download
+page (the Store's when the Store has a newer version, otherwise GitHub's), and a tab badge. No telemetry is sent, and
+automatic checks do not run inside the editor. `UiRoot/UpdateChecker` (`gdscript/updates/update_checker.gd`) persists
+across window opens so in-flight checks finish in the background.
 
 ## Dependent settings
 

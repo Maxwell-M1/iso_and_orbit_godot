@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 8a9a7b110b41 -->
+<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -23,7 +23,7 @@ alterar (veja [Nomes de teclas nos textos](systems/ui.md#nomes-de-teclas-nos-tex
 | Segurar BEM e depois BDM | Olha em volta correndo: mover o mouse orbita a câmera enquanto o herói mantém o rumo. Solte BDM para retomar a condução pelo mouse |
 | Segurar BDM e depois BEM (ou ambos dentro de 0,2 s) | Corre na direção frontal da câmera e gira junto com ela; A e D desviam na diagonal para frente. Solte BEM (ou ambos os botões em qualquer ordem) para parar |
 | BDM + mouse | Orbita a câmera ao redor do herói; o cursor volta à posição anterior ao soltar |
-| BMM ou C + BEM | [Deslocar a câmera](systems/camera.md#deslocar-a-câmera). O cursor fica onde você pressionou o botão. |
+| BMM ou C | [Deslocar a câmera](systems/camera.md#deslocar-a-câmera). O cursor permanece na posição inicial. Com **Manter BEM pressionado** ativado, use C + BEM ou BMM. |
 | BDM + WASD | Move-se em relação à câmera no modo **Lateral** ou **Virar** (veja abaixo). Solte as teclas ou BDM para parar |
 | Roda do mouse | Role para cima para aproximar a câmera ou para baixo para afastá-la. A roda também funciona durante o deslocamento. |
 | Shift | Corrida rápida (sprint) enquanto segurado, ou alterna ao apertar (configurável). Com cansaço ativado, dura até o fôlego acabar (barra de fôlego na parte inferior da tela) |

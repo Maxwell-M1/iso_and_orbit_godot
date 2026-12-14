@@ -57,7 +57,8 @@ Add these actions under **Project → Project Settings → Input Map**, using ph
 | `camera_pan_modifier` | C (physical key) | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | LMB | `OrbitCameraRig.pan_drag_action` |
 
-The demo hero also needs the last three actions when `pan_enabled` is on.
+The demo binds all three pan actions so players can switch controls. With `pan_enabled` on, the modifier needs
+`camera_pan_drag` only when `pan_require_button` is on.
 
 The standalone playable hero requires the first seven rows (ten actions). `toggle_settings`, `interact`, and
 `ui_cancel` belong to the optional demo UI and interaction shell, and `watch_player` and `toggle_net_debug` belong to

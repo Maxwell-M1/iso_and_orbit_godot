@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 0b0e441a349c -->
+<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -75,7 +75,7 @@ Shift, Space ───────────► CharacterActionInput ──spr
                                                                                ▼
                        CharacterSounds, HandSway, CharacterHover, CharacterMonitor, HUD, animasyonlar
 
-Orta tuş veya C + Sol tuş, Sağ tuş, fare tekerleği ──► OrbitCameraRig ──► CameraArm ──► Camera3D
+Orta tuş veya C, Sağ tuş, fare tekerleği ──► OrbitCameraRig ──► CameraArm ──► Camera3D
                             (hedefin ara değerlenmiş dönüşümünü izler, yörünge, yakınlaştırma, isteğe bağlı takip)
 
 LevelPortal ──traveller_entered──► LevelHost ──portal_entered──► main.gd ──► ActionPrompt

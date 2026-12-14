@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
+<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
 # Interfaz
 
 [← Índice de documentación](../index.md)
@@ -82,9 +82,13 @@ El autoload `Settings` (`gdscript/settings/game_settings.gd`, `class_name GameSe
 
 ### La ventana de configuración
 
-`gdscript/ui/settings/settings_screen.tscn` organiza las opciones en diez pestañas: **Controles**, **Personaje**,
-**Cámara**, **Pantalla**, **Gráficos**, **Imagen**, **Interfaz**, **Sonido**, **Actualizaciones** y **Red** (se oculta
-automáticamente si falta el módulo opcional de red; tabla completa en [Configuración](../settings.md)).
+Las primeras pestañas de `gdscript/ui/settings/settings_screen.tscn` son **Controles**, **Cámara**, **Personaje** e
+**Interfaz**. Les siguen **Pantalla**, **Gráficos**, **Imagen** y **Sonido**. La pestaña **Red** solo aparece si
+está presente el módulo de red. **Actualizaciones** siempre queda en el extremo derecho. Consulta la lista completa
+de opciones en [Configuración](../settings.md).
+
+`SettingGroup` enmarca los controles relacionados y utiliza la primera fila como encabezado. El marco aprovecha los
+márgenes de la página y el espacio entre las filas.
 
 - Los scripts de control autovinculados sincronizan en ambos sentidos con `GameSettings`:
   - `SettingCheckButton`: casilla booleana.

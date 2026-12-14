@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
 # Orbit Camera (Câmera orbital)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -85,9 +85,10 @@ começa ou termina. Você pode omitir `CameraArm` e colocar `Camera3D` diretamen
 de desvio de obstáculos nem esmaecimento.
 
 O deslocamento vem desativado por padrão. Ative `pan_enabled` e atribua BMM a `camera_pan`, a tecla física C a
-`camera_pan_modifier` e BEM a `camera_pan_drag`. O herói da demo já tem essa configuração. Se um menu mantiver o
-jogo em andamento, ative `pan_input_paused` até fechá-lo. Um controle da interface com foco no teclado tem
-prioridade sobre a tecla modificadora.
+`camera_pan_modifier` e BEM a `camera_pan_drag`. Por padrão, mantenha C e BEM pressionados juntos. Desative
+`pan_require_button` para usar apenas C, como na demonstração. BMM funciona nos dois modos. Se um menu mantiver o jogo
+em andamento, ative `pan_input_paused` até fechá-lo. Um controle da interface com foco no teclado tem prioridade sobre
+a tecla modificadora.
 
 Com `pan_speed` em 100%, mover o mouse 100 pixels desloca o foco em 2,5 m na mesma direção em qualquer nível de zoom
 ou inclinação. Ative `pan_inverted` para inverter a direção. A roda do mouse continua controlando o zoom durante o

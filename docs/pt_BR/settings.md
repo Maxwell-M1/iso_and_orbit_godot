@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 6d75fd54e321 -->
+<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -37,6 +37,41 @@ tempo real pelas teclas atuais do **Input Map** (Mapa de Entrada).
 | **Interação**: Mouse e tecla / Somente mouse / Somente tecla | `gameplay/interaction_mode` | Mouse e tecla | `InteractablePointer.enabled`, `ClickToInteract.enabled` e `ActionPrompt.enabled` |
 | **Destacar objeto próximo para E** | `gameplay/highlight_nearby` | Ligado | `Main.set_highlight_nearby()` (bloqueado quando **Interação** está em **Somente mouse**) |
 
+## Câmera
+
+| Configuração | Chave | Padrão | Aplicado a |
+|---|---|---|---|
+| **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante / Inclinação suave | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
+| **Deslocamento da câmera** | `camera/pan` | Ligado | `OrbitCameraRig.pan_enabled` |
+| **Voltar ao herói** (Quando o herói se mover / Ao soltar) | `camera/pan_return` | Quando o herói se mover | `OrbitCameraRig.pan_return` |
+| **Velocidade de deslocamento da câmera** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
+| **Inverter o deslocamento da câmera** | `camera/pan_inverted` | Desligado | `OrbitCameraRig.pan_inverted` |
+| **Manter BEM pressionado** | `camera/pan_require_button` | Desligado | `OrbitCameraRig.pan_require_button` |
+| **BDM inclina a câmera na vertical** | `camera/mouse_pitch` | Desligado | `OrbitCameraRig.mouse_pitch` |
+| **Virar a câmera para seguir a corrida** | `camera/follow` | Desligado | `OrbitCameraRig.follow_movement` |
+| **Virar em** 0…10 s ("imediato" em 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (padrão do script: 1,5 s) |
+| **Exceto ao correr em direção à câmera** | `camera/follow_except_toward` | Ligado | `OrbitCameraRig.follow_toward_camera_angle` (Desligado define `0`, liberando acompanhamento horizontal em corridas na direção da câmera) |
+| **Ângulo** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value` enquanto a exceção está ligada |
+| **Alinhar a inclinação da câmera na corrida** | `camera/align_pitch` | Desligado | `OrbitCameraRig.follow_pitch` (inclinação vertical da câmera (pitch)) |
+| **Inclinação para baixo** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (padrão do script: −40°) |
+| **Alinhar a inclinação em** 0…10 s ("imediato" em 0) | `camera/align_pitch_time` | 1,1 s | `OrbitCameraRig.follow_pitch_time` (padrão do script: 1,5 s) |
+| **Alinhar a altura da câmera na corrida** | `camera/align_height` | Desligado | `OrbitCameraRig.follow_zoom` |
+| **Altura** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% mais perto/mais baixo, 100% mais longe/mais alto) |
+| **Alinhar a altura em** 0…10 s ("imediato" em 0) | `camera/align_height_time` | 1,5 s | `OrbitCameraRig.follow_zoom_time` |
+| **O cursor mantém a mira enquanto a câmera gira** | `camera/keep_aim` | Ligado | `PointClickMoveInput.keep_aim_on_camera_turn` |
+| **A câmera para em obstáculos atrás dela** | `camera/keep_out_of_geometry` | Ligado | `CameraArm.keep_out_of_geometry` |
+| **Aproximar se o personagem for encoberto** | `camera/pull_in_on_occlusion` | Desligado | `CameraArm.pull_in_on_occlusion` |
+
+Ao desativar **Deslocamento da câmera**, a câmera volta imediatamente ao herói. Os outros ajustes de deslocamento
+ficam salvos e voltam a ficar disponíveis quando você reativa a opção. Consulte [Deslocar a
+câmera](systems/camera.md#deslocar-a-câmera).
+
+**Perfil da câmera** lista cada [perfil de enquadramento](systems/camera.md#perfis-de-enquadramento) em
+`gdscript/player/framing/` pelo nome do recurso (ou pelo nome do arquivo, se não houver um), de modo que um arquivo
+`.tres` adicionado ali aparece na lista. A configuração guarda o nome do arquivo; um perfil salvo que deixou de existir
+volta ao valor padrão. O valor padrão é a opção Padrão, ou o perfil daquela pasta atribuído a `CameraRig.framing` na
+cena do herói.
+
 ## Personagem
 
 | Configuração | Chave | Padrão | Aplicado a |
@@ -55,39 +90,28 @@ tempo real pelas teclas atuais do **Input Map** (Mapa de Entrada).
 Observe que **Não cair de bordas** grava sua preferência em `gameplay/ledge_guard`, embora a chave de alternância fique
 na aba **Personagem**.
 
-## Câmera
+## Interface
 
 | Configuração | Chave | Padrão | Aplicado a |
 |---|---|---|---|
-| **Perfil da câmera**: Padrão / Mais perto do herói / Visão distante / Inclinação suave | `camera/framing` | Padrão | `OrbitCameraRig.framing`: o perfil de `gdscript/player/framing/` (Padrão o limpa, deixando as configurações próprias de pitch e distância do rig) |
-| **Deslocamento da câmera** | `camera/pan` | Ligado | `OrbitCameraRig.pan_enabled` |
-| **Voltar ao herói** (Quando o herói se mover / Ao soltar) | `camera/pan_return` | Quando o herói se mover | `OrbitCameraRig.pan_return` |
-| **Velocidade de deslocamento da câmera** (10–300%) | `camera/pan_speed` | 100% | `OrbitCameraRig.pan_speed` |
-| **Inverter o deslocamento da câmera** | `camera/pan_inverted` | Desligado | `OrbitCameraRig.pan_inverted` |
-| **BDM inclina a câmera na vertical** | `camera/mouse_pitch` | Desligado | `OrbitCameraRig.mouse_pitch` |
-| **Virar a câmera para seguir a corrida** | `camera/follow` | Desligado | `OrbitCameraRig.follow_movement` |
-| **Virar em** 0…10 s ("imediato" em 0) | `camera/follow_time` | 1,1 s | `OrbitCameraRig.follow_time` (padrão do script: 1,5 s) |
-| **Exceto ao correr em direção à câmera** | `camera/follow_except_toward` | Ligado | `OrbitCameraRig.follow_toward_camera_angle` (Desligado define `0`, liberando acompanhamento horizontal em corridas na direção da câmera) |
-| **Ângulo** 5…60° | `camera/follow_except_toward_angle` | 30° | `OrbitCameraRig.follow_toward_camera_angle = value` enquanto a exceção está ligada |
-| **Alinhar a inclinação da câmera na corrida** | `camera/align_pitch` | Desligado | `OrbitCameraRig.follow_pitch` (inclinação vertical da câmera (pitch)) |
-| **Inclinação para baixo** 8…80° | `camera/align_pitch_angle` | 22° | `OrbitCameraRig.follow_pitch_angle = -deg_to_rad(value)` (padrão do script: −40°) |
-| **Alinhar a inclinação em** 0…10 s ("imediato" em 0) | `camera/align_pitch_time` | 1,1 s | `OrbitCameraRig.follow_pitch_time` (padrão do script: 1,5 s) |
-| **Alinhar a altura da câmera na corrida** | `camera/align_height` | Desligado | `OrbitCameraRig.follow_zoom` |
-| **Altura** 0…100% | `camera/align_height_level` | 55% | `OrbitCameraRig.follow_zoom_level = value / 100` (0% mais perto/mais baixo, 100% mais longe/mais alto) |
-| **Alinhar a altura em** 0…10 s ("imediato" em 0) | `camera/align_height_time` | 1,5 s | `OrbitCameraRig.follow_zoom_time` |
-| **O cursor mantém a mira enquanto a câmera gira** | `camera/keep_aim` | Ligado | `PointClickMoveInput.keep_aim_on_camera_turn` |
-| **A câmera para em obstáculos atrás dela** | `camera/keep_out_of_geometry` | Ligado | `CameraArm.keep_out_of_geometry` |
-| **Aproximar se o personagem for encoberto** | `camera/pull_in_on_occlusion` | Desligado | `CameraArm.pull_in_on_occlusion` |
+| **Idioma** (traduções de interface instaladas) | `interface/language` | Inglês | `TranslationServer.set_locale()` |
+| **Escala da interface** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` da janela raiz |
+| **Escala do cursor** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% usa o `CursorStyle.base_size` de cada estilo, 48 px por padrão) |
+| **Contador de FPS** | `interface/fps_counter` | Ligado | Visibilidade de `DebugPanels/Dock/FpsCounter` |
+| **Dica de controles e velocidade** | `interface/help` | Ligado | Visibilidade de `DebugPanels/Dock/Controls` (um `DebugPanel` com `DemoControlsHint.get_hint()`) |
+| **Linha do caminho do personagem** | `interface/path_line` | Desligado | Visibilidade de `Hero/PathView` |
+| **Estado do personagem e eventos** | `interface/character_state` | Desligado | Visibilidade de `DebugPanels/Dock/CharacterState` (um `DebugPanel` com `GroundCharacter.get_debug_facts()` e `get_debug_log()`) |
+| **Objetos: áreas de clique e alcance** | `interface/interactables_debug` | Desligado | Visibilidade de `DebugPanels/Dock/InteractablesState` (um `DebugPanel` com `InteractablePointer.get_debug_facts()` e `ClickToInteract.get_debug_facts()`) e do `InteractableDebugView` do herói |
+| **Tamanho dos painéis de depuração**: Minúsculo / Pequeno / Normal / Grande | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` do `default_style.tres` compartilhado: todos os painéis de depuração da demo (14, 15, 19 ou 24 px da tela) |
 
-Ao desativar **Deslocamento da câmera**, a câmera volta imediatamente ao herói. Os ajustes de retorno, velocidade e
-direção ficam salvos e voltam a ficar disponíveis quando você reativa a opção. Consulte
-[Deslocar a câmera](systems/camera.md#deslocar-a-câmera).
+**Escala da interface** redimensiona todos os elementos 2D do HUD, avisos, tela de carregamento e janelas sem tocar na
+viewport 3D (100% é o tamanho original); os painéis de depuração mantêm o próprio tamanho (**Tamanho dos painéis de
+depuração**). Arrastar o controle deslizante aplica ao soltar o mouse para não deslocar o controle sob o cursor;
+ajustes por teclado e roda do mouse aplicam-se imediatamente.
 
-**Perfil da câmera** lista cada [perfil de enquadramento](systems/camera.md#perfis-de-enquadramento) em
-`gdscript/player/framing/` pelo nome do recurso (ou pelo nome do arquivo, se não houver um), de modo que um arquivo
-`.tres` adicionado ali aparece na lista. A configuração guarda o nome do arquivo; um perfil salvo que deixou de existir
-volta ao valor padrão. O valor padrão é a opção Padrão, ou o perfil daquela pasta atribuído a `CameraRig.framing` na
-cena do herói.
+Uma segunda flag salva, `interface/language_chosen`, registra se um idioma da interface já foi escolhido na primeira
+execução (ou alterado manualmente em **Interface → Idioma**). **Redefinir tudo** redefine `interface/language` para
+inglês preservando `interface/language_chosen`, para que o seletor inicial de idioma não reapareça.
 
 ## Exibição
 
@@ -187,42 +211,6 @@ não neutros ativam o ajuste de cor dessa predefinição, e valores neutros rest
 fora dos limites editados manualmente em `user://settings.cfg` são limitados aos intervalos válidos, e opções
 desconhecidas voltam aos padrões.
 
-## Atualizações
-
-| Configuração | Chave | Padrão | Aplicado a |
-|---|---|---|---|
-| **Ativar verificação automática** | `updates/automatic_check` | Desligado | Verifica se há uma versão estável mais nova ao iniciar e ao ativar |
-
-Exibe `application/config/version` e permite que **Verificar nova versão** consulte o GitHub Releases e a Godot Asset
-Store. Se houver uma versão estável mais recente, a aba mostra a versão com sua data de lançamento, um botão que abre
-sua página de download (a da Store quando a Store tem uma versão mais nova, senão a do GitHub) e um marcador na aba.
-Nenhuma telemetria é enviada, e a verificação automática não roda dentro do editor. `UiRoot/UpdateChecker`
-(`gdscript/updates/update_checker.gd`) persiste entre aberturas da janela para que verificações em andamento concluam em
-segundo plano.
-
-## Interface
-
-| Configuração | Chave | Padrão | Aplicado a |
-|---|---|---|---|
-| **Idioma** (traduções de interface instaladas) | `interface/language` | Inglês | `TranslationServer.set_locale()` |
-| **Escala da interface** 50…100% | `interface/ui_scale` | 75% | `content_scale_factor` da janela raiz |
-| **Escala do cursor** 50…200% | `interface/cursor_scale` | 100% | `CursorController.cursor_scale = value / 100` (100% usa o `CursorStyle.base_size` de cada estilo, 48 px por padrão) |
-| **Contador de FPS** | `interface/fps_counter` | Ligado | Visibilidade de `DebugPanels/Dock/FpsCounter` |
-| **Dica de controles e velocidade** | `interface/help` | Ligado | Visibilidade de `DebugPanels/Dock/Controls` (um `DebugPanel` com `DemoControlsHint.get_hint()`) |
-| **Linha do caminho do personagem** | `interface/path_line` | Desligado | Visibilidade de `Hero/PathView` |
-| **Estado do personagem e eventos** | `interface/character_state` | Desligado | Visibilidade de `DebugPanels/Dock/CharacterState` (um `DebugPanel` com `GroundCharacter.get_debug_facts()` e `get_debug_log()`) |
-| **Objetos: áreas de clique e alcance** | `interface/interactables_debug` | Desligado | Visibilidade de `DebugPanels/Dock/InteractablesState` (um `DebugPanel` com `InteractablePointer.get_debug_facts()` e `ClickToInteract.get_debug_facts()`) e do `InteractableDebugView` do herói |
-| **Tamanho dos painéis de depuração**: Minúsculo / Pequeno / Normal / Grande | `interface/debug_panel_size` | Normal | `DebugPanelStyle.size` do `default_style.tres` compartilhado: todos os painéis de depuração da demo (14, 15, 19 ou 24 px da tela) |
-
-**Escala da interface** redimensiona todos os elementos 2D do HUD, avisos, tela de carregamento e janelas sem tocar na
-viewport 3D (100% é o tamanho original); os painéis de depuração mantêm o próprio tamanho (**Tamanho dos painéis de
-depuração**). Arrastar o controle deslizante aplica ao soltar o mouse para não deslocar o controle sob o cursor;
-ajustes por teclado e roda do mouse aplicam-se imediatamente.
-
-Uma segunda flag salva, `interface/language_chosen`, registra se um idioma da interface já foi escolhido na primeira
-execução (ou alterado manualmente em **Interface → Idioma**). **Redefinir tudo** redefine `interface/language` para
-inglês preservando `interface/language_chosen`, para que o seletor inicial de idioma não reapareça.
-
 ## Som
 
 | Configuração | Chave | Padrão | Aplicado a |
@@ -249,6 +237,19 @@ valem para a próxima conexão de rede ou inicialização do servidor.
 Uma segunda flag salva, `network/dtls_prompted`, registra se o aviso de criptografia na primeira execução do
 inicializador já foi respondido; **Redefinir tudo** preserva `network/dtls_prompted` para que um aviso recusado
 nunca reapareça.
+
+## Atualizações
+
+| Configuração | Chave | Padrão | Aplicado a |
+|---|---|---|---|
+| **Ativar verificação automática** | `updates/automatic_check` | Desligado | Verifica se há uma versão estável mais nova ao iniciar e ao ativar |
+
+Exibe `application/config/version` e permite que **Verificar nova versão** consulte o GitHub Releases e a Godot Asset
+Store. Se houver uma versão estável mais recente, a aba mostra a versão com sua data de lançamento, um botão que abre
+sua página de download (a da Store quando a Store tem uma versão mais nova, senão a do GitHub) e um marcador na aba.
+Nenhuma telemetria é enviada, e a verificação automática não roda dentro do editor. `UiRoot/UpdateChecker`
+(`gdscript/updates/update_checker.gd`) persiste entre aberturas da janela para que verificações em andamento concluam em
+segundo plano.
 
 ## Configurações dependentes
 

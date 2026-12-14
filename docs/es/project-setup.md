@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
+<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
 # Preparación del proyecto
 
 [← Índice de documentación](index.md)
@@ -65,7 +65,8 @@ Entrada), usando eventos de tecla física para las teclas de letras:
 | `camera_pan_modifier` | C (tecla física) | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | Clic izq. | `OrbitCameraRig.pan_drag_action` |
 
-Si el héroe de la demo tiene activado `pan_enabled`, añade también las tres últimas acciones de la tabla.
+La demo asigna las tres acciones de desplazamiento para que puedas cambiar los controles. Con `pan_enabled` activo, la
+tecla C solo necesita `camera_pan_drag` si activas `pan_require_button`.
 
 El héroe jugable independiente requiere las siete primeras filas (diez acciones). `toggle_settings`, `interact` y
 `ui_cancel` pertenecen a la interfaz opcional y al contenedor interactivo de la demo, y `watch_player` y

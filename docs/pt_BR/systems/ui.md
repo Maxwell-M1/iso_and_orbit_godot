@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ b182de51172d -->
+<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
 # Interface (UI)
 
 [← Índice da documentação](../index.md)
@@ -81,9 +81,13 @@ O autoload `Settings` (`gdscript/settings/game_settings.gd`, `class_name GameSet
 
 ### A janela de configurações
 
-`gdscript/ui/settings/settings_screen.tscn` organiza as opções em dez abas: **Controles**, **Personagem**, **Câmera**,
-**Exibição**, **Gráficos**, **Imagem**, **Interface**, **Som**, **Atualizações** e **Rede** (ocultada automaticamente
-quando o módulo de rede opcional está ausente; tabela completa em [Configurações](../settings.md)).
+As primeiras abas de `gdscript/ui/settings/settings_screen.tscn` são **Controles**, **Câmera**, **Personagem** e
+**Interface**. Em seguida vêm **Exibição**, **Gráficos**, **Imagem** e **Som**. A aba **Rede** só aparece quando o
+módulo de rede está presente. **Atualizações** fica sempre na extremidade direita. Veja a lista completa de opções
+em [Configurações](../settings.md).
+
+`SettingGroup` agrupa os controles relacionados em uma moldura e usa a primeira linha como título. A moldura
+aproveita as margens da página e o espaço entre as linhas.
 
 - Scripts de controle com vínculo automático sincronizam nos dois sentidos com `GameSettings`:
   - `SettingCheckButton`: alternância booleana.

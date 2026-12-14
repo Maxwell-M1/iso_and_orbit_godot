@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
+<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
 # Настройка проекта
 
 [← Оглавление документации](index.md)
@@ -61,7 +61,8 @@
 | `camera_pan_modifier` | C (физическая клавиша) | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | ЛКМ | `OrbitCameraRig.pan_drag_action` |
 
-Если у героя из демо включено смещение камеры (`pan_enabled`), добавьте и три последних действия из таблицы.
+В демо назначены все три действия, чтобы игрок мог менять управление. Смещение камеры включает `pan_enabled`.
+Для смещения с помощью C действие `camera_pan_drag` нужно только при включённом `pan_require_button`.
 
 Автономному игровому герою нужны первые семь строк (десять действий). `toggle_settings`, `interact` и `ui_cancel`
 относятся к необязательному интерфейсу и оболочке взаимодействия демо, а `watch_player` и `toggle_net_debug` — к

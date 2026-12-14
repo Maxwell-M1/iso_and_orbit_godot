@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ bb471d5834ae -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
 # Yörünge Kamerası
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -87,10 +87,11 @@ Duraklatma etkin Sağ tuş yörüngesini sonlandırır ve imleci serbest bırak�
 `rotating_changed(rotating)` sinyalini dinleyin. Engel kaçınma ve soluklaşma gerekmiyorsa `CameraArm` düğümünü atlayıp
 `Camera3D` düğümünü doğrudan `OrbitCameraRig` altına koyabilirsiniz.
 
-Kaydırma varsayılan olarak kapalıdır. `pan_enabled` seçeneğini açın. `camera_pan` için Orta tuş,
-`camera_pan_modifier` için fiziksel C tuşu ve `camera_pan_drag` için Sol tuş atayın. Demo kahramanında bu ayarlar
-hazırdır. Oyunu duraklatmayan bir menü açıkken `pan_input_paused` seçeneğini etkinleştirebilirsiniz. Klavye odağı
-bir arayüz öğesindeyse öncelik o öğededir.
+Kaydırma varsayılan olarak kapalıdır. `pan_enabled` seçeneğini açın. `camera_pan` için Orta tuş, `camera_pan_modifier`
+için fiziksel C tuşu ve `camera_pan_drag` için Sol tuş atayın. Varsayılan olarak C ile birlikte Sol tuş da basılı
+tutulur. Demodaki gibi yalnızca C kullanmak için `pan_require_button` seçeneğini kapatın. Orta tuş her iki modda da
+çalışır. Oyunu duraklatmayan bir menü açıkken `pan_input_paused` seçeneğini etkinleştirebilirsiniz. Klavye odağı bir
+arayüz öğesindeyse öncelik o öğededir.
 
 `pan_speed` %100 iken fareyi 100 piksel oynatmak, yakınlaştırma düzeyi ve eğim ne olursa olsun odağı aynı yönde
 2,5 m kaydırır. Yönü tersine çevirmek için `pan_inverted` seçeneğini açın. Sürükleme sırasında fare tekerleğiyle

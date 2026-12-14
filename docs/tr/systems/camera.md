@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 2c06e5d17f7c -->
+<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
 # Kamera
 
 [← Belge dizini](../index.md)
@@ -72,18 +72,18 @@ ve açısal hızlar **Inspector** (Denetleyici) panelinde derece olarak görün�
 
 ## Kamerayı kaydırma
 
-Etrafa bakmak için Orta tuş veya C + Sol tuş birleşimini basılı tutup fareyi hareket ettirin. Kaydırırken fare
+Etrafa bakmak için Orta tuş veya C tuşunu basılı tutup fareyi hareket ettirin. Kaydırırken fare
 tekerleğiyle yakınlaştırıp uzaklaştırabilirsiniz. Kamera fareyle aynı yönde hareket eder. **Kamera kaydırma hızı**
 %100 iken fareyi 100 piksel oynatmak, yakınlaştırma düzeyi ve eğim ne olursa olsun odağı 2,5 m kaydırır. Yönü
 değiştirmek için **Ayarlar (F10) → Kamera → Kamera kaydırma yönünü tersine çevir** seçeneğini açın.
 **Kamerayı kaydırma** seçeneğini kapatırsanız kamera hemen kahramana döner ve C + Sol tuş normal bir tıklama gibi
 çalışır.
 
-C tuşunu basılı tuttuğunuzda imleç kamerayı kaydırabileceğinizi gösterir. Sağ tuş ile kamerayı döndürürken veya bir
-menü açıkken C tuşunu basılı tutarsanız dönüş bittiğinde ya da menü kapandığında bu imleç yeniden görünür. Klavye
-odağı bir arayüz öğesindeyse tuş girdisini o öğe alır. Sürükleme sırasında kamera fareyi yakalar, böylece pencerenin
-kenarı kaydırmayı durdurmaz. İmleç düğmeye bastığınız yerde kalır ve düğmeyi bıraktığınızda aynı yerden hareket
-etmeye devam eder.
+C + Sol tuş kullanmak için **Sol tuş basılı tutulsun** seçeneğini açın. Bu modda C tuşuna bastığınızda imleç Sol tuş
+ile sürüklemeye başlayabileceğinizi gösterir. Sağ tuş ile kamerayı döndürürken veya bir menü açıkken C tuşunu basılı
+tutarsanız dönüş bittiğinde ya da menü kapandığında seçili mod devam eder. Klavye odağı bir arayüz öğesindeyse tuş
+girdisini o öğe alır. Kaydırma sırasında kamera fareyi yakalar, böylece pencerenin kenarı kaydırmayı durdurmaz. İmleç
+başlangıç konumunda kalır. Tuşu veya düğmeyi bıraktığınızda imleci aynı yerden hareket ettirebilirsiniz.
 
 Varsayılan olarak kamera bıraktığınız yerde kalır. Kahramanı göndermek istediğiniz yere tıklayın. Kahraman hareket
 edince kamera yumuşak bir geçişle ona döner. Kahramanı hareket ettirmeden dönmek için **Kahramana odaklan**

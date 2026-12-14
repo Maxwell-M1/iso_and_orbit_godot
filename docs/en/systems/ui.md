@@ -74,9 +74,12 @@ The `Settings` autoload (`gdscript/settings/game_settings.gd`, `class_name GameS
 
 ### The settings window
 
-`gdscript/ui/settings/settings_screen.tscn` organizes options into ten tabs: **Controls**, **Character**, **Camera**,
-**Display**, **Graphics**, **Image**, **Interface**, **Sound**, **Updates**, and **Network** (hidden automatically when
-the optional network module is absent; full table in [Settings](../settings.md)).
+The first four tabs in `gdscript/ui/settings/settings_screen.tscn` are **Controls**, **Camera**, **Character** and
+**Interface**, followed by **Display**, **Graphics**, **Image** and **Sound**. **Network** appears only when the
+network module is present. **Updates** always comes last. See [Settings](../settings.md) for the full list of options.
+
+`SettingGroup` draws a frame around related controls. Its first row serves as the heading. The frame uses the
+existing margins and row spacing.
 
 - Self-binding control scripts sync bidirectionally with `GameSettings`:
   - `SettingCheckButton`: boolean toggle.

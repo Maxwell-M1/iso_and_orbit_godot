@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ dab7ae1ea68d -->
+<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
@@ -47,7 +47,7 @@
 | `camera_pan_modifier` | C（物理キー） | `OrbitCameraRig.pan_modifier_action` |
 | `camera_pan_drag` | 左ボタン | `OrbitCameraRig.pan_drag_action` |
 
-デモのヒーローで `pan_enabled` を有効にした場合は、表の最後の3つのアクションも追加してください。
+デモでは操作方法を切り替えられるように、平行移動用のアクションを 3 つとも割り当てています。`pan_enabled` が有効な場合、C キーでの操作に `camera_pan_drag` が必要なのは `pan_require_button` が有効なときだけです。
 
 単体のプレイアブルヒーローには最初の7行（10アクション）が必要です。`toggle_settings`、`interact`、`ui_cancel`は任意のデモUI・インタラクションシェル用、`watch_player`と`toggle_net_debug`はネットワークデモ用です。このリポジトリの`[input]`セクションから必要な項目だけを自分の`project.godot`へコピーしても構いませんが、プロジェクトファイル全体を上書きしてはいけません。
 

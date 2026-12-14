@@ -3,6 +3,7 @@
 ## 2.0.0
 
 - Added optional camera panning with two gestures, adjustable speed, a radius around the target and a level boundary.
+- Turn off `pan_require_button` to pan with the modifier alone. The direct pan binding works in both modes.
 - Panning captures the mouse and restores it at the press position on release. `get_pan_anchor()` reports that
   position while the gesture is active.
 - The camera follows the mouse at the same sensitivity at any zoom and pitch. Enable `pan_inverted` to reverse it.
