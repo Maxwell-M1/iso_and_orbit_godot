@@ -138,7 +138,33 @@ func _check_mountain() -> void:
 			"the ledge guard keeps the character on the path")
 	await _check_mountain_edge(center)
 	await _check_summit_bend(center, summit_spot)
+	await _check_trailhead(center)
 	await _teleport(Vector3.ZERO)
+
+
+## The low outer bank is walkable. Even a route from the west must join the spiral at its foot.
+func _check_trailhead(center: Vector3) -> void:
+	var trail := center + Vector3(-8.44, 2.9, -3.07)
+	for foot: Vector3 in [Vector3(21, 0, -15), Vector3(11, 0, -22)]:
+		for uphill: bool in [true, false]:
+			await _teleport(foot if uphill else trail)
+			_arrived = false
+			_mover.move_to(trail if uphill else foot)
+			var crossed := false
+			var on_trail := true
+			for tick in 480:
+				await _tree.physics_frame
+				var local := _player.global_position - center
+				var radius := Vector2(local.x, local.z).length()
+				if radius >= 10.5 and radius <= 11.0:
+					crossed = true
+					if local.x < -5.6 or local.z < 8.8 or local.y > 0.12:
+						on_trail = false
+				if _arrived:
+					break
+			_expect(_arrived and crossed and on_trail,
+					"the %s route at %s uses the foot of the trail" % ["uphill" if uphill else "downhill", foot])
+			_mover.stop()
 
 
 ## The rock bank inside the last bend is shallow enough to walk on. Click routes must cross
