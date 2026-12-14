@@ -212,6 +212,14 @@ msgid "On release"
 msgstr "Bırakınca"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_drag}"
+msgstr "{camera_pan_drag} basılı tutulsun"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+msgstr "Kamerayı kaydırmak için {camera_pan_modifier} veya {camera_pan} basılıyken fareyi hareket ettirin."
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
 msgstr "Kamerayı kaydırmak için {camera_pan} veya {camera_pan_modifier} + {camera_pan_drag} ile sürükleyin."
 

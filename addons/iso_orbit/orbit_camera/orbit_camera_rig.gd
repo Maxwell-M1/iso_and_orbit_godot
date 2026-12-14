@@ -177,10 +177,21 @@ class _FollowSpring:
 	set(value):
 		pan_action = value
 		update_configuration_warnings()
-## Hold this action to show the pan cursor and enable [member pan_drag_action]. Empty disables this gesture.
+## Hold this action to pan, with [member pan_drag_action] if [member pan_require_button] is on.
+## Leave it empty to disable this gesture.
 @export_custom(PROPERTY_HINT_INPUT_NAME, "") var pan_modifier_action := &"camera_pan_modifier":
 	set(value):
 		pan_modifier_action = value
+		notify_property_list_changed()
+		update_configuration_warnings()
+## Require a drag button while holding [member pan_modifier_action]. This does not affect [member pan_action].
+@export var pan_require_button := true:
+	set(value):
+		var changed := pan_require_button != value
+		pan_require_button = value
+		if changed and not Engine.is_editor_hint() and is_inside_tree() and _drag_action != pan_action:
+			_end_pan()
+		notify_property_list_changed()
 		update_configuration_warnings()
 ## Drag button used together with [member pan_modifier_action].
 @export_custom(PROPERTY_HINT_INPUT_NAME, "") var pan_drag_action := &"camera_pan_drag":
@@ -433,7 +444,7 @@ func _ready() -> void:
 		arm.snap()
 
 
-# Only a press that reached unhandled input starts a gesture. After that, hear the release even over UI.
+# A mouse drag starts in unhandled input. Listen for release even over UI.
 func _input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not pan_enabled:
 		return
@@ -460,17 +471,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
 	if _can_begin_pan():
-		if _has_action(pan_modifier_action) and event.is_action_pressed(pan_modifier_action) and is_pan_ready():
+		if _has_action(pan_modifier_action) and event.is_action_pressed(pan_modifier_action) and _modifier_held():
+			_sync_pan_gesture(true)
 			get_viewport().set_input_as_handled()
 			return
 		if _has_action(pan_action) and event.is_action_pressed(pan_action):
-			_drag_action = pan_action
-		elif _has_action(pan_drag_action) and event.is_action_pressed(pan_drag_action) and is_pan_ready():
-			_drag_action = pan_drag_action
+			_start_drag(pan_action, event)
+		elif pan_require_button and _has_action(pan_drag_action) and event.is_action_pressed(pan_drag_action) \
+				and is_pan_ready():
+			_start_drag(pan_drag_action, event)
 		if is_panning():
-			_pan.interrupt_return()
-			var mouse := event as InputEventMouse
-			_capture_mouse(mouse.position if mouse != null else get_viewport().get_mouse_position())
 			_sync_pan_gesture()
 			get_viewport().set_input_as_handled()
 			return
@@ -523,7 +533,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		_preview_in_editor()
 		return
-	_sync_pan_gesture()
+	_sync_pan_gesture(true)
 	if _rotating:
 		_rotate_time += delta
 	_apply_mouse_motion()
@@ -571,7 +581,7 @@ func is_rotating() -> bool:
 
 ## The modifier is held, ready to drag.
 func is_pan_ready() -> bool:
-	return _can_begin_pan() and _modifier_held()
+	return pan_require_button and _can_begin_pan() and _modifier_held()
 
 
 func _can_begin_pan() -> bool:
@@ -611,9 +621,18 @@ func recenter() -> void:
 	pan_changed.emit()
 
 
-func _sync_pan_gesture() -> void:
+func _start_drag(action: StringName, event: InputEvent = null) -> void:
+	_drag_action = action
+	_pan.interrupt_return()
+	_capture_mouse(event.position if event is InputEventMouse else get_viewport().get_mouse_position())
+
+
+# Resume a held key after rotation or a menu, but never recapture the mouse while cancelling a gesture.
+func _sync_pan_gesture(resume_key := false) -> void:
 	if is_panning() and _drag_action != pan_action and not _modifier_held():
 		_finish_drag()
+	if resume_key and not pan_require_button and _can_begin_pan() and _modifier_held():
+		_start_drag(pan_modifier_action)
 	var gesture := _Gesture.IDLE
 	if is_panning():
 		gesture = _Gesture.DRAGGING
@@ -1038,6 +1057,8 @@ func get_turn_speed_warning(target_turn_speed: float) -> String:
 func _validate_property(property: Dictionary) -> void:
 	var field := String(property.name)
 	if (field.begins_with("pan_") and field != "pan_enabled" and not pan_enabled) \
+			or (field == "pan_require_button" and pan_modifier_action == &"") \
+			or (field == "pan_drag_action" and (pan_modifier_action == &"" or not pan_require_button)) \
 			or (field == "pan_bounds" and not pan_limit_to_bounds):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
@@ -1048,7 +1069,9 @@ func _input_actions() -> Array[StringName]:
 		if pan_action != &"":
 			actions.append(pan_action)
 		if pan_modifier_action != &"":
-			actions.append_array([pan_modifier_action, pan_drag_action])
+			actions.append(pan_modifier_action)
+			if pan_require_button:
+				actions.append(pan_drag_action)
 	return actions
 
 
@@ -1060,9 +1083,10 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("The near/far distance and min/max pitch ranges must be ordered.")
 	# Project settings, not InputMap: in the editor InputMap holds only the editor's own actions.
 	if pan_enabled:
-		if (pan_action == &"" and pan_modifier_action == &"") \
-				or (pan_modifier_action != &"" and pan_drag_action == &""):
-			warnings.append("Assign a pan action or both the pan modifier and drag actions.")
+		if pan_action == &"" and pan_modifier_action == &"":
+			warnings.append("Assign a pan action or a pan modifier action.")
+		elif pan_modifier_action != &"" and pan_require_button and pan_drag_action == &"":
+			warnings.append("Assign a pan drag action or turn off Require Button.")
 		if pan_limit_to_bounds and is_instance_valid(pan_bounds) and not (pan_bounds.shape is BoxShape3D \
 				or pan_bounds.shape is CylinderShape3D):
 			warnings.append("Pan Bounds needs a box or cylinder.")

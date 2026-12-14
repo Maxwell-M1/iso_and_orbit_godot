@@ -14,7 +14,8 @@ extends UiScreen
 ## Settings that decide whether other controls of the window can be changed (see [method _update_dependent_rows]).
 const _DEPENDENCY_KEYS: Array[StringName] = [
 	GameSettings.CAMERA_KEYS_MODE, GameSettings.INTERACTION_MODE, GameSettings.JUMP, GameSettings.SPRINT,
-	GameSettings.FATIGUE, GameSettings.CAMERA_PAN, GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD,
+	GameSettings.FATIGUE, GameSettings.CAMERA_PAN, GameSettings.CAMERA_PAN_REQUIRE_BUTTON,
+	GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD,
 	GameSettings.CAMERA_ALIGN_PITCH, GameSettings.CAMERA_ALIGN_HEIGHT, GameSettings.CHARACTER_HOVER,
 	GameSettings.IMAGE_GLOW, GameSettings.IMAGE_FOG, GameSettings.IMAGE_SSAO,
 	GameSettings.GRAPHICS_UPSCALER, GameSettings.GRAPHICS_SHADOWS, GameSettings.GRAPHICS_VOLUMETRIC_FOG,
@@ -25,7 +26,9 @@ const _DEPENDENCY_KEYS: Array[StringName] = [
 @onready var _pan_speed_row: Control = %PanSpeedRow
 @onready var _pan_speed: SettingSlider = %PanSpeed
 @onready var _pan_inverted: CheckButton = %PanInverted
+@onready var _pan_require_button: CheckButton = %PanRequireButton
 @onready var _pan_hint: Label = %PanHint
+@onready var _pan_button_hint: Label = %PanButtonHint
 @onready var _follow_time_row: Control = %FollowTimeRow
 @onready var _follow_time: SettingSlider = %FollowTime
 @onready var _follow_except_toward: CheckButton = %FollowExceptToward
@@ -238,7 +241,11 @@ func _update_dependent_rows() -> void:
 	_set_enabled(_pan_return, pan, _pan_return_row)
 	_set_enabled(_pan_speed, pan, _pan_speed_row)
 	_set_enabled(_pan_inverted, pan)
+	_set_enabled(_pan_require_button, pan)
+	_pan_button_hint.visible = Settings.get_value(GameSettings.CAMERA_PAN_REQUIRE_BUTTON)
+	_pan_hint.visible = not _pan_button_hint.visible
 	_pan_hint.modulate.a = 1.0 if pan else 0.5
+	_pan_button_hint.modulate.a = _pan_hint.modulate.a
 	_set_enabled(_follow_time, follow, _follow_time_row)
 	_set_enabled(_follow_except_toward, follow)
 	_set_enabled(_follow_except_toward_angle, follow and except_toward, _follow_except_toward_row)

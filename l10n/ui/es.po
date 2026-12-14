@@ -212,6 +212,14 @@ msgid "On release"
 msgstr "Al soltar"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_drag}"
+msgstr "Mantener pulsado {camera_pan_drag}"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+msgstr "Mantén pulsado {camera_pan_modifier} o {camera_pan} y mueve el ratón para desplazar la cámara."
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
 msgstr "Arrastra con {camera_pan} o {camera_pan_modifier} + {camera_pan_drag} para mover la cámara."
 

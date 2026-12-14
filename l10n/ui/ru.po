@@ -212,6 +212,14 @@ msgid "On release"
 msgstr "При отпускании"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_drag}"
+msgstr "Зажимать {camera_pan_drag}"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+msgstr "Чтобы сместить камеру, удерживайте {camera_pan_modifier} или {camera_pan} и двигайте мышь."
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
 msgstr "Чтобы сместить камеру, удерживайте {camera_pan} или {camera_pan_modifier} + {camera_pan_drag} и двигайте мышь."
 

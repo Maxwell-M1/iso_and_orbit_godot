@@ -56,6 +56,8 @@ const CAMERA_MOUSE_PITCH := &"camera/mouse_pitch"
 const CAMERA_PAN := &"camera/pan"
 ## Move the camera opposite to the mouse (OrbitCameraRig.pan_inverted).
 const CAMERA_PAN_INVERTED := &"camera/pan_inverted"
+## Require a mouse button alongside the pan key (OrbitCameraRig.pan_require_button).
+const CAMERA_PAN_REQUIRE_BUTTON := &"camera/pan_require_button"
 ## When to centre the camera on the hero after a drag (OrbitCameraRig.PanReturn).
 const CAMERA_PAN_RETURN := &"camera/pan_return"
 ## Distance per mouse movement as a percentage of the default (OrbitCameraRig.pan_speed).
@@ -250,6 +252,7 @@ const DEFAULTS := {
 	CAMERA_MOUSE_PITCH: false,
 	CAMERA_PAN: true,
 	CAMERA_PAN_INVERTED: false,
+	CAMERA_PAN_REQUIRE_BUTTON: false,
 	CAMERA_PAN_RETURN: OrbitCameraRig.PanReturn.ON_MOVEMENT,
 	CAMERA_PAN_SPEED: 100.0,
 	CAMERA_FOLLOW: false,
@@ -415,7 +418,7 @@ func set_value(key: StringName, value: Variant) -> void:
 
 func _bound_value(key: StringName, value: Variant) -> Variant:
 	var default: Variant = _scene_defaults.get(key, DEFAULTS[key])
-	if key == CAMERA_PAN or key == CAMERA_PAN_INVERTED:
+	if key == CAMERA_PAN or key == CAMERA_PAN_INVERTED or key == CAMERA_PAN_REQUIRE_BUTTON:
 		return value if value is bool else default
 	if key == INTERACTION_MODE:
 		var valid_modes := [InteractionMode.BOTH, InteractionMode.MOUSE_ONLY, InteractionMode.KEY_ONLY]

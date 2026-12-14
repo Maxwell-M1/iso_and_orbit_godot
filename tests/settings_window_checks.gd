@@ -180,41 +180,59 @@ func _check_ui_root_departure() -> void:
 func _check_pan_settings(screen: UiScreen, settings: GameSettings) -> void:
 	var pan := screen.find_child("CameraPan") as CheckButton
 	var inverted := screen.find_child("PanInverted") as CheckButton
+	var require_button := screen.find_child("PanRequireButton") as CheckButton
+	_expect(require_button != null, "the player can opt into holding the drag button with C")
 	_expect(pan != null and inverted != null, "the camera tab offers pan and direction switches")
-	if pan == null or inverted == null:
+	if pan == null or inverted == null or require_button == null:
 		return
 	_expect(pan.key == GameSettings.CAMERA_PAN and inverted.key == GameSettings.CAMERA_PAN_INVERTED,
 			"the two switches are bound to the pan and direction settings")
 	var mode := screen.find_child("PanReturn") as OptionButton
 	var speed := screen.find_child("PanSpeed") as HSlider
 	var hint := screen.find_child("PanHint") as Label
+	var button_hint := screen.find_child("PanButtonHint") as Label
+	var drag := InputNames.of_action(_rig.pan_drag_action)
+	_expect(require_button.key == GameSettings.CAMERA_PAN_REQUIRE_BUTTON and not require_button.button_pressed
+			and not GameSettings.DEFAULTS[require_button.key] and not _rig.pan_require_button
+			and require_button.text.contains(drag) and hint.visible and not button_hint.visible
+			and hint.text.contains(InputNames.of_action(_rig.pan_modifier_action)) and not hint.text.contains(drag),
+			"the default hint and controls show key pan without the drag button")
 	_expect(pan.button_pressed and _rig.pan_enabled and not inverted.button_pressed and not _rig.pan_inverted
 			and GameSettings.DEFAULTS[pan.key] and not GameSettings.DEFAULTS[inverted.key],
 			"the demo starts with pan on and inversion off in the scene, preferences and controls")
+	require_button.button_pressed = true
+	_expect(_rig.pan_require_button and settings.get_value(require_button.key)
+			and not hint.visible and button_hint.visible and button_hint.text.contains(drag),
+			"requiring a button updates the gesture and shows the matching binding")
 	inverted.button_pressed = true
 	_expect(_rig.pan_inverted and settings.get_value(inverted.key), "inverting pan updates the camera and preference")
 	pan.button_pressed = false
 	_expect(not _rig.pan_enabled and not settings.get_value(pan.key) and mode.disabled and not speed.editable
-			and inverted.disabled and hint.modulate.a < 1.0 and mode.get_parent().modulate.a < 1.0
+			and inverted.disabled and require_button.disabled and button_hint.modulate.a < 1.0
+			and hint.modulate.a < 1.0 and mode.get_parent().modulate.a < 1.0
 			and speed.get_parent().modulate.a < 1.0, "turning pan off locks and dims all dependent rows and the hint")
 	var saved := GameSettings.new()
 	saved.path = fixture_path("camera-pan.cfg")
 	saved.set_value(pan.key, settings.get_value(pan.key))
 	saved.set_value(inverted.key, settings.get_value(inverted.key))
+	saved.set_value(require_button.key, settings.get_value(require_button.key))
 	saved.save()
 	var restored := GameSettings.new()
 	restored.path = saved.path
-	_expect(not restored.get_value(pan.key) and restored.get_value(inverted.key),
-			"both pan switches survive reloading a settings file")
+	_expect(not restored.get_value(pan.key) and restored.get_value(inverted.key)
+			and restored.get_value(require_button.key), "all pan switches survive reloading a settings file")
 	saved.free()
 	restored.free()
 	pan.button_pressed = true
 	_expect(_rig.pan_enabled and not mode.disabled and speed.editable and not inverted.disabled and _rig.pan_inverted
+			and not require_button.disabled and _rig.pan_require_button and button_hint.modulate.a == 1.0
 			and mode.get_parent().modulate.a == 1.0 and speed.get_parent().modulate.a == 1.0
 			and hint.modulate.a == 1.0, "turning pan back on keeps the direction and restores the controls")
 	settings.set_value(pan.key, 0)
 	settings.set_value(inverted.key, "true")
-	_expect(_rig.pan_enabled and not _rig.pan_inverted and pan.button_pressed and not inverted.button_pressed,
+	settings.set_value(require_button.key, "true")
+	_expect(_rig.pan_enabled and not _rig.pan_inverted and pan.button_pressed and not inverted.button_pressed
+			and not _rig.pan_require_button and not require_button.button_pressed and hint.visible,
 			"non-boolean pan preferences fall back to scene defaults")
 
 

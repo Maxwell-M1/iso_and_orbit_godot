@@ -50,6 +50,7 @@ script = ExtResource("5_rig")
 target = NodePath("../Character")
 arm = NodePath("CameraArm")
 pan_enabled = true
+pan_require_button = false
 follow_time = 1.1
 follow_pitch_angle = -0.3839724354387525
 follow_pitch_time = 1.1

@@ -10,6 +10,7 @@ extends "res://tests/check_suite.gd"
 
 func _checks() -> Array[Callable]:
 	return [
+		_check_pan_key,
 		_check_pan_cursor,
 		_check_pan_modifier,
 		_check_pan_wheel,
@@ -50,8 +51,91 @@ func _pan_modifier(pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
+func _check_pan_key() -> void:
+	print("\n== camera pan: hold C without a mouse button")
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	await _settle_camera()
+	var point := _tree.root.get_visible_rect().size * Vector2(0.35, 0.57)
+	_expect(not _rig.pan_require_button, "the demo starts with the keyboard gesture alone")
+	var motion := Vector2(70, -24)
+	_send_motion(point, Vector2.ZERO)
+	await _frames(2)
+	var anchor := _tree.root.get_mouse_position()
+	_pan_modifier(true)
+	_send_motion(point + motion, motion)
+	await _ticks(2)
+	var offset := _rig.get_pan_offset()
+	_expect(_rig.is_panning() and not _rig.is_pan_ready() and _pan_cursor_at(anchor)
+			and offset.rotated(_camera.global_rotation.y).is_equal_approx(motion * 0.025),
+			"C alone pins the cursor and uses the first motion at normal pan speed")
+	_send_button(MOUSE_BUTTON_LEFT, true, point)
+	_send_button(MOUSE_BUTTON_LEFT, false, point)
+	await _ticks(2)
+	_expect(_rig.is_panning() and not _input.is_holding() and not _mover.is_moving(),
+			"a left click during key pan neither ends the gesture nor commands movement")
+	_pan_modifier(false)
+	await _ticks(2)
+	_expect(not _rig.is_panning() and not _pan_cursor_at(anchor) and _rig.can_recenter()
+			and _rig.get_pan_offset().is_equal_approx(offset), "releasing C leaves the view in place")
+	_rig.snap()
+	_send_button(MOUSE_BUTTON_RIGHT, true, point)
+	_pan_modifier(true)
+	await _frames(2)
+	_expect(_rig.is_rotating() and not _rig.is_panning(), "C cannot steal an active rotation")
+	_send_button(MOUSE_BUTTON_RIGHT, false, point)
+	await _frames(2)
+	_expect(_rig.is_panning(), "holding C starts panning after rotation without another press")
+	_hero.controls_enabled = false
+	await _frames(2)
+	_expect(not _rig.is_panning(), "the menu releases the pointer while C is held")
+	_hero.controls_enabled = true
+	await _frames(2)
+	_expect(_rig.is_panning(), "closing the menu restores key pan")
+	_pan_modifier(false)
+	var field := LineEdit.new()
+	_tree.root.add_child(field)
+	field.grab_focus()
+	_pan_modifier(true)
+	await _frames(2)
+	_expect(field.has_focus() and not _rig.is_panning(), "typing C does not capture the pointer")
+	field.release_focus()
+	await _frames(2)
+	_expect(_rig.is_panning(), "releasing keyboard focus restores key pan")
+	_rig.pan_require_button = true
+	_expect(_rig.is_pan_ready() and not _rig.is_panning(), "requiring a button frees the pointer immediately")
+	_rig.pan_require_button = false
+	await _frames(2)
+	_expect(_rig.is_panning(), "switching back uses the key that is already held")
+	_pan_modifier(false)
+	field.free()
+	await _frames(2)
+	_rig.snap()
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_RELEASE
+	_pan_modifier(true)
+	_send_motion(point + motion, motion)
+	await _ticks(2)
+	_pan_modifier(false)
+	await _ticks(35)
+	_expect(not _rig.is_panning() and _rig.get_pan_offset().is_zero_approx(),
+			"release mode returns to the hero when the key is released without a button")
+	_rig.pan_return = OrbitCameraRig.PanReturn.ON_MOVEMENT
+	var rig := OrbitCameraRig.new()
+	rig.add_child(Camera3D.new())
+	rig.pan_enabled = true
+	rig.pan_action = &""
+	rig.pan_drag_action = &""
+	_expect(rig.pan_require_button and not rig._get_configuration_warnings().is_empty(),
+			"standalone rigs still require the drag binding by default")
+	rig.pan_require_button = false
+	_expect(rig._get_configuration_warnings().is_empty() and rig.pan_drag_action not in rig._input_actions(),
+			"a key-only rig needs no mouse binding for panning")
+	rig.free()
+
+
 func _check_pan_modifier() -> void:
 	print("\n== camera pan: modifier across rotation, pauses and keyboard focus")
+	_rig.pan_require_button = true
 	await _teleport(Vector3.ZERO)
 	_rig.snap()
 	var bindings := InputMap.action_get_events(_rig.pan_modifier_action)
@@ -133,10 +217,11 @@ func _check_pan_modifier() -> void:
 	field.free()
 	await _frames(2)
 	_rig.snap()
+	_rig.pan_require_button = false
 
 
 func _check_pan_wheel() -> void:
-	print("\n== camera pan: zoom during both gestures")
+	print("\n== camera pan: zoom during all gestures")
 	var point := _tree.root.get_visible_rect().size * 0.5
 	var sharpness := _rig.zoom_sharpness
 	var zoom := _rig.get_zoom()
@@ -145,10 +230,12 @@ func _check_pan_wheel() -> void:
 	var commands := [0]
 	var count := func() -> void: commands[0] += 1
 	_input.run_requested.connect(count)
-	for button: MouseButton in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_LEFT]:
-		if button == MOUSE_BUTTON_LEFT:
+	for button: MouseButton in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_LEFT, MOUSE_BUTTON_NONE]:
+		_rig.pan_require_button = button == MOUSE_BUTTON_LEFT
+		if button != MOUSE_BUTTON_MIDDLE:
 			_pan_modifier(true)
-		_send_button(button, true, point)
+		if button != MOUSE_BUTTON_NONE:
+			_send_button(button, true, point)
 		await _frames(2)
 		commands[0] = 0
 		Input.action_press(_input.move_forward_action)
@@ -169,8 +256,9 @@ func _check_pan_wheel() -> void:
 			_expect(_rig.is_panning() and is_equal_approx(_rig.get_zoom(), before + step),
 					"wheel %d during pan with button %d changes zoom from %.2f by %.2f, got %.2f" % [
 							wheel, button, before, step, _rig.get_zoom()])
-		_send_button(button, false, point)
-		if button == MOUSE_BUTTON_LEFT:
+		if button != MOUSE_BUTTON_NONE:
+			_send_button(button, false, point)
+		if button != MOUSE_BUTTON_MIDDLE:
 			_pan_modifier(false)
 		await _frames(2)
 	_input.run_requested.disconnect(count)
@@ -196,6 +284,7 @@ func _pan_cursor_at(point: Vector2) -> bool:
 
 func _check_pan_cursor() -> void:
 	print("\n== camera pan: fixed cursor and interrupted capture")
+	_rig.pan_require_button = true
 	await _teleport(Vector3.ZERO)
 	_rig.snap()
 	await _settle_camera()
@@ -213,6 +302,7 @@ func _check_pan_cursor() -> void:
 	_expect(_rig.is_pan_ready() and not _pan_cursor_at(point), "LMB release restores the movable ready cursor")
 	_pan_modifier(false)
 	await _ticks(1)
+	_rig.pan_require_button = false
 	var cursors := _main.get_node("CursorController") as CursorController
 	cursors.pin_cursor(Input.CURSOR_HELP, point)
 	_rig.recenter()
@@ -266,6 +356,7 @@ func _check_camera_pan() -> void:
 	await _ticks(7)
 	_expect(not button.visible and _rig.get_pan_offset().length() < offset.length()
 			and not _rig.get_pan_offset().is_zero_approx(), "the shortcut returns smoothly")
+	_rig.pan_require_button = true
 	_pan_modifier(true)
 	await _ticks(1)
 	_expect(_rig.is_pan_ready(), "C shows the ready cursor")
@@ -370,6 +461,7 @@ func _check_camera_pan() -> void:
 		_expect(is_equal_approx(_rig.get_zoom(), zoom) and _rig.get_pan_offset().is_equal_approx(expected),
 				"double pan speed follows the turned view at zoom %s regardless of cursor position" % zoom)
 	_rig.pan_speed = 100.0
+	_rig.pan_require_button = false
 	_rig.look_along(original_direction)
 	await _zoom_to(original_zoom)
 
@@ -378,6 +470,7 @@ func _check_disabled_pan() -> void:
 	print("\n== camera pan: disabled in the demo settings")
 	var settings: GameSettings = _tree.root.get_node(^"Settings")
 	var key := GameSettings.CAMERA_PAN
+	settings.set_value(GameSettings.CAMERA_PAN_REQUIRE_BUTTON, true)
 	await _teleport(Vector3.ZERO)
 	_rig.snap()
 	var point := _tree.root.get_visible_rect().size * 0.5
@@ -407,6 +500,7 @@ func _check_disabled_pan() -> void:
 	_pan_modifier(false)
 	await _frames(2)
 	settings.set_value(key, true)
+	settings.set_value(GameSettings.CAMERA_PAN_REQUIRE_BUTTON, false)
 	await _teleport(Vector3.ZERO)
 	_rig.snap()
 

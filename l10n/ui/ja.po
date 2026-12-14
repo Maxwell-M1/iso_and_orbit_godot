@@ -212,6 +212,14 @@ msgid "On release"
 msgstr "ボタンを離したとき"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_drag}"
+msgstr "{camera_pan_drag}を押し続ける"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Hold {camera_pan_modifier} or {camera_pan} and move the mouse to pan."
+msgstr "{camera_pan_modifier} または {camera_pan} を押しながらマウスを動かすと、カメラが平行移動します。"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Drag with {camera_pan} or {camera_pan_modifier} + {camera_pan_drag} to move the camera."
 msgstr "{camera_pan} または {camera_pan_modifier} + {camera_pan_drag} でドラッグするとカメラを移動できます。"
 
