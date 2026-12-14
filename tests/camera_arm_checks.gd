@@ -21,6 +21,7 @@ func _checks() -> Array[Callable]:
 		_check_keep_out,
 		_check_wall_at_camera,
 		_check_occlusion,
+		_check_fence_clearance,
 		_check_ignored_groups,
 		_check_fade,
 		_check_panned_arm,
@@ -219,6 +220,32 @@ func _check_occlusion() -> void:
 	_expect(absf(grazed - full) < 0.001, "the arm passes close by a column: the camera stays where it is")
 	_free(column)
 	await _frames(3)
+
+
+## The same fence at different fractions of the sweep, independent of the zoom left by an earlier check.
+func _check_fence_clearance() -> void:
+	print("\n== camera sphere clearance at a fence")
+	var face := _strip(0.0, 2.0, 2.0)
+	var fence := await _add_box(face + Vector3.BACK * 0.15, Vector3(6, 4, 0.3))
+	var arm := CameraArm.new()
+	arm.add_child(Camera3D.new())
+	_main.add_child(arm)
+	for pull_in in [false, true]:
+		arm.pull_in_on_occlusion = pull_in
+		var worst := 0.0
+		for distance: float in [13.25, 14.0, 20.0, 65.0, 100.0]:
+			arm.length = distance
+			for shift: float in [-0.03, -0.025, 0.0, 0.025, 0.03]:
+				var to_face := (6.9 if pull_in else arm.length - 0.4) + shift
+				arm.global_position = face + Vector3.FORWARD * to_face
+				arm.snap()
+				var gap := face.z - arm.camera.global_position.z
+				worst = maxf(worst, absf(gap - arm.probe_radius))
+		print("pull in %s: largest clearance error %.5f m" % [pull_in, worst])
+		_expect(worst < 0.01, "the camera stops one radius from the fence across zoom levels (pull in %s)" % pull_in)
+	_free(arm)
+	_free(fence)
+	await _ticks(1)
 
 
 ## Bodies in the camera_ignore group (themselves or under a folder node in that group) do not get in the arm's way.

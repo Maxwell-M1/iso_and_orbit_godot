@@ -28,6 +28,8 @@ extends Node3D
 const _MAX_IGNORED_HITS := 8
 # Reach in metres both above and below the sample point so the focus can follow a cliff in either direction.
 const _SURFACE_REACH := 100.0
+# Refine a contact only if the gap between the safe and unsafe positions exceeds 5 mm.
+const _SWEEP_PRECISION := 0.005
 # The points of [member occlusion_points] by default. Given as a constant, so that the editor knows the default and
 # saves the property into a scene only when it is changed.
 const _DEFAULT_OCCLUSION_POINTS: PackedVector3Array = [
@@ -439,6 +441,29 @@ func _cast_ray(from: Vector3, to: Vector3) -> Dictionary:
 	return {}
 
 
+# A long cast can leave several centimetres between the last safe position and the first unsafe one.
+# Include a small margin at both ends so rounding cannot turn a grazing contact into a miss.
+func _cast_sphere(from: Vector3, motion: Vector3) -> PackedFloat32Array:
+	_shape_query.transform = Transform3D(Basis.IDENTITY, from)
+	_shape_query.motion = motion
+	var bounds := _space.cast_motion(_shape_query)
+	if bounds[0] >= 1.0:
+		return bounds
+	var distance := motion.length()
+	if (bounds[1] - bounds[0]) * distance <= _SWEEP_PRECISION:
+		return bounds
+	var margin := _SWEEP_PRECISION / distance
+	var start := maxf(0.0, bounds[0] - margin)
+	var end := minf(1.0, bounds[1] + margin)
+	_shape_query.transform = Transform3D(Basis.IDENTITY, from + motion * start)
+	_shape_query.motion = motion * (end - start)
+	var refined := _space.cast_motion(_shape_query)
+	if refined[0] < 1.0:
+		bounds[0] = lerpf(start, end, refined[0])
+		bounds[1] = lerpf(start, end, refined[1])
+	return bounds
+
+
 ## The share of the path from [param from] to [param to] that the camera sphere covers without touching anything. If
 ## the list [param only] is set, only these bodies stop the sphere; it passes the others. The sphere does not see the
 ## bodies it touches already at the start of the path (that is how physics works): so the path starts in free space.
@@ -450,11 +475,9 @@ func _sweep(from: Vector3, to: Vector3, only: Array[RID] = []) -> float:
 		var exclude: Array[RID] = _ignored.duplicate()
 		exclude.append_array(passed)
 		_shape_query.exclude = exclude
-		_shape_query.transform = Transform3D(Basis.IDENTITY, from)
-		_shape_query.motion = to - from
-		var fractions := _space.cast_motion(_shape_query)
+		var fractions := _cast_sphere(from, to - from)
 		safe = fractions[0]
-		if fractions[1] >= 1.0 or (ignored_groups.is_empty() and only.is_empty()):
+		if safe >= 1.0 or (ignored_groups.is_empty() and only.is_empty()):
 			return safe
 		# What the sphere touched: skip the bodies from ignored_groups and those not in [param only], and continue. At
 		# the contact point, the sphere only touches the body, and the intersection check may miss it: use a slightly
