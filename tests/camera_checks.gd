@@ -14,6 +14,7 @@ func _checks() -> Array[Callable]:
 		_check_pan_modifier,
 		_check_pan_wheel,
 		_check_camera_pan,
+		_check_disabled_pan,
 		_check_pan_limits,
 		_check_camera_follow,
 		_check_camera_follow_toward,
@@ -369,6 +370,43 @@ func _check_camera_pan() -> void:
 	_rig.pan_speed = 100.0
 	_rig.look_along(original_direction)
 	await _zoom_to(original_zoom)
+
+
+func _check_disabled_pan() -> void:
+	print("\n== camera pan: disabled in the demo settings")
+	var settings: GameSettings = _tree.root.get_node(^"Settings")
+	var key := GameSettings.CAMERA_PAN
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
+	var point := _tree.root.get_visible_rect().size * 0.5
+	var button := _main.get_node("Hud/Recenter") as Button
+	_send_button(MOUSE_BUTTON_MIDDLE, true, point)
+	_send_motion(point, Vector2(85, 0))
+	_send_button(MOUSE_BUTTON_MIDDLE, false, point)
+	_pan_modifier(true)
+	await _frames(2)
+	_expect(button.visible and _rig.is_pan_ready(), "the held view offers both the shortcut and another drag")
+	settings.set_value(key, false)
+	_expect(not button.visible and not _rig.is_pan_ready() and _rig.get_pan_offset() == Vector2.ZERO,
+			"disabling pan removes the offset, shortcut and ready cursor immediately")
+	_send_button(MOUSE_BUTTON_MIDDLE, true, point)
+	_send_motion(point, Vector2(85, 0))
+	await _frames(2)
+	_expect(not _rig.is_panning() and _rig.get_pan_offset() == Vector2.ZERO, "MMB has no effect with pan off")
+	_send_button(MOUSE_BUTTON_MIDDLE, false, point)
+	var goal := Vector3(3, 0, 3)
+	var screen := _camera.unproject_position(goal)
+	_send_button(MOUSE_BUTTON_LEFT, true, screen)
+	await _frames(2)
+	_send_button(MOUSE_BUTTON_LEFT, false, screen)
+	await _ticks(6)
+	_expect(_mover.is_moving() and _mover.get_destination().distance_to(goal) < 0.05 and not button.visible,
+			"C and LMB issue an ordinary movement command with pan off")
+	_pan_modifier(false)
+	await _frames(2)
+	settings.set_value(key, true)
+	await _teleport(Vector3.ZERO)
+	_rig.snap()
 
 
 func _check_pan_limits() -> void:

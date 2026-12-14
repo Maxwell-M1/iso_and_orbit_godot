@@ -14,12 +14,18 @@ extends UiScreen
 ## Settings that decide whether other controls of the window can be changed (see [method _update_dependent_rows]).
 const _DEPENDENCY_KEYS: Array[StringName] = [
 	GameSettings.CAMERA_KEYS_MODE, GameSettings.INTERACTION_MODE, GameSettings.JUMP, GameSettings.SPRINT,
-	GameSettings.FATIGUE, GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD,
+	GameSettings.FATIGUE, GameSettings.CAMERA_PAN, GameSettings.CAMERA_FOLLOW, GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD,
 	GameSettings.CAMERA_ALIGN_PITCH, GameSettings.CAMERA_ALIGN_HEIGHT, GameSettings.CHARACTER_HOVER,
 	GameSettings.IMAGE_GLOW, GameSettings.IMAGE_FOG, GameSettings.IMAGE_SSAO,
 	GameSettings.GRAPHICS_UPSCALER, GameSettings.GRAPHICS_SHADOWS, GameSettings.GRAPHICS_VOLUMETRIC_FOG,
 ]
 
+@onready var _pan_return_row: Control = %PanReturnRow
+@onready var _pan_return: OptionButton = %PanReturn
+@onready var _pan_speed_row: Control = %PanSpeedRow
+@onready var _pan_speed: SettingSlider = %PanSpeed
+@onready var _pan_inverted: CheckButton = %PanInverted
+@onready var _pan_hint: Label = %PanHint
 @onready var _follow_time_row: Control = %FollowTimeRow
 @onready var _follow_time: SettingSlider = %FollowTime
 @onready var _follow_except_toward: CheckButton = %FollowExceptToward
@@ -216,6 +222,7 @@ func _update_dependent_rows() -> void:
 	var jump: bool = Settings.get_value(GameSettings.JUMP)
 	var sprint: bool = Settings.get_value(GameSettings.SPRINT)
 	var fatigue: bool = Settings.get_value(GameSettings.FATIGUE)
+	var pan: bool = Settings.get_value(GameSettings.CAMERA_PAN)
 	var follow: bool = Settings.get_value(GameSettings.CAMERA_FOLLOW)
 	var except_toward: bool = Settings.get_value(GameSettings.CAMERA_FOLLOW_EXCEPT_TOWARD)
 	var align_pitch: bool = Settings.get_value(GameSettings.CAMERA_ALIGN_PITCH)
@@ -228,6 +235,10 @@ func _update_dependent_rows() -> void:
 	_set_enabled(_sprint_bonus, sprint, _sprint_bonus_row)
 	_set_enabled(_fatigue, sprint)
 	_set_enabled(_sprint_duration, sprint and fatigue, _sprint_duration_row)
+	_set_enabled(_pan_return, pan, _pan_return_row)
+	_set_enabled(_pan_speed, pan, _pan_speed_row)
+	_set_enabled(_pan_inverted, pan)
+	_pan_hint.modulate.a = 1.0 if pan else 0.5
 	_set_enabled(_follow_time, follow, _follow_time_row)
 	_set_enabled(_follow_except_toward, follow)
 	_set_enabled(_follow_except_toward_angle, follow and except_toward, _follow_except_toward_row)

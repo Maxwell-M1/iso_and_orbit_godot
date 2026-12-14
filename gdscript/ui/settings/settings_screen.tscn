@@ -501,7 +501,14 @@ theme_type_variation = &"HintLabel"
 text = "How the camera tilts and how far away it stays at each height."
 autowrap_mode = 3
 
+[node name="CameraPan" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1763450902]
+layout_mode = 2
+text = "Camera pan"
+script = ExtResource("2_check")
+key = &"camera/pan"
+
 [node name="PanReturnRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=145127496]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PanReturnLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanReturnRow" unique_id=558998520]
@@ -510,6 +517,7 @@ size_flags_horizontal = 3
 text = "Return to hero"
 
 [node name="PanReturn" type="OptionButton" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanReturnRow" unique_id=1477654017]
+unique_name_in_owner = true
 layout_mode = 2
 selected = 0
 item_count = 2
@@ -521,6 +529,7 @@ script = ExtResource("3_option")
 key = &"camera/pan_return"
 
 [node name="PanSpeedRow" type="HBoxContainer" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1005576269]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PanSpeedLabel" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanSpeedRow" unique_id=1649845233]
@@ -529,6 +538,7 @@ size_flags_horizontal = 3
 text = "Camera pan speed"
 
 [node name="PanSpeed" type="HSlider" parent="Center/Window/Layout/Tabs/Camera/Page/List/PanSpeedRow" unique_id=314707667 node_paths=PackedStringArray("value_label")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -547,7 +557,15 @@ layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
+[node name="PanInverted" type="CheckButton" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=86609754]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Invert camera pan"
+script = ExtResource("2_check")
+key = &"camera/pan_inverted"
+
 [node name="PanHint" type="Label" parent="Center/Window/Layout/Tabs/Camera/Page/List" unique_id=1466015000]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_type_variation = &"HintLabel"

@@ -177,6 +177,47 @@ func _check_ui_root_departure() -> void:
 	await _frames(2)
 
 
+func _check_pan_settings(screen: UiScreen, settings: GameSettings) -> void:
+	var pan := screen.find_child("CameraPan") as CheckButton
+	var inverted := screen.find_child("PanInverted") as CheckButton
+	_expect(pan != null and inverted != null, "the camera tab offers pan and direction switches")
+	if pan == null or inverted == null:
+		return
+	_expect(pan.key == GameSettings.CAMERA_PAN and inverted.key == GameSettings.CAMERA_PAN_INVERTED,
+			"the two switches are bound to the pan and direction settings")
+	var mode := screen.find_child("PanReturn") as OptionButton
+	var speed := screen.find_child("PanSpeed") as HSlider
+	var hint := screen.find_child("PanHint") as Label
+	_expect(pan.button_pressed and _rig.pan_enabled and not inverted.button_pressed and not _rig.pan_inverted
+			and GameSettings.DEFAULTS[pan.key] and not GameSettings.DEFAULTS[inverted.key],
+			"the demo starts with pan on and inversion off in the scene, preferences and controls")
+	inverted.button_pressed = true
+	_expect(_rig.pan_inverted and settings.get_value(inverted.key), "inverting pan updates the camera and preference")
+	pan.button_pressed = false
+	_expect(not _rig.pan_enabled and not settings.get_value(pan.key) and mode.disabled and not speed.editable
+			and inverted.disabled and hint.modulate.a < 1.0 and mode.get_parent().modulate.a < 1.0
+			and speed.get_parent().modulate.a < 1.0, "turning pan off locks and dims all dependent rows and the hint")
+	var saved := GameSettings.new()
+	saved.path = fixture_path("camera-pan.cfg")
+	saved.set_value(pan.key, settings.get_value(pan.key))
+	saved.set_value(inverted.key, settings.get_value(inverted.key))
+	saved.save()
+	var restored := GameSettings.new()
+	restored.path = saved.path
+	_expect(not restored.get_value(pan.key) and restored.get_value(inverted.key),
+			"both pan switches survive reloading a settings file")
+	saved.free()
+	restored.free()
+	pan.button_pressed = true
+	_expect(_rig.pan_enabled and not mode.disabled and speed.editable and not inverted.disabled and _rig.pan_inverted
+			and mode.get_parent().modulate.a == 1.0 and speed.get_parent().modulate.a == 1.0
+			and hint.modulate.a == 1.0, "turning pan back on keeps the direction and restores the controls")
+	settings.set_value(pan.key, 0)
+	settings.set_value(inverted.key, "true")
+	_expect(_rig.pan_enabled and not _rig.pan_inverted and pan.button_pressed and not inverted.button_pressed,
+			"non-boolean pan preferences fall back to scene defaults")
+
+
 func _check_settings_window() -> void:
 	var hint: DemoControlsHint = _main.get_node("ControlsHint")
 	print("\n== settings window (F10)")
@@ -250,6 +291,7 @@ func _check_settings_window() -> void:
 	var pan_return := screen.find_child("PanReturn") as OptionButton
 	var pan_speed := screen.find_child("PanSpeed") as HSlider
 	var pan_speed_text := screen.find_child("PanSpeedValue") as Label
+	_check_pan_settings(screen, settings)
 	var turn_sensitivity := _rig.mouse_sensitivity
 	_expect(pan_speed.value == 100.0 and pan_speed_text.text == "100%"
 			and Vector2(pan_speed.min_value, pan_speed.max_value) == GameSettings.CAMERA_PAN_SPEED_RANGE,

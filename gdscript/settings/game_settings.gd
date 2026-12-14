@@ -52,6 +52,8 @@ const CHARACTER_LOOK := &"character/look"
 const CHARACTER_HOVER := &"character/hover"
 ## RMB pitches the camera with vertical mouse movement (OrbitCameraRig.mouse_pitch).
 const CAMERA_MOUSE_PITCH := &"camera/mouse_pitch"
+const CAMERA_PAN := &"camera/pan"
+const CAMERA_PAN_INVERTED := &"camera/pan_inverted"
 ## When to centre the camera on the hero after a drag (OrbitCameraRig.PanReturn).
 const CAMERA_PAN_RETURN := &"camera/pan_return"
 ## Distance per mouse movement as a percentage of the default (OrbitCameraRig.pan_speed).
@@ -244,6 +246,8 @@ const DEFAULTS := {
 	CHARACTER_LOOK: 8,  # necromancer
 	CHARACTER_HOVER: false,
 	CAMERA_MOUSE_PITCH: false,
+	CAMERA_PAN: true,
+	CAMERA_PAN_INVERTED: false,
 	CAMERA_PAN_RETURN: OrbitCameraRig.PanReturn.ON_MOVEMENT,
 	CAMERA_PAN_SPEED: 100.0,
 	CAMERA_FOLLOW: false,
@@ -409,6 +413,8 @@ func set_value(key: StringName, value: Variant) -> void:
 
 func _bound_value(key: StringName, value: Variant) -> Variant:
 	var default: Variant = _scene_defaults.get(key, DEFAULTS[key])
+	if key == CAMERA_PAN or key == CAMERA_PAN_INVERTED:
+		return value if value is bool else default
 	if key == INTERACTION_MODE:
 		var valid_modes := [InteractionMode.BOTH, InteractionMode.MOUSE_ONLY, InteractionMode.KEY_ONLY]
 		return value if value in valid_modes else default

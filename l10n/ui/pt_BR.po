@@ -188,6 +188,14 @@ msgid "Camera"
 msgstr "Câmera"
 
 #: gdscript/ui/settings/settings_screen.tscn
+msgid "Camera pan"
+msgstr "Deslocamento da câmera"
+
+#: gdscript/ui/settings/settings_screen.tscn
+msgid "Invert camera pan"
+msgstr "Inverter o deslocamento da câmera"
+
+#: gdscript/ui/settings/settings_screen.tscn
 msgid "Camera pan speed"
 msgstr "Velocidade de deslocamento da câmera"
 
