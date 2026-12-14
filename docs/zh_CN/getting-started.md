@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
+<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
 # 快速上手
 
 [← 文档目录](index.md)
@@ -7,7 +7,7 @@
 
 ## 环境要求
 
-- **Godot 4.7.2**（标准版即可；本项目为纯 GDScript，不需要 .NET SDK）。
+- **Godot 4.7.2 或 4.8**（标准版即可；本项目为纯 GDScript，不需要 .NET SDK）。
 - **无外部依赖：** Jolt Physics 已内置于 Godot，渲染器为 Forward+，所有模型、纹理和音效均已包含在仓库中。
 
 ## 打开并运行
@@ -71,7 +71,7 @@
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-将 `godot` 替换为你的 Godot 4.7.2 可执行文件（在 Windows 上请使用 `_console.exe` 版本以查看标准输出和正确的退出码）。在新克隆的仓库上，请先执行一次导入——在编辑器中打开或运行 `godot --headless --path . --import`。详见[测试](testing.md)。
+将 `godot` 替换为你的 Godot 4.7.2 或 4.8 可执行文件（在 Windows 上请使用 `_console.exe` 版本以查看标准输出和正确的退出码）。在新克隆的仓库上，请先执行一次导入——在编辑器中打开或运行 `godot --headless --path . --import`。详见[测试](testing.md)。
 
 ## 下一步
 

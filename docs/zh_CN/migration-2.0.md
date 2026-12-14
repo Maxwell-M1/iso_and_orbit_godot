@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
+<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
 # 从 1.3.0 迁移到 2.0.0
 
 [← 文档目录](index.md)
@@ -156,6 +156,7 @@ func change_level(path: String, spawn_name := &"default", title := "", held := f
 | 物理刻组件 | `CharacterTickComponent`、`CharacterComponentState`、`add_tick_component()`、`remove_tick_component()`（供 `CharacterHover` 使用） |
 | 移动控制器与巡逻可观测性 | `NavigationMover.get_distance_left()`、`command_given`、`COMMANDS`、`reset()`、`apply_command()`、`MoverState`、`capture_state()`、`restore_state()`、`notify_replayed()`；`PatrolController.state_changed`、`get_blocker()` |
 | 输入与点击标记 | `PointClickMoveInput.hold_ended`、`is_holding()`、`HoldSteer`、`get_hold_steer()`、`hold_steer_changed`；`ClickMarker.show_at(point, normal = Vector3.UP)` |
+| 镜头平移 | 现有相机默认关闭平移。启用 `pan_enabled` 即可使用。启用 `pan_require_button` 后，需要同时按住修饰键和鼠标按钮。直接绑定的平移按钮仍然有效。调用 `recenter()` 可回到目标。 |
 | 相机可观测性 | `OrbitCameraRig.rotating_changed`、`end_rotation()`（在持续运行的游戏上打开窗口时释放环绕，如网络游戏中）；`CameraArm.get_fade()`（以及更换 `fade_target` 时自动清理淡出） |
 | 体力与监视器 | `StaminaState`、`recovers_by_itself`、`advance()`、`capture_state()`、`restore_state()`、`notify_replayed()`；`CharacterMonitor` 运行时切换 `character` 与网络副本坡度读数 |
 | 外观 | `CharacterAppearance.look` 属性（`get_look()`/`set_look()`）；`slot` 未设置时 `get_model()` 返回 `null` |

@@ -14,3 +14,5 @@
   (Windows: its DPI, checked twice a second; macOS: logical points), live `cursor_scale` and display scale updates,
   a warning for VRAM-compressed frames, zero-allocation cached frame swapping, active-shape-only animation ticking
   with clean headless testing support, and cursors registered again when the controller enters the tree again.
+
+See the [migration guide from 1.3.0](../../../docs/en/migration-2.0.md) in the demo repository.

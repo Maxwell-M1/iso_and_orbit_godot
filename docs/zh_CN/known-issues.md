@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
+<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
 # 已知问题
 
 [← 文档目录](index.md)
@@ -17,7 +17,7 @@
 - **向上轴必须为 +Y：** `GroundCharacter` 及其辅助组件要求 `up_direction = Vector3.UP`。
 - **移动角色之间没有动态避让：** `NavigationMover` 未使用 RVO 避让。第 2 物理层上的移动角色会相互碰撞阻挡，`PatrolController` 会暂停直至道路畅通。静止的地标 NPC 位于第 1 层并已烘焙进导航网格。
 - **导航网格为预烘焙：** 运行时移动障碍物不会更新路径；编辑关卡几何体后请在编辑器中重新烘焙（见[重新烘焙导航网格](systems/world-and-navigation.md#重新烘焙导航网格)）。
-- **已验证的引擎与渲染器：** 完整演示已在 Godot 4.7.2、Jolt Physics 与 Forward+ 上验证。核心移动、角色、重放和移动驱动源测试套件同样可在 GodotPhysics3D 上通过（见[物理刻率与可选测试套件](testing.md#物理刻率与可选测试套件)）。`OccludedSilhouette` 需要模板缓冲支持。
+- **已验证的引擎与渲染器：** 完整演示已在 Godot 4.7.2 和 4.8、Jolt Physics 与 Forward+ 上验证。核心移动、角色、重放和移动驱动源测试套件同样可在 GodotPhysics3D 上通过（见[物理刻率与可选测试套件](testing.md#物理刻率与可选测试套件)）。`OccludedSilhouette` 需要模板缓冲支持。
 
 ## 输入
 

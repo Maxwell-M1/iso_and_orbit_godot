@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 426896b1197e -->
+<!-- translation of docs/en/integration.md @ a6082888526c -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -141,9 +141,9 @@ kaynaklanan bağlantılar, kahraman sahnesi kaydedilirken kaybolmasın diye `pla
 
 ## Demonun kahramanını projenize aktarma
 
-Test edilen demo kurulumuyla eşleşmek için Jolt Physics ve Forward+ işleyicisiyle Godot 4.7.2 kullanın. Aktarılan
-kahramanı önce en küçük bir test seviyesinde doğrulayın, ardından kendi modellerinizi, seviyelerinizi ve ayarlarınızı
-yerleştirin.
+Test edilen demo kurulumuyla eşleşmek için Jolt Physics ve Forward+ işleyicisiyle Godot 4.7.2 veya 4.8 kullanın.
+Aktarılan kahramanı önce en küçük bir test seviyesinde doğrulayın, ardından kendi modellerinizi, seviyelerinizi ve
+ayarlarınızı yerleştirin.
 
 1. **Gerekli klasörleri özgün yollarıyla kopyalayın.** Bu klasörleri yeniden adlandırmadan projenizin köküne
    (`project.godot` yanına) kopyalayın:

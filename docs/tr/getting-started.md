@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
+<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
 # Başlarken
 
 [← Belge dizini](index.md)
@@ -7,7 +7,7 @@
 
 ## Gereksinimler
 
-- **Godot 4.7.2** (standart sürüm yeterlidir; proje saf GDScript ile yazılmıştır ve .NET SDK gerektirmez).
+- **Godot 4.7.2 veya 4.8** (standart sürüm yeterlidir; proje saf GDScript ile yazılmıştır ve .NET SDK gerektirmez).
 - **Dış bağımlılık yok:** Jolt Physics Godot'ya yerleşiktir, işleyici Forward+ olarak seçilidir ve tüm modeller, dokular
   ile sesler depoya dahildir.
 
@@ -123,9 +123,9 @@ Değişiklikler anında uygulanır ve `user://settings.cfg` dosyasına kaydedili
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-`godot` yerine Godot 4.7.2 çalıştırılabilir dosyanızı yazın (Windows'ta standart çıktıyı ve doğru çıkış kodlarını görmek
-için `_console.exe` çalıştırılabilir dosyasını kullanın). Yeni bir klonda önce projeyi bir kez içe aktarın — ya editörde
-ya da `godot --headless --path . --import` komutuyla. Ayrıntılar: [Testler](testing.md).
+`godot` yerine Godot 4.7.2 veya 4.8 çalıştırılabilir dosyanızı yazın (Windows'ta standart çıktıyı ve doğru çıkış
+kodlarını görmek için `_console.exe` çalıştırılabilir dosyasını kullanın). Yeni bir klonda önce projeyi bir kez içe
+aktarın — ya editörde ya da `godot --headless --path . --import` komutuyla. Ayrıntılar: [Testler](testing.md).
 
 ## Sonraki adımlar
 

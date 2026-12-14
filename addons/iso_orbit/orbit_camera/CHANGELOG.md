@@ -2,6 +2,9 @@
 
 ## 2.0.0
 
+- Fixed a script dependency cycle that kept camera resources in memory on exit in Godot 4.7.2.
+  The Inspector still makes arm length read-only under a rig.
+- Added `end_rotation()` to release mouse capture when a window opens while the game keeps running.
 - Added optional camera panning with two gestures, adjustable speed, a radius around the target and a level boundary.
 - Turn off `pan_require_button` to pan with the modifier alone. The direct pan binding works in both modes.
 - Panning captures the mouse and restores it at the press position on release. `get_pan_anchor()` reports that
@@ -21,3 +24,13 @@
 - Added `OrbitCameraRig.rotating_changed`, emitted when the player starts or stops rotating the camera.
 - Added `CameraArm.get_fade()`: the fade factor, also without a `fade_target`. Changing or clearing `fade_target`
   while faded makes the old target opaque and the new one see-through at once.
+
+### Camera controls carried forward from 1.1.0 through 1.3.0
+
+The rig orbits a target and zooms with the wheel. The arm shortens at obstacles, returns smoothly and can
+fade the target at close range. Since 1.1.0, automatic following has separate times for turning, tilt and
+height, a turn speed limit and a pause after manual rotation. A reversal or a teleport does not swing the
+view. Clicking to move leaves following active. The editor previews the starting view without saving the
+preview transforms into the scene.
+
+See the [migration guide from 1.3.0](../../../docs/en/migration-2.0.md) in the demo repository.

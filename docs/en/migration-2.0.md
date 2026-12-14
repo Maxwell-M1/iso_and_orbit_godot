@@ -220,6 +220,7 @@ All APIs below are additions; existing single-player games do not need to adopt 
 | Tick components | `CharacterTickComponent`, `CharacterComponentState`, `add_tick_component()`, `remove_tick_component()` (used by `CharacterHover`) |
 | Mover & patrol observability | `NavigationMover.get_distance_left()`, `command_given`, `COMMANDS`, `reset()`, `apply_command()`, `MoverState`, `capture_state()`, `restore_state()`, `notify_replayed()`; `PatrolController.state_changed`, `get_blocker()` |
 | Input & click marker | `PointClickMoveInput.hold_ended`, `is_holding()`, `HoldSteer`, `get_hold_steer()`, `hold_steer_changed`; `ClickMarker.show_at(point, normal = Vector3.UP)` |
+| Camera panning | Existing rigs keep panning off. Enable `pan_enabled` to use it. Set `pan_require_button` to require a mouse button with the modifier. The direct binding still works. Call `recenter()` to return to the target. |
 | Camera observability | `OrbitCameraRig.rotating_changed`, `end_rotation()` (releases an orbit when a window opens over a game that keeps running, as in network play); `CameraArm.get_fade()` (and automatic fade cleanup on `fade_target` change) |
 | Stamina & monitor | `StaminaState`, `recovers_by_itself`, `advance()`, `capture_state()`, `restore_state()`, `notify_replayed()`; `CharacterMonitor` runtime `character` switching and replica slope readout |
 | Appearance | `CharacterAppearance.look` property (`get_look()`/`set_look()`); `get_model()` returns `null` when `slot` is unset |

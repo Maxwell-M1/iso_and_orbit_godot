@@ -19,3 +19,5 @@
   object that has one (`approach_point` or `proximity_area`).
 - `Interactable`, `InteractablePointer`, and `InteractableDebugView` keep working when a game moves them to another
   parent.
+
+See the [migration guide from 1.3.0](../../../docs/en/migration-2.0.md) in the demo repository.

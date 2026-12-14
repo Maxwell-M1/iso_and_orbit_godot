@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Version 2.0.0 · Godot 4.7 (tested on 4.7.2) · GDScript · MIT
+Version 2.0.0 · Godot 4.7 (tested on 4.7.2 and 4.8) · GDScript · MIT
 
 A click-to-move character controller and orbit camera framework for isometric and top-down RPGs. LMB click the ground
 and the hero paths around obstacles to that point; hold LMB and the hero follows the cursor. The camera orbits with
@@ -24,7 +24,8 @@ enable.
 
 ## Getting started
 
-1. Install Godot 4.7.2 (standard or .NET build). Jolt Physics is built into the engine and the renderer is Forward+.
+1. Install Godot 4.7.2 or 4.8 (standard or .NET build). Jolt Physics is built into the engine and the renderer is
+   Forward+.
 2. Clone the repository, open the Project Manager, click **Import**, pick `project.godot`, and open the project. Wait
    for the initial import to complete (`.godot/` is not tracked in git).
 3. Press F5 to run the demo (`res://gdscript/boot.tscn`, which runs single-player locally and falls back to
@@ -43,11 +44,13 @@ The active controls hint appears in the top-left corner. To hide it, open **Sett
 | Hold LMB, then RMB | Look around on the run while the hero keeps its course |
 | Hold RMB, then LMB | Run in the camera's forward direction; A and D veer diagonally forward |
 | RMB + mouse | Orbit the camera around the hero |
+| MMB or C | [Pan the camera](docs/en/systems/camera.md#pan-the-camera). The cursor stays where you started. With **Hold LMB** on, use C + LMB or MMB. |
 | RMB + WASD | Move relative to the camera |
 | Mouse wheel | Zoom: scroll up to lower and approach, scroll down to raise and pull back |
 | Shift | Sprint while held (or toggle on press, configurable in **Settings**) |
 | Space | Jump |
 | E | Confirm the active action prompt (teleport pad, nearby lever, or patrolling NPC) |
+| Tab | In a network game, watch the next player on your level or return to your hero. |
 | F10 | Open or close **Settings** (pauses single-player; Esc also closes it) |
 
 Full input modes and combinations: [Controls](docs/en/controls.md).
@@ -107,8 +110,8 @@ Full input modes and combinations: [Controls](docs/en/controls.md).
 
 **Also included**
 
-- In-game **Settings (F10)** window (Controls, Character, Camera, Display, Graphics, Image, Interface, Sound, Updates,
-  and optional Network) saved to `user://settings.cfg`, with live interface language switching.
+- In-game **Settings (F10)** window (Controls, Camera, Character, Interface, Display, Graphics, Image, Sound,
+  optional Network, and Updates) saved to `user://settings.cfg`, with live interface language switching.
 - Character observability for animations, VFX, audio, and UI: state signals, step/foot/gait queries, local
   movement and acceleration vectors, turn rate, ground surface/normal/slope queries (`GroundSurface`), and
   `get_debug_facts()` for a debug panel (**Settings (F10) → Interface → Character state and events**).
@@ -156,8 +159,10 @@ Details: [Architecture](docs/en/architecture.md).
 
 ## Using it in your project
 
-Reusable packages live in `addons/iso_orbit/`, one standalone folder per addon (adapters join two addons named in
-`adapter_<one>_to_<other>`):
+Copy any of the 11 standalone packages from `addons/iso_orbit/` into the same path in your project. They work
+individually and can share a project. The 4 adapters are optional. For each adapter you use, copy both packages
+listed in `dependencies` in its `module.json`. For example, to drive a character by clicking the ground, install
+`click_to_move`, `ground_character` and `adapter_click_to_move_to_ground_character`.
 
 | Addon | What it provides |
 |---|---|
@@ -217,9 +222,9 @@ required actions, physics layers, and optional demo dependencies.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Replace `godot` with your Godot 4.7.2 executable (on Windows, use the `_console.exe` build for stdout and exit codes).
-To run specific suites, pass name filters after `--`, such as `-- camera input`. Exits with code `1` on any failure.
-Details: [Tests](docs/en/testing.md).
+Replace `godot` with your Godot 4.7.2 or 4.8 executable (on Windows, use the `_console.exe` build for stdout and exit
+codes). To run specific suites, pass name filters after `--`, such as `-- camera input`. Exits with code `1` on any
+failure. Details: [Tests](docs/en/testing.md).
 
 ## Roadmap
 

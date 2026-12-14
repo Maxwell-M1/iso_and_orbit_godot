@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 426896b1197e -->
+<!-- translation of docs/en/integration.md @ a6082888526c -->
 # Uso en tu proyecto
 
 [← Índice de documentación](index.md)
@@ -141,9 +141,9 @@ instanciada `Character` se hacen en `playable_hero.gd` para que guardar la escen
 
 ## Transferir el héroe de la demo a tu proyecto
 
-Usa Godot 4.7.2 con Jolt Physics y el renderizador Forward+ para coincidir con la configuración probada de la demo.
-Verifica primero el héroe transferido en un nivel de prueba mínimo y luego sustituye tus propios modelos, niveles y
-ajustes.
+Usa Godot 4.7.2 o 4.8 con Jolt Physics y el renderizador Forward+ para coincidir con la configuración probada de la
+demo. Verifica primero el héroe transferido en un nivel de prueba mínimo y luego sustituye tus propios modelos,
+niveles y ajustes.
 
 1. **Copia las carpetas requeridas en sus rutas originales.** Copia estas carpetas en la raíz de tu proyecto (junto a
    `project.godot`) sin renombrarlas:

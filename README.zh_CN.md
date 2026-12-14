@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 8203c8d7eb8d -->
+<!-- translation of README.md @ 77db1af3a3af -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
 
 > 本文是[英文原文](README.md)的翻译。两者不一致时，以英文版为准。
 
-版本 2.0.0 · Godot 4.7（已在 4.7.2 上测试）· GDScript · MIT
+版本 2.0.0 · Godot 4.7（已在 4.7.2 和 4.8 上测试）· GDScript · MIT
 
 适用于等距视角和俯视角 RPG 的点击移动角色控制器与环绕相机框架。左键点击地面，英雄就会绕开障碍物沿路径跑向该点；按住左键，英雄会跟随光标。右键环绕旋转相机，鼠标滚轮缩放视角，相机遇到墙壁时会自动避让。
 
@@ -19,7 +19,7 @@
 
 ## 快速上手
 
-1. 安装 Godot 4.7.2（标准版或 .NET 版均可）。Jolt Physics 已内置于引擎，渲染器为 Forward+。
+1. 安装 Godot 4.7.2 或 4.8（标准版或 .NET 版均可）。Jolt Physics 已内置于引擎，渲染器为 Forward+。
 2. 克隆仓库，打开项目管理器，点击 **Import**（导入），选择 `project.godot` 并打开项目。等待首次导入完成（`.godot/` 不受 git 追踪）。
 3. 按 F5 运行演示项目（`res://gdscript/boot.tscn`，默认在本地运行单人模式；若不存在网络模块，则回退到 `res://gdscript/main.tscn`）。
 
@@ -35,11 +35,13 @@
 | 按住左键，再按右键 | 奔跑时环顾四周，同时英雄保持原路线 |
 | 按住右键，再按左键 | 朝相机前方奔跑；A 和 D 斜向前方偏转 |
 | 右键 + 鼠标 | 围绕英雄环绕旋转相机 |
+| 中键或 C | [镜头平移](docs/zh_CN/systems/camera.md#镜头平移)。光标停留在操作开始时的位置。开启**按住左键**后，使用 C + 左键或中键。 |
 | 右键 + WASD | 相对相机方向移动 |
 | 鼠标滚轮 | 缩放：向上滚动压低视角并拉近，向下滚动抬高视角并拉远 |
 | Shift | 按住时冲刺（或在**设置**中改为按下切换） |
 | Space（空格） | 跳跃 |
 | E | 确认当前显示的操作提示（传送台、附近的拉杆或巡逻 NPC） |
+| Tab | 在联网游戏中，切换到同一关卡的下一位玩家或切回自己的英雄。 |
 | F10 | 打开或关闭**设置**（单人模式下暂停游戏；Esc 也可关闭） |
 
 完整输入模式与组合操作见[操作](docs/zh_CN/controls.md)。
@@ -81,7 +83,7 @@
 
 **同时包含**
 
-- 游戏内**设置（F10）**窗口（操作、角色、相机、显示、图形、画面、界面、声音、更新，以及可选的网络），配置保存至 `user://settings.cfg`，支持实时切换界面语言。
+- 游戏内**设置（F10）**窗口（操作、相机、角色、界面、显示、图形、画面、声音、可选的网络、更新），配置保存至 `user://settings.cfg`，支持实时切换界面语言。
 - 面向动画、视觉特效、音频和 UI 的角色可观测接口：状态信号、脚步／左右脚／步态查询、局部移动与加速度向量、转向速率、地面表面／法线／坡度查询（`GroundSurface`），以及供调试面板使用的 `get_debug_facts()`（**设置（F10）→ 界面 → 角色状态和事件**）。
 - 以 `.tres` 资源定义布局、可在 **Inspector**（检查器）中预览的调试面板：帧率、角色状态、可交互对象、操作提示和网络，分开放置在屏幕各角，尺寸以屏幕像素计（**设置（F10）→ 界面 → 调试面板大小**）。
 - 由 `LevelPortal` 连接的三个演示关卡（展示导航、台阶与斜坡、巡逻路线、兴趣点、点击交互与按近距离优先级排序的可交互对象、DPI 感知自定义光标、遮挡剪影和可选英雄外观），以及支持最多 8 名玩家的网络演示（`gdscript/network/net_launcher.tscn`）。
@@ -114,7 +116,7 @@ Shift, Space ──► CharacterActionInput ────────────
 
 ## 在你的项目中使用
 
-可复用包位于 `addons/iso_orbit/`，每个独立插件占用一个文件夹（连接两个插件的适配器命名为 `adapter_<one>_to_<other>`）：
+将所需的包从 `addons/iso_orbit/` 复制到项目中的相同路径。11 个独立模块既可以单独使用，也可以组合使用。另有 4 个可选的适配器。使用某个适配器时，还需安装其 `module.json` 文件的 `dependencies` 字段中列出的两个模块。例如，要让角色在点击地面后移动，请安装 `click_to_move`、`ground_character` 和 `adapter_click_to_move_to_ground_character`。
 
 | 插件 | 提供的组件 |
 |---|---|
@@ -164,7 +166,7 @@ Shift, Space ──► CharacterActionInput ────────────
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-将 `godot` 替换为你的 Godot 4.7.2 可执行文件路径（在 Windows 上请使用 `_console.exe` 版本以获取标准输出和退出码）。如需仅运行指定套件，请在 `--` 后传入名称过滤词，例如 `-- camera input`。任意一项失败即以退出码 `1` 退出。详见[测试](docs/zh_CN/testing.md)。
+将 `godot` 替换为你的 Godot 4.7.2 或 4.8 可执行文件路径（在 Windows 上请使用 `_console.exe` 版本以获取标准输出和退出码）。如需仅运行指定套件，请在 `--` 后传入名称过滤词，例如 `-- camera input`。任意一项失败即以退出码 `1` 退出。详见[测试](docs/zh_CN/testing.md)。
 
 ## 路线图
 

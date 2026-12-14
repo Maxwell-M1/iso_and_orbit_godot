@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 8203c8d7eb8d -->
+<!-- translation of README.md @ 77db1af3a3af -->
 # Iso & Orbit - Template de câmera e controlador de personagem
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Esta é uma tradução do [original em inglês](README.md). Onde houver diferenças, a versão em inglês é a correta.
 
-Versão 2.0.0 · Godot 4.7 (testado na 4.7.2) · GDScript · MIT
+Versão 2.0.0 · Godot 4.7 (testado na 4.7.2 e 4.8) · GDScript · MIT
 
 Um framework de controlador de personagem de clicar para mover e câmera orbital para RPGs isométricos e de visão
 superior. Dê um clique com BEM no chão e o herói contorna obstáculos até o ponto escolhido; segure BEM e o herói segue o
@@ -27,7 +27,7 @@ em GDScript puro (`class_name`), sem nenhum plugin de editor para ativar.
 
 ## Primeiros passos
 
-1. Instale o Godot 4.7.2 (versão padrão ou .NET). O Jolt Physics já vem integrado à engine e o renderizador é o
+1. Instale o Godot 4.7.2 ou 4.8 (versão padrão ou .NET). O Jolt Physics já vem integrado à engine e o renderizador é o
    Forward+.
 2. Clone o repositório, abra o **Project Manager** (Gerenciador de Projetos), clique em **Import** (Importar), selecione
    `project.godot` e abra o projeto. Aguarde a conclusão da importação inicial (`.godot/` não é versionado no git).
@@ -47,11 +47,13 @@ desative **Dica de controles e velocidade**. O idioma da interface é escolhido 
 | Segurar BEM e depois BDM | Olha em volta correndo enquanto o herói mantém o rumo |
 | Segurar BDM e depois BEM | Corre na direção frontal da câmera; A e D desviam na diagonal para frente |
 | BDM + mouse | Orbita a câmera ao redor do herói |
+| BMM ou C | [Deslocar a câmera](docs/pt_BR/systems/camera.md#deslocar-a-câmera). O cursor permanece na posição inicial. Com **Manter BEM pressionado** ativado, use C + BEM ou BMM. |
 | BDM + WASD | Move-se em relação à câmera |
 | Roda do mouse | Zoom: rolar para cima abaixa e aproxima; rolar para baixo eleva e afasta |
 | Shift | Corrida rápida (sprint) enquanto segurado (ou alterna ao apertar, configurável em **Configurações**) |
 | Space (Espaço) | Pula |
 | E | Confirma o aviso de ação ativo (plataforma de teletransporte, alavanca próxima ou NPC em patrulha) |
+| Tab | Na partida em rede, acompanhe o próximo jogador no seu nível ou volte ao seu herói. |
 | F10 | Abre ou fecha **Configurações** (pausa o modo solo; Esc também fecha) |
 
 Modos de entrada e combinações completos: [Controles](docs/pt_BR/controls.md).
@@ -117,8 +119,8 @@ Modos de entrada e combinações completos: [Controles](docs/pt_BR/controls.md).
 
 **Também incluído**
 
-- Janela interna **Configurações (F10)** (Controles, Personagem, Câmera, Exibição, Gráficos, Imagem, Interface, Som,
-  Atualizações e Rede opcional) salva em `user://settings.cfg`, com troca do idioma da interface em tempo real.
+- Janela interna **Configurações (F10)** (Controles, Câmera, Personagem, Interface, Exibição, Gráficos, Imagem, Som,
+  Rede opcional e Atualizações) salva em `user://settings.cfg`, com troca do idioma da interface em tempo real.
 - Observabilidade do personagem para animações, VFX, áudio e UI: sinais de estado, consultas de passo/pé/ciclo
   de marcha, vetores locais de movimento e aceleração, taxa de giro, consultas de superfície/normal/inclinação do chão
   (`GroundSurface`) e `get_debug_facts()` para um painel de depuração (**Configurações (F10) → Interface → Estado do
@@ -170,8 +172,10 @@ Detalhes: [Arquitetura](docs/pt_BR/architecture.md).
 
 ## Usando no seu projeto
 
-Os pacotes reutilizáveis ficam em `addons/iso_orbit/`, uma pasta independente por addon (adaptadores conectam dois
-addons nomeados em `adapter_<one>_to_<other>`):
+Copie os pacotes de `addons/iso_orbit/` que quiser usar para o mesmo caminho no seu projeto. Os 11 pacotes
+independentes funcionam sozinhos ou juntos. Há 4 adaptadores opcionais. Cada um requer os dois pacotes listados
+em `dependencies` no arquivo `module.json` do adaptador. Para mover um personagem com um clique no chão, instale
+`click_to_move`, `ground_character` e `adapter_click_to_move_to_ground_character`.
 
 | Addon | O que oferece |
 |---|---|
@@ -234,7 +238,7 @@ opcionais da demo.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Substitua `godot` pelo seu executável do Godot 4.7.2 (no Windows, use a versão `_console.exe` para saída padrão e
+Substitua `godot` pelo seu executável do Godot 4.7.2 ou 4.8 (no Windows, use a versão `_console.exe` para saída padrão e
 códigos de retorno). Para rodar suítes específicas, passe filtros de nome após `--`, como `-- camera input`. Encerra
 com código `1` se houver qualquer falha. Detalhes: [Testes](docs/pt_BR/testing.md).
 

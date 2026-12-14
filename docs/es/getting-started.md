@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
+<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
 # Primeros pasos
 
 [← Índice de documentación](index.md)
@@ -8,7 +8,8 @@
 
 ## Requisitos
 
-- **Godot 4.7.2** (la compilación estándar es suficiente; el proyecto es GDScript puro y no requiere el SDK de .NET).
+- **Godot 4.7.2 o 4.8** (la compilación estándar es suficiente; el proyecto es GDScript puro y no requiere el SDK de
+  .NET).
 - **Sin dependencias externas:** Jolt Physics viene integrado en Godot, el renderizador es Forward+ y todos los
   modelos, texturas y sonidos están incluidos en el repositorio.
 
@@ -123,9 +124,9 @@ Referencia completa: [Configuración](settings.md).
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Sustituye `godot` por tu ejecutable de Godot 4.7.2 (en Windows, usa el ejecutable `_console.exe` para ver la salida
-estándar y los códigos de salida correctos). En un clonado limpio, importa primero el proyecto una vez, ya sea en el
-editor o mediante `godot --headless --path . --import`. Detalles: [Pruebas](testing.md).
+Sustituye `godot` por tu ejecutable de Godot 4.7.2 o 4.8 (en Windows, usa el ejecutable `_console.exe` para ver la
+salida estándar y los códigos de salida correctos). En un clonado limpio, importa primero el proyecto una vez, ya sea
+en el editor o mediante `godot --headless --path . --import`. Detalles: [Pruebas](testing.md).
 
 ## Siguiente paso
 

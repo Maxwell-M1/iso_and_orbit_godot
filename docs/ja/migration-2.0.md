@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
+<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
 # 1.3.0から2.0.0への移行
 
 [← ドキュメント目次](index.md)
@@ -156,6 +156,7 @@ func change_level(path: String, spawn_name := &"default", title := "", held := f
 | ティックコンポーネント | `CharacterTickComponent`、`CharacterComponentState`、`add_tick_component()`、`remove_tick_component()`（`CharacterHover`で使用） |
 | 移動コントローラーと巡回の観測性 | `NavigationMover.get_distance_left()`、`command_given`、`COMMANDS`、`reset()`、`apply_command()`、`MoverState`、`capture_state()`、`restore_state()`、`notify_replayed()`、`PatrolController.state_changed`、`get_blocker()` |
 | 入力とクリックマーカー | `PointClickMoveInput.hold_ended`、`is_holding()`、`HoldSteer`、`get_hold_steer()`、`hold_steer_changed`、`ClickMarker.show_at(point, normal = Vector3.UP)` |
+| カメラの平行移動 | 既存のカメラでは平行移動は無効です。使うには`pan_enabled`を有効にします。修飾キーとマウスボタンの同時押しを必須にするには`pan_require_button`を有効にします。直接割り当てたボタンは引き続き使えます。`recenter()`で対象に戻ります。 |
 | カメラの観測性 | `OrbitCameraRig.rotating_changed`、`end_rotation()`（ネットワークプレイのように動き続けるゲームの上でウィンドウが開いたとき、オービットを解除する）、`CameraArm.get_fade()`（および`fade_target`変更時の自動フェード解除） |
 | スタミナとモニター | `StaminaState`、`recovers_by_itself`、`advance()`、`capture_state()`、`restore_state()`、`notify_replayed()`、`CharacterMonitor`の実行時`character`切り替えとレプリカの傾斜表示 |
 | 外見 | `CharacterAppearance.look`プロパティ（`get_look()`／`set_look()`）。`slot`未設定時に`get_model()`が`null`を返す |

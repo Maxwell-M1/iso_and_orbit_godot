@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- **Godot 4.7.2** (standard build is sufficient; the project is pure GDScript and does not require the .NET SDK).
+- **Godot 4.7.2 or 4.8** (standard build is sufficient; the project is pure GDScript and does not require the .NET SDK).
 - **No external dependencies:** Jolt Physics is built into Godot, the renderer is Forward+, and all models, textures,
   and sounds are included in the repository.
 
@@ -107,7 +107,7 @@ speed**; interface language is on the same tab. Full reference: [Settings](setti
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Replace `godot` with your Godot 4.7.2 executable (on Windows, use the `_console.exe` executable to see stdout and
+Replace `godot` with your Godot 4.7.2 or 4.8 executable (on Windows, use the `_console.exe` executable to see stdout and
 proper exit codes). On a fresh clone, import the project once first—either in the editor or via
 `godot --headless --path . --import`. Details: [Tests](testing.md).
 

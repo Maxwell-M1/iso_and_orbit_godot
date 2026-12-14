@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
+<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
 # 既知の問題
 
 [← ドキュメント目次](index.md)
@@ -17,7 +17,7 @@
 - **上方向軸は+Y固定：**`GroundCharacter`とそのヘルパーは`up_direction = Vector3.UP`を前提としています。
 - **移動キャラクター同士の動的回避なし：**`NavigationMover`はRVO回避を使用しません。物理レイヤー2の移動キャラクター同士は衝突して互いをふさぎ、`PatrolController`は道が空くまで一時停止します。名所の静止NPCはレイヤー1に配置され、ナビゲーションメッシュにベイクされています。
 - **ナビゲーションメッシュは事前ベイク方式：**実行時に障害物を動かしても経路は更新されません。レベルジオメトリを編集したらエディターで再ベイクしてください（[ナビゲーションメッシュを再ベイクする](systems/world-and-navigation.md#ナビゲーションメッシュを再ベイクする)を参照）。
-- **検証済みのエンジンとレンダラー：**デモ全体はGodot 4.7.2、Jolt Physics、Forward+で検証しています。移動、キャラクター、リプレイ、移動ソースのコアスイートはGodotPhysics3Dでも合格します（[物理ティックレートと任意スイート](testing.md#物理ティックレートと任意スイート)を参照）。`OccludedSilhouette`にはステンシルバッファ対応が必要です。
+- **検証済みのエンジンとレンダラー：**デモ全体はGodot 4.7.2 と 4.8、Jolt Physics、Forward+で検証しています。移動、キャラクター、リプレイ、移動ソースのコアスイートはGodotPhysics3Dでも合格します（[物理ティックレートと任意スイート](testing.md#物理ティックレートと任意スイート)を参照）。`OccludedSilhouette`にはステンシルバッファ対応が必要です。
 
 ## 入力
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
+<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
 # Migración de 1.3.0 a 2.0.0
 
 [← Índice de documentación](index.md)
@@ -239,6 +239,7 @@ Todas las API siguientes son añadidos; los juegos existentes de un jugador no n
 | Componentes de tick | `CharacterTickComponent`, `CharacterComponentState`, `add_tick_component()`, `remove_tick_component()` (usados por `CharacterHover`) |
 | Observabilidad de controlador y patrulla | `NavigationMover.get_distance_left()`, `command_given`, `COMMANDS`, `reset()`, `apply_command()`, `MoverState`, `capture_state()`, `restore_state()`, `notify_replayed()`; `PatrolController.state_changed`, `get_blocker()` |
 | Entrada y marcador de clic | `PointClickMoveInput.hold_ended`, `is_holding()`, `HoldSteer`, `get_hold_steer()`, `hold_steer_changed`; `ClickMarker.show_at(point, normal = Vector3.UP)` |
+| Desplazamiento de la cámara | En las cámaras existentes, activa `pan_enabled` para permitir el desplazamiento. Activa `pan_require_button` para exigir un botón del ratón junto con la tecla modificadora. El control directo sigue funcionando. Llama a `recenter()` para volver al objetivo. |
 | Observabilidad de cámara | `OrbitCameraRig.rotating_changed`, `end_rotation()` (suelta una órbita cuando se abre una ventana sobre un juego que sigue en marcha, como en el juego en red); `CameraArm.get_fade()` (y limpieza automática de desvanecimiento al cambiar `fade_target`) |
 | Resistencia y monitor | `StaminaState`, `recovers_by_itself`, `advance()`, `capture_state()`, `restore_state()`, `notify_replayed()`; cambio en ejecución de `character` en `CharacterMonitor` y lectura de pendiente en réplicas |
 | Aspecto | Propiedad `CharacterAppearance.look` (`get_look()`/`set_look()`); `get_model()` devuelve `null` cuando `slot` no está definido |

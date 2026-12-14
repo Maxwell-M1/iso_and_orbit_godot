@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
+<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
 # Problemas conocidos
 
 [← Índice de documentación](index.md)
@@ -34,7 +34,7 @@ Limitaciones conocidas del proyecto y peculiaridades del motor Godot, con soluci
 - **Las mallas de navegación están prehorneadas:** mover obstáculos en tiempo de ejecución no actualiza las rutas;
   vuelve a hornear en el editor tras modificar la geometría del nivel (consulta
   [Volver a hornear la malla de navegación](systems/world-and-navigation.md#reprocesar-la-malla-de-navegación)).
-- **Motor y renderizador probados:** la demo completa está verificada en Godot 4.7.2, Jolt Physics y Forward+. Las
+- **Motor y renderizador probados:** la demo completa está verificada en Godot 4.7.2 y 4.8, Jolt Physics y Forward+. Las
   suites principales de locomoción, personaje, repeticiones y fuentes de movimiento también pasan en GodotPhysics3D
   (consulta [Frecuencias de física y suites opcionales](testing.md#frecuencias-de-física-y-suites-opcionales)).
   `OccludedSilhouette` requiere soporte de búfer stencil.

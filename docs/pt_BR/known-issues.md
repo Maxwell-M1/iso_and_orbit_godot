@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
+<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
 # Problemas conhecidos
 
 > Esta é uma tradução do [original em inglês](../en/known-issues.md).
@@ -33,8 +33,8 @@ Limitações atuais do projeto e peculiaridades da engine Godot, com soluções 
 - **As malhas de navegação são pré-calculadas:** Movimentos de obstáculos em tempo de execução não atualizam caminhos;
   gere a malha novamente no editor após alterar a geometria do nível (veja
   [Regenerando a malha de navegação](systems/world-and-navigation.md#regenerando-a-malha-de-navegação)).
-- **Engine e renderizador testados:** A demo completa é verificada no Godot 4.7.2, Jolt Physics e Forward+. As suítes
-  principais de locomoção, personagem, replay e fontes de movimento também passam em GodotPhysics3D (veja
+- **Engine e renderizador testados:** A demo completa é verificada no Godot 4.7.2 e 4.8, Jolt Physics e Forward+. As
+  suítes principais de locomoção, personagem, replay e fontes de movimento também passam em GodotPhysics3D (veja
   [Taxas de física e suítes opcionais](testing.md#taxas-de-física-e-suítes-opcionais)). `OccludedSilhouette` requer
   suporte a buffer de estêncil.
 

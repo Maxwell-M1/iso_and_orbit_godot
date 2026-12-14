@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
+<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
 # Testes
 
 > Esta é uma tradução do [original em inglês](../en/testing.md).
@@ -13,7 +13,7 @@ medidos com as tolerâncias esperadas.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Substitua `godot` pelo seu executável do Godot 4.7.2. No Windows, use a compilação `_console.exe`: a comum se
+Substitua `godot` pelo seu executável do Godot 4.7.2 ou 4.8. No Windows, use a compilação `_console.exe`: a comum se
 desvincula do terminal, então você não vê saída nem recebe código de retorno. Em um clone novo, importe o projeto uma
 vez antes — no editor ou via `godot --headless --path . --import`.
 
@@ -82,7 +82,7 @@ específicos durante a iteração e rode a suíte completa antes de integrar alt
 | `debug_panels_checks.gd` | Caminhos nos dados, formatos, unidades e cores de avaliação; espaços de largura fixa que mantêm o tamanho do painel em qualquer idioma da interface; leitura só enquanto visível e redesenho só quando algo muda; tamanhos de texto em pixels da tela em qualquer escala da interface e uma única configuração de tamanho para todos os painéis; os valores da engine; uma ação de alternância compartilhada; avisos de layout; gráficos, tabelas e finais de registro; pré-visualizações de layouts; o dock; nenhum ciclo entre os scripts do pacote |
 | `updates_checks.gd` | Comparação semver em simulações do GitHub e da Godot Asset Store, tratamento de erros, marcador da aba **Atualizações** e checagem opcional na inicialização (offline, sem chamadas de rede) |
 | `level_checks.gd` | Busca de `SpawnPoint` e reservas para vários corpos via `find_free_place()`, avisos de ação, a dissolução do herói antes de a plataforma viajar e sua volta inteiro quando a viagem falha ou ninguém a responde, uma troca cancelada que devolve a interface, os controles e o aviso de ação, progresso e posse de pausa de `LoadingScreen`, trocas em thread, preservação do estado do herói, recuperação de falhas, transições retidas e canceladas, isolamento multimundo de `LevelSet` e `let_input_through()` |
-| `level_load_leak_checks.gd` | Inicia processos filhos isolados do Godot (`tests/level_load_probe.gd`) carregando cada nível da demo via `LevelSet` e `LevelHost`, falhando em qualquer erro de saída, aviso ou include de shader vazado ([Problemas conhecidos](known-issues.md#arquivos-do-projeto)) |
+| `level_load_leak_checks.gd` | `tests/boot_probe.gd` inicia a demo em um processo separado e sai assim que o jogador pode mover o herói. `tests/level_load_probe.gd` carrega cada nível separadamente com `LevelSet` e `LevelHost`. Ambos os testes detectam erros, avisos e recursos que permanecem na memória ao sair. [Problemas conhecidos](known-issues.md#arquivos-do-projeto) |
 | `things_checks.gd` | Alavanca e braseiro (E, modificadores, clique com BEM, alcance, `user_group`, estado direto em réplica), seus corpos sólidos (móveis e redimensionáveis por instância, bloqueando o movimento manual), aproximações da alavanca por oito lados que param fora de sua base sem oscilar, caminhos de navegação que deixam espaço para a cápsula, rotas definidas ao redor do braseiro e ao redor da alavanca de leste a oeste e ao longo da outra diagonal, avisos de ação priorizados de alavanca + portal e o veleiro em circuito na Ilha Solitária, cujos padrões se movem com ele |
 | `cursors_checks.gd` | Preparação de `CursorStyle` (16–256 px limitados, recortes de `AtlasTexture`, os pixels exatos de imagens de cursor sem perdas, escala de hotspot), escala da tela (o DPI da tela no Windows, pontos lógicos do macOS) e sua mudança, um controlador movido para outro pai, avanço estático/animado de `CursorController`, `fps`/`loop`, reinício na troca de forma, tratamento de formas duplicadas e avisos de configuração |
 | `interactables_checks.gd` | Elegibilidade e recusas de `Interactable`, restauração não destrutiva de `material_overlay`, descoberta dinâmica de malhas, prioridade/oclusão/supressão/atualização com cursor parado em `InteractablePointer`, ativação imediata/à distância/perseguição/cancelamentos/alcance em `ClickToInteract`, modos de interação e destaque próximo, a viagem pelas plataformas até o Pátio de interação e de volta, todas as 8 estações dele, nós movidos para outro pai, a configuração do painel de depuração, `InteractableDebugView` em mundo vazio e 130 invariantes aleatórias com semente |

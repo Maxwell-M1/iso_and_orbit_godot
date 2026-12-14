@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
+<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
 # 1.3.0 sürümünden 2.0.0 sürümüne geçiş
 
 [← Belge dizini](index.md)
@@ -238,6 +238,7 @@ gerekmez.
 | Fizik adımı bileşenleri | `CharacterTickComponent`, `CharacterComponentState`, `add_tick_component()`, `remove_tick_component()` (`CharacterHover` tarafından kullanılır) |
 | Hareket yönlendiricisi ve devriye gözlemlenebilirliği | `NavigationMover.get_distance_left()`, `command_given`, `COMMANDS`, `reset()`, `apply_command()`, `MoverState`, `capture_state()`, `restore_state()`, `notify_replayed()`; `PatrolController.state_changed`, `get_blocker()` |
 | Girdi ve tıklama işaretçisi | `PointClickMoveInput.hold_ended`, `is_holding()`, `HoldSteer`, `get_hold_steer()`, `hold_steer_changed`; `ClickMarker.show_at(point, normal = Vector3.UP)` |
+| Kamerayı kaydırma | Mevcut kameralarda kaydırma kapalıdır. Açmak için `pan_enabled` seçeneğini etkinleştirin. Değiştirici tuşla birlikte bir fare düğmesine basılmasını istiyorsanız `pan_require_button` seçeneğini açın. Doğrudan kaydırma kısayolu çalışmaya devam eder. Hedefe dönmek için `recenter()` çağrısını kullanın. |
 | Kamera gözlemlenebilirliği | `OrbitCameraRig.rotating_changed`, `end_rotation()` (ağ oyununda olduğu gibi, çalışmayı sürdüren bir oyunun üzerinde pencere açıldığında yörünge dönüşünü bırakır); `CameraArm.get_fade()` (ve `fade_target` değişiminde otomatik saydamlaşma temizliği) |
 | Dayanıklılık ve izleyici | `StaminaState`, `recovers_by_itself`, `advance()`, `capture_state()`, `restore_state()`, `notify_replayed()`; `CharacterMonitor` çalışma zamanı `character` değişimi ve ağ kopyası eğim okuması |
 | Görünüm | `CharacterAppearance.look` özelliği (`get_look()`/`set_look()`); `slot` atanmamışken `get_model()` `null` döndürür |

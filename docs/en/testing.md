@@ -9,9 +9,9 @@ expected tolerances.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-Replace `godot` with your Godot 4.7.2 executable. On Windows, use the `_console.exe` build: the regular one detaches
-from the terminal, so you see no output and get no exit code. On a fresh clone, import the project once first—either in
-the editor or via `godot --headless --path . --import`.
+Replace `godot` with your Godot 4.7.2 or 4.8 executable. On Windows, use the `_console.exe` build: the regular one
+detaches from the terminal, so you see no output and get no exit code. On a fresh clone, import the project once
+first—either in the editor or via `godot --headless --path . --import`.
 
 You can invoke the executable by full path without adding it to `PATH` (in PowerShell, prefix a quoted path with `&`):
 
@@ -75,7 +75,7 @@ iterating, and run the full suite before integrating cross-system changes.
 | `debug_panels_checks.gd` | Paths into the data, formats, units and judged colors; fixed-width places that keep a panel's size in any interface language; reading only while shown and drawing only on change; text sizes in pixels of the screen at any interface scale and one size setting for all panels; the engine's values; a shared toggle action; layout warnings; graphs, tables and log tails; layout previews; the dock; no cycle among the package's scripts |
 | `updates_checks.gd` | Semver comparison across GitHub and Godot Asset Store mocks, error handling, **Updates** tab badge, and opt-in startup check (offline, no network calls) |
 | `level_checks.gd` | `SpawnPoint` search and multi-body `find_free_place()` reservations, action prompts, the hero who dissolves before a pad travels and comes back whole when the travel fails or nobody answers it, a change called off that gives back the interface, the controls and the offer, `LoadingScreen` progress and pause ownership, threaded swaps, preserved hero state, failure recovery, held and cancelled transitions, `LevelSet` multi-world isolation, and `let_input_through()` |
-| `level_load_leak_checks.gd` | Spawns isolated Godot child processes (`tests/level_load_probe.gd`) loading each demo level via `LevelSet` and `LevelHost`, failing on any exit error, warning, or leaked shader include ([Known issues](known-issues.md#project-files)) |
+| `level_load_leak_checks.gd` | `tests/boot_probe.gd` starts the demo in a separate process and exits when the hero can move. `tests/level_load_probe.gd` loads each level separately through `LevelSet` and `LevelHost`. Both checks catch errors, warnings and resources left in memory at exit. [Known issues](known-issues.md#project-files) |
 | `things_checks.gd` | Lever and brazier (E, modifiers, LMB click, reach, `user_group`, direct replica state), their solid bodies (movable and resizable per instance, blocking manual movement), approaches to the lever from eight sides that stop outside its base without oscillating, navigation paths that leave room for the capsule, authored routes around the brazier and around the lever from east to west and along the other diagonal, prioritized lever + portal action prompts, and Lonely Isle's looping sailboat, whose patterns move with it |
 | `cursors_checks.gd` | `CursorStyle` baking (clamped 16–256 px, `AtlasTexture` crops, the exact pixels of lossless cursor images, hotspot scaling), display scale (the DPI of the screen on Windows, macOS logical points) and a change of it, a controller moved to another parent, `CursorController` static/animated ticking, `fps`/`loop`, shape-switch reset, duplicate-shape handling, and configuration warnings |
 | `interactables_checks.gd` | `Interactable` eligibility/refusals, non-destructive `material_overlay` restoration, dynamic mesh discovery, `InteractablePointer` priority/occlusion/suppression/stationary-cursor refresh, `ClickToInteract` immediate/distant/chasing/cancellations/reachability, interaction modes and nearby highlight, travel through the pads to the Interaction Yard and back, all 8 of its showcase stations, nodes moved to another parent, the debug panel setting, empty-world `InteractableDebugView`, and 130 seeded randomized invariants |

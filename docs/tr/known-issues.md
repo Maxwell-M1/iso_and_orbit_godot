@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 3c31174e63f8 -->
+<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
 # Bilinen sorunlar
 
 [← Belge dizini](index.md)
@@ -32,10 +32,10 @@ Bilinen proje sınırlamaları ve Godot motor tuhaflıkları ile pratik geçici 
 - **Navigasyon örgüleri önceden fırınlanır:** Çalışma zamanında engel hareketleri yolları güncellemez; seviye
   geometrisini düzenledikten sonra editörde yeniden fırınlayın (bkz.
   [Navigasyon örgüsünü yeniden fırınlama](systems/world-and-navigation.md#navigasyon-örgüsünü-yeniden-fırınlama)).
-- **Test edilen motor ve işleyici:** Tam demo Godot 4.7.2, Jolt Physics ve Forward+ üzerinde doğrulanmıştır. Temel
-  hareket, karakter, yeniden oynatma ve hareket kaynağı paketleri GodotPhysics3D üzerinde de geçer (bkz.
-  [Fizik hızları ve isteğe bağlı paketler](testing.md#fizik-hızları-ve-isteğe-bağlı-paketler)). `OccludedSilhouette`
-  şablon arabelleği desteği gerektirir.
+- **Test edilen motor ve işleyici:** Tam demo Godot 4.7.2 ve 4.8, Jolt Physics ve Forward+ üzerinde doğrulanmıştır.
+  Temel hareket, karakter, yeniden oynatma ve hareket kaynağı paketleri GodotPhysics3D üzerinde de geçer (bkz. [Fizik
+  hızları ve isteğe bağlı paketler](testing.md#fizik-hızları-ve-isteğe-bağlı-paketler)). `OccludedSilhouette` şablon
+  arabelleği desteği gerektirir.
 
 ## Girdi
 

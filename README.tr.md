@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 8203c8d7eb8d -->
+<!-- translation of README.md @ 77db1af3a3af -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Sürüm 2.0.0 · Godot 4.7 (4.7.2 üzerinde test edildi) · GDScript · MIT
+Sürüm 2.0.0 · Godot 4.7 (4.7.2 ve 4.8 üzerinde test edildi) · GDScript · MIT
 
 İzometrik ve yukarıdan bakışlı RPG'ler için tıklayarak hareket eden karakter kontrolcüsü ve yörünge kamerası çatısı.
 Zemine Sol tuşla tıklayın, kahraman engellerin etrafından dolanarak o noktaya koşar; Sol tuşu basılı tutun, kahraman
@@ -27,7 +27,8 @@ eklentisi olmayan düz GDScript (`class_name`) bileşenleridir.
 
 ## Başlarken
 
-1. Godot 4.7.2 kurun (standart veya .NET sürümü). Jolt Physics motora yerleşiktir ve işleyici Forward+ olarak seçilidir.
+1. Godot 4.7.2 veya 4.8 kurun (standart veya .NET sürümü). Jolt Physics motora yerleşiktir ve işleyici Forward+
+   olarak seçilidir.
 2. Depoyu klonlayın, **Project Manager** (Proje Yöneticisi) penceresini açın, **Import** (İçe Aktar) düğmesine tıklayın,
    `project.godot` dosyasını seçin ve projeyi açın. İlk içe aktarmanın tamamlanmasını bekleyin (`.godot/` git tarafından
    izlenmez).
@@ -47,11 +48,13 @@ ipuçları ve hız** seçeneğini kapatın. Arayüz dili de aynı sekmeden seçi
 | Sol tuşu basılı tutup ardından Sağ tuşa basma | Kahraman rotasını korurken koşarken etrafa bakar |
 | Sağ tuşu basılı tutup ardından Sol tuşa basma | Kameranın ileri yönünde koşar; A ve D çapraz ileri yönlendirir |
 | Sağ tuş + fare | Kamerayı kahramanın etrafında döndürür |
+| Orta tuş veya C | [Kamerayı kaydırma](docs/tr/systems/camera.md#kamerayı-kaydırma). İmleç başlangıç konumunda kalır. **Sol tuş basılı tutulsun** açıksa C + Sol tuş veya Orta tuş kullanın. |
 | Sağ tuş + WASD | Kameraya göre hareket eder |
 | Fare tekerleği | Yakınlaştırma: yukarı kaydırmak alçaltıp yaklaştırır, aşağı kaydırmak yükseltip uzaklaştırır |
 | Shift | Basılı tutulduğu sürece hızlı koşu (sprint) (veya basınca aç/kapa, **Ayarlar** penceresinden yapılandırılır) |
 | Space (Boşluk) | Zıplar |
 | E | Etkin eylem istemini onaylar (ışınlanma platformu, yakındaki kol veya devriye NPC) |
+| Tab | Ağ oyununda aynı seviyedeki sıradaki oyuncuyu izleyin veya kendi kahramanınıza dönün. |
 | F10 | **Ayarlar** penceresini açar veya kapatır (tek oyunculuda oyunu duraklatır; Esc de kapatır) |
 
 Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
@@ -118,8 +121,8 @@ Tüm girdi modları ve kombinasyonları: [Kontroller](docs/tr/controls.md).
 **Ayrıca dahil**
 
 - `user://settings.cfg` dosyasına kaydedilen ve arayüz dilini anında değiştirebilen oyun içi **Ayarlar (F10)**
-  penceresi (Kontroller, Karakter, Kamera, Görüntü / Display, Grafikler, Görüntü / Image, Arayüz, Ses, Güncellemeler
-  ve isteğe bağlı Ağ).
+  penceresi (Kontroller, Kamera, Karakter, Arayüz, Görüntü / Display, Grafikler, Görüntü / Image, Ses,
+  isteğe bağlı Ağ ve Güncellemeler).
 - Animasyonlar, görsel efektler, ses ve arayüz için karakter gözlemlenebilirliği: durum sinyalleri,
   adım/ayak/yürüyüş sorguları, yerel hareket ve ivme vektörleri, dönüş hızı, zemin yüzeyi/normali/eğimi sorguları
   (`GroundSurface`) ve bir hata ayıklama paneli için `get_debug_facts()`
@@ -171,8 +174,10 @@ Ayrıntılar: [Mimari](docs/tr/architecture.md).
 
 ## Kendi projenizde kullanma
 
-Yeniden kullanılabilir paketler `addons/iso_orbit/` içinde her eklenti için ayrı bir klasörde yer alır (bağdaştırıcılar
-iki eklentiyi `adapter_<one>_to_<other>` adıyla birleştirir):
+`addons/iso_orbit/` içinden istediğiniz paketleri projenizde aynı yola kopyalayın. 11 bağımsız paketi ayrı
+ayrı veya birlikte kullanabilirsiniz. İsteğe bağlı 4 bağdaştırıcının her biri için kendi `module.json` dosyasının
+`dependencies` alanında belirtilen iki paket gerekir. Örneğin yere tıklayarak karakteri hareket ettirmek için
+`click_to_move`, `ground_character` ve `adapter_click_to_move_to_ground_character` paketlerini kurun.
 
 | Eklenti | Ne sağlar |
 |---|---|
@@ -233,9 +238,10 @@ katmanları ve isteğe bağlı demo bağımlılıkları için [Proje kurulumu](d
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-`godot` yerine kendi Godot 4.7.2 çalıştırılabilir dosyanızı yazın (Windows'ta standart çıktı ve çıkış kodları için
-`_console.exe` sürümünü kullanın). Yalnızca belirli paketleri çalıştırmak için `--` sonrasına `-- camera input` gibi ad
-filtreleri ekleyin. Herhangi bir başarısızlıkta `1` çıkış koduyla sonlanır. Ayrıntılar: [Testler](docs/tr/testing.md).
+`godot` yerine kendi Godot 4.7.2 veya 4.8 çalıştırılabilir dosyanızı yazın (Windows'ta standart çıktı ve çıkış
+kodları için `_console.exe` sürümünü kullanın). Yalnızca belirli paketleri çalıştırmak için `--` sonrasına
+`-- camera input` gibi ad filtreleri ekleyin. Herhangi bir başarısızlıkta `1` çıkış koduyla sonlanır. Ayrıntılar:
+[Testler](docs/tr/testing.md).
 
 ## Yol haritası
 

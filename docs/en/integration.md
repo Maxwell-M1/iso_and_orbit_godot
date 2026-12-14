@@ -125,8 +125,8 @@ it is not below `turn_speed`).
 
 ## Taking the demo's hero into your project
 
-Use Godot 4.7.2 with Jolt Physics and the Forward+ renderer to match the tested demo setup. Verify the transferred
-hero in a minimal test level first, then swap in your own models, levels, and settings.
+Use Godot 4.7.2 or 4.8 with Jolt Physics and the Forward+ renderer to match the tested demo setup. Verify the
+transferred hero in a minimal test level first, then swap in your own models, levels, and settings.
 
 1. **Copy the required folders at their original paths.** Copy these folders into the root of your project (alongside
    `project.godot`) without renaming them:

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ 7c0064e819e2 -->
+<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
 # Переход с 1.3.0 на 2.0.0
 
 [← Оглавление документации](index.md)
@@ -230,6 +230,7 @@ func change_level(path: String, spawn_name := &"default", title := "", held := f
 | Тиковые компоненты | `CharacterTickComponent`, `CharacterComponentState`, `add_tick_component()`, `remove_tick_component()` (используется в `CharacterHover`) |
 | Сведения о состоянии контроллера и патрулей | `NavigationMover.get_distance_left()`, `command_given`, `COMMANDS`, `reset()`, `apply_command()`, `MoverState`, `capture_state()`, `restore_state()`, `notify_replayed()`; `PatrolController.state_changed`, `get_blocker()` |
 | Ввод и метка щелчка | `PointClickMoveInput.hold_ended`, `is_holding()`, `HoldSteer`, `get_hold_steer()`, `hold_steer_changed`; `ClickMarker.show_at(point, normal = Vector3.UP)` |
+| Смещение камеры | На существующих камерах смещение по умолчанию выключено. Включите `pan_enabled`. Если требуется зажимать кнопку мыши вместе с клавишей, включите `pan_require_button`. Отдельная кнопка смещения продолжит работать. Вызов `recenter()` вернёт камеру к цели. |
 | Сведения о состоянии камеры | `OrbitCameraRig.rotating_changed`, `end_rotation()` (завершает вращение, когда окно открывается поверх продолжающейся игры, как в сетевой игре); `CameraArm.get_fade()` (и автоматический сброс прозрачности при смене `fade_target`) |
 | Выносливость и монитор | `StaminaState`, `recovers_by_itself`, `advance()`, `capture_state()`, `restore_state()`, `notify_replayed()`; смена `character` на лету в `CharacterMonitor` и вывод уклона на сетевых копиях |
 | Внешний вид | Свойство `CharacterAppearance.look` (`get_look()`/`set_look()`); `get_model()` возвращает `null` при пустом `slot` |

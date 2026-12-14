@@ -27,10 +27,9 @@ Known project limitations and Godot engine quirks, with practical workarounds.
   landmark NPCs live on layer 1 and are baked into the navigation mesh.
 - **Navigation meshes are pre-baked:** Runtime obstacle moves do not update paths; rebake in the editor after editing
   level geometry (see [Rebaking the navigation mesh](systems/world-and-navigation.md#rebaking-the-navigation-mesh)).
-- **Tested engine and renderer:** Full demo verified on Godot 4.7.2, Jolt Physics, and Forward+. Core locomotion,
-  character, replay, and drive suites also pass on GodotPhysics3D (see
-  [Physics rates and optional suites](testing.md#physics-rates-and-optional-suites)). `OccludedSilhouette` requires
-  stencil buffer support.
+- **Tested engine and renderer:** Full demo verified on Godot 4.7.2 and 4.8, Jolt Physics, and Forward+. Core
+  locomotion, character, replay, and drive suites also pass on GodotPhysics3D (see [Physics rates and optional
+  suites](testing.md#physics-rates-and-optional-suites)). `OccludedSilhouette` requires stencil buffer support.
 
 ## Input
 

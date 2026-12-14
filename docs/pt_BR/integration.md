@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 426896b1197e -->
+<!-- translation of docs/en/integration.md @ a6082888526c -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -138,8 +138,9 @@ em `playable_hero.gd` para que salvar a cena do herói nunca as perca; veja
 
 ## Transferindo o herói da demo para o seu projeto
 
-Use o Godot 4.7.2 com Jolt Physics e o renderizador Forward+ para corresponder à configuração testada da demo. Verifique
-o herói transferido em um nível de teste mínimo primeiro; só então substitua modelos, níveis e ajustes pelos seus.
+Use o Godot 4.7.2 ou 4.8 com Jolt Physics e o renderizador Forward+ para corresponder à configuração testada da demo.
+Verifique o herói transferido em um nível de teste mínimo primeiro; só então substitua modelos, níveis e ajustes
+pelos seus.
 
 1. **Copie as pastas necessárias nos caminhos originais.** Copie estas pastas para a raiz do seu projeto (ao lado de
    `project.godot`) sem renomeá-las:

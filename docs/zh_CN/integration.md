@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 426896b1197e -->
+<!-- translation of docs/en/integration.md @ a6082888526c -->
 # 在你的项目中使用
 
 [← 文档目录](index.md)
@@ -81,7 +81,7 @@ HUD 控件（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）会查找 `shared/
 
 ## 将演示中的英雄迁移到你的项目
 
-请使用 Godot 4.7.2、Jolt Physics 和 Forward+ 渲染器以匹配经过验证的演示环境。先在最小测试关卡中验证迁移后的英雄，再替换为自己的模型、关卡和设置。
+请使用 Godot 4.7.2 或 4.8、Jolt Physics 和 Forward+ 渲染器以匹配经过验证的演示环境。先在最小测试关卡中验证迁移后的英雄，再替换为自己的模型、关卡和设置。
 
 1. **按原始路径复制必需文件夹。** 将以下文件夹原样复制到你的项目根目录（与 `project.godot` 同级），不要重命名：
    - `addons/iso_orbit/click_to_move/`、`addons/iso_orbit/ground_character/`、`addons/iso_orbit/adapter_click_to_move_to_ground_character/`、`addons/iso_orbit/orbit_camera/` 和 `addons/iso_orbit/occluded_silhouette/`；

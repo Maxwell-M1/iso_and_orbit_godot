@@ -20,3 +20,5 @@
 - Added `layouts/frame_time.tres`: frames a second and the frame time from the engine, judged.
 - Added the editor plugin: a preview of a layout at the top of its **Inspector**, and the previews of the panels in
   the edited scene drawn again after every edit, undo and redo.
+
+See the [migration guide from 1.3.0](../../../docs/en/migration-2.0.md) in the demo repository.

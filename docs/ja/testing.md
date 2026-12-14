@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
+<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -11,7 +11,7 @@
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-`godot`はGodot 4.7.2の実行ファイルに置き換えてください。Windowsでは`_console.exe`版を使います。通常版はターミナルから切り離されるため、出力が表示されず、終了コードも得られません。新規クローン直後は、エディターまたは`godot --headless --path . --import`で先に一度プロジェクトをインポートしてください。
+`godot`はGodot 4.7.2 または 4.8の実行ファイルに置き換えてください。Windowsでは`_console.exe`版を使います。通常版はターミナルから切り離されるため、出力が表示されず、終了コードも得られません。新規クローン直後は、エディターまたは`godot --headless --path . --import`で先に一度プロジェクトをインポートしてください。
 
 `PATH`へ追加せずにフルパスで実行ファイルを実行することもできます（PowerShellでは引用符で囲んだパスの前に`&`を付けます）：
 
@@ -58,7 +58,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `debug_panels_checks.gd` | データ内のパス、書式、単位、判定による色、どのインターフェース言語でもパネルのサイズを保つ固定幅の表示枠、表示中に限った読み取りと変化時に限った描画、どのUIスケールでも画面のピクセル単位で決まる文字サイズと全パネル共通の1つのサイズ設定、エンジンの値、共有のトグルアクション、レイアウトの警告、グラフ・テーブル・ログ末尾、レイアウトのプレビュー、ドック、パッケージのスクリプト間に循環がないこと |
 | `updates_checks.gd` | GitHubとGodot Asset Storeのモックに対するセマンティックバージョン比較、エラー処理、**更新**タブのバッジ、オプトイン起動チェック（オフライン実行、ネットワーク通信なし） |
 | `level_checks.gd` | `SpawnPoint`検索と複数ボディ向け`find_free_place()`予約、アクションプロンプト、パッドでの移動前にヒーローが消える演出と、移動が失敗したとき、または誰も応答しないときに元の姿へ戻ること、取り消されたレベル切り替えでUI、操作、アクションプロンプトが戻ること、`LoadingScreen`の進捗と一時停止所有権、スレッド切り替え、ヒーロー状態の保持、失敗時の復旧、保持・キャンセルされた遷移、`LevelSet`マルチワールド隔離、`let_input_through()` |
-| `level_load_leak_checks.gd` | 隔離されたGodot子プロセス（`tests/level_load_probe.gd`）を起動して`LevelSet`と`LevelHost`で各デモレベルを読み込み、終了エラー・警告・シェーダーincludeリークを検出（[既知の問題](known-issues.md#プロジェクトファイル)） |
+| `level_load_leak_checks.gd` | `tests/boot_probe.gd`は別のプロセスでデモを起動し、主人公を操作できるようになった時点で終了します。`tests/level_load_probe.gd`は`LevelSet`と`LevelHost`で各レベルを個別に読み込みます。どちらもエラー、警告、終了時にメモリに残るリソースを検出します。 [既知の問題](known-issues.md#プロジェクトファイル) |
 | `things_checks.gd` | レバーとかがり火（E、修飾キー、左ボタンクリック、操作距離、`user_group`、レプリカ直接状態）、その固体ボディ（インスタンスごとに移動・サイズ変更でき、手動移動をふさぐ）、8方向からレバーに近づいたときに振動せず台座の外側で止まること、カプセルが通れる余裕を残すナビゲーション経路、かがり火の周りと、レバーの周りを東から西へ、およびもう一方の対角線に沿って回る作成済みルート、レバー＋ポータルの優先度付きアクションプロンプト、孤島を周回する帆船（模様が船と一緒に動く） |
 | `cursors_checks.gd` | `CursorStyle`のベイク（16–256 pxへのクランプ、`AtlasTexture`切り出し、可逆圧縮のカーソル画像のピクセルがそのまま保たれること、ホットスポット拡縮）、表示倍率（Windowsでは画面のDPI、macOSでは論理ポイント）とその変化、別の親ノードへ移動したコントローラー、`CursorController`の静的／アニメーション更新、`fps`／`loop`、形状切り替えリセット、重複形状の扱い、構成警告 |
 | `interactables_checks.gd` | `Interactable`の条件判定／拒否理由、非破壊の`material_overlay`復元、動的メッシュ検出、`InteractablePointer`の優先度／遮蔽／抑制／静止カーソル更新、`ClickToInteract`の即時／遠距離／追尾／キャンセル／到達性、インタラクションモードと近くの強調表示、パッドを通ったインタラクション広場への移動と帰還、その全8展示ステーション、別の親ノードへ移動したノード、デバッグパネルの設定、空ワールドの`InteractableDebugView`、および130シードのランダム不変条件 |

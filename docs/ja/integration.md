@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ 426896b1197e -->
+<!-- translation of docs/en/integration.md @ a6082888526c -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -81,7 +81,7 @@ HUDウィジェット（`StaminaBar`、`DiscoveryToast`、`FpsCounter`）は`sha
 
 ## デモのヒーローを自分のプロジェクトへ移植する
 
-検証済みのデモ環境と一致させるため、Jolt PhysicsとForward+レンダラー構成のGodot 4.7.2を使用してください。まず最小テストレベルで移植したヒーローの動作を確認してから、独自のモデル、レベル、設定へ置き換えていきます。
+検証済みのデモ環境と一致させるため、Jolt PhysicsとForward+レンダラー構成のGodot 4.7.2 または 4.8を使用してください。まず最小テストレベルで移植したヒーローの動作を確認してから、独自のモデル、レベル、設定へ置き換えていきます。
 
 1. **必要なフォルダを元のパスのままコピーする。**以下のフォルダを名前を変えずにプロジェクトルート（`project.godot`と同じ階層）へコピーします：
    - `addons/iso_orbit/click_to_move/`、`addons/iso_orbit/ground_character/`、`addons/iso_orbit/adapter_click_to_move_to_ground_character/`、`addons/iso_orbit/orbit_camera/`、`addons/iso_orbit/occluded_silhouette/`

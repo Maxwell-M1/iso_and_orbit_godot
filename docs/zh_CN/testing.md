@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
+<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -11,7 +11,7 @@
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-将 `godot` 替换为你的 Godot 4.7.2 可执行文件。在 Windows 上，请使用 `_console.exe` 版本：普通版本会与终端分离，你既看不到输出，也拿不到退出码。在新克隆的仓库上，请先完成一次导入——在编辑器中打开或运行 `godot --headless --path . --import`。
+将 `godot` 替换为你的 Godot 4.7.2 或 4.8 可执行文件。在 Windows 上，请使用 `_console.exe` 版本：普通版本会与终端分离，你既看不到输出，也拿不到退出码。在新克隆的仓库上，请先完成一次导入——在编辑器中打开或运行 `godot --headless --path . --import`。
 
 你也可以直接使用可执行文件的完整路径，无需将其加入 `PATH`（在 PowerShell 中，给带引号的路径加上 `&` 前缀）：
 
@@ -58,7 +58,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd -- c
 | `debug_panels_checks.gd` | 数据路径、格式、单位与判定颜色；在任何界面语言下都能保持面板尺寸的固定宽度占位；仅在显示时读取、仅在变化时绘制；在任何界面缩放下都以屏幕像素计的文字大小，以及作用于所有面板的单一尺寸设置；引擎数值；共享的切换动作；布局警告；曲线图、表格与日志末尾；布局预览；停靠容器；包内各脚本之间没有循环引用 |
 | `updates_checks.gd` | 针对 GitHub 与 Godot Asset Store 模拟数据的语义化版本比较、错误处理、**更新**选项卡角标，以及可选开启的启动检查（完全离线，无真实网络调用） |
 | `level_checks.gd` | `SpawnPoint` 查找与多人 `find_free_place()` 占位预约、操作提示、传送台传送前英雄的消散效果以及传送失败或无人应答时英雄完好如初地恢复、被取消的关卡切换会交还界面、操作与操作提示、`LoadingScreen` 进度与暂停归属、多线程关卡切换、英雄状态保留、失败恢复、暂停保持与取消的切换、`LevelSet` 多世界隔离，以及 `let_input_through()` |
-| `level_load_leak_checks.gd` | 启动隔离的 Godot 子进程（`tests/level_load_probe.gd`），通过 `LevelSet` 和 `LevelHost` 加载每个演示关卡，若退出时出现任何错误、警告或着色器 include 泄漏则判定失败（见[已知问题](known-issues.md#项目文件)） |
+| `level_load_leak_checks.gd` | `tests/boot_probe.gd` 在独立进程中启动演示，等到玩家可以控制英雄时退出。`tests/level_load_probe.gd` 分别通过 `LevelSet` 和 `LevelHost` 加载每个关卡。两项测试都会检测错误、警告和退出时仍留在内存中的资源。 [已知问题](known-issues.md#项目文件) |
 | `things_checks.gd` | 拉杆与火盆（E、修饰键、左键点击、距离、`user_group`、直接网络副本状态）、它们的实体（可按实例移动和调整尺寸，阻挡手动移动）、从八个方向走向拉杆并在其底座外停下而不来回摆动、为胶囊体留出空间的导航路径、绕过火盆以及从东到西和沿另一条对角线绕过拉杆的预设路线、拉杆与传送门操作提示的优先级，以及孤岛循环航行的帆船（其图案随船一起移动） |
 | `cursors_checks.gd` | `CursorStyle` 烘焙（16–256 px 钳制、`AtlasTexture` 裁剪、无损光标图像的像素原样保留、热点缩放）、显示缩放（Windows 上为屏幕的 DPI，macOS 为逻辑点）及其变化、被移到其他父节点下的控制器、`CursorController` 静态／动态帧推进、`fps`/`loop`、切换形状重置、重复形状处理以及配置警告 |
 | `interactables_checks.gd` | `Interactable` 资格／拒绝原因、非破坏性 `material_overlay` 恢复、动态网格发现、`InteractablePointer` 优先级／遮挡／抑制／静止光标刷新、`ClickToInteract` 即时／远距离／追逐／取消／可达性、交互模式与近处高亮、经传送台前往交互演练场并返回、其全部 8 个展示站台、被移到其他父节点下的节点、调试面板设置、空世界中的 `InteractableDebugView`，以及 130 个带种子的随机不变量 |

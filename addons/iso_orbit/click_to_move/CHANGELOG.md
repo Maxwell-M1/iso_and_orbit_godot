@@ -2,6 +2,10 @@
 
 ## 2.0.0
 
+- The package works independently of the character controller. For a `GroundCharacter`, use the new
+  `NavigationMoverDrive` adapter. Keep the mover under the body and put the drive beside it.
+- Added `NavigationMover.command_given`, `apply_command()` and `MoverState` for recording and replaying
+  movement, including the path.
 - Added `NavigationMover.get_distance_left()`: the remaining distance along the path; right after `move_to()`, before
   the new path is searched, the straight distance to the new destination.
 - Added `PatrolController.state_changed` and `get_blocker()`.
@@ -18,3 +22,5 @@
 - Added `PointClickMoveInput.click_filter`: optional `Callable(screen_position: Vector2) -> bool` checked on
   `move_action` presses (when `camera_steer_action` is not held) so an adapter can consume presses over interactables
   without starting click-to-move or hold steering.
+
+See the [migration guide from 1.3.0](../../../docs/en/migration-2.0.md) in the demo repository.

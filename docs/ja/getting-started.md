@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 6b1347ca42c0 -->
+<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
 # はじめに
 
 [← ドキュメント目次](index.md)
@@ -7,7 +7,7 @@
 
 ## 動作要件
 
-- **Godot 4.7.2**（標準版で十分です。このプロジェクトは純粋なGDScriptであり、.NET SDKは不要です）。
+- **Godot 4.7.2 または 4.8**（標準版で十分です。このプロジェクトは純粋なGDScriptであり、.NET SDKは不要です）。
 - **外部依存なし：**Jolt PhysicsはGodotに組み込まれており、レンダラーはForward+で、モデル・テクスチャ・サウンドはすべてリポジトリに含まれています。
 
 ## 開いて実行する
@@ -71,7 +71,7 @@ F10を押すと**設定**が開き（シングルプレイヤー時は一時停�
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-`godot`はGodot 4.7.2の実行ファイルに置き換えてください（Windowsでは標準出力と正しい終了コードを得るため`_console.exe`実行ファイルを使います）。新規クローン直後は、エディターまたは`godot --headless --path . --import`で先に一度インポートしてください。詳細：[テスト](testing.md)。
+`godot`はGodot 4.7.2 または 4.8の実行ファイルに置き換えてください（Windowsでは標準出力と正しい終了コードを得るため`_console.exe`実行ファイルを使います）。新規クローン直後は、エディターまたは`godot --headless --path . --import`で先に一度インポートしてください。詳細：[テスト](testing.md)。
 
 ## 次へ
 

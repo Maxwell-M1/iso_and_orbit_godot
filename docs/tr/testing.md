@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ ee395e8dd748 -->
+<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
 # Testler
 
 [← Belge dizini](index.md)
@@ -12,9 +12,9 @@ toleranslarla karşılaştırır.
 godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 ```
 
-`godot` yerine kendi Godot 4.7.2 çalıştırılabilir dosyanızı yazın. Windows'ta `_console.exe` sürümünü kullanın: normal
-sürüm uçbirimden ayrılır, bu yüzden hiçbir çıktı görmezsiniz ve çıkış kodu alamazsınız. Yeni bir klonda önce projeyi
-bir kez içe aktarın — ya editörde ya da `godot --headless --path . --import` komutuyla.
+`godot` yerine kendi Godot 4.7.2 veya 4.8 çalıştırılabilir dosyanızı yazın. Windows'ta `_console.exe` sürümünü
+kullanın: normal sürüm uçbirimden ayrılır, bu yüzden hiçbir çıktı görmezsiniz ve çıkış kodu alamazsınız. Yeni bir
+klonda önce projeyi bir kez içe aktarın — ya editörde ya da `godot --headless --path . --import` komutuyla.
 
 Çalıştırılabilir dosyayı `PATH` içine eklemeden tam yoluyla çağırabilirsiniz (PowerShell'de tırnaklı yolun başına `&`
 koyun):
@@ -81,7 +81,7 @@ hedefli filtreler, sistemler arası değişiklikleri birleştirmeden önce ise t
 | `debug_panels_checks.gd` | Veri içindeki yollar, biçimler, birimler ve değerlendirme renkleri; her arayüz dilinde panelin boyutunu koruyan sabit genişlikli yerler; yalnızca görünürken okuma ve yalnızca değişiklikte çizme; her arayüz ölçeğinde ekran pikseli cinsinden metin boyutları ve tüm paneller için tek bir boyut ayarı; motorun değerleri; paylaşılan bir aç/kapa eylemi; yerleşim uyarıları; grafikler, tablolar ve günlük sonları; yerleşim önizlemeleri; köşelere yerleştirme; paketin betikleri arasında döngü olmaması |
 | `updates_checks.gd` | GitHub ve Godot Asset Store taklitleri arasında semver karşılaştırması, hata yönetimi, **Güncellemeler** sekme rozeti ve isteğe bağlı başlangıç denetimi (çevrimdışı, ağ çağrısı yapılmaz) |
 | `level_checks.gd` | `SpawnPoint` araması ve çoklu gövde `find_free_place()` yer ayırmaları, eylem istemleri, platform yolculuğundan önce kahramanın çözülmesi ve yolculuk başarısız olunca ya da kimse yanıt vermeyince eksiksiz geri gelmesi, iptal edilen bir değişikliğin arayüzü, kontrolleri ve eylem istemini geri vermesi, `LoadingScreen` ilerleme ve duraklatma sahipliği, iş parçacıklı geçişler, korunan kahraman durumu, hata kurtarma, bekletilen ve iptal edilen geçişler, `LevelSet` çoklu dünya yalıtımı ve `let_input_through()` |
-| `level_load_leak_checks.gd` | Her demo seviyesini `LevelSet` ve `LevelHost` üzerinden yükleyen yalıtılmış Godot alt süreçleri (`tests/level_load_probe.gd`) başlatır; herhangi bir çıkış hatası, uyarısı veya sızdırılmış gölgelendirici içermesi durumunda başarısız olur ([Bilinen sorunlar](known-issues.md#proje-dosyaları)) |
+| `level_load_leak_checks.gd` | `tests/boot_probe.gd` demoyu ayrı bir süreçte başlatır ve kahraman hareket edebildiğinde çıkar. `tests/level_load_probe.gd` her seviyeyi `LevelSet` ve `LevelHost` ile ayrı ayrı yükler. Her iki test de hataları, uyarıları ve çıkışta bellekte kalan kaynakları saptar. [Bilinen sorunlar](known-issues.md#proje-dosyaları) |
 | `things_checks.gd` | Kol ve mangal (E, değiştiriciler, Sol tuşla tıklama, erişim, `user_group`, doğrudan ağ kopyası durumu), katı gövdeleri (örnek başına taşınabilir ve yeniden boyutlandırılabilir, elle hareketi engeller), kola sekiz yönden yaklaşıp salınmadan tabanının dışında durma, kapsüle yer bırakan navigasyon yolları, mangalın çevresinde ve kolun çevresinde doğudan batıya ve diğer köşegen boyunca yazılmış rotalar, öncelikli kol + portal eylem istemleri ve Issız Ada'nın desenleri kendisiyle birlikte hareket eden döngüsel yelkenlisi |
 | `cursors_checks.gd` | `CursorStyle` hazırlama (16–256 px sınırı, `AtlasTexture` kırpmaları, kayıpsız imleç görüntülerinin piksellerinin aynen korunması, etkin nokta ölçekleme), görüntü ölçeği (Windows'ta ekranın DPI değeri, macOS mantıksal noktaları) ve değişmesi, başka bir üst düğüme taşınan kontrolcü, `CursorController` durağan/animasyonlu ilerletme, `fps`/`loop`, şekil değişiminde sıfırlama, yinelenen şekil yönetimi ve yapılandırma uyarıları |
 | `interactables_checks.gd` | `Interactable` uygunluk/red nedenleri, tahribatsız `material_overlay` geri yükleme, dinamik örgü keşfi, `InteractablePointer` öncelik/engelleme/bastırma/durağan imleç yenilemesi, `ClickToInteract` anında/uzaktan/takip/iptaller/ulaşılabilirlik, etkileşim modları ve yakın vurgu, platformlar üzerinden Etkileşim Alanı seviyesine gidiş ve dönüş, oradaki 8 vitrin istasyonunun tamamı, başka bir üst düğüme taşınan düğümler, hata ayıklama paneli ayarı, boş dünyada `InteractableDebugView` ve 130 tohumlu rastgele değişmez |
