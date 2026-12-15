@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 5248be699ab5 -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
 # インタラクト可能オブジェクト
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 カーソル応答、非破壊のハイライトオーバーレイ、統一された射程判定を備えた3Dインタラクト可能オブジェクトです。任意の小道具、ポータル、キャラクターの下に`Interactable`を置き、`InteractablePointer`をカメラへ向けるだけで、各操作の実行方法はゲーム側やネットワークサーバー側が自由に決められます。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

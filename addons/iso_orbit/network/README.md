@@ -2,7 +2,7 @@
 
 [← Documentation index (demo repository)](../../../docs/en/index.md)
 
-Server-authoritative multiplayer for Godot 4.7. The server accepts players at any time; a player whose connection drops
+Server-authoritative multiplayer for Godot. The server accepts players at any time; a player whose connection drops
 has a configurable grace period (60 s by default) to return to the same slot over the same or a new connection—even
 after a client crash—while players who leave or time out never disrupt the rest of the session.
 
@@ -12,7 +12,7 @@ receives network replicas of the objects in view, rendered slightly behind the s
 jitter, follows its player across levels, streams per-tick input frames for controlled objects, and sends reliable
 commands executed once each on the server.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

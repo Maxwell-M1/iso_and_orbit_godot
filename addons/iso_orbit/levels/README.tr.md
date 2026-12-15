@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ ab22f354b683 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
 # Seviyeler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ seviyeyi eşzamansız yükleyen, sahneleri değiştiren ve her aşamayı sinyall
 isteğe bağlı onaylı portallar; çarpışma duyarlı doğuş noktaları; çok dünyalı sunucu seviye barındırma; son karenin
 bulanık yakalamasını, seviye başlığını, monoton ilerleme çubuğunu ve ipuçlarını gösteren bir yükleme ekranı.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
 # Tıklayarak Hareket → Etkileşimli Nesneler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -11,7 +11,7 @@ diğerine bağlı değildir: `ClickToInteract` hafif bir `PointClickMoveInput.cl
 tıklanan `Interactable` nesnesinin yaklaşma konumuna yürütür, hareketli nesneler için hedefi günceller ve varışta
 etkinleştirmeyi devreder.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

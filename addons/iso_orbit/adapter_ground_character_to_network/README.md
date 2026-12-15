@@ -7,7 +7,7 @@ Neither addon depends on the other: `network` asks each schema's `NetStateCodec`
 `NetInputSource` for player input, and this adapter implements both for `GroundCharacter`. Copy it for multiplayer
 characters; omit it in single-player projects.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

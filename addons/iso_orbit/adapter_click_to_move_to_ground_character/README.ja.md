@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 588137cdeecd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
 # Click to Move → Ground Character
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -7,7 +7,7 @@
 
 `NavigationMover`（`addons/iso_orbit/click_to_move/`）と`GroundCharacter`（`addons/iso_orbit/ground_character/`）をつなぐアダプターです。両アドオンは互いに依存していません。`GroundCharacter`は毎物理ティックで自身の移動ソース（drive）である`CharacterDrive`（`GroundCharacter.drive`）に問い合わせ、`NavigationMoverDrive`が`NavigationMover`を用いてそのインターフェースを満たします。クリック移動、カメラ基準WASD、またはナビゲーションベースAIでキャラクターを動かす場合はこのアダプターをコピーし、独自の`CharacterDrive`で`GroundCharacter`を駆動する場合は省いてください。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

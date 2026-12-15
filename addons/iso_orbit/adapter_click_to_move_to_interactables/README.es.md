@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
 # Movimiento por clic → Objetos interactuables
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -12,7 +12,7 @@ depende del otro: `ClickToInteract` instala un ligero `PointClickMoveInput.click
 de acercamiento del `Interactable` pulsado, reajusta el rumbo para objetos en movimiento y delega la activación al
 llegar.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

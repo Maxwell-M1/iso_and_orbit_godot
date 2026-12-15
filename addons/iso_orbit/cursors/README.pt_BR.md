@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
 # Cursores
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -12,7 +12,7 @@ Cursores de mouse por hardware personalizados, estáticos e animados, sensíveis
 um `CursorController` e deixe qualquer nó de jogo ou interface trocar o cursor pelos métodos padrão
 `Input.set_default_cursor_shape()` ou `Control.mouse_default_cursor_shape`.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

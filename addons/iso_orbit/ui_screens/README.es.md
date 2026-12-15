@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
 # Ventanas de interfaz
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -13,7 +13,7 @@ automáticamente el juego y muestra el cursor del ratón mientras haya una venta
 ventana activa y lo restaura al cerrarla. Incluye un contador de FPS seguro en pausa y formateo localizado de nombres
 de teclas y botones del ratón para texto en pantalla.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

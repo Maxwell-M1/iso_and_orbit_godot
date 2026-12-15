@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
 # 点击移动 → 可交互对象
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -7,7 +7,7 @@
 
 用于将 `PointClickMoveInput` 和 `NavigationMover`（`addons/iso_orbit/click_to_move/`）连接到 `InteractablePointer` 与 `Interactable`（`addons/iso_orbit/interactables/`）的适配器。两个独立插件彼此互不依赖：`ClickToInteract` 通过轻量级的 `PointClickMoveInput.click_filter` 拦截点击，引导角色前往被点击 `Interactable` 的接近位置，对移动中的目标动态重设路线，并在到达时委派执行交互。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

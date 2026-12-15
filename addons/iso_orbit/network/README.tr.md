@@ -1,11 +1,11 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 23176020fda7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Godot 4.7 için sunucu yetkili çok oyunculu oyun. Sunucu oyuncuları her an kabul eder; bağlantısı kopan bir oyuncunun
+Godot için sunucu yetkili çok oyunculu oyun. Sunucu oyuncuları her an kabul eder; bağlantısı kopan bir oyuncunun
 aynı veya yeni bir bağlantı üzerinden — bir istemci çökmesinden sonra bile — aynı yuvaya dönmek için yapılandırılabilir
 bir bekleme süresi (varsayılan 60 sn) vardır; ayrılan veya süresi dolan oyuncular oturumun geri kalanını hiç aksatmaz.
 
@@ -16,7 +16,7 @@ için sunucunun hafifçe gerisinde çizilen ağ kopyalarını (network replica) 
 yönetilen nesneler için adım başına girdi kareleri akıtır ve sunucuda her biri bir kez yürütülen güvenilir komutlar
 gönderir.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

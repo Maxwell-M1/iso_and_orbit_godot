@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 5248be699ab5 -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
 # Objetos interactuables
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -12,7 +12,7 @@ Objetos 3D del mundo con respuesta al pasar el cursor, resaltado no destructivo 
 coloca un `Interactable` bajo cualquier objeto, portal o personaje, apunta un `InteractablePointer` a la cámara y deja
 que tu juego o servidor de red decida cómo se ejecuta cada interacción.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

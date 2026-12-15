@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ 313369c96066 -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
 # Painéis de depuração
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -14,7 +14,7 @@ modo que o mesmo layout mostra qualquer origem com dados do mesmo formato. Os pa
 valores mudam, não custam nada entre uma atualização e outra e mantêm o tamanho do texto na tela qualquer que seja a
 escala da interface.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

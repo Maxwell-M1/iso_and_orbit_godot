@@ -2,8 +2,9 @@
 
 **English** · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
 
-A click-to-move character controller and orbit camera framework for isometric and top-down RPGs in Godot 4.7, shipped
-with a three-level single-player and network demo. Start with the [README](../../README.md) for a high-level overview.
+Iso & Orbit provides a click-to-move character controller and an orbit camera for isometric and top-down RPGs. It
+includes a three-level demo for single-player and network play. The framework has been tested on Godot 4.7.2 and 4.8.
+Start with the [README](../../README.md) for an overview.
 
 The English documentation is maintained first and serves as the reference for translations, which may lag behind it.
 

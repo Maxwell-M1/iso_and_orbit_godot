@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ d921b5266038 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
 # Zemin Karakteri → Ağ
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -10,7 +10,7 @@ bağlayan adaptör. İki eklenti de birbirine bağımlı değildir: `network`, e
 bileşenine ve oyuncu girdisi için `NetInputSource` bileşenine başvurur; bu adaptör ikisini de `GroundCharacter` için
 uygular. Çok oyunculu karakterler için kopyalayın; tek oyunculu projelerde atlayın.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

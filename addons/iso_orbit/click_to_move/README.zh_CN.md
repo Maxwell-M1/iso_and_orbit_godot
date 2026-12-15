@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
 # 点击移动
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 适用于等距视角与俯视角游戏的点击移动系统：左键点击地面后沿导航路径奔跑，并在可达路径终点停下而不冲过头；按住左键则持续跟随光标。提供恒定加速与制动、有界转向速率、静止瞬间转身、右键 + WASD 相对相机移动，以及按住左键奔跑时按右键环顾四周且不偏离航向。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

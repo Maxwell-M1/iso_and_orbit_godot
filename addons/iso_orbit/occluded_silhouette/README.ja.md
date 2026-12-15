@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
 # 遮蔽シルエット
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 遮蔽ジオメトリの裏にいるキャラクターを平らな体シルエットとして描画し、その上に手持ち装備を輪郭付きで重ね、全身の周囲に明るい外縁を描きます。遮られていないピクセルには触れず、モデルのベースマテリアルも一切変更しないため、同じモデルを別の場所へ再利用してもシルエットは表示されません。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。単体で動作し、他のアドオンは不要です。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。単体で動作し、他のアドオンは不要です。
 
 ## 内容
 

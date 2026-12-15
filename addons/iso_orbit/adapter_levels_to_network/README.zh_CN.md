@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ a1aa8ef77734 -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
 # 关卡 → 网络联机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 本适配器只提供机制——游戏策略（谁可以传送、集体还是单人切关、抵达出生点选择以及何时卸载空关卡）留在你的游戏代码中决定。需要多关卡多人联机时请复制此适配器；单人项目可省略。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

@@ -9,7 +9,7 @@ its reachable end without overshoot; hold LMB to follow the cursor. Provides con
 turn rate, instant pivoting from rest, RMB + WASD camera-relative movement, and RMB look-around while holding LMB
 without losing course.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

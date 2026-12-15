@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
 # 轨道相机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 适用于等距视角与俯视角游戏的轨道相机。跟随任意 `Node3D` 目标，使用右键 + 鼠标环绕旋转，并通过鼠标滚轮沿距离/相机俯仰角（pitch）联动曲线缩放，或沿在 **Inspector**（检查器）中调整的取景配置曲线缩放。支持奔跑时各自独立的自动偏航跟随、俯仰角对齐与缩放对齐，并提供障碍物碰撞避让、可选遮挡拉近及近距目标淡出。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
 
 | 脚本 | 类 | 职责 |
 |---|---|---|

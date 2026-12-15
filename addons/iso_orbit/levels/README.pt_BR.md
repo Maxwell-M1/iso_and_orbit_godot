@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ ab22f354b683 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
 # Levels (Níveis)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -13,7 +13,7 @@ sinais; portais com confirmação opcional; pontos de surgimento cientes de coli
 servidor com mundos isolados; e uma tela de carregamento com captura desfocada do último quadro, título do nível, barra
 de progresso monotônica e dicas.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

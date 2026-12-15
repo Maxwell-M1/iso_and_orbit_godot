@@ -1,13 +1,13 @@
-<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
+<!-- translation of docs/en/index.md @ fff900dea8ad -->
 # Belgeler
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · **Türkçe** · [简体中文](../zh_CN/index.md)
 
 > Bu, [İngilizce orijinalin](../en/index.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Godot 4.7 için izometrik ve yukarıdan bakışlı RPG'lere yönelik tıklayarak hareket eden karakter kontrolcüsü ve yörünge
-kamerası çatısı; üç seviyeli tek oyunculu ve ağ demosuyla birlikte gelir. Genel bakış için
-[README](../../README.tr.md) ile başlayın.
+Iso & Orbit, izometrik ve yukarıdan bakışlı RPG'ler için tıklayarak hareket eden bir karakter kontrolcüsü ve yörünge
+kamerası sunar. Üç seviyeli demoyu tek başınıza veya ağ üzerinden oynayabilirsiniz. Iso & Orbit, Godot 4.7.2 ve 4.8
+ile test edilmiştir. Genel bakış için [README](../../README.tr.md) ile başlayın.
 
 İngilizce belgeler önce güncellenir ve geriden gelebilecek çeviriler için başvuru kaynağı işlevi görür.
 

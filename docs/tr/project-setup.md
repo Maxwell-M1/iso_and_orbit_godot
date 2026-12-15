@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
+<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -118,7 +118,7 @@ yapılandırılır:
 | Ayar | Değer | Notlar |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | Demo başlatıcı: tek oyunculuyu yerel oturum üzerinden çalıştırır; ağ eklentisi yoksa `res://gdscript/main.tscn` sahnesine geçer |
-| `physics/3d/physics_engine` | `Jolt Physics` | Godot 4.7'ye yerleşiktir; `CameraArm` ve test paketi bununla doğrulanmıştır |
+| `physics/3d/physics_engine` | `Jolt Physics` | Godot'a yerleşiktir. Godot 4.7.2 ve 4.8 üzerinde Jolt ile yapılan tüm testler, `CameraArm` testleri de dahil olmak üzere, başarıyla tamamlandı. |
 | `physics/common/physics_interpolation` | `true` (**Advanced Settings** (Gelişmiş Ayarlar)) | Fizik gövdelerini ekran FPS'inde fizik adımları (physics ticks) arasında yumuşatır; çalışma zamanında **Ayarlar (F10) → Görüntü** (Display) üzerinden açılıp kapatılır |
 | `navigation/3d/default_cell_height` | `0.025` | Basamaklar için her `NavigationMesh` kaynağının **Cells → Cell Height** değeriyle eşleşmelidir; bkz. [Dünya ve navigasyon](systems/world-and-navigation.md) |
 | `display/window/stretch/mode` | `canvas_items` | Arayüz ölçeği 3B görünüm alanını ölçeklemeden `content_scale_factor` aracılığıyla 2B'yi ayarlar |

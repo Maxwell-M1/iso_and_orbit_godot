@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ 313369c96066 -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
 # Панели отладки
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -14,7 +14,7 @@
 меняются их значения, не расходуют ресурсов между обновлениями и держат размер текста на экране при любом масштабе
 интерфейса.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

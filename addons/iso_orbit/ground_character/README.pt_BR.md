@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # Ground Character (Personagem terrestre)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -15,7 +15,7 @@ de uma fonte de movimento `CharacterDrive` conectável (use `adapter_click_to_mo
 UI — incluindo consultas de superfície/normal/inclinação do chão, `CharacterSounds`, `CharacterMonitor`,
 `HandSway`, `CharacterHover` e `CharacterAppearance`.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

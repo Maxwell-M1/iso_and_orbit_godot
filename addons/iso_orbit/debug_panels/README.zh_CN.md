@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ 313369c96066 -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
 # 调试面板
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 叠加在游戏画面上的面板，用于显示节点、引擎或你自己的代码所报告的内容，其布局由资源定义：由若干行组成的分区、标签块、数值条、曲线图、表格以及日志的最后几行。布局是一个在 **Inspector**（检查器）中编辑、带实时预览的 `.tres` 文件；每个值都以名称指明它在数据中的位置，因此同一布局可以显示任何结构相同的数据源。面板在数值变化时保持尺寸不变，两次刷新之间不产生任何开销，并且无论界面缩放如何，屏幕上的文字大小都保持不变。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
+<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
@@ -79,7 +79,7 @@ HUD、設定ウィンドウ、ローディング画面のヒントはこれら�
 | 設定 | 値 | 備考 |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | デモの起動シーン：ローカルセッションでシングルプレイヤーを実行し、ネットワーク機能がない場合は`res://gdscript/main.tscn`へフォールバックする |
-| `physics/3d/physics_engine` | `Jolt Physics` | Godot 4.7組み込み。`CameraArm`とテストスイートはこのエンジンで検証済み |
+| `physics/3d/physics_engine` | `Jolt Physics` | Godotに組み込まれています。Godot 4.7.2と4.8でJoltを使用し、`CameraArm`を含むすべてのテストに合格しました。 |
 | `physics/common/physics_interpolation` | `true`（**Advanced Settings**（高度な設定）） | 物理ティック間の物理ボディを表示FPSで滑らかに補間する。実行時は**設定（F10）→ 表示**で切り替え可能 |
 | `navigation/3d/default_cell_height` | `0.025` | 階段を正しく扱うため各`NavigationMesh`の**Cells → Cell Height**と一致させる必要がある（[ワールドとナビゲーション](systems/world-and-navigation.md)を参照） |
 | `display/window/stretch/mode` | `canvas_items` | 3Dビューポートを拡大縮小せず、`content_scale_factor`で2DのUIスケールを調整する |

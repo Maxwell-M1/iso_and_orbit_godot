@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
 # Arayüz Ekranları
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ kapatın, herhangi bir pencere açıkken oyunu otomatik duraklatıp fare imlecin
 taşıyın ve kapandığında odağı geri verin. Duraklatma güvenli bir FPS sayacı ve ekran metinleri için yerelleştirilmiş
 tuş/fare düğmesi biçimlendirmesi içerir.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

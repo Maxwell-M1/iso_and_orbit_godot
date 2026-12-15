@@ -8,7 +8,7 @@ Adapter connecting `NavigationMover` (`addons/iso_orbit/click_to_move/`) to `Gro
 a `NavigationMover`. Copy this adapter when characters move via click-to-move, camera-relative WASD, or navigation-based
 AI; omit it if you drive `GroundCharacter` with a custom `CharacterDrive`.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

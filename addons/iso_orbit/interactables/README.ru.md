@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 5248be699ab5 -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
 # Интерактивные объекты
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -11,7 +11,7 @@
 добавьте `Interactable` дочерним узлом к любому предмету, порталу или персонажу, направьте `InteractablePointer` на
 камеру и позвольте игре или серверу решать, как именно выполняется взаимодействие.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

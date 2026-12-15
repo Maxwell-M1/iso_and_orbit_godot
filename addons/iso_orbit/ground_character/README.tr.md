@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # Zemin Karakteri
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -15,7 +15,7 @@ veya kendi hareket kaynağınızı yazın). Animasyonlar, görsel efektler, ses 
 sorguları, `CharacterSounds`, `CharacterMonitor`, `HandSway`, `CharacterHover` ve `CharacterAppearance` dâhil sinyaller
 ve sorgular sunar.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

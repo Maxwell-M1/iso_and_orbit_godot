@@ -11,7 +11,7 @@ player's active level automatically.
 The adapter provides mechanisms only—game policy (who travels, group vs. solo travel, arrival spawn choice, and when to
 unload empty levels) stays in your game code. Copy it for multi-level multiplayer; omit it in single-player projects.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

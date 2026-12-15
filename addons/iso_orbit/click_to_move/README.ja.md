@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
 # クリック移動
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 アイソメトリックやトップダウンゲーム向けのクリック移動ロコモーションです。地面を左ボタンでクリックするとナビゲーション経路に沿って走り、到達可能な終端で行き過ぎずに停止し、左ボタン長押しでカーソルを追従します。一定の加速と減速、上限付きの旋回速度、静止からの即時方向転換、右ボタン＋WASDによるカメラ基準移動、そして左ボタン長押し中に進路を崩さず右ボタンで周囲を見回す操作を提供します。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

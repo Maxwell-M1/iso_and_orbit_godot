@@ -8,7 +8,7 @@ Hoverable and usable 3D world objects with cursor feedback, non-destructive high
 validation: drop an `Interactable` under any prop, portal, or character, point an `InteractablePointer` at the camera,
 and let your game or network server decide how each interaction executes.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

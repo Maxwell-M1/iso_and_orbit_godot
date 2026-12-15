@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 588137cdeecd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
 # Перемещение по щелчку → Наземный персонаж
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -11,7 +11,7 @@
 этот интерфейс поверх `NavigationMover`. Скопируйте этот адаптер, если персонажи движутся по щелчку, по WASD
 относительно камеры или по навигации ИИ; не берите его, если управляете `GroundCharacter` собственным `CharacterDrive`.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

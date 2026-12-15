@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
 # 兴趣点
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 用于播报首次踏入地标的地点发现区域（`PointOfInterest`），以及自动连线的 HUD 横幅（`DiscoveryToast`），显示“发现地点：…”。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
 
 ## 内容
 

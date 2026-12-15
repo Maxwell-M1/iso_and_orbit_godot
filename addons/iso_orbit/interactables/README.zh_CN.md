@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 5248be699ab5 -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
 # 可交互对象
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 提供悬停光标反馈、非破坏性高亮叠层与统一交互距离校验的 3D 世界对象：在任意道具、传送门或角色下挂载 `Interactable`，将 `InteractablePointer` 指向相机，并由你的游戏或联机服务器决定每次交互的具体行为。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

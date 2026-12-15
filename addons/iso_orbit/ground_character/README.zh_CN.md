@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # 地面角色
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 开箱即用的 3D 角色刚体（`GroundCharacter`），内置重力、与物理刻率无关的跳跃（离地宽限时间（coyote time，土狼时间）与跳跃输入缓冲）、可定制的下落重力与终端速度、带体力系统的冲刺、上下楼梯，以及可选的跌落防护。水平移动来自可插拔的 `CharacterDrive`（移动驱动源，配合 `NavigationMover` 请使用 `adapter_click_to_move_to_ground_character`，或自行编写驱动源）。暴露信号与查询供动画、特效、音频和界面使用——包括地面表面/法线/坡度查询、`CharacterSounds`、`CharacterMonitor`、`HandSway`、`CharacterHover` 与 `CharacterAppearance`。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

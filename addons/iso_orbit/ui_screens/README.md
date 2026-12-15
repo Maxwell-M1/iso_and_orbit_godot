@@ -9,7 +9,7 @@ automatically pause the game and show the mouse cursor while any window is open,
 window, and restore focus when it closes. Includes a pause-safe FPS counter and localized key/mouse-button formatting
 for on-screen text.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

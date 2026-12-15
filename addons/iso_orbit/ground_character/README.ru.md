@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # Наземный персонаж
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -15,7 +15,7 @@
 сигналы и запросы для анимаций, VFX, звука и UI — включая запросы опорной поверхности, нормали и уклона,
 `CharacterSounds`, `CharacterMonitor`, `HandSway`, `CharacterHover` и `CharacterAppearance`.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

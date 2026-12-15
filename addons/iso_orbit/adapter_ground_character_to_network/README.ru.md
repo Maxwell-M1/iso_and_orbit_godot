@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ d921b5266038 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
 # Наземный персонаж → Сеть
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -10,7 +10,7 @@
 состояние репликации, а у `NetInputSource` — ввод игрока, и этот адаптер реализует оба интерфейса для `GroundCharacter`.
 Скопируйте его для сетевых персонажей; не берите в одиночных проектах.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

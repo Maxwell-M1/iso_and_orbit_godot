@@ -8,7 +8,8 @@ Renders a character through occluding geometry as a flat body silhouette, with h
 bright rim around the whole figure. Unoccluded pixels are untouched, and the model's base materials are never modified,
 so reusing the same model elsewhere shows no silhouette.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
+Standalone—requires no other addon.
 
 ## Contents
 

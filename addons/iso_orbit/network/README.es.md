@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ 23176020fda7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
 # Juego en red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -6,7 +6,7 @@
 > Esta es una traducción del [original en inglés](README.md).
 > Si hay diferencias, la versión en inglés es la correcta.
 
-Multijugador con autoridad en el servidor para Godot 4.7. El servidor acepta jugadores en cualquier momento; un jugador
+Multijugador con autoridad en el servidor para Godot. El servidor acepta jugadores en cualquier momento; un jugador
 cuya conexión se corta dispone de un periodo de gracia configurable (60 s por defecto) para volver a la misma ranura
 sobre la misma conexión o una nueva —incluso tras un cierre inesperado del cliente—, mientras los jugadores que salen o
 agotan el tiempo nunca alteran el resto de la sesión.
@@ -18,7 +18,7 @@ ligeramente por detrás del servidor para lograr un movimiento fluido pese a la 
 jugador entre niveles, transmite tramas de entrada por tick para los objetos controlados y envía órdenes fiables
 ejecutadas una sola vez en el servidor.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

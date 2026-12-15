@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 588137cdeecd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
 # Movimiento por clic → Personaje terrestre
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -13,7 +13,7 @@ interfaz usando un `NavigationMover`. Copia este adaptador cuando los personajes
 WASD respecto a la cámara o IA basada en navegación; omítelo si conduces `GroundCharacter` con una fuente de movimiento
 `CharacterDrive` personalizada.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

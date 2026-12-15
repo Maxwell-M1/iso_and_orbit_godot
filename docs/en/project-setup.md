@@ -108,7 +108,7 @@ dialog to view `physics/common/physics_interpolation`):
 | Setting | Value | Notes |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | Demo launcher: runs single-player over a local session, falling back to `res://gdscript/main.tscn` if networking is absent |
-| `physics/3d/physics_engine` | `Jolt Physics` | Built into Godot 4.7; `CameraArm` and the test suite are verified with it |
+| `physics/3d/physics_engine` | `Jolt Physics` | Built into Godot. The full test suite, including the `CameraArm` tests, passed with Jolt on Godot 4.7.2 and 4.8. |
 | `physics/common/physics_interpolation` | `true` (**Advanced Settings**) | Smooths physics bodies between ticks at display FPS; toggled at runtime via **Settings (F10) → Display** |
 | `navigation/3d/default_cell_height` | `0.025` | Must match each `NavigationMesh`'s **Cells → Cell Height** for stairs; see [World and navigation](systems/world-and-navigation.md) |
 | `display/window/stretch/mode` | `canvas_items` | Interface scale adjusts 2D via `content_scale_factor` without scaling the 3D viewport |

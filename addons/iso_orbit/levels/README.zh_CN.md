@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ ab22f354b683 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
 # 关卡
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 在加载画面背后完成持久化的关卡切换，同时让玩家角色、相机和界面始终保持存活：包含异步加载下一关卡、交换场景并通过信号报告各阶段的关卡宿主；支持可选确认的传送门；具备碰撞感知的出生点；面向多世界服务端的关卡集合托管；以及带有上一帧模糊截屏、关卡标题、单调进度条和小贴士的加载画面。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

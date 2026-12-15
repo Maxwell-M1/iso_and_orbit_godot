@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 5248be699ab5 -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
 # Etkileşimli Nesneler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ kullanılabilir 3B dünya nesneleri: herhangi bir sahne öğesinin, geçidin vey
 ekleyin, `InteractablePointer` düğümünü kameraya bağlayın ve her etkileşimin nasıl yürütüleceğine oyununuz veya ağ
 sunucusu karar versin.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

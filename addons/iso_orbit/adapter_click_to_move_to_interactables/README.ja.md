@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
 # クリック移動 → インタラクト可能オブジェクト
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -7,7 +7,7 @@
 
 `PointClickMoveInput`および`NavigationMover`（`addons/iso_orbit/click_to_move/`）と、`InteractablePointer`および`Interactable`（`addons/iso_orbit/interactables/`）をつなぐアダプターです。どちらの独立アドオンも互いに依存せず、`ClickToInteract`が軽量な`PointClickMoveInput.click_filter`を登録し、クリックした`Interactable`の接近地点へキャラクターを歩かせ、移動中の対象を再追尾し、到着時に起動処理を委譲します。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

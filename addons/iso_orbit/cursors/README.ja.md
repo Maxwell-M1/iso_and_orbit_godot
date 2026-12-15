@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
 # カーソル
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 Godot標準の`Input.CursorShape`スロットへ割り当てる、DPI対応の静的・アニメーション対応ハードウェアマウスカーソルです。**Inspector**（インスペクター）で再利用可能な`CursorStyle`リソースを作成し、`CursorController`で形状を紐づけるだけで、任意のゲームプレイノードやUIノードから通常の`Input.set_default_cursor_shape()`や`Control.mouse_default_cursor_shape`によってカーソルを切り替えられます。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

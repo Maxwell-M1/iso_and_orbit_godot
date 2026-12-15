@@ -7,7 +7,7 @@ Adapter connecting `PointClickMoveInput` and `NavigationMover` (`addons/iso_orbi
 other: `ClickToInteract` installs a lightweight `PointClickMoveInput.click_filter`, walks the character to a clicked
 `Interactable`'s approach position, re-targets moving objects, and delegates activation on arrival.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

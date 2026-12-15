@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ a1aa8ef77734 -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
 # Seviyeler → Ağ
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -15,7 +15,7 @@ Adaptör yalnızca mekanizmaları sağlar — oyun politikası (kimin yolculuk e
 noktası seçimi ve boş seviyelerin ne zaman kaldırılacağı) oyun kodunuzda kalır. Çok seviyeli çok oyunculu için
 kopyalayın; tek oyunculu projelerde atlayın.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

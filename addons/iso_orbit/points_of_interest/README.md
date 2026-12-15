@@ -7,7 +7,8 @@
 Location discovery areas (`PointOfInterest`) that announce first-time entry and a self-wiring HUD banner
 (`DiscoveryToast`) displaying "Discovered: …".
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
+Standalone—requires no other addon.
 
 ## Contents
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ d921b5266038 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
 # Personaje terrestre → Red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -11,7 +11,7 @@ Adaptador que conecta `GroundCharacter` (`addons/iso_orbit/ground_character/`) c
 estado de replicación y a su `NetInputSource` la entrada del jugador, y este adaptador implementa ambos para
 `GroundCharacter`. Cópialo para personajes multijugador; omítelo en proyectos de un solo jugador.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

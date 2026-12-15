@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
 # 自定义光标
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 绑定到 Godot 内置 `Input.CursorShape` 槽位的 DPI 感知静态与动态硬件鼠标光标：在 **Inspector**（检查器）中编写可复用的 `CursorStyle` 资源，在 `CursorController` 中映射形状，并让任意玩法或 UI 节点通过标准的 `Input.set_default_cursor_shape()` 或 `Control.mouse_default_cursor_shape` 切换光标。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

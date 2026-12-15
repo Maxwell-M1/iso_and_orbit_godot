@@ -11,7 +11,7 @@ ledge protection. Horizontal movement comes from a pluggable `CharacterDrive` (u
 queries for animations, VFX, audio, and UI—including ground surface/normal/slope queries, `CharacterSounds`,
 `CharacterMonitor`, `HandSway`, `CharacterHover`, and `CharacterAppearance`.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

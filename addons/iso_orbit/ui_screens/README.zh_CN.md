@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
 # UI 窗口
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 叠放在玩法之上的栈式模态窗口系统：支持逐层叠加打开窗口、按 Esc 关闭顶层窗口、在任意窗口打开期间自动暂停游戏并显示鼠标光标、将键盘焦点移入活动窗口并在关闭后恢复焦点。同时包含暂停期间仍正常工作的 FPS 计数器，以及面向屏幕文案的本地化按键/鼠标按钮名称格式化工具。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

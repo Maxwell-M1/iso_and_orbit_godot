@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
 # Точки интереса
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -10,7 +10,8 @@
 Области открытия мест (`PointOfInterest`), объявляющие о первом посещении, и самоподключающийся баннер HUD
 (`DiscoveryToast`), выводящий «Открыто место: …».
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`). Самостоятельный аддон — не требует других аддонов.
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
+Самостоятельный аддон — не требует других аддонов.
 
 ## Состав
 

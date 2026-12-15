@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ d921b5266038 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
 # 地面角色 → 网络联机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -7,7 +7,7 @@
 
 用于连接 `GroundCharacter`（`addons/iso_orbit/ground_character/`）与 `network`（`addons/iso_orbit/network/`）的适配器。两个插件互不依赖：`network` 向每个模式的 `NetStateCodec` 请求复制状态、向 `NetInputSource` 请求玩家输入，而本适配器为 `GroundCharacter` 实现了这两者。制作多人联机角色时请复制此适配器；单人项目可省略。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

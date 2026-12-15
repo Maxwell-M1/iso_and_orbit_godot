@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ 313369c96066 -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
 # Hata ayıklama panelleri
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -14,7 +14,7 @@ adıyla belirtir, bu yüzden aynı yerleşim aynı biçimdeki her veri kaynağı
 boyutlarını korur, iki yenileme arasında hiçbir yük getirmez ve arayüz ölçeği ne olursa olsun ekrandaki metin
 boyutlarını korur.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

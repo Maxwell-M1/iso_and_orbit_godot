@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
 # Курсоры
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -12,7 +12,7 @@ Godot: собирайте переиспользуемые ресурсы `Curso
 `CursorController` и переключайте курсоры из любого игрового узла или элемента интерфейса через штатные
 `Input.set_default_cursor_shape()` и `Control.mouse_default_cursor_shape`.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

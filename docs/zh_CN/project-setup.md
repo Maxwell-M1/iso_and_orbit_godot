@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
+<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -79,7 +79,7 @@ HUD、设置窗口和加载提示都会从这些动作动态生成按键标签�
 | 设置 | 值 | 说明 |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | 演示启动入口：通过本地会话启动单人游戏，若缺少网络模块则回退到 `res://gdscript/main.tscn` |
-| `physics/3d/physics_engine` | `Jolt Physics` | 内置于 Godot 4.7；`CameraArm` 与测试套件均基于它验证 |
+| `physics/3d/physics_engine` | `Jolt Physics` | Godot 内置。在 Godot 4.7.2 和 4.8 上使用 Jolt 时，包括 `CameraArm` 在内的所有测试均已通过。 |
 | `physics/common/physics_interpolation` | `true`（**Advanced Settings**（高级设置）） | 在物理刻（physics tick）之间按显示帧率平滑物理体；运行时可在**设置（F10）→ 显示**中开关 |
 | `navigation/3d/default_cell_height` | `0.025` | 必须与各 `NavigationMesh` 的 **Cells → Cell Height** 匹配以支持台阶；见[世界与导航](systems/world-and-navigation.md) |
 | `display/window/stretch/mode` | `canvas_items` | 界面缩放通过 `content_scale_factor` 缩放 2D 内容而不缩放 3D 视口 |

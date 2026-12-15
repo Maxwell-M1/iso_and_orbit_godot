@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # Personaje terrestre
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -16,7 +16,7 @@ horizontal proviene de una fuente de movimiento `CharacterDrive` conectable (usa
 señales y consultas para animaciones, VFX, audio e interfaz —incluidas consultas de superficie, normal y
 pendiente del suelo, `CharacterSounds`, `CharacterMonitor`, `HandSway`, `CharacterHover` y `CharacterAppearance`.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

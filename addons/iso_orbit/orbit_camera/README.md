@@ -9,7 +9,8 @@ the mouse wheel along a linked distance/pitch curve, or along the curves of a fr
 **Inspector**. Supports independent automatic yaw follow, pitch alignment, and zoom alignment while running, plus
 obstacle collision, optional occlusion pull-in, and close-range target fading.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`). Standalone—requires no other addon.
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
+Standalone—requires no other addon.
 
 | Script | Class | Responsibility |
 |---|---|---|

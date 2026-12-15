@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
 # Tıklayarak Hareket
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ onu aşmadan durmak için zemine Sol tuşla tıklayın; imleci takip etmek için
 frenleme, sınırlı dönüş hızı, dururken anında yön değiştirme, Sağ tuş + WASD ile kameraya göre hareket ve Sol tuş
 basılıyken rotayı kaybetmeden Sağ tuşla etrafa bakma sunar.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

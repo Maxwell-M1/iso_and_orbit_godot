@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ a1aa8ef77734 -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
 # Уровни → Сеть
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -15,7 +15,7 @@
 выгрузка пустых уровней) остаются в вашем игровом коде. Скопируйте его для многоуровневого мультиплеера; не берите в
 одиночных проектах.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ b8cde85f3092 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
 # İmleçler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ imleçleri: **Inspector** (Denetleyici) panelinde yeniden kullanılabilir `Curso
 `CursorController` içinde şekilleri eşleyin ve herhangi bir oyun veya arayüz düğümünün standart
 `Input.set_default_cursor_shape()` ya da `Control.mouse_default_cursor_shape` üzerinden imleç değiştirmesini sağlayın.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 

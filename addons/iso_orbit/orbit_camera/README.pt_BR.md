@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
 # Orbit Camera (Câmera orbital)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -13,7 +13,8 @@ e aproxima/afasta com a roda do mouse ao longo de uma curva acoplada de distânc
 acompanhamento automático independente de guinada (yaw), alinhamento de pitch e alinhamento de zoom durante a corrida,
 além de colisão com obstáculos, aproximação opcional por oclusão e esmaecimento do alvo de perto.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`). Independente — não requer nenhum outro addon.
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
+Independente — não requer nenhum outro addon.
 
 | Script | Classe | Responsabilidade |
 |---|---|---|

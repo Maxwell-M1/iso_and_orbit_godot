@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
 # Silueta ocluida
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -12,7 +12,8 @@ Renderiza un personaje detrás de geometría oclusora como una silueta plana del
 contorneado encima y un borde brillante alrededor de toda la figura. Los píxeles no ocluidos quedan intactos y los
 materiales base del modelo nunca se modifican, de modo que reutilizar el mismo modelo en otro lugar no muestra silueta.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independiente: no requiere ningún otro addon.
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
+Independiente: no requiere ningún otro addon.
 
 ## Contenido
 

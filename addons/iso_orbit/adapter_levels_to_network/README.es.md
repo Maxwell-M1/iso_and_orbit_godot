@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ a1aa8ef77734 -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
 # Niveles → Red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -16,7 +16,7 @@ El adaptador aporta únicamente mecanismos: la política del juego (quién viaja
 elección del punto de llegada y cuándo descargar niveles vacíos) permanece en el código de tu juego. Cópialo para
 multijugador multinivel; omítelo en proyectos de un solo jugador.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

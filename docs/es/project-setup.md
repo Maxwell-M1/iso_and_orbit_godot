@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
+<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
 # Preparación del proyecto
 
 [← Índice de documentación](index.md)
@@ -120,7 +120,7 @@ Configurados en **Project → Project Settings → General** (Proyecto → Confi
 | Ajuste | Valor | Notas |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | Lanzador de la demo: inicia un jugador en sesión local y recurre a `res://gdscript/main.tscn` si falta el módulo de red |
-| `physics/3d/physics_engine` | `Jolt Physics` | Integrado en Godot 4.7; `CameraArm` y la suite de pruebas están verificados con él |
+| `physics/3d/physics_engine` | `Jolt Physics` | Integrado en Godot. Todas las pruebas, incluidas las de `CameraArm`, pasaron con Jolt en Godot 4.7.2 y 4.8. |
 | `physics/common/physics_interpolation` | `true` (**Advanced Settings** (Ajustes Avanzados)) | Suaviza los cuerpos físicos entre ticks a los FPS de pantalla; conmutable en tiempo de ejecución desde **Configuración (F10) → Pantalla** |
 | `navigation/3d/default_cell_height` | `0.025` | Debe coincidir con **Cells → Cell Height** de cada `NavigationMesh` para escaleras; consulta [Mundo y navegación](systems/world-and-navigation.md) |
 | `display/window/stretch/mode` | `canvas_items` | La escala de interfaz ajusta el 2D mediante `content_scale_factor` sin escalar el viewport 3D |

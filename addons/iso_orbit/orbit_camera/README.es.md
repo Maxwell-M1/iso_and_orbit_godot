@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
 # Cámara orbital
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -14,7 +14,8 @@ curvas de un perfil de encuadre moldeado en el **Inspector** (Inspector). Admite
 del giro horizontal, alineación de pitch y alineación de zoom al correr, además de colisión con obstáculos,
 acercamiento opcional por oclusión y desvanecimiento del objetivo a corta distancia.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`). Independiente: no requiere ningún otro addon.
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
+Independiente: no requiere ningún otro addon.
 
 | Script | Clase | Responsabilidad |
 |---|---|---|

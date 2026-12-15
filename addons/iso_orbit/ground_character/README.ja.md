@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ acb6d7e53829 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
 # 地上キャラクター
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 重力、物理ティックレート非依存のジャンプ（段差から離れた直後のジャンプ猶予（コヨーテタイム / coyote time）とジャンプ入力の先行受付（ジャンプバッファ）付き）、カスタマイズ可能な落下重力・終端速度、スタミナ付きダッシュ、階段の昇降、および任意の段差保護を備えた完成済みの3Dキャラクターボディ（`GroundCharacter`）です。水平移動は差し替え可能な移動ソース（drive）である`CharacterDrive`から受け取ります（`NavigationMover`を使うには`adapter_click_to_move_to_ground_character`を使用し、あるいは独自の移動ソースを作成します）。地面の表面・法線・傾斜クエリ、`CharacterSounds`、`CharacterMonitor`、`HandSway`、`CharacterHover`、`CharacterAppearance`をはじめ、アニメーション・VFX・オーディオ・UI向けのシグナルとクエリを提供します。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ d921b5266038 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
 # Ground Character → Network
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -7,7 +7,7 @@
 
 `GroundCharacter`（`addons/iso_orbit/ground_character/`）と`network`（`addons/iso_orbit/network/`）をつなぐアダプターです。両アドオンは互いに依存していません。`network`は各スキーマの`NetStateCodec`にレプリケーション状態を、`NetInputSource`にプレイヤー入力を問い合わせ、このアダプターが`GroundCharacter`向けにその両方を実装します。マルチプレイヤーのキャラクターにはこのアダプターをコピーし、シングルプレイヤープロジェクトでは省いてください。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

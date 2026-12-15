@@ -8,7 +8,7 @@ DPI-aware custom static and animated hardware mouse cursors bound to Godot's bui
 author reusable `CursorStyle` resources in the **Inspector**, map shapes in a `CursorController`, and let any gameplay
 or UI node switch cursors through standard `Input.set_default_cursor_shape()` or `Control.mouse_default_cursor_shape`.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 588137cdeecd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
 # 点击移动 → 地面角色
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -7,7 +7,7 @@
 
 用于连接 `NavigationMover`（`addons/iso_orbit/click_to_move/`）与 `GroundCharacter`（`addons/iso_orbit/ground_character/`）的适配器。两个插件互不依赖：`GroundCharacter` 每个物理刻（physics tick）向其移动驱动源（`CharacterDrive`，即 `GroundCharacter.drive`）查询运动，而 `NavigationMoverDrive` 基于 `NavigationMover` 实现这一接口。当角色通过点击移动、相对相机 WASD 或导航 AI 移动时请复制此适配器；若使用自定义 `CharacterDrive` 驱动 `GroundCharacter`，则无需复制。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。
 
 ## 内容
 

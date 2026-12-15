@@ -10,7 +10,7 @@ with a live preview; each value names where it is in the data, so the same layou
 shape. The panels keep their size while their values change, cost nothing between their refreshes, and keep their
 text size on the screen whatever the interface scale.
 
-Part of Iso & Orbit for Godot 4.7. MIT license (see `LICENSE`).
+Part of Iso & Orbit. Tested on Godot 4.7.2 and 4.8. MIT license (see `LICENSE`).
 
 ## Contents
 

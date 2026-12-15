@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ a1aa8ef77734 -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
 # Levels → Network
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 このアダプターが提供するのは仕組みのみであり、ゲーム側のポリシー（誰が移動するか、全員同行か単独移動か、到着スポーン地点の選択、空になったレベルをいつアンロードするか）はゲームコード側にとどめます。複数レベルのマルチプレイヤーではコピーし、シングルプレイヤープロジェクトでは省いてください。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。
 
 ## 内容
 

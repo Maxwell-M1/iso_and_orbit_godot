@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
 # ポイント・オブ・インタレスト
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -9,7 +9,7 @@
 
 初回進入を通知する場所発見エリア（`PointOfInterest`）と、「発見：…」を表示する自動配線型HUDバナー（`DiscoveryToast`）です。
 
-Godot 4.7向けIso & Orbitの一部です。MITライセンス（`LICENSE`を参照）。単体で動作し、他のアドオンは不要です。
+Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MITライセンス（`LICENSE`を参照）。単体で動作し、他のアドオンは不要です。
 
 ## 内容
 

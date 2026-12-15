@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
 # 遮挡剪影
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -9,7 +9,7 @@
 
 当角色被几何体遮挡时，将其穿透渲染为一层平涂身体剪影，并在其上勾勒手持装备与整个人物外围的明亮描边。未被遮挡的像素保持原样，且绝不改动模型的基础材质，因此在别处复用同一模型不会出现剪影。
 
-属于适用于 Godot 4.7 的 Iso & Orbit。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
+这是 Iso & Orbit 的一部分。已在 Godot 4.7.2 和 4.8 上通过测试。采用 MIT 许可证（见 `LICENSE`）。独立可用——不依赖任何其他插件。
 
 ## 内容
 

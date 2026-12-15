@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
 # Movimiento por clic
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -13,7 +13,7 @@ detenerte en su extremo alcanzable sin pasarte; mantén Clic izq. para seguir el
 constantes, velocidad de giro acotada, giro instantáneo desde reposo, movimiento Clic der. + WASD respecto a la cámara y
 mirar alrededor con Clic der. mientras se mantiene Clic izq. sin perder el rumbo.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

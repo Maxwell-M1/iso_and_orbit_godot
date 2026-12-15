@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ f780cd7bf904 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
 # UI Screens (Janelas de interface)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -12,7 +12,7 @@ mostre o cursor do mouse automaticamente enquanto alguma janela estiver aberta, 
 ativa e restaure o foco ao fechar. Inclui um contador de FPS seguro para pausa e formatação localizada de nomes de
 teclas e botões do mouse para textos na tela.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 77ab49f57b89 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
 # Engel Arkası Siluet
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -11,7 +11,8 @@ Bir karakteri kapatan geometrinin arkasından, elde tutulan ekipman üstte kontu
 dış kenar bulunan düz bir gövde silueti olarak çizer. Kapanmayan piksellere dokunulmaz ve modelin taban malzemeleri
 hiçbir zaman değiştirilmez; bu nedenle aynı modeli başka bir yerde yeniden kullanmak siluet göstermez.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
+Bağımsızdır — başka eklenti gerektirmez.
 
 ## İçerik
 

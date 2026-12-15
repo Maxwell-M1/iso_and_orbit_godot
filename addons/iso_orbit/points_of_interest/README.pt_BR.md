@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
 # Points of Interest (Pontos de interesse)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -10,7 +10,8 @@
 Áreas de descoberta de locais (`PointOfInterest`) que anunciam a primeira entrada e um aviso de HUD com conexão
 automática (`DiscoveryToast`) exibindo "Descoberto: …".
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`). Independente — não requer nenhum outro addon.
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
+Independente — não requer nenhum outro addon.
 
 ## Conteúdo
 

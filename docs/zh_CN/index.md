@@ -1,11 +1,11 @@
-<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
+<!-- translation of docs/en/index.md @ fff900dea8ad -->
 # 文档
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · **简体中文**
 
 > 本文是[英文原文](../en/index.md)的翻译。两者不一致时，以英文版为准。
 
-适用于 Godot 4.7 等距视角和俯视角 RPG 的点击移动角色控制器与环绕相机框架，随附三关卡单人及网络演示项目。高层次概览请先阅读 [README](../../README.zh_CN.md)。
+Iso & Orbit 为等距视角和俯视角 RPG 提供点击移动角色控制器和环绕相机。随附的演示项目包含三个关卡，支持单人游戏和联网游戏。框架已在 Godot 4.7.2 和 4.8 上通过测试。请先阅读 [README](../../README.zh_CN.md) 了解概况。
 
 英文文档先行维护，并作为各语言译本的参考依据；译本可能略有滞后。
 

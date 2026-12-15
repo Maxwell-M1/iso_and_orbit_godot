@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 64a4777fe99d -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
 # Перемещение по щелчку → Интерактивные объекты
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -11,7 +11,7 @@
 персонажа к точке подхода выбранного `Interactable`, перенацеливает путь для движущихся объектов и передаёт активацию
 по прибытии.
 
-Часть Iso & Orbit для Godot 4.7. Лицензия MIT (см. `LICENSE`).
+Часть Iso & Orbit. Проверено на Godot 4.7.2 и 4.8. Лицензия MIT (см. `LICENSE`).
 
 ## Состав
 

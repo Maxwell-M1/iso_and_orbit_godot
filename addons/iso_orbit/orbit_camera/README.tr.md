@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 05507268b859 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
 # Yörünge Kamerası
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -13,7 +13,8 @@ ile yörüngede döner ve fare tekerleği ile bağlı bir mesafe/dikey kamera a�
 otomatik yatay dönüş takibi, pitch hizalaması ve yakınlaştırma hizalaması ile engel çarpışması, isteğe bağlı kapanmada
 öne çekme ve yakın mesafe hedef soluklaşması sunar.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
+Bağımsızdır — başka eklenti gerektirmez.
 
 | Betik | Sınıf | Sorumluluk |
 |---|---|---|

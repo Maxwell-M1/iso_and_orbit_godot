@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 2cc568ded0a2 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
 # İlgi Noktaları
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -10,7 +10,8 @@
 İlk kez girişi duyuran konum keşif alanları (`PointOfInterest`) ve "Keşfedildi: …" gösteren kendi kendine bağlanan bir
 HUD başlığı (`DiscoveryToast`).
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`). Bağımsızdır — başka eklenti gerektirmez.
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
+Bağımsızdır — başka eklenti gerektirmez.
 
 ## İçerik
 

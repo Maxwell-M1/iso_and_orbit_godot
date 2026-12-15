@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ 313369c96066 -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
 # Paneles de depuración
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -15,7 +15,7 @@ datos, así que el mismo diseño muestra cualquier origen de datos con la misma 
 mientras cambian sus valores, no consumen nada entre una actualización y otra, y conservan el tamaño del texto en
 pantalla sea cual sea la escala de la interfaz.
 
-Parte de Iso & Orbit para Godot 4.7. Licencia MIT (consulta `LICENSE`).
+Parte de Iso & Orbit. Probado en Godot 4.7.2 y 4.8. Licencia MIT (consulta `LICENSE`).
 
 ## Contenido
 

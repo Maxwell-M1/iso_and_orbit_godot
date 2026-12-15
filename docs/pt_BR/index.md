@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ c5f920ad3dc8 -->
+<!-- translation of docs/en/index.md @ fff900dea8ad -->
 # Documentação
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · **Português (Brasil)** · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -6,9 +6,9 @@
 > Esta é uma tradução do [original em inglês](../en/index.md).
 > Onde houver diferenças, a versão em inglês é a correta.
 
-Um framework de controlador de personagem de clicar para mover e câmera orbital para RPGs isométricos e de visão
-superior no Godot 4.7, distribuído com uma demo solo e em rede de três níveis. Comece pelo
-[README](../../README.pt_BR.md) para uma visão geral.
+O Iso & Orbit oferece um controlador de personagem com movimento por clique e uma câmera orbital para RPGs isométricos
+e de visão superior. Inclui uma demo de três níveis para jogar solo ou em rede. O framework foi testado no Godot 4.7.2
+e 4.8. Para uma visão geral, comece pelo [README](../../README.pt_BR.md).
 
 A documentação em inglês é mantida primeiro e serve como referência para as traduções, que podem ficar defasadas em
 relação a ela.

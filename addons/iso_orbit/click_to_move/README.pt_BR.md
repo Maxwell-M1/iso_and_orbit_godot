@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ a58af14e3bc0 -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
 # Click to Move (Clicar para mover)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -12,7 +12,7 @@ de navegação e parar em sua extremidade alcançável sem ultrapassá-la; segur
 Oferece aceleração e frenagem constantes, taxa de giro limitada, giro instantâneo a partir da parada, movimento com
 BDM + WASD relativo à câmera e olhar em volta com BDM enquanto segura BEM sem perder o rumo.
 
-Parte do Iso & Orbit para Godot 4.7. Licença MIT (veja `LICENSE`).
+Parte do Iso & Orbit. Testado no Godot 4.7.2 e 4.8. Licença MIT (veja `LICENSE`).
 
 ## Conteúdo
 

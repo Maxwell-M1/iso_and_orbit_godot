@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 7d61040c790a -->
+<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
 # Настройка проекта
 
 [← Оглавление документации](index.md)
@@ -113,7 +113,7 @@ Settings** (Расширенные настройки) в правом верх�
 | Параметр | Значение | Примечания |
 |---|---|---|
 | `application/run/main_scene` | `res://gdscript/boot.tscn` | Стартовая сцена демо: запускает одиночную игру через локальную сессию и переходит на `res://gdscript/main.tscn`, если сетевого модуля нет |
-| `physics/3d/physics_engine` | `Jolt Physics` | Встроен в Godot 4.7; `CameraArm` и набор тестов проверены с ним |
+| `physics/3d/physics_engine` | `Jolt Physics` | Встроен в Godot. На Godot 4.7.2 и 4.8 с Jolt прошли все тесты, включая проверки `CameraArm`. |
 | `physics/common/physics_interpolation` | `true` (**Advanced Settings** / Расширенные настройки) | Сглаживает движение физических тел между тиками на частоте экрана; переключается во время игры в **Настройки (F10) → Экран** |
 | `navigation/3d/default_cell_height` | `0.025` | Должна совпадать с **Cells → Cell Height** каждого `NavigationMesh` ради лестниц; см. [Мир и навигация](systems/world-and-navigation.md) |
 | `display/window/stretch/mode` | `canvas_items` | Масштаб интерфейса меняет 2D через `content_scale_factor`, не масштабируя 3D-рендер |

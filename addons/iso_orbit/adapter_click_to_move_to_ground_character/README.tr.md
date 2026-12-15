@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 588137cdeecd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
 # Tıklayarak Hareket → Zemin Karakteri
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -12,7 +12,7 @@ bir `NavigationMover` kullanarak karşılar. Karakterler tıklayarak hareket, ka
 yapay zekâ ile hareket ettiğinde bu adaptörü kopyalayın; `GroundCharacter` düğümünü özel bir `CharacterDrive` ile
 sürüyorsanız atlayın.
 
-Godot 4.7 için Iso & Orbit'in parçasıdır. MIT lisansı (bkz. `LICENSE`).
+Iso & Orbit'in bir parçasıdır. Godot 4.7.2 ve 4.8 ile test edilmiştir. MIT lisansı (bkz. `LICENSE`).
 
 ## İçerik
 
