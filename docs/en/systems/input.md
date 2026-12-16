@@ -143,12 +143,17 @@ with RMB cancels that path and fades the click marker. The movement keys read th
 
 ### Cursor behavior during LMB hold
 
-**Hidden cursor (`hide_cursor_while_held`, `true` by default):** Hides the cursor once an LMB press crosses
-`hold_delay` (short clicks leave it visible) and restores it at the aim position on release. On macOS it uses
-`MOUSE_MODE_HIDDEN`; on other platforms it uses `MOUSE_MODE_CONFINED_HIDDEN` to prevent platform pointer drift. While
-RMB orbits the camera, `OrbitCameraRig` captures the cursor; releasing RMB with LMB still held hides it again. Pausing
-or losing window focus restores the cursor immediately. `is_cursor_hidden()` reports whether this component currently
-hides it.
+**Hidden cursor (`hide_cursor_while_held`, enabled by default).** A short click leaves the cursor visible. Once the
+press exceeds `hold_delay`, the cursor disappears until release, when it returns to the aim position. On macOS,
+`MOUSE_MODE_CAPTURED` keeps the system pointer at the window center and relative mouse motion steers the character.
+Other platforms use `MOUSE_MODE_CONFINED_HIDDEN`. When you release RMB after rotating the camera with LMB still held,
+steering resumes with the cursor hidden. Pausing shows the cursor immediately. Losing window or application focus
+also cancels the press. `is_cursor_hidden()` reports whether this component currently hides the cursor.
+
+**Visible cursor on macOS.** With `hide_cursor_while_held` off, the demo draws the game cursor at the aim while
+the system pointer stays captured. This keeps the Dock and window borders from changing the pointer, including
+in macOS full screen. The aim stops where the entire arrow still fits. Releasing LMB restores the native pointer
+at the aim. A standalone component without a cursor renderer keeps the visible pointer free.
 
 **Aim tracking (`keep_aim_on_camera_turn`, `true` by default):** While LMB is held, steering direction comes from the
 cursor's screen position. If the camera turns while the cursor stays stationary on screen, a different ground spot
@@ -173,7 +178,7 @@ the camera rig's `0`). `PointClickMoveInput` reads `Camera3D` directly and has n
 | | `move_action` | `move_to_cursor` | LMB click and hold action |
 | | `hold_mode` | `STEER` | Behavior while LMB is held (`STEER` or `FOLLOW_POINT`) |
 | | `keep_aim_on_camera_turn` | `true` | Keep aim over the same ground point while the camera rotates |
-| | `hide_cursor_while_held` | `true` | Hide the system cursor during an active LMB hold |
+| | `hide_cursor_while_held` | `true` | Hide the cursor during an active LMB hold |
 | | `camera_steer_action` | `camera_rotate` | Action paired with LMB for camera-steered running, look-around, and RMB + WASD. Clearing it disables all three |
 | | `look_around_while_held` | `true` | Pressing RMB during cursor steering only orbits the camera while keeping course; `false` steers along the camera view in any order |
 | | `keep_camera_course` | `true` | After releasing RMB during LMB + RMB, hold the camera course until the mouse moves, then resume steering ahead of the character; `false` hands over immediately from the prior cursor position |
@@ -208,7 +213,7 @@ The table lists script defaults, noting the demo's `TURN` overrides. In the demo
 | `hold_steer_changed(steer)` | Signal | Emitted when what steers the held run changes (`get_hold_steer()`): a hold starts or ends, RMB is pressed or released during it, or the cursor takes over the camera's course. Comes after `hold_started` and after `hold_ended` |
 | `is_holding()` | Query | Returns `true` while an LMB hold is active (between `hold_started` and `hold_ended`) |
 | `get_hold_steer()` | Query | What steers the held run now (`HoldSteer`): `NONE` (no hold, also while the press waits on `hold_delay`), `CURSOR` (the run follows the cursor), `CAMERA` (RMB held first or pressed before the hold, or during it with `look_around_while_held` off; after an RMB release, until the mouse takes over the camera's course), `LOOK_AROUND` (RMB pressed during a run after the cursor only turns the camera). The run itself is steered by the same answer |
-| `is_cursor_hidden()` | Query | Returns `true` while this component currently hides the system cursor |
+| `is_cursor_hidden()` | Query | Returns `true` while this component currently hides the cursor |
 | `click_filter` | Property | Optional `Callable(screen_position: Vector2) -> bool` called on an LMB press before anything else; returning `true` takes the press (no ground marker, no hold). `ClickToInteract` sets it to pick interactables |
 
 Calling `cancel()` resets any active press or hold handled by `PointClickMoveInput`:

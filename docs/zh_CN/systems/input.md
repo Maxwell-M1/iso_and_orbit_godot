@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
+<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
 # 输入
 
 [← 文档目录](../index.md)
@@ -82,7 +82,9 @@
 
 ### 按住左键时的光标行为
 
-**隐藏光标（`hide_cursor_while_held`，默认为 `true`）：** 当左键按下超过 `hold_delay` 后隐藏光标（短点击保持可见），松开后在瞄准位置恢复显示。在 macOS 上使用 `MOUSE_MODE_HIDDEN`，在其他平台上使用 `MOUSE_MODE_CONFINED_HIDDEN` 以防止平台级指针漂移。右键环绕相机期间由 `OrbitCameraRig` 捕获光标；如果松开右键时仍按住左键，则会再次隐藏光标。游戏暂停或窗口失去焦点时会立即恢复光标。`is_cursor_hidden()` 用于查询当前组件是否正隐藏光标。
+**隐藏光标（`hide_cursor_while_held`，默认开启）** 短按时光标保持可见。按住左键超过 `hold_delay` 后，光标隐藏，松开时回到瞄准位置。在 macOS 上，`MOUSE_MODE_CAPTURED` 将系统指针固定在窗口中心，角色根据鼠标的相对移动量转向。其他平台使用 `MOUSE_MODE_CONFINED_HIDDEN`。旋转相机后，若松开右键时仍按住左键，就会恢复对角色的控制，光标保持隐藏。暂停时光标立即显示。窗口或应用失去焦点时还会取消当前的按下操作。`is_cursor_hidden()` 可查询此组件是否正在隐藏光标。
+
+**在 macOS 上显示光标。** 关闭 `hide_cursor_while_held` 后，演示项目会捕获系统指针，并在瞄准位置绘制游戏光标。这样，程序坞和窗口边框就不会改变光标形状，在 macOS 全屏模式下也一样。瞄准点会停在仍能完整显示箭头的位置。松开鼠标左键后，系统指针会回到瞄准位置。单独使用该组件且未提供光标绘制功能时，可见指针仍可自由移动。
 
 **保持瞄准（`keep_aim_on_camera_turn`，默认为 `true`）：** 按住左键时，引导方向来自光标的屏幕位置。如果光标停在屏幕原地不动而相机旋转，光标下方就会换到另一处地面，导致角色与相机互相追逐打转。开启此选项后，左键进入按住状态时瞄准点会随世界同步移动，从而在相机旋转期间（无论是自动跟随还是右键环顾）保持稳定的奔跑航向；主动移动鼠标仍可正常转向。在 `hold_delay` 期间、按住尚未开始之前，光标不会被改动。
 
@@ -99,7 +101,7 @@
 | | `move_action` | `move_to_cursor` | 左键点击与按住对应的输入动作 |
 | | `hold_mode` | `STEER` | 按住左键时的行为（`STEER` 或 `FOLLOW_POINT`） |
 | | `keep_aim_on_camera_turn` | `true` | 相机旋转时让瞄准保持在同一地面点上 |
-| | `hide_cursor_while_held` | `true` | 在生效的左键按住期间隐藏系统光标 |
+| | `hide_cursor_while_held` | `true` | 在生效的左键按住期间隐藏光标 |
 | | `camera_steer_action` | `camera_rotate` | 与左键配合实现相机引导奔跑、环顾四周以及右键 + WASD 的动作；清空将同时禁用三者 |
 | | `look_around_while_held` | `true` | 光标引导期间按右键仅环绕相机并保持航向；`false` 则无论顺序均沿相机朝向引导 |
 | | `keep_camera_course` | `true` | 左键 + 右键期间松开右键后先维持相机航向，直到鼠标移动再从角色前方接管引导；`false` 则立即从环绕前的光标位置接管 |
@@ -129,7 +131,7 @@
 | `hold_steer_changed(steer)` | 信号 | 按住期间引导奔跑的来源（`get_hold_steer()`）改变时触发：按住开始或结束、按住期间按下或松开右键，或光标接管相机的方向。在 `hold_started` 之后以及 `hold_ended` 之后到达 |
 | `is_holding()` | 查询 | 左键按住处于生效状态（`hold_started` 与 `hold_ended` 之间）时返回 `true` |
 | `get_hold_steer()` | 查询 | 当前引导按住奔跑的来源（`HoldSteer`）：`NONE`（没有按住，包括按下仍在等待 `hold_delay` 时）、`CURSOR`（奔跑跟随光标）、`CAMERA`（先按住右键，或在按下变为按住之前按下右键，或在 `look_around_while_held` 关闭时于按住期间按下；松开右键后，直到鼠标接管相机的方向为止）、`LOOK_AROUND`（在跟随光标奔跑时按下的右键只转动相机）。奔跑本身也按同一答案引导 |
-| `is_cursor_hidden()` | 查询 | 当前组件正在隐藏系统光标时返回 `true` |
+| `is_cursor_hidden()` | 查询 | 当前组件正在隐藏光标时返回 `true` |
 | `click_filter` | 属性 | 可选的 `Callable(screen_position: Vector2) -> bool`，在左键按下时先于其他任何处理被调用；返回 `true` 即接管此次按下（不放置地面标记，也不进入按住）。`ClickToInteract` 设置它来拾取可交互对象 |
 
 调用 `cancel()` 会重置 `PointClickMoveInput` 当前处理的任何按下或按住状态：

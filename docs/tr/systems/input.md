@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
+<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
 # Girdi
 
 [← Belge dizini](../index.md)
@@ -152,12 +152,18 @@ bağlı `move_forward`, `move_back`, `move_left` ve `move_right` eylemlerini oku
 
 ### Sol tuşu basılı tutarken imleç davranışı
 
-**Gizli imleç (`hide_cursor_while_held`, varsayılan olarak `true`):** Sol tuş basışı `hold_delay` süresini aştığında
-imleci gizler (kısa tıklamalar görünür bırakır) ve bırakıldığında nişan konumunda geri getirir. macOS'ta
-`MOUSE_MODE_HIDDEN` kullanır; diğer platformlarda platform işaretçi kaymasını önlemek için `MOUSE_MODE_CONFINED_HIDDEN`
-kullanır. Sağ tuş kamerayı döndürürken `OrbitCameraRig` imleci yakalar; Sol tuş hâlâ basılıyken Sağ tuşu bırakmak imleci
-yeniden gizler. Oyunu duraklatmak veya pencere odağını kaybetmek imleci anında geri getirir. `is_cursor_hidden()`, bu
-bileşenin şu anda imleci gizleyip gizlemediğini bildirir.
+**İmleci gizleme (`hide_cursor_while_held`, varsayılan olarak açık).** Kısa tıklamalarda imleç görünür kalır.
+`hold_delay` süresi aşılınca imleç gizlenir ve tuş bırakılınca nişan konumuna döner. macOS'ta `MOUSE_MODE_CAPTURED`
+sistem imlecini pencerenin merkezinde tutar. Göreli fare hareketi karakteri yönlendirir. Diğer platformlarda
+`MOUSE_MODE_CONFINED_HIDDEN` kullanılır. Kamerayı döndürdükten sonra sol tuş basılıyken sağ tuşu bıraktığınızda imleç
+gizli kalır ve karakteri yeniden yönlendirebilirsiniz. Oyun duraklatılınca imleç hemen görünür. Pencere veya uygulama
+odağı kaybettiğinde tuşa basma işlemi de iptal edilir. `is_cursor_hidden()` bu bileşenin imleci gizleyip gizlemediğini
+bildirir.
+
+**macOS'ta görünür imleç.** `hide_cursor_while_held` kapalıyken demo oyun imlecini nişan noktasında çizer ve sistem
+işaretçisini yakalanmış durumda tutar. Böylece macOS tam ekran modunda bile Dock ve pencere kenarları imleci
+değiştirmez. Nişan noktası, okun tamamının sığdığı yerde durur. Sol tuşu bırakınca sistem işaretçisi nişan noktasına
+döner. İmleci çizecek bir bileşen yoksa görünür işaretçi serbest kalır.
 
 **Nişan takibi (`keep_aim_on_camera_turn`, varsayılan olarak `true`):** Sol tuş basılıyken yönlendirme doğrultusu
 imlecin ekran konumundan alınır. İmleç ekranda sabit dururken kamera dönerse imlecin altına farklı bir zemin noktası
@@ -183,7 +189,7 @@ düğümüne bağımlılığı yoktur.
 | | `move_action` | `move_to_cursor` | Sol tuşla tıklama ve basılı tutma eylemi |
 | | `hold_mode` | `STEER` | Sol tuş basılıyken davranış (`STEER` veya `FOLLOW_POINT`) |
 | | `keep_aim_on_camera_turn` | `true` | Kamera dönerken nişanı aynı zemin noktası üzerinde tutar |
-| | `hide_cursor_while_held` | `true` | Etkin bir Sol tuşu basılı tutma sırasında sistem imlecini gizler |
+| | `hide_cursor_while_held` | `true` | Etkin bir Sol tuşu basılı tutma sırasında imleci gizler |
 | | `camera_steer_action` | `camera_rotate` | Kamera yönlendirmeli koşu, etrafa bakma ve Sağ tuş + WASD için Sol tuşla eşleşen eylem. Temizlemek üçünü de devre dışı bırakır |
 | | `look_around_while_held` | `true` | İmleç yönlendirmesi sırasında Sağ tuşa basmak rotayı koruyarak yalnızca kamerayı döndürür; `false` herhangi bir sırada kamera görünümü boyunca yönlendirir |
 | | `keep_camera_course` | `true` | Sol tuş + Sağ tuş sırasında Sağ tuş bırakıldıktan sonra fare hareket edene kadar kamera rotasını korur, ardından karakterin önünden yönlendirmeyi sürdürür; `false` önceki imleç konumundan hemen devreder |
@@ -218,7 +224,7 @@ kullanılan bir `playable_hero.tscn` kopyası sahnede tanımlanan değerlerini k
 | `hold_steer_changed(steer)` | Sinyal | Basılı tutarak koşuyu neyin yönlendirdiği değiştiğinde yayılır (`get_hold_steer()`): bir basılı tutma başlar veya biter, bu sırada Sağ tuşa basılır veya bırakılır ya da imleç kameranın rotasını devralır. `hold_started` ve `hold_ended` sinyallerinden sonra gelir |
 | `is_holding()` | Sorgu | Etkin bir Sol tuşu basılı tutma sürerken (`hold_started` ile `hold_ended` arasında) `true` döndürür |
 | `get_hold_steer()` | Sorgu | Basılı tutarak koşuyu şu anda neyin yönlendirdiği (`HoldSteer`): `NONE` (basılı tutma yok; basış `hold_delay` süresini beklerken de), `CURSOR` (koşu imleci izler), `CAMERA` (Sağ tuş önce basılı tutuldu, basış basılı tutmaya dönmeden önce basıldı ya da `look_around_while_held` kapalıyken basılı tutma sırasında basıldı; Sağ tuş bırakıldıktan sonra fare kameranın rotasını devralana kadar), `LOOK_AROUND` (imlecin peşinden koşarken basılan Sağ tuş yalnızca kamerayı döndürür). Koşunun kendisi de aynı yanıta göre yönlendirilir |
-| `is_cursor_hidden()` | Sorgu | Bu bileşen şu anda sistem imlecini gizliyorsa `true` döndürür |
+| `is_cursor_hidden()` | Sorgu | Bu bileşen şu anda imleci gizliyorsa `true` döndürür |
 | `click_filter` | Özellik | Bir Sol tuş basışında her şeyden önce çağrılan isteğe bağlı `Callable(screen_position: Vector2) -> bool`; `true` döndürmesi basışı alır (zemin işaretçisi yok, basılı tutma yok). `ClickToInteract` etkileşimli nesneleri seçmek için bunu ayarlar |
 
 `cancel()` çağrısı, `PointClickMoveInput` tarafından yönetilen etkin basış veya basılı tutmaları sıfırlar:

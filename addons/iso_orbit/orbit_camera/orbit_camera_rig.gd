@@ -356,6 +356,10 @@ class _FollowSpring:
 ## rises and falls a little behind the target in a jump. 0 follows the height exactly.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var height_follow_time := 0.0
 
+## Optional Callable(origin: Vector2) -> bool. On a normal release of the rotate button, another gesture may
+## take the captured pointer without showing it in between. Return true to take responsibility for releasing it.
+var rotation_capture_handoff: Callable
+
 var _yaw := 0.0
 var _target_yaw := 0.0
 var _pitch_offset := 0.0
@@ -487,7 +491,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _has_action(rotate_action) and event.is_action_pressed(rotate_action):
 		_begin_rotate()
 	elif _has_action(rotate_action) and event.is_action_released(rotate_action):
-		_end_rotate()
+		_end_rotate(true)
 	elif event is InputEventMouseMotion and _rotating:
 		# Accumulate: several events can arrive per frame; they are applied at once in _process.
 		_mouse_motion += (event as InputEventMouseMotion).screen_relative
@@ -727,13 +731,15 @@ func _begin_rotate() -> void:
 	rotating_changed.emit(true)
 
 
-func _end_rotate() -> void:
+func _end_rotate(allow_handoff := false) -> void:
 	if not _rotating:
 		return
 	_rotating = false
 	if follow_wait_after_rotate and (_rotate_time >= _TAP_TIME or _rotate_motion >= _TAP_MOTION):
 		_follow_waiting = true
-	_release_mouse()
+	if not (allow_handoff and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and rotation_capture_handoff.is_valid()
+			and rotation_capture_handoff.call(_capture_origin)):
+		_release_mouse()
 	_sync_pan_gesture()
 	rotating_changed.emit(false)
 

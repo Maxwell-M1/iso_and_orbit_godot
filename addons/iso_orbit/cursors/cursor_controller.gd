@@ -13,7 +13,7 @@ extends Node
 ## Decoupled from all gameplay systems: any node or UI control activates a custom cursor simply by setting its standard
 ## [enum Input.CursorShape] (for example via [method Input.set_default_cursor_shape] or
 ## [member Control.mouse_default_cursor_shape]). When the game captures the mouse, [method pin_cursor] can show
-## the same style at a fixed point until [method unpin_cursor].
+## the same style at a viewport position until [method unpin_cursor].
 
 ## Group joined at runtime by live controllers so teardown only clears shapes when no other controller owns them.
 const GROUP := &"iso_orbit_cursor_controllers"
@@ -180,9 +180,22 @@ func get_active_cursor_shape() -> Input.CursorShape:
 	return Input.get_current_cursor_shape()
 
 
-## Draw a bound cursor with its hotspot at [param point] in viewport coordinates. The caller controls mouse
-## capture. The sprite uses the same pixels as the hardware cursor and cannot intercept input.
+## Viewport positions where the whole cursor fits, measured at its hotspot. Empty for an unbound shape.
+func get_cursor_bounds(shape: Input.CursorShape) -> Rect2:
+	if not _baked.has(shape):
+		return Rect2()
+	var entry: Dictionary = _baked[shape]
+	var scale := _pointer.scale if _pinned_shape == shape else _pointer_scale()
+	var area := get_viewport().get_visible_rect()
+	return Rect2(area.position + Vector2(entry.hotspot) * scale, area.size - Vector2(entry.size) * scale)
+
+
+## Draw a bound cursor with its hotspot at [param point] in viewport coordinates. Repeating this for the
+## same shape only moves the sprite. The caller controls mouse capture. The sprite cannot intercept input.
 func pin_cursor(shape: Input.CursorShape, point: Vector2) -> void:
+	if _pinned_shape == shape:
+		_pointer.position = point
+		return
 	if not _baked.has(shape):
 		unpin_cursor()
 		return
@@ -212,8 +225,13 @@ func unpin_cursor() -> void:
 
 
 func _scale_pointer() -> void:
-	# Baked frames already include DPI and cursor scale. Undo the viewport's UI scale.
-	_pointer.scale = Vector2.ONE / get_viewport().get_screen_transform().get_scale()
+	_pointer.scale = _pointer_scale()
+
+
+func _pointer_scale() -> Vector2:
+	# AppKit sizes the native image and hotspot in points. Godot window coordinates use backing pixels.
+	var pixels_per_point := DisplayServer.screen_get_max_scale() if OS.has_feature("macos") else 1.0
+	return Vector2.ONE * pixels_per_point / get_viewport().get_screen_transform().get_scale()
 
 
 func _draw_pointer(entry: Dictionary, frame: int) -> void:

@@ -16,8 +16,8 @@ extends Node
 ## - Holding [member move_action] longer than [member hold_delay]: according to [member hold_mode], straight toward
 ##   the cursor or along a path to the point under the cursor. The camera follows the character, so the cursor always
 ##   points ahead, and the character runs while the button is held. If the camera turns on its own meanwhile, the
-##   cursor stays over the same ground point ([member keep_aim_on_camera_turn]). While running, the cursor is hidden
-##   ([member hide_cursor_while_held]).
+##   cursor stays over the same ground point ([member keep_aim_on_camera_turn]). By default the cursor is hidden
+##   during a hold ([member hide_cursor_while_held]).
 ## - Holding together with [member camera_steer_action] (RMB by default, which rotates the camera), RMB pressed first
 ##   or before the press becomes a hold: straight where the camera looks; turn the camera, and the character turns
 ##   too. The left and right keys (A, D) send the run diagonally forward, facing forward or facing the direction of
@@ -45,6 +45,9 @@ signal destination_picked(point: Vector3)
 signal hold_started
 ## A hold that began with [signal hold_started] ended: the button was released or [method cancel] ended the press.
 signal hold_ended
+## With [member held_cursor_bounds], draw the captured pointer at [param point] in viewport coordinates.
+## When [param visible] is false, remove the image. The camera can take over the mouse during a hold.
+signal held_cursor_changed(point: Vector2, visible: bool)
 ## What steers the held run changed ([method get_hold_steer]): a hold started or ended, [member camera_steer_action]
 ## was pressed or released during it, or the cursor took over the camera's course. It comes after
 ## [signal hold_started] and after [signal hold_ended], at the end of the frame, tick or call that made the change.
@@ -102,8 +105,7 @@ enum HoldSteer {
 	LOOK_AROUND,
 }
 
-## How close to the window edge the hidden system cursor may come before it is returned to the center (see
-## [method _is_cursor_roaming]).
+## How close to the window edge the confined system cursor may come before it is returned to the center.
 const _EDGE_MARGIN := 8.0
 ## How long after the system cursor is moved mouse positions from before the move may still arrive: in the editor's
 ## Game view on macOS the cursor moves a frame or two later.
@@ -140,13 +142,12 @@ const _AIM_AHEAD := 4.0
 ## usual. If turned off, the cursor stays in place on the screen, and a camera turn turns the character: it runs along
 ## an arc until the cursor is right in front of it. A press that may still be a click leaves the cursor in place either
 ## way: a click does not move it under the player's hand, and the hold aims from where the cursor is when it starts.
-## This requires moving the cursor ([method Viewport.warp_mouse]); where the system cannot do that, the cursor stays in
-## place, but the running direction is still kept.
+## A free pointer follows the aim via [method Viewport.warp_mouse]. Where the system cannot move it, the cursor
+## stays in place, but the running direction is still kept.
 @export var keep_aim_on_camera_turn := true
 
-## Hide the system cursor while the character runs with [member move_action] held (from the moment the press became
-## a hold): while running it only flickers, especially when the camera turns and the cursor moves with the world. The
-## hidden cursor does not leave the window, and after the button is released it appears where the aim was.
+## Hide the cursor while the character runs with [member move_action] held. After release it appears at the aim.
+## On macOS a visible cursor can be drawn by the game during capture (see [member held_cursor_bounds]).
 @export var hide_cursor_while_held := true
 
 ## Use the same input action as camera rotation. Held first,
@@ -240,6 +241,15 @@ const _AIM_AHEAD := 4.0
 ## click-to-move nor hold steering starts.
 var click_filter: Callable
 
+## Optional predicate for a camera that can take over a captured mouse (e.g. to pan as well as rotate).
+## Without it, [member camera_steer_action] indicates when the camera takes over.
+var camera_capture_check: Callable
+
+## Optional callback returning the viewport rectangle where the game can draw [signal held_cursor_changed].
+## On macOS capture keeps the system pointer away from the Dock and the window border. An empty rectangle
+## or no callback leaves the visible pointer free.
+var held_cursor_bounds: Callable
+
 var _cursor := Vector2.ZERO
 var _click_position := Vector2.ZERO
 var _click_pending := false
@@ -255,14 +265,13 @@ var _aim_offset := Vector3.ZERO
 var _has_aim := false
 var _mouse_seen := Vector2.ZERO
 # We hid the cursor (not the camera or the UI), so showing it again is also up to us.
-var _cursor_hidden := false
-# The mouse mode that hides the cursor. Not just hidden but confined to the window: otherwise the invisible cursor goes
-# past the window edge and appears there. On macOS the engine confines the cursor itself: it detaches the cursor from
-# the mouse and moves it by the mouse event deltas, and a shift by warp_mouse() gets into the next delta once more.
-# Every aim correction in _keep_aim() would then count twice, as mouse movement, and with the camera following the run
-# the aim would drift further in the direction of the turn until the cursor got stuck at the window edge. So there the
-# cursor is only hidden, and the component keeps it in the window (see _is_cursor_roaming()).
-var _hidden_mouse_mode := Input.MOUSE_MODE_HIDDEN if OS.has_feature("macos") else Input.MOUSE_MODE_CONFINED_HIDDEN
+var _system_cursor_hidden := false
+var _drawing_cursor := false
+var _cursor_bounds := Rect2()
+# On macOS a merely hidden pointer can leave the window between frames and become visible. Warping a confined
+# pointer can feed the warp back into the next mouse delta. Capture it instead and move only the aim until release.
+var _hidden_mouse_mode := Input.MOUSE_MODE_CAPTURED if OS.has_feature("macos") else Input.MOUSE_MODE_CONFINED_HIDDEN
+var _captured_motion := Vector2.ZERO
 # After _recenter_system_cursor(): where the system cursor was before the move (and has gone since, by late positions),
 # and until when mouse positions from before the move may still arrive (see _mouse_moved()).
 var _late_position := Vector2.ZERO
@@ -305,6 +314,12 @@ func _ready() -> void:
 			push_error("PointClickMoveInput: input action \"%s\" is missing in Project Settings > Input Map." % action)
 
 
+func _input(event: InputEvent) -> void:
+	# Several motions may arrive before the frame. The aim is in viewport coordinates, like event.relative.
+	if not Engine.is_editor_hint() and event is InputEventMouseMotion and _has_steering_capture():
+		_captured_motion += event.relative
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -345,10 +360,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if Engine.is_editor_hint():
 		return
-	# A menu opened, the focus switched to another window, or the node left the scene in the middle of a run: the
-	# cursor is needed right away, not after the button is released.
-	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_EXIT_TREE]:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		# Release without warping into another window. The button-up may never reach us.
 		_show_cursor()
+		cancel()
+	elif what in [NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE, NOTIFICATION_DISABLED]:
+		_show_cursor(what != NOTIFICATION_EXIT_TREE)
 		_reveal_pending = false
 
 
@@ -356,6 +373,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_follow_mouse(delta)
+	_sync_held_cursor()
 	_tell_hold_steer()
 
 
@@ -364,10 +382,13 @@ func _process(delta: float) -> void:
 func _follow_mouse(delta: float) -> void:
 	_update_cursor_visibility()
 	_update_looking()
+	var motion := _captured_motion
+	_captured_motion = Vector2.ZERO
 	if (_looking or _reveal_pending) and keep_aim_on_camera_turn:
 		_carry_aim()
 		return
-	if _is_cursor_captured():
+	var captured := _has_steering_capture()
+	if _is_cursor_captured() and not captured:
 		# The camera is being rotated: the cursor is captured and sits in the center of the window. Afterwards the
 		# camera returns it where it was, and the aim starts anew from _cursor.
 		_has_aim = false
@@ -377,23 +398,16 @@ func _follow_mouse(delta: float) -> void:
 	if on_course and _course_age == 0.0:
 		_aim_ahead(mouse)
 		mouse = get_viewport().get_mouse_position()
-	var moved := Vector2.ZERO
+	var moved := motion if captured else _mouse_moved(mouse)
 	# Only a hold keeps the aim. A press that may still be a click leaves the cursor where the mouse puts it, also while
 	# the camera turns on its own: a click must not move the cursor under the player's hand. The hold aims from where
 	# the cursor is when it starts.
 	if _holding and keep_aim_on_camera_turn:
-		moved = _keep_aim(mouse)
+		_keep_aim(mouse, moved)
 	else:
-		moved = mouse - _mouse_seen
-		_cursor = mouse
-		_mouse_seen = mouse
+		_cursor = _clamp_to_window(_cursor + moved) if captured else mouse
 		_late_until_msec = 0
 		_has_aim = false
-		if _is_cursor_roaming():
-			# On macOS the engine does not keep the hidden cursor in the window (see _hidden_mouse_mode): bring it back.
-			_cursor = _clamp_to_window(mouse)
-			if _cursor != mouse:
-				get_viewport().warp_mouse(_cursor)
 	if on_course or (_look_point != null and not _looking):
 		_course_age += delta
 		if _course_age > cursor_takeover_delay:
@@ -429,7 +443,41 @@ func _physics_process(delta: float) -> void:
 
 ## The cursor is hidden while running with the button held ([member hide_cursor_while_held]).
 func is_cursor_hidden() -> bool:
-	return _cursor_hidden
+	return _system_cursor_hidden and hide_cursor_while_held
+
+
+func _needs_system_cursor_hidden() -> bool:
+	if not _holding:
+		return false
+	if hide_cursor_while_held:
+		return true
+	if _hidden_mouse_mode != Input.MOUSE_MODE_CAPTURED or not held_cursor_bounds.is_valid():
+		return false
+	_cursor_bounds = held_cursor_bounds.call()
+	return _cursor_bounds.has_area()
+
+
+func _sync_held_cursor() -> void:
+	var draw := not hide_cursor_while_held and _has_steering_capture()
+	if draw or _drawing_cursor:
+		_drawing_cursor = draw
+		held_cursor_changed.emit(_cursor, draw)
+
+
+## Take the captured mouse when camera rotation ends, either to resume steering or to reveal the cursor at the aim.
+## If rotation began first, [param origin] is the last position before the camera captured the mouse.
+func take_mouse_capture(origin: Vector2) -> bool:
+	if _hidden_mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return false
+	if _reveal_pending:
+		# LMB was released first. Let _show_cursor() restore the aim without flashing the window center.
+		_reveal_pending = false
+	elif not _needs_system_cursor_hidden():
+		return false
+	elif not _system_cursor_hidden:
+		_cursor = _clamp_to_window(origin)
+	_system_cursor_hidden = true
+	return true
 
 
 ## The button is currently held past [member hold_delay] (between [signal hold_started] and [signal hold_ended]).
@@ -469,11 +517,9 @@ func cancel() -> void:
 	_set_hold_pending(false)
 	if driving:
 		mover.stop()
-	if _cursor_hidden and not _is_cursor_captured():
-		get_viewport().warp_mouse(_cursor)
 	# A cursor that the camera holds now comes back where the camera puts it.
 	_reveal_pending = false
-	_show_cursor()
+	_show_cursor(true)
 	_end_hold()
 	_tell_hold_steer()
 
@@ -599,18 +645,14 @@ func _run_to_click_point() -> void:
 
 
 ## The cursor stays over the same ground point (relative to the character's feet) however the camera moves, and mouse
-## movement moves it as usual. The system cursor is moved there too (a hidden one only when it is shown again, see
-## [method _is_cursor_roaming]). Returns the mouse movement since the previous frame.
-func _keep_aim(mouse: Vector2) -> Vector2:
+## movement moves it as usual. A hidden system cursor only moves to the aim when it is shown again.
+func _keep_aim(mouse: Vector2, moved: Vector2) -> void:
 	var view := _get_camera()
 	if view == null:
-		var moved_on_screen := mouse - _mouse_seen
-		_cursor = mouse
-		_mouse_seen = mouse
-		return moved_on_screen
+		_cursor = _clamp_to_window(_cursor + moved)
+		return
 	# The feet are where the camera sees them: the camera is placed by the interpolated position.
 	var feet := mover.get_body().get_global_transform_interpolated().origin
-	var moved := _mouse_moved(mouse)
 	# Without an aim (the hold has just started, the camera has just been rotated, the cursor is above the horizon) the
 	# cursor moves on the screen.
 	var cursor := _cursor + moved
@@ -618,13 +660,13 @@ func _keep_aim(mouse: Vector2) -> Vector2:
 		# Where the aim ended up on the screen after the camera moved, plus the mouse movement during the frame.
 		cursor = view.unproject_position(feet + _aim_offset) + moved
 	cursor = _clamp_to_window(cursor)
-	if _is_cursor_roaming():
+	if _is_cursor_confined():
 		# The hidden system cursor only measures the mouse movement: keep it away from the window edges, where it would
 		# stop or leave the window.
 		if not get_viewport().get_visible_rect().grow(-_EDGE_MARGIN).has_point(_mouse_seen):
 			_recenter_system_cursor()
 	# Do not move it by less than a pixel: the system cursor sits on whole window pixels.
-	elif cursor.distance_to(mouse) > 1.0:
+	elif not _is_cursor_captured() and cursor.distance_to(mouse) > 1.0:
 		get_viewport().warp_mouse(cursor)
 		# Warping rounds to a window pixel (and where it is not supported, the cursor does not move); from now on,
 		# count as mouse movement only what moved after the warp.
@@ -634,7 +676,6 @@ func _keep_aim(mouse: Vector2) -> Vector2:
 	_has_aim = aim != null
 	if _has_aim:
 		_aim_offset = (aim as Vector3) - feet
-	return moved
 
 
 ## [member keep_camera_course]: the camera button has just been released, and the cursor is put ahead of the character
@@ -652,8 +693,9 @@ func _aim_ahead(mouse: Vector2) -> void:
 		return
 	var feet := mover.get_body().get_global_transform_interpolated().origin
 	_cursor = _clamp_to_window(view.unproject_position(feet + _aim_offset))
-	get_viewport().warp_mouse(_cursor)
-	_mouse_seen = get_viewport().get_mouse_position()
+	if not _is_cursor_captured():
+		get_viewport().warp_mouse(_cursor)
+		_mouse_seen = get_viewport().get_mouse_position()
 
 
 ## [member look_around_while_held]: catches the press of the camera button while the hold runs after the cursor (not on
@@ -752,43 +794,53 @@ func _recenter_system_cursor() -> void:
 	_mouse_seen = get_viewport().get_mouse_position()
 
 
-## The hidden system cursor does not follow the aim every frame. Nobody sees it, and where the system moves it late
-## (in the editor's Game view on macOS, a frame or two after [method Viewport.warp_mouse], while mouse positions from
-## before the move keep arriving), the aim would jump back and forth while the camera turns, and the character would
-## twitch. So the component moves its own cursor by the mouse movement, returns the system cursor to the center of the
-## window when it comes to the window edge, and puts it where the aim is when it shows it again.
-func _is_cursor_roaming() -> bool:
-	return _cursor_hidden and Input.mouse_mode == _hidden_mouse_mode
+## A confined pointer still moves inside the window. A captured one stays at the center.
+func _is_cursor_confined() -> bool:
+	return _system_cursor_hidden and Input.mouse_mode == Input.MOUSE_MODE_CONFINED_HIDDEN
 
 
-## Hides the cursor while running with the button held ([member hide_cursor_while_held]) and shows it afterward, where
-## the aim is. Only a visible cursor is hidden: a captured one (the camera is being rotated) is left alone, and when the
-## camera releases it (and makes it visible), it is hidden again if the button is still held, or else appears where the
-## aim is.
+## Both steering and camera gestures can use capture. Only the owner may consume motion or release the mouse.
+func _has_steering_capture() -> bool:
+	if not _system_cursor_hidden or _hidden_mouse_mode != Input.MOUSE_MODE_CAPTURED or not _is_cursor_captured():
+		return false
+	if camera_capture_check.is_valid():
+		return not bool(camera_capture_check.call())
+	return not _is_camera_steer_pressed()
+
+
+## Only take a free pointer. Camera rotation hands capture back via [method take_mouse_capture].
 func _update_cursor_visibility() -> void:
-	if not (_holding and hide_cursor_while_held):
-		if _cursor_hidden and not _is_cursor_captured():
-			# The system cursor was not following the aim, or the camera has just put it back where it was when it
-			# captured it.
-			get_viewport().warp_mouse(_cursor)
-		elif _cursor_hidden and keep_aim_on_camera_turn:
+	if not _needs_system_cursor_hidden():
+		if _system_cursor_hidden and _is_cursor_captured() and not _has_steering_capture() and keep_aim_on_camera_turn:
 			# The camera holds the cursor (looking around): it appears when the camera lets it go.
 			_reveal_pending = true
-		_show_cursor()
+		_show_cursor(true)
 	elif Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		# Save the free pointer position before capture moves it to the center.
+		if _hidden_mouse_mode == Input.MOUSE_MODE_CAPTURED and not _system_cursor_hidden:
+			_cursor = _clamp_to_window(get_viewport().get_mouse_position())
+		_system_cursor_hidden = true
 		Input.mouse_mode = _hidden_mouse_mode
-		_cursor_hidden = true
 	if _reveal_pending and not _is_cursor_captured():
 		_reveal_pending = false
 		get_viewport().warp_mouse(_cursor)
 
 
-func _show_cursor() -> void:
-	if not _cursor_hidden:
+func _show_cursor(restore_aim := false) -> void:
+	if not _system_cursor_hidden:
 		return
-	_cursor_hidden = false
-	# The mode may have been changed without us (camera capture, a menu): then it is no longer ours.
-	if Input.mouse_mode == _hidden_mouse_mode:
+	var captured := _has_steering_capture()
+	var owns_mouse := captured or _is_cursor_confined()
+	_system_cursor_hidden = false
+	_sync_held_cursor()
+	_captured_motion = Vector2.ZERO
+	# If both buttons were released together, the camera may already have freed the mouse.
+	if restore_aim and (owns_mouse or Input.mouse_mode == Input.MOUSE_MODE_VISIBLE):
+		# macOS ignores warps while captured. Keep the cursor invisible until it reaches the aim.
+		if captured:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		get_viewport().warp_mouse(_cursor)
+	if owns_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -877,6 +929,8 @@ func _pick_point(screen_position: Vector2, allow_horizon: bool) -> Variant:
 
 
 func _clamp_to_window(screen_position: Vector2) -> Vector2:
+	if not hide_cursor_while_held and _system_cursor_hidden and _cursor_bounds.has_area():
+		return screen_position.clamp(_cursor_bounds.position, _cursor_bounds.end)
 	return screen_position.clamp(Vector2.ZERO, get_viewport().get_visible_rect().size - Vector2.ONE)
 
 
@@ -902,7 +956,7 @@ static func _get_strength(action: StringName) -> float:
 	return Input.get_action_strength(action) if _has_action(action) else 0.0
 
 
-static func _is_cursor_captured() -> bool:
+func _is_cursor_captured() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
+<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
 # Entrada
 
 [← Índice de documentación](../index.md)
@@ -159,12 +159,18 @@ de tecla (consulta [Preparación del proyecto](../project-setup.md#acciones-de-e
 
 ### Comportamiento del cursor al mantener Clic izq.
 
-**Cursor oculto (`hide_cursor_while_held`, `true` por defecto):** Oculta el cursor cuando una pulsación de Clic izq.
-supera `hold_delay` (los clics cortos lo dejan visible) y lo restaura en la posición de mira al soltar. En macOS usa
-`MOUSE_MODE_HIDDEN`; en otras plataformas usa `MOUSE_MODE_CONFINED_HIDDEN` para evitar la deriva del puntero del
-sistema. Mientras Clic der. orbita la cámara, `OrbitCameraRig` captura el cursor; soltar Clic der. manteniendo Clic izq.
-lo oculta de nuevo. Pausar o perder el foco de la ventana restaura el cursor de inmediato. `is_cursor_hidden()` indica
-si este componente lo oculta actualmente.
+**Cursor oculto (`hide_cursor_while_held`, activado por defecto).** Un clic corto deja el cursor visible. Al superar
+`hold_delay`, el cursor se oculta y al soltar el botón vuelve a la posición de mira. En macOS, `MOUSE_MODE_CAPTURED`
+mantiene el puntero del sistema en el centro de la ventana y el movimiento relativo del ratón dirige al personaje.
+En otras plataformas se usa `MOUSE_MODE_CONFINED_HIDDEN`. Al soltar el botón derecho tras girar la cámara con el
+izquierdo aún pulsado, se retoma el control con el cursor oculto. Al pausar, el cursor reaparece de inmediato.
+Si la ventana o la aplicación pierde el foco, también se cancela la pulsación. `is_cursor_hidden()` indica si
+el componente mantiene oculto el cursor.
+
+**Cursor visible en macOS.** Con `hide_cursor_while_held` desactivado, la demo dibuja el cursor del juego en la mira y
+mantiene capturado el puntero del sistema. Así el Dock y los bordes de la ventana no cambian el cursor, incluso en
+pantalla completa. La mira se detiene donde aún cabe la flecha entera. Al soltar el botón izquierdo, el puntero del
+sistema vuelve a la mira. Si el componente no dispone de un sistema para dibujar el cursor, el puntero queda libre.
 
 **Seguimiento de la mira (`keep_aim_on_camera_turn`, `true` por defecto):** Mientras se mantiene Clic izq., la dirección
 de avance proviene de la posición del cursor en pantalla. Si la cámara gira mientras el cursor queda quieto en pantalla,
@@ -191,7 +197,7 @@ directamente y no depende de `OrbitCameraRig`.
 | | `move_action` | `move_to_cursor` | Acción del Clic izq. y mantener Clic izq. |
 | | `hold_mode` | `STEER` | Comportamiento mientras se mantiene Clic izq. (`STEER` o `FOLLOW_POINT`) |
 | | `keep_aim_on_camera_turn` | `true` | Mantiene la mira sobre el mismo punto del suelo mientras la cámara rota |
-| | `hide_cursor_while_held` | `true` | Oculta el cursor del sistema durante una pulsación mantenida de Clic izq. |
+| | `hide_cursor_while_held` | `true` | Oculta el cursor durante una pulsación mantenida de Clic izq. |
 | | `camera_steer_action` | `camera_rotate` | Acción combinada con Clic izq. para carrera dirigida por cámara, mirar alrededor y Clic der. + WASD. Vaciarla desactiva las tres |
 | | `look_around_while_held` | `true` | Pulsar Clic der. durante la dirección con cursor solo orbita la cámara conservando el rumbo; `false` dirige según la vista de la cámara en cualquier orden |
 | | `keep_camera_course` | `true` | Al soltar Clic der. durante Clic izq. + Clic der., mantiene el rumbo de cámara hasta mover el ratón y luego retoma la dirección delante del personaje; `false` cede el control al instante desde la posición anterior del cursor |
@@ -227,7 +233,7 @@ independiente de `playable_hero.tscn` sin `SettingsApplier` usa los valores defi
 | `hold_steer_changed(steer)` | Señal | Se emite cuando cambia lo que guía la carrera mantenida (`get_hold_steer()`): una pulsación mantenida empieza o termina, se pulsa o se suelta Clic der. durante ella, o el cursor toma el rumbo de la cámara. Llega después de `hold_started` y después de `hold_ended` |
 | `is_holding()` | Consulta | Devuelve `true` mientras hay una pulsación mantenida de Clic izq. activa (entre `hold_started` y `hold_ended`) |
 | `get_hold_steer()` | Consulta | Qué guía ahora la carrera mantenida (`HoldSteer`): `NONE` (sin pulsación mantenida, también mientras la pulsación espera `hold_delay`), `CURSOR` (la carrera sigue al cursor), `CAMERA` (Clic der. mantenido primero o pulsado antes de que la pulsación pase a mantenida, o durante ella con `look_around_while_held` desactivado; tras soltar Clic der., hasta que el ratón toma el rumbo de la cámara), `LOOK_AROUND` (Clic der. pulsado durante una carrera tras el cursor solo gira la cámara). La propia carrera se guía por la misma respuesta |
-| `is_cursor_hidden()` | Consulta | Devuelve `true` mientras este componente oculta actualmente el cursor del sistema |
+| `is_cursor_hidden()` | Consulta | Devuelve `true` mientras este componente oculta actualmente el cursor |
 | `click_filter` | Propiedad | `Callable(screen_position: Vector2) -> bool` opcional al que se llama al pulsar Clic izq. antes que a nada más; si devuelve `true`, se queda con la pulsación (sin marcador en el suelo ni pulsación mantenida). `ClickToInteract` lo asigna para seleccionar objetos interactuables |
 
 Llamar a `cancel()` restablece cualquier pulsación o mantenimiento activo gestionado por `PointClickMoveInput`:

@@ -284,8 +284,9 @@ func _pan_cursor_at(point: Vector2) -> bool:
 					var hotspot: Vector2 = sprite.get_rect().position + Vector2(style.hotspot)
 					var screen := _tree.root.get_screen_transform()
 					var drawn: Transform2D = screen * sprite.get_global_transform_with_canvas()
+					var scale := DisplayServer.screen_get_max_scale() if OS.has_feature("macos") else 1.0
 					return (drawn * hotspot).distance_to(screen * point) <= 1.0 \
-							and drawn.get_scale().is_equal_approx(Vector2.ONE)
+							and drawn.get_scale().is_equal_approx(Vector2.ONE * scale)
 	return false
 
 

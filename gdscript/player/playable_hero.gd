@@ -81,6 +81,10 @@ func _ready() -> void:
 			"PlayableHero needs the character, mover, input and camera_rig properties set.")
 	for warning in get_setup_warnings():
 		push_warning("%s: %s" % [name, warning])
+	input.camera_capture_check = _camera_has_mouse
+	input.held_cursor_bounds = _held_cursor_bounds
+	input.held_cursor_changed.connect(_on_held_cursor_changed)
+	camera_rig.rotation_capture_handoff = input.take_mouse_capture
 	camera_rig.pan_gesture_changed.connect(_on_pan_gesture_changed)
 	# The marker lies on the slope of the clicked ground and goes when the run to it ends. Connected here, not in the
 	# scene: the editor does not keep a connection from a node inside the character's scene when it saves the hero.
@@ -108,6 +112,25 @@ func _on_approach_started(_target: Interactable) -> void:
 		camera_rig.end_follow_wait()
 
 
+func _camera_has_mouse() -> bool:
+	return camera_rig.is_rotating() or camera_rig.is_panning()
+
+
+func _held_cursor_bounds() -> Rect2:
+	if not is_instance_valid(cursor_controller):
+		return Rect2()
+	return cursor_controller.get_cursor_bounds(Input.CURSOR_ARROW)
+
+
+func _on_held_cursor_changed(point: Vector2, visible: bool) -> void:
+	if not is_instance_valid(cursor_controller) or camera_rig.is_panning():
+		return
+	if visible:
+		cursor_controller.pin_cursor(Input.CURSOR_ARROW, point)
+	else:
+		cursor_controller.unpin_cursor()
+
+
 func _on_pan_gesture_changed() -> void:
 	_sync_move_input()
 	if interactable_pointer != null and (camera_rig.is_panning() or camera_rig.is_pan_ready()):
@@ -130,7 +153,7 @@ func _on_pan_gesture_changed() -> void:
 func _is_interaction_suppressed() -> bool:
 	if not controls_enabled or input.is_holding() or input.is_cursor_hidden():
 		return true
-	if camera_rig != null and (camera_rig.is_rotating() or camera_rig.is_panning() or camera_rig.is_pan_ready()):
+	if camera_rig != null and (_camera_has_mouse() or camera_rig.is_pan_ready()):
 		return true
 	if interaction_suppress_check.is_valid() and bool(interaction_suppress_check.call()):
 		return true

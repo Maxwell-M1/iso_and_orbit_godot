@@ -5,6 +5,12 @@ extends "res://tests/check_suite.gd"
 ## under way cancelled, input actions missing from the project.
 
 
+# The headless display keeps reporting VISIBLE after a request to capture the pointer.
+class CapturedInput extends PointClickMoveInput:
+	func _is_cursor_captured() -> bool:
+		return true
+
+
 func _checks() -> Array[Callable]:
 	return [
 		_check_click_input,
@@ -20,6 +26,9 @@ func _checks() -> Array[Callable]:
 		_check_keys_drop_click_point,
 		_check_run_requested,
 		_check_hold_hides_cursor,
+		_check_captured_steering,
+		_check_visible_steering,
+		_check_hold_loses_focus,
 		_check_cancel,
 		_check_missing_actions,
 		_check_hold_lifecycle_and_slope_marker,
@@ -850,6 +859,137 @@ func _check_hold_hides_cursor() -> void:
 	_expect(hidden_while_held and not hidden_after_release, "hidden while held, shown after release")
 	_expect(not hidden_in_menu and hidden_after_menu, "shown in the menu, hidden again if the button is still held")
 	_expect(not hidden_when_off, "hide_cursor_while_held off: the cursor stays")
+
+
+## Exercise the macOS capture path on every headless platform. The system pointer stays at the center, even
+## when the player moves the aim across the entire window in one frame.
+func _check_captured_steering() -> void:
+	print("\n== steering while the system pointer is captured")
+	if DisplayServer.get_name() != "headless":
+		return
+	var input := CapturedInput.new()
+	input.mover = _mover
+	input.camera = _camera
+	if OS.has_feature("macos"):
+		_expect(input._hidden_mouse_mode == Input.MOUSE_MODE_CAPTURED, "a hidden macOS hold uses capture")
+	input._hidden_mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_tree.root.add_child(input)
+	var size := _tree.root.get_visible_rect().size
+	var start := size * Vector2(0.35, 0.55)
+	var motion := InputEventMouseMotion.new()
+	motion.position = size * 0.5
+	motion.relative = Vector2(17, -9)
+	motion.screen_relative = motion.relative * 2.0
+	_expect(not input.take_mouse_capture(start), "a camera release outside a hold frees the pointer")
+	input._holding = true
+	_expect(input.take_mouse_capture(start), "a hold takes capture directly from the camera")
+	input._input(motion)
+	input._input(motion)
+	input._follow_mouse(DT)
+	var aim := start + 2.0 * motion.relative
+	_expect(input._cursor.distance_to(aim) < 0.01, "both motions move the aim once in viewport coordinates")
+	input._follow_mouse(DT)
+	_expect(input._cursor.distance_to(aim) < 0.01, "the centered pointer does not move the aim next frame")
+	input.camera_capture_check = func() -> bool: return true
+	input._input(motion)
+	input._follow_mouse(DT)
+	input.camera_capture_check = Callable()
+	input.take_mouse_capture(motion.position)
+	input._follow_mouse(DT)
+	_expect(input._cursor.distance_to(aim) < 0.01, "camera motion and handoff do not steer or recenter the aim")
+	for keep in [true, false]:
+		input.keep_aim_on_camera_turn = keep
+		motion.relative = Vector2(-size.x, 0.0)
+		input._input(motion)
+		input._follow_mouse(DT)
+		var clamped := input._cursor.x == 0.0 and input.is_cursor_hidden()
+		motion.relative = Vector2(40, 0)
+		input._input(motion)
+		input._follow_mouse(DT)
+		_expect(clamped and absf(input._cursor.x - 40.0) < 0.01,
+				"fast motion stops at the edge and reverses immediately, keep aim %s" % keep)
+	input.keep_aim_on_camera_turn = true
+	input.camera_capture_check = func() -> bool: return true
+	input._holding = false
+	input._update_cursor_visibility()
+	var before_release := input._cursor
+	input.camera_capture_check = Callable()
+	var handed_back := input.take_mouse_capture(motion.position)
+	input._update_cursor_visibility()
+	_expect(handed_back and not input.is_cursor_hidden() and input._cursor == before_release,
+			"LMB released first: the camera hands back the pointer for release at the aim")
+	input.free()
+
+
+## Walk the visible pointer down to the Dock edge at a steady speed, then reverse without releasing LMB.
+func _check_visible_steering() -> void:
+	print("\n== visible cursor at the bottom edge during capture")
+	if DisplayServer.get_name() != "headless":
+		return
+	var input := CapturedInput.new()
+	input.mover = _mover
+	input.camera = _camera
+	input._hidden_mouse_mode = Input.MOUSE_MODE_CAPTURED
+	input.hide_cursor_while_held = false
+	_tree.root.add_child(input)
+	var viewport := _tree.root.get_visible_rect()
+	var start := viewport.get_center()
+	input._holding = true
+	_expect(not input.take_mouse_capture(start), "a visible pointer stays free without a renderer")
+	var cursors := _hero.cursor_controller
+	input.held_cursor_bounds = _hero._held_cursor_bounds
+	input.held_cursor_changed.connect(_hero._on_held_cursor_changed)
+	_expect(input.take_mouse_capture(start), "the game can draw the visible cursor during capture")
+	var motion := InputEventMouseMotion.new()
+	motion.position = start
+	var applications := cursors.get_applied_frame_count()
+	for keep in [false, true]:
+		input.keep_aim_on_camera_turn = keep
+		motion.relative = Vector2(0, 4)
+		for i in range(ceili(viewport.size.y / 4)):
+			input._input(motion)
+			input._process(DT)
+		var arrow := cursors._pointer
+		var bottom := input._cursor
+		var rect := arrow.get_global_transform_with_canvas() * arrow.get_rect()
+		_expect(not input.is_cursor_hidden() and arrow.texture == cursors.get_baked_cursor(Input.CURSOR_ARROW).frames[0]
+				and viewport.grow(0.01).encloses(rect) and is_equal_approx(rect.end.y, viewport.end.y)
+				and arrow.position.is_equal_approx(bottom), "the arrow fits at the bottom, keep aim %s" % keep)
+		motion.relative.y = -4
+		input._input(motion)
+		input._process(DT)
+		_expect(absf(arrow.position.y - bottom.y + 4.0) < 0.01, "the first upward step moves the cursor")
+	_expect(cursors.get_applied_frame_count() == applications, "steering reuses the current cursor texture")
+	input.hide_cursor_while_held = true
+	input._process(DT)
+	_expect(input.is_cursor_hidden() and cursors._pointer.texture == null, "hiding the cursor clears the sprite")
+	input.hide_cursor_while_held = false
+	input._process(DT)
+	var back := cursors._pointer.texture != null
+	input.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_expect(back and not input.is_holding() and cursors._pointer.texture == null, "focus loss clears visible steering")
+	input.free()
+
+
+## Switching windows may swallow the release. Even if the action stays pressed, the next frame must not hide
+## the pointer again. A menu that merely pauses the game is covered separately above.
+func _check_hold_loses_focus() -> void:
+	print("\n== losing window or application focus during a hold")
+	await _teleport(Vector3.ZERO)
+	await _settle_camera()
+	var screen := _tree.root.get_visible_rect().size * Vector2(0.4, 0.55)
+	for interruption in [Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_send_motion(screen, Vector2.ZERO)
+		_send_button(MOUSE_BUTTON_LEFT, true, screen)
+		await _ticks(20)
+		var hidden := _input.is_cursor_hidden()
+		_input.notification(interruption)
+		var released := not _input.is_cursor_hidden() and not _input.is_holding()
+		await _frames(3)
+		_expect(hidden and released and not _input.is_cursor_hidden() and not _input.is_holding(),
+				"focus loss %d ends the hold and leaves the cursor free while LMB stays down" % interruption)
+		_send_button(MOUSE_BUTTON_LEFT, false, screen)
+		await _ticks_until_stopped(60)
 
 
 ## cancel(): a click not yet released does not run, and a hold run stops as on release, the cursor shown. The button

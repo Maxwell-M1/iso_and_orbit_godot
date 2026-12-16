@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ a73a554ba87b -->
+<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
 # Entrada
 
 [← Índice da documentação](../index.md)
@@ -157,12 +157,18 @@ posição física da tecla (veja [Configuração do projeto](../project-setup.md
 
 ### Comportamento do cursor ao segurar BEM
 
-**Cursor oculto (`hide_cursor_while_held`, `true` por padrão):** oculta o cursor assim que um pressionamento de BEM
-ultrapassa `hold_delay` (cliques curtos o mantêm visível) e o restaura na posição de mira ao soltar. No macOS usa
-`MOUSE_MODE_HIDDEN`; em outras plataformas usa `MOUSE_MODE_CONFINED_HIDDEN` para evitar desvio do ponteiro causado pela
-plataforma. Enquanto BDM orbita a câmera, `OrbitCameraRig` captura o cursor; soltar BDM mantendo BEM segurado volta a
-ocultá-lo. Pausar ou perder o foco da janela restaura o cursor imediatamente. `is_cursor_hidden()` informa se este
-componente está ocultando o cursor no momento.
+**Cursor oculto (`hide_cursor_while_held`, ativado por padrão).** Um clique curto mantém o cursor visível. Após
+`hold_delay`, o cursor some e volta à posição de mira ao soltar o botão. No macOS, `MOUSE_MODE_CAPTURED` mantém o
+ponteiro do sistema no centro da janela e o movimento relativo do mouse controla a direção do personagem. Nas demais
+plataformas, o modo é `MOUSE_MODE_CONFINED_HIDDEN`. Ao soltar o BDM depois de girar a câmera com o BEM ainda pressionado,
+o controle volta ao personagem com o cursor oculto. Ao pausar, o cursor reaparece imediatamente. Se a janela ou o
+aplicativo perder o foco, o pressionamento também é cancelado. `is_cursor_hidden()` indica se o componente mantém
+o cursor oculto.
+
+**Cursor visível no macOS.** Com `hide_cursor_while_held` desativado, a demonstração desenha o cursor na mira e mantém
+o ponteiro do sistema capturado. Isso impede que o Dock e as bordas da janela mudem o cursor, inclusive em tela cheia.
+A mira para onde a seta ainda cabe por inteiro. Ao soltar o botão esquerdo, o ponteiro do sistema volta à mira.
+Quando o componente é usado sem um recurso para desenhar o cursor, o ponteiro visível fica livre.
 
 **Rastreamento de mira (`keep_aim_on_camera_turn`, `true` por padrão):** enquanto BEM está segurado, a direção de
 condução vem da posição do cursor na tela. Se a câmera gira enquanto o cursor permanece parado na tela, outro ponto do
@@ -187,7 +193,7 @@ contra `0` do rig da câmera). `PointClickMoveInput` lê `Camera3D` diretamente 
 | | `move_action` | `move_to_cursor` | Ação de clicar e segurar com BEM |
 | | `hold_mode` | `STEER` | Comportamento enquanto BEM está segurado (`STEER` ou `FOLLOW_POINT`) |
 | | `keep_aim_on_camera_turn` | `true` | Mantém a mira sobre o mesmo ponto do chão enquanto a câmera gira |
-| | `hide_cursor_while_held` | `true` | Oculta o cursor do sistema enquanto segurar BEM estiver ativo |
+| | `hide_cursor_while_held` | `true` | Oculta o cursor enquanto segurar BEM estiver ativo |
 | | `camera_steer_action` | `camera_rotate` | Ação combinada com BEM para corrida guiada pela câmera, olhar em volta e BDM + WASD. Limpá-la desativa os três |
 | | `look_around_while_held` | `true` | Pressionar BDM durante a condução pelo cursor apenas orbita a câmera mantendo o rumo; `false` guia pela visão da câmera em qualquer ordem |
 | | `keep_camera_course` | `true` | Após soltar BDM durante BEM + BDM, mantém o rumo da câmera até o mouse se mover e então retoma a condução à frente do personagem; `false` entrega o controle imediatamente a partir da posição anterior do cursor |
@@ -222,7 +228,7 @@ teclas, `look_around_while_held` e `keep_aim_on_camera_turn`. Uma cópia indepen
 | `hold_steer_changed(steer)` | Sinal | Emitido quando muda o que conduz a corrida ao segurar (`get_hold_steer()`): um segurar começa ou termina, BDM é pressionado ou solto durante ele, ou o cursor assume o rumo da câmera. Chega depois de `hold_started` e depois de `hold_ended` |
 | `is_holding()` | Consulta | Retorna `true` enquanto segurar BEM está ativo (entre `hold_started` e `hold_ended`) |
 | `get_hold_steer()` | Consulta | O que conduz agora a corrida ao segurar (`HoldSteer`): `NONE` (nenhum segurar, também enquanto o pressionamento espera `hold_delay`), `CURSOR` (a corrida segue o cursor), `CAMERA` (BDM segurado primeiro ou pressionado antes de o pressionamento virar segurar, ou durante ele com `look_around_while_held` desligado; depois de soltar BDM, até o mouse assumir o rumo da câmera), `LOOK_AROUND` (BDM pressionado durante uma corrida atrás do cursor só gira a câmera). A própria corrida é conduzida pela mesma resposta |
-| `is_cursor_hidden()` | Consulta | Retorna `true` enquanto este componente está ocultando o cursor do sistema |
+| `is_cursor_hidden()` | Consulta | Retorna `true` enquanto este componente está ocultando o cursor |
 | `click_filter` | Propriedade | `Callable(screen_position: Vector2) -> bool` opcional chamado em um pressionamento de BEM antes de qualquer outra coisa; se retornar `true`, ele fica com o pressionamento (sem marcador no chão nem segurar). `ClickToInteract` o define para escolher interagíveis |
 
 Chamar `cancel()` redefine qualquer pressionamento ou segurar ativo tratado por `PointClickMoveInput`:
