@@ -11,6 +11,7 @@ func _checks() -> Array[Callable]:
 		_check_places,
 		_check_places_added_later,
 		_check_places_in_another_world,
+		_check_hamlet_collisions,
 		_check_route.bind("around the well at the hamlet", Vector3(-24.5, 0, 20), Vector3(-30.5, 0, 20), 15.0),
 		_check_characters_at_places,
 		_check_mage_options,
@@ -19,6 +20,65 @@ func _checks() -> Array[Callable]:
 		_check_perimeter_joins,
 		_check_tower_approach,
 	]
+
+
+func _check_hamlet_collisions() -> void:
+	print("\n== hamlet: jumping at the well and orbiting the house")
+	var hamlet := _levels.get_current_level().get_node("NavigationRegion3D/Hamlet")
+	var well := hamlet.get_node("Well1") as Node3D
+	await _teleport(well.global_position + Vector3.BACK * 2.1)
+	_player.jump()
+	_mover.steer(Vector3.FORWARD)
+	var closest := INF
+	var peak := 0.0
+	for tick in 65:
+		await _tree.physics_frame
+		closest = minf(closest, _flat_distance(_player.global_position, well.global_position))
+		peak = maxf(peak, _player.global_position.y - well.global_position.y)
+	_mover.stop()
+	_expect(peak > 0.9 and closest < 1.9, "the hero jumps above the rim and reaches the well")
+	_expect(closest >= 1.0, "a jump cannot carry the hero through the well canopy")
+	await _teleport(Vector3.ZERO)
+
+	var house := hamlet.get_node("House1") as Node3D
+	var arm := CameraArm.new()
+	arm.camera = Camera3D.new()
+	arm.add_child(arm.camera)
+	house.add_child(arm)
+	# Walk into the doorway and both jambs. Even at contact the camera needs
+	# room between the hero and the trim when looking out from the porch.
+	for x: float in [-3.15, -1.27, 0.05, 0.8, 1.55, 3.15]:
+		await _teleport(house.to_global(Vector3(x, 0, 3.9)))
+		_mover.steer(-house.global_basis.z)
+		for tick in 35:
+			await _tree.physics_frame
+		_mover.stop()
+		var feet := house.to_local(_player.global_position)
+		_expect(feet.z > 3.0 and feet.z < 3.7, "the hero stops clear of the porch at x=%s" % x)
+		arm.position = feet + Vector3.UP * 1.2
+		arm.length = 2.0
+		for yaw in [-45, 0, 45]:
+			arm.rotation_degrees = Vector3(-15, yaw + 180, 0)
+			arm.snap()
+			var eye := house.to_local(arm.camera.global_position)
+			_expect(eye.z > 2.8 or absf(eye.x) > 3.25,
+				"the camera clears the facade at x=%s, yaw=%s" % [x, yaw])
+	await _teleport(Vector3.ZERO)
+	for side: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		arm.position = side * 5.5 + Vector3.UP * 1.2
+		var goal := Vector3.UP * 3.5
+		arm.look_at(house.to_global(arm.position * 2.0 - goal))
+		arm.length = arm.position.distance_to(goal)
+		arm.snap()
+		var offset := house.to_local(arm.camera.global_position).dot(side)
+		_expect(offset > 2.0, "the camera stays outside the roof from %s" % side)
+		var above := Vector3.UP * 5.8
+		arm.look_at(house.to_global(arm.position * 2.0 - above))
+		arm.length = arm.position.distance_to(above)
+		arm.snap()
+		_expect(arm.camera.global_position.distance_to(house.to_global(above)) < 0.01,
+			"the camera can still look over the ridge from %s" % side)
+	arm.free()
 
 
 ## A click on the slope can project sideways onto the nearest reachable part of the trail.
