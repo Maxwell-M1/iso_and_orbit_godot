@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ d4c0a9bf47f9 -->
 # Movimiento por clic → Personaje terrestre
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -64,4 +64,4 @@ En el repositorio de la demo: `docs/es/systems/locomotion.md` y `docs/es/integra
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

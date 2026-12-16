@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 5e6e5c48118b -->
+<!-- translation of README.md @ 8884791a4708 -->
 # Iso & Orbit - Camera and Character Controller Template
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > これは[英語の原文](README.md)の翻訳です。内容が異なる場合は、英語版が正しいものとします。
 
-バージョン 2.0.0 · Godot 4.7（4.7.2 と 4.8でテスト済み） · GDScript · MIT
+バージョン 2.0.1 · Godot 4.7（4.7.2 と 4.8でテスト済み） · GDScript · MIT
 
 アイソメトリックやトップダウンのRPG向けの、クリック移動式キャラクターコントローラーとオービットカメラのフレームワークです。地面を左ボタンでクリックすると、主人公は障害物を避けながらその地点へ走り、左ボタンを長押しするとカーソルを追います。カメラは右ボタンで回転し、マウスホイールでズームでき、壁にめり込みません。
 
@@ -183,4 +183,4 @@ MIT — [LICENSE](LICENSE)を参照してください。例外：`icon.svg`（An
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

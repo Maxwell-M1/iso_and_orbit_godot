@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # Настройки
 
 [← Оглавление документации](index.md)
@@ -259,4 +259,4 @@ Godot Asset Store. Если найден более новый стабильн�
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

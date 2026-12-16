@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ 540495774f3c -->
 # Arayüz Ekranları
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -90,4 +90,4 @@ Demo deposunda: `docs/tr/systems/ui.md` ve pencereleri seviye geçişleriyle eş
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
+<!-- translation of docs/en/systems/locomotion.md @ 8b9975fb7a7f -->
 # Передвижение
 
 [← Оглавление документации](../index.md)
@@ -705,4 +705,4 @@ Tab переключает игроков.
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

@@ -113,4 +113,4 @@ For the full zoom curve, framing profiles, properties, and occlusion details, se
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

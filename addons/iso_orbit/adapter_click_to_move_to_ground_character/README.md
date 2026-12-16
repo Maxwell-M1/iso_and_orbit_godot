@@ -58,4 +58,4 @@ In the demo repository: `docs/en/systems/locomotion.md` and `docs/en/integration
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

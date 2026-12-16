@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 1eb183397d24 -->
 # Objetos interactuables
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -95,4 +95,4 @@ puramente local y no se replica por red.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

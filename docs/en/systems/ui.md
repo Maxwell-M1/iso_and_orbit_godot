@@ -226,4 +226,4 @@ Changes made in **Project → Project Settings → Input Map** before launch tak
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

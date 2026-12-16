@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ fabbc34fd5c5 -->
 # ポイント・オブ・インタレスト
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -41,4 +41,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

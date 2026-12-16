@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 051ebc49bb76 -->
 # Tıklayarak Hareket → Etkileşimli Nesneler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -58,4 +58,4 @@ Demo deposunda `tests/run_checks.gd -- interactables` ve `tests/run_checks.gd --
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

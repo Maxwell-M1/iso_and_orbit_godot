@@ -352,4 +352,4 @@ reuse the bound controls from `gdscript/ui/settings/` (see [UI: Settings](system
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

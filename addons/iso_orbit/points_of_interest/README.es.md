@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ fabbc34fd5c5 -->
 # Puntos de interés
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -58,4 +58,4 @@ En el repositorio de la demo: `docs/es/systems/world-and-navigation.md`, `docs/e
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

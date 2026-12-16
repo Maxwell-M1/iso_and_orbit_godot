@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # Configurações
 
 > Esta é uma tradução do [original em inglês](../en/settings.md).
@@ -261,4 +261,4 @@ flutuação.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

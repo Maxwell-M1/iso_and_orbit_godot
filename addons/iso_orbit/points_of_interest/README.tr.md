@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ fabbc34fd5c5 -->
 # İlgi Noktaları
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -55,4 +55,4 @@ Demo deposunda: `docs/tr/systems/world-and-navigation.md`, `docs/tr/systems/ui.m
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
+<!-- translation of docs/en/project-setup.md @ 002441231696 -->
 # プロジェクトのセットアップ
 
 [← ドキュメント目次](index.md)
@@ -98,4 +98,4 @@ HUD、設定ウィンドウ、ローディング画面のヒントはこれら�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

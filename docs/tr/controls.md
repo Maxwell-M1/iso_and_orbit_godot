@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
+<!-- translation of docs/en/controls.md @ 82e80c1709cf -->
 # Kontroller
 
 [← Belge dizini](index.md)
@@ -176,4 +176,4 @@ Ayrıntılar: [Hareket](systems/locomotion.md).
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

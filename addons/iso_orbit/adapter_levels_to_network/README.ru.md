@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 388807bf0b2e -->
 # Уровни → Сеть
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -152,4 +152,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

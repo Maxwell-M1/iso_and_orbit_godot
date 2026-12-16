@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
+<!-- translation of docs/en/systems/locomotion.md @ 8b9975fb7a7f -->
 # Hareket
 
 [← Belge dizini](../index.md)
@@ -717,4 +717,4 @@ Başsız sahne test paketleri (`tests/movement_checks.gd`, `tests/character_acti
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

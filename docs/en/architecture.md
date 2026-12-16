@@ -276,4 +276,4 @@ demo patrols from `gdscript/npc/` and objects from `gdscript/things/` used by de
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

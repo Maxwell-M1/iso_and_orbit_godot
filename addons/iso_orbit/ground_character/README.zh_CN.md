@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ bc3de5e039e8 -->
 # 地面角色
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -87,4 +87,4 @@ character.jump()
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

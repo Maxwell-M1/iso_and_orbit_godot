@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ fff900dea8ad -->
+<!-- translation of docs/en/index.md @ 798dd2371bfc -->
 # Документация
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · **Русский** · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -97,4 +97,4 @@ Iso & Orbit включает контроллер персонажа с пере
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

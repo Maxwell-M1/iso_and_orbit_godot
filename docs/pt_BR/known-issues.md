@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # Problemas conhecidos
 
 > Esta é uma tradução do [original em inglês](../en/known-issues.md).
@@ -113,4 +113,4 @@ Limitações atuais do projeto e peculiaridades da engine Godot, com soluções 
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

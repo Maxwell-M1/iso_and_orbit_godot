@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ 5b0c29a78b47 -->
 # İmleçler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -75,4 +75,4 @@ alanını ayarlayın.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

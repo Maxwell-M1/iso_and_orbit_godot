@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 5e6e5c48118b -->
+<!-- translation of README.md @ 8884791a4708 -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
 
 > Bu, [İngilizce orijinalin](README.md) çevirisidir; fark varsa İngilizce sürüm doğrudur.
 
-Sürüm 2.0.0 · Godot 4.7 (4.7.2 ve 4.8 üzerinde test edildi) · GDScript · MIT
+Sürüm 2.0.1 · Godot 4.7 (4.7.2 ve 4.8 üzerinde test edildi) · GDScript · MIT
 
 İzometrik ve yukarıdan bakışlı RPG'ler için tıklayarak hareket eden karakter kontrolcüsü ve yörünge kamerası çatısı.
 Zemine Sol tuşla tıklayın, kahraman engellerin etrafından dolanarak o noktaya koşar; Sol tuşu basılı tutun, kahraman
@@ -261,4 +261,4 @@ lisansıyla sunulur.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

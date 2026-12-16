@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # Архитектура
 
 [← Оглавление документации](index.md)
@@ -288,4 +288,4 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

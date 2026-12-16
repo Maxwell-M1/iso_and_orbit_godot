@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ 540495774f3c -->
 # UI Screens (Janelas de interface)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -91,4 +91,4 @@ transições de nível.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

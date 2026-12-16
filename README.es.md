@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 5e6e5c48118b -->
+<!-- translation of README.md @ 8884791a4708 -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
 > Esta es una traducción del [original en inglés](README.md). Si hay diferencias, la versión en inglés es la correcta.
 
-Versión 2.0.0 · Godot 4.7 (probado en 4.7.2 y 4.8) · GDScript · MIT
+Versión 2.0.1 · Godot 4.7 (probado en 4.7.2 y 4.8) · GDScript · MIT
 
 Un framework de controlador de personaje con movimiento por clic y cámara orbital para RPG isométricos y cenitales. Haz
 Clic izq. en el suelo y el héroe traza una ruta rodeando obstáculos hasta ese punto; mantén Clic izq. y el héroe sigue
@@ -264,4 +264,4 @@ MIT — consulta [LICENSE](LICENSE). Excepción: `icon.svg`, el logotipo de Godo
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 051ebc49bb76 -->
 # Movimiento por clic → Objetos interactuables
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -57,4 +57,4 @@ código de movimiento en red adicional.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

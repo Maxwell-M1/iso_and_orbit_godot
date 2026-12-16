@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
+<!-- translation of docs/en/controls.md @ 82e80c1709cf -->
 # Controles
 
 > Esta é uma tradução do [original em inglês](../en/controls.md).
@@ -181,4 +181,4 @@ Detalhes: [Locomoção](systems/locomotion.md).
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

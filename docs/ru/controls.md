@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
+<!-- translation of docs/en/controls.md @ 82e80c1709cf -->
 # Управление
 
 [← Оглавление документации](index.md)
@@ -174,4 +174,4 @@ WASD привязаны к физическим позициям клавиш н
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

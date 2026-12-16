@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ 1d2894ac7b77 -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_ground_character/README.md @ d4c0a9bf47f9 -->
 # Перемещение по щелчку → Наземный персонаж
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -61,4 +61,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

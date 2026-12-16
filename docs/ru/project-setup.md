@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
+<!-- translation of docs/en/project-setup.md @ 002441231696 -->
 # Настройка проекта
 
 [← Оглавление документации](index.md)
@@ -134,4 +134,4 @@ Settings** (Расширенные настройки) в правом верх�
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

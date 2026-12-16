@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
+<!-- translation of docs/en/systems/characters.md @ b166a9a58d2d -->
 # キャラクター
 
 [← ドキュメント目次](../index.md)
@@ -209,4 +209,4 @@ Forward+レンダラーで検証済みです。Godot 4.5以降ではステンシ
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # Entrada
 
 [← Índice de documentación](../index.md)
@@ -281,4 +281,4 @@ modificadoras dependen de la consulta estándar de la acción.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

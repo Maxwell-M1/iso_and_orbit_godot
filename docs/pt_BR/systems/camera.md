@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # Câmera
 
 [← Índice da documentação](../index.md)
@@ -369,4 +369,4 @@ por oclusão, grupos ignorados, `get_fade()` e troca de `fade_target` em tempo d
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

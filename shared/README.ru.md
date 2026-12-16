@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ 293a59192a22 -->
+<!-- translation of shared/README.md @ 64526a721076 -->
 # Структура общих ресурсов (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · **Русский** · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -108,4 +108,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

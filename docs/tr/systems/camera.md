@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # Kamera
 
 [← Belge dizini](../index.md)
@@ -372,4 +372,4 @@ editörünü kapsar.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

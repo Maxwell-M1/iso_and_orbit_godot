@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # ワールドとナビゲーション
 
 [← ドキュメント目次](../index.md)
@@ -129,4 +129,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

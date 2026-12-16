@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
+<!-- translation of docs/en/migration-2.0.md @ 73131a1f5b45 -->
 # Migrando de 1.3.0 para 2.0.0
 
 > Esta é uma tradução do [original em inglês](../en/migration-2.0.md).
@@ -282,4 +282,4 @@ componentes de tick próprios.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

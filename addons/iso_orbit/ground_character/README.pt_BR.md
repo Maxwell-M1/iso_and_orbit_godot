@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ bc3de5e039e8 -->
 # Ground Character (Personagem terrestre)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -143,4 +143,4 @@ No repositório da demo: `docs/pt_BR/integration.md`, `docs/pt_BR/systems/locomo
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

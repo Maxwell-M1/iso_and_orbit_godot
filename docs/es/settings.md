@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # Configuración
 
 [← Índice de documentación](index.md)
@@ -266,4 +266,4 @@ flotar.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

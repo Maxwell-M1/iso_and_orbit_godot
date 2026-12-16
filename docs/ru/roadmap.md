@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
+<!-- translation of docs/en/roadmap.md @ 45fef9eae761 -->
 # Планы
 
 [← Оглавление документации](index.md)
@@ -24,4 +24,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

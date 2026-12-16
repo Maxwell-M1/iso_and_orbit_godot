@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ 540495774f3c -->
 # UIスクリーン
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -58,4 +58,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

@@ -129,4 +129,4 @@ Demo settings are saved to `user://settings.cfg` inside the project's user data 
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

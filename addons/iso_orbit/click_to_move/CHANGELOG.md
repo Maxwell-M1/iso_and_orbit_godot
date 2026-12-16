@@ -1,5 +1,10 @@
 # Click to Move Changelog
 
+## 2.0.1
+
+- On macOS, holding LMB now steers with relative mouse motion so the pointer stays inside the game.
+  A game can draw the visible cursor at the aim. Losing focus cancels the hold.
+
 ## 2.0.0
 
 - The package works independently of the character controller. For a `GroundCharacter`, use the new

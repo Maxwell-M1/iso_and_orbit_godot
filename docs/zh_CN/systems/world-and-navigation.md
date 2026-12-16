@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # 世界与导航
 
 [← 文档目录](../index.md)
@@ -129,4 +129,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

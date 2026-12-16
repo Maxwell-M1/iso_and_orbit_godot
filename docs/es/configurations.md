@@ -1,4 +1,4 @@
-<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
+<!-- translation of docs/en/configurations.md @ f80399c7b60c -->
 # Configuración del héroe jugable
 
 [← Índice de documentación](index.md)
@@ -197,4 +197,4 @@ Referencias completas: [Entrada](systems/input.md), [Locomoción](systems/locomo
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

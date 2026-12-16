@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ fff900dea8ad -->
+<!-- translation of docs/en/index.md @ 798dd2371bfc -->
 # Belgeler
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · **Türkçe** · [简体中文](../zh_CN/index.md)
@@ -98,4 +98,4 @@ Aşağıdan bir konu seçin. Bağımsız eklenti kurulum kılavuzları sistem ba
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

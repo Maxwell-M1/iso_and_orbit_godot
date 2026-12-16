@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
+<!-- translation of docs/en/getting-started.md @ c416c82a2aa1 -->
 # はじめに
 
 [← ドキュメント目次](index.md)
@@ -83,4 +83,4 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

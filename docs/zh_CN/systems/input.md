@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # 输入
 
 [← 文档目录](../index.md)
@@ -161,4 +161,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

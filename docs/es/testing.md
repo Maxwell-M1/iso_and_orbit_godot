@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
+<!-- translation of docs/en/testing.md @ 4b452591aca2 -->
 # Pruebas
 
 [← Índice de documentación](index.md)
@@ -224,4 +224,4 @@ usa acceso sin tipar.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

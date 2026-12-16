@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 25ab93bf29e4 -->
 # クリック移動
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -66,4 +66,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

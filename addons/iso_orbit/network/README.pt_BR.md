@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ 07c093217320 -->
 # Jogo em rede
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -849,4 +849,4 @@ quando este addon está presente:
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

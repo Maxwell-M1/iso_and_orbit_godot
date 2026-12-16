@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # アーキテクチャ
 
 [← ドキュメント目次](index.md)
@@ -236,4 +236,4 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

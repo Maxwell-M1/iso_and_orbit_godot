@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ 293a59192a22 -->
+<!-- translation of shared/README.md @ 64526a721076 -->
 # Organização dos recursos compartilhados (`shared/`)
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -106,4 +106,4 @@ Ao mudar a organização, atualize esta página e `tests/resource_checks.gd` jun
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

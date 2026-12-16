@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
+<!-- translation of docs/en/systems/audio.md @ a0241d8914bf -->
 # オーディオ
 
 [← ドキュメント目次](../index.md)
@@ -38,4 +38,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
+<!-- translation of docs/en/project-setup.md @ 002441231696 -->
 # Preparación del proyecto
 
 [← Índice de documentación](index.md)
@@ -142,4 +142,4 @@ Borra el archivo para restablecer los valores predeterminados o haz clic en **Re
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

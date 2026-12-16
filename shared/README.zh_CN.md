@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ 293a59192a22 -->
+<!-- translation of shared/README.md @ 64526a721076 -->
 # 共享资源布局（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -65,4 +65,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

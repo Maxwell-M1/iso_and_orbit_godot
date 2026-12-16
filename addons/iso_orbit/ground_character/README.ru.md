@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ bc3de5e039e8 -->
 # Наземный персонаж
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -144,4 +144,4 @@ character.jump()
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

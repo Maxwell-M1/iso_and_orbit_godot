@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ 5b0c29a78b47 -->
 # カーソル
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -49,4 +49,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

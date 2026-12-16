@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
+<!-- translation of docs/en/testing.md @ 4b452591aca2 -->
 # テスト
 
 [← ドキュメント目次](index.md)
@@ -154,4 +154,4 @@ common/physics_ticks_per_second=25
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

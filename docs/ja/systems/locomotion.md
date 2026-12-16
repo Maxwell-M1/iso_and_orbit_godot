@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
+<!-- translation of docs/en/systems/locomotion.md @ 8b9975fb7a7f -->
 # ロコモーション
 
 [← ドキュメント目次](../index.md)
@@ -433,4 +433,4 @@ func _on_state_changed(state: GroundCharacter.State, _previous: GroundCharacter.
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

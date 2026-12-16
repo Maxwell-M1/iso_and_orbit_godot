@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 1eb183397d24 -->
 # Интерактивные объекты
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -94,4 +94,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

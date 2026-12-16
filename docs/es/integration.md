@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ a6082888526c -->
+<!-- translation of docs/en/integration.md @ f84c5c1ef50c -->
 # Uso en tu proyecto
 
 [← Índice de documentación](index.md)
@@ -381,4 +381,4 @@ los controles enlazados de `gdscript/ui/settings/` (consulta [Interfaz: Configur
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

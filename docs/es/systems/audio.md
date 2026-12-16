@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
+<!-- translation of docs/en/systems/audio.md @ a0241d8914bf -->
 # Audio
 
 [← Índice de documentación](../index.md)
@@ -56,4 +56,4 @@ Para sustituirlos por audio grabado, coloca archivos `.wav` u `.ogg` con los mis
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
+<!-- translation of docs/en/migration-2.0.md @ 73131a1f5b45 -->
 # 1.3.0から2.0.0への移行
 
 [← ドキュメント目次](index.md)
@@ -185,4 +185,4 @@ func change_level(path: String, spawn_name := &"default", title := "", held := f
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

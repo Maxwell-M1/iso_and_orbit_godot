@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
+<!-- translation of docs/en/systems/levels.md @ 5a756bc46d0e -->
 # Seviyeler
 
 [← Belge dizini](../index.md)
@@ -374,4 +374,4 @@ platformu hazır sahnesinin çarpışması yoktur.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

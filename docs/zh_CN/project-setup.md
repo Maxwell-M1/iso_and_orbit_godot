@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
+<!-- translation of docs/en/project-setup.md @ 002441231696 -->
 # 项目配置
 
 [← 文档目录](index.md)
@@ -98,4 +98,4 @@ HUD、设置窗口和加载提示都会从这些动作动态生成按键标签�
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

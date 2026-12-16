@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # 已知问题
 
 [← 文档目录](index.md)
@@ -49,4 +49,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

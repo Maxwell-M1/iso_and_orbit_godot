@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
+<!-- translation of docs/en/editor_authoring.md @ 2ff0310b150e -->
 # エディターでのシーン編集
 
 [← ドキュメント目次](index.md)
@@ -68,4 +68,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

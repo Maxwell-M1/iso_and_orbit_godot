@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
+<!-- translation of docs/en/roadmap.md @ 45fef9eae761 -->
 # Hoja de ruta
 
 [← Índice de documentación](index.md)
@@ -25,4 +25,4 @@ Trabajo planificado, sin ningún orden en particular. Nada de lo listado a conti
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

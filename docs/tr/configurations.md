@@ -1,4 +1,4 @@
-<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
+<!-- translation of docs/en/configurations.md @ f80399c7b60c -->
 # Oynanabilir kahramanı yapılandırma
 
 [← Belge dizini](index.md)
@@ -196,4 +196,4 @@ Tam başvurular: [Girdi](systems/input.md), [Hareket](systems/locomotion.md) ve 
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

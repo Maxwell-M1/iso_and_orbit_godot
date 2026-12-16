@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 58e76b16fcfb -->
+<!-- translation of addons/iso_orbit/adapter_levels_to_network/README.md @ 388807bf0b2e -->
 # Levels → Network
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -120,4 +120,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

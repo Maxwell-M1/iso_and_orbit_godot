@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
+<!-- translation of docs/en/systems/ui.md @ b5ec18443736 -->
 # 界面
 
 [← 文档目录](../index.md)
@@ -127,4 +127,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

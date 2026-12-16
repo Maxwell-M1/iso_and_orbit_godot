@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 14bd32b328dd -->
+<!-- translation of addons/iso_orbit/adapter_click_to_move_to_interactables/README.md @ 051ebc49bb76 -->
 # Click to Move → Interagíveis
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -57,4 +57,4 @@ continuam funcionando sem código extra de movimento em rede.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

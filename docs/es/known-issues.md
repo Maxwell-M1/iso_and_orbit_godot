@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # Problemas conocidos
 
 [← Índice de documentación](index.md)
@@ -114,4 +114,4 @@ Limitaciones conocidas del proyecto y peculiaridades del motor Godot, con soluci
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

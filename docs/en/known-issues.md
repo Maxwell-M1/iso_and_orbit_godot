@@ -97,4 +97,4 @@ Known project limitations and Godot engine quirks, with practical workarounds.
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

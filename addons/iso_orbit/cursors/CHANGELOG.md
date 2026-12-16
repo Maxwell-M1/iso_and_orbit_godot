@@ -1,5 +1,10 @@
 # Cursors Changelog
 
+## 2.0.1
+
+- Keep the visible cursor inside the viewport during capture. Account for the hotspot and Retina scale
+  when drawing the cursor on macOS.
+
 ## 2.0.0
 
 - Added `pin_cursor()` and `unpin_cursor()` to display a bound cursor at a fixed viewport position during mouse

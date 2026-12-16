@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
+<!-- translation of docs/en/systems/audio.md @ a0241d8914bf -->
 # 音频
 
 [← 文档目录](../index.md)
@@ -38,4 +38,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

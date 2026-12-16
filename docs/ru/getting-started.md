@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
+<!-- translation of docs/en/getting-started.md @ c416c82a2aa1 -->
 # Начало работы
 
 [← Оглавление документации](index.md)
@@ -137,4 +137,4 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_checks.gd
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

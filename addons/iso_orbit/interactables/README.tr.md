@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 1eb183397d24 -->
 # Etkileşimli Nesneler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -97,4 +97,4 @@ bildirimdir ve ağ üzerinden çoğaltılmaz.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

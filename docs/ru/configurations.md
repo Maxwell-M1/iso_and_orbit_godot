@@ -1,4 +1,4 @@
-<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
+<!-- translation of docs/en/configurations.md @ f80399c7b60c -->
 # Конфигурации игрового героя
 
 [← Оглавление документации](index.md)
@@ -190,4 +190,4 @@ func _ready() -> void:
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

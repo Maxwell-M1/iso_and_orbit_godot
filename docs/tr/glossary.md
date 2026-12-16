@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
+<!-- translation of docs/en/glossary.md @ bcb22f4629d4 -->
 # Sözlük
 
 [← Belge dizini](index.md)
@@ -83,4 +83,4 @@ Bu belgeler ve kod tabanı boyunca kullanılan terimler. Fare tuşları metin bo
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ 540495774f3c -->
 # Ventanas de interfaz
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -93,4 +93,4 @@ transiciones de nivel.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

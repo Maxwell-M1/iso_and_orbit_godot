@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # Известные проблемы
 
 [← Оглавление документации](index.md)
@@ -107,4 +107,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

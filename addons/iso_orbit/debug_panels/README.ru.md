@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # Панели отладки
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -107,4 +107,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

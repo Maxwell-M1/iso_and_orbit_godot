@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # Paneles de depuración
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -111,4 +111,4 @@ controles y, en un juego en red, los paneles del jugador y del servidor (`gdscri
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

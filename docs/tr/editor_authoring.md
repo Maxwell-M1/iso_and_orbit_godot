@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
+<!-- translation of docs/en/editor_authoring.md @ 2ff0310b150e -->
 # Editörde sahne düzenleme
 
 [← Belge dizini](index.md)
@@ -152,4 +152,4 @@ sahnelerine ile kullanıcı ayarlarına dokunulmaz (bkz. [Editörde denetimler](
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
+<!-- translation of docs/en/systems/levels.md @ 5a756bc46d0e -->
 # レベル
 
 [← ドキュメント目次](../index.md)
@@ -214,4 +214,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

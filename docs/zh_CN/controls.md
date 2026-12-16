@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
+<!-- translation of docs/en/controls.md @ 82e80c1709cf -->
 # 操作
 
 [← 文档目录](index.md)
@@ -118,4 +118,4 @@ WASD 绑定在美式 QWERTY 键盘的物理键位上，而 HUD 标签会按当�
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/locomotion.md @ cbaab8d32e76 -->
+<!-- translation of docs/en/systems/locomotion.md @ 8b9975fb7a7f -->
 # Locomoción
 
 [← Índice de documentación](../index.md)
@@ -740,4 +740,4 @@ Las suites de escena en modo headless (`tests/movement_checks.gd`, `tests/charac
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

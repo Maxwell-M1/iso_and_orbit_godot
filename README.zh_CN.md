@@ -1,11 +1,11 @@
-<!-- translation of README.md @ 5e6e5c48118b -->
+<!-- translation of README.md @ 8884791a4708 -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
 
 > 本文是[英文原文](README.md)的翻译。两者不一致时，以英文版为准。
 
-版本 2.0.0 · Godot 4.7（已在 4.7.2 和 4.8 上测试）· GDScript · MIT
+版本 2.0.1 · Godot 4.7（已在 4.7.2 和 4.8 上测试）· GDScript · MIT
 
 适用于等距视角和俯视角 RPG 的点击移动角色控制器与环绕相机框架。左键点击地面，英雄就会绕开障碍物沿路径跑向该点；按住左键，英雄会跟随光标。右键环绕旋转相机，鼠标滚轮缩放视角，相机遇到墙壁时会自动避让。
 
@@ -183,4 +183,4 @@ MIT — 详见 [LICENSE](LICENSE)。例外：`icon.svg` 是由 Andrea Calabró �
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

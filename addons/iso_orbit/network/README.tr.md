@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ 07c093217320 -->
 # Ağ Oyunu
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -834,4 +834,4 @@ Demo deposunda tüm ağ paketleri isteğe bağlıdır ve bu eklenti mevcutken `t
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

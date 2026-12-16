@@ -1,5 +1,10 @@
 # Orbit Camera Changelog
 
+## 2.0.1
+
+- Allow the controller to take over mouse capture when the player releases RMB while still holding LMB.
+  This prevents the pointer from flashing at the center of the window on macOS.
+
 ## 2.0.0
 
 - Fixed a script dependency cycle that kept camera resources in memory on exit in Godot 4.7.2.

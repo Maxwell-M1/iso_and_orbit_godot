@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/points_of_interest/README.md @ 76d8aa649311 -->
+<!-- translation of addons/iso_orbit/points_of_interest/README.md @ fabbc34fd5c5 -->
 # Точки интереса
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -53,4 +53,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

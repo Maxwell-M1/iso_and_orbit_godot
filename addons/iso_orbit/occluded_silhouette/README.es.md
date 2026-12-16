@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 60b7343685d4 -->
 # Silueta ocluida
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -62,4 +62,4 @@ En el repositorio de la demo: `docs/es/systems/characters.md` y `docs/es/integra
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

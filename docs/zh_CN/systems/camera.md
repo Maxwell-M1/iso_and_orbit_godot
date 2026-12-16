@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # 相机
 
 [← 文档目录](../index.md)
@@ -183,4 +183,4 @@ PlayableHero (可操控英雄场景中的静止根节点)
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

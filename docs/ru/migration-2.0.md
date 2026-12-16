@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
+<!-- translation of docs/en/migration-2.0.md @ 73131a1f5b45 -->
 # Переход с 1.3.0 на 2.0.0
 
 [← Оглавление документации](index.md)
@@ -274,4 +274,4 @@ func change_level(path: String, spawn_name := &"default", title := "", held := f
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ 07c093217320 -->
 # ネットワークプレイ
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -568,4 +568,4 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # Dünya ve navigasyon
 
 [← Belge dizini](../index.md)
@@ -226,4 +226,4 @@ gösterir (bkz. [OccludedSilhouette](characters.md#occludedsilhouette-tek-biçim
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
+<!-- translation of docs/en/testing.md @ 4b452591aca2 -->
 # 测试
 
 [← 文档目录](index.md)
@@ -154,4 +154,4 @@ common/physics_ticks_per_second=25
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

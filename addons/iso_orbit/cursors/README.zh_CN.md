@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ 5b0c29a78b47 -->
 # 自定义光标
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -49,4 +49,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

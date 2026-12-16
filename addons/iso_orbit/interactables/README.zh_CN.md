@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/interactables/README.md @ 7363847bce5b -->
+<!-- translation of addons/iso_orbit/interactables/README.md @ 1eb183397d24 -->
 # 可交互对象
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -58,4 +58,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

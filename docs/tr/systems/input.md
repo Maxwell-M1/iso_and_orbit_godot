@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # Girdi
 
 [← Belge dizini](../index.md)
@@ -269,4 +269,4 @@ atamaları da kapsanır; değiştirici olmayan hızlı koşu tuşları standart 
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

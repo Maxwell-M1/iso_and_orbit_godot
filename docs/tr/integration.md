@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ a6082888526c -->
+<!-- translation of docs/en/integration.md @ f84c5c1ef50c -->
 # Kendi projenizde kullanma
 
 [← Belge dizini](index.md)
@@ -382,4 +382,4 @@ değiştirin ve `gdscript/ui/settings/` içindeki bağlı kontrolleri yeniden ku
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

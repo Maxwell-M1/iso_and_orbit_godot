@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
+<!-- translation of docs/en/getting-started.md @ c416c82a2aa1 -->
 # Başlarken
 
 [← Belge dizini](index.md)
@@ -141,4 +141,4 @@ aktarın — ya editörde ya da `godot --headless --path . --import` komutuyla. 
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 60b7343685d4 -->
 # 遮挡剪影
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -44,4 +44,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
+<!-- translation of docs/en/systems/ui.md @ b5ec18443736 -->
 # Interfaz
 
 [← Índice de documentación](../index.md)
@@ -254,4 +254,4 @@ actualizan de inmediato tras llamar al refresco de `ActionTexts.GROUP`.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

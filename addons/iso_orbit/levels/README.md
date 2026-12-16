@@ -173,4 +173,4 @@ In the demo repository: `docs/en/systems/levels.md` and `docs/en/integration.md`
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

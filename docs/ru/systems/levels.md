@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
+<!-- translation of docs/en/systems/levels.md @ 5a756bc46d0e -->
 # Уровни
 
 [← Оглавление документации](../index.md)
@@ -366,4 +366,4 @@ HUD уже скрылся) `LoadingScreen` захватывает текстур
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

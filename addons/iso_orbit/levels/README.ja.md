@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ 6a2b8a01dac3 -->
 # レベル
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -96,4 +96,4 @@ if error != OK:
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

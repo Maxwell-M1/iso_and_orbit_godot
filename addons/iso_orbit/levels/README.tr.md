@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ 6a2b8a01dac3 -->
 # Seviyeler
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -181,4 +181,4 @@ Demo deposunda: `docs/tr/systems/levels.md` ve `docs/tr/integration.md`.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

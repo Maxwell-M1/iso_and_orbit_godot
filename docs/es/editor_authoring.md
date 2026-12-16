@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
+<!-- translation of docs/en/editor_authoring.md @ 2ff0310b150e -->
 # Edición de escenas en el editor
 
 [← Índice de documentación](index.md)
@@ -155,4 +155,4 @@ ajustes del usuario (consulta [Comprobaciones en el editor](testing.md#comprobac
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

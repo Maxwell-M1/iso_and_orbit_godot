@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ fff900dea8ad -->
+<!-- translation of docs/en/index.md @ 798dd2371bfc -->
 # 文档
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · **简体中文**
@@ -73,4 +73,4 @@ Iso & Orbit 为等距视角和俯视角 RPG 提供点击移动角色控制器和
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

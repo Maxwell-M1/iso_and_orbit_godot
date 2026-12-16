@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ 07c093217320 -->
 # Сетевая игра
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -827,4 +827,4 @@ session.start_client(client_transport, "game.example.com", 7777, "Wanderer")
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

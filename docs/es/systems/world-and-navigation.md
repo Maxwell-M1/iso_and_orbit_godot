@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # Mundo y navegación
 
 [← Índice de documentación](../index.md)
@@ -236,4 +236,4 @@ en acción `OccludedSilhouette` (consulta
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

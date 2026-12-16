@@ -1,4 +1,4 @@
-<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
+<!-- translation of docs/en/configurations.md @ f80399c7b60c -->
 # 配置可操控英雄
 
 [← 文档目录](index.md)
@@ -143,4 +143,4 @@ func _ready() -> void:
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/cursors/README.md @ ebd8f37453c0 -->
+<!-- translation of addons/iso_orbit/cursors/README.md @ 5b0c29a78b47 -->
 # Cursores
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -74,4 +74,4 @@ Para pruebas headless donde `DisplayServer.cursor_get_shape()` siempre devuelve 
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

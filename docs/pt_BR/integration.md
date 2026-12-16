@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ a6082888526c -->
+<!-- translation of docs/en/integration.md @ f84c5c1ef50c -->
 # Usando no seu projeto
 
 > Esta é uma tradução do [original em inglês](../en/integration.md).
@@ -375,4 +375,4 @@ reaproveite os controles vinculados em `gdscript/ui/settings/` (veja [UI: Config
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

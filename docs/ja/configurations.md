@@ -1,4 +1,4 @@
-<!-- translation of docs/en/configurations.md @ 0a81aa8112c7 -->
+<!-- translation of docs/en/configurations.md @ f80399c7b60c -->
 # プレイアブルヒーローの設定
 
 [← ドキュメント目次](index.md)
@@ -143,4 +143,4 @@ func _ready() -> void:
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

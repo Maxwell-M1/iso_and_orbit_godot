@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/levels.md @ 5d4d04d0212f -->
+<!-- translation of docs/en/systems/levels.md @ 5a756bc46d0e -->
 # Níveis
 
 [← Índice da documentação](../index.md)
@@ -377,4 +377,4 @@ prefab da plataforma de teletransporte não tem colisão para que as malhas de n
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

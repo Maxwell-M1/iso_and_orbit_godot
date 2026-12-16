@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # Painéis de depuração
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -108,4 +108,4 @@ em rede, os painéis do jogador e do servidor (`gdscript/demo/*_layout.tres`, `g
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

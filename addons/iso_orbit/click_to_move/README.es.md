@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 25ab93bf29e4 -->
 # Movimiento por clic
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -101,4 +101,4 @@ En el repositorio de la demo: `docs/es/integration.md`, `docs/es/systems/locomot
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

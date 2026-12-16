@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
+<!-- translation of docs/en/editor_authoring.md @ 2ff0310b150e -->
 # Редактирование сцен в редакторе
 
 [← Оглавление документации](index.md)
@@ -143,4 +143,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

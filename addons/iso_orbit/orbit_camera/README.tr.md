@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 3211620634eb -->
 # Yörünge Kamerası
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -128,4 +128,4 @@ Tam yakınlaştırma eğrisi, kadraj profilleri, özellikler ve kapanma ayrınt�
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ fff900dea8ad -->
+<!-- translation of docs/en/index.md @ 798dd2371bfc -->
 # Documentação
 
 [English](../en/index.md) · [Español](../es/index.md) · [日本語](../ja/index.md) · **Português (Brasil)** · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -100,4 +100,4 @@ Escolha um tópico abaixo. Os guias de configuração de cada addon independente
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

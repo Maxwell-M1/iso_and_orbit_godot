@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # Ввод
 
 [← Оглавление документации](../index.md)
@@ -262,4 +262,4 @@ Meta), `CharacterActionInput` сверяет флаги модификаторо
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

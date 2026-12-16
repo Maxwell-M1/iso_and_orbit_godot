@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ a6082888526c -->
+<!-- translation of docs/en/integration.md @ f84c5c1ef50c -->
 # Использование в своём проекте
 
 [← Оглавление документации](index.md)
@@ -368,4 +368,4 @@ Globals → Autoload** (Проект → Настройки проекта → �
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

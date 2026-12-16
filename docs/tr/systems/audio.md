@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/audio.md @ 059f0bc70ebd -->
+<!-- translation of docs/en/systems/audio.md @ a0241d8914bf -->
 # Ses
 
 [← Belge dizini](../index.md)
@@ -55,4 +55,4 @@ klasörüne bırakın (veya `player.tscn` içindeki `AudioStreamPlayer3D` düğ�
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

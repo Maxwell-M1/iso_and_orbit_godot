@@ -1,4 +1,4 @@
-<!-- translation of docs/en/editor_authoring.md @ 4bca390bef13 -->
+<!-- translation of docs/en/editor_authoring.md @ 2ff0310b150e -->
 # Editando cenas no editor
 
 > Esta é uma tradução do [original em inglês](../en/editor_authoring.md).
@@ -150,4 +150,4 @@ do projeto e configurações do usuário (veja [Verificações no editor](testin
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

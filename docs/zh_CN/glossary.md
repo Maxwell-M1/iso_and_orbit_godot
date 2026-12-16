@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
+<!-- translation of docs/en/glossary.md @ bcb22f4629d4 -->
 # 术语表
 
 [← 文档目录](index.md)
@@ -82,4 +82,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

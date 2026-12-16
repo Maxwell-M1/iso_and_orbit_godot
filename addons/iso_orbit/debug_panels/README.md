@@ -100,4 +100,4 @@ player's and the server's panels this way (`gdscript/demo/*_layout.tres`, `gdscr
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

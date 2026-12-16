@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ bc3de5e039e8 -->
 # 地上キャラクター
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -87,4 +87,4 @@ character.jump()
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

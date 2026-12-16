@@ -1,4 +1,4 @@
-<!-- translation of docs/en/migration-2.0.md @ a555ea6d26c3 -->
+<!-- translation of docs/en/migration-2.0.md @ 73131a1f5b45 -->
 # 1.3.0 sürümünden 2.0.0 sürümüne geçiş
 
 [← Belge dizini](index.md)
@@ -282,4 +282,4 @@ fizik adımı bileşenleri yazmadan önce
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

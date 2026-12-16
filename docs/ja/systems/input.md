@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # 入力
 
 [← ドキュメント目次](../index.md)
@@ -161,4 +161,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

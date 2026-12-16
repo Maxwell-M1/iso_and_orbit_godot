@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # 调试面板
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -67,4 +67,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

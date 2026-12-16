@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
+<!-- translation of docs/en/roadmap.md @ 45fef9eae761 -->
 # ロードマップ
 
 [← ドキュメント目次](index.md)
@@ -13,4 +13,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

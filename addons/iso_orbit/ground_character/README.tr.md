@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ground_character/README.md @ f04163af6cd9 -->
+<!-- translation of addons/iso_orbit/ground_character/README.md @ bc3de5e039e8 -->
 # Zemin Karakteri
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -146,4 +146,4 @@ Demo deposunda: `docs/tr/integration.md`, `docs/tr/systems/locomotion.md`, `docs
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

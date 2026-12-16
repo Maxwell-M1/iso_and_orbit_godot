@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 3211620634eb -->
 # Cámara orbital
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -130,4 +130,4 @@ Para la curva completa de zoom, perfiles de encuadre, propiedades y detalles de 
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

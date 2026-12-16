@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
+<!-- translation of docs/en/roadmap.md @ 45fef9eae761 -->
 # Roteiro
 
 > Esta é uma tradução do [original em inglês](../en/roadmap.md).
@@ -25,4 +25,4 @@ Trabalhos planejados, sem ordem específica. Nada listado abaixo está implement
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

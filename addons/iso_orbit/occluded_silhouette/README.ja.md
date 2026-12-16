@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 60b7343685d4 -->
 # 遮蔽シルエット
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -44,4 +44,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

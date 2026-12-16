@@ -1,4 +1,4 @@
-<!-- translation of docs/en/project-setup.md @ 83a1f5fee103 -->
+<!-- translation of docs/en/project-setup.md @ 002441231696 -->
 # Proje kurulumu
 
 [← Belge dizini](index.md)
@@ -139,4 +139,4 @@ dosyayı silin veya **Ayarlar (F10)** penceresinde **Tümünü sıfırla** düğ
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

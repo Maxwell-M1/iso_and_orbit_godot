@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 3211620634eb -->
 # Орбитальная камера
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -126,4 +126,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

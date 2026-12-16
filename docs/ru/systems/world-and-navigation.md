@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # Мир и навигация
 
 [← Оглавление документации](../index.md)
@@ -219,4 +219,4 @@ Navigation** (Отладка → Видимая навигация) в верх�
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

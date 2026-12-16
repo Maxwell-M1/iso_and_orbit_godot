@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # デバッグパネル
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -67,4 +67,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

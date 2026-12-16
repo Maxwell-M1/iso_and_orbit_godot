@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 25ab93bf29e4 -->
 # Tıklayarak Hareket
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -100,4 +100,4 @@ Demo deposunda: `docs/tr/integration.md`, `docs/tr/systems/locomotion.md` ve `do
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

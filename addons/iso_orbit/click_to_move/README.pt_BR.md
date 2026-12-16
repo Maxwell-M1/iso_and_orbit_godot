@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 25ab93bf29e4 -->
 # Click to Move (Clicar para mover)
 
 [← Índice da documentação (repositório da demo)](../../../docs/pt_BR/index.md)
@@ -99,4 +99,4 @@ No repositório da demo: `docs/pt_BR/integration.md`, `docs/pt_BR/systems/locomo
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

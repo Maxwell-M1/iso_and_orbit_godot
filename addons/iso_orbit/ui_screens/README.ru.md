@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/ui_screens/README.md @ c5bf76534752 -->
+<!-- translation of addons/iso_orbit/ui_screens/README.md @ 540495774f3c -->
 # Экраны интерфейса
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -89,4 +89,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

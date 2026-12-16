@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ 6a2b8a01dac3 -->
 # Niveles
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -189,4 +189,4 @@ En el repositorio de la demo: `docs/es/systems/levels.md` y `docs/es/integration
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/index.md @ fff900dea8ad -->
+<!-- translation of docs/en/index.md @ 798dd2371bfc -->
 # ドキュメント
 
 [English](../en/index.md) · [Español](../es/index.md) · **日本語** · [Português (Brasil)](../pt_BR/index.md) · [Русский](../ru/index.md) · [Türkçe](../tr/index.md) · [简体中文](../zh_CN/index.md)
@@ -73,4 +73,4 @@ Iso & Orbitは、アイソメトリックやトップダウンのRPG向けに、
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

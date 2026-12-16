@@ -1,4 +1,4 @@
-<!-- translation of docs/en/integration.md @ a6082888526c -->
+<!-- translation of docs/en/integration.md @ f84c5c1ef50c -->
 # プロジェクトへの組み込み
 
 [← ドキュメント目次](index.md)
@@ -228,4 +228,4 @@ func _physics_process(delta: float) -> void:
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

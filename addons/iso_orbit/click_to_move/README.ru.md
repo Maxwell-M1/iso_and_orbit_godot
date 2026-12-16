@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/click_to_move/README.md @ b0fefae9af9f -->
+<!-- translation of addons/iso_orbit/click_to_move/README.md @ 25ab93bf29e4 -->
 # Перемещение по щелчку
 
 [← Оглавление документации (репозиторий демо)](../../../docs/ru/index.md)
@@ -97,4 +97,4 @@
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

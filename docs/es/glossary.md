@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
+<!-- translation of docs/en/glossary.md @ bcb22f4629d4 -->
 # Glosario
 
 [← Índice de documentación](index.md)
@@ -84,4 +84,4 @@ en la interfaz del juego: **Clic izq.** (botón izquierdo del ratón) y **Clic d
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

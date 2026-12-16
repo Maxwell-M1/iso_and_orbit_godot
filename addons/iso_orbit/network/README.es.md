@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/network/README.md @ d84ff4176fa7 -->
+<!-- translation of addons/iso_orbit/network/README.md @ 07c093217320 -->
 # Juego en red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -870,4 +870,4 @@ En el repositorio de la demo, todas las suites de red son opcionales y se ejecut
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

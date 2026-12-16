@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
+<!-- translation of docs/en/glossary.md @ bcb22f4629d4 -->
 # 用語集
 
 [← ドキュメント目次](index.md)
@@ -82,4 +82,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

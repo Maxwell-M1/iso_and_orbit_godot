@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ cc6f1f0f9696 -->
+<!-- translation of addons/iso_orbit/occluded_silhouette/README.md @ 60b7343685d4 -->
 # Engel Arkası Siluet
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -62,4 +62,4 @@ Demo deposunda: `docs/tr/systems/characters.md` ve `docs/tr/integration.md`.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

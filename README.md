@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
 
-Version 2.0.0 · Godot 4.7 (tested on 4.7.2 and 4.8) · GDScript · MIT
+Version 2.0.1 · Godot 4.7 (tested on 4.7.2 and 4.8) · GDScript · MIT
 
 A click-to-move character controller and orbit camera framework for isometric and top-down RPGs. LMB click the ground
 and the hero paths around obstacles to that point; hold LMB and the hero follows the cursor. The camera orbits with
@@ -242,4 +242,4 @@ MIT — see [LICENSE](LICENSE). Exception: `icon.svg`, the Godot logo by Andrea 
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

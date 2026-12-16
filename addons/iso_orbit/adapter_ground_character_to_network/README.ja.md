@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ a88ccda240f6 -->
 # Ground Character → Network
 
 [← ドキュメント目次（デモリポジトリ）](../../../docs/ja/index.md)
@@ -84,4 +84,4 @@ Iso & Orbitの一部です。Godot 4.7.2と4.8で動作確認済みです。MIT�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

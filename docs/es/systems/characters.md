@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
+<!-- translation of docs/en/systems/characters.md @ b166a9a58d2d -->
 # Personajes
 
 [← Índice de documentación](../index.md)
@@ -350,4 +350,4 @@ escenas estándar de Godot y pueden editarse directamente en el editor.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

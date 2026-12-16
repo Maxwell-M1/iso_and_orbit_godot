@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/levels/README.md @ d415bdfa2e10 -->
+<!-- translation of addons/iso_orbit/levels/README.md @ 6a2b8a01dac3 -->
 # 关卡
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -96,4 +96,4 @@ if error != OK:
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

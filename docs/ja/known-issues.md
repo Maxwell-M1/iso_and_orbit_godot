@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # 既知の問題
 
 [← ドキュメント目次](index.md)
@@ -49,4 +49,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

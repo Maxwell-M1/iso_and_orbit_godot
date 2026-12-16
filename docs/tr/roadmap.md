@@ -1,4 +1,4 @@
-<!-- translation of docs/en/roadmap.md @ 60fd2e2db6ee -->
+<!-- translation of docs/en/roadmap.md @ 45fef9eae761 -->
 # Yol haritası
 
 [← Belge dizini](index.md)
@@ -24,4 +24,4 @@ Belirli bir sırası olmayan planlı çalışmalar. Aşağıda listelenenlerin h
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

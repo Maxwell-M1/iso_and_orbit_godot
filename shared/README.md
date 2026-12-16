@@ -97,4 +97,4 @@ When you change the layout, update this page and `tests/resource_checks.gd` toge
 
 ---
 
-*This page matches Iso & Orbit 2.0.0.*
+*This page matches Iso & Orbit 2.0.1.*

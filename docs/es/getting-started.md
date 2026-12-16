@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
+<!-- translation of docs/en/getting-started.md @ c416c82a2aa1 -->
 # Primeros pasos
 
 [← Índice de documentación](index.md)
@@ -142,4 +142,4 @@ en el editor o mediante `godot --headless --path . --import`. Detalles: [Pruebas
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

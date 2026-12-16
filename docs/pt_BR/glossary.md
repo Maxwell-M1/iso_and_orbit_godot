@@ -1,4 +1,4 @@
-<!-- translation of docs/en/glossary.md @ 90895d1a13be -->
+<!-- translation of docs/en/glossary.md @ bcb22f4629d4 -->
 # Glossário
 
 > Esta é uma tradução do [original em inglês](../en/glossary.md).
@@ -84,4 +84,4 @@ Termos conforme usados nesta documentação e na base de código. Os botões do 
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

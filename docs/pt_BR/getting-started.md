@@ -1,4 +1,4 @@
-<!-- translation of docs/en/getting-started.md @ 56b94c46c341 -->
+<!-- translation of docs/en/getting-started.md @ c416c82a2aa1 -->
 # Primeiros passos
 
 > Esta é uma tradução do [original em inglês](../en/getting-started.md).
@@ -139,4 +139,4 @@ saída padrão e os códigos de retorno corretos). Em um clone novo, importe o p
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

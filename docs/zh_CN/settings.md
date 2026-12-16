@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # 设置
 
 [← 文档目录](index.md)
@@ -192,4 +192,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

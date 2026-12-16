@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # Arquitetura
 
 > Esta é uma tradução do [original em inglês](../en/architecture.md).
@@ -290,4 +290,4 @@ prefabs da demo, e `WorldLighting`/`shader_includes.gd`/scripts de objetos); vej
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

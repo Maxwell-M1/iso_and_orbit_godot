@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/debug_panels/README.md @ d726acc04c1d -->
+<!-- translation of addons/iso_orbit/debug_panels/README.md @ 5c3fd8eeda5d -->
 # Hata ayıklama panelleri
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -108,4 +108,4 @@ sunucunun panellerini bu şekilde gösterir (`gdscript/demo/*_layout.tres`, `gds
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

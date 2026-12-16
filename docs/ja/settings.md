@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # 設定
 
 [← ドキュメント目次](index.md)
@@ -192,4 +192,4 @@ FSR 2.2には時間的アンチエイリアスが含まれるため、FSR 2.2の
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

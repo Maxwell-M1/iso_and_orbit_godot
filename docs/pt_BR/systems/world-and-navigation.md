@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/world-and-navigation.md @ 88c19037f04e -->
+<!-- translation of docs/en/systems/world-and-navigation.md @ 8498e931380c -->
 # Mundo e navegação
 
 [← Índice da documentação](../index.md)
@@ -235,4 +235,4 @@ Como a câmera padrão olha do sudeste, a montanha encobre o herói ao longo da 
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

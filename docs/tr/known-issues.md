@@ -1,4 +1,4 @@
-<!-- translation of docs/en/known-issues.md @ 2096f73cbcc7 -->
+<!-- translation of docs/en/known-issues.md @ 5339a8efc4d1 -->
 # Bilinen sorunlar
 
 [← Belge dizini](index.md)
@@ -109,4 +109,4 @@ Bilinen proje sınırlamaları ve Godot motor tuhaflıkları ile pratik geçici 
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

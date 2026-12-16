@@ -1,4 +1,4 @@
-<!-- translation of docs/en/settings.md @ 78aa0addca1f -->
+<!-- translation of docs/en/settings.md @ 7a802a99561d -->
 # Ayarlar
 
 [← Belge dizini](index.md)
@@ -259,4 +259,4 @@ olmadan kamera takip süreleri ve dikey açı (pitch)/yükseklik hedefleri ile s
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

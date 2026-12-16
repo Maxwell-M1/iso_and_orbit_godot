@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # Cámara
 
 [← Índice de documentación](../index.md)
@@ -381,4 +381,4 @@ editor de encuadre.
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/input.md @ 953ad657409c -->
+<!-- translation of docs/en/systems/input.md @ 6d5656ee1f15 -->
 # Entrada
 
 [← Índice da documentação](../index.md)
@@ -160,10 +160,10 @@ posição física da tecla (veja [Configuração do projeto](../project-setup.md
 **Cursor oculto (`hide_cursor_while_held`, ativado por padrão).** Um clique curto mantém o cursor visível. Após
 `hold_delay`, o cursor some e volta à posição de mira ao soltar o botão. No macOS, `MOUSE_MODE_CAPTURED` mantém o
 ponteiro do sistema no centro da janela e o movimento relativo do mouse controla a direção do personagem. Nas demais
-plataformas, o modo é `MOUSE_MODE_CONFINED_HIDDEN`. Ao soltar o BDM depois de girar a câmera com o BEM ainda pressionado,
-o controle volta ao personagem com o cursor oculto. Ao pausar, o cursor reaparece imediatamente. Se a janela ou o
-aplicativo perder o foco, o pressionamento também é cancelado. `is_cursor_hidden()` indica se o componente mantém
-o cursor oculto.
+plataformas, o modo é `MOUSE_MODE_CONFINED_HIDDEN`. Ao soltar o BDM depois de girar a câmera com o BEM ainda
+pressionado, o controle volta ao personagem com o cursor oculto. Ao pausar, o cursor reaparece imediatamente.
+Se a janela ou o aplicativo perder o foco, o pressionamento também é cancelado. `is_cursor_hidden()` indica se
+o componente mantém o cursor oculto.
 
 **Cursor visível no macOS.** Com `hide_cursor_while_held` desativado, a demonstração desenha o cursor na mira e mantém
 o ponteiro do sistema capturado. Isso impede que o Dock e as bordas da janela mudem o cursor, inclusive em tela cheia.
@@ -275,4 +275,4 @@ dependem da leitura padrão da ação.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

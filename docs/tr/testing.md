@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
+<!-- translation of docs/en/testing.md @ 4b452591aca2 -->
 # Testler
 
 [← Belge dizini](index.md)
@@ -218,4 +218,4 @@ türsüz erişim kullanın.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

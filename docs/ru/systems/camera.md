@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # Камера
 
 [← Оглавление документации](../index.md)
@@ -360,4 +360,4 @@ Camera3D → Current), угол обзора 45° и дальняя плоско
 
 ---
 
-*Страница соответствует Iso & Orbit 2.0.0.*
+*Страница соответствует Iso & Orbit 2.0.1.*

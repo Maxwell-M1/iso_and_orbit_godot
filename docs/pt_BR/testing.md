@@ -1,4 +1,4 @@
-<!-- translation of docs/en/testing.md @ 238d6faea8b0 -->
+<!-- translation of docs/en/testing.md @ 4b452591aca2 -->
 # Testes
 
 > Esta é uma tradução do [original em inglês](../en/testing.md).
@@ -219,4 +219,4 @@ tipado.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

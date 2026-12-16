@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ a88ccda240f6 -->
 # Personaje terrestre → Red
 
 [← Índice de documentación (repositorio de la demo)](../../../docs/es/index.md)
@@ -119,4 +119,4 @@ En el repositorio de la demo: `addons/iso_orbit/network/README.md` y `docs/es/sy
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

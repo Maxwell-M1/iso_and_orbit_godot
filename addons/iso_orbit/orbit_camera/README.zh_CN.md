@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 127769ba8326 -->
+<!-- translation of addons/iso_orbit/orbit_camera/README.md @ 3211620634eb -->
 # 轨道相机
 
 [← 文档目录（演示仓库）](../../../docs/zh_CN/index.md)
@@ -63,4 +63,4 @@
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

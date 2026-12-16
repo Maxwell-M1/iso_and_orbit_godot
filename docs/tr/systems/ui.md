@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
+<!-- translation of docs/en/systems/ui.md @ b5ec18443736 -->
 # Arayüz
 
 [← Belge dizini](../index.md)
@@ -253,4 +253,4 @@ değişiklikler otomatik olarak devreye girer; çalışma zamanında `InputMap` 
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

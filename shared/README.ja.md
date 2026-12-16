@@ -1,4 +1,4 @@
-<!-- translation of shared/README.md @ 293a59192a22 -->
+<!-- translation of shared/README.md @ 64526a721076 -->
 # 共有リソースの構成（`shared/`）
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -65,4 +65,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

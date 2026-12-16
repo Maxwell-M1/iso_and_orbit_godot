@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/ui.md @ 080f061aae8d -->
+<!-- translation of docs/en/systems/ui.md @ b5ec18443736 -->
 # UI
 
 [← ドキュメント目次](../index.md)
@@ -127,4 +127,4 @@
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

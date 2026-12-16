@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # 架构
 
 [← 文档目录](index.md)
@@ -236,4 +236,4 @@ LevelPortal ──traveller_entered──► LevelHost ──portal_entered─�
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
+<!-- translation of docs/en/systems/characters.md @ b166a9a58d2d -->
 # Personagens
 
 [← Índice da documentação](../index.md)
@@ -343,4 +343,4 @@ do Godot e podem ser editados diretamente no editor.
 
 ---
 
-*Esta página corresponde ao Iso & Orbit 2.0.0.*
+*Esta página corresponde ao Iso & Orbit 2.0.1.*

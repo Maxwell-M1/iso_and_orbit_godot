@@ -1,4 +1,4 @@
-<!-- translation of docs/en/controls.md @ 5b84d902d704 -->
+<!-- translation of docs/en/controls.md @ 82e80c1709cf -->
 # 操作方法
 
 [← ドキュメント目次](index.md)
@@ -118,4 +118,4 @@ WASDはUS QWERTY配列の物理キー位置に割り当てられており、HUD�
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*

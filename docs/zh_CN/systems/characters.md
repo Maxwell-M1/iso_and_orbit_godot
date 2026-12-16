@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/characters.md @ da7ef4bb0fab -->
+<!-- translation of docs/en/systems/characters.md @ b166a9a58d2d -->
 # 角色
 
 [← 文档目录](../index.md)
@@ -209,4 +209,4 @@ Player (GroundCharacter)   演示项目中的 Hero/Character
 
 ---
 
-*本页对应 Iso & Orbit 2.0.0。*
+*本页对应 Iso & Orbit 2.0.1。*

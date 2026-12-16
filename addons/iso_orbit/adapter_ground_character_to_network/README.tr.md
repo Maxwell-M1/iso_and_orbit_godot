@@ -1,4 +1,4 @@
-<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ 38f330b7ddd5 -->
+<!-- translation of addons/iso_orbit/adapter_ground_character_to_network/README.md @ a88ccda240f6 -->
 # Zemin Karakteri → Ağ
 
 [← Belge dizini (demo deposu)](../../../docs/tr/index.md)
@@ -116,4 +116,4 @@ Demo deposunda: `addons/iso_orbit/network/README.md` ve `docs/tr/systems/charact
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

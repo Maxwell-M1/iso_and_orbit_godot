@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # Arquitectura
 
 [← Índice de documentación](index.md)
@@ -290,4 +290,4 @@ niveles y prefabs de la demo, y `WorldLighting`/`shader_includes.gd`/scripts de 
 
 ---
 
-*Esta página corresponde a Iso & Orbit 2.0.0.*
+*Esta página corresponde a Iso & Orbit 2.0.1.*

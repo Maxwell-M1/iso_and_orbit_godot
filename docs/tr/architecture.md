@@ -1,4 +1,4 @@
-<!-- translation of docs/en/architecture.md @ 5af8eb2f10bd -->
+<!-- translation of docs/en/architecture.md @ 987f47d7c39d -->
 # Mimari
 
 [← Belge dizini](index.md)
@@ -289,4 +289,4 @@ nesneleri ve `WorldLighting`/`shader_includes.gd`/dekor nesnesi betikleri); bkz.
 
 ---
 
-*Bu sayfa Iso & Orbit 2.0.0 sürümüne karşılık gelir.*
+*Bu sayfa Iso & Orbit 2.0.1 sürümüne karşılık gelir.*

@@ -1,4 +1,4 @@
-<!-- translation of docs/en/systems/camera.md @ 4016d30d4947 -->
+<!-- translation of docs/en/systems/camera.md @ ae8f48016556 -->
 # カメラ
 
 [← ドキュメント目次](../index.md)
@@ -183,4 +183,4 @@ C + 左ボタンで操作するには、**左ボタンを押し続ける**をオ
 
 ---
 
-*このページは Iso & Orbit 2.0.0 に対応しています。*
+*このページは Iso & Orbit 2.0.1 に対応しています。*
