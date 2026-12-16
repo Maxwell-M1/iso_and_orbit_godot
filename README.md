@@ -22,6 +22,11 @@ and baked into seamless textures, and audio effects are synthesized. The default
 with a 45° field of view. All reusable packages are plain GDScript (`class_name`) components with no editor plugin to
 enable.
 
+**Mouse wheel zoom.** Use the curve editor in the Godot Inspector to set the camera’s distance and pitch
+at each zoom level. Drag the slider to preview how much ground stays visible ahead of the character.
+
+![Editing the zoom curves and previewing camera movement with the slider](docs/images/wheel-zoom.gif)
+
 ## Getting started
 
 1. Install Godot 4.7.2 or 4.8 (standard or .NET build). Jolt Physics is built into the engine and the renderer is

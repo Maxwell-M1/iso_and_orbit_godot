@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 77db1af3a3af -->
+<!-- translation of README.md @ 5e6e5c48118b -->
 # Iso & Orbit - Camera and Character Controller Template
 
 [English](README.md) · [Español](README.es.md) · **日本語** · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -16,6 +16,10 @@
 ![クリックで移動、長押しで操舵、カメラの回転とズーム、場所の発見](docs/images/demo.gif)
 
 サードパーティ製アセットは使用していません。キャラクターモデルはスクリプトがプリミティブから組み立て、表面の模様はシェーダーで生成してシームレステクスチャにベイクし、効果音は合成しています。デフォルトの視点には視野角45°の透視投影`Camera3D`を使います。再利用可能なパッケージはすべて通常のGDScript（`class_name`）コンポーネントであり、有効化が必要なエディタープラグインはありません。
+
+**マウスホイールでのズーム**。Godot のインスペクターにあるカーブエディターで、ズームの各段階に応じてカメラの距離と俯角を調整できます。スライダーを動かすと、キャラクターの前方の地面がどこまで映るかを確認できます。
+
+![ズームカーブの編集とスライダーによるカメラの動きのプレビュー](docs/images/wheel-zoom.gif)
 
 ## はじめに
 

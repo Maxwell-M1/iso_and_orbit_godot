@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 77db1af3a3af -->
+<!-- translation of README.md @ 5e6e5c48118b -->
 # Iso & Orbit — Kamera ve Karakter Kontrolcüsü Şablonu
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · **Türkçe** · [简体中文](README.zh_CN.md)
@@ -24,6 +24,12 @@ sahnelerle kodu güncellemek için [2.0.0 geçiş kılavuzunu](docs/tr/migration
 gölgelendiricilerle üretilip dikişsiz dokulara fırınlanır ve ses efektleri sentezlenir. Varsayılan görünüm 45° görüş
 açılı perspektif bir `Camera3D` kullanır. Yeniden kullanılabilir tüm paketler, etkinleştirilmesi gereken editör
 eklentisi olmayan düz GDScript (`class_name`) bileşenleridir.
+
+**Fare tekerleğiyle yakınlaştırma.** Godot’nun Inspector panelindeki eğri düzenleyicisinde her yakınlaştırma
+düzeyi için kameranın karaktere uzaklığını ve eğimini ayarlayın. Karakterin önündeki zeminin ne kadarının
+göründüğünü görmek için kaydırıcıyı sürükleyin.
+
+![Yakınlaştırma eğrilerini düzenleme ve kaydırıcıyla kamera hareketini önizleme](docs/images/wheel-zoom.gif)
 
 ## Başlarken
 

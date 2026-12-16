@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 77db1af3a3af -->
+<!-- translation of README.md @ 5e6e5c48118b -->
 # Iso & Orbit - 相机与角色控制器框架
 
 [English](README.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **简体中文**
@@ -16,6 +16,10 @@
 ![点击移动、按住转向、环绕和缩放相机、发现地点](docs/images/demo.gif)
 
 不含第三方素材：角色模型由脚本使用基本几何体构建，表面图案由着色器生成并烘焙为无缝纹理，音效均为程序合成。默认视角使用 45° 视场角的透视 `Camera3D`。所有可复用包都是纯 GDScript（`class_name`）组件，无需启用任何编辑器插件。
+
+**鼠标滚轮缩放**。在 Godot 检查器的曲线编辑器中，设置每个缩放级别下相机与角色的距离和相机的俯仰角。拖动滑块即可预览角色前方有多少地面会出现在画面中。
+
+![编辑缩放曲线并拖动滑块预览相机的移动效果](docs/images/wheel-zoom.gif)
 
 ## 快速上手
 

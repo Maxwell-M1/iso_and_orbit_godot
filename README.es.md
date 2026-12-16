@@ -1,4 +1,4 @@
-<!-- translation of README.md @ 77db1af3a3af -->
+<!-- translation of README.md @ 5e6e5c48118b -->
 # Iso & Orbit - Plantilla de cámara y controlador de personaje
 
 [English](README.md) · **Español** · [日本語](README.ja.md) · [Português (Brasil)](README.pt_BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh_CN.md)
@@ -24,6 +24,12 @@ Sin recursos de terceros: un script construye los modelos de personaje con primi
 generan con shaders y se hornean en texturas sin costuras, y los efectos de audio se sintetizan. La vista
 predeterminada usa una `Camera3D` en perspectiva con un campo de visión de 45°. Todos los paquetes reutilizables son
 componentes simples en GDScript (`class_name`) sin ningún plugin del editor que activar.
+
+**Zoom con la rueda del ratón.** En el editor de curvas del Inspector de Godot, ajusta la distancia y la
+inclinación de la cámara para cada nivel de zoom. Mueve el deslizador para ver cuánto terreno queda a la
+vista delante del personaje.
+
+![Edición de las curvas de zoom y vista previa del movimiento de la cámara con el deslizador](docs/images/wheel-zoom.gif)
 
 ## Primeros pasos
 
