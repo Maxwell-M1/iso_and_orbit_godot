@@ -338,7 +338,9 @@ func _check_patrol_and_boat() -> void:
 	var apart := ranger.character.global_position.distance_to(ranger_copy.character.global_position)
 	print("the ranger walked %.2f m, its copy %.2f m; apart %.2f m" % [walked, copy_walked, apart])
 	_expect(walked > 0.5 and copy_walked > 0.5 and apart < 1.0, "the ranger walks on the server and its copy along")
-	# Blocking the server patrol replicates its look_offset to the client copy so the copy turns toward the blocker too.
+	# A waypoint transition resets the look angle. Stop the controller after checking movement
+	# so it cannot overwrite the value before the next network snapshot.
+	ranger.controller.stop()
 	ranger.look_offset = 0.45
 	await _wait_for(func() -> bool: return absf(ranger_copy.look_offset - 0.45) < 0.02, 5.0)
 	_expect(absf(ranger_copy.look_offset - 0.45) < 0.02,
